@@ -87,6 +87,21 @@ function timedEncounters(needed,options,{mult=1,singleSeconds=20,horde3Seconds=3
  rows.sort((a,b)=>b.achieved-a.achieved||a.totalSeconds-b.totalSeconds||a.battles-b.battles||a.place.localeCompare(b.place));
  return {needed,locations:groups.size,rows:rows.slice(0,5),best:rows[0]||null};
 }
-return {timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+const natureGrid=[["Hardy","Lonely","Brave","Adamant","Naughty"],["Bold","Docile","Relaxed","Impish","Lax"],["Timid","Hasty","Serious","Jolly","Naive"],["Modest","Mild","Quiet","Bashful","Rash"],["Calm","Gentle","Sassy","Careful","Quirky"]];
+function natureFactors(nature){const order=[1,2,5,3,4],row=natureGrid.findIndex(r=>r.includes(nature));if(row<0)throw Error('Choose a recognized nature');const col=natureGrid[row].indexOf(nature),f=Array(6).fill(100);if(row!==col){f[order[row]]=110;f[order[col]]=90}return f}
+function calculatedStats(spec,{level=50,iv,ev,nature='Hardy'}){
+ level=integer(level,1,100);iv=six(iv,31);ev=six(ev,252);evBudget(ev);
+ const factors=natureFactors(nature),base=S.map(k=>integer(spec?.stats?.[k],1,255));
+ const stats=base.map((b,i)=>{const n=Math.floor((2*b+iv[i]+Math.floor(ev[i]/4))*level/100);return i===0?(spec.id===292?1:n+level+10):Math.floor((n+5)*factors[i]/100)});
+ return {level,iv,ev,nature,stats};
+}
+function damagePreview({level,power,attack,defense,hp,stab=1,type=1,modifier=1}){
+ level=integer(level,1,100);power=integer(power,1,1000);attack=integer(attack,1,100000);defense=integer(defense,1,100000);hp=integer(hp,1,100000);stab=Number(stab);type=Number(type);modifier=Number(modifier);
+ if(![1,1.5,2].includes(stab)||![0,.25,.5,1,2,4].includes(type)||!Number.isFinite(modifier)||modifier<=0||modifier>20)throw Error('Invalid damage modifiers');
+ const base=Math.floor(Math.floor((Math.floor(2*level/5)+2)*power*attack/defense)/50)+2;
+ const rolls=Array.from({length:16},(_,i)=>type===0?0:Math.max(1,Math.floor(Math.floor(base*(85+i)/100)*stab*type*modifier)));
+ return {base,rolls,min:rolls[0],max:rolls[15],minPercent:rolls[0]*100/hp,maxPercent:rolls[15]*100/hp,oneHit:rolls.filter(v=>v>=hp).length/16,minHits:rolls[15]?Math.ceil(hp/rolls[15]):null,maxHits:rolls[0]?Math.ceil(hp/rolls[0]):null};
+}
+return {natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
