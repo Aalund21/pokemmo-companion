@@ -88,3 +88,14 @@ test('selected evolution route records only the same confirmed offspring at the 
  assert.equal(api.undoEvolution(final).evolutionCompletion,undefined);
  assert.equal(api.selectedEvolution(done,[{...reference[0],evolutions:[]},reference[1]]).path,null);
 });
+
+test('project cash estimates separate opportunity cost and actual step spending without guessing legacy values',()=>{
+ const assert=require('node:assert/strict'),reference=[{id:1,name:'Base',obtainable:true,egg_groups:['field'],gender_ratio:127,evolutions:[]}],p=(id,gender,iv)=>({object_id:id,species_id:1,species_name:'Base',form_id:0,gender,iv,nature_name:'Hardy',location:'pc'}),records=[p('a',0,[31,0,0,0,0,0]),p('b',1,[0,31,0,0,0,0])],r=api.optimize({reference,records,targetId:1,wanted:[0,1],costs:{brace:10,stone:5,gender:2,parent:3}}).rows[0],project=api.savePlan(r,{id:'p',targetId:1,targetName:'Base',at:1000});
+ let x=api.projectCosts(project);assert.equal(x.originalModeled,26);assert.equal(x.estimatedBreedingCash,20);assert.equal(x.opportunityCost,6);assert.equal(x.remainingBreedingCash,20);assert.equal(x.projectedCash,20);
+ const child=p('child',0,[31,31,0,0,0,0]),q=api.recordStep(project,{stepId:'root',offspringId:'child',confirmed:true,cash:25,at:2000},{records:[child],reference,now:3000});
+ x=api.projectCosts(q);assert.equal(x.actualCash,25);assert.equal(x.breedingVariance,5);assert.equal(x.remainingBreedingCash,0);assert.equal(x.projectedCash,25);
+ const old=JSON.parse(JSON.stringify(project));delete old.tree.itemCost;assert.equal(api.projectCosts(old).estimatedBreedingCash,null);
+ const wrong=p('wrong',0,[0,0,0,0,0,0]),bad=api.recordStep(project,{stepId:'root',offspringId:'wrong',confirmed:true,cash:25,at:2000},{records:[wrong],reference,now:3000});assert.equal(api.projectCosts(bad).projectedCash,null);
+ const evo={...project,targetId:2,evolutionPath:{steps:[]}};assert.equal(api.projectCosts(evo).projectedCash,null);assert.equal(api.projectCosts(api.setEvolutionEstimate(evo,40)).projectedCash,60);assert.equal(api.projectCosts(api.setEvolutionEstimate(evo,0)).projectedCash,20);
+ assert.throws(()=>api.setEvolutionEstimate(project,40),/route first/);
+});

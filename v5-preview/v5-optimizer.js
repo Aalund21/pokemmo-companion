@@ -15,11 +15,11 @@ function optimize({records,reference,targetId,wanted,nature='',costs,protectedId
  const score=p=>p.iv.reduce((s,x,i)=>s+((mask&(1<<i))&&x===31?1:0),0)+(nature&&p.nature_name===nature?1:0);
  candidate.sort((a,b)=>score(b)-score(a)||(a.marketPrice??opportunity)-(b.marketPrice??opportunity)||String(a.object_id).localeCompare(String(b.object_id)));
  maxParents=Math.max(2,Math.min(30,Math.floor(Number(maxParents)||24)));const affordable=candidate.filter(p=>(p.marketPrice??opportunity)<=cap),selected=[],seen=new Set();if(selection==='diverse'){for(const p of affordable){const k=JSON.stringify([p.gender,idx.roots(p.species_id).includes(target),idx.by.get(p.species_id)?.egg_groups?.includes('ditto')===true,p.iv.map((v,i)=>v===31&&!!(mask&(1<<i))),!!nature&&p.nature_name===nature]);if(!seen.has(k)&&selected.length<maxParents){selected.push(p);seen.add(k)}}}const chosen=new Set(selected.map(p=>p.object_id));for(const p of affordable){if(selected.length>=maxParents)break;if(!chosen.has(p.object_id)){selected.push(p);chosen.add(p.object_id)}}
- const leaf=selected.map((p,i)=>({p,used:1<<i,mask:p.iv.reduce((m,x,j)=>m|((x===31)?1<<j:0),0)&mask,nat:!!nature&&p.nature_name===nature,cost:p.marketPrice??opportunity,steps:0,tree:{kind:p.listingId?'market':'owned',price:p.marketPrice??0,id:p.listingId??p.object_id,name:p.species_name,speciesId:p.species_id,gender:p.gender,ivs:p.iv,nature:p.nature_name}}));
+ const leaf=selected.map((p,i)=>({p,used:1<<i,mask:p.iv.reduce((m,x,j)=>m|((x===31)?1<<j:0),0)&mask,nat:!!nature&&p.nature_name===nature,cost:p.marketPrice??opportunity,steps:0,tree:{kind:p.listingId?'market':'owned',price:p.marketPrice??0,opportunityCost:p.listingId?0:opportunity,id:p.listingId??p.object_id,name:p.species_name,speciesId:p.species_id,gender:p.gender,ivs:p.iv,nature:p.nature_name}}));
  let best=new Map();const complete=new Map();let evaluated=0,limited=false;
  function choices(a){return [-1,...[0,1,2,3,4,5].filter(i=>a.mask&(1<<i)),...(a.nat?[-2]:[])]}
  function pair(a,b,intermediate){if(a.used&b.used)return;if(evaluated>=300000){limited=true;return}evaluated++;const child=P.compatible(a.p,b.p,idx);if(child!==target)return;for(const x of choices(a))for(const y of choices(b)){if(x>=0&&x===y)continue;const inherited=(a.mask&b.mask)|(x>=0?1<<x:0)|(y>=0?1<<y:0),nat=x===-2||y===-2;if(!inherited&&!nat)continue;const cost=a.cost+b.cost+(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0);
- const done=(inherited&mask)===mask&&(!nature||nat),make=(g,fee)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+g,species_id:target,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:targetRef.name,speciesId:target,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,items:[x,y],genderFee:fee,cost:cost+fee,parents:[a.tree,b.tree]}});
+ const done=(inherited&mask)===mask&&(!nature||nat),make=(g,fee)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+g,species_id:target,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:targetRef.name,speciesId:target,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,items:[x,y],genderFee:fee,itemCost:(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0),cost:cost+fee,parents:[a.tree,b.tree]}});
  if(done&&cost+finalFee<=cap){const z=make(finalGender,finalFee),k=z.used;const old=complete.get(k);if(!old||z.cost<old.cost||z.cost===old.cost&&z.steps<old.steps)complete.set(k,z)}
  if(intermediate&&!done&&cost+gender<=cap)for(const g of [0,1]){const z=make(g,gender),k=[z.used,g,z.mask,z.nat].join(':');const old=best.get(k);if(!old||z.cost<old.cost)best.set(k,z)}
  }}
@@ -172,7 +172,7 @@ function selectEvolution(project,key,reference){
  if(project.evolutionCompletion)throw Error('Remove the actual evolution record before changing the route');
  const path=evolutionRoutes(project,reference).paths.find(x=>x.steps.length&&evolutionKey(x)===key);
  if(!path)throw Error('Choose a current compatible evolution route');
- return {...project,evolutionPath:JSON.parse(JSON.stringify(path))};
+ const same=project.evolutionPath&&evolutionKey(project.evolutionPath)===key;const next={...project,evolutionPath:JSON.parse(JSON.stringify(path))};if(!same)delete next.evolutionCashEstimate;return next;
 }
 function recordEvolution(project,input,{records,reference,projects=[],now=Date.now()}){
  if(project.evolutionCompletion||input.confirmed!==true)throw Error('Confirm the actual evolution only once');
@@ -186,6 +186,40 @@ function recordEvolution(project,input,{records,reference,projects=[],now=Date.n
  return {...project,evolutionCompletion:{at,cash,offspringId:actual.object_id,speciesId:actual.species_id,pathKey:evolutionKey(selected.path)}};
 }
 function undoEvolution(project){if(!project.evolutionCompletion)throw Error('No actual evolution record');const {evolutionCompletion,...rest}=project;return rest}
-return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution};
+// Compare estimated cash separately from the value of owned parents.
+function projectCosts(project){
+ const progress=stepProgress(project),actualBreeding=progress.actualCash,actualEvolution=project.evolutionCompletion?.cash??0;
+ const total={actualBreeding,actualEvolution,actualCash:actualBreeding+actualEvolution,originalModeled:project.cost,estimatedBreedingCash:null,opportunityCost:null,remainingBreedingCash:null,completedBreedingEstimate:null,breedingVariance:null,remainingEvolutionCash:null,projectedCash:null};
+ // Legacy saved trees did not record component prices. Do not infer them from subtotals.
+ let cash=0,opportunity=0,remaining=0,completed=0,known=true;
+ for(const s of progress.rows){
+  const n=s.node;
+  if(!Number.isFinite(n.itemCost)||n.itemCost<0||!Number.isFinite(n.genderFee)||n.genderFee<0){known=false;break}
+  let direct=n.itemCost+n.genderFee;
+  for(const p of n.parents){
+   if(p.kind==='market'){if(!Number.isFinite(p.price)||p.price<0){known=false;break}direct+=p.price}
+   else if(p.kind==='owned'){if(!Number.isFinite(p.opportunityCost)||p.opportunityCost<0){known=false;break}opportunity+=p.opportunityCost}
+  }
+  cash+=direct;if(s.record)completed+=direct;else remaining+=direct;
+ }
+ if(known&&Math.abs(cash+opportunity-project.cost)<1e-6){
+  total.estimatedBreedingCash=cash;total.opportunityCost=opportunity;total.remainingBreedingCash=remaining;total.completedBreedingEstimate=completed;total.breedingVariance=actualBreeding-completed;
+ }
+ const root=project.tree,baseId=root.speciesId??project.completedSteps?.find(x=>x.stepId==='root')?.offspring.speciesId;
+ const evolutionNeeded=baseId===undefined?null:baseId!==project.targetId;
+ const quote=project.evolutionCashEstimate;
+ total.remainingEvolutionCash=project.evolutionCompletion||evolutionNeeded===false?0:project.evolutionPath&&Number.isFinite(quote)&&quote>=0?quote:null;
+ // A mismatched child invalidates the remaining forecast, but preserves actual spending.
+ total.blocked=progress.rows.some(s=>s.record&&!s.record.matches);
+ if(!total.blocked&&total.remainingBreedingCash!==null&&total.remainingEvolutionCash!==null)total.projectedCash=total.actualCash+total.remainingBreedingCash+total.remainingEvolutionCash;
+ return total;
+}
+function setEvolutionEstimate(project,value){
+ if(!project.evolutionPath||project.evolutionCompletion)throw Error('Select an unfinished evolution route first');
+ if(value===''||value==null){const {evolutionCashEstimate,...rest}=project;return rest}
+ const cash=checked(value);if(!Number.isSafeInteger(cash)||cash>1e9)throw Error('Enter a whole Pokéyen estimate');
+ return {...project,evolutionCashEstimate:cash};
+}
+return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
