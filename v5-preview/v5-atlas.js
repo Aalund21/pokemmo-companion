@@ -50,6 +50,21 @@ function huntZones(maps,idx,{query='',region='',method='',horde='all',season=''}
 }
  function services(maps,kind=''){const kinds=['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];return destinations(maps,[],{}).filter(x=>kinds.includes(x.kind)&&(!kind||x.kind===kind)&&x.hasGrid)}
 function nearestService(maps,kind,route){const rows=services(maps,kind);if(rows.length>100)throw Error('Choose a more specific service type or fewer maps (100 candidates maximum)');let best=null,unreachable=0;for(const x of rows){const r=route(x);if(r?.status!=='Connected'){unreachable++;continue}if(!best||r.steps.length<best.result.steps.length)best={destination:x,result:r}}return {best,unreachable,total:rows.length}}
+function encounterCoverage(maps,idx,T){
+ const regions=new Map(),rows=[],zones=new Map(),titles=new Map(),norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' '),areaKey=(r,a)=>JSON.stringify([norm(r),norm(a)]);
+ for(const m of maps){const title=areaKey(m.region,m.title),hits=titles.get(title)||[];hits.push({id:m.id,title:m.title,floor:m.floor||''});titles.set(title,hits);
+  const g=m.tileGrid;if(!g)continue;try{T.validate(g)}catch{continue}
+  for(const z of m.encounterZones||[]){const e=idx.get(z.key);if(!e||e.region!==m.region||z.revision!==(g.revision??null))continue;
+   if(![z.left,z.right,z.top,z.bottom,z.accessCol,z.accessRow].every(Number.isInteger)||z.left<0||z.top<0||z.right<z.left||z.bottom<z.top||z.right>=g.cols||z.bottom>=g.rows||z.accessCol<0||z.accessRow<0||z.accessCol>=g.cols||z.accessRow>=g.rows)continue;
+   const cell=g.cells[z.accessRow*g.cols+z.accessCol],hits=zones.get(z.key)||[];hits.push({mapId:m.id,label:z.label,accessTerrain:cell,accessReviewed:!['unknown','blocked'].includes(cell)&&!T.terrain[cell]?.complex});zones.set(z.key,hits)
+  }
+ }
+ for(const e of idx.values()){const mapped=zones.get(e.key)||[],candidates=titles.get(areaKey(e.region,e.area))||[],status=mapped.some(z=>z.accessReviewed)?'Zone with reviewed access tile':mapped.length?'Zone needs access review':candidates.length?'Matching map title only':'No linked zone or matching map title',r={key:e.key,region:e.region,area:e.area,method:e.method,species:new Set(e.rows.map(x=>x.speciesId)).size,status,zones:mapped,candidates};rows.push(r);
+ const stats=regions.get(e.region)||{region:e.region,methods:0,areas:new Set(),linked:0,reviewedAccess:0,needsAccess:0,titleOnly:0,missing:0};stats.methods++;stats.areas.add(e.area);if(mapped.length){stats.linked++;if(mapped.some(z=>z.accessReviewed))stats.reviewedAccess++;else stats.needsAccess++}else if(candidates.length)stats.titleOnly++;else stats.missing++;regions.set(e.region,stats);
+ }
+ rows.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method));
+ return {rows,regions:[...regions.values()].map(x=>({...x,areas:x.areas.size})).sort((a,b)=>a.region.localeCompare(b.region))};
+}
  function audit(maps,links,T,{plots=[],sightings=[],encounters=null}={}){
  const by=new Map(maps.map(m=>[m.id,m])),issues=[],rows=[],plotIds=new Set(plots.map(p=>p.id)),sightingIds=new Set(sightings.map(s=>s.id)),linked=new Set(),validPlots=new Map(),totals={maps:maps.length,grids:0,tiles:0,reviewed:0,unknown:0,markers:0,validConnections:0,staleConnections:0,unlinkedPortals:0,unresolvedPlots:0,unresolvedZones:0,missingSightings:0};
  const key=p=>JSON.stringify([p.mapId,p.col,p.row,p.kind,p.label,p.revision??null]);
@@ -60,8 +75,8 @@ function nearestService(maps,kind,route){const rows=services(maps,kind);if(rows.
  for(const z of m.encounterZones||[]){if(z.revision!==(g.revision??null)||encounters&&!encounters.has(z.key)){totals.unresolvedZones++;issue(m,'Encounter','Stale grid or missing encounter reference: '+z.label)}}
  for(const p of m.plotLinks||[]){if(p.revision!==(g.revision??null)||!plotIds.has(p.plotId)){totals.unresolvedPlots++;issue(m,'Plot','Stale grid or missing plot: '+p.plotId);continue}if(validPlots.has(p.plotId)){totals.unresolvedPlots++;issue(m,'Plot','Duplicate mapped plot: '+p.plotId)}else validPlots.set(p.plotId,m.id)}
  }
- return {totals,rows,issues,unmappedPlots:plots.filter(p=>!validPlots.has(p.id)).length,encounterReferencesChecked:!!encounters};
+ return {totals,rows,issues,unmappedPlots:plots.filter(p=>!validPlots.has(p.id)).length,encounterReferencesChecked:!!encounters,encounterCoverage:encounters?encounterCoverage(maps,encounters,T):null};
 }
- return {audit,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+ return {audit,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
