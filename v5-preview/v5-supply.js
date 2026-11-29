@@ -33,5 +33,28 @@ function availableStock(stock,requests,excludeSource){
  const quantities={},prices={};for(const row of stock){const k=whole(row.id,0,1e9);if(Object.hasOwn(quantities,k))throw Error('Duplicate stock item');quantities[k]=Math.max(0,whole(row.qty,0,1e9)-(reserved.get(k)||0));if(row.price!=null)prices[k]=whole(row.price,0,1e9)}
  return {stock:quantities,prices};
 }
-return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock};
+function projectSource(project){if(typeof project?.id!=='string'||!project.id||project.id.length>80)throw Error('Invalid breeding project ID');return 'breeding-project:'+project.id}
+function remainingBreedingNeeds(project){
+ const completed=new Set((project.completedSteps||[]).map(x=>x.stepId)),names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;const steps=new Set();
+ function walk(t,id){
+  if(++count>63||!t)throw Error('Invalid breeding tree');
+  if(t.kind==='owned'||t.kind==='market')return;
+  if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');
+  steps.add(id);
+  for(const i of t.items){if(i!==-2&&i!==-1&&(!Number.isInteger(i)||i<0||i>5))throw Error('Unknown breeding item');if(!completed.has(id)&&i!==-1)out.push({name:i===-2?'Everstone':names[i],qty:1})}
+  t.parents.forEach((p,i)=>walk(p,id+'.'+i));
+ }
+ walk(project.tree,'root');
+ if(steps.size!==project.steps||completed.size!==(project.completedSteps||[]).length||[...completed].some(id=>!steps.has(id)))throw Error('Invalid breeding project progress');
+ return out;
+}
+function syncBreedingRequest(requests,project,items,{enable=false,at=Date.now()}={}){
+ const source=projectSource(project),existing=requests.find(x=>x.source===source);
+ if(!enable&&!existing)return requests;
+ const next=snapshot(source,'Remaining breeding: '+project.targetName,remainingBreedingNeeds(project),items,at);
+ const rows=requests.filter(x=>x.source!==source);
+ if(rows.length>=100)throw Error('Maximum 100 requests');
+ return [...rows,next];
+}
+return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,syncBreedingRequest};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;

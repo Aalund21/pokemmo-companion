@@ -3,3 +3,21 @@ test('shared inventory deducted once across planner snapshots',()=>{const a=A.sn
 test('breeding tree counts actual items, not leaves or fees',()=>{const leaf={kind:'owned'},tree={kind:'breed',items:[0,-2],parents:[leaf,{kind:'breed',items:[0,-1],parents:[leaf,{kind:'market'}]}]};eq(A.resolve(A.breedingNeeds(tree),items),[{id:3,qty:2},{id:2,qty:1}]);eq(A.shopping([A.setStock({id:3,qty:2,price:''},items,1)],[A.snapshot('b','Breed',[{id:3,qty:2}],items,1)],items).total,0)});
 
 test('available shared inventory reserves other requests but excludes prior crafting request',()=>{const stock=[{id:1,qty:10,price:20},{id:2,qty:3,price:null}],requests=[{source:'crafting',needs:[{id:1,qty:8}]},{source:'hunting',needs:[{id:1,qty:4},{id:2,qty:5}]}];eq(A.availableStock(stock,requests,'crafting'),{stock:{1:6,2:0},prices:{1:20}});eq(stock[0].qty,10)});
+
+test('linked breeding requirements track unfinished steps and remain separate per project',()=>{
+ const A=require('../v5-supply.js'),assert=require('node:assert/strict'),items=[{id:1,name:'Power Weight'},{id:2,name:'Power Bracer'},{id:3,name:'Everstone'}],leaf={kind:'owned'},tree={kind:'breed',items:[0,-2],parents:[{kind:'breed',items:[0,1],parents:[leaf,leaf]},leaf]},p={id:'p',targetName:'Target',steps:2,tree},q={...p,id:'q'},at=1000;
+ let rows=A.syncBreedingRequest([],p,items,{enable:true,at});
+ assert.deepEqual(rows[0].needs,[{id:1,qty:2},{id:3,qty:1},{id:2,qty:1}]);
+ rows=A.syncBreedingRequest(rows,q,items,{enable:true,at});
+ const partial={...p,completedSteps:[{stepId:'root.0'}]};
+ const updated=A.syncBreedingRequest(rows,partial,items,{at:2000});
+ assert.deepEqual(updated.find(x=>x.source===A.projectSource(p)).needs,[{id:1,qty:1},{id:3,qty:1}]);
+ assert.equal(updated.find(x=>x.source===A.projectSource(q)).needs.find(x=>x.id===1).qty,2);
+ assert.equal(rows.find(x=>x.source===A.projectSource(p)).needs.find(x=>x.id===1).qty,2);
+ const done=A.syncBreedingRequest(updated,{...p,completedSteps:[{stepId:'root.0'},{stepId:'root'}]},items);
+ assert.deepEqual(done.find(x=>x.source===A.projectSource(p)).needs,[]);
+ assert.equal(A.shopping([{id:1,qty:1,price:10}],done,items).rows.find(x=>x.id===1).buy,1);
+ assert.deepEqual(A.syncBreedingRequest([],partial,items),[]);
+ assert.throws(()=>A.remainingBreedingNeeds({...p,completedSteps:[{stepId:'bad'}]}),/progress/);
+ assert.equal(A.syncBreedingRequest(done,p,items).find(x=>x.source===A.projectSource(p)).needs.find(x=>x.id===1).qty,2);
+});
