@@ -29,15 +29,16 @@ function transition(policy,previous,x){
  return previous.region===x.region?{minutes:policy.sameMinutes,cost:policy.sameCost}:{minutes:policy.crossMinutes,cost:policy.crossCost};
 }
 function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,blocked=[],travel=null},R,S){
- start=num(start,1,8e15);hours=num(hours,1,24);const end=start+hours*H,w=S.availability(week),policy=travelPolicy(travel);
+ start=num(start,1,8e15);hours=num(hours,1,168);const end=start+hours*H,w=S.availability(week),policy=travelPolicy(travel);
  if(!Array.isArray(candidates)||candidates.length>200||new Set(candidates.map(x=>x.id)).size!==candidates.length)throw Error('Invalid or duplicate activity candidates');
- if(!Array.isArray(blocked)||blocked.length>500||blocked.some(x=>!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start>=x.end))throw Error('Invalid reserved time');
+ if(!Array.isArray(blocked)||blocked.length>2500||blocked.some(x=>!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start>=x.end))throw Error('Invalid reserved time');
  const pool=candidates.map(x=>{if(typeof x.id!=='string'||!x.id||typeof x.name!=='string')throw Error('Invalid activity');let minutes=num(x.minutes,1,720),reward=num(x.reward,0,1e9),cost=num(x.cost,0,1e9);if(!Number.isInteger(minutes))throw Error('Enter whole minutes');const maxRuns=num(x.maxRuns??1,1,20);if(!Number.isInteger(maxRuns))throw Error('Use whole run limits');if(maxRuns>1&&!R.kind(x.id)&&x.repeatable!==true)throw Error('Activity is not confirmed repeatable');const adjusted=rewardEstimate(x);return {...x,minutes,reward:adjusted.reward,cost:adjusted.cost,maxRuns,net:adjusted.net,bonus:adjusted.extra,boostCost:adjusted.boostCost}});
  const copied=Object.fromEntries(Object.entries(records||{}).map(([k,v])=>[k,{...v}])),used=new Map(),rows=[];let previous={region:policy?.origin||'',id:null};
  function eligible(x,t){if(R.kind(x.id))return R.evaluate(x,copied,eligibleIds,completedRegions,t).ready;return x.manual===true&&Number.isFinite(x.readyAt)&&x.readyAt<=t}
  function fits(minutes,t){let until=t+minutes*M;if(until>end||blocked.some(b=>t<b.end&&until>b.start))return false;for(let a=t;a<until;a+=M)if(!S.active(a,w))return false;return true}
  let t=Math.ceil(start/M)*M;
  while(t<end){
+  if(!S.active(t,w)){t+=M;continue}
   const ready=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).flatMap(x=>{const leg=transition(policy,previous,x);if(!leg)return [];const minutes=x.minutes+leg.minutes,net=x.net-leg.cost,battleStart=t+leg.minutes*M;if(net<=0||!eligible(x,battleStart)||!fits(minutes,t))return [];return [{x,leg,minutes,net,battleStart}]}).sort((a,b)=>b.net/b.minutes-a.net/a.minutes||b.net-a.net||a.x.id.localeCompare(b.x.id));
   if(!ready.length){t+=M;continue}
   const {x,leg,minutes,net,battleStart}=ready[0],finish=t+minutes*M;rows.push({id:x.id,name:x.name,region:x.region||'',fromRegion:previous.region,start:t,activityStart:battleStart,end:finish,minutes,activityMinutes:x.minutes,travelMinutes:leg.minutes,travelCost:leg.cost,reward:x.reward,cost:x.cost+leg.cost,net,bonus:x.bonus,boostCost:x.boostCost,individual:!!R.kind(x.id)});previous={id:x.id,region:x.region||''};
@@ -45,7 +46,7 @@ function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,
  }
  const minutes=rows.reduce((a,b)=>a+b.minutes,0),net=rows.reduce((a,b)=>a+b.net,0);
  const omitted=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).map(x=>({id:x.id,name:x.name,scheduled:used.get(x.id)||0,requested:x.maxRuns,reason:policy&&!x.region?'Region missing — set activity region':x.net<=0?'Nonpositive estimated net':R.kind(x.id)&&R.evaluate(x,copied,eligibleIds,completedRegions,end).locked?'Regional unlock unconfirmed':R.kind(x.id)&&!R.evaluate(x,copied,eligibleIds,completedRegions,end).ready?'Recorded rematch gate or cooldown not satisfied':!R.kind(x.id)&&(!x.manual||x.readyAt>end)?'Manual availability not confirmed':'No suitable free slot in this heuristic itinerary'}));
- return {rows,omitted,minutes,net,travelMinutes:rows.reduce((a,b)=>a+b.travelMinutes,0),travelCost:rows.reduce((a,b)=>a+b.travelCost,0),perHour:minutes?net*60/minutes:0};
+ return {rows,omitted,minutes,net,start,end,travelMinutes:rows.reduce((a,b)=>a+b.travelMinutes,0),travelCost:rows.reduce((a,b)=>a+b.travelCost,0),perHour:minutes?net*60/minutes:0};
 }
 function record(input,now=Date.now()){
  if(typeof input?.activityId!=='string'||!input.activityId.trim()||input.activityId.length>200||typeof input.id!=='string'||!input.id.trim()||input.id.length>200)throw Error('Invalid activity record identity');
@@ -72,6 +73,11 @@ function compareEfficiency(candidates,rotation=null){
  if(rotation&&rotation.reason===null&&Number.isFinite(rotation.netPerActiveHour))rows.push({id:'farm-rotation',name:'Farming rotation',minutes:rotation.activeMinutes,net:rotation.net,perHour:rotation.netPerActiveHour,cashPerHour:rotation.cashPerActiveHour,kind:'Farm forecast including seed stock change'});
  return rows.sort((a,b)=>b.perHour-a.perHour||String(a.id).localeCompare(String(b.id)));
 }
-return {plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
+function dailySummary(result){
+ if(!Number.isFinite(result.start)||!Number.isFinite(result.end)||result.end<=result.start||result.end-result.start>168*H||!Array.isArray(result.rows))throw Error('Invalid itinerary window');
+ const out=[];let t=result.start;while(t<result.end){const d=new Date(t),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();if(!Number.isFinite(next)||next<=t)throw Error('Invalid local day');const end=Math.min(next,result.end);out.push({start:t,end,minutes:0,net:0,completed:0,travelMinutes:0});t=end}
+ for(const r of result.rows){for(const d of out){const overlap=Math.max(0,Math.min(r.end,d.end)-Math.max(r.start,d.start))/M;if(overlap){d.minutes+=overlap;d.travelMinutes+=Math.max(0,Math.min(r.activityStart,d.end)-Math.max(r.start,d.start))/M}if(r.end>d.start&&r.end<=d.end){d.completed++;d.net+=r.net}}}return out;
+}
+return {dailySummary,plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ActivityPlan;
