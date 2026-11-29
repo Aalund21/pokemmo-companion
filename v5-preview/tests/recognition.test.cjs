@@ -48,3 +48,12 @@ test('transition evidence abstains on contradictory frames and rejects skipped i
  assert.equal(A.confirmTransition(input,[a,c],[],species).to.area,'Cave');
  assert.equal(A.transitionCandidates([a,r('Route 1',1,[0,0,.5,.5]),c]).length,1);
 });
+
+test('overlapping frames estimate directed translation and abstain on flat or repetitive frames',()=>{
+ const assert=require('node:assert/strict'),w=48,h=48,frame=(ox,oy)=>{const a=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const z=(((x+ox)*73856093)^((y+oy)*19349663))>>>0,i=(y*w+x)*4;a[i]=z&255;a[i+1]=(z>>>8)&255;a[i+2]=(z>>>16)&255;a[i+3]=255}return a},a=frame(0,0),b=frame(5,3),r=A.alignFrames(a,b,{width:w,height:h,maxShift:12});
+ assert.equal(r.status,'Candidate');assert.deepEqual([r.candidates[0].dx,r.candidates[0].dy],[5,3]);assert.equal(r.candidates[0].error,0);
+ const composed=A.composeFrames(a,b,w,h,5,3);assert.deepEqual([composed.width,composed.height],[53,51]);assert.equal(composed.different,0);assert.equal(composed.overlap,43*45);
+ assert.equal(A.alignFrames(new Uint8ClampedArray(a.length),new Uint8ClampedArray(a.length),{width:w,height:h}).status,'Insufficient texture');
+ const stripe=frame(0,0);for(let i=0;i<stripe.length;i+=4){stripe[i]=stripe[i+1]=stripe[i+2]=(Math.floor(i/4)%w)%2*255}assert.notEqual(A.alignFrames(stripe,stripe,{width:w,height:h,maxShift:8}).status,'Candidate');
+ assert.throws(()=>A.composeFrames(a,b,w,h,48,0));
+});

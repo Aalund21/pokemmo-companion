@@ -110,6 +110,34 @@ function confirmTransition(input,reviews,existing,species){
  if(existing.some(x=>x.fromKey===fromKey&&x.toKey===toKey||x.sessionId===a.sessionId&&a.seconds<x.last&&b.seconds>x.first))throw Error('Overlapping transition already recorded');
  return {fromKey,toKey,sessionId:a.sessionId,first:a.seconds,last:b.seconds,from:identity('location',a.identity.input,species),to:identity('location',b.identity.input,species),kind,note,method:'Manually reviewed direct transition'};
 }
-return {transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Estimate a translation only, at the same scale, using bounded RGB overlap.
+function alignFrames(a,b,{width,height,maxShift=16,minOverlap=.55,maxError=.075,minMargin=.012}={}){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<16||height<16||width>128||height>128||a?.length!==width*height*4||b?.length!==a.length||!Number.isInteger(maxShift)||maxShift<1||maxShift>32||maxShift>=Math.min(width,height)||![minOverlap,maxError,minMargin].every(Number.isFinite)||minOverlap<.4||minOverlap>1||maxError<0||maxError>1||minMargin<0||minMargin>1)throw Error('Invalid alignment dimensions or settings');
+ const ranks=[],total=width*height;
+ // Low texture is not evidence of a unique alignment.
+ function texture(p){let sum=0,n=0;for(let y=0;y<height-1;y++)for(let x=0;x<width-1;x++){const i=(y*width+x)*4;for(let k=0;k<3;k++){sum+=Math.abs(p[i+k]-p[i+4+k])+Math.abs(p[i+k]-p[i+width*4+k]);n+=2}}return sum/(255*n)}
+ if(Math.min(texture(a),texture(b))<.012)return {status:'Insufficient texture',candidates:[]};
+ for(let dy=-maxShift;dy<=maxShift;dy++)for(let dx=-maxShift;dx<=maxShift;dx++){
+  const left=Math.max(0,dx),right=Math.min(width,width+dx),top=Math.max(0,dy),bottom=Math.min(height,height+dy),overlap=(right-left)*(bottom-top)/total;
+  if(overlap<minOverlap)continue;
+  let err=0,n=0;
+  for(let y=top;y<bottom;y+=2)for(let x=left;x<right;x+=2){const i=(y*width+x)*4,j=((y-dy)*width+x-dx)*4;for(let k=0;k<3;k++)err+=Math.min(128,Math.abs(a[i+k]-b[j+k]));n+=3}
+  ranks.push({dx,dy,overlap,error:err/(n*255)});
+ }
+ ranks.sort((a,b)=>a.error-b.error||b.overlap-a.overlap||a.dy-b.dy||a.dx-b.dx);
+ const best=ranks[0],second=ranks.find(x=>Math.abs(x.dx-best.dx)>1||Math.abs(x.dy-best.dy)>1);
+ return {status:!best?'No overlap':best.error>maxError?'No close alignment':!second||second.error-best.error<minMargin?'Ambiguous alignment':Math.abs(best.dx)===maxShift||Math.abs(best.dy)===maxShift?'Search boundary — review':'Candidate',candidates:ranks.slice(0,3),margin:second?second.error-best.error:null};
+}
+function composeFrames(a,b,width,height,dx,dy){
+ if(![width,height,dx,dy].every(Number.isInteger)||width<16||height<16||width>128||height>128||Math.abs(dx)>=width||Math.abs(dy)>=height||a?.length!==width*height*4||b?.length!==a.length)throw Error('Invalid frame composition');
+ const left=Math.min(0,dx),top=Math.min(0,dy),w=width+Math.abs(dx),h=height+Math.abs(dy),pixels=new Uint8ClampedArray(w*h*4),conflict=new Uint8Array(w*h);let overlap=0,different=0;
+ for(const [frame,ox,oy] of [[a,-left,-top],[b,dx-left,dy-top]])for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=(y*width+x)*4,j=((y+oy)*w+x+ox)*4;
+  if(pixels[j+3]){overlap++;if(Math.max(...[0,1,2].map(k=>Math.abs(pixels[j+k]-frame[i+k])))>35){conflict[j/4]=1;different++}continue}
+  pixels.set(frame.subarray(i,i+4),j);
+ }
+ return {width:w,height:h,pixels,conflict,overlap,different};
+}
+return {alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
