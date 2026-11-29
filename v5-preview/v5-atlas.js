@@ -20,10 +20,10 @@ function markerStatus(p,records,now=Date.now()){
  if(Number.isFinite(s.ends)&&s.ends>0)return s.ends<=now?'Expired':'Reported active';
  return 'Expiry unknown';
 }
-function destinations(maps,records,{query='',kind='',region='',activeOnly=false,now=Date.now()}={}){
+function destinations(maps,records,{query='',kind='',region='',activeOnly=false,exactLabel=false,now=Date.now()}={}){
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
  const q=norm(query),rows=[];
- for(const m of maps){if(region&&m.region!==region)continue;for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(kind&&p.kind!==kind)continue;const status=markerStatus(p,records,now);if(activeOnly&&status!=='Reported active')continue;if(q&&!norm([p.label,p.kind,m.title,m.floor,m.region].join(' ')).includes(q))continue;
+ for(const m of maps){if(region&&m.region!==region)continue;for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(kind==='Pickups'?!['Item','Hidden item'].includes(p.kind):kind&&p.kind!==kind)continue;const status=markerStatus(p,records,now);if(activeOnly&&status!=='Reported active')continue;if(q&&(exactLabel?norm(p.label)!==q:!norm([p.label,p.kind,m.title,m.floor,m.region].join(' ')).includes(q)))continue;
  const s=p.sightingId?records.find(x=>x.id===p.sightingId):null;rows.push({mapId:m.id,index:i,label:p.label,kind:p.kind,region:m.region,title:m.title,floor:m.floor,x:p.x,y:p.y,status,ends:s?.ends>0?s.ends:null,routeAllowed:!['Caught','Expired','Sighting unavailable','Collected'].includes(status),hasGrid:!!m.tileGrid});
  }}
  return rows.sort((a,b)=>a.region.localeCompare(b.region)||a.title.localeCompare(b.title)||a.label.localeCompare(b.label)||a.index-b.index);
@@ -41,12 +41,19 @@ function encounterZone(map,input,idx){
  const label=String(input.label||'').trim();if(!label||label.length>100)throw Error('Enter a zone label');
  return {key:entry.key,label,left,top,right,bottom,accessCol,accessRow,revision:g.revision??null};
 }
-function huntZones(maps,idx,{query='',region='',method='',horde='all',season=''}={}){
+function huntZones(maps,idx,{query='',region='',area='',method='',horde='all',season='',speciesId=null}={}){
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim(),q=norm(query),out=[];
- for(const m of maps){if(region&&m.region!==region||!m.tileGrid)continue;for(let i=0;i<(m.encounterZones||[]).length;i++){const z=m.encounterZones[i],e=idx.get(z.key);if(!e||e.region!==m.region||z.revision!==(m.tileGrid.revision??null)||method&&e.method!==method)continue;
- const rows=e.rows.filter(x=>(!q||norm(x.name).includes(q)||String(x.speciesId)===q)&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));
+ for(const m of maps){if(region&&m.region!==region||!m.tileGrid)continue;for(let i=0;i<(m.encounterZones||[]).length;i++){const z=m.encounterZones[i],e=idx.get(z.key);if(!e||e.region!==m.region||z.revision!==(m.tileGrid.revision??null)||method&&e.method!==method||area&&e.area!==area)continue;
+ const rows=e.rows.filter(x=>(speciesId===null?(!q||norm(x.name).includes(q)||String(x.speciesId)===q):x.speciesId===speciesId)&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));
  if(rows.length)out.push({mapId:m.id,index:i,label:z.label,area:e.area,region:e.region,method:e.method,rows,point:{mapId:m.id,col:z.accessCol,row:z.accessRow}})}}
  return out;
+}
+function huntReference(idx,filters={}){
+ const {query='',region='',area='',method='',horde='all',season='',speciesId=null}=filters,norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim(),q=norm(query),out=[];
+ for(const e of idx.values()){if(region&&e.region!==region||area&&e.area!==area||method&&e.method!==method)continue;
+ const rows=e.rows.filter(x=>(speciesId===null?(!q||norm(x.name).includes(q)||String(x.speciesId)===q):x.speciesId===speciesId)&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));
+ if(rows.length)out.push({...e,rows});}
+ return out.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method));
 }
  function services(maps,kind=''){const kinds=['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];return destinations(maps,[],{}).filter(x=>kinds.includes(x.kind)&&(!kind||x.kind===kind)&&x.hasGrid)}
 function nearestService(maps,kind,route){const rows=services(maps,kind);if(rows.length>100)throw Error('Choose a more specific service type or fewer maps (100 candidates maximum)');let best=null,unreachable=0;for(const x of rows){const r=route(x);if(r?.status!=='Connected'){unreachable++;continue}if(!best||r.steps.length<best.result.steps.length)best={destination:x,result:r}}return {best,unreachable,total:rows.length}}
@@ -77,6 +84,6 @@ function encounterCoverage(maps,idx,T){
  }
  return {totals,rows,issues,unmappedPlots:plots.filter(p=>!validPlots.has(p.id)).length,encounterReferencesChecked:!!encounters,encounterCoverage:encounters?encounterCoverage(maps,encounters,T):null};
 }
- return {audit,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+ return {audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

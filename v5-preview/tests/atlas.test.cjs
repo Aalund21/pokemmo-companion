@@ -24,3 +24,10 @@ test('official encounter coverage separates missing maps, candidate titles, revi
  const badZone={...m,encounterZones:[{...zone('Grass',0),accessCol:99}]};eq(a.encounterCoverage([badZone],idx,T).regions.find(x=>x.region==='Unova').linked,0);
  eq(a.audit([m],[],T,{encounters:idx}).encounterCoverage.rows.length,4);
 });
+
+test('atlas acquisition jumps preserve exact species and area; unmatched official groups remain searchable',()=>{
+ const idx=a.encounterIndex([{id:1,name:'One',locations:[{region_name:'Unova',location_name:'Route 1',type:'Grass'},{region_name:'Unova',location_name:'Route 10',type:'Grass'}]},{id:10,name:'Ten',locations:[{region_name:'Unova',location_name:'Route 1',type:'Grass'}]}]);
+ const m={id:'m',region:'Unova',title:'Route 1',tileGrid:{cols:2,rows:2,revision:'r'},markers:[a.marker({x:0,y:0},'Item','Potion'),a.marker({x:1,y:1},'Hidden item','Potion'),a.marker({x:0,y:1},'NPC','Potion'),a.marker({x:1,y:0},'Item','Super Potion')]};
+ m.encounterZones=[a.encounterZone(m,{key:JSON.stringify(['Unova','Route 1','Grass']),label:'Grass',left:0,right:1,top:0,bottom:1,accessCol:0,accessRow:0},idx)];
+ eq(a.huntReference(idx,{speciesId:1}).length,2);eq(a.huntReference(idx,{speciesId:1,area:'Route 1'})[0].rows.map(x=>x.speciesId),[1]);eq(a.huntZones([m],idx,{speciesId:1,area:'Route 10'}),[]);eq(a.huntZones([m],idx,{speciesId:10})[0].rows.map(x=>x.speciesId),[10]);eq(a.destinations([m],[],{kind:'Pickups',query:'Potion',exactLabel:true}).map(x=>x.kind),['Item','Hidden item']);eq(a.destinations([m],[],{kind:'Pickups',query:'Potion'}).length,3);
+});
