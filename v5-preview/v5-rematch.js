@@ -16,5 +16,15 @@ function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now
   if(gate)return {label:'Other wins required',cl:'waiting',next:0,gate,ready:false,locked:false};
   return {label:'Eligible by recorded rules',cl:'ready',next:0,gate:0,ready:true,locked:false};
 }
-const api={kind,evaluate};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+function registration(route,trainer,activities){
+ const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(!route?.region||!route.name||!trainer?.name||kind(trainer.id)!=='trainer'||trainer.rematchListed!==true)throw Error('Choose a source-listed rematchable trainer');
+ const sameId=activities.filter(a=>a.id===trainer.id);
+ if(sameId.length)return {status:sameId.length===1?'Registered':'Conflicting identity',matches:sameId.map(a=>a.id),activity:null};
+ const sameName=activities.filter(a=>kind(a.id)==='trainer'&&a.region===route.region&&norm(a.name)===norm(trainer.name));
+ const locationMatch=sameName.filter(a=>norm(a.location)===norm(route.name)||norm(a.location)===norm(route.name+' '+(trainer.location||trainer.floor||'')));
+ if(sameName.length)return {status:locationMatch.length===1?'Possible existing record':'Review same-name records',matches:sameName.map(a=>a.id),activity:null};
+ return {status:'Not registered',matches:[],activity:{id:trainer.id,name:trainer.name,location:route.name,region:route.region,frequency:'6h',mode:'rolling',hours:6,eligible:true,note:route.region+' · '+route.name+' · Player-confirmed rematchable trainer',url:route.source?.url||'',routeCheckpoint:JSON.stringify([route.id,'trainers',trainer.id])}};
+}
+const api={kind,evaluate,registration};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
