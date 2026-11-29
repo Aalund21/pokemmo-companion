@@ -92,6 +92,30 @@ function applyYield(crop,stat,mode='average'){
  if(extract>maximum)throw Error('Reduce reserved extraction to '+maximum+' berries or less before applying this yield');
  return {...crop,berryYield:value,yieldEvidence:{berry:stat.berry,cycles:stat.cycles,mode,sample:stat.sample||'successful harvests',region:stat.region||'',location:stat.location||'',value}};
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis};
+function mapPlot(m,input,plots,maps=[]){
+ const p=plots.find(x=>x.id===input.plotId),g=m.tileGrid;
+ if(!p||!g||p.region!==m.region||input.confirmed!==true)throw Error('Confirm the registered plot on a map in its region');
+ const coords=['col','row','accessCol','accessRow'].map(k=>Number(input[k]));
+ if(coords.some((v,i)=>!Number.isInteger(v)||v<0||v>=(i%2?g.rows:g.cols)))throw Error('Coordinates outside map');
+ const [col,row,accessCol,accessRow]=coords;
+ if(Math.abs(col-accessCol)+Math.abs(row-accessRow)!==1)throw Error('Confirm an adjacent interaction tile');
+ if(maps.some(x=>x.id!==m.id&&(x.plotLinks||[]).some(l=>l.plotId===p.id&&l.revision===(x.tileGrid?.revision??null)&&x.tileGrid)))throw Error('Plot already linked on another current map; remove that link first');
+ const links=(m.plotLinks||[]).filter(l=>l.plotId!==p.id);
+ if(links.some(l=>l.revision===(g.revision??null)&&l.col===col&&l.row===row))throw Error('Another plot occupies this tile');
+ return [...links,{plotId:p.id,col,row,accessCol,accessRow,revision:g.revision??null}];
+}
+function mappedPlots(maps,plots,observations=[]){
+ const by=new Map(plots.map(p=>[p.id,p])),latest=new Map(),rows=[];
+ for(const o of observations){if(!latest.has(o.plotId)||latest.get(o.plotId).at<=o.at)latest.set(o.plotId,o)}
+ for(const m of maps){const g=m.tileGrid;if(!g)continue;for(const l of m.plotLinks||[]){const p=by.get(l.plotId);if(!p||p.region!==m.region||l.revision!==(g.revision??null))continue;if([l.col,l.row,l.accessCol,l.accessRow].some((v,i)=>!Number.isInteger(v)||v<0||v>=(i%2?g.rows:g.cols))||Math.abs(l.col-l.accessCol)+Math.abs(l.row-l.accessRow)!==1)continue;
+ const o=latest.get(p.id);rows.push({id:p.id,label:p.location+' · '+p.patch+' / '+p.position,region:p.region,stage:o?.stage||'Unknown',moisture:o?.moisture||'Unknown',observedAt:o?.at??null,plot:{col:l.col,row:l.row},point:{mapId:m.id,col:l.accessCol,row:l.accessRow},required:true})}}
+ const counts=new Map();for(const r of rows)counts.set(r.id,(counts.get(r.id)||0)+1);return rows.filter(r=>counts.get(r.id)===1);
+}
+function visitEstimate(result,stepSeconds,actionSeconds){
+ const step=Number(stepSeconds),action=Number(actionSeconds);if(!Number.isFinite(step)||step<=0||step>600||!Number.isFinite(action)||action<0||action>600)throw Error('Invalid movement or interaction time');
+ const moves=Math.max(0,result.steps.length-1),visits=result.completed;
+ return {moves,visits,seconds:moves*step+visits*action,complete:result.status==='Connected'&&visits===result.total};
+}
+return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
