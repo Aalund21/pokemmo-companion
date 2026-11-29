@@ -1,0 +1,12 @@
+/* Local crafting calculation, no bundled recipes or prices. */
+const V5Craft=(function crafting(){
+ const integer=(x,min,max)=>{if(!Number.isSafeInteger(x)||x<min||x>max)throw Error('Invalid whole number');return x};
+ const id=x=>integer(x,0,1000000000);
+ function recipe(r){id(r.output);integer(r.yield,1,1000000);integer(r.fee,0,1000000000);if(!Array.isArray(r.ingredients)||!r.ingredients.length||r.ingredients.length>50||!String(r.source||'').trim())throw Error('Ingredients and source required');const seen=new Set();for(const i of r.ingredients){id(i.id);integer(i.qty,1,1000000);if(i.id===r.output||seen.has(i.id))throw Error('Duplicate or self ingredient');seen.add(i.id)}return r}
+ function plan({target,quantity,recipes,stock={},prices={}}){id(target);integer(quantity,1,1000000);if(!Array.isArray(recipes)||recipes.length>1000)throw Error('Invalid recipe list');const map=new Map();for(const r of recipes){recipe(r);if(map.has(r.output))throw Error('Select one recipe per output');map.set(r.output,r)}let remaining=new Map(Object.entries(stock).map(([k,v])=>[id(Number(k)),integer(v,0,1000000000)])),used=new Map(),buy=new Map(),steps=[],fees=0,operations=0;
+ const add=(m,k,n)=>m.set(k,integer((m.get(k)||0)+n,0,1000000000));
+ function need(k,n,chain){if(++operations>10000||chain.length>40)throw Error('Crafting tree exceeds limits');integer(n,0,1000000000);let have=remaining.get(k)||0,take=Math.min(have,n);remaining.set(k,have-take);add(used,k,take);n-=take;if(!n)return;let r=map.get(k);if(!r){add(buy,k,n);return}if(chain.includes(k))throw Error('Circular crafting dependency');let batches=Math.ceil(n/r.yield);for(const i of r.ingredients)need(i.id,integer(i.qty*batches,1,1000000000),[...chain,k]);let made=integer(batches*r.yield,1,1000000000);add(remaining,k,made-n);fees=integer(fees+batches*r.fee,0,Number.MAX_SAFE_INTEGER);steps.push({output:k,batches,made,fee:batches*r.fee,source:r.source})}
+ need(target,quantity,[]);let unknown=[],knownCost=fees;for(const [k,n] of buy){let p=prices[k];if(p===undefined||p===null||p===''){unknown.push(k);continue}integer(p,0,1000000000);knownCost=integer(knownCost+p*n,0,Number.MAX_SAFE_INTEGER)}return {steps,used:Object.fromEntries(used),buy:Object.fromEntries(buy),remaining:Object.fromEntries(remaining),fees,knownCost,total:unknown.length?null:knownCost,unknown}}
+ return {recipe,plan};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=V5Craft;
