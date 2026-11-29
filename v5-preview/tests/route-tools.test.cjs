@@ -180,3 +180,17 @@ test('repeatable gathering permits revisits without clearing progress and exclud
  assert.throws(()=>A.validateObjectiveSelection(choice,[JSON.stringify(['m',3])]),/unavailable/);
  assert.equal(A.objectiveAllowed({...links[0],valid:false},'gather'),false);
 });
+
+test('linked objective field access uses destination region and explicit bike aliases without guessing unknown requirements',()=>{
+ const assert=require('node:assert/strict'),r={id:'r',region:'Sinnoh',name:'Gate',items:[{id:'a',name:'TM',kind:'item',requires:['Rock Smash','Bicycle']},{id:'b',name:'Gift',kind:'gift',requires:[],requirementsUnknown:true},{id:'c',name:'Stone',kind:'item',requires:[],alternativeRequires:[['Cut'],['Surf']]}],trainers:[{id:'t',name:'Trainer',requires:['Cut']},{id:'u',name:'Unknown'}]},link=(kind,id)=>({valid:true,kind,route:r,entry:r[kind].find(x=>x.id===id)});
+ assert.equal(A.objectiveAccess(link('items','a'),['rock smash','Bike']).allowed,true);
+ assert.equal(A.objectiveAccess(link('items','a'),{byRegion:{Kanto:['Rock Smash','Bike'],Sinnoh:['Bike']}}).allowed,false);
+ assert.equal(A.objectiveAccess(link('items','a'),{byRegion:{Sinnoh:['Rock Smash','Bike']}}).allowed,true);
+ assert.equal(A.objectiveAccess(link('items','b'),[]).status,'Requirements unknown');
+ assert.equal(A.objectiveAccess(link('items','c'),['Surf']).allowed,true);
+ assert.equal(A.objectiveAccess(link('trainers','t'),[]).allowed,false);
+ assert.equal(A.objectiveAccess(link('trainers','u'),[]).status,'Requirements unknown');
+ assert.equal(A.objectiveAccess(null,[]).allowed,true);
+ assert.equal(A.objectiveAccess({valid:false},[]).allowed,false);
+ assert.deepEqual(A.objectiveFieldRequirements([r]).sort(),['Bike','Cut','Rock Smash','Surf']);
+});

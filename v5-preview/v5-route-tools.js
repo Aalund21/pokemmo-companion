@@ -69,6 +69,18 @@ function mappedObjectives(routes,maps,checks){
  for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.routeAllowed=false;x.duplicate=true}
  return out;
 }
+function abilityKey(value){const s=norm(value);return s==='bicycle'?'bike':s}
+function objectiveAccess(link,available){
+ if(!link?.valid)return {status:'Unlinked or invalid objective',options:[],missing:[],allowed:!link};
+ const e=link.entry,region=link.route.region,abilities=Array.isArray(available)?available:available?.byRegion?.[region]||[];
+ const kind=link.kind||checkpoint([link.route],link.key)?.kind;
+ const ref=kind==='trainers'?{...e,requires:e.requires??null}:e;
+ const z=requirementStatus(ref,abilities);return {...z,allowed:z.status==='Listed field access met',region};
+}
+function objectiveFieldRequirements(routes){
+ const seen=new Map();for(const r of routes)for(const e of [...r.items,...r.trainers])for(const x of [...(e.requires||[]),...(e.alternativeRequires||[]).flat()])if(typeof x==='string'&&x.trim())seen.set(abilityKey(x),abilityKey(x)==='bike'?'Bike':x);
+ return [...seen.values()];
+}
 function objectiveAllowed(link,mode='completion'){
  if(!link)return mode!=='gather';
  if(!link.valid||link.conflict||link.excluded)return false;
@@ -100,7 +112,7 @@ function requirementStatus(entry,available=null){
  if(entry.requirementsUnknown===true||!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
  const options=(alternatives||[[]]).map(a=>[...new Set([...common,...a])]);
  if(available===null)return {status:'Not evaluated',options,missing:[]};
- const access=new Set(available),missing=options.map(a=>a.filter(x=>!access.has(x))),status=missing.some(a=>a.length===0)?'Listed field access met':'Listed field access missing';
+ const access=new Set(available.map(abilityKey)),missing=options.map(a=>a.filter(x=>!access.has(abilityKey(x)))),status=missing.some(a=>a.length===0)?'Listed field access met':'Listed field access missing';
  return {status,options,missing};
 }
 function accessItems(routes,available=null,{region='',query='',filter='all'}={}){
@@ -132,6 +144,6 @@ function trainerReferences(routes,{region='',query='',filter='all',stage=''}={})
  rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
  }}return rows;
 }
-return {validate,acquisition,summary,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
