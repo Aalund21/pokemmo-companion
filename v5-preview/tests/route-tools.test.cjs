@@ -88,3 +88,12 @@ test('additional routes preserve regional identity, sourced battle variants and 
  assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='pond-potion'),['Surf']).status,'Listed field access met');
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('forest and cave references preserve distinct exits and unresolved gift access',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const ids=['johto:route-30','kanto:viridian-forest','hoenn:petalburg-woods','sinnoh:oreburgh-gate'],rows=ids.map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),31);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),14);assert.equal(rows.flatMap(r=>r.trainers).flatMap(t=>t.rematchStages||[]).length,11);
+ assert.equal(rows[0].trainers[0].rematchStages[0].team[0].level,100);assert.equal(rows[1].connections.length,2);assert.notEqual(rows[1].connections[0].direction,rows[1].connections[1].direction);
+ assert.equal(A.requirementStatus(rows[3].items.find(x=>x.id==='rock-smash'),[]).status,'Requirements unknown');assert.equal(A.requirementStatus(rows[3].items.find(x=>x.id==='focus-punch'),['Rock Smash','Surf']).status,'Listed field access missing');assert.equal(A.referencePath(routes,'sinnoh:jubilife-city','sinnoh:oreburgh-gate').steps.length,2);
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

@@ -62,7 +62,7 @@ function requirementStatus(entry,available=null){
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access list');
  const valid=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.trim().length>0);
  const common=entry.requires,alternatives=entry.alternativeRequires;
- if(!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
+ if(entry.requirementsUnknown===true||!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
  const options=(alternatives||[[]]).map(a=>[...new Set([...common,...a])]);
  if(available===null)return {status:'Not evaluated',options,missing:[]};
  const access=new Set(available),missing=options.map(a=>a.filter(x=>!access.has(x))),status=missing.some(a=>a.length===0)?'Listed field access met':'Listed field access missing';

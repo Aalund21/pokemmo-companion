@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:oreburgh-gate",
+  "region": "Sinnoh",
+  "name": "Oreburgh Gate",
+  "source": {
+    "title": "Oreburgh Gate — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Gate",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_Gate&oldid=66621",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Gate",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 203",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh City",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "location": "Ledge puzzle",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "earth-plate",
+      "name": "Earth Plate",
+      "location": "Western side of lake",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "rock-smash",
+      "name": "HM - Rock Smash",
+      "location": "Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "flash",
+      "name": "TM - Flash",
+      "location": "Water puzzle",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "focus-punch",
+      "name": "TM - Focus Punch",
+      "location": "Boulder puzzle across water",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf",
+        "Strength"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "reversal",
+      "name": "TM - Reversal",
+      "location": "Bicycle ramp puzzle",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf",
+        "Bicycle"
+      ],
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:oreburgh-gate:curtis",
+      "name": "Camper Curtis",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-gate:diana",
+      "name": "Picnicker Diana",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-gate:grant",
+      "name": "Veteran Grant",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 2720,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "floor": "B1F",
+      "notes": "Access across lake: Rock Smash, Surf and Strength listed."
+    }
+  ],
+  "navigationNotes": [
+    "Main corridor links Route 203 to Oreburgh; Rock Smash opens basement stairs.",
+    "Basement contains ledges, boulders, bike ramps and water; Surf bypasses much of the maze.",
+    "Rock Smash gift floor conflicts with basement access description; verify before assigning coordinates."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

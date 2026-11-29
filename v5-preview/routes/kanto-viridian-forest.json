@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:viridian-forest",
+  "region": "Kanto",
+  "name": "Viridian Forest",
+  "source": {
+    "title": "Viridian Forest — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_Forest",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_Forest",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "north exit",
+      "requires": []
+    },
+    {
+      "name": "Route 2",
+      "direction": "south exit",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "entry-antidote",
+      "name": "Antidote",
+      "location": "Large tree north of entrance, west side",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "nw-ball",
+      "name": "Poké Ball",
+      "location": "Northwest end of western grass path",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "se-super",
+      "name": "Super Potion",
+      "location": "Southeast of entry",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "doug-antidote",
+      "name": "Antidote",
+      "location": "Northwest of Doug",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "moss-potion",
+      "name": "Potion",
+      "location": "Moss rock clearing near north exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "sammy-potion",
+      "name": "Potion",
+      "location": "Westernmost grass tile near Sammy",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:viridian-forest:rick",
+      "name": "Bug Catcher Rick",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        },
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 45
+            }
+          ],
+          "listedReward": 540
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:viridian-forest:doug",
+      "name": "Bug Catcher Doug",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 168,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            }
+          ],
+          "listedReward": 528
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:viridian-forest:anthony",
+      "name": "Bug Catcher Anthony",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 192,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            }
+          ],
+          "listedReward": 528
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:viridian-forest:charlie",
+      "name": "Bug Catcher Charlie",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 168,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            }
+          ],
+          "listedReward": 540
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:viridian-forest:sammy",
+      "name": "Bug Catcher Sammy",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 216,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 44
+            }
+          ],
+          "listedReward": 540
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Both exits lead to separate parts of Route 2; exact portal locations must be mapped independently.",
+    "Northwestern moss rock supports Eevee's Leafeon evolution."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

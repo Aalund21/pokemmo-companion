@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-30",
+  "region": "Johto",
+  "name": "Route 30",
+  "source": {
+    "title": "Johto Route 30 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_30",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_30&oldid=66588",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_30",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 31",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Cherrygrove City",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "entry-potion",
+      "name": "Potion",
+      "location": "East of south entrance",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "flower-potion",
+      "name": "Potion",
+      "location": "Flower bed by Trainer Tips sign",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "green-apricorn",
+      "name": "Grn Apricorn",
+      "location": "Tree at southern house",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    },
+    {
+      "id": "apricorn-box",
+      "name": "Apricorn Box",
+      "location": "Man in southern house",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "location": "Above southern house",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "pink-apricorn",
+      "name": "Pnk Apricorn",
+      "location": "Tree west of Mr. Pokémon's home",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "mystery-egg",
+      "name": "Mystery Egg",
+      "location": "Mr. Pokémon's home",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "exp-share",
+      "name": "Exp. Share",
+      "location": "Exchange Red Scale with Mr. Pokémon",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "joey-hp-up",
+      "name": "HP Up",
+      "location": "Youngster Joey after a rematch victory",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-30:joey",
+      "name": "Youngster Joey",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 100
+            }
+          ],
+          "listedReward": 1600
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-30:mikey",
+      "name": "Youngster Mikey",
+      "team": [
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 39
+            }
+          ],
+          "listedReward": 624
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-30:don",
+      "name": "Bug Catcher Don",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 38
+            }
+          ],
+          "listedReward": 624
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Ledges permit southbound shortcuts; the east path passes a pond and grass.",
+    "The west branch opens after delivering the Mystery Egg to Elm.",
+    "A Cut tree near Mr. Pokémon connects the branches."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

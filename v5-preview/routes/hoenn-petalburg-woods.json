@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:petalburg-woods",
+  "region": "Hoenn",
+  "name": "Petalburg Woods",
+  "source": {
+    "title": "Petalburg Woods — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Woods",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_Woods&oldid=69677",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Woods",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 104",
+      "direction": "north exit",
+      "requires": []
+    },
+    {
+      "name": "Route 104",
+      "direction": "south exit",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "cut-ball",
+      "name": "Great Ball",
+      "location": "Northeast ledge above Miracle Seed NPC",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "devon-ball",
+      "name": "Great Ball",
+      "location": "Devon employee after Aqua Grunt battle",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "miracle-seed",
+      "name": "Miracle Seed",
+      "location": "NPC east of northern exit",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "oran",
+      "name": "Oran Berry",
+      "location": "Main section, below northwest corner",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "location": "Upper part of southwest recess",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "pecha",
+      "name": "Pecha Berry",
+      "location": "Above moss rock",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "hidden-ball",
+      "name": "Poké Ball",
+      "location": "Main section, below northwest corner",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "hidden-super",
+      "name": "Super Potion",
+      "location": "Bare tile in southeast grass",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "mushroom-ne",
+      "name": "TinyMushroom",
+      "location": "Northeast ledge by Miracle Seed NPC",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "mushroom-recess",
+      "name": "TinyMushroom",
+      "location": "Recess between Cut trees and Miracle Seed NPC",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:petalburg-woods:lyle",
+      "name": "Bug Catcher Lyle",
+      "team": [
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 3
+        }
+      ],
+      "listedReward": 48,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:petalburg-woods:aqua",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:petalburg-woods:james",
+      "name": "Bug Catcher James",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        },
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 21
+            },
+            {
+              "species": null,
+              "level": 20
+            },
+            {
+              "species": null,
+              "level": 20
+            },
+            {
+              "species": null,
+              "level": 19
+            }
+          ],
+          "listedReward": 336
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 30
+            },
+            {
+              "species": null,
+              "level": 28
+            }
+          ],
+          "listedReward": 480
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 37
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            }
+          ],
+          "listedReward": 624
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Route 104's northern and southern portions connect via the woods.",
+    "Cut opens optional eastern pickups. Moss rock supports Leafeon evolution."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}
