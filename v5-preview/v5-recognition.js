@@ -163,6 +163,23 @@ function appendMosaicFrame(frames,next,dx,dy,confirmed){
  const result=[...frames,f],mosaic=mosaicFrames(result);
  return {frames:result,mosaic};
 }
-return {mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Experimental temporal consensus. Never invent a color or fill an unobserved pixel.
+function mosaicConsensus(frames){
+ const r=mosaicFrames(frames),pixels=new Uint8ClampedArray(r.pixels),resolved=new Uint8Array(r.coverage.length),support=new Uint8Array(r.coverage.length);let recovered=0,unresolved=0;
+ // Evaluate only pixels where the conservative mosaic found a conflict.
+ for(let j=0;j<r.conflict.length;j++){
+  if(!r.conflict[j])continue;
+  const x=j%r.width+r.left,y=Math.floor(j/r.width)+r.top,colors=[];
+  for(const f of frames){const a=x-f.x,b=y-f.y;if(a<0||b<0||a>=f.width||b>=f.height)continue;const i=(b*f.width+a)*4;if(f.data[i+3]===255)colors.push([f.data[i],f.data[i+1],f.data[i+2]])}
+  const close=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]))<=18;
+  const ranked=colors.map((color,i)=>({color,i,votes:colors.filter(v=>close(color,v)).length})).sort((a,b)=>b.votes-a.votes||a.i-b.i),best=ranked[0];
+  // Three observations and at least 75% agreement, with no materially different tied winner.
+  if(best&&best.votes>=3&&best.votes*4>=colors.length*3&&!ranked.some(z=>z.votes===best.votes&&!close(z.color,best.color))){
+   pixels.set([...best.color,255],j*4);resolved[j]=1;support[j]=best.votes;recovered++;
+  }else{pixels[j*4+3]=0;unresolved++}
+ }
+ return {...r,pixels,resolved,support,recovered,unresolved};
+}
+return {mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

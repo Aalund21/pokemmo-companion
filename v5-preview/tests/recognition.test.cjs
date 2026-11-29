@@ -66,3 +66,13 @@ test('multi-frame mosaic preserves signed origins, coverage, conflicts and undo 
  const changed=frame(4,5,-6);changed.data[0]=255-changed.data[0];const q=A.appendMosaicFrame(r.frames,changed,0,0,true);assert.equal(q.mosaic.different,1);
  assert.throws(()=>A.appendMosaicFrame(r.frames,c,0,0,true),/duplicate/);assert.throws(()=>A.appendMosaicFrame(r.frames,changed,0,0,false),/Confirm/);assert.throws(()=>A.appendMosaicFrame(r.frames,changed,23,0,true),/overlap/);
 });
+
+test('temporal consensus only recovers conflict pixels with repeated strong agreement',()=>{
+ const assert=require('node:assert/strict'),frame=(seconds,color)=>{const data=new Uint8ClampedArray(16*16*4);for(let i=0;i<data.length;i+=4){data.set([80,120,60,255],i)}data.set([...color,255],0);return {width:16,height:16,x:0,y:0,seconds,data}};
+ const a=frame(1,[230,10,10]),b=frame(2,[80,120,60]),c=frame(3,[82,120,61]),d=frame(4,[80,122,60]);
+ let r=A.mosaicConsensus([a,b,c]);assert.equal(r.recovered,0);assert.equal(r.unresolved,1);assert.equal(r.pixels[3],0);
+ r=A.mosaicConsensus([a,b,c,d]);assert.equal(r.recovered,1);assert.equal(r.support[0],3);assert.deepEqual(Array.from(r.pixels.slice(0,4)),[80,120,60,255]);assert.equal(r.conflict[0],1);assert.equal(r.resolved[0],1);
+ assert.equal(A.mosaicFrames([a,b,c,d]).pixels[0],230);
+ const e=frame(5,[230,10,10]);assert.equal(A.mosaicConsensus([a,b,c,d,e]).unresolved,1);
+ const f=frame(6,[80,120,60]);f.data[3]=0;assert.equal(A.mosaicConsensus([a,b,c,f]).recovered,0);
+});
