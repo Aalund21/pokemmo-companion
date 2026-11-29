@@ -198,6 +198,11 @@ function bulkHarvest(data,harvests,input){
  }
  return {...data,links};
 }
-return {beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function farmGroups(rows,plots){
+ const by=new Map(plots.map(p=>[p.id,p])),groups=new Map();
+ for(const r of rows){const p=by.get(r.id);if(!p)continue;const key=JSON.stringify([r.point.mapId,p.region,p.location,p.patch]),g=groups.get(key)||{key,mapId:r.point.mapId,label:p.region+' · '+p.location+' · '+p.patch,targets:[]};g.targets.push(r);groups.set(key,g)}
+ return [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
+}
+return {farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
