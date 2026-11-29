@@ -127,6 +127,12 @@ function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncou
  const a=sweep(targets),b=sweep(targets.slice().reverse()),best=b.completed>a.completed||b.completed===a.completed&&b.steps.length<a.steps.length?b:a;
  return {...best,terrain:routeTerrain(maps,best.steps,now),strategy:'Ordered bed sweep (forward/reverse comparison)'};
 }
-return {farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+function rectangle(g,input){
+ validate(g);const {left,top,right,bottom,mode}=input;index(g,{col:left,row:top});index(g,{col:right,row:bottom});
+ if(left>right||top>bottom||!types.includes(mode)||input.confirmed!==true)throw Error('Confirm an ordered rectangle and terrain type');
+ const cells=g.cells.slice(),changed=new Set();for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){const i=index(g,{col,row});if(input.overwrite!==true&&cells[i]!=='unknown')continue;if(cells[i]!==mode){cells[i]=mode;changed.add(i)}}
+ const next={...g,cells};if(g.obstacles)next.obstacles=g.obstacles.filter(o=>!changed.has(index(g,o)));return {grid:validate(next),changed:changed.size};
+}
+return {rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;

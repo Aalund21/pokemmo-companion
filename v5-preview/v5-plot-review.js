@@ -167,6 +167,37 @@ function routeBudget(snapshot,extraMinutes,now=Date.now()){
  if(minutes>120)throw Error('Visit exceeds the 120-minute planner limit; split the route into smaller batches');
  return {minutes,routeMinutes:snapshot.seconds/60,extraMinutes:Number(extraMinutes),visits:snapshot.visits,location:String(snapshot.location||''),at:snapshot.at,validUntil:snapshot.validUntil??null};
 }
-return {routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function beds(plots){
+ const by=new Map();for(const p of plots){const key=JSON.stringify([p.region,p.location,p.patch]);const b=by.get(key)||{key,label:[p.region,p.location,p.patch].join(' · '),plots:[]};b.plots.push(p);by.set(key,b)}return [...by.values()];
+}
+function bulkCare(data,input,now=Date.now()){
+ const bed=beds(data.plots).find(b=>b.key===input.key),kind=input.kind,cycle=str(input.cycle,80),at=Number(input.at);
+ if(!bed||input.confirmed!==true||!['Plant','Water'].includes(kind)||bed.plots.length>200||!Number.isFinite(at)||at<=0||at>now)throw Error('Confirm an actual action on all plots in this bed');
+ let observations=(data.observations||[]).slice(),care=(data.care||[]).slice(),completeCare=(data.completeCare||[]).slice();
+ const latest=new Map();for(const o of observations){if(!latest.has(o.plotId)||latest.get(o.plotId).at<=o.at)latest.set(o.plotId,o)}
+ for(const p of bed.plots){const base={...input,plotId:p.id,cycle,at,confirmed:true},last=latest.get(p.id),closed=(data.links||[]).some(x=>x.plotId===p.id&&x.cycle===cycle)||(data.losses||[]).some(x=>x.plotId===p.id&&x.cycle===cycle);
+ if(closed||last?.at>at)throw Error('Closed cycle or later observation: '+p.position);
+ if(kind==='Plant'){
+ if(observations.some(o=>o.plotId===p.id&&o.cycle===cycle))throw Error('Cycle reference already used: '+p.position);
+ if(last&&last.stage!=='Empty'&&!(data.links||[]).some(x=>x.plotId===p.id&&x.cycle===last.cycle)&&!(data.losses||[]).some(x=>x.plotId===p.id&&x.cycle===last.cycle))throw Error('Previous crop not confirmed cleared: '+p.position);
+ if(!String(input.berry||'').trim()||norm(input.berry)==='unknown')throw Error('Enter the planted berry');
+ observations=append(observations,observation({...base,stage:'Planted',moisture:'Unknown'},data.plots,now));
+ }else if(!last||last.cycle!==cycle||!['Planted','Growing','Mature'].includes(last.stage))throw Error('No matching active cycle: '+p.position);
+ care=careEvent(base,data.plots,observations,care,now);completeCare=completeCare.filter(x=>x.plotId!==p.id||x.cycle!==cycle);
+ }
+ return {...data,observations,care,completeCare};
+}
+function bulkHarvest(data,harvests,input){
+ const bed=beds(data.plots).find(b=>b.key===input.key),cycle=str(input.cycle,80),session=str(input.session,80);
+ if(!bed||input.confirmed!==true||typeof input.mapping!=='string'||input.mapping.length>20000)throw Error('Confirm individual harvest-to-plot matches');
+ const rows=input.mapping.split(/\r?\n/).filter(x=>x.trim()),seen=new Set();let links=(data.links||[]).slice();
+ if(!rows.length||rows.length>bed.plots.length)throw Error('Enter one plot position and event reference per line');
+ for(const line of rows){const parts=line.split('|').map(x=>x.trim());if(parts.length!==2||!parts[1])throw Error('Use plot position | event reference');const plot=bed.plots.find(p=>norm(p.position)===norm(parts[0]));if(!plot||seen.has(plot.id))throw Error('Unknown or repeated plot position');seen.add(plot.id);
+ if((data.losses||[]).some(l=>l.plotId===plot.id&&l.cycle===cycle))throw Error('Remove conflicting crop loss first');
+ links=linkHarvest(links,{plotId:plot.id,cycle,harvestKey:JSON.stringify([session,parts[1]]),confirmed:true},data.plots,data.observations,harvests);
+ }
+ return {...data,links};
+}
+return {beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
