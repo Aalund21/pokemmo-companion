@@ -4,6 +4,7 @@ const V5TilePath=(function(){
 const terrain={
  grass:{label:'Tall grass',encounter:true},'long-grass':{label:'Long grass',encounter:true},'cave-floor':{label:'Encounter cave floor',encounter:true},sand:{label:'Encounter sand',encounter:true},'safe-sand':{label:'Non-encounter sand'},'shallow-water':{label:'Walkable shallow water'},surf:{label:'Surf water',requires:['Surf'],encounter:true},'cut-tree':{label:'Cut tree',requires:['Cut']},'smash-rock':{label:'Rock Smash obstacle',requires:['Rock Smash']},'waterfall':{label:'Waterfall traversal',requires:['Surf','Waterfall'],encounter:true},'rock-climb':{label:'Rock Climb traversal',requires:['Rock Climb']},'strength-boulder':{label:'Strength boulder (unresolved)',complex:true},'ice-slide':{label:'Ice slide (unresolved)',complex:true},'whirlpool':{label:'Whirlpool (unresolved)',complex:true},'deep-water':{label:'Dive transition (unresolved)',complex:true},'bike-slope':{label:'Bike slope (unresolved)',complex:true},'mud':{label:'Mud / special movement (unresolved)',complex:true},'ledge':{label:'Ledge jump (unresolved)',complex:true},'dark-cave':{label:'Dark cave access',requires:['Flash']}
 };
+const specialRules={"Ledge jump":[],"Ice slide":[],"Strength crossing":["Strength"],"Dive":["Surf","Dive"],"Resurface":["Dive"],"Whirlpool":["Surf","Whirlpool"],"Bike slope":["Bike"],"Mud crossing":["Bike"],"Fly":["Fly"],"Teleport":["Teleport"],"Dig":["Dig"],"Other reviewed crossing":[]};
 const fieldAbilities=['Cut','Fly','Surf','Strength','Flash','Rock Smash','Waterfall','Dive','Rock Climb','Defog','Whirlpool','Bike','Teleport','Dig','Sweet Scent','Headbutt'];
 const types=['unknown','walk','blocked','north','east','south','west',...Object.keys(terrain)],dirs=[[0,-1,'north'],[1,0,'east'],[0,1,'south'],[-1,0,'west']];
 function create(cols,rows){cols=Number(cols);rows=Number(rows);if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>200||rows>200||cols*rows>20000)throw Error('Grid must have 1–200 rows/columns and at most 20,000 tiles');return {cols,rows,cells:Array(cols*rows).fill('unknown'),start:null,end:null,portals:[]}}
@@ -21,6 +22,11 @@ function portalRef(map,p){
  const g=validate(map.tileGrid);index(g,p);const found=g.portals.find(x=>x.col===p.col&&x.row===p.row);if(!found)throw Error('Choose a marked transition');
  return {mapId:map.id,revision:g.revision??null,col:p.col,row:p.row,kind:found.kind,label:found.label};
 }
+function specialLink(from,to,kind,requires,note,encounter=false){
+ if(!Object.hasOwn(specialRules,kind)||!Array.isArray(requires)||requires.length>20||requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80)||typeof note!=='string'||!note.trim()||note.length>500)throw Error('Review the crossing and provide instructions');
+ if(JSON.stringify([from.mapId,from.col,from.row])===JSON.stringify([to.mapId,to.col,to.row]))throw Error('Choose different departure and arrival tiles');
+ return {from,to,kind,requires:[...new Set([...specialRules[kind],...requires.map(x=>x.trim())])],note:note.trim(),encounter:encounter===true};
+}
 function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncounters=false){
  if(!Array.isArray(maps)||maps.length>100||!Array.isArray(links)||links.length>1000)throw Error('Navigation supports up to 100 grids and 1,000 connections');
  const by=new Map(),offsets=[];let size=0;
@@ -32,15 +38,16 @@ function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncou
  const adj=new Map();let stale=0,gated=0;
  for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id){stale++;continue}
  if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid transition requirements');
- if(l.requires.some(x=>!abilities.has(x.trim().toLowerCase()))){gated++;continue}
- if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push(b.id)}
+ const special=l.kind?specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter):null;
+ if((special?.requires||l.requires).some(x=>!abilities.has(x.trim().toLowerCase()))||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
+ if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special})}
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
- const prev=new Int32Array(size);prev.fill(-2);prev[s.id]=-1;const q=[s.id];
+ const prev=new Int32Array(size);prev.fill(-2);prev[s.id]=-1;const q=[s.id],via=new Map();
  function locate(id){let lo=0,hi=offsets.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(offsets[mid].offset<=id)lo=mid;else hi=mid}const m=offsets[lo];return {m,i:id-m.offset}}
- for(let n=0;n<q.length;n++){const id=q[n];if(id===t.id){const steps=[];for(let i=id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const segments=[];for(const p of steps){let last=segments[segments.length-1];if(!last||last.mapId!==p.mapId){last={mapId:p.mapId,points:[]};segments.push(last)}last.points.push({col:p.col,row:p.row})}return {status:'Connected',steps,segments,stale,gated,terrain:routeTerrain(maps,steps)}}
- const {m,i}=locate(id),p=point(m.g,i),type=m.g.cells[i];const visit=(entry,j)=>{const dest=entry.offset+j;if(prev[dest]===-2&&pass(entry,j)){prev[dest]=id;q.push(dest)}};
+ for(let n=0;n<q.length;n++){const id=q[n];if(id===t.id){const steps=[];for(let i=id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i]})}const segments=[];for(const p of steps){let last=segments[segments.length-1];if(!last||last.mapId!==p.mapId){last={mapId:p.mapId,points:[]};segments.push(last)}last.points.push({col:p.col,row:p.row})}return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps)}}
+ const {m,i}=locate(id),p=point(m.g,i),type=m.g.cells[i];const visit=(entry,j,special=null)=>{const dest=entry.offset+j;if(prev[dest]===-2&&pass(entry,j)){prev[dest]=id;if(special)via.set(dest,special);q.push(dest)}};
  for(const [dx,dy,d] of dirs){if(dirs.some(x=>x[2]===type)&&type!==d)continue;const col=p.col+dx,row=p.row+dy;if(col>=0&&row>=0&&col<m.g.cols&&row<m.g.rows)visit(m,row*m.g.cols+col)}
- for(const dest of adj.get(id)||[]){const a=locate(dest);visit(a.m,a.i)}
+ for(const edge of adj.get(id)||[]){const a=locate(edge.dest);visit(a.m,a.i,edge.special)}
  }
  return {status:'No confirmed cross-map path',steps:[],segments:[],stale,gated};
 }
@@ -59,13 +66,13 @@ function trainerRisk(g){
 function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncounters=false){
  if(!Array.isArray(targets)||targets.length>12||new Set(targets.map(t=>t.id)).size!==targets.length)throw Error('Select up to 12 distinct objectives');
  if(targets.some(t=>typeof t.id!=='string'||!t.id||typeof t.label!=='string'||!t.point))throw Error('Invalid objective');
- let current=from,pending=targets.slice(),legs=[],steps=[],omitted=[];
+ let current=from,pending=targets.slice(),legs=[],steps=[],omitted=[],crossings=[];
  const route=(a,b)=>multiFind(maps,links,a,b,unlocked,avoid,avoidEncounters);
  const finish=route(from,to);
  if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length};
  // All chosen objectives have an explicit checked interaction point; no assumption that a nearby tile is valid.
  const canFinish=new Map(pending.map(t=>[t.id,route(t.point,to).status==='Connected']));
- function append(r,label,id=null){legs.push({id,label,steps:r.steps.length-1});steps.push(...(steps.length?r.steps.slice(1):r.steps))}
+ function append(r,label,id=null){const offset=Math.max(0,steps.length-1);crossings.push(...(r.crossings||[]).map(x=>({...x,step:x.step+offset})));legs.push({id,label,steps:r.steps.length-1});steps.push(...(steps.length?r.steps.slice(1):r.steps))}
  while(pending.length){let choices=[];
   for(const t of pending){if(!canFinish.get(t.id))continue;const r=route(current,t.point);if(r.status==='Connected')choices.push({t,r})}
   if(!choices.length)break;
@@ -75,8 +82,8 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
  for(const t of pending)omitted.push({id:t.id,label:t.label,required:!!t.required,reason:canFinish.get(t.id)?'Not reachable from current route':'Cannot reach final destination after this stop'});
  append(route(current,to),'Final destination');
  const segments=[];for(const p of steps){let last=segments[segments.length-1];if(!last||last.mapId!==p.mapId){last={mapId:p.mapId,points:[]};segments.push(last)}last.points.push({col:p.col,row:p.row})}
- return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,completed:targets.length-omitted.length,total:targets.length,terrain:routeTerrain(maps,steps)};
+ return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,crossings,completed:targets.length-omitted.length,total:targets.length,terrain:routeTerrain(maps,steps)};
 }
-return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain};
+return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
