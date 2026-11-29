@@ -1,0 +1,3 @@
+# Private resource library
+
+Local ZIP/individual XML import with adapted ZIP integrity checks and approved path patterns, PNG header/dimension checks, XML root/DTD checks, IndexedDB storage, filename and original string-ID search, pagination and image preview. Does not map forms or descriptions automatically. PNG header check is not full decoding; browser decodes during preview. No original artwork or strings in GitHub. Assets excluded from current backups. Twelve synthetic path/header/ID checks passed; XML runtime test committed but not run in connector runtime (TextEncoder/TextDecoder absent). Browser/device storage and complete archive import tests outstanding.
