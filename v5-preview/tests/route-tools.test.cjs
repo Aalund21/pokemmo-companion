@@ -1,0 +1,3 @@
+const test=require('node:test');const A=require('../v5-route-tools.js');
+function tests(A){let r={id:'z',region:'R',name:'N',source:{url:'x',licenseUrl:'y'},items:[{id:'a',name:'Poké Ball',quantity:1},{id:'b',name:'Potion',quantity:null}],trainers:[{id:'t',name:'Test',listedReward:0}]};let ok=x=>{if(!x)throw Error('Assertion failed')};ok(A.validate([r]).length===1);ok(A.acquisition([r],'Poke Ball').length===1);ok(A.acquisition([r],'Poké').length===0);ok(A.summary([r],{[JSON.stringify(['z','items','a'])]:true}).itemsDone===1);ok(A.summary([r],{}).trainersDone===0);let bad=false;try{A.validate([r,r])}catch{bad=true}ok(bad);return 6}
+test('route identity, acquisition matching and independent progress',()=>tests(A));

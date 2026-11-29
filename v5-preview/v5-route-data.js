@@ -1,0 +1,774 @@
+/* Attributed factual route records; no map artwork. */
+const V5Routes=[
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-1",
+    "region": "Unova",
+    "name": "Route 1",
+    "source": {
+      "title": "Unova Route 1 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_1",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_1&oldid=65773",
+      "pageLastEdited": "2026-07-30",
+      "reviewed": "2026-11-28",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual information reorganized into structured fields; locations paraphrased. No original images copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_1",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Nuvema Town",
+        "direction": "south",
+        "requires": []
+      },
+      {
+        "name": "Accumula Town",
+        "direction": "north",
+        "requires": []
+      },
+      {
+        "name": "Route 17",
+        "direction": "west",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "juniper-pokeball",
+        "name": "Poké Ball",
+        "quantity": 5,
+        "kind": "gift",
+        "location": "Professor Juniper",
+        "requires": []
+      },
+      {
+        "id": "npc-potion",
+        "name": "Potion",
+        "quantity": null,
+        "kind": "gift",
+        "location": "NPC in second grass patch",
+        "requires": []
+      },
+      {
+        "id": "west-max-ether",
+        "name": "Max Ether",
+        "quantity": null,
+        "kind": "item",
+        "location": "Western section",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "south-tinymushroom",
+        "name": "TinyMushroom",
+        "quantity": null,
+        "kind": "hidden",
+        "location": "Southern section",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "south-pearl",
+        "name": "Pearl",
+        "quantity": null,
+        "kind": "item",
+        "location": "Southern section",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-1:sean",
+        "name": "Fisherman Sean",
+        "listedReward": 1088,
+        "rematchListed": true,
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "teamStatus": "species not verified",
+        "rewardStatus": "community listing; battle stage unspecified"
+      },
+      {
+        "id": "npc:unova:route-1:claude",
+        "name": "Pokémon Ranger Claude",
+        "listedReward": 1960,
+        "rematchListed": true,
+        "team": [
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          }
+        ],
+        "teamStatus": "species not verified",
+        "rewardStatus": "community listing; battle stage unspecified"
+      }
+    ],
+    "coverage": {
+      "items": "listed entries only; completeness unverified",
+      "trainers": "listed entries only; completeness unverified",
+      "encounters": "use locally imported official Pokédex",
+      "map": "exact geometry and marker coordinates not verified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-3",
+    "region": "Unova",
+    "name": "Route 3",
+    "source": {
+      "title": "Route 3 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_3",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "license": "CC BY 4.0 (text unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied."
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_3",
+      "coordinates": null
+    },
+    "items": [
+      {
+        "id": "great-ball",
+        "name": "Great Ball",
+        "location": "Sandbox beside daycare, west",
+        "kind": "hidden",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "potion",
+        "name": "Potion",
+        "location": "Western grass",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "oran-berry",
+        "name": "Oran Berry",
+        "location": "Reward from Breeder Adelaide",
+        "kind": "reward",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "repel",
+        "name": "Repel",
+        "location": "Grass close to Adelaide",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "heal-ball",
+        "name": "Heal Ball",
+        "location": "After Wellspring Cave Plasma encounter",
+        "kind": "reward",
+        "requires": [],
+        "quantity": 3,
+        "floor": ""
+      },
+      {
+        "id": "antidote",
+        "name": "Antidote",
+        "location": "Grass on southern approach",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "pok-ball",
+        "name": "Poké Ball",
+        "location": "End of short southern trail",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "awakening",
+        "name": "Awakening",
+        "location": "Southern grass",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "full-heal",
+        "name": "Full Heal",
+        "location": "Above bridge",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "location": "Upper left of bridge",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": ""
+      },
+      {
+        "id": "hp-up",
+        "name": "HP Up",
+        "location": "Upper left of bridge",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": ""
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:nursery-aide-autumn",
+        "name": "Nursery Aide Autumn",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 400,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:preschooler-doyle",
+        "name": "Preschooler Doyle",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 40,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:preschooler-wendy",
+        "name": "Preschooler Wendy",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 40,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:preschooler-tully",
+        "name": "Preschooler Tully",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 40,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:preschooler-kumi-amy",
+        "name": "Preschooler Kumi & Amy",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 160,
+        "rematchListed": false,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:pok-mon-breeder-adelaide",
+        "name": "Pokémon Breeder Adelaide",
+        "team": [
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          }
+        ],
+        "listedReward": 432,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:school-kid-al",
+        "name": "School Kid Al",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 260,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:school-kid-marsha",
+        "name": "School Kid Marsha",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 260,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:school-kid-gina",
+        "name": "School Kid Gina",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:school-kid-edgar",
+        "name": "School Kid Edgar",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:pok-mon-breeder-galen",
+        "name": "Pokémon Breeder Galen",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 1536,
+        "rematchListed": true,
+        "floor": "",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:rival-cheren",
+        "name": "Rival Cheren",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 912,
+        "rematchListed": null,
+        "floor": "",
+        "teamStatus": "Starter-dependent team",
+        "rewardStatus": "Listed reward; rematch payout not verified",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Pidove",
+              "Purrloin",
+              "Tepig"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Pidove",
+              "Purrloin",
+              "Oshawott"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Pidove",
+              "Purrloin",
+              "Snivy"
+            ]
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "name": "Wellspring Cave",
+        "direction": "northwest",
+        "requires": []
+      }
+    ],
+    "coverage": {
+      "items": "Listed table, not verified complete",
+      "trainers": "Selected listed battles, not verified complete",
+      "map": "Source link only"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:wellspring-cave",
+    "region": "Unova",
+    "name": "Wellspring Cave",
+    "source": {
+      "title": "Wellspring Cave — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Wellspring_Cave",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Wellspring_Cave&oldid=65057",
+      "license": "CC BY 4.0 (text unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied."
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Wellspring_Cave",
+      "coordinates": null
+    },
+    "items": [
+      {
+        "id": "tm-detect",
+        "name": "TM - Detect",
+        "location": "Below entrance",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": "1F"
+      },
+      {
+        "id": "full-heal",
+        "name": "Full Heal",
+        "location": "Stairtop west of Detect",
+        "kind": "hidden",
+        "requires": [],
+        "quantity": null,
+        "floor": "1F"
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "location": "Western area",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": "1F"
+      },
+      {
+        "id": "escape-rope",
+        "name": "Escape Rope",
+        "location": "Southern area",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": "1F"
+      },
+      {
+        "id": "hyper-potion",
+        "name": "Hyper Potion",
+        "location": "Right of entrance",
+        "kind": "hidden",
+        "requires": [],
+        "quantity": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "tm-low-sweep",
+        "name": "TM - Low Sweep",
+        "location": "East of Hyper Potion",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "super-potion",
+        "name": "Super Potion",
+        "location": "Upper left of Battle Girl Xiao",
+        "kind": "hidden",
+        "requires": [],
+        "quantity": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "dive-ball",
+        "name": "Dive Ball",
+        "location": "Below Hyper Potion",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "mystic-water",
+        "name": "Mystic Water",
+        "location": "Above Low Sweep in eastern area",
+        "kind": "item",
+        "requires": [],
+        "quantity": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "location": "Below Mystic Water",
+        "kind": "hidden",
+        "requires": [],
+        "quantity": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "tm-focus-blast",
+        "name": "TM - Focus Blast",
+        "location": "North end",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null,
+        "floor": "B1F"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:team-plasma-grunt-1",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "floor": "1F",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:team-plasma-grunt-2",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "floor": "1F",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:team-plasma-grunt-3",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "floor": "1F",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:black-belt-edward",
+        "name": "Black Belt Edward",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1088,
+        "rematchListed": false,
+        "floor": "B1F",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:battle-girl-maggie",
+        "name": "Battle Girl Maggie",
+        "team": [
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "floor": "B1F",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      },
+      {
+        "id": "npc:unova:battle-girl-xiao",
+        "name": "Battle Girl Xiao",
+        "team": [
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "floor": "B1F",
+        "teamStatus": "Species not verified",
+        "rewardStatus": "Listed reward; rematch payout not verified"
+      }
+    ],
+    "connections": [
+      {
+        "name": "Route 3",
+        "direction": "entrance",
+        "requires": []
+      }
+    ],
+    "coverage": {
+      "items": "Listed table, not verified complete",
+      "trainers": "Selected listed battles, not verified complete",
+      "map": "Source link only"
+    }
+  }
+];

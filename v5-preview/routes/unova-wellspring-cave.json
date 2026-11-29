@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:wellspring-cave",
+  "region": "Unova",
+  "name": "Wellspring Cave",
+  "source": {
+    "title": "Wellspring Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Wellspring_Cave",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Wellspring_Cave&oldid=65057",
+    "license": "CC BY 4.0 (text unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied."
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Wellspring_Cave",
+    "coordinates": null
+  },
+  "items": [
+    {
+      "id": "tm-detect",
+      "name": "TM - Detect",
+      "location": "Below entrance",
+      "kind": "item",
+      "requires": [],
+      "quantity": null,
+      "floor": "1F"
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "location": "Stairtop west of Detect",
+      "kind": "hidden",
+      "requires": [],
+      "quantity": null,
+      "floor": "1F"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "location": "Western area",
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null,
+      "floor": "1F"
+    },
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "location": "Southern area",
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null,
+      "floor": "1F"
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "location": "Right of entrance",
+      "kind": "hidden",
+      "requires": [],
+      "quantity": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "tm-low-sweep",
+      "name": "TM - Low Sweep",
+      "location": "East of Hyper Potion",
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "super-potion",
+      "name": "Super Potion",
+      "location": "Upper left of Battle Girl Xiao",
+      "kind": "hidden",
+      "requires": [],
+      "quantity": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "dive-ball",
+      "name": "Dive Ball",
+      "location": "Below Hyper Potion",
+      "kind": "item",
+      "requires": [],
+      "quantity": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "mystic-water",
+      "name": "Mystic Water",
+      "location": "Above Low Sweep in eastern area",
+      "kind": "item",
+      "requires": [],
+      "quantity": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "location": "Below Mystic Water",
+      "kind": "hidden",
+      "requires": [],
+      "quantity": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "tm-focus-blast",
+      "name": "TM - Focus Blast",
+      "location": "North end",
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null,
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:team-plasma-grunt-1",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "floor": "1F",
+      "teamStatus": "Species not verified",
+      "rewardStatus": "Listed reward; rematch payout not verified"
+    },
+    {
+      "id": "npc:unova:team-plasma-grunt-2",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "floor": "1F",
+      "teamStatus": "Species not verified",
+      "rewardStatus": "Listed reward; rematch payout not verified"
+    },
+    {
+      "id": "npc:unova:team-plasma-grunt-3",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "floor": "1F",
+      "teamStatus": "Species not verified",
+      "rewardStatus": "Listed reward; rematch payout not verified"
+    },
+    {
+      "id": "npc:unova:black-belt-edward",
+      "name": "Black Belt Edward",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species not verified",
+      "rewardStatus": "Listed reward; rematch payout not verified"
+    },
+    {
+      "id": "npc:unova:battle-girl-maggie",
+      "name": "Battle Girl Maggie",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species not verified",
+      "rewardStatus": "Listed reward; rematch payout not verified"
+    },
+    {
+      "id": "npc:unova:battle-girl-xiao",
+      "name": "Battle Girl Xiao",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species not verified",
+      "rewardStatus": "Listed reward; rematch payout not verified"
+    }
+  ],
+  "connections": [
+    {
+      "name": "Route 3",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "coverage": {
+    "items": "Listed table, not verified complete",
+    "trainers": "Selected listed battles, not verified complete",
+    "map": "Source link only"
+  }
+}
