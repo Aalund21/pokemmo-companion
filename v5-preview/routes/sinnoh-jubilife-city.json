@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:jubilife-city",
+  "region": "Sinnoh",
+  "name": "Jubilife City",
+  "source": {
+    "title": "Jubilife City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Jubilife_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+    "pageLastEdited": "2026-05-03",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Jubilife_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 204",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 218",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 203",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Route 202",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "school-x-attack",
+      "name": "X Attack",
+      "location": "Northwest corner of Trainers' School",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "south-stardust",
+      "name": "Stardust",
+      "location": "Recess west of southern entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "looker-recorder",
+      "name": "Vs. Recorder",
+      "location": "Looker on initial city entry",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "condo-claw",
+      "name": "Quick Claw",
+      "location": "Girl in condominiums, 1F",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "company-potion",
+      "name": "Potion",
+      "location": "Gap between buildings south of Pokétch headquarters",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "west-rod",
+      "name": "Old Rod",
+      "location": "Fisherman at Route 218 gate",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "coupon-1",
+      "name": "Coupon 1",
+      "location": "Clown near Mart and Pokémon Center; answer quiz",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "coupon-2",
+      "name": "Coupon 2",
+      "location": "Clown at Pokétch headquarters; answer quiz",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "coupon-3",
+      "name": "Coupon 3",
+      "location": "Clown at TV station; answer quiz",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "president-poketch",
+      "name": "Pokétch",
+      "location": "Company president; all three coupons",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "tv-fashion",
+      "name": "Fashion Case",
+      "location": "TV employee; after Coal Badge and Galactic battle",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:jubilife:grunt-1",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "location": "North city",
+      "notes": "Coal Badge story event",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:grunt-2",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "location": "North city",
+      "notes": "Coal Badge story event",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:kinsey",
+      "name": "Reporter Kinsey",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 880,
+      "rematchListed": true,
+      "location": "Pokémon Center",
+      "notes": "Source lists Monday, Wednesday, Thursday; verify current schedule",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:tevin",
+      "name": "Cameraman Tevin",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "location": "Pokémon Center",
+      "notes": "Source lists Monday, Wednesday, Thursday; verify current schedule",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:harrison",
+      "name": "School Kid Harrison",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": false,
+      "location": "Trainers' School",
+      "notes": "",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:christine",
+      "name": "School Kid Christine",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": false,
+      "location": "Trainers' School",
+      "notes": "",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    }
+  ],
+  "navigationNotes": [
+    "TV station entry follows the Galactic encounter after earning the Coal Badge."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+}

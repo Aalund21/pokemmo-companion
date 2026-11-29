@@ -1377,5 +1377,593 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "Source link only; no coordinates verified"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-1",
+  "region": "Kanto",
+  "name": "Route 1",
+  "source": {
+    "title": "Kanto Route 1 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_1",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_1&oldid=64692",
+    "pageLastEdited": "2026-06-29",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_1",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Viridian City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Pallet Town",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mart-potion",
+      "name": "Potion",
+      "location": "Mart employee in the clearing",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Northbound: use gaps in ledges and pass through grass.",
+    "Southbound: ledge jumps can avoid grass; do not assume these crossings work in reverse."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "kanto:viridian-city",
+  "region": "Kanto",
+  "name": "Viridian City",
+  "source": {
+    "title": "Viridian City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_City&oldid=65790",
+    "pageLastEdited": "2026-07-30",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 22",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 1",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "gym-macho-brace",
+      "name": "Macho Brace",
+      "location": "Gym leader's former standing tile; use Itemfinder",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Itemfinder"
+      ]
+    },
+    {
+      "id": "north-potion",
+      "name": "Potion",
+      "location": "Northern path",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "dream-eater",
+      "name": "TM - Dream Eater",
+      "location": "Man beyond southwest tree; source also describes Surf access",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "alternativeRequires": [
+        [
+          "Cut"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "earthquake",
+      "name": "TM - Earthquake",
+      "location": "After defeating gym leader",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Gym opens after the other seven Kanto badges. Its transport tiles require separate mapping.",
+    "Dream Eater access is listed as Cut OR Surf; neither is required for general city entry."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "johto:route-29",
+  "region": "Johto",
+  "name": "Route 29",
+  "source": {
+    "title": "Johto Route 29 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_29",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_29&oldid=66589",
+    "pageLastEdited": "2026-08-25",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_29",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 46",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Cherrygrove City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "New Bark Town",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "east-potion",
+      "name": "Potion",
+      "location": "East of the far northeast grass",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "green-apricorn",
+      "name": "Grn Apricorn",
+      "location": "Plateau near northwest grass; daily tree",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    },
+    {
+      "id": "catch-balls",
+      "name": "Poké Ball",
+      "location": "Lyra or Ethan after catching tutorial",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "tuscany-spoon",
+      "name": "TwistedSpoon",
+      "location": "Tuscany on Tuesday, after Zephyr Badge; first meeting",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Westbound travel normally crosses grass; two Cut shortcuts can bypass grass patches.",
+    "Eastbound ledge jumps offer a faster return; verify exact direction on the map.",
+    "Headbutt trees are present; exact individual trees remain unmapped."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-101",
+  "region": "Hoenn",
+  "name": "Route 101",
+  "source": {
+    "title": "Hoenn Route 101 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_101",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_101&oldid=65779",
+    "pageLastEdited": "2026-07-30",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_101",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oldale Town",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Littleroot Town",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Northbound route crosses three grass patches; southbound ledge allows a shortcut.",
+    "Starter selection occurs during the Professor Birch rescue. Gifted starter choices: Treecko, Torchic or Mudkip at level 5."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:oldale-town",
+  "region": "Hoenn",
+  "name": "Oldale Town",
+  "source": {
+    "title": "Oldale Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oldale_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oldale_Town&oldid=63393",
+    "pageLastEdited": "2026-06-23",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oldale_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 103",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 102",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 101",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mart-potion",
+      "name": "Potion",
+      "location": "Mart employee near Route 101 exit",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:jubilife-city",
+  "region": "Sinnoh",
+  "name": "Jubilife City",
+  "source": {
+    "title": "Jubilife City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Jubilife_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+    "pageLastEdited": "2026-05-03",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Jubilife_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 204",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 218",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 203",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Route 202",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "school-x-attack",
+      "name": "X Attack",
+      "location": "Northwest corner of Trainers' School",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "south-stardust",
+      "name": "Stardust",
+      "location": "Recess west of southern entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "looker-recorder",
+      "name": "Vs. Recorder",
+      "location": "Looker on initial city entry",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "condo-claw",
+      "name": "Quick Claw",
+      "location": "Girl in condominiums, 1F",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "company-potion",
+      "name": "Potion",
+      "location": "Gap between buildings south of Pokétch headquarters",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "west-rod",
+      "name": "Old Rod",
+      "location": "Fisherman at Route 218 gate",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "coupon-1",
+      "name": "Coupon 1",
+      "location": "Clown near Mart and Pokémon Center; answer quiz",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "coupon-2",
+      "name": "Coupon 2",
+      "location": "Clown at Pokétch headquarters; answer quiz",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "coupon-3",
+      "name": "Coupon 3",
+      "location": "Clown at TV station; answer quiz",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "president-poketch",
+      "name": "Pokétch",
+      "location": "Company president; all three coupons",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "tv-fashion",
+      "name": "Fashion Case",
+      "location": "TV employee; after Coal Badge and Galactic battle",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:jubilife:grunt-1",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "location": "North city",
+      "notes": "Coal Badge story event",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:grunt-2",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "location": "North city",
+      "notes": "Coal Badge story event",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:kinsey",
+      "name": "Reporter Kinsey",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 880,
+      "rematchListed": true,
+      "location": "Pokémon Center",
+      "notes": "Source lists Monday, Wednesday, Thursday; verify current schedule",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:tevin",
+      "name": "Cameraman Tevin",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "location": "Pokémon Center",
+      "notes": "Source lists Monday, Wednesday, Thursday; verify current schedule",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:harrison",
+      "name": "School Kid Harrison",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": false,
+      "location": "Trainers' School",
+      "notes": "",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    },
+    {
+      "id": "npc:sinnoh:jubilife:christine",
+      "name": "School Kid Christine",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": false,
+      "location": "Trainers' School",
+      "notes": "",
+      "teamStatus": "Species not resolved from source",
+      "rewardStatus": "Source-listed reward; actual stage and payout require confirmation"
+    }
+  ],
+  "navigationNotes": [
+    "TV station entry follows the Galactic encounter after earning the Coal Badge."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
 }
 ];

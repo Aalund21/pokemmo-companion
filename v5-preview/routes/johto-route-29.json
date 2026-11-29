@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-29",
+  "region": "Johto",
+  "name": "Route 29",
+  "source": {
+    "title": "Johto Route 29 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_29",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_29&oldid=66589",
+    "pageLastEdited": "2026-08-25",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_29",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 46",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Cherrygrove City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "New Bark Town",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "east-potion",
+      "name": "Potion",
+      "location": "East of the far northeast grass",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "green-apricorn",
+      "name": "Grn Apricorn",
+      "location": "Plateau near northwest grass; daily tree",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    },
+    {
+      "id": "catch-balls",
+      "name": "Poké Ball",
+      "location": "Lyra or Ethan after catching tutorial",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "tuscany-spoon",
+      "name": "TwistedSpoon",
+      "location": "Tuscany on Tuesday, after Zephyr Badge; first meeting",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Westbound travel normally crosses grass; two Cut shortcuts can bypass grass patches.",
+    "Eastbound ledge jumps offer a faster return; verify exact direction on the map.",
+    "Headbutt trees are present; exact individual trees remain unmapped."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-1",
+  "region": "Kanto",
+  "name": "Route 1",
+  "source": {
+    "title": "Kanto Route 1 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_1",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_1&oldid=64692",
+    "pageLastEdited": "2026-06-29",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_1",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Viridian City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Pallet Town",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mart-potion",
+      "name": "Potion",
+      "location": "Mart employee in the clearing",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Northbound: use gaps in ledges and pass through grass.",
+    "Southbound: ledge jumps can avoid grass; do not assume these crossings work in reverse."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:oldale-town",
+  "region": "Hoenn",
+  "name": "Oldale Town",
+  "source": {
+    "title": "Oldale Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oldale_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oldale_Town&oldid=63393",
+    "pageLastEdited": "2026-06-23",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oldale_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 103",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 102",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 101",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mart-potion",
+      "name": "Potion",
+      "location": "Mart employee near Route 101 exit",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+}

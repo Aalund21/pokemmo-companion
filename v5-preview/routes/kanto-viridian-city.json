@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:viridian-city",
+  "region": "Kanto",
+  "name": "Viridian City",
+  "source": {
+    "title": "Viridian City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_City&oldid=65790",
+    "pageLastEdited": "2026-07-30",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 22",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 1",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "gym-macho-brace",
+      "name": "Macho Brace",
+      "location": "Gym leader's former standing tile; use Itemfinder",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Itemfinder"
+      ]
+    },
+    {
+      "id": "north-potion",
+      "name": "Potion",
+      "location": "Northern path",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "dream-eater",
+      "name": "TM - Dream Eater",
+      "location": "Man beyond southwest tree; source also describes Surf access",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "alternativeRequires": [
+        [
+          "Cut"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "earthquake",
+      "name": "TM - Earthquake",
+      "location": "After defeating gym leader",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Gym opens after the other seven Kanto badges. Its transport tiles require separate mapping.",
+    "Dream Eater access is listed as Cut OR Surf; neither is required for general city entry."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+}

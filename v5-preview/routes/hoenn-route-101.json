@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-101",
+  "region": "Hoenn",
+  "name": "Route 101",
+  "source": {
+    "title": "Hoenn Route 101 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_101",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_101&oldid=65779",
+    "pageLastEdited": "2026-07-30",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information organized into structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_101",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oldale Town",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Littleroot Town",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Northbound route crosses three grass patches; southbound ledge allows a shortcut.",
+    "Starter selection occurs during the Professor Birch rescue. Gifted starter choices: Treecko, Torchic or Mudkip at level 5."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source only; no tile coordinates verified"
+  }
+}

@@ -42,3 +42,12 @@ test('cross-region walkthrough records cover all five regions and preserve disti
  for(const r of newRows){assert.equal(r.map.coordinates,null);const file=JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'));assert.equal(JSON.stringify(r),JSON.stringify(file))}
  const g=A.connections(routes);assert.equal(g.edges.find(x=>x.from==='kanto:pallet-town'&&x.name==='Route 1').to,null);
 });
+
+test('additional early-area data connects region-specific routes, documents shortcuts and keeps unknown trainers unresolved',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const ids=['kanto:route-1','kanto:viridian-city','johto:route-29','hoenn:route-101','hoenn:oldale-town','sinnoh:jubilife-city'],added=ids.map(id=>routes.find(x=>x.id===id));
+ assert.equal(added.reduce((n,r)=>n+r.items.length,0),21);assert.equal(added.reduce((n,r)=>n+r.connections.length,0),17);assert.equal(added.reduce((n,r)=>n+r.trainers.length,0),6);
+ assert.equal(A.referencePath(routes,'kanto:pallet-town','kanto:viridian-city').steps.length,2);assert.equal(A.referencePath(routes,'hoenn:littleroot-town','hoenn:oldale-town').steps.length,2);
+ assert.equal(added[2].items.find(x=>x.repeat==='Daily').name,'Grn Apricorn');assert.equal(added[5].trainers.filter(t=>t.rematchListed).length,2);assert.equal(added[5].trainers.every(t=>t.team.every(p=>p.species===null)),true);assert.equal(added[1].items.find(x=>x.id==='dream-eater').alternativeRequires.length,2);
+ for(const r of added){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});
