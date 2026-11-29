@@ -5372,5 +5372,1266 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:oreburgh-mine",
+  "region": "Sinnoh",
+  "name": "Oreburgh Mine",
+  "source": {
+    "title": "Oreburgh Mine — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Mine",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_Mine&oldid=66622",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Mine",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oreburgh City",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "rope",
+      "name": "Escape Rope",
+      "location": "Western step",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "location": "Eastern step",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "location": "Southeastern step",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:oreburgh-mine:mason",
+      "name": "Worker Mason",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-mine:colin",
+      "name": "Worker Colin",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    }
+  ],
+  "navigationNotes": [
+    "Find Roark in the mine to unlock his gym challenge.",
+    "A one-way ledge allows a complete loop around the central slab only counterclockwise.",
+    "Source infobox contains an unrelated Pewter link; excluded."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-116",
+  "region": "Hoenn",
+  "name": "Route 116",
+  "source": {
+    "title": "Hoenn Route 116 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_116",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_116",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Rustboro City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Rusturf Tunnel",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "glasses",
+      "name": "BlackGlasses",
+      "location": "Eastern stairs reached through tunnel side exit",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "location": "Upper ledge reached through tunnel side exit",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "leppa",
+      "name": "Leppa Berry",
+      "location": "West of Rest House",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "repeat-ball",
+      "name": "Repeat Ball",
+      "location": "Devon employee after returning goods",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "repel",
+      "name": "Repel",
+      "location": "Near Rustboro approach",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "sitrus",
+      "name": "Sitrus Berry",
+      "location": "Cliff east of tunnel",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "West of Rest House",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "hidden-super",
+      "name": "Super Potion",
+      "location": "Southwest corner near ledge",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-116:joey",
+      "name": "Youngster Joey",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:jose",
+      "name": "Bug Catcher Jose",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:karen",
+      "name": "School Kid Karen",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 22
+            },
+            {
+              "species": null,
+              "level": 23
+            }
+          ],
+          "listedReward": 460
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 31
+            }
+          ],
+          "listedReward": 640
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 820
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:johnson",
+      "name": "Youngster Johnson",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:clark",
+      "name": "Hiker Clark",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:devan",
+      "name": "Hiker Devan",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:janice",
+      "name": "Lass Janice",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:jerry",
+      "name": "School Kid Jerry",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ],
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 23
+            }
+          ],
+          "listedReward": 180
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 660
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 840
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:sarah",
+      "name": "Lady Sarah",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:dawson",
+      "name": "Rich Boy Dawson",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Three large grass patches; optional Cut section has four listed trainers.",
+    "Rest House access follows Peeko rescue. Side area entered through Rusturf Tunnel."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:rusturf-tunnel",
+  "region": "Hoenn",
+  "name": "Rusturf Tunnel",
+  "source": {
+    "title": "Rusturf Tunnel — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+    "revision": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "Accessible cached page; permanent revision unavailable on follow-up"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 116",
+      "direction": "Rustboro side",
+      "requires": []
+    },
+    {
+      "name": "Verdanturf Town",
+      "direction": "Verdanturf side",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "goods",
+      "name": "Devon Goods",
+      "location": "Defeat Aqua Grunt",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "strength",
+      "name": "HM - Strength",
+      "location": "Wanda's boyfriend after clearing rocks",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "ether",
+      "name": "Max Ether",
+      "location": "Northeast corner near Verdanturf entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "location": "Northwest corner near Rustboro entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Full passage between sides requires Rock Smash; early story access is partial.",
+    "Separate exit leads to isolated Route 116 area. Trainer details not retrieved; no roster inferred."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  },
+  "throughReview": [
+    {
+      "from": "Route 116",
+      "to": "Verdanturf Town",
+      "via": "Rusturf Tunnel rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "note": "Full passage requires Rock Smash."
+    },
+    {
+      "from": "Verdanturf Town",
+      "to": "Route 116",
+      "via": "Rusturf Tunnel rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "note": "Full passage requires Rock Smash."
+    }
+  ]
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-207",
+  "region": "Sinnoh",
+  "name": "Route 207",
+  "source": {
+    "title": "Sinnoh Route 207 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_207",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_207&oldid=65785",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_207",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 206",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh City",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Mt. Coronet",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "dowsing",
+      "name": "Dowsing Machine",
+      "location": "Dawn or Lucas near northern junction",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "seeker",
+      "name": "Vs. Seeker",
+      "location": "Dawn or Lucas near northern junction",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "nw-ball",
+      "name": "Poké Ball",
+      "location": "Northwest grass corner",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "ne-ball",
+      "name": "Poké Ball",
+      "location": "Northeast grass corner",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "location": "Terrace south of bridge",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "Between northern vents",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "location": "West of cave entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "candy",
+      "name": "Rare Candy",
+      "location": "Western plateau beyond hiker",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "hidden-revive",
+      "name": "Revive",
+      "location": "Below Mt. Coronet entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "timer",
+      "name": "Timer Ball",
+      "location": "Below upper cave exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "location": "Southeast high ledge",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-207:anthony",
+      "name": "Camper Anthony",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:lauren",
+      "name": "Picnicker Lauren",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:justin",
+      "name": "Hiker Justin",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:austin",
+      "name": "Youngster Austin",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:kevin",
+      "name": "Hiker Kevin",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:helen",
+      "name": "Battle Girl Helen",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    }
+  ],
+  "navigationNotes": [
+    "Slope descends south without a bicycle; ascent north needs fast bicycle gear.",
+    "Upper cave entrance is distinct from lower entrance; Rock Climb and other field moves listed for upper pickups.",
+    "Source mentions berry soil and honey tree; current PokeMMO plot count not verified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  },
+  "throughReview": [
+    {
+      "from": "Oreburgh City",
+      "to": "Route 206",
+      "via": "Bicycle slope",
+      "requires": [
+        "Bicycle"
+      ],
+      "note": "Northbound ascent requires fast gear."
+    },
+    {
+      "from": "Oreburgh City",
+      "to": "Mt. Coronet",
+      "via": "Bicycle slope",
+      "requires": [
+        "Bicycle"
+      ],
+      "note": "Northbound access to lower cave approach requires slope ascent; verify portal."
+    }
+  ]
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-103",
+  "region": "Hoenn",
+  "name": "Route 103",
+  "source": {
+    "title": "Hoenn Route 103 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_103",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_103",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oldale Town",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 110",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Altering Cave (Hoenn)",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "location": "Eastern wooded section",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "location": "End of eastern wooded path",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-103:rival",
+      "name": "Rival Brendan / May",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 300,
+      "rematchListed": false,
+      "teamStatus": "Source-listed starter variants",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamVariants": [
+        {
+          "starter": "Treecko",
+          "species": [
+            "Torchic"
+          ]
+        },
+        {
+          "starter": "Torchic",
+          "species": [
+            "Mudkip"
+          ]
+        },
+        {
+          "starter": "Mudkip",
+          "species": [
+            "Treecko"
+          ]
+        }
+      ],
+      "location": "West"
+    },
+    {
+      "id": "npc:hoenn:route-103:pete",
+      "name": "Swimmer Pete",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "Middle"
+    },
+    {
+      "id": "npc:hoenn:route-103:isabelle",
+      "name": "Swimmer Isabelle",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "Middle"
+    },
+    {
+      "id": "npc:hoenn:route-103:daisy",
+      "name": "Aroma Lady Daisy",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    },
+    {
+      "id": "npc:hoenn:route-103:rhett",
+      "name": "Black Belt Rhett",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    },
+    {
+      "id": "npc:hoenn:route-103:marcos",
+      "name": "Guitarist Marcos",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    },
+    {
+      "id": "npc:hoenn:route-103:twins",
+      "name": "Twins Amy & Liv",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 25
+            },
+            {
+              "species": null,
+              "level": 25
+            }
+          ],
+          "listedReward": 300
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 396
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 43
+            }
+          ],
+          "listedReward": 516
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-103:miguel",
+      "name": "Pokéfan Miguel",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 840,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            }
+          ],
+          "listedReward": 1344
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            }
+          ],
+          "listedReward": 1960
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 43
+            }
+          ],
+          "listedReward": null
+        }
+      ],
+      "notes": "Postgame reward printed as 25 in source; unresolved rather than inferred."
+    },
+    {
+      "id": "npc:hoenn:route-103:andrew",
+      "name": "Fisherman Andrew",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 5
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    }
+  ],
+  "navigationNotes": [
+    "West, water crossing and east are separate sections; do not infer tile continuity."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
 }
 ];

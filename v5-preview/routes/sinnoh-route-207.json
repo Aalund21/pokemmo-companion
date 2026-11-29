@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-207",
+  "region": "Sinnoh",
+  "name": "Route 207",
+  "source": {
+    "title": "Sinnoh Route 207 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_207",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_207&oldid=65785",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_207",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 206",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh City",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Mt. Coronet",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "dowsing",
+      "name": "Dowsing Machine",
+      "location": "Dawn or Lucas near northern junction",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "seeker",
+      "name": "Vs. Seeker",
+      "location": "Dawn or Lucas near northern junction",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "nw-ball",
+      "name": "Poké Ball",
+      "location": "Northwest grass corner",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "ne-ball",
+      "name": "Poké Ball",
+      "location": "Northeast grass corner",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "location": "Terrace south of bridge",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "Between northern vents",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "location": "West of cave entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "candy",
+      "name": "Rare Candy",
+      "location": "Western plateau beyond hiker",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "hidden-revive",
+      "name": "Revive",
+      "location": "Below Mt. Coronet entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "timer",
+      "name": "Timer Ball",
+      "location": "Below upper cave exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "location": "Southeast high ledge",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-207:anthony",
+      "name": "Camper Anthony",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:lauren",
+      "name": "Picnicker Lauren",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:justin",
+      "name": "Hiker Justin",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:austin",
+      "name": "Youngster Austin",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:kevin",
+      "name": "Hiker Kevin",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:route-207:helen",
+      "name": "Battle Girl Helen",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    }
+  ],
+  "navigationNotes": [
+    "Slope descends south without a bicycle; ascent north needs fast bicycle gear.",
+    "Upper cave entrance is distinct from lower entrance; Rock Climb and other field moves listed for upper pickups.",
+    "Source mentions berry soil and honey tree; current PokeMMO plot count not verified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  },
+  "throughReview": [
+    {
+      "from": "Oreburgh City",
+      "to": "Route 206",
+      "via": "Bicycle slope",
+      "requires": [
+        "Bicycle"
+      ],
+      "note": "Northbound ascent requires fast gear."
+    },
+    {
+      "from": "Oreburgh City",
+      "to": "Mt. Coronet",
+      "via": "Bicycle slope",
+      "requires": [
+        "Bicycle"
+      ],
+      "note": "Northbound access to lower cave approach requires slope ascent; verify portal."
+    }
+  ]
+}

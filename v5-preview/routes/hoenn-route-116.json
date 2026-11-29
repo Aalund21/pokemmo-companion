@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-116",
+  "region": "Hoenn",
+  "name": "Route 116",
+  "source": {
+    "title": "Hoenn Route 116 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_116",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_116",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Rustboro City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Rusturf Tunnel",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "glasses",
+      "name": "BlackGlasses",
+      "location": "Eastern stairs reached through tunnel side exit",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "location": "Upper ledge reached through tunnel side exit",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "leppa",
+      "name": "Leppa Berry",
+      "location": "West of Rest House",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "repeat-ball",
+      "name": "Repeat Ball",
+      "location": "Devon employee after returning goods",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "repel",
+      "name": "Repel",
+      "location": "Near Rustboro approach",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "sitrus",
+      "name": "Sitrus Berry",
+      "location": "Cliff east of tunnel",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "West of Rest House",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "hidden-super",
+      "name": "Super Potion",
+      "location": "Southwest corner near ledge",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-116:joey",
+      "name": "Youngster Joey",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:jose",
+      "name": "Bug Catcher Jose",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:karen",
+      "name": "School Kid Karen",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 22
+            },
+            {
+              "species": null,
+              "level": 23
+            }
+          ],
+          "listedReward": 460
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 31
+            }
+          ],
+          "listedReward": 640
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 820
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:johnson",
+      "name": "Youngster Johnson",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:clark",
+      "name": "Hiker Clark",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:devan",
+      "name": "Hiker Devan",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-116:janice",
+      "name": "Lass Janice",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:jerry",
+      "name": "School Kid Jerry",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ],
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 23
+            }
+          ],
+          "listedReward": 180
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 660
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 840
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:sarah",
+      "name": "Lady Sarah",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-116:dawson",
+      "name": "Rich Boy Dawson",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Three large grass patches; optional Cut section has four listed trainers.",
+    "Rest House access follows Peeko rescue. Side area entered through Rusturf Tunnel."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

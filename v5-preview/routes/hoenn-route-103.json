@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-103",
+  "region": "Hoenn",
+  "name": "Route 103",
+  "source": {
+    "title": "Hoenn Route 103 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_103",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_103",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oldale Town",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 110",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Altering Cave (Hoenn)",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "location": "Eastern wooded section",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "location": "End of eastern wooded path",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-103:rival",
+      "name": "Rival Brendan / May",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 300,
+      "rematchListed": false,
+      "teamStatus": "Source-listed starter variants",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamVariants": [
+        {
+          "starter": "Treecko",
+          "species": [
+            "Torchic"
+          ]
+        },
+        {
+          "starter": "Torchic",
+          "species": [
+            "Mudkip"
+          ]
+        },
+        {
+          "starter": "Mudkip",
+          "species": [
+            "Treecko"
+          ]
+        }
+      ],
+      "location": "West"
+    },
+    {
+      "id": "npc:hoenn:route-103:pete",
+      "name": "Swimmer Pete",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "Middle"
+    },
+    {
+      "id": "npc:hoenn:route-103:isabelle",
+      "name": "Swimmer Isabelle",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "Middle"
+    },
+    {
+      "id": "npc:hoenn:route-103:daisy",
+      "name": "Aroma Lady Daisy",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    },
+    {
+      "id": "npc:hoenn:route-103:rhett",
+      "name": "Black Belt Rhett",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    },
+    {
+      "id": "npc:hoenn:route-103:marcos",
+      "name": "Guitarist Marcos",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    },
+    {
+      "id": "npc:hoenn:route-103:twins",
+      "name": "Twins Amy & Liv",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 180,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 25
+            },
+            {
+              "species": null,
+              "level": 25
+            }
+          ],
+          "listedReward": 300
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 396
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 43
+            }
+          ],
+          "listedReward": 516
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-103:miguel",
+      "name": "Pokéfan Miguel",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 840,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            }
+          ],
+          "listedReward": 1344
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            }
+          ],
+          "listedReward": 1960
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 43
+            }
+          ],
+          "listedReward": null
+        }
+      ],
+      "notes": "Postgame reward printed as 25 in source; unresolved rather than inferred."
+    },
+    {
+      "id": "npc:hoenn:route-103:andrew",
+      "name": "Fisherman Andrew",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 5
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout",
+      "location": "East"
+    }
+  ],
+  "navigationNotes": [
+    "West, water crossing and east are separate sections; do not infer tile continuity."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

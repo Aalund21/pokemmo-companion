@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:oreburgh-mine",
+  "region": "Sinnoh",
+  "name": "Oreburgh Mine",
+  "source": {
+    "title": "Oreburgh Mine — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Mine",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_Mine&oldid=66622",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Mine",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oreburgh City",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "rope",
+      "name": "Escape Rope",
+      "location": "Western step",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "location": "Eastern step",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "location": "Southeastern step",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:oreburgh-mine:mason",
+      "name": "Worker Mason",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-mine:colin",
+      "name": "Worker Colin",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Source-listed reward; verify actual payout"
+    }
+  ],
+  "navigationNotes": [
+    "Find Roark in the mine to unlock his gym challenge.",
+    "A one-way ledge allows a complete loop around the central slab only counterclockwise.",
+    "Source infobox contains an unrelated Pewter link; excluded."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

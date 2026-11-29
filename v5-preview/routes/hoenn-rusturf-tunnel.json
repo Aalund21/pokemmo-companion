@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:rusturf-tunnel",
+  "region": "Hoenn",
+  "name": "Rusturf Tunnel",
+  "source": {
+    "title": "Rusturf Tunnel — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+    "revision": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "authority": "Accessible cached page; permanent revision unavailable on follow-up"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 116",
+      "direction": "Rustboro side",
+      "requires": []
+    },
+    {
+      "name": "Verdanturf Town",
+      "direction": "Verdanturf side",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "goods",
+      "name": "Devon Goods",
+      "location": "Defeat Aqua Grunt",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "strength",
+      "name": "HM - Strength",
+      "location": "Wanda's boyfriend after clearing rocks",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "ether",
+      "name": "Max Ether",
+      "location": "Northeast corner near Verdanturf entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "location": "Northwest corner near Rustboro entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Full passage between sides requires Rock Smash; early story access is partial.",
+    "Separate exit leads to isolated Route 116 area. Trainer details not retrieved; no roster inferred."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  },
+  "throughReview": [
+    {
+      "from": "Route 116",
+      "to": "Verdanturf Town",
+      "via": "Rusturf Tunnel rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "note": "Full passage requires Rock Smash."
+    },
+    {
+      "from": "Verdanturf Town",
+      "to": "Route 116",
+      "via": "Rusturf Tunnel rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "note": "Full passage requires Rock Smash."
+    }
+  ]
+}

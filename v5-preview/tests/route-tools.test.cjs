@@ -134,3 +134,17 @@ test('known split areas flag intermediate forest crossings and strict review exc
  assert.equal(A.referencePath(routes,'kanto:route-2','kanto:pewter-city').throughWarnings.length,0);
  assert.equal(A.referencePath(routes,'hoenn:rustboro-city','hoenn:petalburg-city').throughWarnings.length,1);
 });
+
+test('new mine, tunnel and regional routes retain directional barriers and unresolved reward',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const rows=['sinnoh:oreburgh-mine','hoenn:route-116','hoenn:rusturf-tunnel','sinnoh:route-207','hoenn:route-103'].map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),28);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),27);
+ assert.equal(rows[1].trainers.filter(t=>t.requires?.includes('Cut')).length,4);
+ assert.equal(rows[0].items.every(x=>x.floor==='B1F'),true);
+ assert.equal(rows[2].source.revision,rows[2].source.url);
+ assert.equal(A.requirementStatus(rows[2].items.find(x=>x.id==='strength'),[]).status,'Listed field access missing');
+ assert.equal(A.requirementStatus(rows[3].items.find(x=>x.id==='iron'),['Surf','Strength']).status,'Listed field access missing');
+ assert.equal(A.selectBattleStage(rows[4].trainers.find(x=>x.id.endsWith(':miguel')),'rematch:Postgame').listedReward,null);
+ assert.equal(A.referencePath(routes,'hoenn:rustboro-city','hoenn:rusturf-tunnel').steps.length,2);
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});
