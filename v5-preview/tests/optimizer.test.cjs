@@ -64,3 +64,14 @@ test('confirmed consumption filters stale inventory and market candidates withou
  assert.equal(api.availableParents(records,listings,[api.undoStep(q,'root')]).records.length,2);
  assert.throws(()=>api.undoStep(q,'root',[{id:'other',completedSteps:[{parentIds:['child','x']}]}]),/dependent/);
 });
+
+test('breeding evolution routes follow directed export edges and respect required gender',()=>{
+ const assert=require('node:assert/strict'),reference=[{id:1,name:'Base',evolutions:[{id:2,type:'LEVEL_MALE',val:20},{id:2,type:'LEVEL_MALE',val:20},{id:3,type:'ITEM',val:9}]},{id:2,name:'Middle',evolutions:[{id:4,type:'TRADE_WITH_ITEM',val:10}]},{id:3,name:'Other',evolutions:[{id:4,type:'LEVEL_FEMALE',val:25},{id:1,type:'UNKNOWN'}]},{id:4,name:'Target',evolutions:[]}],project={targetId:4,tree:{kind:'breed',species:'Base',speciesId:1,gender:null}};
+ const r=api.evolutionRoutes(project,reference);assert.equal(r.paths.length,2);assert.deepEqual(r.paths.map(p=>p.genders),[[0],[1]]);
+ assert.deepEqual(r.paths[0].steps.map(s=>[s.from,s.to,s.record.type]),[[1,2,'LEVEL_MALE'],[2,4,'TRADE_WITH_ITEM']]);
+ assert.equal(api.evolutionRoutes({...project,tree:{...project.tree,gender:1}},reference).paths.length,1);
+ assert.equal(api.evolutionRoutes({...project,targetId:1},reference).status,'No evolution needed');
+ assert.equal(api.evolutionRoutes({...project,targetId:99},reference).status,'Unresolved target');
+ assert.equal(api.evolutionRoutes({...project,tree:{kind:'breed',species:'Base',gender:0}},reference).paths.length,1);
+ assert.equal(api.evolutionRoutes({...project,tree:{...project.tree,speciesId:4},targetId:1},reference).paths.length,0);
+});

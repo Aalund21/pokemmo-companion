@@ -19,7 +19,7 @@ function optimize({records,reference,targetId,wanted,nature='',costs,protectedId
  let best=new Map();const complete=new Map();let evaluated=0,limited=false;
  function choices(a){return [-1,...[0,1,2,3,4,5].filter(i=>a.mask&(1<<i)),...(a.nat?[-2]:[])]}
  function pair(a,b,intermediate){if(a.used&b.used)return;if(evaluated>=300000){limited=true;return}evaluated++;const child=P.compatible(a.p,b.p,idx);if(child!==target)return;for(const x of choices(a))for(const y of choices(b)){if(x>=0&&x===y)continue;const inherited=(a.mask&b.mask)|(x>=0?1<<x:0)|(y>=0?1<<y:0),nat=x===-2||y===-2;if(!inherited&&!nat)continue;const cost=a.cost+b.cost+(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0);
- const done=(inherited&mask)===mask&&(!nature||nat),make=(g,fee)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+g,species_id:target,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:targetRef.name,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,items:[x,y],genderFee:fee,cost:cost+fee,parents:[a.tree,b.tree]}});
+ const done=(inherited&mask)===mask&&(!nature||nat),make=(g,fee)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+g,species_id:target,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:targetRef.name,speciesId:target,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,items:[x,y],genderFee:fee,cost:cost+fee,parents:[a.tree,b.tree]}});
  if(done&&cost+finalFee<=cap){const z=make(finalGender,finalFee),k=z.used;const old=complete.get(k);if(!old||z.cost<old.cost||z.cost===old.cost&&z.steps<old.steps)complete.set(k,z)}
  if(intermediate&&!done&&cost+gender<=cap)for(const g of [0,1]){const z=make(g,gender),k=[z.used,g,z.mask,z.nat].join(':');const old=best.get(k);if(!old||z.cost<old.cost)best.set(k,z)}
  }}
@@ -103,7 +103,7 @@ function recordStep(project,input,{records,reference,projects=[],now=Date.now()}
  const all=[...(project.completedSteps||[]),...projects.filter(p=>p.id!==project.id).flatMap(p=>p.completedSteps||[])];
  if(all.some(x=>x.offspring.id===actual.object_id||x.parentIds.includes(actual.object_id)||x.parentIds.some(id=>parentIds.includes(id))))throw Error('Offspring or consumed parent already recorded in a completed step');
  for(const p of s.parents)if(p.kind==='step'&&known.get(p.id).at>at)throw Error('Completion precedes a prerequisite step');
- const expected=reference.filter(p=>p.name===s.node.species);
+ const expected=reference.filter(p=>Number.isInteger(s.node.speciesId)?p.id===s.node.speciesId:p.name===s.node.species);
  if(expected.length!==1)throw Error('Expected offspring species is unresolved in the imported reference');
  const matches=actual.species_id===expected[0].id&&s.node.guaranteed.every(i=>actual.iv[i]===31)&&(!s.node.nature||actual.nature_name===s.node.nature)&&(s.node.gender===null||actual.gender===s.node.gender);
  const entry={stepId:s.id,at,cash,parentIds,offspring:{id:actual.object_id,speciesId:actual.species_id,name:actual.species_name,iv:actual.iv.slice(),nature:actual.nature_name??'',gender:actual.gender},matches};
@@ -134,6 +134,32 @@ function availableParents(records,listings,projects){
  const used=consumedParents(projects);
  return {records:records.filter(p=>!used.owned.has(p.object_id)),listings:listings.filter(p=>!used.market.has(p.id)),excluded:records.filter(p=>used.owned.has(p.object_id)).length,excludedListings:listings.filter(p=>used.market.has(p.id)).length};
 }
-return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents};
+// Evolution routes are directed export relationships, not verified in-game access.
+function evolutionRoutes(project,reference){
+ const index=new Map(reference.map(p=>[p.id,p])),root=project.tree;
+ if(!root||root.kind!=='breed'||!index.has(project.targetId))return {status:'Unresolved target',paths:[]};
+ const candidates=Number.isInteger(root.speciesId)?reference.filter(p=>p.id===root.speciesId):reference.filter(p=>p.name===root.species);
+ if(candidates.length!==1)return {status:'Unresolved offspring species',paths:[]};
+ const from=candidates[0].id,target=project.targetId;
+ if(from===target)return {status:'No evolution needed',from,target,paths:[{steps:[],genders:[0,1].filter(g=>root.gender===null||root.gender===g)}]};
+ const paths=[],queue=[{id:from,seen:[from],steps:[],genders:[0,1].filter(g=>root.gender===null||root.gender===g)}];let checked=0,limited=false;
+ while(queue.length){
+  if(checked++>=10000||paths.length>=30){limited=true;break}
+  const x=queue.shift();
+  if(x.id===target){paths.push({steps:x.steps,genders:x.genders});continue}
+  if(x.steps.length>=12){limited=true;continue}
+  const dedup=new Set();
+  for(const e of index.get(x.id)?.evolutions||[]){
+   if(!index.has(e.id)||x.seen.includes(e.id))continue;
+   const key=JSON.stringify([e.id,e.type,e.val,e.item_name]);if(dedup.has(key))continue;dedup.add(key);
+   const required=['LEVEL_MALE','ITEM_MALE'].includes(e.type)?0:['LEVEL_FEMALE','ITEM_FEMALE'].includes(e.type)?1:null;
+   const genders=x.genders.filter(g=>required===null||g===required);
+   if(!genders.length)continue;
+   queue.push({id:e.id,seen:[...x.seen,e.id],genders,steps:[...x.steps,{from:x.id,to:e.id,record:{...e}}]});
+  }
+ }
+ return {status:paths.length?'Export path found':'No compatible export path found',from,target,paths,limited};
+}
+return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
