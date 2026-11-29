@@ -15,7 +15,7 @@ function optimize({records,reference,targetId,wanted,nature='',costs,protectedId
  const score=p=>p.iv.reduce((s,x,i)=>s+((mask&(1<<i))&&x===31?1:0),0)+(nature&&p.nature_name===nature?1:0);
  candidate.sort((a,b)=>score(b)-score(a)||(a.marketPrice??opportunity)-(b.marketPrice??opportunity)||String(a.object_id).localeCompare(String(b.object_id)));
  maxParents=Math.max(2,Math.min(30,Math.floor(Number(maxParents)||24)));const affordable=candidate.filter(p=>(p.marketPrice??opportunity)<=cap),selected=[],seen=new Set();if(selection==='diverse'){for(const p of affordable){const k=JSON.stringify([p.gender,idx.roots(p.species_id).includes(target),idx.by.get(p.species_id)?.egg_groups?.includes('ditto')===true,p.iv.map((v,i)=>v===31&&!!(mask&(1<<i))),!!nature&&p.nature_name===nature]);if(!seen.has(k)&&selected.length<maxParents){selected.push(p);seen.add(k)}}}const chosen=new Set(selected.map(p=>p.object_id));for(const p of affordable){if(selected.length>=maxParents)break;if(!chosen.has(p.object_id)){selected.push(p);chosen.add(p.object_id)}}
- const leaf=selected.map((p,i)=>({p,used:1<<i,mask:p.iv.reduce((m,x,j)=>m|((x===31)?1<<j:0),0)&mask,nat:!!nature&&p.nature_name===nature,cost:p.marketPrice??opportunity,steps:0,tree:{kind:p.listingId?'market':'owned',price:p.marketPrice??0,id:p.listingId??p.object_id,name:p.species_name,gender:p.gender,ivs:p.iv,nature:p.nature_name}}));
+ const leaf=selected.map((p,i)=>({p,used:1<<i,mask:p.iv.reduce((m,x,j)=>m|((x===31)?1<<j:0),0)&mask,nat:!!nature&&p.nature_name===nature,cost:p.marketPrice??opportunity,steps:0,tree:{kind:p.listingId?'market':'owned',price:p.marketPrice??0,id:p.listingId??p.object_id,name:p.species_name,speciesId:p.species_id,gender:p.gender,ivs:p.iv,nature:p.nature_name}}));
  let best=new Map();const complete=new Map();let evaluated=0,limited=false;
  function choices(a){return [-1,...[0,1,2,3,4,5].filter(i=>a.mask&(1<<i)),...(a.nat?[-2]:[])]}
  function pair(a,b,intermediate){if(a.used&b.used)return;if(evaluated>=300000){limited=true;return}evaluated++;const child=P.compatible(a.p,b.p,idx);if(child!==target)return;for(const x of choices(a))for(const y of choices(b)){if(x>=0&&x===y)continue;const inherited=(a.mask&b.mask)|(x>=0?1<<x:0)|(y>=0?1<<y:0),nat=x===-2||y===-2;if(!inherited&&!nat)continue;const cost=a.cost+b.cost+(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0);
@@ -42,6 +42,36 @@ function listing(input,reference){
  if(species.gender_ratio===255?gender!==-1:species.gender_ratio===0?gender!==0:species.gender_ratio===254?gender!==1:gender===-1)throw Error('Gender incompatible with species reference');
  return {id,speciesId:species.id,gender,iv:raw.map(Number),nature,price,confirmed:true};
 }
-return {optimize,listing};
+// Saved plans are read-only forecasts, not records of actual breeding or purchases.
+function leaves(tree){
+ const out=[],seen=new Set();
+ function walk(t,depth){
+  if(!t||depth>5)throw Error('Invalid breeding tree');
+  if(t.kind==='breed'){if(!Array.isArray(t.parents)||t.parents.length!==2)throw Error('Invalid breeding step');t.parents.forEach(p=>walk(p,depth+1));return}
+  if(!['owned','market'].includes(t.kind)||typeof t.id!=='string'||!t.id||!Number.isInteger(t.speciesId)||!Array.isArray(t.ivs)||t.ivs.length!==6||t.ivs.some(x=>!Number.isInteger(x)||x<0||x>31)||![-1,0,1].includes(t.gender))throw Error('Invalid parent identity');
+  const key=JSON.stringify([t.kind,t.id]);if(seen.has(key))throw Error('Parent appears more than once');seen.add(key);out.push(t);
+ }
+ walk(tree,0);if(out.length<2||out.length>30)throw Error('Invalid parent count');return out;
+}
+function savePlan(row,{id,targetId,targetName,at=Date.now(),snapshotAt=null}){
+ if(typeof id!=='string'||!id||!Number.isInteger(targetId)||typeof targetName!=='string'||!targetName.trim()||!Number.isFinite(at)||at<=0||!Number.isFinite(row?.cost)||row.cost<0||!Number.isInteger(row.steps)||row.steps<1)throw Error('Invalid plan snapshot');
+ const parents=leaves(row.tree);if(row.steps!==parents.length-1)throw Error('Inconsistent step count');
+ return JSON.parse(JSON.stringify({id,targetId,targetName,at,snapshotAt,tree:row.tree,cost:row.cost,steps:row.steps}));
+}
+function reviewPlan(project,{records=null,listings=[],protectedIds=[],projects=[]}={}){
+ const parents=leaves(project.tree),other=new Set();
+ for(const p of projects)if(p.id!==project.id)for(const q of leaves(p.tree))if(q.kind==='owned')other.add(q.id);
+ const rows=parents.map(p=>{
+  const overlap=p.kind==='owned'&&other.has(p.id);
+  const current=p.kind==='owned'?records?.find(x=>x.object_id===p.id):listings.find(x=>x.id===p.id);
+  const same=(id,gender,iv,nature)=>id===p.speciesId&&gender===p.gender&&JSON.stringify(iv)===JSON.stringify(p.ivs)&&(nature??'')===(p.nature??'');
+  let status;
+  if(p.kind==='owned')status=records===null?'Inventory not imported':!current?'Missing from snapshot':P.protectedMon(current,protectedIds)?'Protected — do not consume':current.form_id!==0||!same(current.species_id,current.gender,current.iv,current.nature_name)?'Parent details changed':'Matches imported snapshot';
+  else status=!current?'Listing missing from reviewed records':!same(current.speciesId,current.gender,current.iv,current.nature)||current.price!==p.price||current.confirmed!==true?'Listing details changed':'Reviewed listing — recheck availability';
+  return {kind:p.kind,id:p.id,name:p.name,status,overlap};
+ });
+ return {rows,shared:rows.filter(x=>x.overlap).length,needsReview:rows.filter(x=>x.status!=='Matches imported snapshot').length};
+}
+return {optimize,listing,savePlan,reviewPlan};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
