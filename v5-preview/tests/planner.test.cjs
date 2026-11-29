@@ -14,3 +14,16 @@ function runTests(api){
  eq(api.eventSeries({start:86400000,intervalDays:1,count:3},86400000,3*86400000),[86400000,172800000,259200000]);throws(()=>api.eventSeries({start:0,intervalDays:0,count:1},0,1));return 20;
 }
 test('planner regression assertions',()=>runTests(api));
+
+function buildTests(api){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let threw=false;try{f()}catch{threw=true}if(!threw)throw Error('Expected rejection')};
+ const s={stats:{attack:100,sp_attack:90,defense:80,sp_defense:100},types:['WATER'],moves:[{id:1,type:'level',level:20},{id:1,type:'tm'},{id:2,type:'tm'},{id:3,type:'tutor'},{id:4,type:'level'}],abilities:[]};
+ const m=[{id:1,name:'A',type:'WATER',skill_damage_type:'Physical',base_power:80,base_accuracy:100},{id:2,name:'B',type:'WATER',skill_damage_type:'Physical',base_power:60,base_accuracy:100},{id:3,name:'C',type:'WATER',skill_damage_type:'Special',base_power:70,base_accuracy:100},{id:4,name:'D',type:'WATER',skill_damage_type:'Status',base_power:0,base_accuracy:0},{id:5,name:'Illegal',type:'FIRE',skill_damage_type:'Physical',base_power:200,base_accuracy:100}];
+ let b=api.build(s,m,'Physical attacker');eq(b.moves.map(x=>x.id),[1,2]);eq(b.moves[0].methods.length,2);eq(b.support.map(x=>x.id),[4]);eq(b.iv,[31,31,31,0,31,31]);
+ b=api.build(s,m,'Mixed attacker');eq(b.moves.map(x=>x.id),[1,3,2]);eq(b.ev,[0,128,0,128,0,252]);eq(b.iv,[31,31,31,31,31,31]);
+ b=api.build(s,m,'Physical wall');eq(b.ev,[252,0,252,0,0,4]);eq(b.nature,'Bold');eq(b.moves.map(x=>x.id),[3]);eq(api.build(s,m,'Special wall').ev,[252,0,0,0,252,4]);bad(()=>api.build(s,m,'Bad'));
+ const p={object_id:'owned',species_id:10,form_id:0,iv:[31,0,31,31,31,31],ev:[10,0,20,0,0,0],nature_name:'Bold'};
+ const c=api.compareOwnedBuild(p,10,b);eq(c.natureMatches,true);eq(c.ev[0].change,242);eq(c.ev[2].change,232);eq(c.iv.every(x=>x.matches),true);bad(()=>api.compareOwnedBuild(p,11,b));bad(()=>api.compareOwnedBuild({...p,form_id:1},10,b));bad(()=>api.compareOwnedBuild({...p,ev:[1]},10,b));
+}
+test('role builds, legal move methods and owned build comparisons',()=>buildTests(api));
