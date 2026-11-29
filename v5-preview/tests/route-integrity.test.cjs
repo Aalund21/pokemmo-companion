@@ -1,0 +1,48 @@
+/* Compare every bundled route with the canonical standalone record. */
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),A=require('../v5-route-tools.js');
+const dir=path.join(__dirname,'../routes');
+const bundle=JSON.parse(JSON.stringify(vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;')));
+const canonical=fs.readdirSync(dir).filter(x=>x.endsWith('.json')).map(file=>({file,route:JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'))}));
+test('every standalone route is included exactly once and matches the browser bundle',()=>{
+ A.validate(bundle);
+ assert.equal(bundle.length,canonical.length);
+ const ids=new Set();
+ for(const {file,route:r} of canonical){
+  assert.equal(file,r.id.replace(':','-')+'.json');
+  assert.ok(!ids.has(r.id),'Duplicate canonical route '+r.id);ids.add(r.id);
+  assert.deepEqual(bundle.find(x=>x.id===r.id),r,'Bundled record differs: '+r.id);
+ }
+});
+test('walkthrough data keeps stable IDs, valid levels, explicit source attribution and field requirements',()=>{
+ const trainerIds=new Set(),areaNames=new Set();
+ const abilities=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.trim().length>0);
+ const team=(a,label)=>{assert.ok(Array.isArray(a),label);for(const p of a){assert.ok(p.species===null||typeof p.species==='string'&&p.species.trim(),label);assert.ok(p.level===null||Number.isInteger(p.level)&&p.level>=1&&p.level<=100,label)}};
+ for(const r of bundle){
+  assert.equal(r.schemaVersion,1,r.id);
+  const area=r.region+'|'+r.name.toLowerCase();assert.ok(!areaNames.has(area),r.id);areaNames.add(area);
+  assert.ok(['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(r.region),r.id);
+  for(const k of ['url','revision','licenseUrl'])assert.equal(new URL(r.source[k]).protocol,'https:',r.id+' '+k);
+  assert.equal(r.map.coordinates,null,'Unverified coordinates must remain absent: '+r.id);
+  for(const c of r.connections){assert.ok(c.name&&c.direction,r.id);assert.ok(abilities(c.requires),r.id+' '+c.name)}
+  const groups=new Map();
+  for(const i of r.items){
+   assert.ok(['gift','item','hidden','reward'].includes(i.kind),r.id+' '+i.id);
+   assert.ok(abilities(i.requires),r.id+' '+i.id);
+   if(i.alternativeRequires!==undefined)assert.ok(Array.isArray(i.alternativeRequires)&&i.alternativeRequires.length&&i.alternativeRequires.every(x=>abilities(x)&&x.length),i.id);
+   if(i.choiceGroup)groups.set(i.choiceGroup,(groups.get(i.choiceGroup)||0)+1);
+   if(i.repeat!==undefined)assert.ok(typeof i.repeat==='string'&&i.repeat.trim(),i.id);
+  }
+  for(const n of groups.values())assert.ok(n>=2,'Choice group must have alternatives: '+r.id);
+  for(const t of r.trainers){
+   assert.ok(!trainerIds.has(t.id),'Duplicate global trainer ID: '+t.id);trainerIds.add(t.id);
+   team(t.team,t.id);
+   if(t.requires!==undefined)assert.ok(abilities(t.requires),t.id);
+   for(const st of A.battleStages(t)){
+    team(st.team,t.id+' '+st.stage);
+    assert.ok(st.listedReward===null||Number.isInteger(st.listedReward)&&st.listedReward>=0,t.id);
+    const starters=new Set();
+    for(const v of st.teamVariants){assert.ok(v.starter&&!starters.has(v.starter),t.id);starters.add(v.starter);assert.equal(v.species.length,st.team.length,t.id)}
+   }
+  }
+ }
+});
