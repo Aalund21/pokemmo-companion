@@ -33,6 +33,25 @@ function itemLinks(idx,itemId){const item=idx.it.get(itemId);if(!item)return nul
 function collectionCount(idx,tracked,kind){const map=kind==='items'?idx.it:idx.sp;let marked=0,available=0,availableMarked=0;for(const [k,p] of map){let r=tracked[String(k)];if(r?.collected===true)marked++;if(kind==='species'&&p.obtainable===true){available++;if(r?.collected===true)availableMarked++}}return {total:map.size,marked,available,availableMarked};}
 function record(input,idx){if(!['items','species'].includes(input.kind)||!id(input.id)||!(input.kind==='items'?idx.it:idx.sp).has(input.id))throw Error('Unknown catalog record');const quantity=Number(input.quantity);if(!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)throw Error('Quantity must be a nonnegative whole number');return {collected:input.collected===true,quantity,note:String(input.note??'').slice(0,500)}}
 function acquisition(input,idx){const item=Number(input.itemId);if(!id(item)||!idx.it.has(item))throw Error('Unknown item');if(!['Shop','Wild held item','Ground item','Hidden item','NPC gift','Reward','Crafting','Other'].includes(input.method))throw Error('Choose acquisition method');let location=String(input.location??'').trim(),source=String(input.source??'').trim(),note=String(input.note??'').trim(),region=String(input.region??'').trim();if(!location||!source||location.length>200||source.length>500||note.length>1000||region.length>80)throw Error('Location and source required');return {itemId:item,method:input.method,region,location,source,note,verification:input.confirmed===true?'Player confirmed':'Unverified reference'};}
-return {index,evolutionText,itemLinks,collectionCount,record,acquisition};
+function acquisitionCoverage(idx,notes=[],routes=[]){
+ const nameKey=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const names=new Map(),records=new Map(),unmatched=[];
+ for(const item of idx.it.values()){const key=nameKey(item.name),ids=names.get(key)||[];ids.push(item.id);names.set(key,ids);records.set(item.id,{item,held:[],routes:[],confirmed:[],references:[]})}
+ for(const [itemId,holders] of idx.holders){const x=records.get(itemId);if(!x)continue;const by=new Map();for(const h of holders)by.set(h.species.id,h.species);x.held=[...by.values()]}
+ for(const r of list(routes))for(const x of list(r.items)){const ids=names.get(nameKey(x.name))||[];if(ids.length!==1){unmatched.push({route:r.name,name:x.name,reason:ids.length?'Ambiguous item name':'No matching official item'});continue}records.get(ids[0]).routes.push({region:r.region,area:r.name,floor:x.floor,location:x.location,kind:x.kind,source:r.source?.url})}
+ for(const note of list(notes)){const r=records.get(note.itemId);if(!r)continue;(note.verification==='Player confirmed'?r.confirmed:r.references).push(note)}
+ const counts={total:records.size,withEvidence:0,noEvidence:0,withLocation:0,withConfirmed:0,withHeld:0,withRoute:0,withReference:0};
+ for(const r of records.values()){r.hasEvidence=!!(r.held.length||r.routes.length||r.confirmed.length||r.references.length);r.hasLocation=!!(r.routes.length||r.confirmed.length||r.references.length||r.held.some(p=>list(p.locations).length));if(r.hasEvidence)counts.withEvidence++;else counts.noEvidence++;if(r.hasLocation)counts.withLocation++;if(r.confirmed.length)counts.withConfirmed++;if(r.held.length)counts.withHeld++;if(r.routes.length)counts.withRoute++;if(r.references.length)counts.withReference++}
+ return {records,counts,unmatched};
+}
+function acquisitionMatches(r,filter='all',query=''){
+ if(!r)return false;
+ if(!['all','noEvidence','noLocation','confirmed','held','route','reference'].includes(filter))throw Error('Invalid acquisition filter');
+ if(filter==='noEvidence'&&r.hasEvidence||filter==='noLocation'&&r.hasLocation||filter==='confirmed'&&!r.confirmed.length||filter==='held'&&!r.held.length||filter==='route'&&!r.routes.length||filter==='reference'&&!r.references.length)return false;
+ const q=norm(query);if(!q)return true;
+ const values=[...r.routes.flatMap(x=>[x.region,x.area,x.floor,x.location,x.kind]),...[...r.confirmed,...r.references].flatMap(x=>[x.region,x.location,x.method]),...r.held.flatMap(p=>[p.name,...list(p.locations).flatMap(x=>[x.region_name,x.location_name,x.location_name_full])])];
+ return values.some(x=>norm(x).includes(q));
+}
+return {index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
