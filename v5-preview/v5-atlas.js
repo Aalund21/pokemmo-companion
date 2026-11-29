@@ -84,6 +84,21 @@ function encounterCoverage(maps,idx,T){
  }
  return {totals,rows,issues,unmappedPlots:plots.filter(p=>!validPlots.has(p.id)).length,encounterReferencesChecked:!!encounters,encounterCoverage:encounters?encounterCoverage(maps,encounters,T):null};
 }
- return {audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+function validateReconstruction(m){
+ const q=m.reconstruction;if(q===undefined)return null;
+ if(!q||q.method!=='Reviewed gameplay mosaic'||typeof q.revision!=='string'||!q.revision||q.revision.length>120||!Number.isInteger(q.frameCount)||q.frameCount<2||q.frameCount>24||!Array.isArray(q.frameTimes)||q.frameTimes.length!==q.frameCount||q.frameTimes.some(x=>!Number.isFinite(x)||x<0)||new Set(q.frameTimes).size!==q.frameCount)throw Error('Invalid reconstruction provenance');
+ const c=q.calibration;
+ if(!c||![c.tileWidth,c.tileHeight,c.left,c.top,c.cols,c.rows].every(Number.isInteger)||c.tileWidth<3||c.tileHeight<3||c.left<0||c.top<0||c.cols<1||c.rows<1||c.cols>200||c.rows>200||c.cols*c.rows>20000||c.cols*c.tileWidth!==m.width||c.rows*c.tileHeight!==m.height||m.width*m.height>2500000)throw Error('Invalid reconstruction calibration');
+ if(!Array.isArray(q.coverage)||q.coverage.length!==c.cols*c.rows||q.coverage.some(x=>!Number.isFinite(x)||x<0||x>1))throw Error('Invalid reconstruction coverage');
+ if(m.tileGrid?.revision===q.revision&&(m.tileGrid.cols!==c.cols||m.tileGrid.rows!==c.rows))throw Error('Reconstruction grid dimensions changed');
+ return q;
+}
+function reconstructionRecord({id,owner,title,region,floor='',source='',revision,result,frameTimes},T){
+ if(![id,owner,revision,title].every(x=>typeof x==='string'&&x.trim())||title.trim().length>120||typeof floor!=='string'||floor.length>120||typeof source!=='string'||source.length>500||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(region))throw Error('Map name, region and valid profile required');
+ const c=result?.calibration;if(!c||!Array.isArray(result.coverage)||result.coverage.some((x,i)=>x.col!==i%c.cols||x.row!==Math.floor(i/c.cols)))throw Error('Invalid calibrated tile coverage');
+ const tileGrid={...T.create(c.cols,c.rows),revision},m={id,owner,title:title.trim(),region,floor:floor.trim(),source:source.trim(),width:result.width,height:result.height,markers:[],path:[],tileGrid,reconstruction:{method:'Reviewed gameplay mosaic',revision,frameCount:frameTimes.length,frameTimes:frameTimes.slice(),calibration:{...c},coverage:result.coverage.map(x=>x.observed)}};
+ validateReconstruction(m);return m;
+}
+ return {validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

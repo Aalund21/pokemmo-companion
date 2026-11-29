@@ -3,3 +3,12 @@ test('atlas restore remaps maps and valid connections and drops stale links',()=
 test('atlas rejects invalid geometry, duplicates and image metadata',()=>{const bad=f=>{let yes=false;try{f()}catch{yes=true}if(!yes)throw Error('Expected rejection')};let b=fixture();bad(()=>B.validate({...b,maps:[b.maps[0],b.maps[0]]},T,A));bad(()=>B.validate({...b,maps:[{...b.maps[0],image:'<svg>'}]},T,A));bad(()=>B.validate({...b,maps:[{...b.maps[0],plotLinks:[{plotId:'p',col:0,row:0,accessCol:2,accessRow:1}]}]},T,A))});
 
 test('atlas backups preserve canonical checkpoint links and reject duplicates',()=>{const assert=require('node:assert/strict'),b=fixture(),key=JSON.stringify(['r','items','i']);b.maps=b.maps.map(m=>({...m,markers:m.markers.map(p=>({...p}))}));b.maps[0].markers[0].routeCheckpoint=key;let i=0;assert.equal(B.remap(b,'New',()=>String(++i),T,A).maps[0].markers[0].routeCheckpoint,key);b.maps[1].markers[0].routeCheckpoint=key;assert.throws(()=>B.validate(b,T,A),/Duplicate checkpoint/);b.maps[1].markers[0].routeCheckpoint='not a key';assert.throws(()=>B.validate(b,T,A),/Invalid checkpoint/);});
+
+test('reconstructed atlas map preserves calibrated image coverage but starts with no traversable terrain',()=>{
+ const assert=require('node:assert/strict'),R=require('../v5-recognition.js'),pixels=new Uint8ClampedArray(24*16*4).fill(255);pixels[3]=0;const result=R.calibrateGrid({width:24,height:16,pixels},{tileWidth:8,tileHeight:8,left:0,top:0,cols:3,rows:2},true),m=A.reconstructionRecord({id:'m',owner:'P',title:'Test',region:'Unova',revision:'r',result,frameTimes:[1,2]},T);
+ assert.equal(m.reconstruction.coverage[0],63/64);assert.equal(m.tileGrid.cells.every(x=>x==='unknown'),true);assert.equal(m.tileGrid.revision,'r');assert.equal(m.reconstruction.frameCount,2);
+ const bundle=fixture();bundle.maps=[{...m,mime:'image/png',image:'AAAA'}];bundle.links=[];bundle.flyMaps=[];
+ const restored=B.remap(bundle,'Other',()=> 'new',T,A).maps[0];assert.equal(restored.owner,'Other');assert.deepEqual(restored.reconstruction,m.reconstruction);
+ assert.throws(()=>A.validateReconstruction({...m,reconstruction:{...m.reconstruction,coverage:[2]}}),/coverage/);
+ assert.throws(()=>A.reconstructionRecord({id:'m',owner:'P',title:'Test',region:'Unova',revision:'r',result,frameTimes:[1,1]},T),/provenance/);
+});
