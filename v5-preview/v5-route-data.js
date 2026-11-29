@@ -7514,5 +7514,1501 @@ const V5Routes=[
       "encounters": "Use locally imported official Pokédex",
       "map": "No verified coordinates"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-32",
+    "region": "Johto",
+    "name": "Route 32",
+    "source": {
+      "title": "Johto Route 32 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_32",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "reviewed": "2026-11-29",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_32",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Violet City",
+        "direction": "north",
+        "requires": []
+      },
+      {
+        "name": "Ruins of Alph",
+        "direction": "west at northern junction",
+        "requires": []
+      },
+      {
+        "name": "Union Cave",
+        "direction": "south",
+        "requires": []
+      }
+    ],
+    "items": [
+      {
+        "id": "seed",
+        "name": "Miracle Seed",
+        "location": "NPC south of Violet; after Zephyr Badge",
+        "quantity": null,
+        "kind": "gift",
+        "requires": []
+      },
+      {
+        "id": "pier-ball",
+        "name": "Great Ball",
+        "location": "Grass southwest of pier",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "rod",
+        "name": "Old Rod",
+        "location": "Fishing NPC in Pokémon Center",
+        "quantity": null,
+        "kind": "gift",
+        "requires": []
+      },
+      {
+        "id": "barb",
+        "name": "Poison Barb",
+        "location": "Frieda on Friday; first encounter",
+        "quantity": null,
+        "kind": "gift",
+        "requires": []
+      },
+      {
+        "id": "roar",
+        "name": "TM - Roar",
+        "location": "Northern ledge NPC",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "repel",
+        "name": "Repel",
+        "location": "Grass west of Liz",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "location": "Trees west of Roar NPC",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "bullet",
+        "name": "TM - Bullet Seed",
+        "location": "Ledge west of Gordon",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "bell",
+        "name": "Shell Bell",
+        "location": "Rock barrier at cave entrance",
+        "quantity": null,
+        "kind": "item",
+        "requires": [
+          "Rock Smash"
+        ]
+      },
+      {
+        "id": "lure",
+        "name": "Lure Ball",
+        "location": "Kurt fan in Pokémon Center",
+        "quantity": 2,
+        "kind": "gift",
+        "requires": []
+      },
+      {
+        "id": "scale",
+        "name": "Heart Scale",
+        "location": "Rock by railway support east of fishermen",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "cave-ball",
+        "name": "Great Ball",
+        "location": "Near Union Cave entrance",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-32:albert",
+        "name": "Youngster Albert",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 168,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:liz",
+        "name": "Picnicker Liz",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 168,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:henry",
+        "name": "Fisherman Henry",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 453,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:justin",
+        "name": "Fisherman Justin",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 50
+          }
+        ],
+        "listedReward": 567,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:ralph",
+        "name": "Fisherman Ralph",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 491,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:roland",
+        "name": "Camper Roland",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 201,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:gordon",
+        "name": "Youngster Gordon",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 201,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:miah",
+        "name": "Aroma Lady Miah",
+        "team": [
+          {
+            "species": null,
+            "level": 50
+          },
+          {
+            "species": null,
+            "level": 50
+          }
+        ],
+        "listedReward": 1400,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:mason",
+        "name": "Juggler Mason",
+        "team": [
+          {
+            "species": null,
+            "level": 47
+          },
+          {
+            "species": null,
+            "level": 47
+          },
+          {
+            "species": null,
+            "level": 47
+          },
+          {
+            "species": null,
+            "level": 47
+          }
+        ],
+        "listedReward": 1880,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:nicolas",
+        "name": "Pokémon Ranger Nicolas",
+        "team": [
+          {
+            "species": null,
+            "level": 51
+          },
+          {
+            "species": null,
+            "level": 51
+          }
+        ],
+        "listedReward": 1836,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:madeline",
+        "name": "Pokémon Ranger Madeline",
+        "team": [
+          {
+            "species": null,
+            "level": 51
+          },
+          {
+            "species": null,
+            "level": 51
+          }
+        ],
+        "listedReward": 1836,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      },
+      {
+        "id": "npc:johto:route-32:eve-jon",
+        "name": "Young Couple Eve & Jon",
+        "team": [
+          {
+            "species": null,
+            "level": 50
+          },
+          {
+            "species": null,
+            "level": 50
+          }
+        ],
+        "listedReward": 1400,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "notes": "Battle stage not identified; source includes mixed low and high levels."
+      }
+    ],
+    "navigationNotes": [
+      "Southward progression blocked until Egg acquired from Elm's aide.",
+      "Choose pier or grass path; different trainers on each. Friday NPC and weekday hidden-item availability need in-game confirmation."
+    ],
+    "coverage": {
+      "items": "Selected source-listed entries; completeness unverified",
+      "trainers": "Source-listed battles; unknown species retained",
+      "encounters": "Use locally imported official Pokédex",
+      "map": "No verified coordinates"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:slowpoke-well",
+    "region": "Johto",
+    "name": "Slowpoke Well",
+    "source": {
+      "title": "Slowpoke Well — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Slowpoke_Well",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Slowpoke_Well&oldid=60757",
+      "reviewed": "2026-11-29",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Slowpoke_Well",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Azalea Town",
+        "direction": "entrance",
+        "requires": []
+      }
+    ],
+    "items": [
+      {
+        "id": "ball",
+        "name": "Great Ball",
+        "location": "Puddle at Kurt's former position",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Entrance"
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "location": "Near female grunt",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "B1F"
+      },
+      {
+        "id": "hidden-super",
+        "name": "Super Potion",
+        "location": "Rock west of first grunt",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "B1F"
+      },
+      {
+        "id": "heal",
+        "name": "Full Heal",
+        "location": "Next to lower ladder",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [
+          "Surf",
+          "Strength"
+        ],
+        "floor": "B1F"
+      },
+      {
+        "id": "kings",
+        "name": "King's Rock",
+        "location": "NPC on lower island",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [
+          "Surf",
+          "Strength"
+        ],
+        "floor": "B2F"
+      },
+      {
+        "id": "tm-conflict",
+        "name": "TM - Iron Defense",
+        "location": "Lower floor; table says Iron Defense, prose says Rain Dance",
+        "quantity": null,
+        "kind": "item",
+        "requires": [
+          "Surf",
+          "Strength"
+        ],
+        "floor": "B2F",
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:slowpoke-well:grunt-1",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      },
+      {
+        "id": "npc:johto:slowpoke-well:grunt-2",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 440,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      },
+      {
+        "id": "npc:johto:slowpoke-well:grunt-3",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      },
+      {
+        "id": "npc:johto:slowpoke-well:proton",
+        "name": "Proton",
+        "team": [
+          {
+            "species": "Zubat",
+            "level": 17
+          },
+          {
+            "species": "Grimer",
+            "level": 17
+          },
+          {
+            "species": "Koffing",
+            "level": 18
+          }
+        ],
+        "listedReward": 1584,
+        "rematchListed": false,
+        "teamStatus": "Species confirmed in source table",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      }
+    ],
+    "navigationNotes": [
+      "Speak to Kurt to clear entrance blocker. Lower ladder lies on island; Surf, Strength, Plain and Fog badges listed.",
+      "TM identity conflicts between prose and table; verify before relying on acquisition."
+    ],
+    "coverage": {
+      "items": "Selected source-listed entries; completeness unverified",
+      "trainers": "Source-listed battles; unknown species retained",
+      "encounters": "Use locally imported official Pokédex",
+      "map": "No verified coordinates"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:ilex-forest",
+    "region": "Johto",
+    "name": "Ilex Forest",
+    "source": {
+      "title": "Ilex Forest — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ilex_Forest",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Ilex_Forest&oldid=66174",
+      "reviewed": "2026-11-29",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ilex_Forest",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Azalea Town",
+        "direction": "east approach",
+        "requires": []
+      },
+      {
+        "name": "Route 34",
+        "direction": "other end",
+        "requires": []
+      }
+    ],
+    "items": [
+      {
+        "id": "revive",
+        "name": "Revive",
+        "location": "Southeast corner",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "cut",
+        "name": "HM - Cut",
+        "location": "Return both Farfetch'd to charcoal maker",
+        "quantity": null,
+        "kind": "gift",
+        "requires": []
+      },
+      {
+        "id": "mushroom1",
+        "name": "TinyMushroom",
+        "location": "Flowers near sticks, southern section",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "antidote1",
+        "name": "Antidote",
+        "location": "SW pond corner vicinity",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "leaf",
+        "name": "Leaf Stone",
+        "location": "Narrow path east of sign",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "antidote2",
+        "name": "Antidote",
+        "location": "East pond edge behind trees",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "repel",
+        "name": "Repel",
+        "location": "Flower recess east of pond",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "location": "Recess north of tutor",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "mushroom2",
+        "name": "TinyMushroom",
+        "location": "Flowers on one-way tutor path",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "ether1",
+        "name": "Ether",
+        "location": "Northeast forest",
+        "quantity": null,
+        "kind": "item",
+        "requires": []
+      },
+      {
+        "id": "mushroom3",
+        "name": "TinyMushroom",
+        "location": "Flowers below second northern isolated tree",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "heal",
+        "name": "Full Heal",
+        "location": "NW of second northern isolated tree",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "ether2",
+        "name": "Ether",
+        "location": "West of northernmost isolated tree",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": []
+      },
+      {
+        "id": "big",
+        "name": "Big Mushroom",
+        "location": "Clearing west of pond",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "headbutt",
+        "name": "TM - Headbutt",
+        "location": "Forest tutor; free according to prose",
+        "quantity": null,
+        "kind": "gift",
+        "requires": []
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:ilex-forest:dion",
+        "name": "Bug Catcher Dion",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      },
+      {
+        "id": "npc:johto:ilex-forest:stacey",
+        "name": "Bug Catcher Stacey",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      },
+      {
+        "id": "npc:johto:ilex-forest:rob",
+        "name": "Bug Catcher Rob",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      },
+      {
+        "id": "npc:johto:ilex-forest:doug",
+        "name": "Bug Catcher Doug",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      }
+    ],
+    "navigationNotes": [
+      "Both ends can be entered without Cut, but through passage requires it.",
+      "Farfetch'd puzzle uses stick sounds to turn the birds; approach from behind. Headbutt trees may trigger encounters; individual trees unverified."
+    ],
+    "coverage": {
+      "items": "Selected source-listed entries; completeness unverified",
+      "trainers": "Source-listed battles; unknown species retained",
+      "encounters": "Use locally imported official Pokédex",
+      "map": "No verified coordinates"
+    },
+    "throughReview": [
+      {
+        "from": "Azalea Town",
+        "to": "Route 34",
+        "via": "Cut tree",
+        "requires": [
+          "Cut"
+        ],
+        "note": "Entry at either end is possible without Cut, but crossing requires Cut."
+      },
+      {
+        "from": "Route 34",
+        "to": "Azalea Town",
+        "via": "Cut tree",
+        "requires": [
+          "Cut"
+        ],
+        "note": "Full passage requires Cut."
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:pinwheel-forest",
+    "region": "Unova",
+    "name": "Pinwheel Forest",
+    "source": {
+      "title": "Pinwheel Forest — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Pinwheel_Forest",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "reviewed": "2026-11-29",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Pinwheel_Forest",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Nacrene City",
+        "direction": "city side",
+        "requires": []
+      },
+      {
+        "name": "Skyarrow Bridge",
+        "direction": "bridge side",
+        "requires": []
+      }
+    ],
+    "items": [
+      {
+        "id": "super1",
+        "name": "Super Potion",
+        "location": "Fence at NE corner",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "super2",
+        "name": "Super Potion",
+        "location": "Southern dark grass",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "smash",
+        "name": "HM - Rock Smash",
+        "location": "Woman near city approach",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "ether1",
+        "name": "Ether",
+        "location": "Fence near city",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "ether2",
+        "name": "Ether",
+        "location": "Flowers by SE stones",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "ball",
+        "name": "Great Ball",
+        "location": "Broken railway",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "potion1",
+        "name": "Potion",
+        "location": "Watery path",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "antidote1",
+        "name": "Antidote",
+        "location": "Southern pool",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "mushroom1",
+        "name": "TinyMushroom",
+        "location": "Small southern pool",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "hard",
+        "name": "Hard Stone",
+        "location": "Challenge Rock; bring Fighting-type Pokémon",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "net",
+        "name": "Net Ball",
+        "location": "Stairs by Kentaro",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Outer"
+      },
+      {
+        "id": "root",
+        "name": "Big Root",
+        "location": "SW of second grunt",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "potion2",
+        "name": "Potion",
+        "location": "West of Forrest",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "mushroom2",
+        "name": "TinyMushroom",
+        "location": "South of potion near Forrest",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "mushroom3",
+        "name": "TinyMushroom",
+        "location": "Stump south of Irene",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "antidote2",
+        "name": "Antidote",
+        "location": "Stump near Audra",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "pecha-irene",
+        "name": "Pecha Berry",
+        "location": "Irene after battle",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "pecha-miguel",
+        "name": "Pecha Berry",
+        "location": "Miguel after battle",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "location": "Stump west of Miguel",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "knot",
+        "name": "TM - Grass Knot",
+        "location": "East of Miguel",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "skull",
+        "name": "Dragon Skull",
+        "location": "Last grunt; immediately returned to Lenora",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "moon",
+        "name": "Moon Stone",
+        "location": "Lenora after Plasma event",
+        "quantity": null,
+        "kind": "gift",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "seed",
+        "name": "Miracle Seed",
+        "location": "Eastern area after Plasma event",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "pin",
+        "name": "TM - Pin Missile",
+        "location": "Eastern edge",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "candy",
+        "name": "Rare Candy",
+        "location": "River margin east of bridge",
+        "quantity": null,
+        "kind": "hidden",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "super3",
+        "name": "Super Potion",
+        "location": "Stump NE of bridge",
+        "quantity": null,
+        "kind": "item",
+        "requires": [],
+        "floor": "Inner"
+      },
+      {
+        "id": "silver",
+        "name": "SilverPowder",
+        "location": "West of bridge",
+        "quantity": null,
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "floor": "Inner"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:pinwheel-forest:shery",
+        "name": "Nurse Shery",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 600,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:juliet",
+        "name": "Preschooler Juliet",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 52,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:homer",
+        "name": "Preschooler Homer",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 56,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:keita",
+        "name": "Youngster Keita",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 208,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:zachary",
+        "name": "Youngster Zachary",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:kentaro",
+        "name": "Kentaro",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 512,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:lee",
+        "name": "Battle Girl Lee",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 512,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Outer"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:twins",
+        "name": "Twins Mayo & May",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:sammy",
+        "name": "School Kid Sammy",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 340,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:eva",
+        "name": "Lass Eva",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:millie",
+        "name": "School Kid Millie",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:grunt1",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:grunt2",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:forrest",
+        "name": "Pokémon Ranger Forrest",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:nicholas",
+        "name": "Youngster Nicholas",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:audra",
+        "name": "Pokémon Ranger Audra",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:irene",
+        "name": "Pokémon Ranger Irene",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:grunt3",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:miguel",
+        "name": "Pokémon Ranger Miguel",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      },
+      {
+        "id": "npc:unova:pinwheel-forest:grunt4",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; actual battle stage unverified",
+        "floor": "Inner"
+      }
+    ],
+    "navigationNotes": [
+      "Separate outer and inner encounter areas; fallen-tree hollows provide passages.",
+      "Moss Rock enables Leafeon evolution. Challenge Rock requires Fighting-type Pokémon; repeat interval not established.",
+      "Unrelated Pewter City infobox entry excluded; trainer Kentaro class inconsistent, retained name only."
+    ],
+    "coverage": {
+      "items": "Selected source-listed entries; completeness unverified",
+      "trainers": "Source-listed battles; unknown species retained",
+      "encounters": "Use locally imported official Pokédex",
+      "map": "No verified coordinates"
+    }
   }
 ];

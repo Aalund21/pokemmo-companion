@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-32",
+  "region": "Johto",
+  "name": "Route 32",
+  "source": {
+    "title": "Johto Route 32 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_32",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_32",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Violet City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Ruins of Alph",
+      "direction": "west at northern junction",
+      "requires": []
+    },
+    {
+      "name": "Union Cave",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "seed",
+      "name": "Miracle Seed",
+      "location": "NPC south of Violet; after Zephyr Badge",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "pier-ball",
+      "name": "Great Ball",
+      "location": "Grass southwest of pier",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "rod",
+      "name": "Old Rod",
+      "location": "Fishing NPC in Pokémon Center",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "barb",
+      "name": "Poison Barb",
+      "location": "Frieda on Friday; first encounter",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "roar",
+      "name": "TM - Roar",
+      "location": "Northern ledge NPC",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "repel",
+      "name": "Repel",
+      "location": "Grass west of Liz",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "Trees west of Roar NPC",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "bullet",
+      "name": "TM - Bullet Seed",
+      "location": "Ledge west of Gordon",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "bell",
+      "name": "Shell Bell",
+      "location": "Rock barrier at cave entrance",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "lure",
+      "name": "Lure Ball",
+      "location": "Kurt fan in Pokémon Center",
+      "quantity": 2,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "scale",
+      "name": "Heart Scale",
+      "location": "Rock by railway support east of fishermen",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "cave-ball",
+      "name": "Great Ball",
+      "location": "Near Union Cave entrance",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-32:albert",
+      "name": "Youngster Albert",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 168,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:liz",
+      "name": "Picnicker Liz",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 168,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:henry",
+      "name": "Fisherman Henry",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 453,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:justin",
+      "name": "Fisherman Justin",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 567,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:ralph",
+      "name": "Fisherman Ralph",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 491,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:roland",
+      "name": "Camper Roland",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 201,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:gordon",
+      "name": "Youngster Gordon",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 201,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:miah",
+      "name": "Aroma Lady Miah",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:mason",
+      "name": "Juggler Mason",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 1880,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:nicolas",
+      "name": "Pokémon Ranger Nicolas",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 1836,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:madeline",
+      "name": "Pokémon Ranger Madeline",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 1836,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    },
+    {
+      "id": "npc:johto:route-32:eve-jon",
+      "name": "Young Couple Eve & Jon",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "notes": "Battle stage not identified; source includes mixed low and high levels."
+    }
+  ],
+  "navigationNotes": [
+    "Southward progression blocked until Egg acquired from Elm's aide.",
+    "Choose pier or grass path; different trainers on each. Friday NPC and weekday hidden-item availability need in-game confirmation."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unknown species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  }
+}

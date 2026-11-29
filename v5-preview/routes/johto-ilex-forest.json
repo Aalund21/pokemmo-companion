@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:ilex-forest",
+  "region": "Johto",
+  "name": "Ilex Forest",
+  "source": {
+    "title": "Ilex Forest — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ilex_Forest",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Ilex_Forest&oldid=66174",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ilex_Forest",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Azalea Town",
+      "direction": "east approach",
+      "requires": []
+    },
+    {
+      "name": "Route 34",
+      "direction": "other end",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "revive",
+      "name": "Revive",
+      "location": "Southeast corner",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "cut",
+      "name": "HM - Cut",
+      "location": "Return both Farfetch'd to charcoal maker",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mushroom1",
+      "name": "TinyMushroom",
+      "location": "Flowers near sticks, southern section",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "antidote1",
+      "name": "Antidote",
+      "location": "SW pond corner vicinity",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf Stone",
+      "location": "Narrow path east of sign",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "antidote2",
+      "name": "Antidote",
+      "location": "East pond edge behind trees",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "repel",
+      "name": "Repel",
+      "location": "Flower recess east of pond",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "Recess north of tutor",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "mushroom2",
+      "name": "TinyMushroom",
+      "location": "Flowers on one-way tutor path",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "ether1",
+      "name": "Ether",
+      "location": "Northeast forest",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "mushroom3",
+      "name": "TinyMushroom",
+      "location": "Flowers below second northern isolated tree",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "heal",
+      "name": "Full Heal",
+      "location": "NW of second northern isolated tree",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "ether2",
+      "name": "Ether",
+      "location": "West of northernmost isolated tree",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "big",
+      "name": "Big Mushroom",
+      "location": "Clearing west of pond",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "headbutt",
+      "name": "TM - Headbutt",
+      "location": "Forest tutor; free according to prose",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:ilex-forest:dion",
+      "name": "Bug Catcher Dion",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    },
+    {
+      "id": "npc:johto:ilex-forest:stacey",
+      "name": "Bug Catcher Stacey",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 240,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    },
+    {
+      "id": "npc:johto:ilex-forest:rob",
+      "name": "Bug Catcher Rob",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    },
+    {
+      "id": "npc:johto:ilex-forest:doug",
+      "name": "Bug Catcher Doug",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Both ends can be entered without Cut, but through passage requires it.",
+    "Farfetch'd puzzle uses stick sounds to turn the birds; approach from behind. Headbutt trees may trigger encounters; individual trees unverified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unknown species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  },
+  "throughReview": [
+    {
+      "from": "Azalea Town",
+      "to": "Route 34",
+      "via": "Cut tree",
+      "requires": [
+        "Cut"
+      ],
+      "note": "Entry at either end is possible without Cut, but crossing requires Cut."
+    },
+    {
+      "from": "Route 34",
+      "to": "Azalea Town",
+      "via": "Cut tree",
+      "requires": [
+        "Cut"
+      ],
+      "note": "Full passage requires Cut."
+    }
+  ]
+}

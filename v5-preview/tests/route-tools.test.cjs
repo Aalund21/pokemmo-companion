@@ -194,3 +194,16 @@ test('linked objective field access uses destination region and explicit bike al
  assert.equal(A.objectiveAccess({valid:false},[]).allowed,false);
  assert.deepEqual(A.objectiveFieldRequirements([r]).sort(),['Bike','Cut','Rock Smash','Surf']);
 });
+
+test('Johto gap closure and forest expansion preserve region, floors and conflicting references',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const rows=['johto:route-32','johto:slowpoke-well','johto:ilex-forest','unova:pinwheel-forest'].map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),60);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),40);
+ assert.equal(A.referencePath(routes,'johto:violet-city','johto:azalea-town').steps.length,4);
+ assert.equal(A.referencePath(routes,'unova:nacrene-city','unova:pinwheel-forest').steps.length,1);
+ assert.equal(rows[1].trainers.find(t=>t.name==='Proton').team[2].species,'Koffing');
+ assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='tm-conflict'),['Surf','Strength']).status,'Requirements unknown');
+ assert.equal(rows[2].throughReview.length,2);assert.equal(rows[3].trainers.filter(t=>t.floor==='Inner').length,13);
+ assert.equal(rows[3].connections.some(x=>x.name==='Pewter City'),false);
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:slowpoke-well",
+  "region": "Johto",
+  "name": "Slowpoke Well",
+  "source": {
+    "title": "Slowpoke Well — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Slowpoke_Well",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Slowpoke_Well&oldid=60757",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries reorganized; paraphrased location notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Slowpoke_Well",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Azalea Town",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "ball",
+      "name": "Great Ball",
+      "location": "Puddle at Kurt's former position",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "Entrance"
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "Near female grunt",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "hidden-super",
+      "name": "Super Potion",
+      "location": "Rock west of first grunt",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "heal",
+      "name": "Full Heal",
+      "location": "Next to lower ladder",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "kings",
+      "name": "King's Rock",
+      "location": "NPC on lower island",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "tm-conflict",
+      "name": "TM - Iron Defense",
+      "location": "Lower floor; table says Iron Defense, prose says Rain Dance",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "B2F",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:slowpoke-well:grunt-1",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    },
+    {
+      "id": "npc:johto:slowpoke-well:grunt-2",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    },
+    {
+      "id": "npc:johto:slowpoke-well:grunt-3",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    },
+    {
+      "id": "npc:johto:slowpoke-well:proton",
+      "name": "Proton",
+      "team": [
+        {
+          "species": "Zubat",
+          "level": 17
+        },
+        {
+          "species": "Grimer",
+          "level": 17
+        },
+        {
+          "species": "Koffing",
+          "level": 18
+        }
+      ],
+      "listedReward": 1584,
+      "rematchListed": false,
+      "teamStatus": "Species confirmed in source table",
+      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Speak to Kurt to clear entrance blocker. Lower ladder lies on island; Surf, Strength, Plain and Fog badges listed.",
+    "TM identity conflicts between prose and table; verify before relying on acquisition."
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unknown species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  }
+}
