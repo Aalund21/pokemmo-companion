@@ -42,6 +42,18 @@ function notificationGroups(rows,interval){
  const key=JSON.stringify([c.berry,c.quantity,c.itemId]);if(!active||active.key!==key||r.seconds-prev>interval*1.01){active={key,berry:c.berry,quantity:c.quantity,itemId:c.itemId,start:r.seconds,end:r.seconds,first:i,samples:1};groups.push(active)}else{active.end=r.seconds;active.samples++}prev=r.seconds}
  return groups.map(({key,...rest})=>rest);
 }
-return {notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+function terrainScan(grid,read,rect,allowed,{maxDistance=.06,minMargin=.025}={}){
+ const {cols,rows,cells}=grid,{left,top,right,bottom}=rect;
+ if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||!Array.isArray(allowed)||typeof read!=='function')throw Error('Choose a rectangle of up to 400 tiles');
+ const groups=new Map();for(let i=0;i<cells.length;i++){const label=cells[i];if(!allowed.includes(label))continue;const list=groups.get(label)||[];list.push(i);groups.set(label,list)}
+ if(groups.size<2||groups.size>30)throw Error('Review examples of at least two supported terrain types first');
+ const templates=[],crop=[0,0,1,1];const limit=Math.floor(30/groups.size);for(const [label,indices] of groups){const count=Math.min(limit,indices.length);for(let i=0;i<count;i++){const k=indices[Math.floor(i*indices.length/count)];templates.push({id:String(k),label,crop,signature:read(k%cols,Math.floor(k/cols))})}}
+ const candidates=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0};for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){if(cells[row*cols+col]!=='unknown'){counts.known++;continue}const x=classify(read(col,row),templates,crop,maxDistance,minMargin);if(x.status==='Candidate'){candidates.push({col,row,label:x.candidates[0].label,distance:x.candidates[0].distance});counts.candidate++}else if(x.status==='Ambiguous')counts.ambiguous++;else counts.noMatch++}
+ return {candidates,counts,templates:templates.length};
+}
+function applyTerrainCandidates(grid,scan,selected,edit){
+ if(!Array.isArray(selected)||new Set(selected).size!==selected.length||selected.length>400)throw Error('Invalid reviewed selection');let next=grid;for(const i of selected){if(!Number.isInteger(i)||!scan.candidates[i])throw Error('Unknown candidate');const c=scan.candidates[i];if(next.cells[c.row*next.cols+c.col]!=='unknown')throw Error('Terrain has changed; rescan');next=edit(next,{col:c.col,row:c.row},c.label)}return next;
+}
+return {terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
