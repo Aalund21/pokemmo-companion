@@ -34,3 +34,18 @@ function conflictTests(A,S){
  let independent=A.simulate({...base,availability:{...base.availability,resolveConflicts:false}},S);eq(independent.schedule.overlap,3);
 }
 test('exclusive farm visits and crop priority',()=>conflictTests(api,require('../v5-berry-schedule.js')));
+
+function allocationTests(A,S){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const ok=x=>{if(!x)throw Error('Expected true')};
+ const v=(a=0,b=0)=>[a,b,0,0,0,0,0,0,0,0],c={name:'Cash',plots:2,hours:10,start:0,recipe:v(2),berryYield:4,extract:0,seedYield:v(0),berryPrice:100},seed={...c,name:'Seed',recipe:v(0,2),extract:4,seedYield:v(2),berryPrice:0};
+ const base={crops:[c,seed],stock:v(0,4),prices:v(100,0),horizonHours:20,plotCapacity:4,fee:0,tool:0};
+ let r=A.compareAllocations(base);ok(r.generated>=7);ok(r.rows[0].cash>=0);ok(r.rows.every(x=>x.peak<=4));ok(r.rows.some(x=>x.crops.length===2));eq(base.crops[0].plots,2);
+ let none=A.compareAllocations({...base,crops:[{...c,berryPrice:0}],stock:v(),prices:v(100)});eq(none.rows[0].crops.length,0);
+ let restricted=A.compareAllocations(base,null,{avoidPurchases:true});ok(restricted.rows.every(x=>x.purchases===0));
+ let scaled=r.rows.find(x=>x.crops.length===1&&x.crops[0].name==='Seed'&&x.crops[0].plots===4);if(scaled)eq(scaled.crops[0].extract,8);
+ let start=new Date(2026,10,2,8).getTime(),care={water:'',initial:true,maxGap:12,wilt:4};
+ let timed=A.compareAllocations({...base,crops:[{...c,hours:4,care},{...seed,hours:4,care}],horizonHours:24,availability:{week:Array(7).fill('08:00-14:00'),startAt:start,duration:10,buffer:0,resolveConflicts:true}},S);
+ ok(timed.availability);ok(timed.rows.every(x=>x.overlap===0));ok(timed.rows.some(x=>x.completed>0));
+}
+test('bounded plot allocation comparisons and availability shortlist',()=>allocationTests(api,require('../v5-berry-schedule.js')));

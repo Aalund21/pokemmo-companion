@@ -47,6 +47,51 @@ function scheduledCycles(rows,horizon,settings,S){
   }
   return {schedule:timed?{visits:timed.visits,overlap:timed.overlap,unplanned:timed.unplanned,exclusive:timed.exclusive}:null,rows,stockEnd:seeds,purchased,spent,produced,firstShortage,peak,cash,revenue,buyCost,toolCost,netSeedValue:seeds.reduce((s,x,i)=>s+(x-stock[i])*costs[i],0),history,historyTruncated:events.length>100,completed:rows.reduce((s,x)=>s+x.cycles,0),noPurchases:purchased.every(x=>x===0)};
  }
- return {simulate};
+function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchases=false}={}){
+ if(!['cash','stock'].includes(objective))throw Error('Invalid allocation objective');
+ const capacity=int(input.plotCapacity??156,1,1000),horizon=int(input.horizonHours,1,720),crops=input.crops;
+ if(!Array.isArray(crops)||!crops.length||crops.length>20)throw Error('Choose one to twenty crop candidates');
+ // Validate every candidate independently before searching, including candidates that might never be selected.
+ for(const c of crops)simulate({...input,availability:null,plotCapacity:capacity,crops:[c]});
+ const plans=[],seen=new Set();
+ function add(parts){
+  const p=parts.filter(x=>x.plots>0).sort((a,b)=>a.index-b.index),key=JSON.stringify(p);
+  if(seen.has(key))return;seen.add(key);
+  const configured=p.map(({index,plots})=>{const c=crops[index];return {...c,plots,extract:Math.min(Math.floor(plots*c.berryYield),Math.round(c.extract*plots/c.plots))}});
+  plans.push({key,parts:p,crops:configured});
+ }
+ // Empty plan is a valid alternative to losing money.
+ add([]);
+ add(crops.map((c,index)=>({index,plots:Number(c.plots)})));
+ for(let i=0;i<crops.length;i++){
+  add([{index:i,plots:capacity}]);
+  add([{index:i,plots:Number(crops[i].plots)}]);
+  for(let j=i+1;j<crops.length;j++)for(const share of [.25,.5,.75]){
+   let a=Math.round(capacity*share);add([{index:i,plots:a},{index:j,plots:capacity-a}]);
+  }
+ }
+ function evaluate(p,availability){
+  if(!p.crops.length)return {...p,cash:0,netSeedValue:0,score:0,completed:0,purchases:0,peak:0,overlap:0};
+  try{
+   const r=simulate({...input,availability,crops:p.crops},scheduler);
+   const purchases=r.purchased.reduce((a,b)=>a+b,0),score=r.cash+(objective==='stock'?r.netSeedValue:0);
+   if(avoidPurchases&&purchases)return null;
+   if(r.schedule?.overlap)return null;
+   return {...p,cash:r.cash,netSeedValue:r.netSeedValue,score,completed:r.completed,purchases,peak:r.peak,overlap:r.schedule?.overlap??0};
+  }catch(e){if(/Plot capacity exceeded|Too many cycles|up to 120 completed batches/.test(e.message))return null;throw e}
+ }
+ const sort=(a,b)=>b.score-a.score||a.purchases-b.purchases||a.peak-b.peak||a.key.localeCompare(b.key);
+ // Standard estimates are a screening step; the final availability shortlist is evaluated again chronologically.
+ const screened=plans.map(p=>evaluate(p,null)).filter(Boolean).sort(sort);
+ let ranked=screened,checked=screened.length;
+ if(input.availability){
+  // Always consider the idle plan, current mix, and all single-crop full-capacity plans, plus six highest screened mixtures.
+  const shortlist=plans.filter(p=>p.parts.length===0||p.parts.length===1&&p.parts[0].plots===capacity||p.key===JSON.stringify(crops.map((c,index)=>({index,plots:Number(c.plots)}))));
+  const keys=new Set(shortlist.map(p=>p.key));for(const p of screened.filter(p=>p.parts.length>1).slice(0,6))if(!keys.has(p.key)){shortlist.push(p);keys.add(p.key)}
+  checked=shortlist.length;ranked=shortlist.map(p=>evaluate(p,input.availability)).filter(Boolean).sort(sort);
+ }
+ return {rows:ranked.slice(0,10),generated:plans.length,checked,availability:!!input.availability,objective,avoidPurchases,limited:true};
+}
+ return {simulate,compareAllocations};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Rotation;
