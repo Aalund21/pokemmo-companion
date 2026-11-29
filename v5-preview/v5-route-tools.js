@@ -76,6 +76,27 @@ function accessItems(routes,available=null,{region='',query='',filter='all'}={})
  rows.push({route:r,item,key:JSON.stringify([r.id,'items',item.id]),access})}}
  return rows;
 }
-return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems};
+function battleStages(trainer){
+ const stages=[{id:'initial',stage:'Initial battle',team:trainer.team||[],teamVariants:trainer.teamVariants||[],listedReward:trainer.listedReward??null}];
+ const seen=new Set(['initial']);
+ for(const s of trainer.rematchStages||[]){if(typeof s.stage!=='string'||!s.stage.trim()||!Array.isArray(s.team)||s.listedReward!==null&&(!Number.isInteger(s.listedReward)||s.listedReward<0))throw Error('Invalid rematch reference');
+ const id='rematch:'+s.stage;if(seen.has(id))throw Error('Duplicate rematch stage');seen.add(id);
+ stages.push({id,stage:s.stage,team:s.team,teamVariants:s.teamVariants||[],listedReward:s.listedReward});}
+ return stages;
+}
+function selectBattleStage(trainer,id='initial'){
+ const s=battleStages(trainer).find(x=>x.id===id);if(!s)throw Error('Unknown battle stage');
+ return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id};
+}
+function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
+ if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
+ const q=norm(query),rows=[];
+ for(const route of routes){if(region&&route.region!==region)continue;for(const trainer of route.trainers){
+ const stages=battleStages(trainer),matched=stage?stages.filter(s=>s.id===stage):stages;
+ if(!matched.length||q&&!norm(trainer.name+' '+route.name).includes(q)||filter==='rematch'&&trainer.rematchListed!==true||filter==='stages'&&stages.length<2||filter==='unknown'&&trainer.rematchListed!==null&&trainer.rematchListed!==undefined)continue;
+ rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
+ }}return rows;
+}
+return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

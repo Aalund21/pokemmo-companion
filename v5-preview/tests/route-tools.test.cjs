@@ -97,3 +97,11 @@ test('forest and cave references preserve distinct exits and unresolved gift acc
  assert.equal(A.requirementStatus(rows[3].items.find(x=>x.id==='rock-smash'),[]).status,'Requirements unknown');assert.equal(A.requirementStatus(rows[3].items.find(x=>x.id==='focus-punch'),['Rock Smash','Surf']).status,'Listed field access missing');assert.equal(A.referencePath(routes,'sinnoh:jubilife-city','sinnoh:oreburgh-gate').steps.length,2);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('rematch stage selection never borrows initial battle species or starter variants',()=>{
+ const assert=require('node:assert/strict'),trainer={id:'t',name:'Joey',listedReward:80,rematchListed:true,team:[{species:'Known',level:5}],teamVariants:[{starter:'A',species:['Known']}],rematchStages:[{stage:'Eight badges',team:[{species:null,level:100}],listedReward:1600}]},r={id:'r',name:'Route 30',region:'Johto',trainers:[trainer]};
+ const stages=A.battleStages(trainer);assert.equal(stages.length,2);assert.equal(stages[0].listedReward,80);
+ const b=A.selectBattleStage(trainer,'rematch:Eight badges');assert.equal(b.team[0].level,100);assert.equal(b.team[0].species,null);assert.equal(b.teamVariants.length,0);assert.equal(b.listedReward,1600);assert.equal(trainer.listedReward,80);
+ assert.throws(()=>A.selectBattleStage(trainer,'rematch:Other'));assert.throws(()=>A.battleStages({...trainer,rematchStages:[...trainer.rematchStages,...trainer.rematchStages]}));
+ assert.equal(A.trainerReferences([r],{filter:'stages',stage:'rematch:Eight badges'})[0].stages.length,1);assert.equal(A.trainerReferences([r],{region:'Kanto'}).length,0);assert.equal(A.trainerReferences([r],{query:'Route 30'}).length,1);assert.equal(A.trainerReferences([r],{filter:'unknown'}).length,0);
+});
