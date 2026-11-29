@@ -5,3 +5,12 @@ let r=A.coverage([{speciesId:1,moveIds:[1,2,3]},{speciesId:2,moveIds:[3]},{speci
 test('species filters and team coverage with missing/illegal moves',()=>tests(A));
 
 test('dual-type coverage and candidate move limits respect actual combinations and filters',()=>{const s=[{id:1,name:'Flame',types:['FIRE'],moves:[{id:1}],obtainable:true},{id:2,name:'Water Rock',types:['WATER','ROCK'],moves:[{id:2}],obtainable:true},{id:3,name:'Grass',types:['GRASS'],moves:[{id:3}],obtainable:true}],m=[{id:1,name:'Flame',type:'FIRE',skill_damage_type:'Special',base_power:90},{id:2,name:'Water',type:'WATER',skill_damage_type:'Special',base_power:90},{id:3,name:'Leaf',type:'GRASS',skill_damage_type:'Special',base_power:90}],slots=[{speciesId:1,moveIds:[1]}],r=A.opponentCoverage(slots,s,m),x=r.rows.find(x=>x.types.join('/')==='ROCK/WATER');if(!x||x.hits[0].best!==.25||x.neutralOrBetter.length)throw Error('Dual-type calculation incorrect');const c=A.teammateCandidates(slots,s,m,{ownedIds:[3]});if(c.considered!==1||c.rows[0].id!==3||!c.rows[0].patches.includes('WATER')||c.rows[0].moveIds.length>4)throw Error('Candidate search incorrect');});
+
+test('trainer preparation respects starter variants, unknown opponents and legal selected moves',()=>{
+ const assert=require('node:assert/strict'),A=require('../v5-team-tools.js'),species=[{id:1,name:'Water',types:['WATER'],moves:[{id:5}]},{id:2,name:'Fire',types:['FIRE'],moves:[]},{id:3,name:'Grass',types:['GRASS'],moves:[]}],moves=[{id:5,name:'Water move',type:'WATER',skill_damage_type:'Special',base_power:50},{id:6,name:'Fire move',type:'FIRE',skill_damage_type:'Special',base_power:50}],slots=[{speciesId:1,moveIds:[5,6]}],trainer={team:[{species:null,level:10},{species:null,level:9}],teamVariants:[{starter:'Grass',species:['Fire','Unknown']},{starter:'Fire',species:['Grass','Unknown']}]};
+ let r=A.trainerPreparation(trainer,'',slots,species,moves);assert.equal(r.requiresStarter,true);assert.equal(r.unknown,2);
+ r=A.trainerPreparation(trainer,'Grass',slots,species,moves);assert.equal(r.known,1);assert.equal(r.rows[0].members[0].bestHit,2);assert.equal(r.rows[0].members[0].incoming,.5);assert.equal(r.rows[1].status,'Species missing from local export');
+ r=A.trainerPreparation(trainer,'Fire',slots,species,moves);assert.equal(r.rows[0].members[0].bestHit,.5);assert.equal(r.rows[0].members[0].incoming,2);
+ assert.throws(()=>A.trainerPreparation(trainer,'Other',slots,species,moves));
+ assert.equal(A.trainerPreparation({team:[{species:'Fire',level:5}]},'',[],species,moves).teamSize,0);
+});

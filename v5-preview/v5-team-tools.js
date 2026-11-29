@@ -52,6 +52,23 @@ function teammateCandidates(slots,species,moves,{tier='',obtainable=true,ownedId
  const covers=b.uncovered.filter(x=>!uncovered.includes(x));rows.push({id:p.id,name:p.name,types:p.types,patches,worsens,covers,moveIds:chosen.map(x=>x.id),moves:chosen.map(x=>x.name),score:patches.length*3+covers.length-worsens.length*2})}
  rows.sort((a,b)=>b.score-a.score||b.patches.length-a.patches.length||b.covers.length-a.covers.length||a.id-b.id);return {rows:rows.slice(0,20),considered:rows.length,gaps:gaps.map(x=>x.type)};
 }
-return {search,coverage,opponentCoverage,teammateCandidates};
+function trainerPreparation(trainer,starter,slots,species,moves){
+ const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
+ if(variants.length&&starter&&!chosen)throw Error('Unknown starter variant');
+ const team=list(trainer.team),names=chosen?list(chosen.species):[],rows=team.map((t,i)=>{
+  const name=variants.length?(chosen?names[i]:null):t.species, matches=name?species.filter(p=>norm(p.name)===norm(name)):[];
+  const p=matches.length===1?matches[0]:null,types=list(p?.types),valid=types.length>0&&types.length<=2&&types.every(x=>D.types.includes(x));
+  const level=Number.isInteger(t.level)&&t.level>0?t.level:null;
+  if(!valid)return {name:name||null,level,status:!name?'Opponent species unresolved':matches.length>1?'Ambiguous species name':!p?'Species missing from local export':'Type data unavailable',members:[]};
+  const members=base.members.map(m=>{
+   const hit=m.attackTypes.length?Math.max(...m.attackTypes.map(x=>D.match(x,types))):null;
+   const incoming=m.types.length?Math.max(...types.map(x=>D.match(x,m.types))):null;
+   return {slot:m.slot,name:m.name,bestHit:hit,incoming};
+  });
+  return {name:p.name,speciesId:p.id,level,types,status:'Reference type matchup',members,superEffective:members.filter(x=>x.bestHit>1).map(x=>x.slot),neutralOrBetter:members.filter(x=>x.bestHit>=1).map(x=>x.slot)};
+ });
+ return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
+}
+return {search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
