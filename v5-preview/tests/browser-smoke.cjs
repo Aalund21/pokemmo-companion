@@ -72,6 +72,50 @@ async function trainerWorkflow(page){
  await page.evaluate(()=>{remember();save()});await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>activities().filter(x=>x.id==='npc:johto:route-30:joey').length),1);
 }
+// Minimal synthetic ZIP with ordinary deflate streams, central directory and CRCs.
+function fixtureZip(entries){
+ const {deflateRawSync}=require('node:zlib'),local=[],central=[];let offset=0,size=0;
+ function crc(data){let n=0xffffffff;for(const b of data){n^=b;for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0)}return (n^0xffffffff)>>>0}
+ for(const [name,value] of entries){
+  const filename=Buffer.from(name),raw=Buffer.from(JSON.stringify(value)),zip=deflateRawSync(raw),sum=crc(raw),a=Buffer.alloc(30),b=Buffer.alloc(46);
+  a.writeUInt32LE(0x04034b50);a.writeUInt16LE(20,4);a.writeUInt16LE(8,8);a.writeUInt32LE(sum,14);a.writeUInt32LE(zip.length,18);a.writeUInt32LE(raw.length,22);a.writeUInt16LE(filename.length,26);
+  b.writeUInt32LE(0x02014b50);b.writeUInt16LE(20,4);b.writeUInt16LE(20,6);b.writeUInt16LE(8,10);b.writeUInt32LE(sum,16);b.writeUInt32LE(zip.length,20);b.writeUInt32LE(raw.length,24);b.writeUInt16LE(filename.length,28);b.writeUInt32LE(offset,42);
+  local.push(a,filename,zip);central.push(b,filename);offset+=a.length+filename.length+zip.length;size+=b.length+filename.length;
+ }
+ const end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(entries.length,8);end.writeUInt16LE(entries.length,10);end.writeUInt32LE(size,12);end.writeUInt32LE(offset,16);
+ return Buffer.concat([...local,...central,end]);
+}
+async function importWorkflow(page){
+ const mon={object_id:'9007199254740993',species_id:9999,species_name:'Synthetic specimen',ivs:'31/0/1/2/3/4',evs:'0/252/0/0/0/252',level:50,moves:[]};
+ const owned={pc:[mon],party:[mon],accountPC:[]},items=[{id:9999,name:'Synthetic item',desc:'Test only',icon_id:0}],encounters={test:{total_encounter:7,data:[],history:[]}};
+ const zip=fixtureZip([['data/monsters.json',owned],['info/items.json',items],['data/encounter_tracker.json',encounters]]);
+ const input=page.locator('#v5File'),status=page.locator('#content [role="status"]');
+ await page.evaluate(()=>go('Settings','Game exports'));
+ page.once('dialog',d=>d.accept());await input.setInputFiles({name:'synthetic.zip',mimeType:'application/zip',buffer:zip});
+ await page.waitForFunction(()=>v5Data('owned')?.records.length===1&&v5Data('items')?.length===1&&v5Data('encounters')?.test.total_encounter===7);
+ assert.equal(await page.evaluate(()=>v5Data('owned').records[0].object_id),mon.object_id);
+ assert.equal(await page.evaluate(()=>v5Data('owned').records[0].location),'party');
+ assert.equal(await page.evaluate(()=>v5Data('owned').duplicates),1);
+ // Invalid mixed archive must not replace even the valid portion.
+ const invalid=fixtureZip([['info/items.json',[{...items[0],name:'Should not replace'}]],['data/monsters.json',{...owned,party:[{...mon,ivs:'32/0/0/0/0/0'}]}]]);
+ await input.setInputFiles({name:'invalid.zip',mimeType:'application/zip',buffer:invalid});
+ await page.waitForFunction(()=>document.querySelector('#content [role="status"]')?.textContent.includes('Import failed'));
+ assert.equal(await page.evaluate(()=>v5Data('items')[0].name),'Synthetic item');
+ assert.equal(await page.evaluate(()=>v5Data('owned').records.length),1);
+ // Declining a valid replacement leaves the current snapshot intact.
+ page.once('dialog',d=>d.dismiss());await input.setInputFiles({name:'replacement.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...owned,pc:[],party:[]}))});
+ await page.waitForFunction(()=>document.querySelector('#content [role="status"]')?.textContent.includes('Import cancelled'));
+ assert.equal(await page.evaluate(()=>v5Data('owned').records.length),1);
+ await page.evaluate(()=>go('Workshop','Owned Pokémon'));
+ assert.ok((await page.locator('#content').innerText()).includes('Synthetic specimen'));
+ await page.evaluate(()=>{remember();save()});await page.reload({waitUntil:'load'});
+ await page.waitForFunction(()=>v5Data('owned')?.records.length===1);
+ await page.locator('#profile').selectOption('Synthetic second trainer');
+ await page.waitForFunction(()=>state.current==='Synthetic second trainer'&&v5Data('items')?.length===1);
+ assert.equal(await page.evaluate(()=>v5Data('owned')===undefined&&v5Data('encounters')===undefined),true);
+ await page.locator('#profile').selectOption('Trainer 1');
+ await page.waitForFunction(()=>v5Data('owned')?.records.length===1&&v5Data('encounters')?.test.total_encounter===7);
+}
 (async()=>{
  let browser;
  try{
@@ -112,9 +156,10 @@ async function trainerWorkflow(page){
  await page.waitForTimeout(500);
  await atlasWorkflow(page);
  await trainerWorkflow(page);
+ await importWorkflow(page);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
- console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation and rematch registration passed');
+ console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration and atomic ZIP imports passed');
  await ctx.close();
  }
  }finally{if(browser)await browser.close();server.close()}
