@@ -40,7 +40,7 @@ test('cross-region walkthrough records cover all five regions and preserve disti
  const ids=['kanto:pallet-town','johto:new-bark-town','hoenn:littleroot-town','sinnoh:sandgem-town'],newRows=ids.map(id=>routes.find(r=>r.id===id));assert.equal(newRows.reduce((n,r)=>n+r.items.length,0),17);assert.equal(newRows.reduce((n,r)=>n+r.connections.length,0),8);
  assert.equal(newRows[0].trainers[0].teamVariants.length,3);assert.equal(newRows[1].items.find(x=>x.kind==='hidden').name,'Potion');assert.equal(newRows[2].items.find(x=>x.name==='Poké Ball').quantity,5);assert.equal(newRows[3].items.find(x=>x.name==='TM - Return').kind,'gift');
  for(const r of newRows){assert.equal(r.map.coordinates,null);const file=JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'));assert.equal(JSON.stringify(r),JSON.stringify(file))}
- const g=A.connections(routes);assert.equal(g.edges.find(x=>x.from==='kanto:pallet-town'&&x.name==='Route 1').to,null);
+ const g=A.connections(routes);assert.equal(g.edges.find(x=>x.from==='kanto:pallet-town'&&x.name==='Route 1').to,'kanto:route-1');assert.notEqual(g.edges.find(x=>x.from==='kanto:pallet-town'&&x.name==='Route 1').to,'unova:route-1');
 });
 
 test('additional early-area data connects region-specific routes, documents shortcuts and keeps unknown trainers unresolved',()=>{
@@ -50,4 +50,22 @@ test('additional early-area data connects region-specific routes, documents shor
  assert.equal(A.referencePath(routes,'kanto:pallet-town','kanto:viridian-city').steps.length,2);assert.equal(A.referencePath(routes,'hoenn:littleroot-town','hoenn:oldale-town').steps.length,2);
  assert.equal(added[2].items.find(x=>x.repeat==='Daily').name,'Grn Apricorn');assert.equal(added[5].trainers.filter(t=>t.rematchListed).length,2);assert.equal(added[5].trainers.every(t=>t.team.every(p=>p.species===null)),true);assert.equal(added[1].items.find(x=>x.id==='dream-eater').alternativeRequires.length,2);
  for(const r of added){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});
+
+test('item field access supports AND and OR requirements without inferring story access',()=>{
+ const assert=require('node:assert/strict'),entry={requires:['Itemfinder'],alternativeRequires:[['Cut'],['Surf','Dive']]};
+ assert.equal(A.requirementStatus(entry,null).status,'Not evaluated');
+ assert.equal(A.requirementStatus(entry,['Itemfinder','Cut']).status,'Listed field access met');
+ assert.equal(A.requirementStatus(entry,['Itemfinder','Surf']).status,'Listed field access missing');
+ assert.deepEqual(A.requirementStatus(entry,['Itemfinder','Surf']).missing,[['Cut'],['Dive']]);
+ assert.equal(A.requirementStatus(entry,['Cut']).status,'Listed field access missing');
+ assert.equal(A.requirementStatus(entry,['Itemfinder','Surf','Dive']).status,'Listed field access met');
+ assert.equal(A.requirementStatus({requires:[]},[]).status,'Listed field access met');
+ assert.equal(A.requirementStatus({},[]).status,'Requirements unknown');
+ assert.equal(A.requirementStatus({requires:[],alternativeRequires:[[]]},[]).status,'Requirements unknown');
+ const r={id:'r',region:'Kanto',name:'Town',items:[{id:'a',name:'Stone',location:'West',...entry},{id:'b',name:'Berry',requires:[],repeat:'Daily'}]};
+ assert.equal(A.accessItems([r],[],{filter:'repeatable'})[0].item.id,'b');
+ assert.equal(A.accessItems([r],[],{filter:'missing'}).length,1);
+ assert.equal(A.accessItems([r],[],{query:'West'}).length,1);
+ assert.equal(A.accessItems([r],[],{region:'Hoenn'}).length,0);
 });

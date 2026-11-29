@@ -58,6 +58,24 @@ function objectiveCoverage(routes,maps,checks,T){
  }
  return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),invalidLinks:linked.filter(x=>!x.valid).map(x=>({mapId:x.mapId,index:x.index,key:x.key,duplicate:x.duplicate===true}))};
 }
-return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage};
+function requirementStatus(entry,available=null){
+ if(available!==null&&!Array.isArray(available))throw Error('Invalid field access list');
+ const valid=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.trim().length>0);
+ const common=entry.requires,alternatives=entry.alternativeRequires;
+ if(!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
+ const options=(alternatives||[[]]).map(a=>[...new Set([...common,...a])]);
+ if(available===null)return {status:'Not evaluated',options,missing:[]};
+ const access=new Set(available),missing=options.map(a=>a.filter(x=>!access.has(x))),status=missing.some(a=>a.length===0)?'Listed field access met':'Listed field access missing';
+ return {status,options,missing};
+}
+function accessItems(routes,available=null,{region='',query='',filter='all'}={}){
+ if(!['all','met','missing','unknown','repeatable'].includes(filter))throw Error('Invalid item filter');
+ const q=norm(query),rows=[];
+ for(const r of routes){if(region&&r.region!==region)continue;for(const item of r.items){if(q&&!norm(item.name+' '+r.name+' '+item.location).includes(q))continue;const access=requirementStatus(item,available);
+ if(filter==='met'&&access.status!=='Listed field access met'||filter==='missing'&&access.status!=='Listed field access missing'||filter==='unknown'&&access.status!=='Requirements unknown'||filter==='repeatable'&&!item.repeat)continue;
+ rows.push({route:r,item,key:JSON.stringify([r.id,'items',item.id]),access})}}
+ return rows;
+}
+return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
