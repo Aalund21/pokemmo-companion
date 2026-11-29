@@ -27,19 +27,32 @@ function specialLink(from,to,kind,requires,note,encounter=false){
  if(JSON.stringify([from.mapId,from.col,from.row])===JSON.stringify([to.mapId,to.col,to.row]))throw Error('Choose different departure and arrival tiles');
  return {from,to,kind,requires:[...new Set([...specialRules[kind],...requires.map(x=>x.trim())])],note:note.trim(),encounter:encounter===true};
 }
+function accessRule(input){
+ const region=String(input.region||'').trim(),ability=String(input.ability||'').trim(),badge=String(input.badge||''),story=String(input.story||''),note=String(input.note||'').trim();
+ if(!region||region.length>80||!ability||ability.length>80||badge&&!/^gym[0-7]$/.test(badge)||story&&!/^story[0-9]{1,2}$/.test(story)||note.length>500)throw Error('Invalid regional access rule');
+ return {region,ability,badge,story,note,acquired:input.acquired===true,confirmed:input.confirmed===true};
+}
+function regionalAccess(records,checks,flyMaps=[]){
+ if(!Array.isArray(records)||records.length>500||!Array.isArray(flyMaps)||flyMaps.length>1000)throw Error('Regional access record limit');
+ const byRegion=Object.create(null),status=[],seen=new Set();
+ for(const raw of records){const r=accessRule(raw),key=JSON.stringify([r.region,r.ability.toLowerCase()]);if(seen.has(key))throw Error('Duplicate regional access rule');seen.add(key);
+ const missing=[];if(!r.acquired)missing.push('Not acquired');if(!r.confirmed)missing.push('Field use not confirmed');if(r.badge&&!checks[r.region+':'+r.badge])missing.push('Badge not recorded');if(r.story&&!checks[r.region+':'+r.story])missing.push('Story milestone not recorded');
+ if(!missing.length)(byRegion[r.region]??=[]).push(r.ability);status.push({...r,available:missing.length===0,missing})}
+ return {byRegion,flyMaps:flyMaps.filter(x=>typeof x==='string'),status};
+}
 function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncounters=false){
  if(!Array.isArray(maps)||maps.length>100||!Array.isArray(links)||links.length>1000)throw Error('Navigation supports up to 100 grids and 1,000 connections');
  const by=new Map(),offsets=[];let size=0;
- for(const m of maps){if(typeof m.id!=='string'||!m.id||by.has(m.id))throw Error('Duplicate or invalid map identity');const g=validate(m.tileGrid);const entry={id:m.id,g,offset:size,risk:avoidTrainers?trainerRisk(g):new Set()};by.set(m.id,entry);offsets.push(entry);size+=g.cells.length;if(size>200000)throw Error('Navigation supports up to 200,000 total tiles')}
- const abilities=abilitySet(unlocked);
- const pass=(m,i)=>!m.risk.has(i)&&canTraverse(m.g.cells[i],abilities,avoidEncounters);
+ for(const m of maps){if(typeof m.id!=='string'||!m.id||by.has(m.id))throw Error('Duplicate or invalid map identity');const g=validate(m.tileGrid);const entry={id:m.id,region:m.region||'',g,offset:size,risk:avoidTrainers?trainerRisk(g):new Set()};by.set(m.id,entry);offsets.push(entry);size+=g.cells.length;if(size>200000)throw Error('Navigation supports up to 200,000 total tiles')}
+ const regional=!Array.isArray(unlocked),abilityFor=m=>abilitySet(regional?(unlocked.byRegion?.[m.region]||[]):unlocked);for(const m of offsets)m.abilities=abilityFor(m);
+ const pass=(m,i)=>!m.risk.has(i)&&canTraverse(m.g.cells[i],m.abilities,avoidEncounters);
  const resolve=(p,portal=false)=>{const m=by.get(p?.mapId);if(!m)return null;try{const i=index(m.g,p);if(portal&&(p.revision!==(m.g.revision??null)||!m.g.portals.some(x=>x.col===p.col&&x.row===p.row&&x.kind===p.kind&&x.label===p.label)))return null;return {m,i,id:m.offset+i}}catch{return null}};
  const s=resolve(from),t=resolve(to);if(!s||!t)throw Error('Choose existing start and destination tiles');
  const adj=new Map();let stale=0,gated=0;
  for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id){stale++;continue}
  if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid transition requirements');
  const special=l.kind?specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter):null;
- if((special?.requires||l.requires).some(x=>!abilities.has(x.trim().toLowerCase()))||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
+ if((special?.requires||l.requires).some(x=>!a.m.abilities.has(x.trim().toLowerCase()))||regional&&special?.kind==='Fly'&&!unlocked.flyMaps?.includes(b.m.id)||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
  if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special})}
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
  const prev=new Int32Array(size);prev.fill(-2);prev[s.id]=-1;const q=[s.id],via=new Map();
@@ -84,6 +97,6 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
  const segments=[];for(const p of steps){let last=segments[segments.length-1];if(!last||last.mapId!==p.mapId){last={mapId:p.mapId,points:[]};segments.push(last)}last.points.push({col:p.col,row:p.row})}
  return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,crossings,completed:targets.length-omitted.length,total:targets.length,terrain:routeTerrain(maps,steps)};
 }
-return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules};
+return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
