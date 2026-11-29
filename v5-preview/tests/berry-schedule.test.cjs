@@ -10,6 +10,7 @@ function tests(A){
  let tiny=A.plan({...base,week:Array(7).fill('18:00-18:05'),duration:10});eq(tiny.feasible,0);
  let late=A.plan({...base,week:Array(7).fill('06:00-06:30,14:00-14:30'),growth:16,water:'8-9',initial:true,maxGap:12,wilt:1});eq(late.feasible,0);ok(late.counts.harvestFailed>0);
  let long=A.plan({...base,...A.presets.long});ok(long.feasible>0);eq(long.choices[0].water.length,3);
- return 9;
+ let ranked=A.compare({...base,week:day});eq(ranked.length,5);ok(ranked.some(x=>x.best));ok(ranked.every((x,i)=>i===0||!x.best||ranked[i-1].best));let none=A.compare({...base,week:Array(7).fill('')});ok(none.every(x=>x.feasible===0&&x.best===null));
+ return 11;
 }
 test('availability, watering deadlines, overnight, harvest and duration',()=>tests(A));

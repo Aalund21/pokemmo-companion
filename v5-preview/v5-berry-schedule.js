@@ -28,12 +28,13 @@ function plan({week,start,horizon=7,duration=10,buffer=30,growth,water,initial,m
  waterStates=[...next.values()];if(!waterStates.length)break}
  waterStates=waterStates.filter(s=>mature-s.last<=maxGap*H-buffer*MIN);if(!waterStates.length){counts.waterFailed++;continue}
  let harvest=between(mature,deadline-buffer*MIN-duration*MIN)[0];if(harvest===undefined){counts.harvestFailed++;continue}
- waterStates.sort((a,b)=>b.margin-a.margin||a.last-b.last);let best=waterStates[0],margin=Math.min(best.margin,deadline-harvest-duration*MIN);
+ waterStates.sort((a,b)=>b.margin-a.margin||a.last-b.last);let best=waterStates[0],margin=Math.min(best.margin,deadline-harvest-duration*MIN,maxGap*H-(mature-best.last));
  results.push({plant,mature,harvest,deadline,water:best.steps,initial,marginMinutes:Math.floor(margin/MIN),harvestDelayMinutes:Math.round((harvest-mature)/MIN),visits:2+best.steps.length});}
  // Prefer earlier harvest relative to maturity, then an earlier planting date. Return distinct sessions (at least 1h apart).
  results.sort((a,b)=>a.harvestDelayMinutes-b.harvestDelayMinutes||a.plant-b.plant||b.marginMinutes-a.marginMinutes);const choices=[];for(const r of results){if(choices.every(s=>Math.abs(s.plant-r.plant)>=H))choices.push(r);if(choices.length>=limit)break}
  return {choices,counts,feasible:results.length};
 }
-return {availability,active,windows,plan,presets,days};
+function compare(settings){return Object.entries(presets).map(([id,p])=>{let r=plan({...settings,...p,limit:1});return {id,name:p.name,growth:p.growth,feasible:r.feasible,best:r.choices[0]||null}}).sort((a,b)=>Number(!!b.best)-Number(!!a.best)||(a.best&&b.best?(a.best.harvestDelayMinutes-b.best.harvestDelayMinutes||a.best.visits-b.best.visits||a.best.plant-b.best.plant||b.best.marginMinutes-a.best.marginMinutes):0));}
+return {availability,active,windows,plan,compare,presets,days};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BerrySchedule;
