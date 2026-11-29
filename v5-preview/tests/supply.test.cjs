@@ -30,3 +30,14 @@ test('selected evolution items join outstanding breeding supplies until final ev
  assert.deepEqual(A.syncBreedingRequest(rows,finished,items)[0].needs,[]);
  assert.throws(()=>A.remainingEvolutionNeeds({...p,evolutionPath:{steps:[{record:{type:'ITEM',val:null}}]}}),/unresolved/);
 });
+
+test('linked EV requests recalculate reductions from latest import and exclude missing or consumed individuals',()=>{
+ const A=require('../v5-supply.js'),P=require('../v5-planner.js'),assert=require('node:assert/strict'),items=['Pomeg','Kelpsy','Qualot','Hondew','Grepa','Tamato'].map((x,i)=>({id:i+1,name:x+' Berry'})),mon={object_id:'a',species_id:1,form_id:0,species_name:'Test',ev:[30,0,0,0,0,0]},at='2026-11-01T00:00:00Z',g=P.saveEVGoal(mon,[0,252,0,0,0,252],{id:'g',importedAt:at}),r=A.snapshot(A.evGoalSource(g),'Training',A.evGoalNeeds(P.reviewEVGoal(g,[mon],at)),items);
+ assert.equal(r.needs[0].qty,3);
+ const fresh={...mon,ev:[10,100,0,0,0,0]},later='2026-11-02T00:00:00Z',review=x=>P.reviewEVGoal(x,[fresh],later);
+ let x=A.liveEVRequests([r],[g],review,items);assert.equal(x.requests[0].needs[0].qty,1);assert.equal(r.needs[0].qty,3);
+ assert.equal(A.shopping([{id:1,qty:1,price:100}],x.requests,items).rows[0].buy,0);
+ x=A.liveEVRequests([r],[g],review,items,new Set(['a']));assert.equal(x.requests.length,0);assert.equal(x.warnings.length,1);
+ x=A.liveEVRequests([r],[g],g=>P.reviewEVGoal(g,[],later),items);assert.equal(x.requests.length,0);assert.equal(x.warnings.length,1);
+ const alt={...g,id:'alt'},other={...r,source:A.evGoalSource(alt)};x=A.liveEVRequests([r,other],[g,alt],review,items);assert.equal(x.requests.length,1);assert.equal(x.warnings.length,1);
+});

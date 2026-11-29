@@ -65,5 +65,24 @@ function syncBreedingRequest(requests,project,items,{enable=false,at=Date.now()}
  if(rows.length>=100)throw Error('Maximum 100 requests');
  return [...rows,next];
 }
-return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest};
+function evGoalSource(goal){if(typeof goal?.id!=='string'||!goal.id||goal.id.length>80)throw Error('Invalid training goal ID');return 'ev-goal:'+goal.id}
+function evGoalNeeds(review){
+ if(!review?.observation||!Array.isArray(review.rows)||review.rows.length!==6)throw Error('Current EV snapshot unavailable; refresh inventory');
+ return review.rows.map((r,i)=>({name:['Pomeg Berry','Kelpsy Berry','Qualot Berry','Hondew Berry','Grepa Berry','Tamato Berry'][i],qty:whole(r.berries,0,26)}));
+}
+// Resolve linked goals on demand, so a fresh inventory import changes shopping requirements without rewriting actual stock.
+function liveEVRequests(requests,goals,review,items,consumed=new Set()){
+ const by=new Map(goals.map(g=>[evGoalSource(g),g])),linked=new Set(),warnings=[],rows=[];
+ for(const r of requests){
+  if(!r.source.startsWith('ev-goal:')){rows.push(r);continue}
+  const g=by.get(r.source);
+  if(!g){warnings.push(r.label+': saved goal missing; excluded');continue}
+  if(consumed.has(g.objectId)){warnings.push(r.label+': Pokémon consumed; excluded');continue}
+  if(linked.has(g.objectId)){warnings.push(r.label+': alternate goal for same Pokémon; excluded');continue}
+  linked.add(g.objectId);
+  try{const result=review(g);rows.push(snapshot(r.source,r.label,evGoalNeeds(result),items,Date.parse(result.observation.importedAt)))}catch(e){warnings.push(r.label+': '+e.message+'; excluded')}
+ }
+ return {requests:rows,warnings};
+}
+return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;
