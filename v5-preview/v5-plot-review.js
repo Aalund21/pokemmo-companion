@@ -29,6 +29,21 @@ function summary(plots,observations,links,harvests){
  for(const l of links){const p=plots.find(x=>x.id===l.plotId),h=harvests.find(x=>harvestKey(x)===l.harvestKey);if(!p||!h)continue;const evidence=observations.some(x=>x.plotId===p.id&&x.cycle===l.cycle&&x.at<=h.at&&['Planted','Growing','Mature'].includes(x.stage)&&norm(x.berry)===norm(h.berry));if(!evidence||norm(p.region)!==norm(h.region)||norm(p.location)!==norm(h.location))continue;const key=norm(h.berry),r=by.get(key)||{berry:h.berry,cycles:0,total:0,min:h.quantity,max:h.quantity};r.cycles++;r.total+=h.quantity;r.min=Math.min(r.min,h.quantity);r.max=Math.max(r.max,h.quantity);by.set(key,r);valid.push(l)}
  return {counts,latest,linked:valid.length,unresolved:links.length-valid.length,yields:[...by.values()].map(r=>({...r,average:r.total/r.cycles}))};
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary};
+function measured(plots,observations,links,harvests,{region='',location='',berry=''}={}){
+ const selected=plots.filter(p=>(!region||norm(p.region)===norm(region))&&(!location||norm(p.location)===norm(location)));
+ const scoped=new Set(selected.map(p=>p.id)),s=summary(selected,observations.filter(o=>scoped.has(o.plotId)),links.filter(l=>scoped.has(l.plotId)),harvests);
+ return s.yields.filter(x=>!berry||norm(x.berry)===norm(berry)).map(x=>({...x,region,location,averageRounded:Math.floor(x.average*100+1e-9)/100}));
+}
+function applyYield(crop,stat,mode='average'){
+ if(!stat||!Number.isSafeInteger(stat.cycles)||stat.cycles<1||!['average','minimum','maximum'].includes(mode)||typeof stat.berry!=='string'||!stat.berry.trim())throw Error('Choose a measured yield');
+ if(crop.name&&norm(crop.name)!==norm(stat.berry))throw Error('Crop name must match the measured berry');
+ const value=mode==='average'?Math.floor(stat.average*100+1e-9)/100:mode==='minimum'?stat.min:stat.max;
+ if(!Number.isFinite(value)||value<0||value>100)throw Error('Measured yield is outside planner range');
+ const plots=Number(crop.plots??10),extract=Number(crop.extract??0);if(!Number.isSafeInteger(plots)||plots<1||!Number.isSafeInteger(extract)||extract<0)throw Error('Invalid plot or extraction quantity');
+ const maximum=Math.floor(plots*value+1e-9);
+ if(extract>maximum)throw Error('Reduce reserved extraction to '+maximum+' berries or less before applying this yield');
+ return {...crop,berryYield:value,yieldEvidence:{berry:stat.berry,cycles:stat.cycles,mode,region:stat.region||'',location:stat.location||'',value}};
+}
+return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
