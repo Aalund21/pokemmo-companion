@@ -167,13 +167,29 @@ function reviewBuildGoal(goal,records,importedAt){
  const obs=evObservation(mon,importedAt);
  if(Date.parse(obs.importedAt)<Date.parse(goal.baseline.importedAt))return {status:'Snapshot predates build baseline',complete:false,checks:[]};
  if(mon.species_id!==goal.speciesId||mon.form_id!==0)return {status:'Species or form changed — review build target',complete:false,checks:[]};
- const c=compareOwnedBuild(mon,goal.speciesId,goal),currentMoves=Array.isArray(mon.moves)?mon.moves.map(m=>m.move_id).filter(Number.isInteger):null;
+ const c=compareOwnedBuild(mon,goal.speciesId,goal),currentMoves=Array.isArray(mon.moves)&&mon.moves.every(m=>Number.isInteger(m.move_id))?mon.moves.map(m=>m.move_id):null;
  const checks=[{key:'nature',met:c.natureMatches,current:mon.nature_name,target:goal.nature},{key:'IVs',met:c.iv.every(x=>x.matches),current:mon.iv.join('/'),target:goal.iv.join('/')},{key:'EVs',met:c.ev.every(x=>x.change===0),current:mon.ev.join('/'),target:goal.ev.join('/')}];
  if(goal.moveIds.length)checks.push({key:'moves',met:currentMoves===null?null:goal.moveIds.every(id=>currentMoves.includes(id)),current:currentMoves,target:goal.moveIds});
  for(const [key,field,target] of [['ability','ability_name',goal.ability],['held item','held_item_name',goal.heldItem]])if(target)checks.push({key,met:typeof mon[field]!=='string'?null:mon[field]===target,current:mon[field]??null,target});
  const complete=checks.every(x=>x.met===true);
  return {status:complete?'All selected build targets met':'Build requirements remaining',complete,checks,observation:obs,iv:c.iv,ev:c.ev};
 }
-return {saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+function buildMoveOptions(spec,moves){
+ const catalog=new Map(moves.map(m=>[m.id,m])),by=new Map();
+ for(const l of spec?.moves||[]){if(!Number.isInteger(l.id))continue;let x=by.get(l.id);if(!x){const m=catalog.get(l.id);x={id:l.id,name:m?.name||l.name||'#'+l.id,category:m?.skill_damage_type??null,methods:[],referenceMissing:!m};by.set(l.id,x)}const method={type:l.type||'Unknown',level:l.level??null};if(!x.methods.some(m=>m.type===method.type&&m.level===method.level))x.methods.push(method)}
+ return [...by.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id);
+}
+function missingBuildMoves(goal,spec,mon,moves,items){
+ if(!spec||spec.id!==goal.speciesId||!mon||mon.object_id!==goal.objectId||mon.species_id!==goal.speciesId||mon.form_id!==0)return {status:'Individual or reference unavailable',rows:[]};
+ if(!Array.isArray(mon.moves)||mon.moves.some(m=>!Number.isInteger(m.move_id)))return {status:'Current moves not fully known',rows:[]};
+ const current=new Set(mon.moves.map(m=>m.move_id)),options=new Map(buildMoveOptions(spec,moves).map(x=>[x.id,x])),norm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+ const rows=goal.moveIds.filter(id=>!current.has(id)).map(id=>{
+  const x=options.get(id);if(!x)return {id,name:moves.find(m=>m.id===id)?.name||'#'+id,methods:[],status:'No longer in current learnset',machines:[]};
+  const machines=x.methods.some(m=>m.type==='TM??')&&!x.referenceMissing?items.filter(i=>{const m=/^(TM|HM)\s*-\s*(.+)$/i.exec(i.name);return m&&norm(m[2])===norm(x.name)}).map(i=>({id:i.id,name:i.name})):[];
+  return {...x,machines,status:x.referenceMissing?'Move metadata missing':'Listed learning methods — verify access'};
+ });
+ return {status:rows.length?'Selected moves remaining':'All selected moves present',rows};
+}
+return {buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

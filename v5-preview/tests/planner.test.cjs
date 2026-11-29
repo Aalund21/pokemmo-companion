@@ -92,3 +92,11 @@ test('saved individual builds compare selected exact stats, moves, ability and h
  assert.throws(()=>A.saveBuildGoal(mon,spec,b,{id:'bad',importedAt:at,moveIds:[99]}),/learnset/);
  assert.throws(()=>A.saveBuildGoal(mon,spec,b,{id:'bad',importedAt:at,ability:'Unknown'}),/reference/);
 });
+
+test('custom build moves include all learnset methods, missing metadata and exact machine candidates',()=>{
+ const A=require('../v5-planner.js'),assert=require('node:assert/strict'),spec={id:1,moves:[{id:7,type:'level',level:20},{id:7,type:'TM??'},{id:8,type:'EGG'},{id:9,type:'PREVO'}]},moves=[{id:7,name:'Test hit',skill_damage_type:'Physical'},{id:8,name:'Test support',skill_damage_type:'Status'}],items=[{id:1,name:'TM - Test hit'},{id:2,name:'HM - Test hit'},{id:3,name:'TM - Test hit extra'}],g={speciesId:1,objectId:'a',moveIds:[7,8,9,10]},mon={object_id:'a',species_id:1,form_id:0,moves:[{move_id:8}]};
+ const options=A.buildMoveOptions(spec,moves);assert.equal(options.length,3);assert.equal(options.find(x=>x.id===7).methods.length,2);assert.equal(options.find(x=>x.id===9).referenceMissing,true);
+ const r=A.missingBuildMoves(g,spec,mon,moves,items);assert.deepEqual(r.rows.map(x=>x.id),[7,9,10]);assert.deepEqual(r.rows[0].machines.map(x=>x.id),[1,2]);assert.equal(r.rows[2].status,'No longer in current learnset');
+ assert.equal(A.missingBuildMoves(g,spec,{...mon,moves:[{}]},moves,items).status,'Current moves not fully known');
+ assert.equal(A.missingBuildMoves(g,spec,{...mon,object_id:'b'},moves,items).rows.length,0);
+});
