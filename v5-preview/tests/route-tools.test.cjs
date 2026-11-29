@@ -221,3 +221,14 @@ test('through-crossing requirements differ from entrance access and alternative 
  const unresolved=[routes[0],r('B',['C'],[{...rule,requirementMode:'unresolved'}]),routes[2]];
  assert.equal(A.referencePath(unresolved,'A','C',{available:[]}).unknownRequirements,true);
 });
+
+test('portal coverage never infers reverse direction or treats title matches as verified map identities',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),r=(id,names)=>({id,region:'Test',name:id,connections:names.map(name=>({name,requires:[]}))}),routes=[r('A',['B']),r('B',['A','C']),r('C',[])],map=(id,title,terrain='walk')=>({id,title,region:'Test',tileGrid:{cols:1,rows:1,cells:[terrain],start:null,end:null,portals:[{col:0,row:0,kind:'Exit',label:'door'}],revision:'1'}}),a=map('a','A'),b=map('b','B'),link={from:T.portalRef(a,a.tileGrid.portals[0]),to:T.portalRef(b,b.tileGrid.portals[0]),requires:[]};
+ let q=A.portalCoverage(routes,[a,b],[link],T);assert.deepEqual(q.rows.map(x=>x.status),['Title-matched link candidate','Missing directed link','Missing map title candidate']);assert.equal(q.regions[0].candidates,1);
+ assert.equal(A.portalCoverage(routes,[a,b],[{...link,kind:'Fly'}],T).rows[0].status,'Missing directed link');
+ assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,revision:'2'}}],[link],T).stale.length,1);
+ assert.equal(A.portalCoverage(routes,[a,b,map('b2','B')],[link],T).rows[0].ambiguous,true);
+ assert.equal(A.portalCoverage(routes,[a,map('b','B','unknown')],[link],T).rows[0].status,'Link terrain needs review');
+ assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:null}],[link],T).rows[0].status,'Missing valid grid');
+ assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,portals:[]}}],[],T).rows[0].status,'Missing portal markers');
+});
