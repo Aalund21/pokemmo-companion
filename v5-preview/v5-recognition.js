@@ -80,7 +80,7 @@ function identity(kind,raw,species=[]){
  if(kind==='species'){const matches=species.filter(p=>String(p.id)===v||norm(p.name)===norm(v));if(matches.length!==1)throw Error('Use an exact species name or official species ID');const p=matches[0];return {kind,key:String(p.id),label:p.name+' (#'+p.id+')',input:String(p.id),speciesId:p.id}}
  if(kind==='appearance'){const parts=v.split('|').map(x=>x.trim());if(parts.length!==3||!parts[0])throw Error('Use species ID or name | form ID or Unknown | Normal, Shiny or Unknown');const p=identity('species',parts[0],species),s=species.find(x=>x.id===p.speciesId),form=norm(parts[1])==='unknown'?null:Number(parts[1]),variant=['Normal','Shiny','Unknown'].find(x=>norm(x)===norm(parts[2]));if(!parts[1]||form!==null&&(!Number.isInteger(form)||!(s.forms||[]).some(x=>x.form_id===form))||!variant)throw Error('Choose a listed form ID or Unknown and a reviewed variant');const label=p.label+' · '+(form===null?'Unknown form':(s.forms.find(x=>x.form_id===form).name||'Form '+form)+' (#'+form+')')+' · '+variant;return {kind,key:JSON.stringify([p.speciesId,form,variant]),label,input:p.speciesId+' | '+(form===null?'Unknown':form)+' | '+variant,speciesId:p.speciesId,form,variant}}
  if(kind==='location'){const parts=v.split('|').map(x=>x.trim());if(parts.length!==2||parts.some(x=>!x))throw Error('Use Region | exact official area name');const hits=new Map();for(const p of species)for(const l of p.locations||[]){const area=l.location_name_full||l.location_name;if(norm(l.region_name)===norm(parts[0])&&(norm(area)===norm(parts[1])||norm(l.location_name)===norm(parts[1])))hits.set(JSON.stringify([l.region_name,area]),{region:l.region_name,area})}if(hits.size!==1)throw Error('Area missing or ambiguous; use exact full name from encounter catalog');const [key,x]=[...hits][0];return {kind,key,label:x.region+' · '+x.area,input:x.region+' | '+x.area,...x}}
- const types={plant:['Unknown','Empty','Planted','Growing','Mature','Withered'],battle:['Overworld','Battle visible','Encounter visible','Battle menu','Battle result visible','Unknown']};
+ const types={plant:['Unknown','Empty','Planted','Growing','Mature','Withered'],moisture:['Unknown','Dry','Moist','Wet','Flooded'],battle:['Overworld','Battle visible','Encounter visible','Battle menu','Battle result visible','Unknown']};
  if(!Object.hasOwn(types,kind))throw Error('Invalid observation category');const match=types[kind].find(x=>norm(x)===norm(v));if(!match)throw Error('Choose one of: '+types[kind].join(', '));return {kind,key:match,label:match,input:match};
 }
 function typedTemplates(templates,kind){
@@ -331,6 +331,21 @@ function compactBedCandidates(grid,read,rect,examples,{eligible=()=>true,spacing
  candidates.sort((a,b)=>a.meanDistance-b.meanDistance||a.row-b.row||a.col-b.col);
  return {candidates:candidates.slice(0,100),total:candidates.length,counts};
 }
-return {compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+function bedFrameCrops(region,orientation='horizontal'){
+ const [x,y,w,h]=region,cols=orientation==='horizontal'?6:2,rows=orientation==='horizontal'?2:6;
+ if(!['horizontal','vertical'].includes(orientation)||![x,y,w,h].every(Number.isFinite)||x<0||y<0||w/cols<.02||h/rows<.02||x+w>1.00000001||y+h>1.00000001)throw Error('Choose a whole bed crop with twelve visible plot-sized cells');
+ const out=[];for(let row=0;row<2;row++)for(let col=0;col<6;col++){const a=orientation==='horizontal'?col:row,b=orientation==='horizontal'?row:col;out.push({row:row+1,col:col+1,crop:[x+a*w/cols,y+b*h/rows,w/cols,h/rows]})}return out;
+}
+function bedFrameSuggestions(region,orientation,read,templates){
+ const cells=bedFrameCrops(region,orientation),out=[];
+ for(const cell of cells){const sig=read(cell.crop),result={...cell};
+  for(const kind of ['plant','moisture']){
+   const compatible=templates.filter(t=>t.identity?.kind===kind&&t.identity.key!=='Unknown'&&Array.isArray(t.crop)&&Math.abs(t.crop[2]-cell.crop[2])<=.002&&Math.abs(t.crop[3]-cell.crop[3])<=.002).map(t=>({...t,label:t.identity.key,crop:cell.crop}));
+   const r=sig!==null&&new Set(compatible.map(t=>t.label)).size>=2?classify(sig,compatible,cell.crop,.06,.025):null;
+   result[kind]={status:r?.status||'Insufficient compatible examples',value:r?.status==='Candidate'?r.candidates[0].label:'Unknown'};
+  }out.push(result)
+ }return out;
+}
+return {bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

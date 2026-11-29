@@ -208,9 +208,15 @@ function fromVideo(data,reviews,input,now=Date.now()){
  if(input.confirmed!==true||!Array.isArray(reviews)||!Array.isArray(data.observations))throw Error('Confirm the exact plot, crop and actual recording time');const r=reviews.find(x=>{try{return videoKey(x)===input.reviewKey}catch{return false}});if(!r)throw Error('Confirmed plant observation missing');const key=videoKey(r);
  if(data.observations.some(x=>x.video?.key===key))throw Error('This frame and crop have already been assigned to a plot');
  const start=Number(input.recordingStart),at=start+Math.round(r.seconds*1000);if(input.recordingStart===''||input.recordingStart==null||!Number.isFinite(start)||start<=0||at>now||at>r.reviewedAt)throw Error('Use the actual recording start time, not the review time');
- const row=observation({...input,stage:r.identity.key,moisture:'Unknown',at,session:input.session,event:input.event},data.plots,now);
+ let moisture='Unknown',moistureEvidence=null;
+ if(input.useMoisture===true){
+  const matches=reviews.filter(x=>x.identity?.kind==='moisture'&&x.method==='Manual review'&&x.sessionId===r.sessionId&&x.seconds===r.seconds&&JSON.stringify(x.crop)===JSON.stringify(r.crop)&&moistures.includes(x.identity.key));
+  if(matches.length!==1||!Number.isFinite(matches[0].reviewedAt)||matches[0].reviewedAt<at)throw Error('Exactly one confirmed moisture observation of the same frame and crop is required');
+  moisture=matches[0].identity.key;moistureEvidence={label:moisture,reviewedAt:matches[0].reviewedAt};
+ }
+ const row=observation({...input,stage:r.identity.key,moisture,at,session:input.session,event:input.event},data.plots,now);
  if(data.observations.some(x=>x.plotId===row.plotId&&x.cycle===row.cycle&&x.at===at))throw Error('Plot already has an observation at this time');
- return {...data,observations:append(data.observations,{...row,method:'Reviewed video frame',video:{key,sessionId:r.sessionId,seconds:r.seconds,crop:r.crop.slice(),reviewedAt:r.reviewedAt,recordingStart:start}})};
+ return {...data,observations:append(data.observations,{...row,method:'Reviewed video frame',video:{key,sessionId:r.sessionId,seconds:r.seconds,crop:r.crop.slice(),reviewedAt:r.reviewedAt,recordingStart:start,...(moistureEvidence?{moisture:moistureEvidence}:{})}})};
 }
 return {videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();

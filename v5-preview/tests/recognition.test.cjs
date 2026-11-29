@@ -134,3 +134,11 @@ test('compact berry soil recognition requires twelve complete matches in either 
  assert.throws(()=>A.compactBedCandidates(g,read,rect,[ex[0],{...ex[0],label:'other'}]),/Duplicate/);
  assert.equal(g.cells.every(x=>x==='unknown'),true);
 });
+
+test('bed frame crops classify twelve plots independently and abstain without compatible scale or labels',()=>{
+ const assert=require('node:assert/strict'),region=[0,0,.6,.2],cells=A.bedFrameCrops(region),sig=v=>Array(432).fill(v),template=(kind,key,v)=>({id:kind+key,identity:{kind,key},crop:[0,0,.1,.1],signature:sig(v)}),templates=[template('plant','Empty',20),template('plant','Growing',200),template('moisture','Dry',20),template('moisture','Wet',200)];
+ assert.equal(cells.length,12);assert.equal(A.bedFrameCrops([0,0,.2,.6],'vertical')[6].crop[0],.1);
+ const r=A.bedFrameSuggestions(region,'horizontal',crop=>crop[0]<.15?sig(20):sig(200),templates);assert.equal(r[0].plant.value,'Empty');assert.equal(r[2].moisture.value,'Wet');
+ assert.equal(A.bedFrameSuggestions(region,'horizontal',()=>sig(20),templates.slice(0,1))[0].plant.value,'Unknown');
+ assert.equal(A.identity('moisture','wet').key,'Wet');assert.throws(()=>A.bedFrameCrops([0,0,.06,.2]),/whole bed/);
+});
