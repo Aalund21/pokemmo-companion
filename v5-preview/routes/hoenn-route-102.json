@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-102",
+  "region": "Hoenn",
+  "name": "Route 102",
+  "source": {
+    "title": "Hoenn Route 102 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_102",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_102&oldid=69674",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_102",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Petalburg City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Oldale Town",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "south-potion",
+      "name": "Potion",
+      "location": "South near Petalburg entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-102:calvin",
+      "name": "Youngster Calvin",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 22
+            },
+            {
+              "species": null,
+              "level": 22
+            }
+          ],
+          "listedReward": 352
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 31
+            }
+          ],
+          "listedReward": 496
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-102:rick",
+      "name": "Bug Catcher Rick",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-102:allen",
+      "name": "Youngster Allen",
+      "team": [
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-102:tiana",
+      "name": "Lass Tiana",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Rematch stages are listed separately from the initial battle; species and actual payout are not confirmed."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

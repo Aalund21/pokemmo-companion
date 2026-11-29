@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-202",
+  "region": "Sinnoh",
+  "name": "Route 202",
+  "source": {
+    "title": "Sinnoh Route 202 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_202",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_202&oldid=66639",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_202",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Jubilife City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Sandgem Town",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "tutorial-pokeballs",
+      "name": "Poké Ball",
+      "location": "After Lucas or Dawn's catching demonstration",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "north-potion",
+      "name": "Potion",
+      "location": "Grass west of the northern exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-202:tristan",
+      "name": "Youngster Tristan",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-202:natalie",
+      "name": "Lass Natalie",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-202:logan",
+      "name": "Youngster Logan",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Catching tutorial blocks early passage until the rival's Parcel is obtained.",
+    "From Sandgem: proceed through the winding grass route past Tristan, Natalie and Logan; ledges restrict northward shortcuts."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

@@ -69,3 +69,11 @@ test('item field access supports AND and OR requirements without inferring story
  assert.equal(A.accessItems([r],[],{query:'West'}).length,1);
  assert.equal(A.accessItems([r],[],{region:'Hoenn'}).length,0);
 });
+
+test('connecting route records close verified regional gaps and preserve initial versus rematch rewards',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const ids=['hoenn:route-102','hoenn:petalburg-city','sinnoh:route-202'],rows=ids.map(id=>routes.find(r=>r.id===id));assert.equal(rows.reduce((n,r)=>n+r.items.length,0),8);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),7);
+ assert.equal(A.referencePath(routes,'hoenn:oldale-town','hoenn:petalburg-city').steps.length,2);assert.equal(A.referencePath(routes,'sinnoh:sandgem-town','sinnoh:jubilife-city').steps.length,2);
+ const calvin=rows[0].trainers[0];assert.equal(calvin.listedReward,80);assert.equal(calvin.rematchStages.length,3);assert.equal(calvin.rematchStages[2].listedReward,656);assert.equal(calvin.rematchStages[2].team.length,4);assert.equal(rows[1].items.filter(x=>x.requires.includes('Surf')).length,3);assert.equal(rows[2].items[0].quantity,5);
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

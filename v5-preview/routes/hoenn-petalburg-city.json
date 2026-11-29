@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:petalburg-city",
+  "region": "Hoenn",
+  "name": "Petalburg City",
+  "source": {
+    "title": "Petalburg City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Petalburg_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_City&oldid=66626",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Petalburg_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 104",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 102",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "wally-surf",
+      "name": "HM - Surf",
+      "location": "Wally's family after Norman's defeat",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "southwest-rare-candy",
+      "name": "Rare Candy",
+      "location": "Southwestern pond shore",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "northeast-revive",
+      "name": "Revive",
+      "location": "North side of northeastern pond",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "southwest-super-potion",
+      "name": "Super Potion",
+      "location": "Southwestern pond shore",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "norman-facade",
+      "name": "TM - Facade",
+      "location": "Defeat Norman",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Complete Wally's catching tutorial before continuing west.",
+    "Norman's gym requires four badges; three consecutive trainer rooms precede the leader."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

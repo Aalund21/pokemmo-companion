@@ -1965,5 +1965,380 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-102",
+  "region": "Hoenn",
+  "name": "Route 102",
+  "source": {
+    "title": "Hoenn Route 102 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_102",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_102&oldid=69674",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_102",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Petalburg City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Oldale Town",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "south-potion",
+      "name": "Potion",
+      "location": "South near Petalburg entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-102:calvin",
+      "name": "Youngster Calvin",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 22
+            },
+            {
+              "species": null,
+              "level": 22
+            }
+          ],
+          "listedReward": 352
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 31
+            }
+          ],
+          "listedReward": 496
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-102:rick",
+      "name": "Bug Catcher Rick",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-102:allen",
+      "name": "Youngster Allen",
+      "team": [
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-102:tiana",
+      "name": "Lass Tiana",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Rematch stages are listed separately from the initial battle; species and actual payout are not confirmed."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:petalburg-city",
+  "region": "Hoenn",
+  "name": "Petalburg City",
+  "source": {
+    "title": "Petalburg City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Petalburg_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_City&oldid=66626",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Petalburg_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 104",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 102",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "wally-surf",
+      "name": "HM - Surf",
+      "location": "Wally's family after Norman's defeat",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "southwest-rare-candy",
+      "name": "Rare Candy",
+      "location": "Southwestern pond shore",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "northeast-revive",
+      "name": "Revive",
+      "location": "North side of northeastern pond",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "southwest-super-potion",
+      "name": "Super Potion",
+      "location": "Southwestern pond shore",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "norman-facade",
+      "name": "TM - Facade",
+      "location": "Defeat Norman",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Complete Wally's catching tutorial before continuing west.",
+    "Norman's gym requires four badges; three consecutive trainer rooms precede the leader."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-202",
+  "region": "Sinnoh",
+  "name": "Route 202",
+  "source": {
+    "title": "Sinnoh Route 202 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_202",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_202&oldid=66639",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_202",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Jubilife City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Sandgem Town",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "tutorial-pokeballs",
+      "name": "Poké Ball",
+      "location": "After Lucas or Dawn's catching demonstration",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "north-potion",
+      "name": "Potion",
+      "location": "Grass west of the northern exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-202:tristan",
+      "name": "Youngster Tristan",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-202:natalie",
+      "name": "Lass Natalie",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-202:logan",
+      "name": "Youngster Logan",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Catching tutorial blocks early passage until the rival's Parcel is obtained.",
+    "From Sandgem: proceed through the winding grass route past Tristan, Natalie and Logan; ledges restrict northward shortcuts."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
 }
 ];
