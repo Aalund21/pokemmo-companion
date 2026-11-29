@@ -77,6 +77,16 @@ function extractionOptions(input){
  return {harvest,sellAll,optimal,selfSufficient,improvement:optimal.repeatCash-sellAll.repeatCash,sustainabilityCost:selfSufficient?optimal.repeatCash-selfSufficient.repeatCash:null};
 }
 function eventSeries({start,intervalDays,count},from,to){start=Number(start);intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');if(!intervalDays)count=1;return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to)}
-return {S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+function timedEncounters(needed,options,{mult=1,singleSeconds=20,horde3Seconds=30,horde5Seconds=35,travelMinutes=5,region='',season=''}={}){
+ needed=integer(needed,0,252);mult=integer(mult,1,2);const timings={1:integer(singleSeconds,1,3600),3:integer(horde3Seconds,1,3600),5:integer(horde5Seconds,1,3600)},travel=integer(travelMinutes,0,240)*60;
+ if(!Array.isArray(options)||options.length>100000)throw Error('Invalid encounter options');const groups=new Map();
+ for(const x of options){if(!x.region||!x.place||region&&x.region!==region||season&&x.season&&x.season!==season||!timings[x.size]||!Number.isInteger(x.total)||x.total<1||x.total>15)continue;const key=JSON.stringify([x.region,x.place]),g=groups.get(key)||{region:x.region,place:x.place,opts:new Map()};const ev=x.total*mult,seconds=timings[x.size],old=g.opts.get(ev);if(!old||seconds<old.seconds)g.opts.set(ev,{ev,seconds,example:x});groups.set(key,g)}
+ if(groups.size>2000)throw Error('Filter to a region before optimizing');
+ const rows=[];for(const g of groups.values()){const dp=Array(needed+1).fill(null);dp[0]={seconds:0,battles:0};for(let v=1;v<=needed;v++)for(const x of g.opts.values()){const prev=dp[v-x.ev];if(!prev)continue;const seconds=prev.seconds+x.seconds,battles=prev.battles+1;if(!dp[v]||seconds<dp[v].seconds||seconds===dp[v].seconds&&battles<dp[v].battles)dp[v]={seconds,battles,prev:v-x.ev,option:x}}
+ let reached=needed;while(reached&&!dp[reached])reached--;if(!reached&&needed)continue;const counts=new Map();for(let i=reached;i>0;){const z=dp[i];counts.set(z.option,(counts.get(z.option)||0)+1);i=z.prev}rows.push({region:g.region,place:g.place,achieved:reached,remaining:needed-reached,exact:needed===reached,battles:dp[reached].battles,battleSeconds:dp[reached].seconds,travelSeconds:travel,totalSeconds:dp[reached].seconds+travel,steps:[...counts].map(([x,count])=>({...x,count}))})}
+ rows.sort((a,b)=>b.achieved-a.achieved||a.totalSeconds-b.totalSeconds||a.battles-b.battles||a.place.localeCompare(b.place));
+ return {needed,locations:groups.size,rows:rows.slice(0,5),best:rows[0]||null};
+}
+return {timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

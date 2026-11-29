@@ -59,3 +59,5 @@ function extractionTests(A){
  bad(()=>A.extractionOptions({...base,plots:100000,berryYield:2}));bad(()=>A.extractionOptions({...base,seedYield:[-1,1]}));
 }
 test('exact berry extraction and self-sufficient alternatives',()=>extractionTests(api));
+
+test('time-aware EV training prefers faster exact locations over fewer battles',()=>{const o=(place,size,total,species='A')=>({region:'Unova',place,size,total,species});const rows=[o('Slow',5,10),o('Fast',1,2),o('Fast',3,6),o('Partial',5,15)];const r=api.timedEncounters(12,rows,{singleSeconds:3,horde3Seconds:5,horde5Seconds:60,travelMinutes:1});eq(r.best.place,'Fast');eq(r.best.achieved,12);eq(r.best.battles,2);eq(r.best.totalSeconds,70);eq(api.timedEncounters(12,rows,{region:'Kanto'}).best,null);const x=api.timedEncounters(13,[o('A',1,2)],{mult:2});eq(x.best.achieved,12);eq(x.best.remaining,1);});
