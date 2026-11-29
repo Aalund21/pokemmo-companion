@@ -1,3 +1,26 @@
 const test=require('node:test');const A=require('../v5-recognition.js');
 function tests(A){let ok=x=>{if(!x)throw Error('Assertion failed')},bad=f=>{let b=false;try{f()}catch{b=true}ok(b)},c=A.crop({x:0,y:0,w:1,h:1}),sig=A.signature(new Uint8ClampedArray(12*12*4)),white=Array(sig.length).fill(255),near=Array(sig.length).fill(2),t=(id,label,s,crop=c)=>({id,label,signature:s,crop});ok(sig.length===432);ok(A.distance(sig,white)===1);ok(A.classify(sig,[t('a','A',sig),t('b','B',white)],c).status==='Candidate');ok(A.classify(sig,[t('a','A',sig),t('b','B',near)],c).status==='Ambiguous');ok(A.classify(sig,[t('a','A',sig),t('b','A',near)],c).status==='Candidate');ok(A.classify(sig,[t('a','A',white)],c).status==='No close match');ok(A.classify(sig,[t('a','A',sig,[.1,.1,.5,.5])],c).status==='No compatible template');bad(()=>A.crop({x:.8,y:0,w:.5,h:1}));bad(()=>A.distance([],sig));ok(A.times(10,1,3).join(',')==='1,4,7');ok(A.times(100,0,.5,3).join(',')==='0,0.5,1');return 11}
 test('normalized crops, similarity, abstention and sampling',()=>tests(A));
+
+function timelineTests(A){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let threw=false;try{f()}catch{threw=true}if(!threw)throw Error('Expected rejection')};
+ const r=(seconds,label,status='Candidate')=>({seconds,status,candidates:label?[{label}]:[]});
+ eq(A.segments([],2),[]);
+ eq(A.segments([r(0,'A'),r(2,'A'),r(4,'B')],2),[{label:'A',start:0,end:2,first:0,last:1,samples:2},{label:'B',start:4,end:4,first:2,last:2,samples:1}]);
+ eq(A.segments([r(0,'A'),r(2,'A','Ambiguous'),r(4,'A')],2).map(x=>x.samples),[1,1]);
+ eq(A.segments([r(0,'A'),r(6,'A')],2).length,2);
+ eq(A.segments([r(0,'A','No close match')],2),[]);
+ bad(()=>A.segments([r(2,'A'),r(1,'A')],2));
+ bad(()=>A.segments([],0));
+ const input={label:'  Route 1 ',seconds:2,sessionId:'session-a',reviewedAt:123,region:[0,0,1,1],status:'Ambiguous'};
+ const out=A.makeReview(input);
+ eq(out.label,'Route 1');eq(out.sourceStatus,'Ambiguous');eq(out.sessionId,'session-a');
+ input.region[0]=.5;eq(out.crop,[0,0,1,1]);
+ bad(()=>A.makeReview({...input,label:' '}));
+ bad(()=>A.makeReview({...input,region:[.9,0,.5,1]}));
+ bad(()=>A.makeReview({...input,region:[0,0,1,1],seconds:-1}));
+ bad(()=>A.makeReview({...input,region:[0,0,1,1],status:'unknown'}));
+ return 15
+}
+test('candidate timeline and confirmed observation validation',()=>timelineTests(A));

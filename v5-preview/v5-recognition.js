@@ -6,6 +6,28 @@ const V5Recognition=(function recognition(){
  function distance(a,b){if(!Array.isArray(a)||!Array.isArray(b)||a.length!==n||b.length!==n||[...a,...b].some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('Invalid signature');return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/(n*255)}
  function classify(sig,templates,region,maxDistance=.10,minMargin=.025){if(!Array.isArray(templates)||templates.length>30||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Invalid recognition settings');const k=JSON.stringify(region),groups=new Map();for(const t of templates){if(JSON.stringify(t.crop)!==k)continue;if(typeof t.label!=='string'||!t.label.trim())throw Error('Invalid template label');const score=distance(sig,t.signature),old=groups.get(t.label);if(!old||score<old.distance)groups.set(t.label,{label:t.label,distance:score,templateId:t.id})}const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance),best=ranked[0],second=ranked[1];let status=!best?'No compatible template':best.distance>maxDistance?'No close match':second&&second.distance-best.distance<minMargin?'Ambiguous':'Candidate';return {status,candidates:ranked.slice(0,3)}}
  function times(duration,start,interval,limit=40){if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(start)||start<0||start>=duration||!Number.isFinite(interval)||interval<.5||!Number.isInteger(limit)||limit<1||limit>60)throw Error('Invalid sample range');return Array.from({length:Math.min(limit,Math.ceil((duration-start)/interval))},(_,i)=>start+i*interval).filter(t=>t<duration)}
- return {size,crop,signature,distance,classify,times};
+function segments(rows,interval){
+ if(!Array.isArray(rows)||!Number.isFinite(interval)||interval<=0)throw Error('Invalid timeline');
+ const out=[];let last=-1,active=null;
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i],t=r.seconds;
+  if(!Number.isFinite(t)||t<0||t<=last)throw Error('Frames must be strictly time ordered');
+  const label=r.status==='Candidate'&&typeof r.candidates?.[0]?.label==='string'?r.candidates[0].label.trim():'';
+  if(!label){active=null;last=t;continue}
+  if(!active||active.label!==label||t-last>interval*1.01){active={label,start:t,end:t,first:i,last:i,samples:1};out.push(active)}
+  else{active.end=t;active.last=i;active.samples++}
+  last=t
+ }
+ return out
+}
+function makeReview(input){
+ const {label,seconds,sessionId,reviewedAt,region,status}=input;
+ if(typeof label!=='string'||!label.trim()||label.trim().length>100||!Number.isFinite(seconds)||seconds<0||typeof sessionId!=='string'||!sessionId||sessionId.length>120||!Number.isFinite(reviewedAt)||reviewedAt<0)throw Error('Invalid confirmed observation');
+ if(!Array.isArray(region)||region.length!==4||region.some(x=>!Number.isFinite(x)||x<0||x>1)||region[2]<.02||region[3]<.02||region[0]+region[2]>1.00000001||region[1]+region[3]>1.00000001)throw Error('Invalid observation crop');
+ const allowed=['Candidate','Ambiguous','No close match','No compatible template','Manual'];
+ if(!allowed.includes(status))throw Error('Invalid recognition status');
+ return {label:label.trim(),seconds,sessionId,reviewedAt,crop:region.slice(),sourceStatus:status,method:'Manual review'}
+}
+ return {size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
