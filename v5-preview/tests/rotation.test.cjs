@@ -1,3 +1,19 @@
 const test=require('node:test');const api=require('../v5-rotation.js');
 function tests(api){const vec=(a=0,b=0)=>[a,b,0,0,0,0,0,0,0,0];const crop=(x={})=>({name:'Synthetic',plots:1,hours:10,recipe:vec(2),berryYield:4,extract:1,seedYield:vec(2),berryPrice:100,start:0,...x});let base={stock:vec(2),prices:vec(10),horizonHours:20,tool:5,fee:0,plotCapacity:2,crops:[crop()]};let r=api.simulate(base);if(!r.noPurchases||r.stockEnd[0]!==2||r.cash!==590||r.completed!==2)throw Error('Sustainable example failed');let z=api.simulate({...base,stock:vec(0)});if(z.purchased[0]!==2||z.firstShortage!==0||z.cash!==570)throw Error('Initial shortage not detected');let mixed=api.simulate({...base,crops:[crop({name:'Seed',seedYield:vec(0,2)}),crop({name:'Sale',recipe:vec(0,2),start:10,extract:0,seedYield:vec()})]});if(mixed.purchased[1]!==0||mixed.purchased[0]!==2||mixed.completed!==3)throw Error('Harvest ordering failed');let fail=false;try{api.simulate({...base,plotCapacity:1,crops:[crop(),crop()]})}catch{fail=true}if(!fail)throw Error('Capacity check failed');let no=api.simulate({...base,horizonHours:5});if(no.completed||no.cash||no.stockEnd[0]!==2)throw Error('Incomplete cycle charged');return 5}
 test('multi-crop timing, cash, capacity and seed conservation',()=>tests(api));
+
+function availabilityTests(A,S){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let threw=false;try{f()}catch{threw=true}if(!threw)throw Error('Expected rejection')};
+ const v=(n=0)=>[n,0,0,0,0,0,0,0,0,0],start=new Date(2026,10,2,8,0).getTime(),H=3600000;
+ const crop={name:'Test',plots:1,hours:4,start:0,recipe:v(2),berryYield:4,extract:1,seedYield:v(2),berryPrice:100,care:{water:'',initial:true,maxGap:12,wilt:4}};
+ const base={stock:v(2),prices:v(10),horizonHours:24,tool:5,fee:0,plotCapacity:2,crops:[crop],availability:{week:Array(7).fill('08:00-14:00'),startAt:start,duration:10,buffer:0}};
+ let r=A.simulate(base,S);eq(r.completed,1);eq(r.stockEnd[0],2);eq(r.cash,295);eq(r.schedule.visits.map(x=>x.kind),['Plant','Harvest']);eq(r.schedule.visits[0].at,start);eq(r.schedule.visits[1].at,start+4*H);eq(r.schedule.overlap,0);
+ let no=A.simulate({...base,availability:{...base.availability,week:Array(7).fill('')}},S);eq(no.completed,0);eq(no.schedule.unplanned.length,1);eq(no.cash,0);
+ r=A.simulate({...base,crops:[crop,{...crop,name:'Other'}],stock:v(4)},S);eq(r.completed,2);eq(r.schedule.overlap,2);
+ bad(()=>A.simulate({...base,plotCapacity:1,crops:[crop,crop]},S));
+ bad(()=>A.simulate({...base,crops:[{...crop,care:undefined}]},S));
+ bad(()=>A.simulate({...base,availability:{...base.availability,startAt:NaN}},S));
+ r=A.simulate({...base,horizonHours:48},S);eq(r.completed,2);eq(r.schedule.visits[2].at,new Date(2026,10,3,8,0).getTime());
+}
+test('availability-adjusted rotations and independent visit conflicts',()=>availabilityTests(api,require('../v5-berry-schedule.js')));
