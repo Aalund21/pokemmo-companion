@@ -304,6 +304,33 @@ function scanRegionalTerrain(grid,read,rect,templates,{eligible=()=>true}={}){
  }
  return {candidates,counts,classes,templates:templates.length,skippedExamples:0};
 }
-return {terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Visual soil candidates, not proof of plot identity or interaction geometry.
+function compactBedCandidates(grid,read,rect,examples,{eligible=()=>true,spacing=1,rowSpacing=1}={}){
+ const {cols,rows}=grid,{left,top,right,bottom}=rect;
+ if(![left,top,right,bottom,spacing,rowSpacing].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||spacing<1||spacing>10||rowSpacing<1||rowSpacing>10)throw Error('Choose a rectangle of up to 400 tiles and valid spacing');
+ if(!Array.isArray(examples)||examples.length<2||examples.length>30)throw Error('Choose reviewed soil and non-soil examples');
+ const seen=new Set(),templates=examples.map((e,i)=>{
+  if(!['soil','other'].includes(e.label)||!Number.isInteger(e.col)||!Number.isInteger(e.row)||e.col<0||e.row<0||e.col>=cols||e.row>=rows||!eligible(e.col,e.row))throw Error('Choose fully observed example tiles');
+  const key=e.row*cols+e.col;if(seen.has(key))throw Error('Duplicate example tile');seen.add(key);
+  const sig=read(e.col,e.row);if(sig===null)throw Error('Transparent example tile');distance(sig,sig);return {id:String(i),label:e.label,crop:[0,0,1,1],signature:sig};
+ });
+ if(new Set(templates.map(x=>x.label)).size!==2)throw Error('Both soil and non-soil examples required');
+ const matches=new Map(),counts={soil:0,other:0,uncertain:0};
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+  const sig=eligible(col,row)?read(col,row):null;
+  const r=sig===null?null:classify(sig,templates,[0,0,1,1],.06,.025);
+  if(r?.status!=='Candidate'){counts.uncertain++;continue}
+  const x=r.candidates[0];counts[x.label]++;if(x.label==='soil')matches.set(row*cols+col,x.distance);
+ }
+ const candidates=[];
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++)for(const vertical of [false,true]){
+  const cells=[];let sum=0;
+  for(let r=0;r<2;r++)for(let n=0;n<6;n++){const x=col+(vertical?r*rowSpacing:n*spacing),y=row+(vertical?n*spacing:r*rowSpacing);if(x>right||y>bottom)continue;const d=matches.get(y*cols+x);if(d===undefined)continue;cells.push({col:x,row:y});sum+=d}
+  if(cells.length===12)candidates.push({col,row,along:vertical?'south':'east',across:vertical?'east':'south',spacing,rowSpacing,cells,meanDistance:sum/12});
+ }
+ candidates.sort((a,b)=>a.meanDistance-b.meanDistance||a.row-b.row||a.col-b.col);
+ return {candidates:candidates.slice(0,100),total:candidates.length,counts};
+}
+return {compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

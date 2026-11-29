@@ -121,3 +121,16 @@ test('regional terrain example library isolates regions, excludes changed source
  const changed={...m,tileGrid:{...g,cells:['grass','grass']}};assert.equal(A.regionalTerrainExamples([a,b],[changed],'Unova',allowed).stale.length,1);
  assert.equal(A.regionalTerrainExamples([a,b],[{...m,tileGrid:{...g,revision:'new'}}],'Unova',allowed).stale.length,2);
 });
+
+test('compact berry soil recognition requires twelve complete matches in either orientation',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),g=T.create(10,10),sig=v=>Array(432).fill(v),soil=new Set();
+ for(let y=2;y<4;y++)for(let x=1;x<7;x++)soil.add(y*10+x);
+ const read=(x,y)=>sig(soil.has(y*10+x)?70:210),rect={left:0,top:0,right:9,bottom:9},ex=[{col:1,row:2,label:'soil'},{col:0,row:0,label:'other'}];
+ let r=A.compactBedCandidates(g,read,rect,ex);assert.equal(r.total,1);assert.deepEqual([r.candidates[0].col,r.candidates[0].row,r.candidates[0].along],[1,2,'east']);assert.equal(r.candidates[0].cells.length,12);
+ assert.equal(A.compactBedCandidates(g,read,rect,ex,{eligible:(x,y)=>x!==6||y!==3}).total,0);
+ assert.equal(A.compactBedCandidates(g,(x,y)=>x===6&&y===3?null:read(x,y),rect,ex).total,0);
+ soil.clear();for(let y=1;y<7;y++)for(let x=2;x<4;x++)soil.add(y*10+x);
+ r=A.compactBedCandidates(g,read,rect,[{col:2,row:1,label:'soil'},ex[1]]);assert.equal(r.total,1);assert.equal(r.candidates[0].along,'south');
+ assert.throws(()=>A.compactBedCandidates(g,read,rect,[ex[0],{...ex[0],label:'other'}]),/Duplicate/);
+ assert.equal(g.cells.every(x=>x==='unknown'),true);
+});
