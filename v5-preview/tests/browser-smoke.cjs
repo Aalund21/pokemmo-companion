@@ -173,6 +173,49 @@ async function farmingWorkflow(page){
  assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),tasks.length);
  }finally{page.off('dialog',accept)}
 }
+async function pokemonWorkflow(page){
+ const species=[{id:9999,name:'Synthetic specimen',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['WATER'],stats:{hp:80,attack:125,defense:79,sp_attack:60,sp_defense:100,speed:81},yields:{ev_attack:2},moves:[{id:9001,type:'level',level:21}],abilities:[],locations:[],tiers:[]}];
+ const moves=[{id:9001,name:'Synthetic Water hit',type:'WATER',skill_damage_type:'Physical',base_power:80,base_accuracy:100}];
+ const mon=(id,gender,ivs,evs='0/0/0/0/0/0')=>({object_id:id,species_id:9999,species_name:'Synthetic specimen',form_id:0,gender,ivs,evs,level:50,nature_name:'Hardy',moves:[{move_id:9001,move_name:'Synthetic Water hit'}]});
+ const owned={pc:[mon('parent-a',0,'31/0/0/0/0/0'),mon('parent-b',1,'0/31/0/0/0/0')],party:[mon('party-test',0,'31/31/31/31/31/31','0/0/0/0/0/0')],accountPC:[]};
+ await page.evaluate(()=>go('Settings','Game exports'));
+ page.once('dialog',d=>d.accept());
+ await page.locator('#v5File').setInputFiles({name:'synthetic-pokemon.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',species],['info/skills.json',moves],['data/monsters.json',owned]])});
+ await page.waitForFunction(()=>v5Data('owned')?.records.length===3&&v5Data('species')?.[0]?.id===9999&&v5Data('moves')?.[0]?.id===9001);
+ const submit=async(selector,values)=>page.locator(selector).evaluate((f,values)=>{
+  const d=f.closest('details');if(d)d.open=true;
+  for(const [name,value] of Object.entries(values)){const el=f.elements.namedItem(name);if(!el)throw Error('Missing form field '+name);if(el.type==='checkbox')el.checked=value;else el.value=String(value)}
+  f.requestSubmit(f.querySelector('button[type="submit"]'));
+ },values);
+ await page.evaluate(()=>go('Workshop','Breeding'));
+ const opt='form[data-optimize]';
+ await submit(opt,{target:9999,generations:2,maxParents:24,selection:'diverse',budget:'',nature:'',brace:10,stone:5,gender:2,parent:1,finalGender:'',finalFee:2,useMarket:false,iv0:true,iv1:true});
+ const optimizer=page.locator('[data-vdetails="v5optimizer"]');
+ assert.ok((await optimizer.textContent()).includes('Plan 1'));
+ assert.ok((await optimizer.textContent()).includes('Already owned'));
+ assert.ok((await optimizer.textContent()).includes('party-test'));
+ await submit('form[data-planner="v5protect"]',{id:'parent-a'});
+ assert.equal(await page.evaluate(()=>V().protectedV5.includes('parent-a')),true);
+ assert.ok((await optimizer.textContent()).includes('No guaranteed plan found'));
+ await submit('form[data-planner="v5protect"]',{id:'parent-a'});
+ assert.ok((await optimizer.textContent()).includes('Plan 1'));
+ await page.evaluate(()=>go('Workshop','Pokémon'));
+ await submit('form[data-planner="v5build"]',{target:9999,role:'Physical attacker'});
+ assert.ok((await page.locator('[data-vdetails="v5build-panel"]').textContent()).includes('Synthetic Water hit'));
+ await submit('form[data-planner="v5buildCompare"]',{ownedId:'party-test'});
+ page.once('dialog',d=>d.accept());
+ await page.locator('[data-v5-apply-build]').evaluate(b=>b.click());
+ assert.deepEqual(await page.evaluate(()=>{const f=V().drafts.v5train;return [f.id,...Array.from({length:6},(_,i)=>f['t'+i])]}),['party-test',4,252,0,0,0,252]);
+ assert.deepEqual(await page.evaluate(()=>v5Data('owned').records.find(p=>p.object_id==='party-test').ev),[0,0,0,0,0,0]);
+ await page.evaluate(()=>go('Workshop','Team coverage'));
+ page.once('dialog',d=>d.accept());await page.locator('[data-team-import="party"]').click();
+ assert.deepEqual(await page.evaluate(()=>V().drafts.coverageV5.slots[0]),{speciesId:9999,moveIds:[9001]});
+ assert.equal(await page.evaluate(()=>V().drafts.coverageV5.slots.filter(Boolean).length),1);
+ await page.evaluate(()=>{remember();save()});await page.reload({waitUntil:'load'});
+ await page.waitForFunction(()=>v5Data('owned')?.records.length===3);
+ assert.equal(await page.evaluate(()=>V().drafts.v5train.id),'party-test');
+ assert.equal(await page.evaluate(()=>V().drafts.coverageV5.slots[0].speciesId),9999);
+}
 (async()=>{
  let browser;
  try{
@@ -215,9 +258,10 @@ async function farmingWorkflow(page){
  await trainerWorkflow(page);
  await importWorkflow(page);
  await farmingWorkflow(page);
+ await pokemonWorkflow(page);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
- console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care passed');
+ console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
  await ctx.close();
  }
  }finally{if(browser)await browser.close();server.close()}
