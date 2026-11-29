@@ -116,6 +116,59 @@ async function importWorkflow(page){
  await page.locator('#profile').selectOption('Trainer 1');
  await page.waitForFunction(()=>v5Data('owned')?.records.length===1&&v5Data('encounters')?.test.total_encounter===7);
 }
+async function farmingWorkflow(page){
+ await page.evaluate(()=>go('Workshop','Farming'));
+ const submit=async(selector,values)=>page.locator(selector).evaluate((f,values)=>{
+  const d=f.closest('details');if(d)d.open=true;
+  for(const [name,value] of Object.entries(values)){const el=f.elements.namedItem(name);if(!el)throw Error('Missing form field '+name);if(el.type==='checkbox')el.checked=value;else el.value=String(value)}
+  f.requestSubmit(f.querySelector('button[type="submit"]'));
+ },values);
+ const form='form[data-berry-schedule="plan"]';
+ const days=Object.fromEntries(Array.from({length:7},(_,i)=>['day'+i,'']));
+ const timing={berry:'Synthetic berry',horizon:1,plantMinutes:10,waterMinutes:5,harvestMinutes:10,buffer:30,growth:20,wilt:8,maxGap:12,water:'8-12',initial:true};
+ await submit(form,{...timing,...days});
+ await page.waitForFunction(()=>document.querySelector('[data-vdetails="berry-schedule-v5"]')?.textContent.includes('No schedule meets your constraints'));
+ assert.equal(await page.locator('[data-berry-plan]').count(),0);
+ await submit(form,{...timing,...Object.fromEntries(Object.keys(days).map(k=>[k,'00:00-24:00']))});
+ await page.waitForFunction(()=>document.querySelectorAll('[data-berry-plan]').length>0);
+ const plan=await page.evaluate(()=>{const f=V().drafts.berryScheduleV5;return V5BerrySchedule.plan({...f,start:Date.now()}).choices[0]});
+ assert.ok(plan.harvest>=plan.mature&&plan.harvest<plan.deadline);
+ assert.deepEqual(plan.durations,{plant:10,water:5,harvest:10});
+ const messages=[];const accept=async d=>{messages.push(d.message());await d.accept()};
+ page.on('dialog',accept);
+ try{
+ await page.locator('[data-berry-plan]').first().evaluate(b=>b.click());
+ await page.waitForFunction(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length>=3);
+ const tasks=await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')));
+ assert.ok(tasks.some(t=>t.name.startsWith('Harvest')));
+ assert.ok(tasks.every(t=>t.at>Date.now()));
+ await page.locator('[data-berry-plan]').first().evaluate(b=>b.click());
+ assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),tasks.length);
+ const patch='form[data-plot-review="patch"]';
+ const p={region:'Unova',location:'Synthetic farm',patch:'Bed A',rows:2,columns:6,confirmed:true};
+ await submit(patch,p);
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
+ await submit(patch,p);
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
+ const key=JSON.stringify(['Unova','Synthetic farm','Bed A']),batch='form[data-plot-review="bulkCare"]';
+ const times=await page.evaluate(()=>({plant:dt(Date.now()-7200000),water:dt(Date.now()-3600000)}));
+ const plant={key,kind:'Plant',cycle:'synthetic-cycle',berry:'Leppa Berry',at:times.plant,session:'synthetic-session',event:'plant',confirmed:true};
+ await submit(batch,plant);
+ await page.waitForFunction(()=>V().drafts.plotReviewV5.care?.length===12);
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.observations.length),12);
+ await submit(batch,plant);
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.care.length),12);
+ await submit(batch,{...plant,kind:'Water',at:times.water,event:'water'});
+ await page.waitForFunction(()=>V().drafts.plotReviewV5.care.length===24);
+ assert.equal(await page.evaluate(()=>new Set(V().drafts.plotReviewV5.care.map(x=>x.plotId)).size),12);
+ assert.ok(messages.some(s=>s.includes('Cycle reference already used')));
+ await page.evaluate(()=>{remember();save()});await page.reload({waitUntil:'load'});
+ await page.evaluate(()=>go('Workshop','Farming'));
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.care.length),24);
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
+ assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),tasks.length);
+ }finally{page.off('dialog',accept)}
+}
 (async()=>{
  let browser;
  try{
@@ -157,9 +210,10 @@ async function importWorkflow(page){
  await atlasWorkflow(page);
  await trainerWorkflow(page);
  await importWorkflow(page);
+ await farmingWorkflow(page);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
- console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration and atomic ZIP imports passed');
+ console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care passed');
  await ctx.close();
  }
  }finally{if(browser)await browser.close();server.close()}
