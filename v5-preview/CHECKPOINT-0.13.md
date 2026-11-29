@@ -1,0 +1,3 @@
+# Checkpoint 0.13 — private artwork associations
+
+Exact exported item icon IDs link to local resources. Audit of current user exports: 2,987/3,007 item records have corresponding icon filenames; 664/720 species have a candidate -0 icon. These counts measure filename coverage only, not confirmed artwork identity. Species filename candidates are selectable, not interpreted as exact form/gender matches; associations require manual confirmation for form and normal/shiny appearance. No image data committed. Associations are per-profile; resources shared locally. Missing images explicitly labeled; no substitution. Eight synthetic checks passed. Browser IndexedDB and render behavior remain untested.
