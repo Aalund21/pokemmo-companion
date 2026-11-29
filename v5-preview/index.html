@@ -207,4 +207,4 @@ document.addEventListener('change',async e=>{if(e.target.id!=='v5File'||v5Busy||
 document.addEventListener('submit',e=>{let kind=e.target.dataset.v5form;if(!kind)return;e.preventDefault();const f=formData(e.target),u=v5UI();if(kind==='owned'){u.ownedQ=f.q;u.ownedLoc=f.loc;}else if(kind==='ev'){u.evStat=f.stat;u.evRegion=f.region;u.evHordes=f.hordes;u.evPure=f.pure;}else if(kind==='dex'){u.dexKind=f.kind;u.dexQ=f.q;}rerender();});
 
 restoreProfile();if(!moduleTabs[currentModule]||!moduleTabs[currentModule].includes(sub)){currentModule='Dashboard';sub='Overview';tab='Dashboard';}lastContext=state.current;render();restoreScroll();
-</script><script src="v5-rematch.js"></script><script src="v5-rematch-ui.js"></script></body></html>
+</script><script src="v5-rematch.js"></script><script src="v5-rematch-ui.js"></script><script src="v5-planner.js"></script><script src="v5-planner-ui.js"></script></body></html>

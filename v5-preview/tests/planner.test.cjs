@@ -1,0 +1,16 @@
+const test=require('node:test');const api=require('../v5-planner.js');
+const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error("Test failed "+JSON.stringify(a)+" != "+JSON.stringify(b))};
+const ok=x=>{if(!x)throw Error("Test failed")};
+const throws=f=>{let yes=false;try{f()}catch{yes=true}ok(yes)};
+const fixture=()=>{const ref=[{id:1,name:"A",egg_groups:["field"],evolutions:[{id:2}]},{id:2,name:"B",egg_groups:["field"],evolutions:[]},{id:3,name:"C",egg_groups:["field"],evolutions:[]},{id:132,name:"Ditto",egg_groups:["ditto"],evolutions:[]},{id:4,name:"Locked",egg_groups:["cannot breed"],evolutions:[]}];const p=(id,species_id,gender,iv,nature_name="Hardy",extra={})=>({object_id:id,species_id,gender,iv,nature_name,form_id:0,location:"pc",...extra});return {ref,p}};
+function runTests(api){
+ const {ref,p}=fixture(),idx=api.familyIndex(ref),a=p("a",2,1,[31,31,0,0,0,0],"Jolly"),b=p("b",3,0,[31,0,0,0,0,31]),d=p("d",132,-1,[0,0,0,0,0,31]);
+ eq(api.compatible(a,b,idx),1);eq(api.compatible(a,d,idx),1);eq(api.compatible(a,p("x",4,0,[0,0,0,0,0,0]),idx),null);eq(api.compatible(a,p("x",3,1,[0,0,0,0,0,0]),idx),null);
+ let r=api.breeding([a,b],ref,2,[0,1,5],"",{brace:10,stone:5,gender:0});eq(r.completeCount,1);eq(r.rows[0].cost,20);eq(r.rows[0].guaranteed,[0,1,5]);let n=api.breeding([a,b],ref,2,[0,1,5],"Jolly",{brace:10,stone:5,gender:0});eq(n.completeCount,0);
+ eq(api.breeding([a,{...b,location:"party"}],ref,2,[0],"",{brace:10,stone:5,gender:0}).pairs,0);eq(api.breeding([a,b],ref,2,[0],"",{brace:10,stone:5,gender:0},["b"]).pairs,0);
+ const e=api.evPlan([37,53,41,43,18,85],[4,252,0,0,0,252],[1,2,1,1,1,2],2);eq([e[0].remove,e[0].berries,e[1].add,e[1].battles,e[1].lastBattleLimit],[33,4,199,50,3]);throws(()=>api.evPlan([0,0,0,0,0,0],[252,252,252,0,0,0],[1,1,1,1,1,1]));
+ const s={stats:{attack:125,sp_attack:60,defense:79,sp_defense:100},types:["WATER"],moves:[{id:1,type:"level",level:21},{id:2,type:"tm"},{id:3,type:"level"}],abilities:[{name:"Intimidate"}]};const m=[{id:1,name:"Water hit",type:"WATER",skill_damage_type:"Physical",base_power:80,base_accuracy:100},{id:2,name:"Special hit",type:"FIRE",skill_damage_type:"Special",base_power:100,base_accuracy:100},{id:3,name:"Dark hit",type:"DARK",skill_damage_type:"Physical",base_power:70,base_accuracy:100},{id:4,name:"Unavailable",type:"FIRE",skill_damage_type:"Physical",base_power:150,base_accuracy:100}];let v=api.build(s,m,"Auto");eq(v.moves.map(x=>x.id),[1,3]);eq(v.ev,[4,252,0,0,0,252]);eq(api.build(s,m,"Special attacker").moves.map(x=>x.id),[2]);
+ let f=api.farm({plots:10,recipe:[2,1],stock:[20,0],seedYield:[2,1],berryYield:5,price:100,seedPrices:[10,20],tool:5,fee:0,hours:24,harvestForSeed:10});eq(f.needs,[20,10]);eq(f.repeatBuy,[0,0]);ok(f.sustainable);eq(f.repeatCash,3950);eq(f.startCash,3750);
+ eq(api.eventSeries({start:86400000,intervalDays:1,count:3},86400000,3*86400000),[86400000,172800000,259200000]);throws(()=>api.eventSeries({start:0,intervalDays:0,count:1},0,1));return 20;
+}
+test('planner regression assertions',()=>runTests(api));

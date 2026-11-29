@@ -1,0 +1,3 @@
+# Checkpoint 0.3 — local planners
+
+Adds owned-parent one-step breeding (not global optimizer), protected inventory, official learnset candidate builds, EV target plans, measured seed budget and manual recurring calendar events. The pure planner regression assertions ran in the development tool's JavaScript runtime; committed Node test is provided for repeatability. Browser behavior, device persistence and advanced calculations remain unverified. No raw data or personal inventory committed. No deployment. Sources: https://mmobreeder.com/guides/breeding ; https://pokemmo.shoutwiki.com/wiki/EV_Training ; official locally imported reference data. Costs, seed yields and market prices are manual estimates.
