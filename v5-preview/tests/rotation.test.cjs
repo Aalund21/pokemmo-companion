@@ -17,3 +17,20 @@ function availabilityTests(A,S){
  r=A.simulate({...base,horizonHours:48},S);eq(r.completed,2);eq(r.schedule.visits[2].at,new Date(2026,10,3,8,0).getTime());
 }
 test('availability-adjusted rotations and independent visit conflicts',()=>availabilityTests(api,require('../v5-berry-schedule.js')));
+
+function conflictTests(A,S){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const ok=x=>{if(!x)throw Error('Expected true')};
+ const v=(n=0)=>[n,0,0,0,0,0,0,0,0,0],start=new Date(2026,10,2,8).getTime(),M=60000;
+ const crop={name:'A',plots:1,hours:4,start:0,recipe:v(2),berryYield:4,extract:1,seedYield:v(2),berryPrice:100,care:{water:'1-2',initial:true,maxGap:12,wilt:4}};
+ const base={stock:v(4),prices:v(10),horizonHours:24,tool:5,fee:0,plotCapacity:2,crops:[crop,{...crop,name:'B'}],availability:{week:Array(7).fill('08:00-14:00'),startAt:start,duration:10,buffer:0,resolveConflicts:true}};
+ let r=A.simulate(base,S);eq(r.completed,2);eq(r.schedule.overlap,0);eq(r.schedule.exclusive,true);eq(r.cash,590);eq(r.stockEnd[0],4);
+ for(let i=1;i<r.schedule.visits.length;i++)ok(r.schedule.visits[i].at-r.schedule.visits[i-1].at>=10*M);
+ let solo=A.simulate({...base,crops:[crop]},S);
+ eq(r.schedule.visits.filter(x=>x.crop==='A').map(x=>x.at),solo.schedule.visits.map(x=>x.at));
+ let tight={...base,availability:{...base.availability,week:Array(7).fill('08:00-08:10,09:00-09:10,12:00-12:10')}};
+ let limited=A.simulate(tight,S);eq(limited.completed,1);eq(limited.schedule.overlap,0);eq(limited.rows.map(x=>x.cycles),[1,0]);ok(limited.schedule.unplanned.some(x=>x.crop==='B'));
+ let reverse=A.simulate({...tight,crops:[base.crops[1],base.crops[0]]},S);eq(reverse.rows.map(x=>x.cycles),[1,0]);eq(reverse.rows[0].name,'B');
+ let independent=A.simulate({...base,availability:{...base.availability,resolveConflicts:false}},S);eq(independent.schedule.overlap,3);
+}
+test('exclusive farm visits and crop priority',()=>conflictTests(api,require('../v5-berry-schedule.js')));

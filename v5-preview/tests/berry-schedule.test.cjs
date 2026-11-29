@@ -14,3 +14,12 @@ function tests(A){
  return 11;
 }
 test('availability, watering deadlines, overnight, harvest and duration',()=>tests(A));
+
+function reservedTests(S){
+ const ok=x=>{if(!x)throw Error('Expected true')},M=60000,H=60*M,start=new Date(2026,10,2,8).getTime(),base={week:Array(7).fill('08:00-18:00'),start,horizon:1,duration:10,buffer:0,growth:4,water:'1-2',initial:true,maxGap:12,wilt:3,order:'completion'};
+ const blocked=[[start,start+15*M],[start+H,start+2*H],[start+4*H,start+5*H]];
+ let r=S.plan({...base,blocked});ok(r.choices.length>0);for(const b of r.choices)for(const t of [b.plant,...b.water,b.harvest])ok(blocked.every(([a,z])=>t>=z||t+10*M<=a));
+ let same=S.plan({...base,blocked:[[start-10*M,start]]});ok(same.choices[0].plant===start);
+ let bad=false;try{S.plan({...base,blocked:[[start,start]]})}catch{bad=true}ok(bad);
+}
+test('reserved slots exclude full visit intervals',()=>reservedTests(A));

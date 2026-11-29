@@ -14,12 +14,14 @@ const presets={
  leppaDelayed:{name:'20h Leppa — delayed water',growth:20,water:'4-7,12-18',initial:false,maxGap:12,wilt:8},
  long:{name:'44h Lum / Sitrus / selected EV berries',growth:44,water:'10-12,22-24,32-36',initial:true,maxGap:14,wilt:8}
 };
-function plan({week,start,horizon=7,duration=10,buffer=30,growth,water,initial,maxGap,wilt,limit=8,order='delay'}){
+function plan({week,start,horizon=7,duration=10,buffer=30,growth,water,initial,maxGap,wilt,limit=8,order='delay',blocked=[]}){
  const w=availability(week);start=number(start,1,8640000000000000);horizon=number(horizon,1,7);duration=number(duration,1,120);buffer=number(buffer,0,120);growth=number(growth,1,168);maxGap=number(maxGap,1,48);wilt=number(wilt,.25,24);limit=number(limit,1,30);if(!['delay','completion'].includes(order))throw Error('Invalid schedule ordering');if(typeof initial!=='boolean')throw Error('Choose whether to water at planting');
+ if(!Array.isArray(blocked)||blocked.length>2000||blocked.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isFinite)||x[0]>=x[1]))throw Error('Invalid reserved visit intervals');
+ const reserved=[];for(const [a,b] of blocked.slice().sort((a,b)=>a[0]-b[0])){let last=reserved[reserved.length-1];if(last&&a<=last[1])last[1]=Math.max(last[1],b);else reserved.push([a,b])}
  let stages=windows(water,growth);if(!initial&&!stages.length)throw Error('Delayed watering requires at least one window');
  const step=15*MIN,earliest=Math.ceil(start/step)*step,end=start+horizon*DAY,latest=end+(growth+wilt)*H,slots=[];
  // A whole farm visit must be available, including every minute through completion. Local wall time handles DST and overnight shifts.
- for(let t=earliest;t<=latest;t+=step){let valid=true;for(let m=0;m<Math.ceil(duration);m++)if(!active(t+m*MIN,w)){valid=false;break}if(valid)slots.push(t)}
+ let blockIndex=0;for(let t=earliest;t<=latest;t+=step){while(blockIndex<reserved.length&&reserved[blockIndex][1]<=t)blockIndex++;if(blockIndex<reserved.length&&reserved[blockIndex][0]<t+duration*MIN)continue;let valid=true;for(let m=0;m<Math.ceil(duration);m++)if(!active(t+m*MIN,w)){valid=false;break}if(valid)slots.push(t)}
  const lower=x=>{let l=0,r=slots.length;while(l<r){let m=(l+r)>>1;if(slots[m]<x)l=m+1;else r=m}return l};
  function between(a,b){return slots.slice(lower(a),lower(b+1))}
  const results=[],counts={plantingSlots:0,waterFailed:0,harvestFailed:0};
