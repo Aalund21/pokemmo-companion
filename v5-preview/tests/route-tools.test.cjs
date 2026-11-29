@@ -232,3 +232,15 @@ test('portal coverage never infers reverse direction or treats title matches as 
  assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:null}],[link],T).rows[0].status,'Missing valid grid');
  assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,portals:[]}}],[],T).rows[0].status,'Missing portal markers');
 });
+
+test('explicit regional reference confirmation requires exact directed portal, evidence and matching requirements',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),routes=[{id:'a',region:'Test',name:'A',connections:[{name:'B',direction:'east',requires:['Cut']}]},{id:'b',region:'Test',name:'B',connections:[{name:'A',direction:'west',requires:[]}]}],map=(id,title)=>({id,title,region:'Test',tileGrid:{cols:1,rows:1,cells:['walk'],start:null,end:null,portals:[{col:0,row:0,kind:'Exit',label:'door'}],revision:'1'}}),a=map('a','A'),b=map('b','B'),l={from:T.portalRef(a,a.tileGrid.portals[0]),to:T.portalRef(b,b.tileGrid.portals[0]),requires:['Cut']},maps=[a,b],q=A.portalCoverage(routes,maps,[l],T),key=q.rows[0].key,pair=A.portalPairKey(l);
+ assert.throws(()=>A.confirmPortalReference(routes,maps,[l],T,key,pair,'',true),/evidence/);
+ assert.throws(()=>A.confirmPortalReference(routes,maps,[l],T,key,pair,'Observed',false),/Confirm/);
+ assert.throws(()=>A.confirmPortalReference(routes,maps,[{...l,requires:[]}],T,key,pair,'Observed',true),/requirements/);
+ const next=A.confirmPortalReference(routes,maps,[l],T,key,pair,'Observed east exit',true),z=A.portalCoverage(routes,maps,[next],T);
+ assert.equal(z.rows[0].status,'Player-confirmed reference link');assert.equal(z.rows[1].status,'Missing directed link');assert.equal(z.regions[0].confirmed,1);assert.equal(l.routeReference,undefined);
+ const changed=[{...routes[0],connections:[{...routes[0].connections[0],direction:'north'}]},routes[1]];assert.equal(A.portalCoverage(changed,maps,[next],T).rows[0].confirmed,0);
+ assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,revision:'2'}}],[next],T).rows[0].confirmed,0);
+ assert.throws(()=>A.confirmPortalReference(routes,maps,[l,l],T,key,pair,'Observed',true),/unique/);
+});

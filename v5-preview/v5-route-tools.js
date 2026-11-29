@@ -163,30 +163,43 @@ function trainerReferences(routes,{region='',query='',filter='all',stage=''}={})
  rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
  }}return rows;
 }
+function connectionKey(e){return JSON.stringify([e.from,e.region,norm(e.name),e.direction,e.requires===null?null:e.requires.map(abilityKey).sort(),e.source])}
+function portalPairKey(l){return JSON.stringify([l.from,l.to])}
+function confirmPortalReference(routes,maps,links,T,key,pair,note,confirmed){
+ if(confirmed!==true||typeof note!=='string'||!note.trim()||note.length>500)throw Error('Confirm actual directed passage and enter evidence notes');
+ const q=portalCoverage(routes,maps,links,T),rows=q.rows.filter(x=>x.key===key);
+ if(rows.length!==1)throw Error('Connection reference missing or ambiguous');
+ const row=rows[0],hits=row.matches.filter(x=>x.pair===pair);
+ if(hits.length!==1||!hits[0].reviewed||!hits[0].requirementsMet)throw Error('Choose a unique current portal pair with reviewed terrain and listed requirements');
+ const l=links[hits[0].index];
+ return {...l,routeReference:{key,note:note.trim()}};
+}
 // Coverage is directional. A title match is a candidate, never an identity confirmation.
 function portalCoverage(routes,maps,links,T){
  const graph=connections(routes),titles=new Map(),byId=new Map(maps.map(m=>[m.id,m])),key=(r,n)=>JSON.stringify([norm(r),norm(n)]);
  for(const m of maps){const k=key(m.region,m.title),a=titles.get(k)||[];let grid=false;try{T.validate(m.tileGrid);grid=true}catch{}a.push({id:m.id,floor:m.floor||'',grid,portals:grid?m.tileGrid.portals.length:0});titles.set(k,a)}
  const pairs=new Map(),stale=[];
  const same=(a,b)=>['mapId','col','row','kind','label','revision'].every(k=>(a[k]??null)===(b[k]??null));
- for(const l of links){
+ for(const [index,l] of links.entries()){
   const a=byId.get(l.from?.mapId),b=byId.get(l.to?.mapId);
   try{T.validate(a.tileGrid);T.validate(b.tileGrid);if(!same(T.portalRef(a,l.from),l.from)||!same(T.portalRef(b,l.to),l.to))throw Error('Stale portal');}catch{stale.push({from:l.from?.mapId??null,to:l.to?.mapId??null,label:l.from?.label??''});continue}
   // Special crossings and transport do not prove an ordinary area entrance.
   if(l.kind||a.id===b.id)continue;
   const k=JSON.stringify([key(a.region,a.title),key(b.region,b.title)]),hits=pairs.get(k)||[];
   const terrain=(m,p)=>m.tileGrid.cells[p.row*m.tileGrid.cols+p.col],f=terrain(a,l.from),z=terrain(b,l.to),reviewed=x=>!['unknown','blocked'].includes(x)&&!T.terrain[x]?.complex;
-  hits.push({from:l.from,to:l.to,terrain:[f,z],reviewed:reviewed(f)&&reviewed(z),requires:Array.isArray(l.requires)?l.requires:null});pairs.set(k,hits)
+  hits.push({index,pair:portalPairKey(l),from:l.from,to:l.to,terrain:[f,z],reviewed:reviewed(f)&&reviewed(z),requires:Array.isArray(l.requires)?l.requires:null,routeReference:l.routeReference??null});pairs.set(k,hits)
  }
  const rows=[],regions=new Map();
  for(const e of graph.edges){
   const a=graph.byId.get(e.from),from=key(a.region,a.name),to=key(e.region,e.name),sources=titles.get(from)||[],destinations=titles.get(to)||[],matches=pairs.get(JSON.stringify([from,to]))||[];
+  const refKey=connectionKey(e);const checked=matches.map(m=>({...m,requirementsMet:e.requires!==null&&m.requires!==null&&e.requires.every(x=>m.requires.some(y=>abilityKey(x)===abilityKey(y)))}));const confirmed=checked.filter(m=>m.reviewed&&m.requirementsMet&&m.routeReference?.key===refKey&&typeof m.routeReference.note==='string'&&m.routeReference.note.trim());
   let status=!sources.length||!destinations.length?'Missing map title candidate':!sources.some(x=>x.grid)||!destinations.some(x=>x.grid)?'Missing valid grid':!sources.some(x=>x.portals)||!destinations.some(x=>x.portals)?'Missing portal markers':!matches.length?'Missing directed link':matches.some(x=>x.reviewed)?'Title-matched link candidate':'Link terrain needs review';
-  const row={from:e.from,fromName:a.name,region:a.region,to:e.to,toName:e.name,toRegion:e.region,direction:e.direction,requires:e.requires,status,sources,destinations,matches,ambiguous:sources.length>1||destinations.length>1};rows.push(row);
-  const r=regions.get(a.region)||{region:a.region,total:0,missingMaps:0,missingGrids:0,missingPortals:0,missingLinks:0,terrainReview:0,candidates:0,ambiguous:0};r.total++;r[{'Missing map title candidate':'missingMaps','Missing valid grid':'missingGrids','Missing portal markers':'missingPortals','Missing directed link':'missingLinks','Link terrain needs review':'terrainReview','Title-matched link candidate':'candidates'}[status]]++;if(row.ambiguous)r.ambiguous++;regions.set(a.region,r)
+  if(confirmed.length)status='Player-confirmed reference link';
+  const row={key:refKey,from:e.from,fromName:a.name,region:a.region,to:e.to,toName:e.name,toRegion:e.region,direction:e.direction,requires:e.requires,status,sources,destinations,matches:checked,confirmed:confirmed.length,ambiguous:sources.length>1||destinations.length>1};rows.push(row);
+  const r=regions.get(a.region)||{region:a.region,total:0,missingMaps:0,missingGrids:0,missingPortals:0,missingLinks:0,terrainReview:0,candidates:0,confirmed:0,ambiguous:0};r.total++;r[{'Missing map title candidate':'missingMaps','Missing valid grid':'missingGrids','Missing portal markers':'missingPortals','Missing directed link':'missingLinks','Link terrain needs review':'terrainReview','Title-matched link candidate':'candidates','Player-confirmed reference link':'confirmed'}[status]]++;if(row.ambiguous)r.ambiguous++;regions.set(a.region,r)
  }
  return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),stale};
 }
-return {portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
