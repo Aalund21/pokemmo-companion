@@ -148,3 +148,13 @@ test('new mine, tunnel and regional routes retain directional barriers and unres
  assert.equal(A.referencePath(routes,'hoenn:rustboro-city','hoenn:rusturf-tunnel').steps.length,2);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('new Johto and Unova records preserve cave floor uncertainty and known rival rosters',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const rows=['johto:union-cave','johto:route-33','johto:azalea-town','unova:nacrene-city'].map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),32);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),18);
+ assert.equal(rows[0].items.filter(x=>x.floor==='B2F').length,3);assert.equal(A.requirementStatus(rows[0].items.find(x=>x.id==='elixir'),[]).status,'Requirements unknown');
+ assert.equal(A.referencePath(routes,'johto:union-cave','johto:azalea-town').steps.length,2);assert.equal(A.referencePath(routes,'unova:striaton-city','unova:nacrene-city').steps.length,2);
+ assert.equal(rows[2].trainers[0].teamVariants.length,3);assert.equal(rows[3].items.filter(x=>x.choiceGroup).length,3);assert.equal(rows[3].trainers.find(x=>x.name==='N').team[0].species,'Zorua');
+ for(const r of [...rows,routes.find(r=>r.id==='unova:route-3')]){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

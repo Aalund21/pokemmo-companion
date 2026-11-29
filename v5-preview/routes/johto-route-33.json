@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-33",
+  "region": "Johto",
+  "name": "Route 33",
+  "source": {
+    "title": "Johto Route 33 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_33",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_33&oldid=60789",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_33",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Union Cave",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Azalea Town",
+      "direction": "west",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "black",
+      "name": "Blk Apricorn",
+      "location": "Right tree at cave exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    },
+    {
+      "id": "pink",
+      "name": "Pnk Apricorn",
+      "location": "Left tree at cave exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-33:anthony",
+      "name": "Hiker Anthony",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:route-33:jason",
+      "name": "Youngster Jason",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 192,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Stairs or ledge descend from cave entrance. Source lists rain during battles."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  }
+}

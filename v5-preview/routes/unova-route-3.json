@@ -9,7 +9,7 @@
     "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
     "license": "CC BY 4.0 (text unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied."
+    "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied. Connections rechecked 2026-11-29; permanent revision not re-resolved."
   },
   "map": {
     "status": "external-reference-only",
@@ -376,11 +376,25 @@
       "name": "Wellspring Cave",
       "direction": "northwest",
       "requires": []
+    },
+    {
+      "name": "Nacrene City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Striaton City",
+      "direction": "south",
+      "requires": []
     }
   ],
   "coverage": {
     "items": "Listed table, not verified complete",
     "trainers": "Selected listed battles, not verified complete",
     "map": "Source link only"
-  }
+  },
+  "navigationNotes": [
+    "Access follows Dreamyard story and C-Gear. Twins require two usable party members.",
+    "Main path crosses bridge and grass. Surf opens optional pond bank; Flash is optional in Wellspring basement."
+  ]
 }

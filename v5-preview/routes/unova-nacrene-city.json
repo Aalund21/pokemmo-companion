@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:nacrene-city",
+  "region": "Unova",
+  "name": "Nacrene City",
+  "source": {
+    "title": "Nacrene City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Nacrene_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Nacrene_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pinwheel Forest",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 3",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "chesto",
+      "name": "Chesto Berry",
+      "location": "Cheren on entry",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "location": "Railway fence east side",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "seed",
+      "name": "Miracle Seed",
+      "location": "Western house; answer Snivy",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "choiceGroup": "starter-type-gift"
+    },
+    {
+      "id": "water",
+      "name": "Mystic Water",
+      "location": "Western house; answer Oshawott",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "choiceGroup": "starter-type-gift"
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "location": "Western house; answer Tepig",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "choiceGroup": "starter-type-gift"
+    },
+    {
+      "id": "cheri",
+      "name": "Cheri Berry",
+      "location": "Held by traded Petilil",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "location": "Near café musician",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "soda",
+      "name": "Soda Pop",
+      "location": "Café waitress, Wednesday special",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "repeat": "Wednesday listed; verify reset"
+    },
+    {
+      "id": "dowsing",
+      "name": "Dowsing MCHN",
+      "location": "Bianca after Basic Badge",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "light",
+      "name": "Light Stone",
+      "location": "Lenora after Relic Castle",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:nacrene-city:dye",
+      "name": "Lass Dye",
+      "team": [
+        {
+          "species": null,
+          "level": 65
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game",
+      "notes": "Postgame; prior trade required"
+    },
+    {
+      "id": "npc:unova:nacrene-city:n",
+      "name": "N",
+      "team": [
+        {
+          "species": "Zorua",
+          "level": 15
+        },
+        {
+          "species": "Tympole",
+          "level": 13
+        },
+        {
+          "species": "Timburr",
+          "level": 13
+        },
+        {
+          "species": "Pidove",
+          "level": 13
+        }
+      ],
+      "listedReward": 1140,
+      "rematchListed": false,
+      "teamStatus": "Species listed; Zorua disguised as Pidove",
+      "rewardStatus": "Listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Museum restores fossils; gym library requires reading clues.",
+    "Three held-item gifts are alternatives, not three guaranteed pickups. Café weekday availability requires confirmation."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  }
+}

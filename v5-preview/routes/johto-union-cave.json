@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:union-cave",
+  "region": "Johto",
+  "name": "Union Cave",
+  "source": {
+    "title": "Union Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Union_Cave",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Union_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 32",
+      "direction": "main entrance",
+      "requires": []
+    },
+    {
+      "name": "Route 33",
+      "direction": "opposite exit",
+      "requires": []
+    },
+    {
+      "name": "Ruins of Alph",
+      "direction": "lower exits",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "attack",
+      "name": "X Attack",
+      "location": "NW corner",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "ball",
+      "name": "Great Ball",
+      "location": "SE of Bill",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "lure",
+      "name": "Lure",
+      "location": "West of Bill",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "awake",
+      "name": "Awakening",
+      "location": "West of Route 33 exit",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "hidden-ball",
+      "name": "Great Ball",
+      "location": "Wall gap near Russel",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "pearl",
+      "name": "Big Pearl",
+      "location": "Island rock near Larry",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ],
+      "floor": "1F"
+    },
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "location": "NE of Larry",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "defend",
+      "name": "X Defend",
+      "location": "North of stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "speed",
+      "name": "X Speed",
+      "location": "Rock west of stairs",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "claw",
+      "name": "TM - Metal Claw",
+      "location": "West of stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "location": "NE of Leonard",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "location": "NW of Nick",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "B2F"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "location": "NE corner; source floor conflicts with layout",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "location": "NW of Emma",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "B2F"
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "location": "NW of Gwen",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "B2F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:union-cave:ray",
+      "name": "Firebreather Ray",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:daniel",
+      "name": "Hiker Daniel",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:russel",
+      "name": "Hiker Russel",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:bill",
+      "name": "Firebreather Bill",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 192,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:larry",
+      "name": "Poké Maniac Larry",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:leonard",
+      "name": "Hiker Leonard",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:phillip",
+      "name": "Hiker Phillip",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:andrew",
+      "name": "Poké Maniac Andrew",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:calvin",
+      "name": "Poké Maniac Calvin",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1664,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:nick",
+      "name": "Ace Trainer Nick",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:gwen",
+      "name": "Ace Trainer Gwen",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:emma",
+      "name": "Ace Trainer Emma",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1740,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:union-cave:tyrone",
+      "name": "Super Nerd Tyrone",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Main floor connects Routes 32 and 33; optional water branches below lead toward Ruins of Alph.",
+    "Two separate stairs descend from main floor. Friday Lapras after Morty is source-listed; verify actual availability. Elixir floor unresolved."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  }
+}

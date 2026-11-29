@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:azalea-town",
+  "region": "Johto",
+  "name": "Azalea Town",
+  "source": {
+    "title": "Azalea Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Azalea_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Azalea_Town&oldid=64539",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Azalea_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 33",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Ilex Forest",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Slowpoke Well",
+      "direction": "northeast",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "location": "Kiln apprentice",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "fast-ball",
+      "name": "Fast Ball",
+      "location": "Kurt after Rocket event",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "location": "East of gym",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "uturn",
+      "name": "TM - U-turn",
+      "location": "Defeat Bugsy",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "white-apricorn",
+      "name": "Wht Apricorn",
+      "location": "Tree NW of Pokémon Center",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:azalea-town:silver",
+      "name": "Rival Silver",
+      "team": [
+        {
+          "species": "Gastly",
+          "level": 18
+        },
+        {
+          "species": "Zubat",
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent species listed",
+      "rewardStatus": "Listed reward; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Chikorita",
+          "species": [
+            "Gastly",
+            "Zubat",
+            "Quilava"
+          ]
+        },
+        {
+          "starter": "Cyndaquil",
+          "species": [
+            "Gastly",
+            "Zubat",
+            "Croconaw"
+          ]
+        },
+        {
+          "starter": "Totodile",
+          "species": [
+            "Gastly",
+            "Zubat",
+            "Bayleef"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Talk to Kurt to unlock well entry; resolve Rocket event.",
+    "Kurt makes balls from apricorns; recipes need separate verification. Lower well requires Surf and Strength."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified coordinates"
+  }
+}
