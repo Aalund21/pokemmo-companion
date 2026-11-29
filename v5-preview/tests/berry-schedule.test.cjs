@@ -1,0 +1,15 @@
+const test=require('node:test');const A=require('../v5-berry-schedule.js');
+function tests(A){
+ const H=3600000,MIN=60000,start=new Date(2026,10,29,0,0).getTime(),all=Array(7).fill('00:00-24:00'),base={week:all,start,horizon:1,duration:10,buffer:30,...A.presets.leppa};
+ const eq=(x,y)=>{if(JSON.stringify(x)!==JSON.stringify(y))throw Error('Expected '+JSON.stringify(y)+' got '+JSON.stringify(x))},ok=x=>{if(!x)throw Error('Expected true')},bad=f=>{let b=false;try{f()}catch{b=true}ok(b)};
+ let a=A.plan(base);ok(a.feasible>0);for(const p of a.choices){eq(p.mature-p.plant,20*H);eq(p.harvest,p.mature);ok(p.water[0]-p.plant>=8*H);ok(p.water[0]-p.plant<=12*H-40*MIN);ok(p.marginMinutes>=30)}
+ eq(A.plan({...base,week:Array(7).fill('')}).feasible,0);
+ let w=Array(7).fill('');w[0]='22:00-02:00';let p=A.availability(w);ok(A.active(new Date(2026,10,30,1,59).getTime(),p));ok(!A.active(new Date(2026,10,30,2,0).getTime(),p));
+ bad(()=>A.availability(Array(7).fill('25:00-26:00')));bad(()=>A.windows('10-12,11-14',20));
+ let day=Array(7).fill('06:00-07:00,17:00-22:00');let r=A.plan({...base,week:day,horizon:3,...A.presets.leppaDelayed});ok(r.feasible>0);for(const s of r.choices){eq(s.water.length,2);ok(s.water[1]-s.water[0]+10*MIN<=11.5*H);ok(s.harvest+10*MIN<=s.deadline-30*MIN);for(const t of [s.plant,...s.water,s.harvest])for(let i=0;i<10;i++)ok(A.active(t+i*MIN,A.availability(day)))}
+ let tiny=A.plan({...base,week:Array(7).fill('18:00-18:05'),duration:10});eq(tiny.feasible,0);
+ let late=A.plan({...base,week:Array(7).fill('06:00-06:30,14:00-14:30'),growth:16,water:'8-9',initial:true,maxGap:12,wilt:1});eq(late.feasible,0);ok(late.counts.harvestFailed>0);
+ let long=A.plan({...base,...A.presets.long});ok(long.feasible>0);eq(long.choices[0].water.length,3);
+ return 9;
+}
+test('availability, watering deadlines, overnight, harvest and duration',()=>tests(A));
