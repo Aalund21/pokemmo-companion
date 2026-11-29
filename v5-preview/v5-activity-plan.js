@@ -15,24 +15,37 @@ function combinedIncome(activity,flows,start,end){
  const farming=sales-seedCost-extractionCost;
  return {activity:activity.net,sales,seedCost,extractionCost,farming,total:activity.net+farming,events};
 }
-function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,blocked=[]},R,S){
- start=num(start,1,8e15);hours=num(hours,1,24);const end=start+hours*H,w=S.availability(week);
+function travelPolicy(raw){
+ if(!raw)return null;
+ if(typeof raw.origin!=='string'||!raw.origin.trim()||raw.origin.length>80)throw Error('Choose a starting region');
+ const sameMinutes=num(raw.sameMinutes,0,120),crossMinutes=num(raw.crossMinutes,0,240),sameCost=num(raw.sameCost,0,1e9),crossCost=num(raw.crossCost,0,1e9);
+ if(![sameMinutes,crossMinutes].every(Number.isInteger))throw Error('Use whole travel minutes');
+ return {origin:raw.origin,sameMinutes,crossMinutes,sameCost,crossCost};
+}
+function transition(policy,previous,x){
+ if(!policy)return {minutes:0,cost:0};
+ if(typeof x.region!=='string'||!x.region.trim())return null;
+ if(previous.id===x.id)return {minutes:0,cost:0};
+ return previous.region===x.region?{minutes:policy.sameMinutes,cost:policy.sameCost}:{minutes:policy.crossMinutes,cost:policy.crossCost};
+}
+function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,blocked=[],travel=null},R,S){
+ start=num(start,1,8e15);hours=num(hours,1,24);const end=start+hours*H,w=S.availability(week),policy=travelPolicy(travel);
  if(!Array.isArray(candidates)||candidates.length>200||new Set(candidates.map(x=>x.id)).size!==candidates.length)throw Error('Invalid or duplicate activity candidates');
  if(!Array.isArray(blocked)||blocked.length>500||blocked.some(x=>!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start>=x.end))throw Error('Invalid reserved time');
  const pool=candidates.map(x=>{if(typeof x.id!=='string'||!x.id||typeof x.name!=='string')throw Error('Invalid activity');let minutes=num(x.minutes,1,720),reward=num(x.reward,0,1e9),cost=num(x.cost,0,1e9);if(!Number.isInteger(minutes))throw Error('Enter whole minutes');const maxRuns=num(x.maxRuns??1,1,20);if(!Number.isInteger(maxRuns))throw Error('Use whole run limits');if(maxRuns>1&&!R.kind(x.id)&&x.repeatable!==true)throw Error('Activity is not confirmed repeatable');const adjusted=rewardEstimate(x);return {...x,minutes,reward:adjusted.reward,cost:adjusted.cost,maxRuns,net:adjusted.net,bonus:adjusted.extra,boostCost:adjusted.boostCost}});
- const copied=Object.fromEntries(Object.entries(records||{}).map(([k,v])=>[k,{...v}])),used=new Map(),rows=[];
+ const copied=Object.fromEntries(Object.entries(records||{}).map(([k,v])=>[k,{...v}])),used=new Map(),rows=[];let previous={region:policy?.origin||'',id:null};
  function eligible(x,t){if(R.kind(x.id))return R.evaluate(x,copied,eligibleIds,completedRegions,t).ready;return x.manual===true&&Number.isFinite(x.readyAt)&&x.readyAt<=t}
- function fits(x,t){let until=t+x.minutes*M;if(until>end||blocked.some(b=>t<b.end&&until>b.start))return false;for(let a=t;a<until;a+=M)if(!S.active(a,w))return false;return true}
+ function fits(minutes,t){let until=t+minutes*M;if(until>end||blocked.some(b=>t<b.end&&until>b.start))return false;for(let a=t;a<until;a+=M)if(!S.active(a,w))return false;return true}
  let t=Math.ceil(start/M)*M;
  while(t<end){
-  const ready=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns&&x.net>0&&eligible(x,t)&&fits(x,t)).sort((a,b)=>b.net/b.minutes-a.net/a.minutes||b.net-a.net||a.id.localeCompare(b.id));
+  const ready=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).flatMap(x=>{const leg=transition(policy,previous,x);if(!leg)return [];const minutes=x.minutes+leg.minutes,net=x.net-leg.cost,battleStart=t+leg.minutes*M;if(net<=0||!eligible(x,battleStart)||!fits(minutes,t))return [];return [{x,leg,minutes,net,battleStart}]}).sort((a,b)=>b.net/b.minutes-a.net/a.minutes||b.net-a.net||a.x.id.localeCompare(b.x.id));
   if(!ready.length){t+=M;continue}
-  const x=ready[0],finish=t+x.minutes*M;rows.push({id:x.id,name:x.name,region:x.region||'',start:t,end:finish,minutes:x.minutes,reward:x.reward,cost:x.cost,net:x.net,bonus:x.bonus,boostCost:x.boostCost,individual:!!R.kind(x.id)});
+  const {x,leg,minutes,net,battleStart}=ready[0],finish=t+minutes*M;rows.push({id:x.id,name:x.name,region:x.region||'',fromRegion:previous.region,start:t,activityStart:battleStart,end:finish,minutes,activityMinutes:x.minutes,travelMinutes:leg.minutes,travelCost:leg.cost,reward:x.reward,cost:x.cost+leg.cost,net,bonus:x.bonus,boostCost:x.boostCost,individual:!!R.kind(x.id)});previous={id:x.id,region:x.region||''};
   used.set(x.id,(used.get(x.id)||0)+1);if(R.kind(x.id))copied[x.id]={...copied[x.id],last:finish,override:0};t=finish;
  }
  const minutes=rows.reduce((a,b)=>a+b.minutes,0),net=rows.reduce((a,b)=>a+b.net,0);
- const omitted=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).map(x=>({id:x.id,name:x.name,scheduled:used.get(x.id)||0,requested:x.maxRuns,reason:x.net<=0?'Nonpositive estimated net':R.kind(x.id)&&R.evaluate(x,copied,eligibleIds,completedRegions,end).locked?'Regional unlock unconfirmed':R.kind(x.id)&&!R.evaluate(x,copied,eligibleIds,completedRegions,end).ready?'Recorded rematch gate or cooldown not satisfied':!R.kind(x.id)&&(!x.manual||x.readyAt>end)?'Manual availability not confirmed':'No suitable free slot in this heuristic itinerary'}));
- return {rows,omitted,minutes,net,perHour:minutes?net*60/minutes:0};
+ const omitted=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).map(x=>({id:x.id,name:x.name,scheduled:used.get(x.id)||0,requested:x.maxRuns,reason:policy&&!x.region?'Region missing — set activity region':x.net<=0?'Nonpositive estimated net':R.kind(x.id)&&R.evaluate(x,copied,eligibleIds,completedRegions,end).locked?'Regional unlock unconfirmed':R.kind(x.id)&&!R.evaluate(x,copied,eligibleIds,completedRegions,end).ready?'Recorded rematch gate or cooldown not satisfied':!R.kind(x.id)&&(!x.manual||x.readyAt>end)?'Manual availability not confirmed':'No suitable free slot in this heuristic itinerary'}));
+ return {rows,omitted,minutes,net,travelMinutes:rows.reduce((a,b)=>a+b.travelMinutes,0),travelCost:rows.reduce((a,b)=>a+b.travelCost,0),perHour:minutes?net*60/minutes:0};
 }
 function record(input,now=Date.now()){
  if(typeof input?.activityId!=='string'||!input.activityId.trim()||input.activityId.length>200||typeof input.id!=='string'||!input.id.trim()||input.id.length>200)throw Error('Invalid activity record identity');
@@ -53,6 +66,6 @@ function forecastBlocks({visits,duration,start,end}){
  duration=num(duration,1,120);if(!Array.isArray(visits)||visits.length>2000||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)throw Error('Invalid rotation reservation');
  return visits.map(v=>{if(!Number.isFinite(v.at)||typeof v.crop!=='string'||typeof v.kind!=='string')throw Error('Invalid forecast visit');return {start:v.at,end:v.at+duration*M,name:v.kind+' '+v.crop+' (forecast)'}}).filter(v=>v.start<end&&v.end>start);
 }
-return {plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome};
+return {plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ActivityPlan;

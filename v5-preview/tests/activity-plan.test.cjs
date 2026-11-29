@@ -56,3 +56,17 @@ function incomeTests(A,R,S){
  bad(()=>A.combinedIncome(r,[flow(start,-1)],start,end));
 }
 test('reward bonus costs and windowed farm cash flow',()=>incomeTests(A,R,S));
+
+function travelTests(A,R,S){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const M=60000,start=new Date(2026,10,2,8).getTime(),week=Array(7).fill('00:00-24:00'),c=(id,region,reward,maxRuns=1)=>({id,name:id,region,minutes:10,reward,cost:0,manual:true,readyAt:start,maxRuns,repeatable:true});
+ const travel={origin:'A',sameMinutes:2,crossMinutes:20,sameCost:10,crossCost:50};
+ const base={start,hours:1,week,records:{},eligibleIds:[],completedRegions:{},candidates:[c('local','A',100,2),c('far','B',200),c('unknown','',10000)],travel};
+ let r=A.plan(base,R,S);eq(r.rows.map(x=>x.id),['local','local','far']);eq(r.travelMinutes,22);eq(r.travelCost,60);eq(r.net,340);eq(r.minutes,52);eq(r.rows[2].activityStart,r.rows[2].start+20*M);eq(r.omitted[0].reason,'Region missing — set activity region');
+ r=A.plan({...base,blocked:[{start:start+22*M,end:start+35*M}]},R,S);eq(r.rows.map(x=>x.id),['local','local']);eq(r.net,190);
+ r=A.plan({...base,travel:null},R,S);eq(r.rows[0].id,'unknown');eq(r.travelMinutes,0);
+ const id='npc:gate',others=Array.from({length:5},(_,i)=>'npc:h'+i),records={[id]:{last:start-6*3600000+10*M},...Object.fromEntries(others.map((x,i)=>[x,{last:start-100*M+i*M}]))};
+ r=A.plan({...base,candidates:[{...c(id,'B',500),manual:false}],records,eligibleIds:[id,...others]},R,S);eq(r.rows[0].start,start);eq(r.rows[0].activityStart,start+20*M);
+ let bad=false;try{A.travelPolicy({...travel,crossMinutes:-1})}catch{bad=true}eq(bad,true);
+}
+test('regional transfers, costs, reservations and arrival eligibility',()=>travelTests(A,R,S));
