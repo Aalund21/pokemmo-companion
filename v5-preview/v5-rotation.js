@@ -23,7 +23,7 @@ function scheduledCycles(rows,horizon,settings,S){
    const b=result.choices[0];
    if(!b||b.harvest+duration*M>end){unplanned.push({crop:r.name,readyAt:ready,reason:'No modeled full care and harvest cycle fits the remaining search window'});break}
    const plant=(b.plant-start)/H,harvest=(b.harvest+duration*M-start)/H;
-   events.push({time:plant,type:'plant',i},{time:harvest,type:'harvest',i});
+   events.push({time:plant,at:b.plant,type:'plant',i},{time:harvest,at:b.harvest+duration*M,type:'harvest',i});
    visits.push({crop:r.name,kind:'Plant',at:b.plant},...b.water.map(at=>({crop:r.name,kind:'Check / water',at})),{crop:r.name,kind:'Harvest',at:b.harvest});
    if(exclusive)for(const at of [b.plant,...b.water,b.harvest])reserved.push([at,at+duration*M]);
    count++;ready=b.harvest+duration*M;
@@ -40,12 +40,12 @@ function scheduledCycles(rows,horizon,settings,S){
   let rows=crops.map(c=>{let recipe=vector(c.recipe,x=>int(x,0,3));if(![2,3].includes(recipe.reduce((a,b)=>a+b,0)))throw Error('Recipe must use 2 or 3 seeds');let plots=int(c.plots,1,capacity),hours=int(c.hours,1,720),yieldPerPlot=num(c.berryYield,0,100),extract=int(c.extract,0,Math.floor(plots*yieldPerPlot)),start=int(c.start??0,0,horizon),seedYield=vector(c.seedYield,x=>num(x,0,100));if(typeof c.name!=='string'||!c.name.trim())throw Error('Crop name required');return {name:c.name,recipe,plots,hours,yieldPerPlot,extract,start,seedYield,care:c.care,berryPrice:num(c.berryPrice),cycles:0,harvest:0,sold:0}});
   let timed=availability?scheduledCycles(rows,horizon,availability,scheduler):null,events=timed?timed.events:[];if(!timed)for(let i=0;i<rows.length;i++){let r=rows[i];for(let t=r.start;t+r.hours<=horizon;t+=r.hours){events.push({time:t,type:'plant',i},{time:t+r.hours,type:'harvest',i});if(events.length>20000)throw Error('Too many cycles')}}
   events.sort((a,b)=>a.time-b.time||(a.type===b.type?0:a.type==='harvest'?-1:1)||a.i-b.i);
-  let active=0,peak=0,cash=0,revenue=0,buyCost=0,toolCost=0,firstShortage=null,history=[];
-  for(let e of events){let r=rows[e.i];if(e.type==='harvest'){active-=r.plots;r.cycles++;let berries=Math.floor(r.plots*r.yieldPerPlot);r.harvest+=berries;r.sold+=berries-r.extract;let income=(berries-r.extract)*r.berryPrice*(1-fee/100),cost=r.extract*tool;revenue+=income;toolCost+=cost;cash+=income-cost;for(let i=0;i<n;i++){let v=Math.floor(r.seedYield[i]*r.extract);seeds[i]+=v;produced[i]+=v}}
-   else{active+=r.plots;peak=Math.max(peak,active);if(active>capacity)throw Error('Plot capacity exceeded at hour '+e.time);let buy=0;for(let i=0;i<n;i++){let need=r.recipe[i]*r.plots,short=Math.max(0,need-seeds[i]);if(short&&firstShortage===null)firstShortage=e.time;purchased[i]+=short;spent[i]+=need;seeds[i]+=short-need;buy+=short*costs[i]}buyCost+=buy;cash-=buy}
-   if(history.length<100)history.push({hour:e.time,crop:r.name,type:e.type,cash,active});
+  let active=0,peak=0,cash=0,revenue=0,buyCost=0,toolCost=0,firstShortage=null,history=[],cashFlows=[];
+  for(let e of events){let r=rows[e.i],flow={hour:e.time,at:e.at??null,crop:r.name,type:e.type,sales:0,seedCost:0,extractionCost:0};if(e.type==='harvest'){active-=r.plots;r.cycles++;let berries=Math.floor(r.plots*r.yieldPerPlot);r.harvest+=berries;r.sold+=berries-r.extract;let income=(berries-r.extract)*r.berryPrice*(1-fee/100),cost=r.extract*tool;flow.sales=income;flow.extractionCost=cost;revenue+=income;toolCost+=cost;cash+=income-cost;for(let i=0;i<n;i++){let v=Math.floor(r.seedYield[i]*r.extract);seeds[i]+=v;produced[i]+=v}}
+   else{active+=r.plots;peak=Math.max(peak,active);if(active>capacity)throw Error('Plot capacity exceeded at hour '+e.time);let buy=0;for(let i=0;i<n;i++){let need=r.recipe[i]*r.plots,short=Math.max(0,need-seeds[i]);if(short&&firstShortage===null)firstShortage=e.time;purchased[i]+=short;spent[i]+=need;seeds[i]+=short-need;buy+=short*costs[i]}flow.seedCost=buy;buyCost+=buy;cash-=buy}
+   cashFlows.push(flow);if(history.length<100)history.push({hour:e.time,crop:r.name,type:e.type,cash,active});
   }
-  return {schedule:timed?{visits:timed.visits,overlap:timed.overlap,unplanned:timed.unplanned,exclusive:timed.exclusive}:null,rows,stockEnd:seeds,purchased,spent,produced,firstShortage,peak,cash,revenue,buyCost,toolCost,netSeedValue:seeds.reduce((s,x,i)=>s+(x-stock[i])*costs[i],0),history,historyTruncated:events.length>100,completed:rows.reduce((s,x)=>s+x.cycles,0),noPurchases:purchased.every(x=>x===0)};
+  return {schedule:timed?{visits:timed.visits,overlap:timed.overlap,unplanned:timed.unplanned,exclusive:timed.exclusive}:null,rows,stockEnd:seeds,purchased,spent,produced,firstShortage,peak,cash,revenue,buyCost,toolCost,netSeedValue:seeds.reduce((s,x,i)=>s+(x-stock[i])*costs[i],0),history,cashFlows,historyTruncated:events.length>100,completed:rows.reduce((s,x)=>s+x.cycles,0),noPurchases:purchased.every(x=>x===0)};
  }
 function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchases=false}={}){
  if(!['cash','stock'].includes(objective))throw Error('Invalid allocation objective');

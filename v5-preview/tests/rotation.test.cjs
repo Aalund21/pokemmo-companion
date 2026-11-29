@@ -49,3 +49,5 @@ function allocationTests(A,S){
  ok(timed.availability);ok(timed.rows.every(x=>x.overlap===0));ok(timed.rows.some(x=>x.completed>0));
 }
 test('bounded plot allocation comparisons and availability shortlist',()=>allocationTests(api,require('../v5-berry-schedule.js')));
+
+test('cash flows reconcile with chronological rotation totals',()=>{const S=require('../v5-berry-schedule.js'),start=new Date(2026,10,2,8).getTime(),v=(n=0)=>[n,0,0,0,0,0,0,0,0,0],r=api.simulate({crops:[{name:'A',plots:1,hours:4,recipe:v(2),berryYield:4,extract:1,seedYield:v(2),berryPrice:100,care:{water:'',initial:true,maxGap:12,wilt:4}}],stock:v(),prices:v(10),horizonHours:24,tool:5,fee:0,plotCapacity:1,availability:{week:Array(7).fill('08:00-14:00'),startAt:start,duration:10,buffer:0}},S);if(r.cashFlows.length!==2||r.cashFlows[0].at!==start||r.cashFlows[1].at!==start+250*60000||r.cashFlows.reduce((a,x)=>a+x.sales-x.seedCost-x.extractionCost,0)!==r.cash||r.cash!==275)throw Error('Cash reconciliation failed')});

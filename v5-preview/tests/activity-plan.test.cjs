@@ -41,3 +41,18 @@ function repeatTests(A,R,S){
  for(const id of ids){let x=r.rows.filter(z=>z.id===id);eq(x.length,2);if(x[1].start-x[0].end<6*H)throw Error('Repeated before cooldown')}
 }
 test('repeat runs, cooldown rechecks and forecast reservations',()=>repeatTests(A,R,S));
+
+function incomeTests(A,R,S){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let yes=false;try{f()}catch{yes=true}if(!yes)throw Error('Expected rejection')};
+ eq(A.rewardEstimate({reward:1000,cost:100,eligibleReward:600,bonusPercent:50,boostCost:200}),{base:1000,extra:300,reward:1300,cost:300,boostCost:200,net:1000,incremental:100});
+ eq(A.rewardEstimate({reward:100,cost:0,eligibleReward:100,bonusPercent:50,boostCost:60}).incremental,-10);
+ bad(()=>A.rewardEstimate({reward:100,cost:0,eligibleReward:101}));
+ const start=new Date(2026,10,2,8).getTime(),M=60000,end=start+60*M;
+ const c={id:'payday',name:'Pay Day',minutes:10,reward:1000,cost:100,eligibleReward:600,bonusPercent:50,boostCost:200,manual:true,readyAt:start};
+ const r=A.plan({start,hours:1,week:Array(7).fill('00:00-24:00'),candidates:[c],records:{},eligibleIds:[],completedRegions:{}},R,S);eq(r.net,1000);eq(r.rows[0].bonus,300);eq(r.rows[0].boostCost,200);
+ const flow=(at,sales=0,seedCost=0,extractionCost=0)=>({at,sales,seedCost,extractionCost});
+ eq(A.combinedIncome(r,[flow(start-1,0,800),flow(start,0,200),flow(end-1,900,0,50),flow(end,300)],start,end),{activity:1000,sales:900,seedCost:200,extractionCost:50,farming:650,total:1650,events:2});
+ bad(()=>A.combinedIncome(r,[flow(start,-1)],start,end));
+}
+test('reward bonus costs and windowed farm cash flow',()=>incomeTests(A,R,S));
