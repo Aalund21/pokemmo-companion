@@ -102,6 +102,17 @@ function damagePreview({level,power,attack,defense,hp,stab=1,type=1,modifier=1})
  const rolls=Array.from({length:16},(_,i)=>type===0?0:Math.max(1,Math.floor(Math.floor(base*(85+i)/100)*stab*type*modifier)));
  return {base,rolls,min:rolls[0],max:rolls[15],minPercent:rolls[0]*100/hp,maxPercent:rolls[15]*100/hp,oneHit:rolls.filter(v=>v>=hp).length/16,minHits:rolls[15]?Math.ceil(hp/rolls[15]):null,maxHits:rolls[0]?Math.ceil(hp/rolls[0]):null};
 }
-return {natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+function trainingItinerary(requirements,options={}){
+ if(!Array.isArray(requirements)||requirements.length>6||new Set(requirements.map(r=>r.stat)).size!==requirements.length||requirements.some(r=>!S.includes(r.stat)))throw Error('Choose distinct EV stats');
+ const travel=integer(options.travelMinutes??5,0,240)*60,choices=[],unavailable=[];
+ for(const r of requirements){const needed=integer(r.needed,0,252);if(!needed)continue;
+ const eligible=r.options.filter(x=>!x.season||options.season&&x.season===options.season);
+ const z=timedEncounters(needed,eligible,{...options,travelMinutes:0});if(!z.rows.length){unavailable.push({stat:r.stat,needed});continue}choices.push({stat:r.stat,needed,rows:z.rows})}
+ let best=null,evaluated=0;function visit(i,selected,groups,achieved,seconds,battles){if(i===choices.length){evaluated++;const totalSeconds=seconds+groups.size*travel;if(!best||achieved>best.achieved||achieved===best.achieved&&(totalSeconds<best.totalSeconds||totalSeconds===best.totalSeconds&&battles<best.battles))best={selected:selected.slice(),achieved,battleSeconds:seconds,travelSeconds:groups.size*travel,totalSeconds,battles};return}
+ const c=choices[i];for(const row of c.rows){const key=JSON.stringify([row.region,row.place]),fresh=!groups.has(key);if(fresh)groups.add(key);selected.push({stat:c.stat,needed:c.needed,...row});visit(i+1,selected,groups,achieved+row.achieved,seconds+row.battleSeconds,battles+row.battles);selected.pop();if(fresh)groups.delete(key)}}
+ visit(0,[],new Set(),0,0,0);const grouped=new Map();for(const r of best.selected){const key=JSON.stringify([r.region,r.place]),g=grouped.get(key)||{region:r.region,place:r.place,battles:0,battleSeconds:0,travelSeconds:travel,training:[]};g.battles+=r.battles;g.battleSeconds+=r.battleSeconds;g.training.push(r);grouped.set(key,g)}
+ const needed=requirements.reduce((n,r)=>n+Number(r.needed),0);return {...best,needed,remaining:needed-best.achieved,complete:needed===best.achieved,areas:[...grouped.values()],unavailable,evaluated};
+}
+return {trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

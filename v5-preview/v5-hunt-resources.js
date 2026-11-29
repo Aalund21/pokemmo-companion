@@ -29,6 +29,14 @@ function fishing(input){
  const encounters=casts*bite/100,p=bite*target/10000,minutes=(casts*seconds+encounters*battle)/60;
  return {casts,expectedEncounters:encounters,expectedTargets:casts*p,chance:p===1?1:-Math.expm1(casts*Math.log1p(-p)),minutes,targetsPerHour:casts*p*60/minutes};
 }
-return {repels,scent,huntOdds,fishing};
+function catchBudget(input,items){
+ const targets=whole(input.targets,1,10000,'target encounters'),throws=whole(input.throws,1,1000,'throw limit');
+ if(!Array.isArray(items)||!items.length||items.length>20)throw Error('Choose 1–20 ball options');
+ const rows=items.map(x=>{const chance=Number(x.chance)/100,stock=whole(x.stock,0,1000000,'owned balls'),price=whole(x.price,0,1e9,'unit price');if(x.chance===''||x.chance==null||!Number.isFinite(chance)||chance<=0||chance>1)throw Error('Enter catch probability per throw above zero and at most 100%');
+ const success=chance===1?1:-Math.expm1(throws*Math.log1p(-chance)),expected=targets*success/chance,maxBalls=targets*throws,expectedBalls=Math.min(maxBalls,Math.ceil(expected-1e-9)),buy=Math.max(0,maxBalls-stock);
+ return {name:String(x.name),chance,success,expectedCaught:targets*success,allCaughtProbability:Math.pow(success,targets),expectedBalls:expected,expectedConsumedValue:expected*price,expectedPlanningPurchase:Math.max(0,expectedBalls-stock)*price,maxBalls,buy,maxPurchase:buy*price,costPerExpectedCatch:price/chance};});
+ return {targets,throws,rows:rows.sort((a,b)=>b.success-a.success||a.expectedConsumedValue-b.expectedConsumedValue)};
+}
+return {repels,scent,huntOdds,fishing,catchBudget};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HuntResources;
