@@ -1,0 +1,3 @@
+# Checkpoint 0.4
+
+Private map image import via IndexedDB, original aspect ratio, zoom and scroll, normalized markers, togglable layers, ordered paths, annotation-only export, local video playback, manually selected PNG frames, sample timestamps and manual Alpha/swarm report parsing with expiration. No automatic recognition, image stitching, live alert feed or map dataset. Browser/device behavior, storage quotas and legacy backup integration remain untested. No raw game assets or reports bundled. The EV reducing-berry over-removal correction and planner regression suite passed in the development JavaScript runtime, as did atlas primitives and syntax checks. No deployment.
