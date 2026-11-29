@@ -28,6 +28,26 @@ function destinations(maps,records,{query='',kind='',region='',activeOnly=false,
  }}
  return rows.sort((a,b)=>a.region.localeCompare(b.region)||a.title.localeCompare(b.title)||a.label.localeCompare(b.label)||a.index-b.index);
 }
- return {kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations};
+ function encounterIndex(species){
+ const out=new Map();
+ for(const s of species||[])for(const l of s.locations||[]){const area=l.location_name_full||l.location_name;if(!area||!l.region_name||!l.type)continue;const key=JSON.stringify([l.region_name,area,l.type]);if(!out.has(key))out.set(key,{key,region:l.region_name,area,method:l.type,rows:[]});out.get(key).rows.push({speciesId:s.id,name:s.name,obtainable:s.obtainable===true,record:l})}
+ return out;
+}
+function encounterZone(map,input,idx){
+ const g=map.tileGrid,entry=idx.get(input.key);if(!g||!entry||entry.region!==map.region)throw Error('Choose an official encounter area and method in this map region');
+ const values=['left','top','right','bottom','accessCol','accessRow'].map(k=>Number(input[k]));if(values.some(n=>!Number.isInteger(n)))throw Error('Use whole grid coordinates');
+ const [left,top,right,bottom,accessCol,accessRow]=values;
+ if(left<0||top<0||right<left||bottom<top||right>=g.cols||bottom>=g.rows||accessCol<0||accessRow<0||accessCol>=g.cols||accessRow>=g.rows)throw Error('Zone or access tile outside grid');
+ const label=String(input.label||'').trim();if(!label||label.length>100)throw Error('Enter a zone label');
+ return {key:entry.key,label,left,top,right,bottom,accessCol,accessRow,revision:g.revision??null};
+}
+function huntZones(maps,idx,{query='',region='',method='',horde='all',season=''}={}){
+ const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim(),q=norm(query),out=[];
+ for(const m of maps){if(region&&m.region!==region||!m.tileGrid)continue;for(let i=0;i<(m.encounterZones||[]).length;i++){const z=m.encounterZones[i],e=idx.get(z.key);if(!e||e.region!==m.region||z.revision!==(m.tileGrid.revision??null)||method&&e.method!==method)continue;
+ const rows=e.rows.filter(x=>(!q||norm(x.name).includes(q)||String(x.speciesId)===q)&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));
+ if(rows.length)out.push({mapId:m.id,index:i,label:z.label,area:e.area,region:e.region,method:e.method,rows,point:{mapId:m.id,col:z.accessCol,row:z.accessRow}})}}
+ return out;
+}
+ return {kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
