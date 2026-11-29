@@ -43,8 +43,21 @@ function linkMarker(routes,maps,mapId,index,key){
 function mappedObjectives(routes,maps,checks){
  const out=[];for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=checkpoint(routes,p.routeCheckpoint),valid=!!x&&markerOptions([x.route],m,p).some(y=>y.key===x.key);
  out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:valid&&checks[x.key]===true,entry:x?.entry,route:x?.route});}
+ const counts=new Map();for(const x of out)counts.set(x.key,(counts.get(x.key)||0)+1);
+ for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.duplicate=true}
  return out;
 }
-return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives};
+function objectiveCoverage(routes,maps,checks,T){
+ const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map();
+ for(const l of linked){const list=byKey.get(l.key)||[];list.push(l);byKey.set(l.key,list)}
+ for(const route of routes)for(const kind of ['items','trainers'])for(const entry of route[kind]||[]){
+  const key=JSON.stringify([route.id,kind,entry.id]),links=byKey.get(key)||[],done=checks[key]===true;let status='Not mapped',mapId=null;
+  if(links.length){if(links.length!==1||!links[0].valid)status='Conflicting or invalid link';else{const l=links[0],m=byMap.get(l.mapId),p=m.markers[l.index];mapId=m.id;status='Marker only';if(m.tileGrid){try{T.validate(m.tileGrid);const pos=T.cellAt(m.tileGrid,p),terrain=m.tileGrid.cells[pos.row*m.tileGrid.cols+pos.col];status=['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex?'Interaction tile needs review':'Reviewed interaction tile'}catch{status='Interaction tile needs review'}}}}
+  rows.push({key,region:route.region,area:route.name,name:entry.name,kind,status,mapId,done});
+  const r=regions.get(route.region)||{region:route.region,total:0,completed:0,reviewed:0,unmapped:0,needsReview:0};r.total++;if(done)r.completed++;if(status==='Reviewed interaction tile')r.reviewed++;else if(status==='Not mapped')r.unmapped++;else r.needsReview++;regions.set(route.region,r);
+ }
+ return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),invalidLinks:linked.filter(x=>!x.valid).map(x=>({mapId:x.mapId,index:x.index,key:x.key,duplicate:x.duplicate===true}))};
+}
+return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

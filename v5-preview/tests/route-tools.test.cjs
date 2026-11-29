@@ -27,3 +27,9 @@ test('explicit map checkpoint links preserve identity and never infer completion
  assert.equal(A.mappedObjectives([r],[m],{})[0].done,false);assert.equal(A.mappedObjectives([r],[m],{[key]:true})[0].done,true);assert.equal(A.mappedObjectives([],[m],{[key]:true})[0].valid,false);
  assert.equal(A.linkMarker([r],[m],'m',0,'').routeCheckpoint,undefined);
 });
+
+test('objective coverage distinguishes missing, completed, reviewed and duplicate map links',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),r={id:'r',region:'Unova',name:'Route',items:[{id:'a',name:'Potion',kind:'item'},{id:'b',name:'Stone',kind:'item'},{id:'c',name:'Ball',kind:'item'}],trainers:[]},key=id=>JSON.stringify(['r','items',id]);let g=T.create(2,2);g=T.edit(g,{col:0,row:0},'walk');const m={id:'m',region:'Unova',title:'Route',tileGrid:g,markers:[{kind:'Item',label:'Potion',x:.1,y:.1,routeCheckpoint:key('a')},{kind:'Item',label:'Stone',x:.9,y:.9,routeCheckpoint:key('b')}]};
+ let q=A.objectiveCoverage([r],[m],{[key('c')]:true},T);assert.equal(q.regions[0].reviewed,1);assert.equal(q.regions[0].needsReview,1);assert.equal(q.regions[0].unmapped,1);assert.equal(q.regions[0].completed,1);assert.equal(q.rows[2].done,true);assert.equal(q.rows[2].status,'Not mapped');
+ m.markers.push({...m.markers[0]});q=A.objectiveCoverage([r],[m],{[key('a')]:true},T);assert.equal(q.invalidLinks.length,2);assert.equal(q.rows[0].status,'Conflicting or invalid link');assert.equal(q.regions[0].reviewed,0);assert.equal(A.mappedObjectives([r],[m],{[key('a')]:true})[0].done,false);
+});
