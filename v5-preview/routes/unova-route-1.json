@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-1",
+  "region": "Unova",
+  "name": "Route 1",
+  "source": {
+    "title": "Unova Route 1 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_1",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_1&oldid=65773",
+    "pageLastEdited": "2026-07-30",
+    "reviewed": "2026-11-28",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual information reorganized into structured fields; locations paraphrased. No original images copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_1",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Nuvema Town",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Accumula Town",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 17",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "juniper-pokeball",
+      "name": "Poké Ball",
+      "quantity": 5,
+      "kind": "gift",
+      "location": "Professor Juniper",
+      "requires": []
+    },
+    {
+      "id": "npc-potion",
+      "name": "Potion",
+      "quantity": null,
+      "kind": "gift",
+      "location": "NPC in second grass patch",
+      "requires": []
+    },
+    {
+      "id": "west-max-ether",
+      "name": "Max Ether",
+      "quantity": null,
+      "kind": "item",
+      "location": "Western section",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "south-tinymushroom",
+      "name": "TinyMushroom",
+      "quantity": null,
+      "kind": "hidden",
+      "location": "Southern section",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "south-pearl",
+      "name": "Pearl",
+      "quantity": null,
+      "kind": "item",
+      "location": "Southern section",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-1:sean",
+      "name": "Fisherman Sean",
+      "listedReward": 1088,
+      "rematchListed": true,
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "teamStatus": "species not verified",
+      "rewardStatus": "community listing; battle stage unspecified"
+    },
+    {
+      "id": "npc:unova:route-1:claude",
+      "name": "Pokémon Ranger Claude",
+      "listedReward": 1960,
+      "rematchListed": true,
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "teamStatus": "species not verified",
+      "rewardStatus": "community listing; battle stage unspecified"
+    }
+  ],
+  "coverage": {
+    "items": "listed entries only; completeness unverified",
+    "trainers": "listed entries only; completeness unverified",
+    "encounters": "use locally imported official Pokédex",
+    "map": "exact geometry and marker coordinates not verified"
+  }
+}
