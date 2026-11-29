@@ -48,14 +48,39 @@ function outcomes(plots,observations,links,harvests,losses=[],{region='',locatio
  const linksBy=new Map(),lossBy=new Map(),used=new Map();
  for(const l of links){const k=cycleKey(l);if(!linksBy.has(k))linksBy.set(k,[]);linksBy.get(k).push(l);used.set(l.harvestKey,(used.get(l.harvestKey)||0)+1)}
  for(const l of losses){const k=cycleKey(l);if(!lossBy.has(k))lossBy.set(k,[]);lossBy.get(k).push(l)}
- let ambiguous=0;
+ let ambiguous=0;const closedCycles=[];
  for(const [k,c] of cycles){if(c.berries.size!==1){ambiguous++;continue}const [name,label]=[...c.berries][0];if(berry&&norm(berry)!==name)continue;const r=by.get(name)||{berry:label,observedCycles:0,successes:0,losses:0,unresolved:0,total:0,min:null,max:null};r.observedCycles++;
- const ls=linksBy.get(k)||[],fs=lossBy.get(k)||[],p=scoped.get(c.plotId);let quantity=null;
- if(ls.length===1&&!fs.length&&used.get(ls[0].harvestKey)===1){const h=harvestBy.get(ls[0].harvestKey);if(h&&norm(h.berry)===name&&norm(h.region)===norm(p.region)&&norm(h.location)===norm(p.location)&&h.at>=c.first&&Number.isSafeInteger(h.quantity)&&h.quantity>0){quantity=h.quantity;r.successes++}}
- else if(fs.length===1&&!ls.length&&norm(fs[0].berry)===name&&fs[0].at>=c.first){quantity=0;r.losses++}
- if(quantity===null)r.unresolved++;else{r.total+=quantity;r.min=r.min===null?quantity:Math.min(r.min,quantity);r.max=r.max===null?quantity:Math.max(r.max,quantity)}
+ const ls=linksBy.get(k)||[],fs=lossBy.get(k)||[],p=scoped.get(c.plotId);let quantity=null,closedAt=null;
+ if(ls.length===1&&!fs.length&&used.get(ls[0].harvestKey)===1){const h=harvestBy.get(ls[0].harvestKey);if(h&&norm(h.berry)===name&&norm(h.region)===norm(p.region)&&norm(h.location)===norm(p.location)&&h.at>=c.first&&Number.isSafeInteger(h.quantity)&&h.quantity>0){quantity=h.quantity;closedAt=h.at;r.successes++}}
+ else if(fs.length===1&&!ls.length&&norm(fs[0].berry)===name&&fs[0].at>=c.first){quantity=0;closedAt=fs[0].at;r.losses++}
+ if(quantity===null)r.unresolved++;else{closedCycles.push({plotId:c.plotId,cycle:c.cycle,berry:label,region:p.region,location:p.location,quantity,closedAt,first:c.first});r.total+=quantity;r.min=r.min===null?quantity:Math.min(r.min,quantity);r.max=r.max===null?quantity:Math.max(r.max,quantity)}
  by.set(name,r)}
- return {ambiguous,rows:[...by.values()].map(r=>{const closed=r.successes+r.losses;return {...r,cycles:closed,average:closed?r.total/closed:null,lossRate:closed?r.losses/closed:null,region,location,sample:'closed outcomes'}})};
+ return {ambiguous,closedCycles,rows:[...by.values()].map(r=>{const closed=r.successes+r.losses;return {...r,cycles:closed,average:closed?r.total/closed:null,lossRate:closed?r.losses/closed:null,region,location,sample:'closed outcomes'}})};
+}
+function careEvent(input,plots,observations,events=[],now=Date.now()){
+ const plotId=str(input.plotId,100),cycle=str(input.cycle,80),at=Number(input.at),kind=input.kind,session=str(input.session,80),event=str(input.event,80),key=cycleKey({plotId,cycle});
+ if(input.confirmed!==true||!plots.some(p=>p.id===plotId)||!['Plant','Water'].includes(kind)||!Number.isFinite(at)||at<=0||at>now||events.length>=10000)throw Error('Confirm actual planting or watering time');
+ if(!observations.some(o=>cycleKey(o)===key&&['Planted','Growing','Mature'].includes(o.stage)))throw Error('Register an observation of this cycle first');
+ if(events.some(e=>e.plotId===plotId&&e.session===session&&e.event===event||cycleKey(e)===key&&(e.at===at||kind==='Plant'&&e.kind==='Plant')))throw Error('Duplicate care event or planting time');
+ return [...events,{plotId,cycle,at,kind,session,event}];
+}
+function careAnalysis(plots,observations,links,harvests,losses,events,complete=[],filter={}){
+ const closed=outcomes(plots,observations,links,harvests,losses,filter).closedCycles,by=new Map(),groups=new Map(),excluded={incomplete:0,invalid:0};
+ for(const e of events){const k=cycleKey(e);if(!by.has(k))by.set(k,[]);by.get(k).push(e)}
+ const completed=new Set(complete.map(cycleKey)),details=[];
+ for(const c of closed){
+ const k=cycleKey(c);
+ if(!completed.has(k)){excluded.incomplete++;continue}
+ const rows=(by.get(k)||[]).slice().sort((a,b)=>a.at-b.at),plants=rows.filter(x=>x.kind==='Plant');
+ if(plants.length!==1||rows[0]!==plants[0]||plants[0].at>c.first||plants[0].at>=c.closedAt||rows.some((e,i)=>e.at>c.closedAt||i>0&&(e.kind!=='Water'||e.at<=rows[i-1].at))){excluded.invalid++;continue}
+ const water=rows.slice(1),times=[plants[0].at,...water.map(x=>x.at),c.closedAt],gaps=times.slice(1).map((t,i)=>(t-times[i])/3600000),maxGap=Math.max(...gaps);
+ const row={...c,waterings:water.length,elapsedHours:(c.closedAt-plants[0].at)/3600000,maxGap};
+ details.push(row);
+ // Group by exact berry and six-hour maximum observed gap bands. Not causal or a recommended threshold.
+ const low=Math.floor(maxGap/6)*6,key=JSON.stringify([norm(c.berry),low]),r=groups.get(key)||{berry:c.berry,low,high:low+6,cycles:0,losses:0,total:0,waterings:0};
+ r.cycles++;r.losses+=Number(c.quantity===0);r.total+=c.quantity;r.waterings+=water.length;groups.set(key,r)
+ }
+ return {details,excluded,groups:[...groups.values()].map(r=>({...r,meanYield:r.total/r.cycles,lossRate:r.losses/r.cycles,meanWaterings:r.waterings/r.cycles})).sort((a,b)=>a.berry.localeCompare(b.berry)||a.low-b.low)};
 }
 function applyYield(crop,stat,mode='average'){
  if(!stat||!Number.isSafeInteger(stat.cycles)||stat.cycles<1||!['average','minimum','maximum'].includes(mode)||typeof stat.berry!=='string'||!stat.berry.trim())throw Error('Choose a measured yield');
@@ -67,6 +92,6 @@ function applyYield(crop,stat,mode='average'){
  if(extract>maximum)throw Error('Reduce reserved extraction to '+maximum+' berries or less before applying this yield');
  return {...crop,berryYield:value,yieldEvidence:{berry:stat.berry,cycles:stat.cycles,mode,sample:stat.sample||'successful harvests',region:stat.region||'',location:stat.location||'',value}};
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes};
+return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
