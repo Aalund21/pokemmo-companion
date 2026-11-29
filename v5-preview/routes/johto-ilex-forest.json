@@ -254,7 +254,8 @@
       "requires": [
         "Cut"
       ],
-      "note": "Entry at either end is possible without Cut, but crossing requires Cut."
+      "note": "Entry at either end is possible without Cut, but crossing requires Cut.",
+      "requirementMode": "mandatory"
     },
     {
       "from": "Route 34",
@@ -263,7 +264,8 @@
       "requires": [
         "Cut"
       ],
-      "note": "Full passage requires Cut."
+      "note": "Full passage requires Cut.",
+      "requirementMode": "mandatory"
     }
   ]
 }

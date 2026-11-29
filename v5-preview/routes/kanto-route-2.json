@@ -93,7 +93,8 @@
       "requires": [
         "Cut"
       ],
-      "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+      "note": "Forest route or Cut bypass; exact portal chain not reviewed.",
+      "requirementMode": "alternative"
     },
     {
       "from": "Pewter City",
@@ -102,7 +103,8 @@
       "requires": [
         "Cut"
       ],
-      "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+      "note": "Forest route or Cut bypass; exact portal chain not reviewed.",
+      "requirementMode": "alternative"
     }
   ]
 }

@@ -36,13 +36,32 @@ function connections(routes){
  }
  return {byId,edges,missing:[...missing.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name))};
 }
+function travelRequirements(routes){
+ const values=new Map(),add=x=>{if(typeof x==='string'&&x.trim()){const k=abilityKey(x);values.set(k,k==='bike'?'Bike':x)}};
+ for(const r of routes){for(const e of r.connections||[])for(const x of e.requires||[])add(x);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x)}
+ return [...values.values()].sort();
+}
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
  const g=connections(routes);if(!g.byId.has(from)||!g.byId.has(to))throw Error('Choose sourced start and destination areas');
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access selection');
- const access=available===null?null:new Set(available),adj=new Map();
- for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!access.has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}
+ const access=available===null?null:new Set(available.map(abilityKey)),adj=new Map(),has=x=>access===null||access.has(abilityKey(x));
+ for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}
  const seen=new Set([JSON.stringify([null,from])]),queue=[{id:from,prev:null,steps:[],throughWarnings:[]}];
- for(let i=0;i<queue.length;i++){const cur=queue[i];if(cur.id===to)return {status:'Source-listed chain',steps:cur.steps,required:[...new Set(cur.steps.flatMap(e=>e.requires||[]))],unknownRequirements:cur.steps.some(e=>e.requires===null),throughWarnings:cur.throughWarnings};for(const e of adj.get(cur.id)||[]){const key=JSON.stringify([cur.id,e.to]);if(seen.has(key)||e.to===cur.prev)continue;const r=g.byId.get(cur.id),previous=g.byId.get(cur.prev),next=g.byId.get(e.to),review=(r.throughReview||[]).find(x=>previous&&next&&norm(x.from)===norm(previous.name)&&norm(x.to)===norm(next.name));if(review&&avoidUnreviewedThrough)continue;seen.add(key);queue.push({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires:review.requires,note:review.note}]:cur.throughWarnings})}}
+ for(let i=0;i<queue.length;i++){
+  const cur=queue[i];
+  if(cur.id===to){
+   const required=[...new Map([...cur.steps.flatMap(e=>e.requires||[]),...cur.throughWarnings.filter(w=>w.requirementMode==='mandatory').flatMap(w=>w.requires)].map(x=>[abilityKey(x),x])).values()];
+   return {status:'Source-listed chain',steps:cur.steps,required,unknownRequirements:cur.steps.some(e=>e.requires===null)||cur.throughWarnings.some(w=>w.requirementMode!=='mandatory'),throughWarnings:cur.throughWarnings};
+  }
+  for(const e of adj.get(cur.id)||[]){
+   const key=JSON.stringify([cur.id,e.to]);if(seen.has(key)||e.to===cur.prev)continue;
+   const r=g.byId.get(cur.id),previous=g.byId.get(cur.prev),next=g.byId.get(e.to),review=(r.throughReview||[]).find(x=>previous&&next&&norm(x.from)===norm(previous.name)&&norm(x.to)===norm(next.name));
+   const mode=review&&['mandatory','alternative'].includes(review.requirementMode)?review.requirementMode:'unresolved',requires=Array.isArray(review?.requires)?review.requires:[];
+   if(review&&(avoidUnreviewedThrough||access&&mode==='mandatory'&&(!requires.length||requires.some(x=>!has(x)))))continue;
+   seen.add(key);
+   queue.push({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}]:cur.throughWarnings});
+  }
+ }
  return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
 }
 function checkpoint(routes,key){
@@ -144,6 +163,6 @@ function trainerReferences(routes,{region='',query='',filter='all',stage=''}={})
  rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
  }}return rows;
 }
-return {validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

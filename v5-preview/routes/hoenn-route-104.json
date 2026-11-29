@@ -473,14 +473,16 @@
       "to": "Rustboro City",
       "via": "Petalburg Woods",
       "requires": [],
-      "note": "North and south land sections are separated by the woods."
+      "note": "North and south land sections are separated by the woods.",
+      "requirementMode": "unresolved"
     },
     {
       "from": "Rustboro City",
       "to": "Petalburg City",
       "via": "Petalburg Woods",
       "requires": [],
-      "note": "North and south land sections are separated by the woods."
+      "note": "North and south land sections are separated by the woods.",
+      "requirementMode": "unresolved"
     }
   ]
 }

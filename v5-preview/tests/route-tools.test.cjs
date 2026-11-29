@@ -207,3 +207,17 @@ test('Johto gap closure and forest expansion preserve region, floors and conflic
  assert.equal(rows[3].connections.some(x=>x.name==='Pewter City'),false);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('through-crossing requirements differ from entrance access and alternative bypasses',()=>{
+ const assert=require('node:assert/strict'),r=(id,connections,throughReview=[])=>({id,name:id,region:'Test',connections:connections.map(name=>({name,requires:[]})),throughReview}),rule={from:'A',to:'C',via:'barrier',requires:['Bicycle'],requirementMode:'mandatory',note:'Listed crossing'};
+ const routes=[r('A',['B']),r('B',['C'],[rule]),r('C',[])];
+ assert.equal(A.referencePath(routes,'A','B',{available:[]}).steps.length,1);
+ assert.equal(A.referencePath(routes,'A','C',{available:[]}).status,'No sourced chain');
+ let q=A.referencePath(routes,'A','C',{available:['Bike']});assert.equal(q.steps.length,2);assert.deepEqual(q.required,['Bicycle']);assert.equal(q.throughWarnings[0].requirementMode,'mandatory');
+ assert.deepEqual(A.travelRequirements(routes),['Bike']);
+ assert.equal(A.referencePath(routes,'A','C',{available:['Bike'],avoidUnreviewedThrough:true}).status,'No sourced chain');
+ const alt=[routes[0],r('B',['C'],[{...rule,requirementMode:'alternative'}]),routes[2]];
+ q=A.referencePath(alt,'A','C',{available:[]});assert.equal(q.steps.length,2);assert.deepEqual(q.required,[]);assert.equal(q.unknownRequirements,true);
+ const unresolved=[routes[0],r('B',['C'],[{...rule,requirementMode:'unresolved'}]),routes[2]];
+ assert.equal(A.referencePath(unresolved,'A','C',{available:[]}).unknownRequirements,true);
+});

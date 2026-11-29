@@ -2449,7 +2449,8 @@ const V5Routes=[
         "requires": [
           "Cut"
         ],
-        "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+        "note": "Forest route or Cut bypass; exact portal chain not reviewed.",
+        "requirementMode": "alternative"
       },
       {
         "from": "Pewter City",
@@ -2458,7 +2459,8 @@ const V5Routes=[
         "requires": [
           "Cut"
         ],
-        "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+        "note": "Forest route or Cut bypass; exact portal chain not reviewed.",
+        "requirementMode": "alternative"
       }
     ]
   },
@@ -2937,14 +2939,16 @@ const V5Routes=[
         "to": "Rustboro City",
         "via": "Petalburg Woods",
         "requires": [],
-        "note": "North and south land sections are separated by the woods."
+        "note": "North and south land sections are separated by the woods.",
+        "requirementMode": "unresolved"
       },
       {
         "from": "Rustboro City",
         "to": "Petalburg City",
         "via": "Petalburg Woods",
         "requires": [],
-        "note": "North and south land sections are separated by the woods."
+        "note": "North and south land sections are separated by the woods.",
+        "requirementMode": "unresolved"
       }
     ]
   },
@@ -5980,7 +5984,8 @@ const V5Routes=[
         "requires": [
           "Rock Smash"
         ],
-        "note": "Full passage requires Rock Smash."
+        "note": "Full passage requires Rock Smash.",
+        "requirementMode": "mandatory"
       },
       {
         "from": "Verdanturf Town",
@@ -5989,7 +5994,8 @@ const V5Routes=[
         "requires": [
           "Rock Smash"
         ],
-        "note": "Full passage requires Rock Smash."
+        "note": "Full passage requires Rock Smash.",
+        "requirementMode": "mandatory"
       }
     ]
   },
@@ -6261,7 +6267,8 @@ const V5Routes=[
         "requires": [
           "Bicycle"
         ],
-        "note": "Northbound ascent requires fast gear."
+        "note": "Northbound ascent requires fast gear.",
+        "requirementMode": "mandatory"
       },
       {
         "from": "Oreburgh City",
@@ -6270,7 +6277,8 @@ const V5Routes=[
         "requires": [
           "Bicycle"
         ],
-        "note": "Northbound access to lower cave approach requires slope ascent; verify portal."
+        "note": "Northbound access to lower cave approach requires slope ascent; verify portal.",
+        "requirementMode": "unresolved"
       }
     ]
   },
@@ -8349,7 +8357,8 @@ const V5Routes=[
         "requires": [
           "Cut"
         ],
-        "note": "Entry at either end is possible without Cut, but crossing requires Cut."
+        "note": "Entry at either end is possible without Cut, but crossing requires Cut.",
+        "requirementMode": "mandatory"
       },
       {
         "from": "Route 34",
@@ -8358,7 +8367,8 @@ const V5Routes=[
         "requires": [
           "Cut"
         ],
-        "note": "Full passage requires Cut."
+        "note": "Full passage requires Cut.",
+        "requirementMode": "mandatory"
       }
     ]
   },

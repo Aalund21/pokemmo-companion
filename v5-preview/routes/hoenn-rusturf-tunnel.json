@@ -85,7 +85,8 @@
       "requires": [
         "Rock Smash"
       ],
-      "note": "Full passage requires Rock Smash."
+      "note": "Full passage requires Rock Smash.",
+      "requirementMode": "mandatory"
     },
     {
       "from": "Verdanturf Town",
@@ -94,7 +95,8 @@
       "requires": [
         "Rock Smash"
       ],
-      "note": "Full passage requires Rock Smash."
+      "note": "Full passage requires Rock Smash.",
+      "requirementMode": "mandatory"
     }
   ]
 }

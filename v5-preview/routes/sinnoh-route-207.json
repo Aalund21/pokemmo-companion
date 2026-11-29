@@ -266,7 +266,8 @@
       "requires": [
         "Bicycle"
       ],
-      "note": "Northbound ascent requires fast gear."
+      "note": "Northbound ascent requires fast gear.",
+      "requirementMode": "mandatory"
     },
     {
       "from": "Oreburgh City",
@@ -275,7 +276,8 @@
       "requires": [
         "Bicycle"
       ],
-      "note": "Northbound access to lower cave approach requires slope ascent; verify portal."
+      "note": "Northbound access to lower cave approach requires slope ascent; verify portal.",
+      "requirementMode": "unresolved"
     }
   ]
 }
