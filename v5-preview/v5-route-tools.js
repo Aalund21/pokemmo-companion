@@ -174,6 +174,21 @@ function confirmPortalReference(routes,maps,links,T,key,pair,note,confirmed){
  const l=links[hits[0].index];
  return {...l,routeReference:{key,note:note.trim()}};
 }
+function transitionEvidenceKey(x){return JSON.stringify([x.sessionId,x.fromKey,x.toKey])}
+function portalVideoCandidates(row,transitions){
+ return transitions.filter(x=>x.method==='Manually reviewed direct transition'&&['Walk','Entrance / exit','Field move'].includes(x.kind)&&typeof x.sessionId==='string'&&x.sessionId&&typeof x.fromKey==='string'&&typeof x.toKey==='string'&&Number.isFinite(x.first)&&Number.isFinite(x.last)&&x.first>=0&&x.last>x.first&&x.last-x.first<=300&&typeof x.note==='string'&&x.note.trim()&&x.note.length<=500&&norm(x.from?.region)===norm(row.region)&&norm(x.from?.area)===norm(row.fromName)&&norm(x.to?.region)===norm(row.toRegion)&&norm(x.to?.area)===norm(row.toName));
+}
+function attachPortalVideo(routes,maps,links,T,key,pair,transitions,evidenceKey,confirmed){
+ if(confirmed!==true)throw Error('Confirm the recording shows this exact directed portal pair');
+ const rows=portalCoverage(routes,maps,links,T).rows.filter(x=>x.key===key);
+ if(rows.length!==1)throw Error('Connection reference missing or ambiguous');
+ const row=rows[0],hits=row.matches.filter(x=>x.pair===pair&&x.reviewed&&x.requirementsMet&&x.routeReference?.key===key&&x.routeReference.note?.trim());
+ if(hits.length!==1)throw Error('Confirm a unique current portal reference first');
+ const candidates=portalVideoCandidates(row,transitions).filter(x=>transitionEvidenceKey(x)===evidenceKey);
+ if(candidates.length!==1)throw Error('Choose a unique matching reviewed recording transition');
+ const x=candidates[0],l=links[hits[0].index],video={sessionId:x.sessionId,fromKey:x.fromKey,toKey:x.toKey,first:x.first,last:x.last,kind:x.kind,note:x.note,from:{region:x.from.region,area:x.from.area},to:{region:x.to.region,area:x.to.area}};
+ return {...l,routeReference:{...l.routeReference,video}};
+}
 // Coverage is directional. A title match is a candidate, never an identity confirmation.
 function portalCoverage(routes,maps,links,T){
  const graph=connections(routes),titles=new Map(),byId=new Map(maps.map(m=>[m.id,m])),key=(r,n)=>JSON.stringify([norm(r),norm(n)]);
@@ -200,6 +215,6 @@ function portalCoverage(routes,maps,links,T){
  }
  return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),stale};
 }
-return {connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

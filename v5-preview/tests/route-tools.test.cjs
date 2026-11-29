@@ -244,3 +244,16 @@ test('explicit regional reference confirmation requires exact directed portal, e
  assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,revision:'2'}}],[next],T).rows[0].confirmed,0);
  assert.throws(()=>A.confirmPortalReference(routes,maps,[l,l],T,key,pair,'Observed',true),/unique/);
 });
+
+test('recording evidence attaches only to confirmed matching directed portal pairs',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),R=require('../v5-recognition.js'),routes=[{id:'a',region:'Unova',name:'A',connections:[{name:'B',requires:[]}]},{id:'b',region:'Unova',name:'B',connections:[]}],map=(id,title)=>({id,title,region:'Unova',tileGrid:{cols:1,rows:1,cells:['walk'],start:null,end:null,portals:[{col:0,row:0,kind:'Exit',label:'door'}],revision:'1'}}),a=map('a','A'),b=map('b','B'),maps=[a,b],l={from:T.portalRef(a,a.tileGrid.portals[0]),to:T.portalRef(b,b.tileGrid.portals[0]),requires:[]},row=A.portalCoverage(routes,maps,[l],T).rows[0],key=row.key,pair=A.portalPairKey(l),species=[{id:1,name:'Test',locations:['A','B'].map(location_name=>({region_name:'Unova',location_name}))}],review=(area,seconds)=>R.typedReview({kind:'location',value:'Unova | '+area,seconds,sessionId:'s',reviewedAt:10000,region:[0,0,1,1],status:'Manual'},species),ra=review('A',1),rb=review('B',3),e=R.confirmTransition({fromKey:R.reviewKey(ra),toKey:R.reviewKey(rb),kind:'Walk',note:'Saw exit',confirmed:true},[ra,rb],[],species),ek=A.transitionEvidenceKey(e);
+ assert.equal(A.portalVideoCandidates(row,[e,{...e,from:e.to,to:e.from},{...e,kind:'Transport'}]).length,1);
+ assert.throws(()=>A.attachPortalVideo(routes,maps,[l],T,key,pair,[e],ek,true),/reference first/);
+ const confirmed=A.confirmPortalReference(routes,maps,[l],T,key,pair,'Observed',true);
+ assert.throws(()=>A.attachPortalVideo(routes,maps,[confirmed],T,key,pair,[e],ek,false),/Confirm/);
+ assert.throws(()=>A.attachPortalVideo(routes,maps,[confirmed],T,key,pair,[e,e],ek,true),/unique/);
+ const attached=A.attachPortalVideo(routes,maps,[confirmed],T,key,pair,[e],ek,true);
+ assert.equal(attached.routeReference.video.note,'Saw exit');assert.equal(attached.routeReference.video.first,1);assert.equal(confirmed.routeReference.video,undefined);
+ assert.equal(A.portalCoverage(routes,maps,[attached],T).rows[0].confirmed,1);
+ assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,revision:'2'}}],[attached],T).rows[0].confirmed,0);
+});
