@@ -4,6 +4,28 @@ const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase(
 function validate(routes){const ids=new Set();for(const r of routes){if(ids.has(r.id)||!r.region||!r.name||!r.source?.url||!r.source?.licenseUrl)throw Error('Invalid route');ids.add(r.id);for(const kind of ['items','trainers']){const seen=new Set();for(const x of r[kind]){if(seen.has(x.id)||!x.name)throw Error('Duplicate checkpoint');seen.add(x.id);if(kind==='items'&&x.quantity!==null&&(!Number.isInteger(x.quantity)||x.quantity<1))throw Error('Invalid quantity');if(kind==='trainers'&&x.listedReward!==null&&(!Number.isInteger(x.listedReward)||x.listedReward<0))throw Error('Invalid reward')}}}return routes}
 function acquisition(routes,itemName){return routes.flatMap(r=>r.items.filter(x=>norm(x.name)===norm(itemName)).map(x=>({route:r,item:x})))}
 function summary(routes,checks){let out={items:0,trainers:0,itemsDone:0,trainersDone:0};for(const r of routes)for(const k of ['items','trainers'])for(const x of r[k]){out[k]++;if(checks[JSON.stringify([r.id,k,x.id])]===true)out[k+'Done']++}return out}
+function completion(route,kind,entry,checks){
+ const key=JSON.stringify([route.id,kind,entry.id]),done=checks[key]===true;
+ const choices=kind==='items'&&entry.choiceGroup?route.items.filter(x=>x.choiceGroup===entry.choiceGroup):[];
+ const selected=choices.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true);
+ const conflict=selected.length>1,excluded=!done&&selected.length===1;
+ return {done,excluded,conflict,repeatable:kind==='items'&&!!entry.repeat,routeAllowed:!done&&!excluded&&!conflict};
+}
+function setCompletion(route,kind,id,checks,value){
+ if(!['items','trainers'].includes(kind)||typeof value!=='boolean')throw Error('Invalid checkpoint change');
+ const entry=route[kind].find(x=>x.id===id);if(!entry)throw Error('Unknown checkpoint');
+ const key=JSON.stringify([route.id,kind,id]),next={...checks};
+ if(value&&kind==='items'&&entry.choiceGroup&&route.items.some(x=>x.id!==id&&x.choiceGroup===entry.choiceGroup&&next[JSON.stringify([route.id,kind,x.id])]===true))throw Error('Uncheck the previous alternative first');
+ next[key]=value;return next;
+}
+function completionSummary(routes,checks){
+ const totals={itemObjectives:0,itemObjectivesDone:0,choiceGroups:0,choiceConflicts:0,repeatable:0,repeatableCollected:0,trainers:0,trainersDone:0};
+ for(const r of routes){const groups=new Map();for(const x of r.items){const z=completion(r,'items',x,checks);if(x.repeat){totals.repeatable++;if(z.done)totals.repeatableCollected++}
+ if(x.choiceGroup){const g=groups.get(x.choiceGroup)||[];g.push(z.done);groups.set(x.choiceGroup,g)}else{totals.itemObjectives++;if(z.done)totals.itemObjectivesDone++}}
+ for(const g of groups.values()){totals.choiceGroups++;totals.itemObjectives++;const n=g.filter(Boolean).length;if(n===1)totals.itemObjectivesDone++;if(n>1)totals.choiceConflicts++}
+ for(const x of r.trainers){totals.trainers++;if(completion(r,'trainers',x,checks).done)totals.trainersDone++}}
+ return totals;
+}
 function connections(routes){
  const areaKey=(region,name)=>JSON.stringify([String(region),norm(name)]),byArea=new Map(),edges=[],missing=new Map(),byId=new Map(routes.map(r=>[r.id,r]));
  for(const r of routes){const k=areaKey(r.region,r.name),a=byArea.get(k)||[];a.push(r);byArea.set(k,a)}
@@ -42,18 +64,18 @@ function linkMarker(routes,maps,mapId,index,key){
 }
 function mappedObjectives(routes,maps,checks){
  const out=[];for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=checkpoint(routes,p.routeCheckpoint),valid=!!x&&markerOptions([x.route],m,p).some(y=>y.key===x.key);
- out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:valid&&checks[x.key]===true,entry:x?.entry,route:x?.route});}
+ const z=valid?completion(x.route,x.kind,x.entry,checks):null;out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:z?.done===true,excluded:z?.excluded===true,conflict:z?.conflict===true,repeatable:z?.repeatable===true,routeAllowed:z?.routeAllowed===true,entry:x?.entry,route:x?.route});}
  const counts=new Map();for(const x of out)counts.set(x.key,(counts.get(x.key)||0)+1);
- for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.duplicate=true}
+ for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.routeAllowed=false;x.duplicate=true}
  return out;
 }
 function objectiveCoverage(routes,maps,checks,T){
  const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map();
  for(const l of linked){const list=byKey.get(l.key)||[];list.push(l);byKey.set(l.key,list)}
  for(const route of routes)for(const kind of ['items','trainers'])for(const entry of route[kind]||[]){
-  const key=JSON.stringify([route.id,kind,entry.id]),links=byKey.get(key)||[],done=checks[key]===true;let status='Not mapped',mapId=null;
+  const key=JSON.stringify([route.id,kind,entry.id]),links=byKey.get(key)||[],z=completion(route,kind,entry,checks),done=z.done;let status='Not mapped',mapId=null;
   if(links.length){if(links.length!==1||!links[0].valid)status='Conflicting or invalid link';else{const l=links[0],m=byMap.get(l.mapId),p=m.markers[l.index];mapId=m.id;status='Marker only';if(m.tileGrid){try{T.validate(m.tileGrid);const pos=T.cellAt(m.tileGrid,p),terrain=m.tileGrid.cells[pos.row*m.tileGrid.cols+pos.col];status=['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex?'Interaction tile needs review':'Reviewed interaction tile'}catch{status='Interaction tile needs review'}}}}
-  rows.push({key,region:route.region,area:route.name,name:entry.name,kind,status,mapId,done});
+  rows.push({key,region:route.region,area:route.name,name:entry.name,kind,status,mapId,done,excluded:z.excluded,conflict:z.conflict,repeatable:z.repeatable});
   const r=regions.get(route.region)||{region:route.region,total:0,completed:0,reviewed:0,unmapped:0,needsReview:0};r.total++;if(done)r.completed++;if(status==='Reviewed interaction tile')r.reviewed++;else if(status==='Not mapped')r.unmapped++;else r.needsReview++;regions.set(route.region,r);
  }
  return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),invalidLinks:linked.filter(x=>!x.valid).map(x=>({mapId:x.mapId,index:x.index,key:x.key,duplicate:x.duplicate===true}))};
@@ -97,6 +119,6 @@ function trainerReferences(routes,{region='',query='',filter='all',stage=''}={})
  rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
  }}return rows;
 }
-return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {validate,acquisition,summary,completion,completionSummary,setCompletion,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

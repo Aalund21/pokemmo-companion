@@ -158,3 +158,14 @@ test('new Johto and Unova records preserve cave floor uncertainty and known riva
  assert.equal(rows[2].trainers[0].teamVariants.length,3);assert.equal(rows[3].items.filter(x=>x.choiceGroup).length,3);assert.equal(rows[3].trainers.find(x=>x.name==='N').team[0].species,'Zorua');
  for(const r of [...rows,routes.find(r=>r.id==='unova:route-3')]){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('alternative gift choices count once, preserve legacy conflicts and exclude unchosen alternatives from routing',()=>{
+ const assert=require('node:assert/strict'),r={id:'r',name:'Town',region:'Unova',items:[{id:'a',name:'Seed',kind:'gift',choiceGroup:'gift'},{id:'b',name:'Water',kind:'gift',choiceGroup:'gift'},{id:'c',name:'Berry',kind:'item',repeat:'Daily'}],trainers:[]},key=id=>JSON.stringify(['r','items',id]),initial={};
+ const checked=A.setCompletion(r,'items','a',initial,true);assert.equal(initial[key('a')],undefined);assert.equal(A.completion(r,'items',r.items[1],checked).excluded,true);assert.equal(A.completion(r,'items',r.items[1],checked).routeAllowed,false);
+ assert.throws(()=>A.setCompletion(r,'items','b',checked,true),/previous alternative/);
+ const s=A.completionSummary([r],checked);assert.equal(s.itemObjectives,2);assert.equal(s.itemObjectivesDone,1);assert.equal(s.choiceGroups,1);
+ const conflict={...checked,[key('b')]:true};assert.equal(A.completionSummary([r],conflict).choiceConflicts,1);assert.equal(A.completionSummary([r],conflict).itemObjectivesDone,0);
+ const fixed=A.setCompletion(r,'items','a',conflict,false);assert.equal(A.completion(r,'items',r.items[1],fixed).conflict,false);
+ const m={id:'m',region:'Unova',title:'Town',markers:[{kind:'NPC',label:'Water',routeCheckpoint:key('b')}]};assert.equal(A.mappedObjectives([r],[m],checked)[0].routeAllowed,false);
+ const berry=A.setCompletion(r,'items','c',fixed,true);assert.equal(A.completionSummary([r],berry).repeatableCollected,1);assert.equal(A.completion(r,'items',r.items[2],berry).repeatable,true);
+});
