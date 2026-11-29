@@ -1,0 +1,3 @@
+# Checkpoint 0.12 — team coverage and advanced Pokédex
+
+Six independent team slots, optional party snapshot import, explicit moves, defensive 17-type matrix, known weaknesses without resistant teammates, and single-type offensive coverage using only listed damaging moves. No ability/item/variable-power or dual-target combat simulation; missing and unlisted moves are flagged. Advanced Dex starts with all records and supports type, ability, tier, egg group, move/method, region, owned/obtainable, stat and defensive filters. No market cutoff or automatic changes to existing team or inventory. Twelve synthetic checks passed and JavaScript syntax checked; browser validation remains open. No game data committed. No deployment.
