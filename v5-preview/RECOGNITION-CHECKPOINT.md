@@ -1,0 +1,3 @@
+# Video recognition pilot
+
+Local labeled-frame template matching: normalized rectangular crop, 12×12 RGB descriptors, nearest mean absolute pixel distance, class grouping, distance and margin abstention, up to 40 sequential video samples with cancel, timestamp review and manual correction. Scores are heuristic distances, not calibrated confidence. Requires user-trained templates from the same crop/layout; no OCR, sprite search, map stitching or automated progress. Templates and up to 500 confirmed observations stored per profile; video remains in memory, not uploaded. Eleven synthetic checks passed; browser seek/canvas/storage and actual recognition accuracy untested. No resources published or deployment.
