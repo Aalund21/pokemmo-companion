@@ -10,6 +10,31 @@ function compatible(a,b,idx){const x=idx.by.get(a.species_id),y=idx.by.get(b.spe
 function protectedMon(p,ids=[]){return ids.includes(p.object_id)||p.location==='party'||p.locations?.includes('party')||p.shiny||p.secret_shiny||p.alpha||p.hidden_ability||p.capture_data?.fateful_encounter||p.ribbons?.length>0||p.particles?.length>0||![-1,0,1].includes(p.gender)}
 function breeding(records,ref,targetId,wanted,nature,prices,protectedIds=[]){const idx=familyIndex(ref),r=idx.roots(targetId);if(!idx.by.has(targetId)||r.length!==1)throw Error('Target family is ambiguous or unavailable');const target=r[0];if(!idx.by.get(target)?.egg_groups?.some(g=>g!=='cannot breed'&&g!=='ditto'))throw Error('Target not supported for breeding');const desired=[...new Set(wanted.map(i=>integer(i,0,5)))];if(!desired.length&& !nature)throw Error('Choose target IVs or a nature');const brace=nonneg(prices.brace),stone=nonneg(prices.stone),gender=nonneg(prices.gender),pool=records.filter(x=>!protectedMon(x,protectedIds)&&Array.isArray(x.iv)&&x.iv.length===6);if(pool.length>500)throw Error('Narrow inventory to 500 eligible Pokémon or fewer');const results=[];let pairs=0,completeCount=0;for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){let a=pool[i],b=pool[j];if(compatible(a,b,idx)!==target)continue;pairs++;let best=null;const opts=p=>[-1,...desired.filter(k=>p.iv[k]===31),...(nature&&p.nature_name===nature?[-2]:[])];for(const x of opts(a))for(const y of opts(b)){if(x>=0&&x===y)continue;const guaranteed=desired.filter(k=>a.iv[k]===31&&b.iv[k]===31||x===k||y===k),nat=!nature||x===-2||y===-2,complete=guaranteed.length===desired.length&&nat,cost=(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0)+gender,score=guaranteed.length+(nature&&nat?1:0);let v={a,b,items:[x,y],guaranteed,natureGuaranteed:nat,complete,cost,score};if(!best||v.score>best.score||v.score===best.score&&v.cost<best.cost)best=v;}if(best){if(best.complete)completeCount++;results.push(best)}}results.sort((a,b)=>b.score-a.score||a.cost-b.cost);return {target:idx.by.get(target).name,pairs,completeCount,protectedCount:records.length-pool.length,rows:results.slice(0,30)}}
 function evPlan(current,target,perBattle,mult=1){current=six(current,252);target=six(target,252);if(current.reduce((a,b)=>a+b,0)>510||target.reduce((a,b)=>a+b,0)>510)throw Error('EV budget exceeds 510');mult=integer(mult,1,2);perBattle=six(perBattle,15);return S.map((stat,i)=>{let remove=Math.max(0,current[i]-target[i]),berries=Math.ceil(remove/10),afterReduction=Math.max(0,current[i]-berries*10),add=Math.max(0,target[i]-afterReduction),yieldEV=perBattle[i]*mult;return {stat,remove,berries,afterReduction,add,yieldEV,battles:yieldEV?Math.ceil(add/yieldEV):null,lastBattleLimit:yieldEV&&add?add%yieldEV||yieldEV:0}})}
+function evBudget(values){
+ const a=six(values,252),total=a.reduce((s,v)=>s+v,0);
+ if(total>510)throw Error('EV budget exceeds 510');
+ const effective=a.reduce((s,v)=>s+Math.floor(v/4)*4,0);
+ return {total,effective,remaining:510-total,remainder:total-effective,statUnits:effective/4,maxUseful:508};
+}
+function exactEncounters(needed,options,mult=1){
+ needed=integer(needed,0,252);mult=integer(mult,1,2);
+ if(!Array.isArray(options)||options.length>100000)throw Error('Invalid encounter options');
+ const groups=new Map();
+ for(const x of options){
+  if(!x||!Number.isInteger(x.total)||x.total<1||x.total>15)continue;
+  const yieldEV=x.total*mult;
+  let g=groups.get(yieldEV);
+  if(!g){g={yieldEV,examples:[],count:0,seen:new Set()};groups.set(yieldEV,g)}
+  const key=JSON.stringify([x.species,x.region,x.place,x.method,x.season,x.size,x.levels,x.rarity]);
+  if(g.seen.has(key))continue;g.seen.add(key);g.count++;
+  if(g.examples.length<3)g.examples.push(x);
+ }
+ const choices=[...groups.values()].sort((a,b)=>b.yieldEV-a.yieldEV),dp=Array(needed+1).fill(null);dp[0]={battles:0,prev:null,group:null};
+ for(let n=1;n<=needed;n++)for(const g of choices){let prior=dp[n-g.yieldEV];if(prior&&(!dp[n]||prior.battles+1<dp[n].battles))dp[n]={battles:prior.battles+1,prev:n-g.yieldEV,group:g}}
+ let best=needed;while(best>0&&!dp[best])best--;
+ const use=new Map();for(let n=best;n>0;){const x=dp[n];use.set(x.group,(use.get(x.group)||0)+1);n=x.prev}
+ return {needed,achieved:best,remaining:needed-best,exact:best===needed,battles:dp[best].battles,steps:[...use].sort((a,b)=>b[0].yieldEV-a[0].yieldEV).map(([g,count])=>({yieldEV:g.yieldEV,count,examples:g.examples,optionCount:g.count}))};
+}
 function build(spec,moves,role='Auto'){
  if(!spec?.stats||!Array.isArray(spec.moves)||!Array.isArray(spec.types))throw Error('Import species reference');
  const roles=['Auto','Physical attacker','Special attacker','Bulky support','Physical wall','Special wall','Mixed attacker'];
@@ -36,6 +61,6 @@ function compareOwnedBuild(mon,speciesId,build){
 }
 function farm({plots,recipe,stock,seedYield,berryYield,price,seedPrices,tool,fee,hours,harvestForSeed=0}){plots=integer(plots,1,100000);const n=recipe.length;if(!n||![stock,seedYield,seedPrices].every(a=>Array.isArray(a)&&a.length===n))throw Error('Seed vectors must match');recipe=recipe.map(x=>integer(x,0,3));if(![2,3].includes(recipe.reduce((a,b)=>a+b,0)))throw Error('Recipe needs two or three seeds');stock=stock.map(x=>integer(x,0,100000000));seedYield=seedYield.map(nonneg);seedPrices=seedPrices.map(nonneg);berryYield=nonneg(berryYield);price=nonneg(price);tool=nonneg(tool);fee=nonneg(fee);hours=nonneg(hours);if(!hours||fee>100)throw Error('Invalid duration or fee');const harvest=plots*berryYield;harvestForSeed=integer(harvestForSeed,0,Math.floor(harvest));const needs=recipe.map(x=>x*plots),produced=seedYield.map(x=>Math.floor(x*harvestForSeed)),startBuy=needs.map((x,i)=>Math.max(0,x-stock[i])),repeatBuy=needs.map((x,i)=>Math.max(0,x-produced[i])),sumCost=a=>a.reduce((s,x,i)=>s+x*seedPrices[i],0),sales=(harvest-harvestForSeed)*price*(1-fee/100),net=sales-sumCost(needs)-harvestForSeed*tool+produced.reduce((s,x,i)=>s+Math.min(x,needs[i])*seedPrices[i],0);return {needs,produced,startBuy,repeatBuy,harvest,sales,startCash:sales-sumCost(startBuy)-harvestForSeed*tool,repeatCash:sales-sumCost(repeatBuy)-harvestForSeed*tool,net,perDay:net*24/hours,sustainable:repeatBuy.every(x=>x===0)}}
 function eventSeries({start,intervalDays,count},from,to){start=Number(start);intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');if(!intervalDays)count=1;return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to)}
-return {S,familyIndex,compatible,protectedMon,breeding,evPlan,build,compareOwnedBuild,farm,eventSeries};
+return {S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

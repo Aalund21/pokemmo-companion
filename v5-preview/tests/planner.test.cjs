@@ -27,3 +27,22 @@ function buildTests(api){
  const c=api.compareOwnedBuild(p,10,b);eq(c.natureMatches,true);eq(c.ev[0].change,242);eq(c.ev[2].change,232);eq(c.iv.every(x=>x.matches),true);bad(()=>api.compareOwnedBuild(p,11,b));bad(()=>api.compareOwnedBuild({...p,form_id:1},10,b));bad(()=>api.compareOwnedBuild({...p,ev:[1]},10,b));
 }
 test('role builds, legal move methods and owned build comparisons',()=>buildTests(api));
+
+function evTests(api){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let threw=false;try{f()}catch{threw=true}if(!threw)throw Error('Expected rejection')};
+ eq(api.evBudget([4,252,0,0,0,252]),{total:508,effective:508,remaining:2,remainder:0,statUnits:127,maxUseful:508});
+ eq(api.evBudget([6,252,0,0,0,252]).remainder,2);
+ eq(api.evBudget([1,1,1,1,1,1]).effective,0);
+ bad(()=>api.evBudget([252,252,10,0,0,0]));
+ const option=(total,species='A')=>({total,species,region:'Test',place:'Route',method:'Grass',size:1});
+ let o=[option(10),option(6),option(2),option(6),option(6,'B')];
+ let r=api.exactEncounters(12,o);eq([r.exact,r.battles,r.remaining],[true,2,0]);eq(r.steps.reduce((s,x)=>s+x.count*x.yieldEV,0),12);
+ r=api.exactEncounters(12,[option(10),option(6)]);eq(r.steps.map(x=>[x.yieldEV,x.count]),[[6,2]]);
+ r=api.exactEncounters(13,[option(6),option(4)]);eq([r.exact,r.achieved,r.remaining,r.battles],[false,12,1,2]);
+ r=api.exactEncounters(12,[option(3),option(3),option(3,'B')],2);eq([r.exact,r.battles,r.steps[0].optionCount],[true,2,2]);
+ eq(api.exactEncounters(3,[option(2)],2).achieved,0);
+ eq(api.exactEncounters(0,[]).exact,true);eq(api.exactEncounters(8,[]).remaining,8);
+ bad(()=>api.exactEncounters(253,o));bad(()=>api.exactEncounters(10,o,3));
+}
+test('EV budget and exact encounter combinations',()=>evTests(api));
