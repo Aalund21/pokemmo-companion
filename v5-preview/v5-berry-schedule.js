@@ -14,29 +14,31 @@ const presets={
  leppaDelayed:{name:'20h Leppa — delayed water',growth:20,water:'4-7,12-18',initial:false,maxGap:12,wilt:8},
  long:{name:'44h Lum / Sitrus / selected EV berries',growth:44,water:'10-12,22-24,32-36',initial:true,maxGap:14,wilt:8}
 };
-function plan({week,start,horizon=7,duration=10,buffer=30,growth,water,initial,maxGap,wilt,limit=8,order='delay',blocked=[]}){
- const w=availability(week);start=number(start,1,8640000000000000);horizon=number(horizon,1,7);duration=number(duration,1,120);buffer=number(buffer,0,120);growth=number(growth,1,168);maxGap=number(maxGap,1,48);wilt=number(wilt,.25,24);limit=number(limit,1,30);if(!['delay','completion'].includes(order))throw Error('Invalid schedule ordering');if(typeof initial!=='boolean')throw Error('Choose whether to water at planting');
+function visitDurations(duration=10,durations=null){const d=number(duration,1,120);return Object.fromEntries(['plant','water','harvest'].map(k=>[k,number(durations?.[k]??d,1,120)]))}
+function plan({week,start,horizon=7,duration=10,durations=null,buffer=30,growth,water,initial,maxGap,wilt,limit=8,order='delay',blocked=[]}){
+ const w=availability(week);start=number(start,1,8640000000000000);horizon=number(horizon,1,7);const d=visitDurations(duration,durations);buffer=number(buffer,0,120);growth=number(growth,1,168);maxGap=number(maxGap,1,48);wilt=number(wilt,.25,24);limit=number(limit,1,30);if(!['delay','completion'].includes(order))throw Error('Invalid schedule ordering');if(typeof initial!=='boolean')throw Error('Choose whether to water at planting');
  if(!Array.isArray(blocked)||blocked.length>2000||blocked.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isFinite)||x[0]>=x[1]))throw Error('Invalid reserved visit intervals');
  const reserved=[];for(const [a,b] of blocked.slice().sort((a,b)=>a[0]-b[0])){let last=reserved[reserved.length-1];if(last&&a<=last[1])last[1]=Math.max(last[1],b);else reserved.push([a,b])}
  let stages=windows(water,growth);if(!initial&&!stages.length)throw Error('Delayed watering requires at least one window');
- const step=15*MIN,earliest=Math.ceil(start/step)*step,end=start+horizon*DAY,latest=end+(growth+wilt)*H,slots=[];
+ const step=15*MIN,earliest=Math.ceil(start/step)*step,end=start+horizon*DAY,latest=end+(growth+wilt)*H;
  // A whole farm visit must be available, including every minute through completion. Local wall time handles DST and overnight shifts.
- let blockIndex=0;for(let t=earliest;t<=latest;t+=step){while(blockIndex<reserved.length&&reserved[blockIndex][1]<=t)blockIndex++;if(blockIndex<reserved.length&&reserved[blockIndex][0]<t+duration*MIN)continue;let valid=true;for(let m=0;m<Math.ceil(duration);m++)if(!active(t+m*MIN,w)){valid=false;break}if(valid)slots.push(t)}
- const lower=x=>{let l=0,r=slots.length;while(l<r){let m=(l+r)>>1;if(slots[m]<x)l=m+1;else r=m}return l};
- function between(a,b){return slots.slice(lower(a),lower(b+1))}
+ function makeSlots(duration){const slots=[];let blockIndex=0;for(let t=earliest;t<=latest;t+=step){while(blockIndex<reserved.length&&reserved[blockIndex][1]<=t)blockIndex++;if(blockIndex<reserved.length&&reserved[blockIndex][0]<t+duration*MIN)continue;let valid=true;for(let m=0;m<Math.ceil(duration);m++)if(!active(t+m*MIN,w)){valid=false;break}if(valid)slots.push(t)}return slots}
+ const plantSlots=makeSlots(d.plant),waterSlots=makeSlots(d.water),harvestSlots=makeSlots(d.harvest);
+ const lower=(slots,x)=>{let l=0,r=slots.length;while(l<r){let m=(l+r)>>1;if(slots[m]<x)l=m+1;else r=m}return l};
+ function between(slots,a,b){return slots.slice(lower(slots,a),lower(slots,b+1))}
  const results=[],counts={plantingSlots:0,waterFailed:0,harvestFailed:0};
- for(const plant of slots){if(plant>end)break;counts.plantingSlots++;let mature=plant+growth*H,deadline=mature+wilt*H,waterStates=[{last:plant,steps:[],margin:Infinity}];
- for(let i=0;i<stages.length;i++){let [lo,hi]=stages[i],next=new Map();for(const t of between(plant+lo*H,plant+hi*H-buffer*MIN-duration*MIN)){for(const s of waterStates){if(t<s.last+duration*MIN)continue;let gap=t+duration*MIN-s.last;if((initial||i>0)&&gap>maxGap*H-buffer*MIN)continue;let margin=Math.min(s.margin,plant+hi*H-t-duration*MIN,(initial||i>0)?maxGap*H-gap:Infinity);let old=next.get(t);if(!old||margin>old.margin)next.set(t,{last:t,steps:[...s.steps,t],margin})}}
+ for(const plant of plantSlots){if(plant>end)break;counts.plantingSlots++;let mature=plant+growth*H,deadline=mature+wilt*H,waterStates=[{last:plant,steps:[],margin:Infinity}];
+ for(let i=0;i<stages.length;i++){let [lo,hi]=stages[i],next=new Map();for(const t of between(waterSlots,plant+lo*H,plant+hi*H-buffer*MIN-d.water*MIN)){for(const s of waterStates){if(t<s.last+(i===0?d.plant:d.water)*MIN)continue;let gap=t+d.water*MIN-s.last;if((initial||i>0)&&gap>maxGap*H-buffer*MIN)continue;let margin=Math.min(s.margin,plant+hi*H-t-d.water*MIN,(initial||i>0)?maxGap*H-gap:Infinity);let old=next.get(t);if(!old||margin>old.margin)next.set(t,{last:t,steps:[...s.steps,t],margin})}}
  waterStates=[...next.values()];if(!waterStates.length)break}
  waterStates=waterStates.filter(s=>mature-s.last<=maxGap*H-buffer*MIN);if(!waterStates.length){counts.waterFailed++;continue}
- let harvest=between(Math.max(mature,plant+duration*MIN),deadline-buffer*MIN-duration*MIN)[0];if(harvest===undefined){counts.harvestFailed++;continue}
- waterStates.sort((a,b)=>b.margin-a.margin||a.last-b.last);let best=waterStates[0],margin=Math.min(best.margin,deadline-harvest-duration*MIN,maxGap*H-(mature-best.last));
- results.push({plant,mature,harvest,deadline,water:best.steps,initial,marginMinutes:Math.floor(margin/MIN),harvestDelayMinutes:Math.round((harvest-mature)/MIN),visits:2+best.steps.length});}
+ let harvest=between(harvestSlots,Math.max(mature,plant+d.plant*MIN),deadline-buffer*MIN-d.harvest*MIN)[0];if(harvest===undefined){counts.harvestFailed++;continue}
+ waterStates.sort((a,b)=>b.margin-a.margin||a.last-b.last);let best=waterStates[0],margin=Math.min(best.margin,deadline-harvest-d.harvest*MIN,maxGap*H-(mature-best.last));
+ results.push({plant,mature,harvest,deadline,water:best.steps,initial,marginMinutes:Math.floor(margin/MIN),harvestDelayMinutes:Math.round((harvest-mature)/MIN),visits:2+best.steps.length,durations:{...d},activeMinutes:d.plant+best.steps.length*d.water+d.harvest});}
  // Prefer earlier harvest relative to maturity, then an earlier planting date. Return distinct sessions (at least 1h apart).
  results.sort((a,b)=>order==='completion'?a.harvest-b.harvest||a.plant-b.plant||b.marginMinutes-a.marginMinutes:a.harvestDelayMinutes-b.harvestDelayMinutes||a.plant-b.plant||b.marginMinutes-a.marginMinutes);const choices=[];for(const r of results){if(choices.every(s=>Math.abs(s.plant-r.plant)>=H))choices.push(r);if(choices.length>=limit)break}
  return {choices,counts,feasible:results.length};
 }
 function compare(settings){return Object.entries(presets).map(([id,p])=>{let r=plan({...settings,...p,limit:1});return {id,name:p.name,growth:p.growth,feasible:r.feasible,best:r.choices[0]||null}}).sort((a,b)=>Number(!!b.best)-Number(!!a.best)||(a.best&&b.best?(a.best.harvestDelayMinutes-b.best.harvestDelayMinutes||a.best.visits-b.best.visits||a.best.plant-b.best.plant||b.best.marginMinutes-a.best.marginMinutes):0));}
-return {availability,active,windows,plan,compare,presets,days};
+return {availability,active,windows,plan,compare,presets,days,visitDurations};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BerrySchedule;

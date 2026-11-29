@@ -70,3 +70,5 @@ function travelTests(A,R,S){
  let bad=false;try{A.travelPolicy({...travel,crossMinutes:-1})}catch{bad=true}eq(bad,true);
 }
 test('regional transfers, costs, reservations and arrival eligibility',()=>travelTests(A,R,S));
+
+test('forecast reservations preserve per-visit durations with legacy fallback',()=>{const M=60000,start=100*M,visits=[{at:start,crop:'A',kind:'Plant',minutes:30},{at:start+60*M,crop:'A',kind:'Water',minutes:5},{at:start+120*M,crop:'A',kind:'Harvest'}];const b=A.forecastBlocks({visits,duration:20,start,end:start+180*M});if(b.map(x=>(x.end-x.start)/M).join(',')!=='30,5,20')throw Error('Incorrect reservation durations')});

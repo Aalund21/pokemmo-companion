@@ -64,7 +64,7 @@ function historySummary(records,{now=Date.now(),days=30,activityId=null}={}){
 }
 function forecastBlocks({visits,duration,start,end}){
  duration=num(duration,1,120);if(!Array.isArray(visits)||visits.length>2000||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)throw Error('Invalid rotation reservation');
- return visits.map(v=>{if(!Number.isFinite(v.at)||typeof v.crop!=='string'||typeof v.kind!=='string')throw Error('Invalid forecast visit');return {start:v.at,end:v.at+duration*M,name:v.kind+' '+v.crop+' (forecast)'}}).filter(v=>v.start<end&&v.end>start);
+ return visits.map(v=>{if(!Number.isFinite(v.at)||typeof v.crop!=='string'||typeof v.kind!=='string')throw Error('Invalid forecast visit');return {start:v.at,end:v.at+num(v.minutes??duration,1,120)*M,name:v.kind+' '+v.crop+' (forecast)'}}).filter(v=>v.start<end&&v.end>start);
 }
 return {plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy};
 })();
