@@ -87,3 +87,14 @@ test('detailed mosaic retains measured source pixels and leaves conflicts transp
  const assert=require('node:assert/strict'),w=16,h=16,frame=(seconds,x)=>{const data=new Uint8ClampedArray(w*h*4),detail=new Uint8ClampedArray(w*h*36);for(let i=0;i<data.length;i+=4)data.set([50,60,70,255],i);for(let i=0;i<detail.length;i+=4)detail.set([51,62,73,255],i);return {width:w,height:h,seconds,x,y:0,data,detail}},a=frame(1,0),b=frame(2,3);
  b.detail.set([220,220,220,255],0);const r=A.detailedMosaic([a,b],3);assert.deepEqual([r.width,r.height],[57,48]);assert.equal(r.different,1);assert.equal(r.pixels[9*4+3],0);assert.deepEqual(Array.from(r.pixels.slice(0,4)),[51,62,73,255]);assert.throws(()=>A.detailedMosaic([a,{...b,detail:null}],3),/unavailable/);
 });
+
+test('periodic tile edge candidates and exact whole-tile calibration preserve unknown terrain',()=>{
+ const assert=require('node:assert/strict'),w=80,h=64,pixels=new Uint8ClampedArray(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,v=(Math.floor(x/8)+Math.floor(y/8))%2?210:30;pixels.set([v,v,v,255],i)}
+ const img={width:w,height:h,pixels},q=A.gridCandidates(img,{min:4,max:16});
+ assert.ok(q.x.some(x=>x.size===8&&x.offset===0));assert.ok(q.y.some(x=>x.size===8&&x.offset===0));
+ pixels[(9*w+10)*4+3]=0;const r=A.calibrateGrid(img,{tileWidth:8,tileHeight:8,left:8,top:8,cols:5,rows:4},true);
+ assert.deepEqual([r.width,r.height],[40,32]);assert.equal(r.complete,19);assert.equal(r.coverage[0].complete,false);assert.equal(r.grid.cells.every(x=>x==='unknown'),true);
+ assert.throws(()=>A.calibrateGrid(img,{tileWidth:8,tileHeight:8,left:8,top:8,cols:10,rows:4},true),/whole tiles/);
+ assert.throws(()=>A.calibrateGrid(img,{tileWidth:8,tileHeight:8,left:0,top:0,cols:5,rows:4},false),/Confirm/);
+});

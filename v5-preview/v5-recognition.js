@@ -214,6 +214,42 @@ function detailedMosaic(frames,scale){
  for(let j=0;j<conflict.length;j++)if(conflict[j])pixels[j*4+3]=0;
  return {width:w,height:h,pixels,coverage,conflict,observed,different,unknown:w*h-observed,scale};
 }
-return {mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Periodic image edges are only suggestions; repeated motifs can imply the wrong tile size.
+function gridCandidates(image,{min=4,max=64}={}){
+ const {width:w,height:h,pixels}=image;
+ if(![w,h,min,max].every(Number.isInteger)||w<16||h<16||w*h>2500000||pixels?.length!==w*h*4||min<3||max<min||max>128)throw Error('Invalid grid candidate dimensions');
+ function axis(horizontal){
+  const n=horizontal?w:h,m=horizontal?h:w,profile=new Float64Array(n),counts=new Uint32Array(n);
+  for(let p=1;p<n;p++)for(let q=0;q<m;q++){
+   const i=(horizontal?q*w+p:p*w+q)*4,j=i-(horizontal?4:w*4);
+   if(pixels[i+3]!==255||pixels[j+3]!==255)continue;
+   profile[p]+=(Math.abs(pixels[i]-pixels[j])+Math.abs(pixels[i+1]-pixels[j+1])+Math.abs(pixels[i+2]-pixels[j+2]))/765;counts[p]++;
+  }
+  for(let p=1;p<n;p++)if(counts[p])profile[p]/=counts[p];
+  const ranks=[];
+  for(let size=min;size<=Math.min(max,Math.floor(n/4));size++){
+   const sums=new Float64Array(size),num=new Uint32Array(size);
+   for(let p=1;p<n;p++)if(counts[p]>=Math.max(4,m*.25)){sums[p%size]+=profile[p];num[p%size]++}
+   const all=num.reduce((a,b)=>a+b,0);if(all<4*size)continue;
+   const mean=sums.reduce((a,b)=>a+b,0)/all;
+   for(let offset=0;offset<size;offset++)if(num[offset]>=4){const peak=sums[offset]/num[offset],score=peak-mean;if(score>.025)ranks.push({size,offset,score,lines:num[offset]})}
+  }
+  return ranks.sort((a,b)=>b.score-a.score||a.size-b.size||a.offset-b.offset).slice(0,8);
+ }
+ return {x:axis(true),y:axis(false),status:'Candidate periodic edges — confirm actual game tile size and origin'};
+}
+function calibrateGrid(image,{tileWidth,tileHeight,left,top,cols,rows},confirmed){
+ const {width:w,height:h,pixels}=image;
+ if(confirmed!==true)throw Error('Confirm actual tile boundaries');
+ if(![w,h,tileWidth,tileHeight,left,top,cols,rows].every(Number.isInteger)||w*h>2500000||pixels?.length!==w*h*4||tileWidth<3||tileHeight<3||left<0||top<0||cols<1||rows<1||cols>200||rows>200||cols*rows>20000||left+cols*tileWidth>w||top+rows*tileHeight>h)throw Error('Grid must contain whole tiles within the reconstructed image');
+ const width=cols*tileWidth,height=rows*tileHeight,out=new Uint8ClampedArray(width*height*4),coverage=[];
+ for(let y=0;y<height;y++){const i=((top+y)*w+left)*4;out.set(pixels.subarray(i,i+width*4),y*width*4)}
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  let known=0;for(let y=row*tileHeight;y<(row+1)*tileHeight;y++)for(let x=col*tileWidth;x<(col+1)*tileWidth;x++)if(out[(y*width+x)*4+3]===255)known++;
+  coverage.push({col,row,observed:known/(tileWidth*tileHeight),complete:known===tileWidth*tileHeight});
+ }
+ return {width,height,pixels:out,calibration:{tileWidth,tileHeight,left,top,cols,rows},coverage,complete:coverage.filter(x=>x.complete).length,grid:{cols,rows,cells:Array(cols*rows).fill('unknown'),start:null,end:null,portals:[]}};
+}
+return {gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
