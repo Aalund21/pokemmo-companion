@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-2",
+  "region": "Kanto",
+  "name": "Route 2",
+  "source": {
+    "title": "Kanto Route 2 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_2",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_2",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Viridian City",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Pewter City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Viridian Forest",
+      "direction": "western path",
+      "requires": []
+    },
+    {
+      "name": "Diglett's Cave",
+      "direction": "east",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "south-parlyz",
+      "name": "Parlyz Heal",
+      "location": "Eastern path below southern ledges",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "sharp-beak",
+      "name": "Sharp Beak",
+      "location": "Eastern path below first ledges",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "aide-flash",
+      "name": "HM - Flash",
+      "location": "Gate aide; 10 owned Pokédex species",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Early northbound travel passes through Viridian Forest. The eastern bypass requires Cut; access from Diglett's Cave differs.",
+    "An NPC on the eastern path exchanges Abra for Mr. Mime; Cut access listed."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

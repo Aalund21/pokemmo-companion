@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-2",
+  "region": "Unova",
+  "name": "Route 2",
+  "source": {
+    "title": "Unova Route 2 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "revision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "Indexed community wiki snapshot; live page inaccessible; revision unresolved"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Accumula Town",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Striaton City",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mom-shoes",
+      "name": "Running Shoes",
+      "location": "Mother outside gate",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "west-potion",
+      "name": "Potion",
+      "location": "West grass path",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "east-potion",
+      "name": "Potion",
+      "location": "Eastern hill stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "east-ball",
+      "name": "Poké Ball",
+      "location": "Eastern hill stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "southwest-candy",
+      "name": "Rare Candy",
+      "location": "Southwest boulder",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "northwest-ball",
+      "name": "Poké Ball",
+      "location": "Northwest tree",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "northwest-potion",
+      "name": "Potion",
+      "location": "Northwest tree",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-2:jimmy",
+      "name": "Youngster Jimmy",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-2:mali",
+      "name": "Lass Mali",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-2:roland",
+      "name": "Youngster Roland",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-2:bianca",
+      "name": "Rival Bianca",
+      "team": [
+        {
+          "species": "Lillipup",
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 684,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent roster from indexed snapshot; verify in game",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Lillipup",
+            "Oshawott"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Lillipup",
+            "Snivy"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Lillipup",
+            "Tepig"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Northbound requires grass crossings; ledges provide southbound return options.",
+    "Strength and Cut are needed for specific pickups, not ordinary progression. Indexed source only; revision unverified."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

@@ -77,3 +77,14 @@ test('connecting route records close verified regional gaps and preserve initial
  const calvin=rows[0].trainers[0];assert.equal(calvin.listedReward,80);assert.equal(calvin.rematchStages.length,3);assert.equal(calvin.rematchStages[2].listedReward,656);assert.equal(calvin.rematchStages[2].team.length,4);assert.equal(rows[1].items.filter(x=>x.requires.includes('Surf')).length,3);assert.equal(rows[2].items[0].quantity,5);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('additional routes preserve regional identity, sourced battle variants and cached-source limitations',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const ids=['kanto:route-2','hoenn:route-104','sinnoh:route-203','unova:route-2'],rows=ids.map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),26);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),17);assert.equal(rows[1].trainers.flatMap(t=>t.rematchStages||[]).length,9);
+ assert.equal(A.referencePath(routes,'unova:route-1','unova:striaton-city').steps.length,3);
+ assert.equal(A.referencePath(routes,'kanto:viridian-city','kanto:route-2').steps[0].to,'kanto:route-2');
+ assert.equal(rows[3].source.revision,rows[3].source.url);assert.equal(rows[2].trainers.find(t=>t.name==='Rival Barry').teamVariants.length,3);
+ assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='pond-potion'),['Surf']).status,'Listed field access met');
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

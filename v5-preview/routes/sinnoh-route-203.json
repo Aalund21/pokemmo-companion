@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-203",
+  "region": "Sinnoh",
+  "name": "Route 203",
+  "source": {
+    "title": "Sinnoh Route 203 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_203",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_203&oldid=60660",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_203",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Jubilife City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh Gate",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "west-ball",
+      "name": "Poké Ball",
+      "location": "Above western ledge",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "pond-repel",
+      "name": "Repel",
+      "location": "North of pond",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "east-defend",
+      "name": "X Defend",
+      "location": "Below eastern grass, above ledge",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-203:michael",
+      "name": "Youngster Michael",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:dallas",
+      "name": "Youngster Dallas",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:sebastian",
+      "name": "Youngster Sebastian",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:kaitlin",
+      "name": "Lass Kaitlin",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:madeline",
+      "name": "Lass Madeline",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:barry",
+      "name": "Rival Barry",
+      "team": [
+        {
+          "species": "Starly",
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent roster listed; verify in game",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Piplup",
+          "species": [
+            "Starly",
+            "Turtwig"
+          ]
+        },
+        {
+          "starter": "Turtwig",
+          "species": [
+            "Starly",
+            "Chimchar"
+          ]
+        },
+        {
+          "starter": "Chimchar",
+          "species": [
+            "Starly",
+            "Piplup"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Stairs connect the hill, pond and grass areas; rival battle follows Pokétch acquisition."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

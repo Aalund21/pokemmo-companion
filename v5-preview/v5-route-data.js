@@ -2340,5 +2340,952 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-2",
+  "region": "Kanto",
+  "name": "Route 2",
+  "source": {
+    "title": "Kanto Route 2 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_2",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_2",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Viridian City",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Pewter City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Viridian Forest",
+      "direction": "western path",
+      "requires": []
+    },
+    {
+      "name": "Diglett's Cave",
+      "direction": "east",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "south-parlyz",
+      "name": "Parlyz Heal",
+      "location": "Eastern path below southern ledges",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "sharp-beak",
+      "name": "Sharp Beak",
+      "location": "Eastern path below first ledges",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "aide-flash",
+      "name": "HM - Flash",
+      "location": "Gate aide; 10 owned Pokédex species",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Early northbound travel passes through Viridian Forest. The eastern bypass requires Cut; access from Diglett's Cave differs.",
+    "An NPC on the eastern path exchanges Abra for Mr. Mime; Cut access listed."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-104",
+  "region": "Hoenn",
+  "name": "Route 104",
+  "source": {
+    "title": "Hoenn Route 104 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_104",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_104",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Rustboro City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Petalburg City",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Petalburg Woods",
+      "direction": "between north and south sections",
+      "requires": []
+    },
+    {
+      "name": "Route 105",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "south-antidote",
+      "name": "Antidote",
+      "location": "Beach east of Billy",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "north-chesto",
+      "name": "Chesto Berry",
+      "location": "Woman east of Ivan",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "south-lum",
+      "name": "Lum Berry",
+      "location": "Beach southeast of fisherman",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "north-hidden-ball",
+      "name": "Poké Ball",
+      "location": "Grass clearing behind flower shop, southwest of Potion",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "south-ball",
+      "name": "Poké Ball",
+      "location": "Beyond northeastern ledge; southeast woods exit",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "north-potion",
+      "name": "Potion",
+      "location": "Grass behind flower shop",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "pond-potion",
+      "name": "Potion",
+      "location": "Southeast pond corner",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "alternativeRequires": [
+        [
+          "Cut"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "south-potion",
+      "name": "Potion",
+      "location": "Beach south of pier",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "north-hidden-super",
+      "name": "Super Potion",
+      "location": "Grass clearing northeast of Potion behind shop",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "pond-super",
+      "name": "Super Potion",
+      "location": "Eastern pond shore",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "bullet-seed",
+      "name": "TM - Bullet Seed",
+      "location": "Boy south of flower shop",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "wailmer-pail",
+      "name": "Wailmer Pail",
+      "location": "Northernmost girl inside flower shop",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "white-herb",
+      "name": "White Herb",
+      "location": "Girl outside shop; speak to woman inside and earn Dynamo Badge",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-104:billy",
+      "name": "Youngster Billy",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        },
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 122,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "South"
+    },
+    {
+      "id": "npc:hoenn:route-104:darian",
+      "name": "Fisherman Darian",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "South"
+    },
+    {
+      "id": "npc:hoenn:route-104:cindy",
+      "name": "Lady Cindy",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 476,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "South",
+      "rematchStages": [
+        {
+          "stage": "Five badges",
+          "team": [
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 23
+            }
+          ],
+          "listedReward": 1564
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 2176
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 2788
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-104:winston",
+      "name": "Rich Boy Winston",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 612,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North",
+      "rematchStages": [
+        {
+          "stage": "Five badges",
+          "team": [
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 24
+            }
+          ],
+          "listedReward": 1632
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 2244
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 2856
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-104:haley",
+      "name": "Lass Haley",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North",
+      "rematchStages": [
+        {
+          "stage": "Five badges",
+          "team": [
+            {
+              "species": null,
+              "level": 21
+            },
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 21
+            }
+          ],
+          "listedReward": 368
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 31
+            }
+          ],
+          "listedReward": 512
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-104:twins",
+      "name": "Twins Gina and Mia",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North"
+    },
+    {
+      "id": "npc:hoenn:route-104:ivan",
+      "name": "Fisherman Ivan",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North"
+    }
+  ],
+  "navigationNotes": [
+    "Petalburg Woods separates the two land sections; a regional chain does not imply a direct tile path.",
+    "Briney's boat service is story-dependent after Peeko's rescue."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-203",
+  "region": "Sinnoh",
+  "name": "Route 203",
+  "source": {
+    "title": "Sinnoh Route 203 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_203",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_203&oldid=60660",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_203",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Jubilife City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh Gate",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "west-ball",
+      "name": "Poké Ball",
+      "location": "Above western ledge",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "pond-repel",
+      "name": "Repel",
+      "location": "North of pond",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "east-defend",
+      "name": "X Defend",
+      "location": "Below eastern grass, above ledge",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-203:michael",
+      "name": "Youngster Michael",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:dallas",
+      "name": "Youngster Dallas",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:sebastian",
+      "name": "Youngster Sebastian",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:kaitlin",
+      "name": "Lass Kaitlin",
+      "team": [
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 64,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:madeline",
+      "name": "Lass Madeline",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-203:barry",
+      "name": "Rival Barry",
+      "team": [
+        {
+          "species": "Starly",
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent roster listed; verify in game",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Piplup",
+          "species": [
+            "Starly",
+            "Turtwig"
+          ]
+        },
+        {
+          "starter": "Turtwig",
+          "species": [
+            "Starly",
+            "Chimchar"
+          ]
+        },
+        {
+          "starter": "Chimchar",
+          "species": [
+            "Starly",
+            "Piplup"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Stairs connect the hill, pond and grass areas; rival battle follows Pokétch acquisition."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "unova:route-2",
+  "region": "Unova",
+  "name": "Route 2",
+  "source": {
+    "title": "Unova Route 2 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "revision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "Indexed community wiki snapshot; live page inaccessible; revision unresolved"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Accumula Town",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Striaton City",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mom-shoes",
+      "name": "Running Shoes",
+      "location": "Mother outside gate",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "west-potion",
+      "name": "Potion",
+      "location": "West grass path",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "east-potion",
+      "name": "Potion",
+      "location": "Eastern hill stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "east-ball",
+      "name": "Poké Ball",
+      "location": "Eastern hill stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "southwest-candy",
+      "name": "Rare Candy",
+      "location": "Southwest boulder",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "northwest-ball",
+      "name": "Poké Ball",
+      "location": "Northwest tree",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "northwest-potion",
+      "name": "Potion",
+      "location": "Northwest tree",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-2:jimmy",
+      "name": "Youngster Jimmy",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-2:mali",
+      "name": "Lass Mali",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-2:roland",
+      "name": "Youngster Roland",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-2:bianca",
+      "name": "Rival Bianca",
+      "team": [
+        {
+          "species": "Lillipup",
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 684,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent roster from indexed snapshot; verify in game",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Lillipup",
+            "Oshawott"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Lillipup",
+            "Snivy"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Lillipup",
+            "Tepig"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Northbound requires grass crossings; ledges provide southbound return options.",
+    "Strength and Cut are needed for specific pickups, not ordinary progression. Indexed source only; revision unverified."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
 }
 ];

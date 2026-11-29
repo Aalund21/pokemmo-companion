@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-104",
+  "region": "Hoenn",
+  "name": "Route 104",
+  "source": {
+    "title": "Hoenn Route 104 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_104",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_104",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Rustboro City",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Petalburg City",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Petalburg Woods",
+      "direction": "between north and south sections",
+      "requires": []
+    },
+    {
+      "name": "Route 105",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "south-antidote",
+      "name": "Antidote",
+      "location": "Beach east of Billy",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "north-chesto",
+      "name": "Chesto Berry",
+      "location": "Woman east of Ivan",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "south-lum",
+      "name": "Lum Berry",
+      "location": "Beach southeast of fisherman",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "north-hidden-ball",
+      "name": "Poké Ball",
+      "location": "Grass clearing behind flower shop, southwest of Potion",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "south-ball",
+      "name": "Poké Ball",
+      "location": "Beyond northeastern ledge; southeast woods exit",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "north-potion",
+      "name": "Potion",
+      "location": "Grass behind flower shop",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "pond-potion",
+      "name": "Potion",
+      "location": "Southeast pond corner",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "alternativeRequires": [
+        [
+          "Cut"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "south-potion",
+      "name": "Potion",
+      "location": "Beach south of pier",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "north-hidden-super",
+      "name": "Super Potion",
+      "location": "Grass clearing northeast of Potion behind shop",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "pond-super",
+      "name": "Super Potion",
+      "location": "Eastern pond shore",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "bullet-seed",
+      "name": "TM - Bullet Seed",
+      "location": "Boy south of flower shop",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "wailmer-pail",
+      "name": "Wailmer Pail",
+      "location": "Northernmost girl inside flower shop",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "white-herb",
+      "name": "White Herb",
+      "location": "Girl outside shop; speak to woman inside and earn Dynamo Badge",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-104:billy",
+      "name": "Youngster Billy",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        },
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 122,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "South"
+    },
+    {
+      "id": "npc:hoenn:route-104:darian",
+      "name": "Fisherman Darian",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "South"
+    },
+    {
+      "id": "npc:hoenn:route-104:cindy",
+      "name": "Lady Cindy",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 476,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "South",
+      "rematchStages": [
+        {
+          "stage": "Five badges",
+          "team": [
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 23
+            }
+          ],
+          "listedReward": 1564
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 2176
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 2788
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-104:winston",
+      "name": "Rich Boy Winston",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 612,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North",
+      "rematchStages": [
+        {
+          "stage": "Five badges",
+          "team": [
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 24
+            }
+          ],
+          "listedReward": 1632
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            }
+          ],
+          "listedReward": 2244
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 2856
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-104:haley",
+      "name": "Lass Haley",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North",
+      "rematchStages": [
+        {
+          "stage": "Five badges",
+          "team": [
+            {
+              "species": null,
+              "level": 21
+            },
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 21
+            }
+          ],
+          "listedReward": 368
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 31
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 31
+            }
+          ],
+          "listedReward": 512
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-104:twins",
+      "name": "Twins Gina and Mia",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 96,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North"
+    },
+    {
+      "id": "npc:hoenn:route-104:ivan",
+      "name": "Fisherman Ivan",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "North"
+    }
+  ],
+  "navigationNotes": [
+    "Petalburg Woods separates the two land sections; a regional chain does not imply a direct tile path.",
+    "Briney's boat service is story-dependent after Peeko's rescue."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; species unresolved where not visible",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}
