@@ -269,6 +269,41 @@ function calibrateGrid(image,{tileWidth,tileHeight,left,top,cols,rows},confirmed
  }
  return {width,height,pixels:out,calibration:{tileWidth,tileHeight,left,top,cols,rows},coverage,complete:coverage.filter(x=>x.complete).length,grid:{cols,rows,cells:Array(cols*rows).fill('unknown'),start:null,end:null,portals:[]}};
 }
-return {opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+function terrainExample(map,col,row,read,allowed,examples,id,confirmed){
+ const g=map?.tileGrid;
+ if(confirmed!==true||!g||typeof g.revision!=='string'||!g.revision||!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>=g.cols||row>=g.rows)throw Error('Confirm a classified tile on a current grid');
+ const label=g.cells[row*g.cols+col];
+ if(!allowed.includes(label)||label==='unknown')throw Error('Classify the source tile first');
+ const q=map.reconstruction;if(q&&(q.revision!==g.revision||q.coverage[row*g.cols+col]!==1))throw Error('Source tile image is incomplete or calibration changed');
+ if(examples.length>=150||examples.filter(x=>x.region===map.region).length>=30)throw Error('Maximum 30 examples per region and 150 per profile');
+ if(examples.some(x=>x.mapId===map.id&&x.revision===g.revision&&x.col===col&&x.row===row))throw Error('Source tile already saved');
+ const sig=read(col,row);if(sig===null)throw Error('Transparent source tile');distance(sig,sig);
+ return {id,region:map.region,mapId:map.id,revision:g.revision,col,row,label,crop:[0,0,1,1],signature:sig.slice()};
+}
+function regionalTerrainExamples(examples,maps,region,allowed){
+ const by=new Map(maps.map(m=>[m.id,m])),valid=[],stale=[];
+ for(const e of examples.filter(x=>x.region===region)){
+  const m=by.get(e.mapId),g=m?.tileGrid,q=m?.reconstruction;
+  let ok=!!g&&m.region===region&&g.revision===e.revision&&Number.isInteger(e.col)&&Number.isInteger(e.row)&&e.col>=0&&e.row>=0&&e.col<g.cols&&e.row<g.rows&&g.cells[e.row*g.cols+e.col]===e.label&&allowed.includes(e.label)&&(!q||q.revision===g.revision&&q.coverage[e.row*g.cols+e.col]===1);
+  try{distance(e.signature,e.signature)}catch{ok=false}
+  if(ok)valid.push({...e,crop:[0,0,1,1]});else stale.push(e);
+ }
+ return {valid:valid.slice(0,30),stale};
+}
+function scanRegionalTerrain(grid,read,rect,templates,{eligible=()=>true}={}){
+ const {cols,rows,cells}=grid,{left,top,right,bottom}=rect;
+ if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400)throw Error('Choose a rectangle of up to 400 tiles');
+ const classes=[...new Set(templates.map(t=>t.label))];
+ if(classes.length<2||templates.length>30)throw Error('Save valid examples of at least two terrain classes in this region');
+ const candidates=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0,insufficient:0};
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+  if(cells[row*cols+col]!=='unknown'){counts.known++;continue}
+  const sig=eligible(col,row)?read(col,row):null;if(sig===null){counts.insufficient++;continue}
+  const x=classify(sig,templates,[0,0,1,1],.06,.025);
+  if(x.status==='Candidate'){candidates.push({col,row,label:x.candidates[0].label,distance:x.candidates[0].distance});counts.candidate++}else if(x.status==='Ambiguous')counts.ambiguous++;else counts.noMatch++;
+ }
+ return {candidates,counts,classes,templates:templates.length,skippedExamples:0};
+}
+return {terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

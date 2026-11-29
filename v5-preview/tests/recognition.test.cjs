@@ -108,3 +108,16 @@ test('terrain recognition abstains on incomplete imagery and ignores transparent
  assert.throws(()=>A.terrainScan(g,read,rect,['walk','smash-rock']),/opaque examples/);
  const rgba=new Uint8ClampedArray(12*12*4).fill(255);assert.equal(A.opaqueTerrainSignature(rgba).length,432);rgba[3]=0;assert.equal(A.opaqueTerrainSignature(rgba),null);
 });
+
+test('regional terrain example library isolates regions, excludes changed sources and scans new unknown grids',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),g={...T.create(2,1),revision:'r',cells:['walk','grass']},m={id:'a',region:'Unova',tileGrid:g},allowed=['walk','grass'],sig=x=>Array(432).fill(x),read=c=>sig(c?200:20);
+ const a=A.terrainExample(m,0,0,read,allowed,[],'a',true),b=A.terrainExample(m,1,0,read,allowed,[a],'b',true);
+ assert.throws(()=>A.terrainExample(m,0,0,read,allowed,[a],'c',true),/already saved/);
+ assert.throws(()=>A.terrainExample(m,0,0,()=>null,allowed,[],'c',true),/Transparent/);
+ assert.equal(A.regionalTerrainExamples([a,b],[m],'Kanto',allowed).valid.length,0);
+ const q=A.regionalTerrainExamples([a,b],[m],'Unova',allowed);assert.equal(q.valid.length,2);
+ const r=A.scanRegionalTerrain(T.create(3,1),c=>c===2?null:read(c),{left:0,right:2,top:0,bottom:0},q.valid);
+ assert.deepEqual(r.candidates.map(x=>x.label),allowed);assert.equal(r.counts.insufficient,1);
+ const changed={...m,tileGrid:{...g,cells:['grass','grass']}};assert.equal(A.regionalTerrainExamples([a,b],[changed],'Unova',allowed).stale.length,1);
+ assert.equal(A.regionalTerrainExamples([a,b],[{...m,tileGrid:{...g,revision:'new'}}],'Unova',allowed).stale.length,2);
+});
