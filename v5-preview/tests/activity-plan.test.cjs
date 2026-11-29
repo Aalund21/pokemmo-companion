@@ -24,3 +24,20 @@ function historyTests(A){
  bad(()=>make('1','x',10,1,0,now+1));bad(()=>make('1','x',0,1,0));bad(()=>make('1','x',1,1.5,0));bad(()=>A.historySummary([rows[0],rows[0]],{now}));
 }
 test('actual earnings history, weighted rates and conservative estimates',()=>historyTests(A));
+
+function repeatTests(A,R,S){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let yes=false;try{f()}catch{yes=true}if(!yes)throw Error('Expected rejection')};
+ const M=60000,H=60*M,start=new Date(2026,10,2,8).getTime(),week=Array(7).fill('00:00-24:00'),manual={id:'payday',name:'Pay Day',minutes:10,reward:100,cost:10,manual:true,repeatable:true,readyAt:start,maxRuns:3};
+ const base={start,hours:1,week,candidates:[manual],records:{},eligibleIds:[],completedRegions:{},blocked:A.forecastBlocks({visits:[{at:start+10*M,crop:'Berry',kind:'Water'},{at:start-5*M,crop:'Old',kind:'Harvest'},{at:start+H,crop:'Later',kind:'Plant'}],duration:10,start,end:start+H})};
+ eq(base.blocked.length,2);let r=A.plan(base,R,S);eq(r.rows.map(x=>x.start),[start+20*M,start+30*M,start+40*M]);eq(r.net,270);eq(r.omitted.length,0);
+ r=A.plan({...base,candidates:[{...manual,maxRuns:10}]},R,S);eq(r.rows.length,4);eq(r.omitted[0].scheduled,4);eq(r.omitted[0].requested,10);
+ bad(()=>A.plan({...base,candidates:[{...manual,repeatable:false}]},R,S));
+ bad(()=>A.plan({...base,candidates:[{...manual,maxRuns:21}]},R,S));
+ const ids=Array.from({length:6},(_,i)=>'npc:'+i),records=Object.fromEntries(ids.map((id,i)=>[id,{last:start-20*H+i*M}]));
+ const helpers=Array.from({length:5},(_,i)=>'npc:h'+i);for(const id of helpers)records[id]={last:start-10*H};
+ const candidates=ids.map(id=>({id,name:id,minutes:5,reward:100,cost:0,maxRuns:2}));
+ r=A.plan({start,hours:8,week,candidates,records,eligibleIds:[...ids,...helpers],completedRegions:{}},R,S);eq(r.rows.length,12);
+ for(const id of ids){let x=r.rows.filter(z=>z.id===id);eq(x.length,2);if(x[1].start-x[0].end<6*H)throw Error('Repeated before cooldown')}
+}
+test('repeat runs, cooldown rechecks and forecast reservations',()=>repeatTests(A,R,S));
