@@ -52,6 +52,25 @@ function acquisitionMatches(r,filter='all',query=''){
  const values=[...r.routes.flatMap(x=>[x.region,x.area,x.floor,x.location,x.kind]),...[...r.confirmed,...r.references].flatMap(x=>[x.region,x.location,x.method]),...r.held.flatMap(p=>[p.name,...list(p.locations).flatMap(x=>[x.region_name,x.location_name,x.location_name_full])])];
  return values.some(x=>norm(x).includes(q));
 }
-return {index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches};
+function speciesCoverage(idx){
+ const records=new Map(),counts={total:idx.sp.size,direct:0,evolution:0,neither:0,obtainable:0,obtainableUnresolved:0,notMarked:0};
+ const locations=p=>list(p.locations).filter(l=>String(l.location_name_full||l.location_name||'').trim());
+ for(const p of idx.sp.values()){
+  const direct=locations(p),ancestors=[],seen=new Set([p.id]),queue=[{id:p.id,steps:[]}];
+  for(let i=0;i<queue.length;i++){const node=queue[i];for(const {species,record} of idx.incoming.get(node.id)||[]){if(seen.has(species.id))continue;seen.add(species.id);const steps=[{from:species.id,to:node.id,record},...node.steps];queue.push({id:species.id,steps});const source=locations(species);if(source.length)ancestors.push({species,steps,locations:source})}}
+  const obtainable=p.obtainable===true,hasEvidence=!!(direct.length||ancestors.length);
+  if(direct.length)counts.direct++;if(ancestors.length)counts.evolution++;if(!hasEvidence)counts.neither++;if(obtainable){counts.obtainable++;if(!hasEvidence)counts.obtainableUnresolved++}else counts.notMarked++;
+  records.set(p.id,{species:p,direct,ancestors,obtainable,hasEvidence});
+ }
+ return {records,counts};
+}
+function speciesMatches(r,filter='all',query=''){
+ if(!r)return false;if(!['all','direct','evolution','evolutionOnly','noEvidence','obtainableUnresolved','notMarked'].includes(filter))throw Error('Invalid Pokémon acquisition filter');
+ if(filter==='direct'&&!r.direct.length||filter==='evolution'&&!r.ancestors.length||filter==='evolutionOnly'&&(r.direct.length||!r.ancestors.length)||filter==='noEvidence'&&r.hasEvidence||filter==='obtainableUnresolved'&&(!r.obtainable||r.hasEvidence)||filter==='notMarked'&&r.obtainable)return false;
+ const q=norm(query);if(!q)return true;
+ const locs=filter==='direct'?r.direct:filter==='evolution'||filter==='evolutionOnly'?r.ancestors.flatMap(x=>x.locations):[...r.direct,...r.ancestors.flatMap(x=>x.locations)];
+ return locs.some(l=>[l.region_name,l.location_name,l.location_name_full,l.type,l.season].some(x=>norm(x).includes(q)))||(filter!=='direct'&&r.ancestors.some(a=>norm(a.species.name).includes(q)));
+}
+return {index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
