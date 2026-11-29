@@ -8,6 +8,8 @@ const V5DexDetail=(function dex(){
  function family(id,index){if(!index.sp.has(id))throw Error('Unknown species');const seen=new Set([id]),queue=[id],edges=new Map();for(let n=0;n<queue.length;n++){let k=queue[n];for(const {species,record} of index.incoming.get(k)||[]){let from=species.id;edges.set(JSON.stringify([from,record.id,record.type,record.val]),{from,to:record.id,record});if(!seen.has(from)){seen.add(from);queue.push(from)}}for(const record of index.sp.get(k)?.evolutions||[]){edges.set(JSON.stringify([k,record.id,record.type,record.val]),{from:k,to:record.id,record});if(index.sp.has(record.id)&&!seen.has(record.id)){seen.add(record.id);queue.push(record.id)}}}return {nodes:queue.map(k=>index.sp.get(k)),edges:[...edges.values()]}}
  const statKeys=['hp','attack','defense','sp_attack','sp_defense','speed'];
  function summary(p){let stats=statKeys.map(k=>({key:k,value:Number.isFinite(p.stats?.[k])?p.stats[k]:null,ev:Number.isFinite(p.yields?.['ev_'+k])?p.yields['ev_'+k]:null}));return {stats,total:stats.every(s=>s.value!==null)?stats.reduce((n,s)=>n+s.value,0):null,gender:p.gender_ratio===255?'Genderless':p.gender_ratio===254?'Female only':p.gender_ratio===0?'Male only':null,genderRaw:p.gender_ratio??null}}
- return {types,match,defense,family,summary};
+ function moveDetails(entry,move){return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,known:!!move}}
+function genderLabel(code){const female={0:0,31:12.5,63:25,127:50,191:75,254:100};if(code===255)return 'Genderless';return Object.hasOwn(female,code)?(100-female[code])+'% male / '+female[code]+'% female':null}
+return {types,match,defense,family,summary,moveDetails,genderLabel};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;
