@@ -111,7 +111,7 @@ function recordStep(project,input,{records,reference,projects=[],now=Date.now()}
 }
 function undoStep(project,stepId,projects=[]){
  const p=stepProgress(project),row=p.rows.find(s=>s.id===stepId);
- if(!row?.record)throw Error('No recorded step');
+ if(!row?.record)throw Error('No recorded step');if(project.evolutionCompletion)throw Error('Remove the actual evolution record first');
  if(p.rows.some(s=>s.record&&row.id.startsWith(s.id+'.'))||projects.some(q=>q.id!==project.id&&(q.completedSteps||[]).some(x=>x.parentIds.includes(row.record.offspring.id))))throw Error('Remove dependent completed steps first');
  return {...project,completedSteps:project.completedSteps.filter(x=>x.stepId!==stepId)};
 }
@@ -140,9 +140,9 @@ function evolutionRoutes(project,reference){
  if(!root||root.kind!=='breed'||!index.has(project.targetId))return {status:'Unresolved target',paths:[]};
  const candidates=Number.isInteger(root.speciesId)?reference.filter(p=>p.id===root.speciesId):reference.filter(p=>p.name===root.species);
  if(candidates.length!==1)return {status:'Unresolved offspring species',paths:[]};
- const from=candidates[0].id,target=project.targetId;
- if(from===target)return {status:'No evolution needed',from,target,paths:[{steps:[],genders:[0,1].filter(g=>root.gender===null||root.gender===g)}]};
- const paths=[],queue=[{id:from,seen:[from],steps:[],genders:[0,1].filter(g=>root.gender===null||root.gender===g)}];let checked=0,limited=false;
+ const from=candidates[0].id,target=project.targetId,actual=project.completedSteps?.find(x=>x.stepId==='root'&&x.matches===true)?.offspring,gender=actual?actual.gender:root.gender;
+ if(from===target)return {status:'No evolution needed',from,target,paths:[{steps:[],genders:[0,1].filter(g=>gender===null||gender===g)}]};
+ const paths=[],queue=[{id:from,seen:[from],steps:[],genders:[0,1].filter(g=>gender===null||gender===g)}];let checked=0,limited=false;
  while(queue.length){
   if(checked++>=10000||paths.length>=30){limited=true;break}
   const x=queue.shift();
@@ -160,6 +160,32 @@ function evolutionRoutes(project,reference){
  }
  return {status:paths.length?'Export path found':'No compatible export path found',from,target,paths,limited};
 }
-return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes};
+function evolutionKey(path){return JSON.stringify(path.steps.map(s=>[s.from,s.to,s.record.type??null,s.record.val??null,s.record.item_name??null]))}
+function selectedEvolution(project,reference){
+ const r=evolutionRoutes(project,reference),saved=project.evolutionPath;
+ if(!saved)return {path:null,status:'No route selected'};
+ const path=r.paths.find(x=>evolutionKey(x)===evolutionKey(saved));
+ if(!path)return {path:null,status:'Selected route changed or is no longer compatible'};
+ return {path,status:'Selected export route'};
+}
+function selectEvolution(project,key,reference){
+ if(project.evolutionCompletion)throw Error('Remove the actual evolution record before changing the route');
+ const path=evolutionRoutes(project,reference).paths.find(x=>x.steps.length&&evolutionKey(x)===key);
+ if(!path)throw Error('Choose a current compatible evolution route');
+ return {...project,evolutionPath:JSON.parse(JSON.stringify(path))};
+}
+function recordEvolution(project,input,{records,reference,projects=[],now=Date.now()}){
+ if(project.evolutionCompletion||input.confirmed!==true)throw Error('Confirm the actual evolution only once');
+ if(!stepProgress(project).complete)throw Error('Complete the matching breeding steps first');
+ const root=project.completedSteps.find(x=>x.stepId==='root'),selected=selectedEvolution(project,reference);
+ if(!selected.path?.steps.length||!selected.path.genders.includes(root.offspring.gender))throw Error('Select a compatible evolution path for the confirmed offspring');
+ const actual=records.find(x=>x.object_id===root.offspring.id),at=Number(input.at),cash=checked(input.cash);
+ if(!actual||actual.form_id!==0||actual.species_id!==project.targetId||actual.gender!==root.offspring.gender||JSON.stringify(actual.iv)!==JSON.stringify(root.offspring.iv)||(actual.nature_name??'')!==root.offspring.nature)throw Error('Import the same offspring evolved to the exact target with matching IVs, gender and nature');
+ if(consumedParents([project,...projects.filter(p=>p.id!==project.id)]).owned.has(actual.object_id))throw Error('This offspring has already been recorded as consumed');
+ if(!Number.isSafeInteger(cash)||cash>1e9||!Number.isFinite(at)||at<root.at||at>now)throw Error('Enter actual evolution cash and a time after breeding');
+ return {...project,evolutionCompletion:{at,cash,offspringId:actual.object_id,speciesId:actual.species_id,pathKey:evolutionKey(selected.path)}};
+}
+function undoEvolution(project){if(!project.evolutionCompletion)throw Error('No actual evolution record');const {evolutionCompletion,...rest}=project;return rest}
+return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;

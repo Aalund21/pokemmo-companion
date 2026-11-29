@@ -21,3 +21,12 @@ test('linked breeding requirements track unfinished steps and remain separate pe
  assert.throws(()=>A.remainingBreedingNeeds({...p,completedSteps:[{stepId:'bad'}]}),/progress/);
  assert.equal(A.syncBreedingRequest(done,p,items).find(x=>x.source===A.projectSource(p)).needs.find(x=>x.id===1).qty,2);
 });
+
+test('selected evolution items join outstanding breeding supplies until final evolution is recorded',()=>{
+ const A=require('../v5-supply.js'),assert=require('node:assert/strict'),leaf={kind:'owned'},p={id:'p',targetName:'Target',steps:1,tree:{kind:'breed',items:[0,-1],parents:[leaf,leaf]},evolutionPath:{steps:[{record:{type:'ITEM',val:9}},{record:{type:'LEVEL',val:20}},{record:{type:'TRADE_WITH_ITEM',val:10}}]}},items=[{id:1,name:'Power Weight'},{id:9,name:'Stone'},{id:10,name:'Trade item'}];
+ assert.deepEqual(A.remainingEvolutionNeeds(p),[{id:9,qty:1},{id:10,qty:1}]);
+ const rows=A.syncBreedingRequest([],p,items,{enable:true});assert.deepEqual(rows[0].needs,[{id:1,qty:1},{id:9,qty:1},{id:10,qty:1}]);
+ const finished={...p,completedSteps:[{stepId:'root'}],evolutionCompletion:{cash:100}};
+ assert.deepEqual(A.syncBreedingRequest(rows,finished,items)[0].needs,[]);
+ assert.throws(()=>A.remainingEvolutionNeeds({...p,evolutionPath:{steps:[{record:{type:'ITEM',val:null}}]}}),/unresolved/);
+});

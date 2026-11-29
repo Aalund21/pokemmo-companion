@@ -75,3 +75,16 @@ test('breeding evolution routes follow directed export edges and respect require
  assert.equal(api.evolutionRoutes({...project,tree:{kind:'breed',species:'Base',gender:0}},reference).paths.length,1);
  assert.equal(api.evolutionRoutes({...project,tree:{...project.tree,speciesId:4},targetId:1},reference).paths.length,0);
 });
+
+test('selected evolution route records only the same confirmed offspring at the final target',()=>{
+ const assert=require('node:assert/strict'),reference=[{id:1,name:'Base',obtainable:true,egg_groups:['field'],gender_ratio:127,evolutions:[{id:2,type:'ITEM',val:9}]},{id:2,name:'Target',obtainable:true,egg_groups:['field'],gender_ratio:127,evolutions:[]}],mon=(id,gender,iv)=>({object_id:id,species_id:1,species_name:'Base',form_id:0,gender,iv,nature_name:'Hardy',location:'pc'}),parents=[mon('a',0,[31,0,0,0,0,0]),mon('b',1,[0,31,0,0,0,0])],row=api.optimize({reference,records:parents,targetId:2,wanted:[0,1],costs:{brace:10,stone:5,gender:2,parent:1}}).rows[0],p=api.savePlan(row,{id:'p',targetId:2,targetName:'Target',at:1000}),path=api.evolutionRoutes(p,reference).paths[0],selected=api.selectEvolution(p,api.evolutionKey(path),reference);
+ const child=mon('child',0,[31,31,0,0,0,0]),done=api.recordStep(selected,{stepId:'root',offspringId:'child',confirmed:true,cash:22,at:2000},{records:[child],reference,now:5000}),evolved={...child,species_id:2,species_name:'Target'},ctx={reference,records:[evolved],now:5000},input={at:3000,cash:40,confirmed:true};
+ assert.throws(()=>api.recordEvolution(selected,input,ctx),/breeding steps/);
+ assert.throws(()=>api.recordEvolution(done,input,{...ctx,records:[{...evolved,object_id:'other'}]}),/same offspring/);
+ assert.throws(()=>api.recordEvolution(done,input,{...ctx,records:[child]}),/exact target/);
+ const final=api.recordEvolution(done,input,ctx);assert.equal(final.evolutionCompletion.cash,40);assert.equal(final.evolutionCompletion.offspringId,'child');
+ assert.throws(()=>api.recordEvolution(final,input,ctx),/once/);
+ assert.throws(()=>api.undoStep(final,'root'),/evolution record/);
+ assert.equal(api.undoEvolution(final).evolutionCompletion,undefined);
+ assert.equal(api.selectedEvolution(done,[{...reference[0],evolutions:[]},reference[1]]).path,null);
+});

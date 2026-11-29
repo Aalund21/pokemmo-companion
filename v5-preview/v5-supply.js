@@ -48,13 +48,22 @@ function remainingBreedingNeeds(project){
  if(steps.size!==project.steps||completed.size!==(project.completedSteps||[]).length||[...completed].some(id=>!steps.has(id)))throw Error('Invalid breeding project progress');
  return out;
 }
+function remainingEvolutionNeeds(project){
+ if(!project.evolutionPath||project.evolutionCompletion)return [];
+ const steps=project.evolutionPath.steps;
+ if(!Array.isArray(steps)||steps.length>12)throw Error('Invalid evolution route');
+ return steps.filter(s=>['ITEM','ITEM_MALE','ITEM_FEMALE','TRADE_WITH_ITEM'].includes(s.record?.type)).map(s=>{
+  const id=s.record.val;if(!Number.isSafeInteger(id)||id<=0)throw Error('Evolution item ID unresolved; review the export');
+  return {id,qty:1};
+ });
+}
 function syncBreedingRequest(requests,project,items,{enable=false,at=Date.now()}={}){
  const source=projectSource(project),existing=requests.find(x=>x.source===source);
  if(!enable&&!existing)return requests;
- const next=snapshot(source,'Remaining breeding: '+project.targetName,remainingBreedingNeeds(project),items,at);
+ const next=snapshot(source,'Remaining breeding: '+project.targetName,[...remainingBreedingNeeds(project),...remainingEvolutionNeeds(project)],items,at);
  const rows=requests.filter(x=>x.source!==source);
  if(rows.length>=100)throw Error('Maximum 100 requests');
  return [...rows,next];
 }
-return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,syncBreedingRequest};
+return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;
