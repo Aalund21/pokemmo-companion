@@ -203,6 +203,15 @@ function farmGroups(rows,plots){
  for(const r of rows){const p=by.get(r.id);if(!p)continue;const key=JSON.stringify([r.point.mapId,p.region,p.location,p.patch]),g=groups.get(key)||{key,mapId:r.point.mapId,label:p.region+' · '+p.location+' · '+p.patch,targets:[]};g.targets.push(r);groups.set(key,g)}
  return [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
 }
-return {farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function videoKey(r){if(r?.identity?.kind!=='plant'||!stages.includes(r.identity.key)||!Number.isFinite(r.seconds)||r.seconds<0||typeof r.sessionId!=='string'||!r.sessionId||r.sessionId.length>120||!Array.isArray(r.crop)||r.crop.length!==4||r.crop.some(x=>!Number.isFinite(x)||x<0||x>1)||r.crop[2]<.02||r.crop[3]<.02||r.crop[0]+r.crop[2]>1.00000001||r.crop[1]+r.crop[3]>1.00000001||r.method!=='Manual review')throw Error('Choose a confirmed plant-stage video observation');return JSON.stringify([r.sessionId,r.seconds,r.crop]);}
+function fromVideo(data,reviews,input,now=Date.now()){
+ if(input.confirmed!==true||!Array.isArray(reviews)||!Array.isArray(data.observations))throw Error('Confirm the exact plot, crop and actual recording time');const r=reviews.find(x=>{try{return videoKey(x)===input.reviewKey}catch{return false}});if(!r)throw Error('Confirmed plant observation missing');const key=videoKey(r);
+ if(data.observations.some(x=>x.video?.key===key))throw Error('This frame and crop have already been assigned to a plot');
+ const start=Number(input.recordingStart),at=start+Math.round(r.seconds*1000);if(input.recordingStart===''||input.recordingStart==null||!Number.isFinite(start)||start<=0||at>now||at>r.reviewedAt)throw Error('Use the actual recording start time, not the review time');
+ const row=observation({...input,stage:r.identity.key,moisture:'Unknown',at,session:input.session,event:input.event},data.plots,now);
+ if(data.observations.some(x=>x.plotId===row.plotId&&x.cycle===row.cycle&&x.at===at))throw Error('Plot already has an observation at this time');
+ return {...data,observations:append(data.observations,{...row,method:'Reviewed video frame',video:{key,sessionId:r.sessionId,seconds:r.seconds,crop:r.crop.slice(),reviewedAt:r.reviewedAt,recordingStart:start}})};
+}
+return {videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
