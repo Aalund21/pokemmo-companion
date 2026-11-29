@@ -1,0 +1,8 @@
+*.zip
+*.xml
+*.mp4
+*.nds
+*.gba
+*.db
+private/
+exports/
