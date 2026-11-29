@@ -105,3 +105,12 @@ test('rematch stage selection never borrows initial battle species or starter va
  assert.throws(()=>A.selectBattleStage(trainer,'rematch:Other'));assert.throws(()=>A.battleStages({...trainer,rematchStages:[...trainer.rematchStages,...trainer.rematchStages]}));
  assert.equal(A.trainerReferences([r],{filter:'stages',stage:'rematch:Eight badges'})[0].stages.length,1);assert.equal(A.trainerReferences([r],{region:'Kanto'}).length,0);assert.equal(A.trainerReferences([r],{query:'Route 30'}).length,1);assert.equal(A.trainerReferences([r],{filter:'unknown'}).length,0);
 });
+
+test('new city and Johto references close additional routes without inferring conflicting acquisition details',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const ids=['johto:route-31','kanto:pewter-city','sinnoh:oreburgh-city'],rows=ids.map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),20);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),2);
+ assert.equal(A.referencePath(routes,'johto:route-30','johto:route-31').steps.length,1);assert.equal(A.referencePath(routes,'kanto:viridian-city','kanto:pewter-city').steps.length,2);assert.equal(A.referencePath(routes,'sinnoh:jubilife-city','sinnoh:oreburgh-city').steps.length,3);
+ assert.equal(rows[0].trainers[0].rematchStages[0].listedReward,624);assert.equal(rows[0].items.find(x=>x.repeat==='Daily').name,'Blk Apricorn');assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='museum-seismic'),['Cut']).status,'Requirements unknown');assert.equal(rows[2].items.filter(x=>x.kind==='hidden').length,2);
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

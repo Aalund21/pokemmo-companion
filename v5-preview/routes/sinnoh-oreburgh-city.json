@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:oreburgh-city",
+  "region": "Sinnoh",
+  "name": "Oreburgh City",
+  "source": {
+    "title": "Oreburgh City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oreburgh Gate",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 207",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh Mine",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mine-dire",
+      "name": "Dire Hit",
+      "location": "Mine district, southwest of Pokémon Center",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "nw-dusk",
+      "name": "Dusk Ball",
+      "location": "Northwestern condos; NPC",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "se-great",
+      "name": "Great Ball",
+      "location": "Southeastern condos; NPC",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "geodude-heal",
+      "name": "Heal Ball",
+      "location": "House west of Mart; show Geodude",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mine-scale",
+      "name": "Heart Scale",
+      "location": "Mine district south of Pokémon Center",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "center-pal",
+      "name": "Pal Pad",
+      "location": "Pokémon Center basement",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mine-pearl",
+      "name": "Pearl",
+      "location": "Mine district south of Pokémon Center",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "worker-super",
+      "name": "Super Potion",
+      "location": "Mine district worker",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "roark-stealth",
+      "name": "TM - Stealth Rock",
+      "location": "Defeat Roark at gym",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mine-shard",
+      "name": "Yellow Shard",
+      "location": "Mine district south of Pokémon Center",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:oreburgh-city:grace",
+      "name": "Idol Grace",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify actual stage and payout",
+      "location": "Pokémon Center",
+      "notes": "Source lists Tuesday and Thursday; check actual appearance."
+    }
+  ],
+  "navigationNotes": [
+    "Visit Roark in the mine before entering the gym.",
+    "Coal Badge unlocks outside-battle Rock Smash. The raised gym path bypasses trainers.",
+    "Mining museum provides fossil revival, one at a time according to the source."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

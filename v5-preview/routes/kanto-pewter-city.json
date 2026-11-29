@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:pewter-city",
+  "region": "Kanto",
+  "name": "Pewter City",
+  "source": {
+    "title": "Pewter City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pewter_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pewter_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 3",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "museum-amber",
+      "name": "Old Amber",
+      "location": "Museum rear entrance; scientist",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "nw-ball",
+      "name": "Poké Ball",
+      "location": "Northwest corner",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "east-shoes",
+      "name": "Running Shoes",
+      "location": "NPC at east exit",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "brock-tomb",
+      "name": "TM - Rock Tomb",
+      "location": "Brock after gym victory",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "museum-seismic",
+      "name": "TM - Seismic Toss",
+      "location": "NPC at museum rear; table lists TM, prose describes tutor",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Brock awards the Boulder Badge.",
+    "Museum rear access uses Cut. Seismic Toss acquisition method conflicts within the reference; verify in game."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

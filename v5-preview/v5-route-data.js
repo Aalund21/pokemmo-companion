@@ -4279,5 +4279,394 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "johto:route-31",
+  "region": "Johto",
+  "name": "Route 31",
+  "source": {
+    "title": "Johto Route 31 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_31",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_31&oldid=66391",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_31",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 30",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Violet City",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Dark Cave",
+      "direction": "eastern part of route",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "cave-potion",
+      "name": "Potion",
+      "location": "West of Dark Cave",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "black-apricorn",
+      "name": "Blk Apricorn",
+      "location": "Tree next to sleeping NPC",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "repeat": "Daily"
+    },
+    {
+      "id": "wade-ball",
+      "name": "Poké Ball",
+      "location": "Near Bug Catcher Wade",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "gate-recorder",
+      "name": "Vs. Recorder",
+      "location": "Lyra or Ethan at gate",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mail-rest",
+      "name": "TM - Rest",
+      "location": "Pond NPC; deliver mail obtained on Route 35",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-31:wade",
+      "name": "Bug Catcher Wade",
+      "team": [
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 3
+        },
+        {
+          "species": null,
+          "level": 4
+        },
+        {
+          "species": null,
+          "level": 4
+        }
+      ],
+      "listedReward": 32,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify actual stage and payout",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 39
+            }
+          ],
+          "listedReward": 624
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Ledges obstruct the approach to Violet City but can shorten the return trip.",
+    "The western Dark Cave entrance lies in the eastern portion of this route."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "kanto:pewter-city",
+  "region": "Kanto",
+  "name": "Pewter City",
+  "source": {
+    "title": "Pewter City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pewter_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pewter_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 3",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "museum-amber",
+      "name": "Old Amber",
+      "location": "Museum rear entrance; scientist",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "nw-ball",
+      "name": "Poké Ball",
+      "location": "Northwest corner",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "east-shoes",
+      "name": "Running Shoes",
+      "location": "NPC at east exit",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "brock-tomb",
+      "name": "TM - Rock Tomb",
+      "location": "Brock after gym victory",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "museum-seismic",
+      "name": "TM - Seismic Toss",
+      "location": "NPC at museum rear; table lists TM, prose describes tutor",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Brock awards the Boulder Badge.",
+    "Museum rear access uses Cut. Seismic Toss acquisition method conflicts within the reference; verify in game."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:oreburgh-city",
+  "region": "Sinnoh",
+  "name": "Oreburgh City",
+  "source": {
+    "title": "Oreburgh City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Oreburgh Gate",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 207",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Oreburgh Mine",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mine-dire",
+      "name": "Dire Hit",
+      "location": "Mine district, southwest of Pokémon Center",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "nw-dusk",
+      "name": "Dusk Ball",
+      "location": "Northwestern condos; NPC",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "se-great",
+      "name": "Great Ball",
+      "location": "Southeastern condos; NPC",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "geodude-heal",
+      "name": "Heal Ball",
+      "location": "House west of Mart; show Geodude",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mine-scale",
+      "name": "Heart Scale",
+      "location": "Mine district south of Pokémon Center",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "center-pal",
+      "name": "Pal Pad",
+      "location": "Pokémon Center basement",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mine-pearl",
+      "name": "Pearl",
+      "location": "Mine district south of Pokémon Center",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "worker-super",
+      "name": "Super Potion",
+      "location": "Mine district worker",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "roark-stealth",
+      "name": "TM - Stealth Rock",
+      "location": "Defeat Roark at gym",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mine-shard",
+      "name": "Yellow Shard",
+      "location": "Mine district south of Pokémon Center",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:oreburgh-city:grace",
+      "name": "Idol Grace",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify actual stage and payout",
+      "location": "Pokémon Center",
+      "notes": "Source lists Tuesday and Thursday; check actual appearance."
+    }
+  ],
+  "navigationNotes": [
+    "Visit Roark in the mine before entering the gym.",
+    "Coal Badge unlocks outside-battle Rock Smash. The raised gym path bypasses trainers.",
+    "Mining museum provides fossil revival, one at a time according to the source."
+  ],
+  "coverage": {
+    "items": "Source-listed entries; completeness unverified",
+    "trainers": "Selected source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
 }
 ];
