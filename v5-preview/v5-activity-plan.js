@@ -66,6 +66,12 @@ function forecastBlocks({visits,duration,start,end}){
  duration=num(duration,1,120);if(!Array.isArray(visits)||visits.length>2000||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)throw Error('Invalid rotation reservation');
  return visits.map(v=>{if(!Number.isFinite(v.at)||typeof v.crop!=='string'||typeof v.kind!=='string')throw Error('Invalid forecast visit');return {start:v.at,end:v.at+num(v.minutes??duration,1,120)*M,name:v.kind+' '+v.crop+' (forecast)'}}).filter(v=>v.start<end&&v.end>start);
 }
-return {plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy};
+function compareEfficiency(candidates,rotation=null){
+ if(!Array.isArray(candidates)||candidates.length>200)throw Error('Invalid income candidates');
+ const rows=candidates.map(x=>{const minutes=num(x.minutes,1,720),v=rewardEstimate(x);return {id:x.id,name:x.name,minutes,net:v.net,perHour:v.net*60/minutes,kind:'Activity estimate'}});
+ if(rotation&&rotation.reason===null&&Number.isFinite(rotation.netPerActiveHour))rows.push({id:'farm-rotation',name:'Farming rotation',minutes:rotation.activeMinutes,net:rotation.net,perHour:rotation.netPerActiveHour,cashPerHour:rotation.cashPerActiveHour,kind:'Farm forecast including seed stock change'});
+ return rows.sort((a,b)=>b.perHour-a.perHour||String(a.id).localeCompare(String(b.id)));
+}
+return {plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ActivityPlan;

@@ -72,3 +72,5 @@ function travelTests(A,R,S){
 test('regional transfers, costs, reservations and arrival eligibility',()=>travelTests(A,R,S));
 
 test('forecast reservations preserve per-visit durations with legacy fallback',()=>{const M=60000,start=100*M,visits=[{at:start,crop:'A',kind:'Plant',minutes:30},{at:start+60*M,crop:'A',kind:'Water',minutes:5},{at:start+120*M,crop:'A',kind:'Harvest'}];const b=A.forecastBlocks({visits,duration:20,start,end:start+180*M});if(b.map(x=>(x.end-x.start)/M).join(',')!=='30,5,20')throw Error('Incorrect reservation durations')});
+
+test('income efficiency comparison keeps forecast and activity rates distinct',()=>{const c=[{id:'a',name:'Gym',minutes:20,reward:5000,cost:1000},{id:'b',name:'Pay Day',minutes:60,reward:9000,cost:0}],farm={reason:null,activeMinutes:30,net:10000,netPerActiveHour:20000,cashPerActiveHour:22000};const rows=A.compareEfficiency(c,farm);if(rows.map(x=>x.id).join(',')!=='farm-rotation,a,b'||rows[1].perHour!==12000||rows[0].cashPerHour!==22000||A.compareEfficiency(c,{...farm,reason:'Overlap'}).length!==2)throw Error('Comparison mismatch')});

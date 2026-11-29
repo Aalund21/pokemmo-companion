@@ -92,6 +92,13 @@ function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchase
  }
  return {rows:ranked.slice(0,10),generated:plans.length,checked,availability:!!input.availability,objective,avoidPurchases,limited:true};
 }
- return {simulate,compareAllocations};
+ function efficiency(result,horizonHours,extraMinutes=0,extraCost=0){
+ const horizon=num(horizonHours,1,720),minutes=num(extraMinutes,0,100000),cost=num(extraCost,0,1e9),cash=result.cash-cost,stockChange=result.netSeedValue,net=cash+stockChange;
+ if(!Number.isFinite(cash)||!Number.isFinite(stockChange))throw Error('Invalid rotation totals');
+ const schedule=result.schedule,active=schedule?num(schedule.activeMinutes,0,1000000)+minutes:null;
+ const reason=!schedule?'Availability-based schedule required':schedule.overlap?'Overlapping visits: resolve conflicts first':!result.completed?'No completed batches':!active?'No active time recorded':null;
+ return {cash,stockChange,net,activeMinutes:active,extraMinutes:minutes,extraCost:cost,horizonHours:horizon,cashPerElapsedHour:cash/horizon,netPerElapsedHour:net/horizon,cashPerActiveHour:reason?null:cash*60/active,netPerActiveHour:reason?null:net*60/active,reason};
+}
+ return {simulate,compareAllocations,efficiency};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Rotation;
