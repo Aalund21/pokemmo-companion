@@ -90,16 +90,23 @@ function encounterEvent(input,reviews,events,species,now=Date.now()){
 function encounterSummary(events){
  const by=new Map();let pokemon=0,shiny=0,unknown=0;for(const e of events)for(const p of e.roster){pokemon++;if(p.variant==='Shiny')shiny++;if(p.variant==='Unknown')unknown++;const k=String(p.speciesId),v=by.get(k)||{speciesId:p.speciesId,count:0,shiny:0,unknown:0};v.count++;if(p.variant==='Shiny')v.shiny++;if(p.variant==='Unknown')v.unknown++;by.set(k,v)}return {events:events.length,pokemon,shiny,unknown,rows:[...by.values()].sort((a,b)=>b.count-a.count||a.speciesId-b.speciesId)};
 }
+function locationTimeline(reviews){
+ const groups=new Map();
+ for(const r of reviews){if(r.identity?.kind!=='location')continue;const key=reviewKey(r),times=groups.get(r.sessionId)||new Map(),bucket=times.get(r.seconds)||[];bucket.push({key,r});times.set(r.seconds,bucket);groups.set(r.sessionId,times)}
+ const out=new Map();for(const [session,times] of groups){const frames=[...times].sort((a,b)=>a[0]-b[0]).map(([seconds,rows])=>({seconds,rows,conflict:new Set(rows.map(x=>x.r.identity.key)).size>1}));out.set(session,frames)}return out;
+}
 function transitionCandidates(reviews,maxGap=60){
  if(!Array.isArray(reviews)||!Number.isFinite(maxGap)||maxGap<1||maxGap>300)throw Error('Invalid location review window');
- const groups=new Map();for(const x of reviews){if(x.identity?.kind!=='location')continue;const k=reviewKey(x),rows=groups.get(x.sessionId)||[];rows.push({key:k,r:x});groups.set(x.sessionId,rows)}
- const out=[];for(const rows of groups.values()){rows.sort((a,b)=>a.r.seconds-b.r.seconds);let prev=null;for(const x of rows){if(prev&&x.r.seconds>prev.r.seconds&&x.r.seconds-prev.r.seconds<=maxGap&&x.r.identity.key!==prev.r.identity.key)out.push({fromKey:prev.key,toKey:x.key,from:prev.r.identity.label,to:x.r.identity.label,sessionId:x.r.sessionId,first:prev.r.seconds,last:x.r.seconds});prev=x}}return out;
+ const out=[];for(const frames of locationTimeline(reviews).values()){let prev=null;for(const frame of frames){if(frame.conflict){prev=null;continue}const x=frame.rows[0];if(prev&&x.r.seconds-prev.r.seconds<=maxGap&&x.r.identity.key!==prev.r.identity.key)out.push({fromKey:prev.key,toKey:x.key,from:prev.r.identity.label,to:x.r.identity.label,sessionId:x.r.sessionId,first:prev.r.seconds,last:x.r.seconds,gap:x.r.seconds-prev.r.seconds});prev=x}}return out;
 }
 function confirmTransition(input,reviews,existing,species){
  const {fromKey,toKey,confirmed}=input,kind=input.kind,note=String(input.note??'').trim();
  if(confirmed!==true||!['Walk','Entrance / exit','Stairs / ladder','Transport','Field move','Other'].includes(kind)||!note||note.length>500||existing.length>=1000)throw Error('Confirm a direct observed transition and describe the movement');
  const by=new Map();for(const x of reviews){if(x.identity?.kind==='location')by.set(reviewKey(x),x)}
  const a=by.get(fromKey),b=by.get(toKey);if(!a||!b||a.sessionId!==b.sessionId||a.seconds>=b.seconds||b.seconds-a.seconds>300||a.identity.key===b.identity.key)throw Error('Choose distinct ordered area observations in one recording, at most five minutes apart');
+ const frames=locationTimeline(reviews).get(a.sessionId)||[];
+ if(frames.some(f=>f.seconds>=a.seconds&&f.seconds<=b.seconds&&(f.conflict||f.rows.some(x=>x.r.identity.key!==a.identity.key&&x.r.identity.key!==b.identity.key))))throw Error('Conflicting or intermediate location evidence; review smaller direct transitions');
+ if(frames.some(f=>f.seconds>a.seconds&&f.seconds<b.seconds&&f.rows.some(x=>x.r.identity.key===b.identity.key)))throw Error('Choose the first confirmed arrival frame');
  if(existing.some(x=>x.fromKey===fromKey&&x.toKey===toKey||x.sessionId===a.sessionId&&a.seconds<x.last&&b.seconds>x.first))throw Error('Overlapping transition already recorded');
  return {fromKey,toKey,sessionId:a.sessionId,first:a.seconds,last:b.seconds,from:identity('location',a.identity.input,species),to:identity('location',b.identity.input,species),kind,note,method:'Manually reviewed direct transition'};
 }

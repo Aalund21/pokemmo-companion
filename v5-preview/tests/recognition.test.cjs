@@ -34,3 +34,17 @@ test('structured recognition isolates categories and resolves exact official ide
 test('appearance identities and encounter evidence count each wild individual once',()=>{const ref=[{id:1,name:'A',forms:[{form_id:0,name:'Base'}],locations:[]}],base={kind:'appearance',value:'1 | 0 | Shiny',seconds:3,sessionId:'v',reviewedAt:20000,region:[0,0,.3,.3],status:'Manual'},a=A.typedReview(base,ref),b=A.typedReview({...base,value:'1 | Unknown | Normal',region:[.4,0,.3,.3]},ref),input={recordingRef:'r',recordingStart:1000,first:2,last:4,encounterKind:'Double',keys:[A.reviewKey(a),A.reviewKey(b)],confirmed:true},event=A.encounterEvent(input,[a,b],[],ref,30000),summary=A.encounterSummary([event]);if(summary.pokemon!==2||summary.shiny!==1||event.roster[1].form!==null)throw Error('Encounter mismatch');const bad=f=>{let yes=false;try{f()}catch{yes=true}if(!yes)throw Error('Expected rejection')};bad(()=>A.encounterEvent(input,[a,b],[event],ref,30000));bad(()=>A.encounterEvent({...input,keys:[A.reviewKey(a)]},[a,b],[],ref,30000));bad(()=>A.identity('appearance','1 | 9 | Shiny',ref));const a2={...a,sessionId:'reimport'},b2={...b,sessionId:'reimport'};bad(()=>A.encounterEvent({...input,recordingRef:'other',keys:[A.reviewKey(a2),A.reviewKey(b2)]},[a2,b2],[event],ref,30000));});
 
 test('reviewed location transitions require ordered direct evidence and do not create reverse paths',()=>{const species=[{id:1,name:'A',locations:[{region_name:'Unova',location_name:'Route 1'},{region_name:'Unova',location_name:'Town'}]}],base={kind:'location',value:'Unova | Route 1',seconds:2,sessionId:'v',reviewedAt:10000,region:[0,0,1,1],status:'Manual'},a=A.typedReview(base,species),b=A.typedReview({...base,value:'Unova | Town',seconds:8},species),c=A.transitionCandidates([b,a]);if(c.length!==1||c[0].first!==2)throw Error('Candidate mismatch');const input={fromKey:c[0].fromKey,toKey:c[0].toKey,kind:'Walk',note:'Reviewed direct travel',confirmed:true},z=A.confirmTransition(input,[a,b],[],species);if(z.from.area!=='Route 1'||z.to.area!=='Town')throw Error('Direction mismatch');let bad=false;try{A.confirmTransition(input,[a,b],[z],species)}catch{bad=true}if(!bad)throw Error('Duplicate transition accepted');if(A.transitionCandidates([a,{...b,sessionId:'other'}]).length)throw Error('Cross recording candidate');});
+
+test('transition evidence abstains on contradictory frames and rejects skipped intermediate areas',()=>{
+ const assert=require('node:assert/strict'),species=[{id:1,name:'A',locations:['Route 1','Town','Cave'].map(location_name=>({region_name:'Unova',location_name}))}];
+ const r=(area,seconds,region=[0,0,1,1])=>A.typedReview({kind:'location',value:'Unova | '+area,seconds,sessionId:'s',reviewedAt:50000,region,status:'Manual'},species);
+ const a=r('Route 1',1),b=r('Town',3),c=r('Cave',5),conflict=r('Cave',3,[0,0,.5,.5]);
+ const input={fromKey:A.reviewKey(a),toKey:A.reviewKey(c),kind:'Walk',note:'Reviewed travel',confirmed:true};
+ assert.equal(A.transitionCandidates([a,b,c]).length,2);
+ assert.equal(A.transitionCandidates([a,b,conflict,c]).length,0);
+ assert.throws(()=>A.confirmTransition(input,[a,b,c],[],species),/intermediate/);
+ assert.throws(()=>A.confirmTransition(input,[a,b,conflict,c],[],species),/Conflicting/);
+ assert.throws(()=>A.confirmTransition(input,[a,r('Cave',4),c],[],species),/first confirmed arrival/);
+ assert.equal(A.confirmTransition(input,[a,c],[],species).to.area,'Cave');
+ assert.equal(A.transitionCandidates([a,r('Route 1',1,[0,0,.5,.5]),c]).length,1);
+});
