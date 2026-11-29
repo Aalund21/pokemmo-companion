@@ -15,6 +15,19 @@ const presets={
  long:{name:'44h Lum / Sitrus / selected EV berries',growth:44,water:'10-12,22-24,32-36',initial:true,maxGap:14,wilt:8}
 };
 function visitDurations(duration=10,durations=null){const d=number(duration,1,120);return Object.fromEntries(['plant','water','harvest'].map(k=>[k,number(durations?.[k]??d,1,120)]))}
+function taskMinutes(task,fallback=15){return Number.isFinite(task?.minutes)&&task.minutes>=1&&task.minutes<=120?task.minutes:number(fallback,1,120)}
+function reservedTasks(tasks,{start,end,fallback=15,farmingOnly=true}){
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!Array.isArray(tasks))throw Error('Invalid calendar reservation window');
+ return tasks.filter(t=>!t.done&&(!farmingOnly||t.cat==='Farming')&&Number.isFinite(t.at)&&t.at>0&&t.at<end).map(t=>({id:t.id,name:t.name,start:t.at,end:t.at+taskMinutes(t,fallback)*MIN})).filter(t=>t.end>start);
+}
+function visitTasks(choice,berry){
+ if(typeof berry!=='string'||!berry.trim()||berry.length>80||!choice||!Array.isArray(choice.water))throw Error('Invalid farming plan');
+ const d=visitDurations(10,choice.durations),rows=[{name:'Plant'+(choice.initial?' / check water ':' ')+berry,at:choice.plant,minutes:d.plant},...choice.water.map(at=>({name:'Check moisture / water '+berry,at,minutes:d.water})),{name:'Harvest '+berry,at:choice.harvest,minutes:d.harvest}];
+ if(rows.some((x,i)=>!Number.isFinite(x.at)||x.at<=0||i&&x.at<rows[i-1].at+rows[i-1].minutes*MIN))throw Error('Invalid or overlapping farm visits');
+ return rows;
+}
+function planSignature(choice,berry){return JSON.stringify(visitTasks(choice,berry))}
+function conflicts(visits,blocks){return visits.some(v=>blocks.some(b=>v.at<b.end&&v.at+v.minutes*MIN>b.start))}
 function plan({week,start,horizon=7,duration=10,durations=null,buffer=30,growth,water,initial,maxGap,wilt,limit=8,order='delay',blocked=[]}){
  const w=availability(week);start=number(start,1,8640000000000000);horizon=number(horizon,1,7);const d=visitDurations(duration,durations);buffer=number(buffer,0,120);growth=number(growth,1,168);maxGap=number(maxGap,1,48);wilt=number(wilt,.25,24);limit=number(limit,1,30);if(!['delay','completion'].includes(order))throw Error('Invalid schedule ordering');if(typeof initial!=='boolean')throw Error('Choose whether to water at planting');
  if(!Array.isArray(blocked)||blocked.length>2000||blocked.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isFinite)||x[0]>=x[1]))throw Error('Invalid reserved visit intervals');
@@ -39,6 +52,6 @@ function plan({week,start,horizon=7,duration=10,durations=null,buffer=30,growth,
  return {choices,counts,feasible:results.length};
 }
 function compare(settings){return Object.entries(presets).map(([id,p])=>{let r=plan({...settings,...p,limit:1});return {id,name:p.name,growth:p.growth,feasible:r.feasible,best:r.choices[0]||null}}).sort((a,b)=>Number(!!b.best)-Number(!!a.best)||(a.best&&b.best?(a.best.harvestDelayMinutes-b.best.harvestDelayMinutes||a.best.visits-b.best.visits||a.best.plant-b.best.plant||b.best.marginMinutes-a.best.marginMinutes):0));}
-return {availability,active,windows,plan,compare,presets,days,visitDurations};
+return {availability,active,windows,plan,compare,presets,days,visitDurations,taskMinutes,reservedTasks,visitTasks,planSignature,conflicts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BerrySchedule;

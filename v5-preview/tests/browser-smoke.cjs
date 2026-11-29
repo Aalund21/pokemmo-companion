@@ -142,7 +142,11 @@ async function farmingWorkflow(page){
  const tasks=await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')));
  assert.ok(tasks.some(t=>t.name.startsWith('Harvest')));
  assert.ok(tasks.every(t=>t.at>Date.now()));
- await page.locator('[data-berry-plan]').first().evaluate(b=>b.click());
+ assert.deepEqual(tasks.map(t=>t.minutes),[10,5,10]);
+ assert.equal(await page.locator('[data-berry-plan]').count(),0);
+ await submit(form,{...timing,...Object.fromEntries(Object.keys(days).map(k=>[k,'00:00-24:00']))});
+ await page.waitForFunction(()=>document.querySelectorAll('[data-berry-plan]').length>0);
+ const disjoint=await page.evaluate(()=>{const f=V().drafts.berryScheduleV5,now=Date.now(),blocks=V5BerrySchedule.reservedTasks(V().tasks,{start:now,end:now+9*86400000}),r=V5BerrySchedule.plan({...f,start:now,blocked:blocks.map(b=>[b.start,b.end])});return r.choices.length>0&&r.choices.every(p=>!V5BerrySchedule.conflicts(V5BerrySchedule.visitTasks(p,f.berry),blocks))});assert.equal(disjoint,true);
  assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),tasks.length);
  const patch='form[data-plot-review="patch"]';
  const p={region:'Unova',location:'Synthetic farm',patch:'Bed A',rows:2,columns:6,confirmed:true};

@@ -27,3 +27,15 @@ test('reserved slots exclude full visit intervals',()=>reservedTests(A));
 test('long care visits cannot overlap planting and harvest even for short modeled growth',()=>{const M=60000,start=new Date(2026,10,29,0).getTime(),r=A.plan({week:Array(7).fill('00:00-24:00'),start,horizon:1,duration:120,buffer:0,growth:1,water:'',initial:true,maxGap:12,wilt:4});if(!r.choices.length||r.choices.some(x=>x.harvest<x.plant+120*M))throw Error('Overlapping visit');});
 
 test('distinct visit lengths fit short watering slots and reserve full harvest time',()=>{const M=60000,start=new Date(2026,10,2,8).getTime(),base={week:Array(7).fill('08:00-08:30,09:00-09:05,12:00-12:20'),start,horizon:1,duration:30,buffer:0,growth:4,water:'1-2',initial:true,maxGap:12,wilt:1};if(A.plan(base).feasible!==0)throw Error('Uniform duration should not fit');const r=A.plan({...base,durations:{plant:30,water:5,harvest:20}});const p=r.choices[0];if(!p||p.plant!==start||p.water[0]!==start+60*M||p.harvest!==start+240*M||p.activeMinutes!==55)throw Error('Variable durations failed');if(A.plan({...base,durations:{plant:30,water:5,harvest:21}}).feasible!==0)throw Error('Harvest exceeds slot');});
+
+test('saved farming tasks reserve actual visit durations and release completed tasks',()=>{
+ const assert=require('node:assert/strict'),M=60000,start=1000000,choice={plant:start,water:[start+60*M],harvest:start+120*M,initial:true,durations:{plant:30,water:5,harvest:20}},visits=A.visitTasks(choice,'Leppa');
+ assert.deepEqual(visits.map(x=>x.minutes),[30,5,20]);assert.equal(A.conflicts(visits,[{start:start+29*M,end:start+31*M}]),true);assert.equal(A.conflicts(visits,[{start:start+30*M,end:start+31*M}]),false);
+ const tasks=visits.map((x,i)=>({...x,id:String(i),cat:'Farming',done:i===1}));
+ tasks.push({id:'old',name:'Old farm',cat:'Farming',at:start+200*M},{id:'personal',cat:'Personal',at:start+50*M});
+ const blocks=A.reservedTasks(tasks,{start,end:start+300*M});assert.deepEqual(blocks.map(b=>[b.id,(b.end-b.start)/M]),[['0',30],['2',20],['old',15]]);
+ assert.equal(A.reservedTasks(tasks,{start:start+29*M,end:start+31*M}).length,1);
+ assert.notEqual(A.planSignature(choice,'Leppa'),A.planSignature({...choice,water:[start+61*M]},'Leppa'));
+ assert.throws(()=>A.visitTasks({...choice,water:[start+M]},'Leppa'),/overlapping/);
+ assert.equal(A.taskMinutes({minutes:0},20),20);
+});
