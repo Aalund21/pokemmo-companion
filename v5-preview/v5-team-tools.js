@@ -39,6 +39,19 @@ function coverage(slots,species,moves){
  const attack=D.types.map(t=>({type:t,superEffective:members.filter(p=>p.attackTypes.some(a=>D.match(a,[t])>1)).map(p=>p.slot),neutralOrBetter:members.filter(p=>p.attackTypes.some(a=>D.match(a,[t])>=1)).map(p=>p.slot)}));
  return {members,defense,attack,gaps:defense.filter(x=>x.weak>0&&!x.resist&&!x.immune).map(x=>x.type),uncovered:attack.filter(x=>!x.superEffective.length).map(x=>x.type)};
 }
-return {search,coverage};
+function opponentCoverage(slots,species,moves,filters={}){
+ const base=coverage(slots,species,moves),groups=new Map(),sp=new Map(species.map(p=>[p.id,p]));
+ for(const p of species){if(filters.obtainable&&p.obtainable!==true||filters.tier&&!(p.tiers||[]).includes(filters.tier)||!Array.isArray(p.types)||!p.types.length||p.types.length>2||p.types.some(t=>!D.types.includes(t)))continue;const types=[...new Set(p.types)].sort(),key=types.join('/'),g=groups.get(key)||{types,count:0,examples:[]};g.count++;if(g.examples.length<5)g.examples.push(p.name);groups.set(key,g)}
+ const rows=[...groups.values()].map(g=>{const hits=base.members.map(m=>({slot:m.slot,best:Math.max(0,...m.attackTypes.map(a=>D.match(a,g.types)))}));return {...g,hits,superEffective:hits.filter(x=>x.best>1).map(x=>x.slot),neutralOrBetter:hits.filter(x=>x.best>=1).map(x=>x.slot)}}).sort((a,b)=>a.neutralOrBetter.length-b.neutralOrBetter.length||a.superEffective.length-b.superEffective.length||b.count-a.count||a.types.join('/').localeCompare(b.types.join('/')));
+ return {rows,totalSpecies:rows.reduce((n,r)=>n+r.count,0),noNeutral:rows.filter(r=>!r.neutralOrBetter.length).reduce((n,r)=>n+r.count,0),noSuper:rows.filter(r=>!r.superEffective.length).reduce((n,r)=>n+r.count,0)};
+}
+function teammateCandidates(slots,species,moves,{tier='',obtainable=true,ownedIds=null}={}){
+ const b=coverage(slots,species,moves),gaps=b.defense.filter(x=>x.weak>0&&!x.resist&&!x.immune),existing=new Set(slots.filter(Boolean).map(x=>x.speciesId)),mv=new Map(moves.map(m=>[m.id,m])),rows=[];
+ for(const p of species){if(existing.has(p.id)||obtainable&&p.obtainable!==true||tier&&!(p.tiers||[]).includes(tier)||ownedIds&&!ownedIds.includes(p.id)||!Array.isArray(p.types)||!p.types.length||p.types.length>2||p.types.some(t=>!D.types.includes(t)))continue;const patches=gaps.filter(x=>D.match(x.type,p.types)<1).map(x=>x.type),worsens=gaps.filter(x=>D.match(x.type,p.types)>1).map(x=>x.type);
+ const available=new Set((p.moves||[]).map(x=>x.id)),learned=[...available].map(id=>mv.get(id)).filter(m=>m&&['Physical','Special'].includes(m.skill_damage_type)&&m.base_power>0&&D.types.includes(m.type)),uncovered=b.uncovered.slice(),chosen=[];while(chosen.length<4&&uncovered.length){let best=null;for(const m of learned){if(chosen.some(x=>x.id===m.id))continue;const covers=uncovered.filter(t=>D.match(m.type,[t])>1);if(covers.length&&(!best||covers.length>best.covers.length||covers.length===best.covers.length&&m.base_power>best.move.base_power))best={move:m,covers}}if(!best)break;chosen.push(best.move);for(const x of best.covers)uncovered.splice(uncovered.indexOf(x),1)}
+ const covers=b.uncovered.filter(x=>!uncovered.includes(x));rows.push({id:p.id,name:p.name,types:p.types,patches,worsens,covers,moveIds:chosen.map(x=>x.id),moves:chosen.map(x=>x.name),score:patches.length*3+covers.length-worsens.length*2})}
+ rows.sort((a,b)=>b.score-a.score||b.patches.length-a.patches.length||b.covers.length-a.covers.length||a.id-b.id);return {rows:rows.slice(0,20),considered:rows.length,gaps:gaps.map(x=>x.type)};
+}
+return {search,coverage,opponentCoverage,teammateCandidates};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
