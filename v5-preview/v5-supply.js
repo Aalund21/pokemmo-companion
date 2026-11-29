@@ -27,5 +27,11 @@ function shopping(stock,requests,items){
 function breedingNeeds(tree){
  const names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;function walk(t){if(++count>63||!t)throw Error('Invalid breeding tree');if(t.kind==='owned'||t.kind==='market')return;if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');for(const i of t.items){if(i===-2)out.push({name:'Everstone',qty:1});else if(i>=0&&i<6&&Number.isInteger(i))out.push({name:names[i],qty:1});else if(i!==-1)throw Error('Unknown breeding item')}t.parents.forEach(walk)}walk(tree);return out;
 }
-return {resolve,snapshot,setStock,shopping,breedingNeeds};
+function availableStock(stock,requests,excludeSource){
+ if(!Array.isArray(stock)||!Array.isArray(requests))throw Error('Invalid shared inventory');
+ const reserved=new Map();for(const r of requests){if(r.source===excludeSource)continue;for(const n of r.needs){const k=whole(n.id,0,1e9),q=whole(n.qty,0,1e9);reserved.set(k,whole((reserved.get(k)||0)+q,0,1e9))}}
+ const quantities={},prices={};for(const row of stock){const k=whole(row.id,0,1e9);if(Object.hasOwn(quantities,k))throw Error('Duplicate stock item');quantities[k]=Math.max(0,whole(row.qty,0,1e9)-(reserved.get(k)||0));if(row.price!=null)prices[k]=whole(row.price,0,1e9)}
+ return {stock:quantities,prices};
+}
+return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;
