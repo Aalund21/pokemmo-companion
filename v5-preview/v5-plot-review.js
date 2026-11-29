@@ -34,6 +34,29 @@ function measured(plots,observations,links,harvests,{region='',location='',berry
  const scoped=new Set(selected.map(p=>p.id)),s=summary(selected,observations.filter(o=>scoped.has(o.plotId)),links.filter(l=>scoped.has(l.plotId)),harvests);
  return s.yields.filter(x=>!berry||norm(x.berry)===norm(berry)).map(x=>({...x,region,location,averageRounded:Math.floor(x.average*100+1e-9)/100}));
 }
+function cycleKey(x){return JSON.stringify([x.plotId,x.cycle])}
+function recordLoss(input,plots,observations,links,losses=[],now=Date.now()){
+ const plotId=str(input.plotId,100),cycle=str(input.cycle,80),at=Number(input.at),reason=str(input.reason,200),key=cycleKey({plotId,cycle});
+ if(input.confirmed!==true||!plots.some(p=>p.id===plotId)||!Number.isFinite(at)||at<=0||at>now||links.some(l=>cycleKey(l)===key)||losses.some(l=>cycleKey(l)===key)||losses.length>=5000)throw Error('Confirm a distinct unclosed planting cycle and actual loss time');
+ const evidence=observations.filter(o=>cycleKey(o)===key&&o.at<=at&&['Planted','Growing','Mature'].includes(o.stage)&&o.berry&&norm(o.berry)!=='unknown'),berries=new Set(evidence.map(o=>norm(o.berry)));
+ if(berries.size!==1)throw Error('A known, unambiguous planted berry is required before recording loss');
+ return [...losses,{plotId,cycle,at,berry:evidence[0].berry,reason}];
+}
+function outcomes(plots,observations,links,harvests,losses=[],{region='',location='',berry=''}={}){
+ const scoped=new Map(plots.filter(p=>(!region||norm(p.region)===norm(region))&&(!location||norm(p.location)===norm(location))).map(p=>[p.id,p])),cycles=new Map(),by=new Map(),harvestBy=new Map(harvests.map(h=>[harvestKey(h),h]));
+ for(const o of observations){if(!scoped.has(o.plotId)||!['Planted','Growing','Mature'].includes(o.stage)||!o.berry||norm(o.berry)==='unknown')continue;const k=cycleKey(o),c=cycles.get(k)||{plotId:o.plotId,cycle:o.cycle,berries:new Map(),first:o.at};c.berries.set(norm(o.berry),o.berry);c.first=Math.min(c.first,o.at);cycles.set(k,c)}
+ const linksBy=new Map(),lossBy=new Map(),used=new Map();
+ for(const l of links){const k=cycleKey(l);if(!linksBy.has(k))linksBy.set(k,[]);linksBy.get(k).push(l);used.set(l.harvestKey,(used.get(l.harvestKey)||0)+1)}
+ for(const l of losses){const k=cycleKey(l);if(!lossBy.has(k))lossBy.set(k,[]);lossBy.get(k).push(l)}
+ let ambiguous=0;
+ for(const [k,c] of cycles){if(c.berries.size!==1){ambiguous++;continue}const [name,label]=[...c.berries][0];if(berry&&norm(berry)!==name)continue;const r=by.get(name)||{berry:label,observedCycles:0,successes:0,losses:0,unresolved:0,total:0,min:null,max:null};r.observedCycles++;
+ const ls=linksBy.get(k)||[],fs=lossBy.get(k)||[],p=scoped.get(c.plotId);let quantity=null;
+ if(ls.length===1&&!fs.length&&used.get(ls[0].harvestKey)===1){const h=harvestBy.get(ls[0].harvestKey);if(h&&norm(h.berry)===name&&norm(h.region)===norm(p.region)&&norm(h.location)===norm(p.location)&&h.at>=c.first&&Number.isSafeInteger(h.quantity)&&h.quantity>0){quantity=h.quantity;r.successes++}}
+ else if(fs.length===1&&!ls.length&&norm(fs[0].berry)===name&&fs[0].at>=c.first){quantity=0;r.losses++}
+ if(quantity===null)r.unresolved++;else{r.total+=quantity;r.min=r.min===null?quantity:Math.min(r.min,quantity);r.max=r.max===null?quantity:Math.max(r.max,quantity)}
+ by.set(name,r)}
+ return {ambiguous,rows:[...by.values()].map(r=>{const closed=r.successes+r.losses;return {...r,cycles:closed,average:closed?r.total/closed:null,lossRate:closed?r.losses/closed:null,region,location,sample:'closed outcomes'}})};
+}
 function applyYield(crop,stat,mode='average'){
  if(!stat||!Number.isSafeInteger(stat.cycles)||stat.cycles<1||!['average','minimum','maximum'].includes(mode)||typeof stat.berry!=='string'||!stat.berry.trim())throw Error('Choose a measured yield');
  if(crop.name&&norm(crop.name)!==norm(stat.berry))throw Error('Crop name must match the measured berry');
@@ -42,8 +65,8 @@ function applyYield(crop,stat,mode='average'){
  const plots=Number(crop.plots??10),extract=Number(crop.extract??0);if(!Number.isSafeInteger(plots)||plots<1||!Number.isSafeInteger(extract)||extract<0)throw Error('Invalid plot or extraction quantity');
  const maximum=Math.floor(plots*value+1e-9);
  if(extract>maximum)throw Error('Reduce reserved extraction to '+maximum+' berries or less before applying this yield');
- return {...crop,berryYield:value,yieldEvidence:{berry:stat.berry,cycles:stat.cycles,mode,region:stat.region||'',location:stat.location||'',value}};
+ return {...crop,berryYield:value,yieldEvidence:{berry:stat.berry,cycles:stat.cycles,mode,sample:stat.sample||'successful harvests',region:stat.region||'',location:stat.location||'',value}};
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield};
+return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
