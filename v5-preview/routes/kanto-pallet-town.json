@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:pallet-town",
+  "region": "Kanto",
+  "name": "Pallet Town",
+  "source": {
+    "title": "Pallet Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pallet_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pallet_Town&oldid=65272",
+    "pageLastEdited": "2026-07-09",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pallet_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 1",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 21",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "oak-balls",
+      "name": "Poké Ball",
+      "location": "Oak's lab; return his parcel",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "oak-dex",
+      "name": "Pokédex",
+      "location": "Oak's lab; parcel delivery",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "daisy-map",
+      "name": "Town Map",
+      "location": "Daisy at rival's home; parcel delivered",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:pallet-gary-first",
+      "name": "Rival Gary",
+      "listedReward": 960,
+      "rematchListed": false,
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Bulbasaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Charmander"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Squirtle"
+          ]
+        }
+      ],
+      "teamStatus": "Source-listed first battle; starter-dependent",
+      "rewardStatus": "Listed story reward; verify in game"
+    }
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+}

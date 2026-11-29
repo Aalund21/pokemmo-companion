@@ -33,3 +33,12 @@ test('objective coverage distinguishes missing, completed, reviewed and duplicat
  let q=A.objectiveCoverage([r],[m],{[key('c')]:true},T);assert.equal(q.regions[0].reviewed,1);assert.equal(q.regions[0].needsReview,1);assert.equal(q.regions[0].unmapped,1);assert.equal(q.regions[0].completed,1);assert.equal(q.rows[2].done,true);assert.equal(q.rows[2].status,'Not mapped');
  m.markers.push({...m.markers[0]});q=A.objectiveCoverage([r],[m],{[key('a')]:true},T);assert.equal(q.invalidLinks.length,2);assert.equal(q.rows[0].status,'Conflicting or invalid link');assert.equal(q.regions[0].reviewed,0);assert.equal(A.mappedObjectives([r],[m],{[key('a')]:true})[0].done,false);
 });
+
+test('cross-region walkthrough records cover all five regions and preserve distinct regional route identities',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ assert.equal(new Set(routes.map(r=>r.region)).size,5);
+ const ids=['kanto:pallet-town','johto:new-bark-town','hoenn:littleroot-town','sinnoh:sandgem-town'],newRows=ids.map(id=>routes.find(r=>r.id===id));assert.equal(newRows.reduce((n,r)=>n+r.items.length,0),17);assert.equal(newRows.reduce((n,r)=>n+r.connections.length,0),8);
+ assert.equal(newRows[0].trainers[0].teamVariants.length,3);assert.equal(newRows[1].items.find(x=>x.kind==='hidden').name,'Potion');assert.equal(newRows[2].items.find(x=>x.name==='Poké Ball').quantity,5);assert.equal(newRows[3].items.find(x=>x.name==='TM - Return').kind,'gift');
+ for(const r of newRows){assert.equal(r.map.coordinates,null);const file=JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'));assert.equal(JSON.stringify(r),JSON.stringify(file))}
+ const g=A.connections(routes);assert.equal(g.edges.find(x=>x.from==='kanto:pallet-town'&&x.name==='Route 1').to,null);
+});

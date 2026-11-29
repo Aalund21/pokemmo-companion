@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:littleroot-town",
+  "region": "Hoenn",
+  "name": "Littleroot Town",
+  "source": {
+    "title": "Littleroot Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Littleroot_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
+    "pageLastEdited": "2026-06-23",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Littleroot_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 101",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mom-amulet",
+      "name": "Amulet Coin",
+      "location": "Mother at home; Balance Badge earned",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "rival-balls",
+      "name": "Poké Ball",
+      "location": "Rival at Birch's lab; after Pokédex",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "birch-dex",
+      "name": "Pokédex",
+      "location": "Birch's lab; after rival battle",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mom-shoes",
+      "name": "Running Shoes",
+      "location": "Mother; after Pokédex",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "home-ticket",
+      "name": "S.S. Ticket",
+      "location": "Home; after Elite Four",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+}

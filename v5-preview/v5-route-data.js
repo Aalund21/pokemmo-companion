@@ -1030,5 +1030,352 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "External source only; no coordinates verified"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "kanto:pallet-town",
+  "region": "Kanto",
+  "name": "Pallet Town",
+  "source": {
+    "title": "Pallet Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pallet_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pallet_Town&oldid=65272",
+    "pageLastEdited": "2026-07-09",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pallet_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 1",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 21",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "oak-balls",
+      "name": "Poké Ball",
+      "location": "Oak's lab; return his parcel",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "oak-dex",
+      "name": "Pokédex",
+      "location": "Oak's lab; parcel delivery",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "daisy-map",
+      "name": "Town Map",
+      "location": "Daisy at rival's home; parcel delivered",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:pallet-gary-first",
+      "name": "Rival Gary",
+      "listedReward": 960,
+      "rematchListed": false,
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Bulbasaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Charmander"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Squirtle"
+          ]
+        }
+      ],
+      "teamStatus": "Source-listed first battle; starter-dependent",
+      "rewardStatus": "Listed story reward; verify in game"
+    }
+  ],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "johto:new-bark-town",
+  "region": "Johto",
+  "name": "New Bark Town",
+  "source": {
+    "title": "New Bark Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/New_Bark_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=New_Bark_Town&oldid=60741",
+    "pageLastEdited": "2026-05-03",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/New_Bark_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 29",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 27",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "elm-potions",
+      "name": "Potion",
+      "location": "Elm's assistant; after starter selection",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "silver-potion",
+      "name": "Potion",
+      "location": "Previous position of Silver",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "mom-pokegear",
+      "name": "Pokégear",
+      "location": "Mother; after receiving starter",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "elm-everstone",
+      "name": "Everstone",
+      "location": "Show Elm the Togepi from Mystery Egg",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "elm-master-ball",
+      "name": "Master Ball",
+      "location": "Elm; eight Johto badges",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "elm-ticket",
+      "name": "S.S. Ticket",
+      "location": "Elm; after Hall of Fame",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:littleroot-town",
+  "region": "Hoenn",
+  "name": "Littleroot Town",
+  "source": {
+    "title": "Littleroot Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Littleroot_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
+    "pageLastEdited": "2026-06-23",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Littleroot_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 101",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mom-amulet",
+      "name": "Amulet Coin",
+      "location": "Mother at home; Balance Badge earned",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "rival-balls",
+      "name": "Poké Ball",
+      "location": "Rival at Birch's lab; after Pokédex",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "birch-dex",
+      "name": "Pokédex",
+      "location": "Birch's lab; after rival battle",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "mom-shoes",
+      "name": "Running Shoes",
+      "location": "Mother; after Pokédex",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "home-ticket",
+      "name": "S.S. Ticket",
+      "location": "Home; after Elite Four",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:sandgem-town",
+  "region": "Sinnoh",
+  "name": "Sandgem Town",
+  "source": {
+    "title": "Sandgem Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sandgem_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sandgem_Town&oldid=60838",
+    "pageLastEdited": "2026-05-03",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sandgem_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 202",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 201",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 219",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "rowan-dex",
+      "name": "Pokédex",
+      "location": "Rowan's research lab",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "rowan-return",
+      "name": "TM - Return",
+      "location": "Rowan; after leaving lab",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "oak-national",
+      "name": "National Pokédex",
+      "location": "Oak; completion of Sinnoh Pokédex",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
 }
 ];

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:new-bark-town",
+  "region": "Johto",
+  "name": "New Bark Town",
+  "source": {
+    "title": "New Bark Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/New_Bark_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=New_Bark_Town&oldid=60741",
+    "pageLastEdited": "2026-05-03",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/New_Bark_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 29",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 27",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "elm-potions",
+      "name": "Potion",
+      "location": "Elm's assistant; after starter selection",
+      "quantity": 5,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "silver-potion",
+      "name": "Potion",
+      "location": "Previous position of Silver",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "mom-pokegear",
+      "name": "Pokégear",
+      "location": "Mother; after receiving starter",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "elm-everstone",
+      "name": "Everstone",
+      "location": "Show Elm the Togepi from Mystery Egg",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "elm-master-ball",
+      "name": "Master Ball",
+      "location": "Elm; eight Johto badges",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "elm-ticket",
+      "name": "S.S. Ticket",
+      "location": "Elm; after Hall of Fame",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+}

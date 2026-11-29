@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:sandgem-town",
+  "region": "Sinnoh",
+  "name": "Sandgem Town",
+  "source": {
+    "title": "Sandgem Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sandgem_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sandgem_Town&oldid=60838",
+    "pageLastEdited": "2026-05-03",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sandgem_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 202",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 201",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 219",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "rowan-dex",
+      "name": "Pokédex",
+      "location": "Rowan's research lab",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "rowan-return",
+      "name": "TM - Return",
+      "location": "Rowan; after leaving lab",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "oak-national",
+      "name": "National Pokédex",
+      "location": "Oak; completion of Sinnoh Pokédex",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "coverage": {
+    "items": "Selected source-listed entries; in-game completeness unverified",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "Source link only; no coordinates verified"
+  }
+}
