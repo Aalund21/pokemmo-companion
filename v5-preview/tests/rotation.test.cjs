@@ -57,3 +57,19 @@ test('rotation uses action-specific durations for cash completion and exclusive 
 test('farm efficiency distinguishes cash, seed value, elapsed time and actual planned work',()=>{const result={cash:10000,netSeedValue:-2000,completed:2,schedule:{activeMinutes:40,overlap:0}};let e=api.efficiency(result,24,20,1000);if(e.cash!==9000||e.net!==7000||e.activeMinutes!==60||e.cashPerActiveHour!==9000||e.netPerActiveHour!==7000||e.netPerElapsedHour!==7000/24)throw Error('Efficiency mismatch');if(api.efficiency({...result,schedule:{activeMinutes:40,overlap:1}},24).netPerActiveHour!==null||api.efficiency({...result,schedule:null},24).cashPerActiveHour!==null||api.efficiency({...result,completed:0},24).netPerActiveHour!==null)throw Error('Invalid rate accepted')});
 
 test('full rotation external seed requirements include chronological recycling and exclude stock twice',()=>{const v=(a=0,b=0)=>[a,b,0,0,0,0,0,0,0,0],c={name:'A',plots:1,hours:10,recipe:v(2),berryYield:4,extract:1,seedYield:v(1),berryPrice:100,start:0},base={crops:[c],stock:v(2),prices:v(10),horizonHours:30,plotCapacity:2};const x=api.simulate(base),z=api.simulate({...base,stock:v()});if(x.externalRequired[0]!==4||x.purchased[0]!==2||z.purchased[0]!==4||z.externalRequired[0]!==4)throw Error('External requirement incorrect');const y=api.simulate({...base,crops:[{...c,seedYield:v(0,2)},{...c,name:'B',recipe:v(0,2),seedYield:v(),start:10}],horizonHours:20});if(y.externalRequired[1]!==0||y.externalRequired[0]!==4)throw Error('Chronological recycled seeds incorrect');});
+
+test('existing calendar reservations apply to all forecast crops regardless of exclusive mode',()=>{
+ const S=require('../v5-berry-schedule.js'),assert=require('node:assert/strict'),M=60000,start=new Date(2026,10,2,8).getTime(),v=(n=0)=>[n,0,0,0,0,0,0,0,0,0],crop={name:'A',plots:1,hours:4,start:0,recipe:v(2),berryYield:4,extract:1,seedYield:v(2),berryPrice:100,care:{water:'1-2',initial:true,maxGap:12,wilt:4}},base={crops:[crop],stock:v(2),prices:v(10),horizonHours:24,plotCapacity:2,startAt:new Date(start).toISOString()},saved={week:Array(7).fill('08:00-14:00'),duration:10,buffer:0},events=[{cat:'Tasks',at:start,minutes:30},{cat:'Watering',at:start+60*M},{cat:'Battles',at:start+30*M,minutes:120},{cat:'Tasks',at:start-60*M,minutes:30}];
+ const a=api.calendarAvailability(base,saved,events,S);
+ assert.deepEqual(a.blocked,[[start,start+30*M],[start+60*M,start+75*M]]);
+ for(const resolveConflicts of [true,false]){
+ const r=api.simulate({...base,availability:{...a,resolveConflicts}},S);
+ assert.equal(r.completed,1);assert.equal(r.schedule.calendarReservations,2);
+ assert.equal(r.schedule.visits[0].at,start+30*M);
+ assert.ok(r.schedule.visits.every(v=>a.blocked.every(([lo,hi])=>v.at>=hi||v.at+v.minutes*M<=lo)));
+ }
+ const restricted=api.simulate({...base,availability:{...a,week:Array(7).fill('08:00-08:30,09:00-09:10,12:00-12:10')}},S);
+ assert.equal(restricted.completed,0);assert.equal(restricted.cash,0);
+ assert.throws(()=>api.simulate({...base,availability:{...a,blocked:[[start,start]]}},S),/calendar reservations/);
+ const ranked=api.compareAllocations({...base,availability:a},S);assert.ok(ranked.rows.some(x=>x.completed>0));
+});

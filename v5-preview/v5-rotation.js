@@ -4,13 +4,19 @@ const V5Rotation=(function farmRotation(){
  const num=(x,min=0,max=1e9)=>{if(x===''||x===null||x===undefined||!Number.isFinite(+x)||+x<min||+x>max)throw Error('Invalid numeric value');return +x};
  const int=(x,min,max)=>{let y=num(x,min,max);if(!Number.isInteger(y))throw Error('Expected whole number');return y};
  const vector=(v,check)=>{if(!Array.isArray(v)||v.length!==n)throw Error('Ten seed types required');return v.map(check)};
+function calendarAvailability(rotation,saved,events,S,resolveConflicts=rotation.resolveConflicts!==false){
+ const startAt=Date.parse(rotation.startAt),end=startAt+Number(rotation.horizonHours)*3600000;
+ const blocked=Number.isFinite(startAt)&&Number.isFinite(end)&&end>startAt?events.filter(e=>['Watering','Harvest','Tasks'].includes(e.cat)&&Number.isFinite(e.at)&&e.at>0&&e.at<end).map(e=>[e.at,e.at+S.taskMinutes(e,15)*60000]).filter(x=>x[1]>startAt).sort((a,b)=>a[0]-b[0]||a[1]-b[1]):[];
+ return {week:saved.week||Array(7).fill(''),duration:saved.duration??10,durations:saved.durations,buffer:saved.buffer??30,startAt,resolveConflicts,blocked};
+}
 function scheduledCycles(rows,horizon,settings,S){
  if(!S?.plan)throw Error('Availability planner unavailable');
  const H=3600000,M=60000,start=Number(settings.startAt),end=start+horizon*H;
  if(!Number.isFinite(start)||start<=0||!Number.isFinite(end)||end>8640000000000000)throw Error('Choose a valid rotation start time');
  const duration=int(settings.duration??10,1,120),durations=S.visitDurations(duration,settings.durations),buffer=int(settings.buffer??30,0,120);
  S.availability(settings.week);
- let events=[],visits=[],unplanned=[],count=0;const exclusive=settings.resolveConflicts===true,reserved=[];
+ const external=settings.blocked??[];if(!Array.isArray(external)||external.length>2000||external.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isFinite)||x[0]>=x[1]))throw Error('Invalid existing calendar reservations');
+ let events=[],visits=[],unplanned=[],count=0;const exclusive=settings.resolveConflicts===true,reserved=external.map(x=>x.slice());
  for(let i=0;i<rows.length;i++){
   const r=rows[i],c=r.care;
   if(!c||typeof c.water!=='string'||typeof c.initial!=='boolean')throw Error('Configure watering assumptions for '+r.name+' before using availability mode');
@@ -19,7 +25,7 @@ function scheduledCycles(rows,horizon,settings,S){
   while(ready+r.hours*H+durations.harvest*M<=end){
    if(count>=120)throw Error('Availability mode supports up to 120 completed batches; shorten horizon or reduce crops');
    let horizonDays=Math.max(1,Math.min(7,(end-ready)/86400000));
-   const result=S.plan({week:settings.week,start:ready,horizon:horizonDays,duration,durations,buffer,growth:r.hours,water:c.water,initial:c.initial,maxGap,wilt,limit:1,order:'completion',blocked:exclusive?reserved:[]});
+   const result=S.plan({week:settings.week,start:ready,horizon:horizonDays,duration,durations,buffer,growth:r.hours,water:c.water,initial:c.initial,maxGap,wilt,limit:1,order:'completion',blocked:exclusive?reserved:external});
    const b=result.choices[0];
    if(!b||b.harvest+durations.harvest*M>end){unplanned.push({crop:r.name,readyAt:ready,reason:'No modeled full care and harvest cycle fits the remaining search window'});break}
    const plant=(b.plant-start)/H,harvest=(b.harvest+durations.harvest*M-start)/H;
@@ -31,7 +37,7 @@ function scheduledCycles(rows,horizon,settings,S){
  }
  visits.sort((a,b)=>a.at-b.at);
  let overlap=0,latest=-Infinity;for(const v of visits){if(v.at<latest)overlap++;latest=Math.max(latest,v.at+v.minutes*M)}
- return {events,visits,overlap,unplanned,exclusive,activeMinutes:visits.reduce((n,v)=>n+v.minutes,0)};
+ return {events,visits,overlap,unplanned,exclusive,calendarReservations:external.length,activeMinutes:visits.reduce((n,v)=>n+v.minutes,0)};
 }
  function simulate({crops,stock,prices,horizonHours,fee=0,tool=0,plotCapacity=156,availability=null},scheduler=null){
   const horizon=int(horizonHours,1,720),capacity=int(plotCapacity,1,100000);fee=num(fee,0,100);tool=num(tool);
@@ -45,7 +51,7 @@ function scheduledCycles(rows,horizon,settings,S){
    else{active+=r.plots;peak=Math.max(peak,active);if(active>capacity)throw Error('Plot capacity exceeded at hour '+e.time);let buy=0;for(let i=0;i<n;i++){let need=r.recipe[i]*r.plots,short=Math.max(0,need-seeds[i]);if(short&&firstShortage===null)firstShortage=e.time;purchased[i]+=short;spent[i]+=need;externalRequired[i]=Math.max(externalRequired[i],spent[i]-produced[i]);seeds[i]+=short-need;buy+=short*costs[i]}flow.seedCost=buy;buyCost+=buy;cash-=buy}
    cashFlows.push(flow);if(history.length<100)history.push({hour:e.time,crop:r.name,type:e.type,cash,active});
   }
-  return {schedule:timed?{visits:timed.visits,overlap:timed.overlap,unplanned:timed.unplanned,exclusive:timed.exclusive,activeMinutes:timed.activeMinutes}:null,rows,stockEnd:seeds,purchased,spent,produced,externalRequired,firstShortage,peak,cash,revenue,buyCost,toolCost,netSeedValue:seeds.reduce((s,x,i)=>s+(x-stock[i])*costs[i],0),history,cashFlows,historyTruncated:events.length>100,completed:rows.reduce((s,x)=>s+x.cycles,0),noPurchases:purchased.every(x=>x===0)};
+  return {schedule:timed?{visits:timed.visits,overlap:timed.overlap,unplanned:timed.unplanned,exclusive:timed.exclusive,calendarReservations:timed.calendarReservations,activeMinutes:timed.activeMinutes}:null,rows,stockEnd:seeds,purchased,spent,produced,externalRequired,firstShortage,peak,cash,revenue,buyCost,toolCost,netSeedValue:seeds.reduce((s,x,i)=>s+(x-stock[i])*costs[i],0),history,cashFlows,historyTruncated:events.length>100,completed:rows.reduce((s,x)=>s+x.cycles,0),noPurchases:purchased.every(x=>x===0)};
  }
 function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchases=false}={}){
  if(!['cash','stock'].includes(objective))throw Error('Invalid allocation objective');
@@ -99,6 +105,6 @@ function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchase
  const reason=!schedule?'Availability-based schedule required':schedule.overlap?'Overlapping visits: resolve conflicts first':!result.completed?'No completed batches':!active?'No active time recorded':null;
  return {cash,stockChange,net,activeMinutes:active,extraMinutes:minutes,extraCost:cost,horizonHours:horizon,cashPerElapsedHour:cash/horizon,netPerElapsedHour:net/horizon,cashPerActiveHour:reason?null:cash*60/active,netPerActiveHour:reason?null:net*60/active,reason};
 }
- return {simulate,compareAllocations,efficiency};
+ return {simulate,compareAllocations,efficiency,calendarAvailability};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Rotation;
