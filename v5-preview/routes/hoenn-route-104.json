@@ -466,5 +466,21 @@
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Petalburg City",
+      "to": "Rustboro City",
+      "via": "Petalburg Woods",
+      "requires": [],
+      "note": "North and south land sections are separated by the woods."
+    },
+    {
+      "from": "Rustboro City",
+      "to": "Petalburg City",
+      "via": "Petalburg Woods",
+      "requires": [],
+      "note": "North and south land sections are separated by the woods."
+    }
+  ]
 }

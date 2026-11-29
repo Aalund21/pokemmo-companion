@@ -84,5 +84,25 @@
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Viridian City",
+      "to": "Pewter City",
+      "via": "Viridian Forest",
+      "requires": [
+        "Cut"
+      ],
+      "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+    },
+    {
+      "from": "Pewter City",
+      "to": "Viridian City",
+      "via": "Viridian Forest",
+      "requires": [
+        "Cut"
+      ],
+      "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+    }
+  ]
 }

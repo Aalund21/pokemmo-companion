@@ -14,14 +14,14 @@ function connections(routes){
  }
  return {byId,edges,missing:[...missing.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name))};
 }
-function referencePath(routes,from,to,{available=null}={}){
+function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
  const g=connections(routes);if(!g.byId.has(from)||!g.byId.has(to))throw Error('Choose sourced start and destination areas');
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access selection');
  const access=available===null?null:new Set(available),adj=new Map();
  for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!access.has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}
- const seen=new Set([from]),queue=[{id:from,steps:[]}];
- for(let i=0;i<queue.length;i++){const cur=queue[i];if(cur.id===to)return {status:'Source-listed chain',steps:cur.steps,required:[...new Set(cur.steps.flatMap(e=>e.requires||[]))],unknownRequirements:cur.steps.some(e=>e.requires===null)};for(const e of adj.get(cur.id)||[]){if(seen.has(e.to))continue;seen.add(e.to);queue.push({id:e.to,steps:[...cur.steps,e]})}}
- return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false};
+ const seen=new Set([JSON.stringify([null,from])]),queue=[{id:from,prev:null,steps:[],throughWarnings:[]}];
+ for(let i=0;i<queue.length;i++){const cur=queue[i];if(cur.id===to)return {status:'Source-listed chain',steps:cur.steps,required:[...new Set(cur.steps.flatMap(e=>e.requires||[]))],unknownRequirements:cur.steps.some(e=>e.requires===null),throughWarnings:cur.throughWarnings};for(const e of adj.get(cur.id)||[]){const key=JSON.stringify([cur.id,e.to]);if(seen.has(key)||e.to===cur.prev)continue;const r=g.byId.get(cur.id),previous=g.byId.get(cur.prev),next=g.byId.get(e.to),review=(r.throughReview||[]).find(x=>previous&&next&&norm(x.from)===norm(previous.name)&&norm(x.to)===norm(next.name));if(review&&avoidUnreviewedThrough)continue;seen.add(key);queue.push({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires:review.requires,note:review.note}]:cur.throughWarnings})}}
+ return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
 }
 function checkpoint(routes,key){
  let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;

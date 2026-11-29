@@ -126,3 +126,11 @@ test('Violet, Rustboro and Dreamyard preserve floor and source restrictions',()=
  assert.equal(A.requirementStatus(rows[0].items[0],[]).status,'Listed field access missing');assert.equal(rows[1].trainers[0].teamVariants.length,3);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('known split areas flag intermediate forest crossings and strict review excludes unverified shortcuts',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ let q=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city');assert.equal(q.throughWarnings.length,1);assert.equal(q.throughWarnings[0].via,'Petalburg Woods');assert.equal(A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true}).status,'No sourced chain');
+ q=A.referencePath(routes,'kanto:viridian-city','kanto:pewter-city');assert.equal(q.throughWarnings[0].via,'Viridian Forest');assert.equal(q.throughWarnings[0].requires[0],'Cut');
+ assert.equal(A.referencePath(routes,'kanto:route-2','kanto:pewter-city').throughWarnings.length,0);
+ assert.equal(A.referencePath(routes,'hoenn:rustboro-city','hoenn:petalburg-city').throughWarnings.length,1);
+});

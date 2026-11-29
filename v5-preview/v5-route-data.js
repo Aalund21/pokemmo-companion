@@ -2427,7 +2427,27 @@ const V5Routes=[
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Viridian City",
+      "to": "Pewter City",
+      "via": "Viridian Forest",
+      "requires": [
+        "Cut"
+      ],
+      "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+    },
+    {
+      "from": "Pewter City",
+      "to": "Viridian City",
+      "via": "Viridian Forest",
+      "requires": [
+        "Cut"
+      ],
+      "note": "Forest route or Cut bypass; exact portal chain not reviewed."
+    }
+  ]
 },
 {
   "schemaVersion": 1,
@@ -2897,7 +2917,23 @@ const V5Routes=[
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Petalburg City",
+      "to": "Rustboro City",
+      "via": "Petalburg Woods",
+      "requires": [],
+      "note": "North and south land sections are separated by the woods."
+    },
+    {
+      "from": "Rustboro City",
+      "to": "Petalburg City",
+      "via": "Petalburg Woods",
+      "requires": [],
+      "note": "North and south land sections are separated by the woods."
+    }
+  ]
 },
 {
   "schemaVersion": 1,
