@@ -46,3 +46,16 @@ function evTests(api){
  bad(()=>api.exactEncounters(253,o));bad(()=>api.exactEncounters(10,o,3));
 }
 test('EV budget and exact encounter combinations',()=>evTests(api));
+
+function extractionTests(A){
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Mismatch '+JSON.stringify(a)+' != '+JSON.stringify(b))};
+ const bad=f=>{let t=false;try{f()}catch{t=true}if(!t)throw Error('Expected rejection')};
+ const base={plots:10,recipe:[2,1],stock:[20,10],seedYield:[2,1],berryYield:5,price:100,seedPrices:[100,100],tool:5,fee:0,hours:24};
+ let r=A.extractionOptions(base);eq(r.harvest,50);eq(r.optimal.extract,10);eq(r.optimal.sell,40);eq(r.optimal.repeatCash,3950);eq(r.sellAll.repeatCash,2000);eq(r.improvement,1950);eq(r.selfSufficient.extract,10);eq(r.sustainabilityCost,0);
+ r=A.extractionOptions({...base,seedPrices:[10,10]});eq(r.optimal.extract,0);eq(r.selfSufficient.extract,10);eq(r.sustainabilityCost,750);
+ r=A.extractionOptions({...base,seedYield:[2,0]});eq(r.selfSufficient,null);eq(r.optimal.repeatBuy,[0,10]);
+ r=A.extractionOptions({...base,plots:1,recipe:[2,1],seedYield:[.5,.25],berryYield:4.9,price:0,tool:0});eq(r.harvest,4);eq(r.selfSufficient.extract,4);eq(r.optimal.produced,[2,1]);
+ r=A.extractionOptions({...base,price:0,tool:0,seedPrices:[0,0]});eq(r.optimal.extract,0);
+ bad(()=>A.extractionOptions({...base,plots:100000,berryYield:2}));bad(()=>A.extractionOptions({...base,seedYield:[-1,1]}));
+}
+test('exact berry extraction and self-sufficient alternatives',()=>extractionTests(api));

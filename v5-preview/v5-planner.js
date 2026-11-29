@@ -59,8 +59,24 @@ function compareOwnedBuild(mon,speciesId,build){
  if(!valid(mon.iv,31)||!valid(mon.ev,252)||!valid(build.iv,31)||!valid(build.ev,252))throw Error('Invalid IV or EV data');
  return {id:mon.object_id,natureMatches:mon.nature_name===build.nature,iv:build.iv.map((target,i)=>({target,current:mon.iv[i],matches:target===mon.iv[i]})),ev:build.ev.map((target,i)=>({target,current:mon.ev[i],change:target-mon.ev[i]}))};
 }
-function farm({plots,recipe,stock,seedYield,berryYield,price,seedPrices,tool,fee,hours,harvestForSeed=0}){plots=integer(plots,1,100000);const n=recipe.length;if(!n||![stock,seedYield,seedPrices].every(a=>Array.isArray(a)&&a.length===n))throw Error('Seed vectors must match');recipe=recipe.map(x=>integer(x,0,3));if(![2,3].includes(recipe.reduce((a,b)=>a+b,0)))throw Error('Recipe needs two or three seeds');stock=stock.map(x=>integer(x,0,100000000));seedYield=seedYield.map(nonneg);seedPrices=seedPrices.map(nonneg);berryYield=nonneg(berryYield);price=nonneg(price);tool=nonneg(tool);fee=nonneg(fee);hours=nonneg(hours);if(!hours||fee>100)throw Error('Invalid duration or fee');const harvest=plots*berryYield;harvestForSeed=integer(harvestForSeed,0,Math.floor(harvest));const needs=recipe.map(x=>x*plots),produced=seedYield.map(x=>Math.floor(x*harvestForSeed)),startBuy=needs.map((x,i)=>Math.max(0,x-stock[i])),repeatBuy=needs.map((x,i)=>Math.max(0,x-produced[i])),sumCost=a=>a.reduce((s,x,i)=>s+x*seedPrices[i],0),sales=(harvest-harvestForSeed)*price*(1-fee/100),net=sales-sumCost(needs)-harvestForSeed*tool+produced.reduce((s,x,i)=>s+Math.min(x,needs[i])*seedPrices[i],0);return {needs,produced,startBuy,repeatBuy,harvest,sales,startCash:sales-sumCost(startBuy)-harvestForSeed*tool,repeatCash:sales-sumCost(repeatBuy)-harvestForSeed*tool,net,perDay:net*24/hours,sustainable:repeatBuy.every(x=>x===0)}}
+function farm({plots,recipe,stock,seedYield,berryYield,price,seedPrices,tool,fee,hours,harvestForSeed=0}){plots=integer(plots,1,100000);const n=recipe.length;if(!n||![stock,seedYield,seedPrices].every(a=>Array.isArray(a)&&a.length===n))throw Error('Seed vectors must match');recipe=recipe.map(x=>integer(x,0,3));if(![2,3].includes(recipe.reduce((a,b)=>a+b,0)))throw Error('Recipe needs two or three seeds');stock=stock.map(x=>integer(x,0,100000000));seedYield=seedYield.map(nonneg);seedPrices=seedPrices.map(nonneg);berryYield=nonneg(berryYield);price=nonneg(price);tool=nonneg(tool);fee=nonneg(fee);hours=nonneg(hours);if(!hours||fee>100)throw Error('Invalid duration or fee');const harvest=Math.floor(plots*berryYield);harvestForSeed=integer(harvestForSeed,0,Math.floor(harvest));const needs=recipe.map(x=>x*plots),produced=seedYield.map(x=>Math.floor(x*harvestForSeed)),startBuy=needs.map((x,i)=>Math.max(0,x-stock[i])),repeatBuy=needs.map((x,i)=>Math.max(0,x-produced[i])),sumCost=a=>a.reduce((s,x,i)=>s+x*seedPrices[i],0),sales=(harvest-harvestForSeed)*price*(1-fee/100),net=sales-sumCost(needs)-harvestForSeed*tool+produced.reduce((s,x,i)=>s+Math.min(x,needs[i])*seedPrices[i],0);return {needs,produced,startBuy,repeatBuy,harvest,sales,startCash:sales-sumCost(startBuy)-harvestForSeed*tool,repeatCash:sales-sumCost(repeatBuy)-harvestForSeed*tool,net,perDay:net*24/hours,sustainable:repeatBuy.every(x=>x===0)}}
+function extractionOptions(input){
+ const base=farm({...input,harvestForSeed:0}),n=base.needs.length,harvest=base.harvest;
+ if(harvest>100000)throw Error('Exact extraction search supports up to 100,000 harvested berries; reduce batch size');
+ const yields=input.seedYield.map(nonneg),prices=input.seedPrices.map(nonneg),sale=nonneg(input.price)*(1-nonneg(input.fee)/100),tool=nonneg(input.tool);
+ let best=null,sustainable=null;
+ for(let count=0;count<=harvest;count++){
+  let missing=0,purchase=0;
+  for(let i=0;i<n;i++){const deficit=Math.max(0,base.needs[i]-Math.floor(yields[i]*count));missing+=deficit;purchase+=deficit*prices[i]}
+  const cash=(harvest-count)*sale-count*tool-purchase;
+  if(best===null||cash>best.cash+1e-8)best={count,cash};
+  if(!missing&&sustainable===null)sustainable={count,cash};
+ }
+ function summary(x){if(!x)return null;const r=farm({...input,harvestForSeed:x.count});return {extract:x.count,sell:harvest-x.count,repeatCash:r.repeatCash,startCash:r.startCash,produced:r.produced,repeatBuy:r.repeatBuy,sustainable:r.sustainable}}
+ const sellAll=summary({count:0}),optimal=summary(best),selfSufficient=summary(sustainable);
+ return {harvest,sellAll,optimal,selfSufficient,improvement:optimal.repeatCash-sellAll.repeatCash,sustainabilityCost:selfSufficient?optimal.repeatCash-selfSufficient.repeatCash:null};
+}
 function eventSeries({start,intervalDays,count},from,to){start=Number(start);intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');if(!intervalDays)count=1;return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to)}
-return {S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,eventSeries};
+return {S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
