@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:rustboro-city",
+  "region": "Hoenn",
+  "name": "Rustboro City",
+  "source": {
+    "title": "Rustboro City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Rustboro_City&oldid=65944",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 115",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 104",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 116",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "devon-exp",
+      "name": "Exp. Share",
+      "location": "Devon upper floor after letter delivery to Steven",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "fence-ball",
+      "name": "Great Ball",
+      "location": "Behind fence on northeast approach",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "apartment-ball",
+      "name": "Great Ball",
+      "location": "Southwest apartment boy",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "devon-ball",
+      "name": "Great Ball",
+      "location": "Devon employee after recovering goods",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "cutter-cut",
+      "name": "HM - Cut",
+      "location": "House west of Pokémon Center",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "stone-letter",
+      "name": "Letter",
+      "location": "Mr. Stone at Devon",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "stone-pokenav",
+      "name": "PokeNav",
+      "location": "Mr. Stone at Devon",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "school-claw",
+      "name": "Quick Claw",
+      "location": "Trainer school teacher",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "roxanne-tomb",
+      "name": "TM - Rock Tomb",
+      "location": "Defeat Roxanne",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:rustboro:rival",
+      "name": "Rival Brendan / May",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": "Taillow",
+          "level": 13
+        }
+      ],
+      "teamVariants": [
+        {
+          "starter": "Treecko",
+          "species": [
+            "Torchic",
+            "Taillow"
+          ]
+        },
+        {
+          "starter": "Torchic",
+          "species": [
+            "Mudkip",
+            "Taillow"
+          ]
+        },
+        {
+          "starter": "Mudkip",
+          "species": [
+            "Treecko",
+            "Taillow"
+          ]
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": false,
+      "location": "Near Mart after Devon Goods rescue",
+      "teamStatus": "Source-listed starter variants",
+      "rewardStatus": "Optional story battle reward"
+    }
+  ],
+  "navigationNotes": [
+    "Gym has a route bypassing trainers.",
+    "Ralts-for-Seedot NPC trade and Devon fossil revival are listed.",
+    "Wiki warns city encounter records were assigned incorrectly; do not infer encounter geometry from those rows."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}

@@ -114,3 +114,15 @@ test('new city and Johto references close additional routes without inferring co
  assert.equal(rows[0].trainers[0].rematchStages[0].listedReward,624);assert.equal(rows[0].items.find(x=>x.repeat==='Daily').name,'Blk Apricorn');assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='museum-seismic'),['Cut']).status,'Requirements unknown');assert.equal(rows[2].items.filter(x=>x.kind==='hidden').length,2);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
+
+test('Violet, Rustboro and Dreamyard preserve floor and source restrictions',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);
+ const rows=['johto:violet-city','hoenn:rustboro-city','unova:dreamyard'].map(id=>routes.find(r=>r.id===id));
+ assert.equal(rows.reduce((n,r)=>n+r.items.length,0),29);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),12);
+ assert.equal(A.referencePath(routes,'johto:route-31','johto:violet-city').steps.length,1);
+ assert.equal(A.referencePath(routes,'hoenn:route-104','hoenn:rustboro-city').steps.length,1);
+ assert.equal(A.referencePath(routes,'unova:striaton-city','unova:dreamyard').steps.length,1);
+ assert.equal(rows[2].connections.length,1);assert.equal(rows[2].items.filter(x=>x.floor==='B1F').length,4);assert.equal(rows[2].trainers.filter(x=>x.floor==='B1F').length,7);
+ assert.equal(A.requirementStatus(rows[0].items[0],[]).status,'Listed field access missing');assert.equal(rows[1].trainers[0].teamVariants.length,3);
+ for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
+});

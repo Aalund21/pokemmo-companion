@@ -4668,5 +4668,673 @@ const V5Routes=[
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }
+},
+{
+  "schemaVersion": 1,
+  "id": "johto:violet-city",
+  "region": "Johto",
+  "name": "Violet City",
+  "source": {
+    "title": "Violet City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Violet_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Violet_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 31",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Route 32",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 36",
+      "direction": "west",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "rock-hyper",
+      "name": "Hyper Potion",
+      "location": "Rock northeast of Pokémon Center",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "mart-egg",
+      "name": "Mystery Egg",
+      "location": "Mart NPC with glasses",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "nw-pp",
+      "name": "PP Up",
+      "location": "Northwest pond",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "trade-persim",
+      "name": "Persim Berry",
+      "location": "Held by Onix received for Bellsprout",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "gym-ball",
+      "name": "Poké Ball",
+      "location": "North of gym",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "ne-candy",
+      "name": "Rare Candy",
+      "location": "Northeast water",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "falkner-roost",
+      "name": "TM - Roost",
+      "location": "Defeat Falkner",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "yellow-apricorn",
+      "name": "Ylw Apricorn",
+      "location": "Tree south of Mart",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Defeat Li at Sprout Tower before challenging Falkner; Zephyr Badge enables field Rock Smash.",
+    "Gym glass perimeter can bypass two trainers.",
+    "Shard exchange near Pokémon Center yields berries; confirm individual recipes separately."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "hoenn:rustboro-city",
+  "region": "Hoenn",
+  "name": "Rustboro City",
+  "source": {
+    "title": "Rustboro City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Rustboro_City&oldid=65944",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 115",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 104",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 116",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "devon-exp",
+      "name": "Exp. Share",
+      "location": "Devon upper floor after letter delivery to Steven",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "fence-ball",
+      "name": "Great Ball",
+      "location": "Behind fence on northeast approach",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "apartment-ball",
+      "name": "Great Ball",
+      "location": "Southwest apartment boy",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "devon-ball",
+      "name": "Great Ball",
+      "location": "Devon employee after recovering goods",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "cutter-cut",
+      "name": "HM - Cut",
+      "location": "House west of Pokémon Center",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "stone-letter",
+      "name": "Letter",
+      "location": "Mr. Stone at Devon",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "stone-pokenav",
+      "name": "PokeNav",
+      "location": "Mr. Stone at Devon",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "school-claw",
+      "name": "Quick Claw",
+      "location": "Trainer school teacher",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "roxanne-tomb",
+      "name": "TM - Rock Tomb",
+      "location": "Defeat Roxanne",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:rustboro:rival",
+      "name": "Rival Brendan / May",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": "Taillow",
+          "level": 13
+        }
+      ],
+      "teamVariants": [
+        {
+          "starter": "Treecko",
+          "species": [
+            "Torchic",
+            "Taillow"
+          ]
+        },
+        {
+          "starter": "Torchic",
+          "species": [
+            "Mudkip",
+            "Taillow"
+          ]
+        },
+        {
+          "starter": "Mudkip",
+          "species": [
+            "Treecko",
+            "Taillow"
+          ]
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": false,
+      "location": "Near Mart after Devon Goods rescue",
+      "teamStatus": "Source-listed starter variants",
+      "rewardStatus": "Optional story battle reward"
+    }
+  ],
+  "navigationNotes": [
+    "Gym has a route bypassing trainers.",
+    "Ralts-for-Seedot NPC trade and Devon fossil revival are listed.",
+    "Wiki warns city encounter records were assigned incorrectly; do not infer encounter geometry from those rows."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+},
+{
+  "schemaVersion": 1,
+  "id": "unova:dreamyard",
+  "region": "Unova",
+  "name": "Dreamyard",
+  "source": {
+    "title": "Dreamyard — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dreamyard",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dreamyard",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Striaton City",
+      "direction": "west",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "east-defend",
+      "name": "X Defend",
+      "location": "East wall opening",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "south-potion",
+      "name": "Potion",
+      "location": "South end of upper ruins",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ],
+      "floor": "2F"
+    },
+    {
+      "id": "west-ball",
+      "name": "Poké Ball",
+      "location": "West grass",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "east-repel",
+      "name": "Repel",
+      "location": "East upper ruins",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ],
+      "floor": "2F"
+    },
+    {
+      "id": "stairs-heal",
+      "name": "Parlyz Heal",
+      "location": "Below upper-floor stairs",
+      "quantity": null,
+      "kind": "item",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "south-revive",
+      "name": "Revive",
+      "location": "Northwest of eastern stairs; postgame",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "gorm-swords",
+      "name": "TM - Swords Dance",
+      "location": "Gorm, south of eastern stairs; postgame",
+      "quantity": null,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "south-super",
+      "name": "Super Potion",
+      "location": "West of western stairs; postgame",
+      "quantity": null,
+      "kind": "item",
+      "requires": []
+    },
+    {
+      "id": "crate-awake-n",
+      "name": "Awakening",
+      "location": "Crate below north stairs",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "crate-awake-w",
+      "name": "Awakening",
+      "location": "Isolated western crate",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "sw-spoon",
+      "name": "TwistedSpoon",
+      "location": "Southwest corner",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "nw-dream",
+      "name": "TM - Dream Eater",
+      "location": "Northwest corner",
+      "quantity": null,
+      "kind": "item",
+      "requires": [],
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:dreamyard:eri",
+      "name": "Lass Eri",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        },
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "floor": "Ruins",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:joey",
+      "name": "Youngster Joey",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "floor": "Ruins",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:grunt-1",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "floor": "Ruins",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:grunt-2",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "floor": "Ruins",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:markus",
+      "name": "Scientist Markus",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:chan",
+      "name": "Scientist Chan",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:tommy",
+      "name": "Psychic Tommy",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:kathrine",
+      "name": "Scientist Kathrine",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:future",
+      "name": "Psychic Future",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 1568,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:luke",
+      "name": "Scientist Luke",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    },
+    {
+      "id": "npc:unova:dreamyard:rudolf",
+      "name": "Psychic Rudolf",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": false,
+      "floor": "B1F",
+      "teamStatus": "Species unresolved in source display",
+      "rewardStatus": "Listed reward, not verified current payout"
+    }
+  ],
+  "navigationNotes": [
+    "Cut opens the ruins; basement access follows the defeat of N and Ghetsis.",
+    "Basement trainers may require interaction rather than sight-line triggers; exact movement patterns unverified.",
+    "Source lists Friday Musharna; current availability requires in-game confirmation."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
 }
 ];

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:violet-city",
+  "region": "Johto",
+  "name": "Violet City",
+  "source": {
+    "title": "Violet City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Violet_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Violet_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 31",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Route 32",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 36",
+      "direction": "west",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "rock-hyper",
+      "name": "Hyper Potion",
+      "location": "Rock northeast of Pokémon Center",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "mart-egg",
+      "name": "Mystery Egg",
+      "location": "Mart NPC with glasses",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "nw-pp",
+      "name": "PP Up",
+      "location": "Northwest pond",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "trade-persim",
+      "name": "Persim Berry",
+      "location": "Held by Onix received for Bellsprout",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "gym-ball",
+      "name": "Poké Ball",
+      "location": "North of gym",
+      "quantity": 1,
+      "kind": "hidden",
+      "requires": []
+    },
+    {
+      "id": "ne-candy",
+      "name": "Rare Candy",
+      "location": "Northeast water",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "falkner-roost",
+      "name": "TM - Roost",
+      "location": "Defeat Falkner",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": []
+    },
+    {
+      "id": "yellow-apricorn",
+      "name": "Ylw Apricorn",
+      "location": "Tree south of Mart",
+      "quantity": 1,
+      "kind": "item",
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Defeat Li at Sprout Tower before challenging Falkner; Zephyr Badge enables field Rock Smash.",
+    "Gym glass perimeter can bypass two trainers.",
+    "Shard exchange near Pokémon Center yields berries; confirm individual recipes separately."
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Source-listed battles; unresolved species retained",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "No verified tile coordinates"
+  }
+}
