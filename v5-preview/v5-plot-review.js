@@ -155,6 +155,11 @@ function mapCompactBed(m,input,plots,maps=[]){
  next={...next,plotLinks:mapPlot(next,{plotId:p.plotId,col:x,row:y,accessCol:x+side*across[0],accessRow:y+side*across[1],confirmed:true},plots,maps)}}}
  return next.plotLinks;
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function orderedFarmTargets(rows,plots){
+ const by=new Map(plots.map(p=>[p.id,p]));
+ const key=x=>{const p=by.get(x.id),m=/^Row ([1-9]\d*) \/ Plot ([1-9]\d*)$/.exec(p?.position||'');return {group:JSON.stringify([x.point.mapId,p?.region,p?.location,p?.patch]),row:m?Number(m[1]):0,col:m?Number(m[2]):0}};
+ return rows.slice().sort((a,b)=>{const x=key(a),y=key(b);return x.group.localeCompare(y.group)||x.row-y.row||(x.row%2===0?y.col-x.col:x.col-y.col)||a.id.localeCompare(b.id)});
+}
+return {orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;

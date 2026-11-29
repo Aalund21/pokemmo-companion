@@ -111,6 +111,22 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
  const segments=[];for(const p of steps){let last=segments[segments.length-1];if(!last||last.mapId!==p.mapId){last={mapId:p.mapId,points:[]};segments.push(last)}last.points.push({col:p.col,row:p.row})}
  return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,crossings,completed:targets.length-omitted.length,total:targets.length,terrain:routeTerrain(maps,steps,now),validUntil:finish.validUntil};
 }
-return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncounters=false,now=Date.now()){
+ if(!Array.isArray(targets)||!targets.length||targets.length>200||new Set(targets.map(t=>t.id)).size!==targets.length||targets.some(t=>!t.id||typeof t.label!=='string'||!t.point))throw Error('Choose 1–200 distinct farming stops');
+ if(maps.reduce((n,m)=>n+m.tileGrid.cells.length,0)*targets.length>8000000)throw Error('Large navigation graph: select fewer plots or maps for this visit');
+ const route=(a,b)=>multiFind(maps,links,a,b,unlocked,avoid,avoidEncounters,now),finish=route(from,to);
+ if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length,crossings:[]};
+ const canFinish=new Map(targets.map(t=>[t.id,route(t.point,to).status==='Connected']));
+ function sweep(order){
+  let current=from,steps=[],legs=[],omitted=[],crossings=[];
+  function append(r,label,id=null){const offset=Math.max(0,steps.length-1);crossings.push(...(r.crossings||[]).map(x=>({...x,step:x.step+offset})));legs.push({id,label,steps:r.steps.length-1});steps.push(...(steps.length?r.steps.slice(1):r.steps))}
+  for(const t of order){if(!canFinish.get(t.id)){omitted.push({id:t.id,label:t.label,reason:'Cannot reach final destination after this stop'});continue}const r=route(current,t.point);if(r.status!=='Connected'){omitted.push({id:t.id,label:t.label,reason:'Unreachable in this sweep order'});continue}append(r,t.label,t.id);current=t.point}
+  append(route(current,to),'Final destination');const segments=[];for(const p of steps){let s=segments[segments.length-1];if(!s||s.mapId!==p.mapId){s={mapId:p.mapId,points:[]};segments.push(s)}s.points.push({col:p.col,row:p.row})}
+  return {status:omitted.length?'Partial farm route':'Connected',steps,legs,omitted,crossings,segments,completed:targets.length-omitted.length,total:targets.length,validUntil:finish.validUntil};
+ }
+ const a=sweep(targets),b=sweep(targets.slice().reverse()),best=b.completed>a.completed||b.completed===a.completed&&b.steps.length<a.steps.length?b:a;
+ return {...best,terrain:routeTerrain(maps,best.steps,now),strategy:'Ordered bed sweep (forward/reverse comparison)'};
+}
+return {farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
