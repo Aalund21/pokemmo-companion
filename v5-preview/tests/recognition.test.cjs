@@ -76,3 +76,14 @@ test('temporal consensus only recovers conflict pixels with repeated strong agre
  const e=frame(5,[230,10,10]);assert.equal(A.mosaicConsensus([a,b,c,d,e]).unresolved,1);
  const f=frame(6,[80,120,60]);f.data[3]=0;assert.equal(A.mosaicConsensus([a,b,c,f]).recovered,0);
 });
+
+test('earlier overlap detects inconsistent placement without changing accepted coordinates',()=>{
+ const assert=require('node:assert/strict'),w=32,h=32,frame=(seconds,x,y)=>{const data=new Uint8ClampedArray(w*h*4);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,v=(((i+x)*73856093)^((j+y)*19349663))>>>0;data.set([v&255,(v>>>8)&255,(v>>>16)&255,255],k)}return {width:w,height:h,seconds,x,y,data}},a=frame(1,0,0),b=frame(2,5,0),c=frame(3,1,0);
+ assert.equal(A.mosaicDrift([a],b,5,0).status,'No independent overlap');
+ const r=A.mosaicDrift([a,b],c,-4,0);assert.equal(r.status,'Independent overlaps consistent');assert.equal(r.x,1);assert.equal(r.checks[0].error,0);
+ assert.equal(A.mosaicDrift([a,b],c,3,0).status,'Possible alignment drift or scene change');assert.equal(b.x,5);
+});
+test('detailed mosaic retains measured source pixels and leaves conflicts transparent',()=>{
+ const assert=require('node:assert/strict'),w=16,h=16,frame=(seconds,x)=>{const data=new Uint8ClampedArray(w*h*4),detail=new Uint8ClampedArray(w*h*36);for(let i=0;i<data.length;i+=4)data.set([50,60,70,255],i);for(let i=0;i<detail.length;i+=4)detail.set([51,62,73,255],i);return {width:w,height:h,seconds,x,y:0,data,detail}},a=frame(1,0),b=frame(2,3);
+ b.detail.set([220,220,220,255],0);const r=A.detailedMosaic([a,b],3);assert.deepEqual([r.width,r.height],[57,48]);assert.equal(r.different,1);assert.equal(r.pixels[9*4+3],0);assert.deepEqual(Array.from(r.pixels.slice(0,4)),[51,62,73,255]);assert.throws(()=>A.detailedMosaic([a,{...b,detail:null}],3),/unavailable/);
+});

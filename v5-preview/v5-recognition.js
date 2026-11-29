@@ -180,6 +180,40 @@ function mosaicConsensus(frames){
  }
  return {...r,pixels,resolved,support,recovered,unresolved};
 }
-return {mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Independently check predicted overlap with older frames, without silently correcting coordinates.
+function mosaicDrift(frames,next,dx,dy){
+ if(!Array.isArray(frames)||!frames.length||frames.length>24||![dx,dy].every(Number.isInteger))throw Error('Invalid alignment history');
+ const last=frames.at(-1),x=last.x+dx,y=last.y+dy,checks=[];
+ if(next.width!==last.width||next.height!==last.height||next.data?.length!==last.data.length)throw Error('Frame scale changed');
+ for(const f of frames.slice(0,-1)){
+  const ax=x-f.x,ay=y-f.y,w=f.width,h=f.height,l=Math.max(0,ax),r=Math.min(w,w+ax),t=Math.max(0,ay),b=Math.min(h,h+ay);
+  if(r<=l||b<=t||(r-l)*(b-t)<w*h*.25)continue;
+  let err=0,n=0,high=0;
+  for(let j=t;j<b;j+=2)for(let i=l;i<r;i+=2){const k=(j*w+i)*4,q=((j-ay)*w+i-ax)*4;if(f.data[k+3]!==255||next.data[q+3]!==255)continue;let d=0;for(let z=0;z<3;z++)d+=Math.abs(f.data[k+z]-next.data[q+z]);err+=d/(3*255);if(d/3>35)high++;n++}
+  if(n<32)continue;
+  checks.push({seconds:f.seconds,overlap:(r-l)*(b-t)/(w*h),error:err/n,conflictFraction:high/n});
+ }
+ return {x,y,checks,status:!checks.length?'No independent overlap':checks.some(z=>z.error>.12&&z.conflictFraction>.30)?'Possible alignment drift or scene change':'Independent overlaps consistent'};
+}
+// Retain original frame detail at an exact integer multiple of alignment resolution.
+function detailedMosaic(frames,scale){
+ const coarse=mosaicFrames(frames);
+ if(![2,3,4].includes(scale))throw Error('Choose 2–4× detail scale');
+ const w=coarse.width*scale,h=coarse.height*scale;if(w*h>2500000)throw Error('Detailed reconstruction exceeds 2.5 million pixels');
+ const pixels=new Uint8ClampedArray(w*h*4),coverage=new Uint8Array(w*h),conflict=new Uint8Array(w*h);let observed=0,different=0;
+ for(const f of frames){
+  const fw=f.width*scale,fh=f.height*scale;
+  if(!(f.detail instanceof Uint8ClampedArray)||f.detail.length!==fw*fh*4)throw Error('Detailed frame capture unavailable');
+  const ox=(f.x-coarse.left)*scale,oy=(f.y-coarse.top)*scale;
+  for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+   const i=(y*fw+x)*4,j=(y+oy)*w+x+ox,k=j*4;if(f.detail[i+3]!==255)continue;
+   if(coverage[j]){if(!conflict[j]&&Math.max(Math.abs(pixels[k]-f.detail[i]),Math.abs(pixels[k+1]-f.detail[i+1]),Math.abs(pixels[k+2]-f.detail[i+2]))>35){conflict[j]=1;different++}}
+   else{pixels.set(f.detail.subarray(i,i+4),k);observed++}coverage[j]++;
+  }
+ }
+ for(let j=0;j<conflict.length;j++)if(conflict[j])pixels[j*4+3]=0;
+ return {width:w,height:h,pixels,coverage,conflict,observed,different,unknown:w*h-observed,scale};
+}
+return {mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
