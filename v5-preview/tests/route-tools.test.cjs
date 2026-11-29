@@ -169,3 +169,14 @@ test('alternative gift choices count once, preserve legacy conflicts and exclude
  const m={id:'m',region:'Unova',title:'Town',markers:[{kind:'NPC',label:'Water',routeCheckpoint:key('b')}]};assert.equal(A.mappedObjectives([r],[m],checked)[0].routeAllowed,false);
  const berry=A.setCompletion(r,'items','c',fixed,true);assert.equal(A.completionSummary([r],berry).repeatableCollected,1);assert.equal(A.completion(r,'items',r.items[2],berry).repeatable,true);
 });
+
+test('repeatable gathering permits revisits without clearing progress and excludes unavailable alternatives',()=>{
+ const assert=require('node:assert/strict'),r={id:'r',name:'Town',region:'Johto',items:[{id:'a',name:'Apricorn',kind:'item',repeat:'Daily'},{id:'b',name:'Potion',kind:'item'},{id:'c',name:'Seed',kind:'gift',choiceGroup:'gift'},{id:'d',name:'Water',kind:'gift',choiceGroup:'gift'}],trainers:[]},key=id=>JSON.stringify(['r','items',id]),m={id:'m',region:'Johto',title:'Town',markers:r.items.map(x=>({kind:x.kind==='gift'?'NPC':'Item',label:x.name,routeCheckpoint:key(x.id)}))};
+ const links=A.mappedObjectives([r],[m],{[key('a')]:true});
+ assert.equal(A.objectiveAllowed(links[0],'completion'),false);assert.equal(A.objectiveAllowed(links[0],'gather'),true);assert.equal(A.objectiveAllowed(links[1],'gather'),false);assert.equal(A.objectiveAllowed(null,'gather'),false);assert.equal(A.objectiveAllowed(null,'completion'),true);
+ assert.throws(()=>A.validateObjectiveSelection(links,[JSON.stringify(['m',2]),JSON.stringify(['m',3])]),/one alternative/);
+ assert.equal(A.validateObjectiveSelection(links,[JSON.stringify(['m',0]),JSON.stringify(['m',2])]),true);
+ const choice=A.mappedObjectives([r],[m],{[key('c')]:true});assert.equal(A.objectiveAllowed(choice[3],'completion'),false);
+ assert.throws(()=>A.validateObjectiveSelection(choice,[JSON.stringify(['m',3])]),/unavailable/);
+ assert.equal(A.objectiveAllowed({...links[0],valid:false},'gather'),false);
+});

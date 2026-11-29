@@ -69,6 +69,19 @@ function mappedObjectives(routes,maps,checks){
  for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.routeAllowed=false;x.duplicate=true}
  return out;
 }
+function objectiveAllowed(link,mode='completion'){
+ if(!link)return mode!=='gather';
+ if(!link.valid||link.conflict||link.excluded)return false;
+ return mode==='gather'?link.repeatable===true:link.routeAllowed===true;
+}
+function validateObjectiveSelection(links,selected){
+ const wanted=new Set(selected),groups=new Set();
+ for(const x of links){if(!wanted.has(JSON.stringify([x.mapId,x.index])))continue;
+ if(!x.valid||x.conflict||x.excluded)throw Error('Resolve invalid or unavailable objective before routing');
+ if(x.entry?.choiceGroup){const k=JSON.stringify([x.route.id,x.entry.choiceGroup]);if(groups.has(k))throw Error('Select only one alternative gift per group');groups.add(k)}
+ }
+ return true;
+}
 function objectiveCoverage(routes,maps,checks,T){
  const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map();
  for(const l of linked){const list=byKey.get(l.key)||[];list.push(l);byKey.set(l.key,list)}
@@ -119,6 +132,6 @@ function trainerReferences(routes,{region='',query='',filter='all',stage=''}={})
  rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
  }}return rows;
 }
-return {validate,acquisition,summary,completion,completionSummary,setCompletion,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {validate,acquisition,summary,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
