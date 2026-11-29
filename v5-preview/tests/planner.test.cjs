@@ -67,3 +67,17 @@ test('level, nature, EV and IV stat math and simplified damage range',()=>{const
 test('combined EV itinerary shares travel cost across stats, avoids incompatible seasons and exposes gaps',()=>{const o=(place,total,size=1,season='')=>({region:'Unova',place,total,size,season,species:'A'}),r=[{stat:'attack',needed:12,options:[o('Shared',2),o('A',3)]},{stat:'speed',needed:12,options:[o('Shared',2),o('B',3)]}];let z=api.trainingItinerary(r,{singleSeconds:5,travelMinutes:5});eq(z.areas.map(a=>a.place),['Shared']);eq([z.achieved,z.battles,z.travelSeconds,z.complete],[24,12,300,true]);z=api.trainingItinerary([...r,{stat:'hp',needed:4,options:[o('Winter',2,1,'Winter')]}],{travelMinutes:5});eq(z.remaining,4);eq(z.unavailable[0].stat,'hp');eq(api.trainingItinerary([...r,{stat:'hp',needed:4,options:[o('Winter',2,1,'Winter')]}],{season:'Winter'}).complete,true)});
 
 test('gear candidates use exact official items, role, evolution and stock; retain every listed ability',()=>{const spec={abilities:[{id:1,name:'Guts'},{id:2,name:'Unknown ability'}],evolutions:[]},items=[{id:1,name:'Choice Band'},{id:2,name:'Choice Specs'},{id:3,name:'Leftovers'},{id:4,name:'Eviolite'},{id:5,name:'Life Orb'}],r=api.gearSuggestions(spec,{physical:true},items,[{id:1,qty:2,price:100}]);eq(r.rows.map(x=>x.id),[1,5]);eq(r.rows[0].owned,2);eq(r.abilities.length,2);eq(api.gearSuggestions(spec,{bulky:true},items).rows.map(x=>x.id),[3]);eq(api.gearSuggestions({...spec,evolutions:[{id:7}]},{bulky:true},items).rows.map(x=>x.id),[3,4]);});
+
+test('saved EV goals retain individual identity, exact targets and dated observations',()=>{
+ const A=require('../v5-planner.js'),assert=require('node:assert/strict'),mon={object_id:'90071992547409939',species_id:1,species_name:'Base',form_id:0,ev:[10,100,0,0,0,50]},at='2026-11-01T00:00:00Z',later='2026-11-02T00:00:00Z',target=[4,252,0,0,0,252],g=A.saveEVGoal(mon,target,{id:'g',importedAt:at});
+ let r=A.reviewEVGoal(g,[mon],at);assert.equal(r.remainingDistance,360);assert.equal(r.rows[0].berries,1);assert.equal(r.complete,false);
+ const evolved={...mon,species_id:2,ev:[4,252,0,0,0,250]};r=A.reviewEVGoal(g,[evolved],later);assert.equal(r.remainingDistance,2);assert.equal(r.netProgress,358);assert.equal(r.speciesChanged,true);
+ assert.equal(A.reviewEVGoal(g,[{...evolved,object_id:'other'}],later).status,'Pokémon missing from snapshot');
+ assert.equal(A.reviewEVGoal(g,null,later).status,'Inventory not imported');
+ assert.equal(A.reviewEVGoal(g,[mon],'2026-10-31T00:00:00Z').status,'Snapshot predates goal baseline');
+ const next=A.captureEVGoal(g,[evolved],later);assert.equal(next.observations.length,1);assert.equal(g.observations.length,0);
+ assert.throws(()=>A.captureEVGoal(next,[evolved],later),/newer/);
+ assert.equal(A.reviewEVGoal(g,[{...evolved,ev:target}],later).complete,true);
+ assert.equal(A.reviewEVGoal(g,[{...evolved,ev:[6,252,0,0,0,252]}],later).complete,false);
+ assert.throws(()=>A.saveEVGoal(mon,[252,252,252,0,0,0],{id:'bad',importedAt:at}),/budget/);
+});

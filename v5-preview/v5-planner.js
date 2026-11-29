@@ -121,6 +121,37 @@ function gearSuggestions(spec,build,items,stock=[]){
  const hints={'Intimidate':'Physical defensive pressure','Levitate':'Potential Ground immunity; check exceptions','Guts':'Physical offense when statused','Technician':'Low-power attacking moves','Adaptability':'Same-type offense','Huge Power':'Physical offense','Pure Power':'Physical offense','Sheer Force':'Moves with eligible secondary effects','Flash Fire':'Fire matchup and offense','Water Absorb':'Water matchup and recovery','Volt Absorb':'Electric matchup and recovery','Regenerator':'Switching and recovery','Natural Cure':'Status management','Sturdy':'Potential full-HP survival','Prankster':'Status move priority; check restrictions','Swift Swim':'Rain-dependent speed','Chlorophyll':'Sun-dependent speed','Sand Rush':'Sand-dependent speed','Moxie':'Physical offense after knockouts','Poison Heal':'Poison-dependent recovery','Magic Guard':'Indirect damage protection','Magic Bounce':'Eligible status move reflection','Unaware':'Matchups involving stat changes'};
  const abilities=(spec.abilities||[]).map(x=>({id:x.id,name:x.name,reason:hints[x.name]||'Review ability effects and acquisition in game'}));return {role,rows,abilities};
 }
-return {gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+// Saved EV goals compare exact individual identities, not names or species alone.
+function evObservation(mon,importedAt){
+ if(!mon||typeof mon.object_id!=='string'||!mon.object_id||!Number.isInteger(mon.species_id)||!Number.isInteger(mon.form_id)||!Number.isFinite(Date.parse(importedAt)))throw Error('Import a valid owned Pokémon snapshot');
+ const ev=six(mon.ev,252);evBudget(ev);
+ return {objectId:mon.object_id,speciesId:mon.species_id,formId:mon.form_id,ev,importedAt:new Date(Date.parse(importedAt)).toISOString()};
+}
+function saveEVGoal(mon,target,{id,importedAt,at=Date.now(),settings={}}){
+ if(typeof id!=='string'||!id||!Number.isFinite(at)||at<=0)throw Error('Invalid training goal identity');
+ const baseline=evObservation(mon,importedAt),desired=six(target,252);evBudget(desired);
+ const perBattle=six(settings.perBattle??Array(6).fill(1),15),mult=integer(settings.mult??1,1,2);
+ return {id,at,name:mon.species_name||'#'+mon.species_id,objectId:baseline.objectId,target:desired,baseline,observations:[],settings:{perBattle,mult}};
+}
+function reviewEVGoal(goal,records,importedAt){
+ const target=six(goal.target,252);evBudget(target);
+ const mon=records?.find(x=>x.object_id===goal.objectId);
+ if(!mon)return {status:records==null?'Inventory not imported':'Pokémon missing from snapshot',complete:false,rows:[]};
+ const observation=evObservation(mon,importedAt);
+ if(Date.parse(observation.importedAt)<Date.parse(goal.baseline.importedAt))return {status:'Snapshot predates goal baseline',complete:false,rows:[]};
+ const baseline=six(goal.baseline.ev,252),plan=evPlan(observation.ev,target,goal.settings.perBattle,goal.settings.mult);
+ const rows=plan.map((x,i)=>({...x,current:observation.ev[i],target:target[i],baseline:baseline[i],delta:observation.ev[i]-baseline[i],distance:Math.abs(observation.ev[i]-target[i]),met:observation.ev[i]===target[i]}));
+ const originalDistance=baseline.reduce((n,x,i)=>n+Math.abs(x-target[i]),0),remainingDistance=rows.reduce((n,x)=>n+x.distance,0),complete=rows.every(x=>x.met);
+ return {status:complete?'Exact EV targets met in snapshot':'Training remaining',complete,rows,observation,originalDistance,remainingDistance,netProgress:originalDistance-remainingDistance,speciesChanged:observation.speciesId!==goal.baseline.speciesId||observation.formId!==goal.baseline.formId};
+}
+function captureEVGoal(goal,records,importedAt){
+ const r=reviewEVGoal(goal,records,importedAt);
+ if(!r.observation)throw Error(r.status);
+ const observations=goal.observations||[],last=observations.at(-1)||goal.baseline;
+ if(Date.parse(r.observation.importedAt)<=Date.parse(last.importedAt))throw Error('Import a newer inventory snapshot before recording another observation');
+ if(observations.length>=200)throw Error('Maximum 200 saved observations per goal');
+ return {...goal,observations:[...observations,r.observation]};
+}
+return {saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

@@ -210,6 +210,9 @@ async function pokemonWorkflow(page){
  await page.locator('[data-v5-apply-build]').evaluate(b=>b.click());
  assert.deepEqual(await page.evaluate(()=>{const f=V().drafts.v5train;return [f.id,...Array.from({length:6},(_,i)=>f['t'+i])]}),['party-test',4,252,0,0,0,252]);
  assert.deepEqual(await page.evaluate(()=>v5Data('owned').records.find(p=>p.object_id==='party-test').ev),[0,0,0,0,0,0]);
+ await page.locator('[data-evgoal-save]').evaluate(b=>b.click());
+ assert.equal(await page.evaluate(()=>V().drafts.evGoalsV5.length),1);
+ assert.deepEqual(await page.evaluate(()=>V().drafts.evGoalsV5[0].target),[4,252,0,0,0,252]);
  await page.evaluate(()=>go('Workshop','Team coverage'));
  page.once('dialog',d=>d.accept());await page.locator('[data-team-import="party"]').click();
  assert.deepEqual(await page.evaluate(()=>V().drafts.coverageV5.slots[0]),{speciesId:9999,moveIds:[9001]});
@@ -217,6 +220,7 @@ async function pokemonWorkflow(page){
  await page.evaluate(()=>{remember();save()});await page.reload({waitUntil:'load'});
  await page.waitForFunction(()=>v5Data('owned')?.records.length===3);
  assert.equal(await page.evaluate(()=>V().drafts.v5train.id),'party-test');
+ assert.equal(await page.evaluate(()=>V().drafts.evGoalsV5[0].objectId),'party-test');
  assert.equal(await page.evaluate(()=>V().drafts.coverageV5.slots[0].speciesId),9999);
 }
 (async()=>{
