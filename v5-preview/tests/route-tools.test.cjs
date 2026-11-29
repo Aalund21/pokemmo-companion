@@ -18,3 +18,12 @@ test('source-listed regional chains preserve direction, missing destinations and
  const chain=A.referencePath(r,'a','c');assert.equal(chain.steps.length,2);assert.deepEqual(chain.required,['Surf']);assert.equal(chain.steps[0].direction,'north');assert.equal(A.referencePath(r,'c','a').status,'No sourced chain');assert.equal(A.referencePath(r,'a','c',{available:[]}).status,'No sourced chain');assert.equal(A.referencePath(r,'a','c',{available:['Surf']}).status,'Source-listed chain');assert.equal(A.referencePath(r,'a','a').steps.length,0);
  const ambiguous=[...r,route('b2','B',[])];assert.equal(A.connections(ambiguous).edges[0].status,'Ambiguous destination');assert.equal(A.referencePath(ambiguous,'a','c').status,'No sourced chain');
 });
+
+test('explicit map checkpoint links preserve identity and never infer completion',()=>{
+ const assert=require('node:assert/strict'),r={id:'r',region:'Unova',name:'Route 1',items:[{id:'a',name:'Potion',kind:'item'},{id:'b',name:'Potion',kind:'hidden'}],trainers:[{id:'t',name:'Trainer'}]},m={id:'m',region:'Unova',title:'Route 1',markers:[{kind:'Item',label:'Potion'},{kind:'Item',label:'Potion'},{kind:'Hidden item',label:'Potion'}]},key=JSON.stringify(['r','items','a']),hidden=JSON.stringify(['r','items','b']);
+ assert.equal(A.checkpoint([r],key).entry.id,'a');assert.equal(A.checkpoint([r],'bad'),null);assert.equal(A.markerOptions([r],m,m.markers[0]).length,1);
+ const linked=A.linkMarker([r],[m],'m',0,key);assert.equal(linked.routeCheckpoint,key);assert.equal(linked.collected,undefined);m.markers[0]=linked;
+ assert.throws(()=>A.linkMarker([r],[m],'m',1,key),/already linked/);assert.throws(()=>A.linkMarker([r],[m],'m',1,hidden),/compatible/);
+ assert.equal(A.mappedObjectives([r],[m],{})[0].done,false);assert.equal(A.mappedObjectives([r],[m],{[key]:true})[0].done,true);assert.equal(A.mappedObjectives([],[m],{[key]:true})[0].valid,false);
+ assert.equal(A.linkMarker([r],[m],'m',0,'').routeCheckpoint,undefined);
+});

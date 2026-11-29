@@ -23,6 +23,28 @@ function referencePath(routes,from,to,{available=null}={}){
  for(let i=0;i<queue.length;i++){const cur=queue[i];if(cur.id===to)return {status:'Source-listed chain',steps:cur.steps,required:[...new Set(cur.steps.flatMap(e=>e.requires||[]))],unknownRequirements:cur.steps.some(e=>e.requires===null)};for(const e of adj.get(cur.id)||[]){if(seen.has(e.to))continue;seen.add(e.to);queue.push({id:e.to,steps:[...cur.steps,e]})}}
  return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false};
 }
-return {validate,acquisition,summary,connections,referencePath};
+function checkpoint(routes,key){
+ let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;
+ const route=routes.find(r=>r.id===v[0]),entry=route?.[v[1]]?.find(x=>x.id===v[2]);return entry?{route,kind:v[1],entry,key:JSON.stringify(v)}:null;
+}
+function markerOptions(routes,map,marker){
+ const result=[];for(const r of routes){if(r.region!==map.region)continue;for(const kind of ['items','trainers'])for(const entry of r[kind]||[]){
+ const allowed=kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item';
+ if(allowed)result.push({key:JSON.stringify([r.id,kind,entry.id]),route:r,kind,entry});
+ }}return result.sort((a,b)=>Number(norm(b.route.name)===norm(map.title))-Number(norm(a.route.name)===norm(map.title))||a.route.name.localeCompare(b.route.name)||a.entry.name.localeCompare(b.entry.name));
+}
+function linkMarker(routes,maps,mapId,index,key){
+ const m=maps.find(x=>x.id===mapId),p=m?.markers?.[index];if(!p)throw Error('Unknown marker');
+ if(!key){const {routeCheckpoint,...rest}=p;return rest}
+ const x=checkpoint(routes,key);if(!x||!markerOptions(routes,m,p).some(y=>y.key===x.key))throw Error('Choose a compatible checkpoint in the map region');
+ if(maps.some(z=>z.markers.some((q,i)=>q.routeCheckpoint===x.key&&(z.id!==mapId||i!==index))))throw Error('Checkpoint already linked to another marker');
+ return {...p,routeCheckpoint:x.key};
+}
+function mappedObjectives(routes,maps,checks){
+ const out=[];for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=checkpoint(routes,p.routeCheckpoint),valid=!!x&&markerOptions([x.route],m,p).some(y=>y.key===x.key);
+ out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:valid&&checks[x.key]===true,entry:x?.entry,route:x?.route});}
+ return out;
+}
+return {validate,acquisition,summary,connections,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
