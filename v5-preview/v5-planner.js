@@ -152,6 +152,28 @@ function captureEVGoal(goal,records,importedAt){
  if(observations.length>=200)throw Error('Maximum 200 saved observations per goal');
  return {...goal,observations:[...observations,r.observation]};
 }
-return {saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+function saveBuildGoal(mon,spec,build,{id,importedAt,at=Date.now(),moveIds=[],ability='',heldItem='',items=[]}){
+ const baseline=evObservation(mon,importedAt);
+ if(typeof id!=='string'||!id||!Number.isFinite(at)||at<=0)throw Error('Invalid build goal identity');
+ compareOwnedBuild(mon,spec.id,build);evBudget(build.ev);natureFactors(build.nature);
+ if(!Array.isArray(moveIds)||moveIds.length>4||new Set(moveIds).size!==moveIds.length||moveIds.some(x=>!Number.isInteger(x)||!spec.moves.some(m=>m.id===x)))throw Error('Choose distinct moves from the imported learnset');
+ if(ability&&!spec.abilities?.some(a=>a.name===ability))throw Error('Ability not in species reference');
+ if(heldItem&&items.filter(x=>x.name===heldItem).length!==1)throw Error('Held item must match an exact catalog name');
+ return {id,at,objectId:baseline.objectId,speciesId:spec.id,name:spec.name,role:build.role,iv:six(build.iv,31),ev:six(build.ev,252),nature:build.nature,moveIds:moveIds.slice(),ability,heldItem,baseline};
+}
+function reviewBuildGoal(goal,records,importedAt){
+ const mon=records?.find(p=>p.object_id===goal.objectId);
+ if(!mon)return {status:records==null?'Inventory not imported':'Pokémon missing from snapshot',complete:false,checks:[]};
+ const obs=evObservation(mon,importedAt);
+ if(Date.parse(obs.importedAt)<Date.parse(goal.baseline.importedAt))return {status:'Snapshot predates build baseline',complete:false,checks:[]};
+ if(mon.species_id!==goal.speciesId||mon.form_id!==0)return {status:'Species or form changed — review build target',complete:false,checks:[]};
+ const c=compareOwnedBuild(mon,goal.speciesId,goal),currentMoves=Array.isArray(mon.moves)?mon.moves.map(m=>m.move_id).filter(Number.isInteger):null;
+ const checks=[{key:'nature',met:c.natureMatches,current:mon.nature_name,target:goal.nature},{key:'IVs',met:c.iv.every(x=>x.matches),current:mon.iv.join('/'),target:goal.iv.join('/')},{key:'EVs',met:c.ev.every(x=>x.change===0),current:mon.ev.join('/'),target:goal.ev.join('/')}];
+ if(goal.moveIds.length)checks.push({key:'moves',met:currentMoves===null?null:goal.moveIds.every(id=>currentMoves.includes(id)),current:currentMoves,target:goal.moveIds});
+ for(const [key,field,target] of [['ability','ability_name',goal.ability],['held item','held_item_name',goal.heldItem]])if(target)checks.push({key,met:typeof mon[field]!=='string'?null:mon[field]===target,current:mon[field]??null,target});
+ const complete=checks.every(x=>x.met===true);
+ return {status:complete?'All selected build targets met':'Build requirements remaining',complete,checks,observation:obs,iv:c.iv,ev:c.ev};
+}
+return {saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

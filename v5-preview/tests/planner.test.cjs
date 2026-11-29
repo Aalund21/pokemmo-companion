@@ -81,3 +81,14 @@ test('saved EV goals retain individual identity, exact targets and dated observa
  assert.equal(A.reviewEVGoal(g,[{...evolved,ev:[6,252,0,0,0,252]}],later).complete,false);
  assert.throws(()=>A.saveEVGoal(mon,[252,252,252,0,0,0],{id:'bad',importedAt:at}),/budget/);
 });
+
+test('saved individual builds compare selected exact stats, moves, ability and held item without treating unknown as met',()=>{
+ const A=require('../v5-planner.js'),assert=require('node:assert/strict'),spec={id:1,name:'Test',moves:[{id:7}],abilities:[{name:'Test ability'}]},b={role:'Physical attacker',nature:'Jolly',iv:[31,31,31,0,31,31],ev:[4,252,0,0,0,252]},mon={object_id:'a',species_id:1,form_id:0,iv:b.iv.slice(),ev:b.ev.slice(),nature_name:'Jolly',moves:[{move_id:7}],ability_name:'Test ability',held_item_name:'Test item'},at='2026-11-01T00:00:00Z',g=A.saveBuildGoal(mon,spec,b,{id:'g',importedAt:at,moveIds:[7],ability:'Test ability',heldItem:'Test item',items:[{id:1,name:'Test item'}]});
+ assert.equal(A.reviewBuildGoal(g,[mon],at).complete,true);
+ assert.equal(A.reviewBuildGoal(g,[{...mon,moves:[]}],at).complete,false);
+ assert.equal(A.reviewBuildGoal(g,[{...mon,held_item_name:undefined}],at).checks.find(x=>x.key==='held item').met,null);
+ assert.equal(A.reviewBuildGoal(g,[{...mon,species_id:2}],at).status,'Species or form changed — review build target');
+ assert.equal(A.reviewBuildGoal(g,[{...mon,object_id:'b'}],at).complete,false);
+ assert.throws(()=>A.saveBuildGoal(mon,spec,b,{id:'bad',importedAt:at,moveIds:[99]}),/learnset/);
+ assert.throws(()=>A.saveBuildGoal(mon,spec,b,{id:'bad',importedAt:at,ability:'Unknown'}),/reference/);
+});
