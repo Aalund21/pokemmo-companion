@@ -22,6 +22,21 @@ function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,
  const omitted=pool.filter(x=>!used.has(x.id)).map(x=>({id:x.id,name:x.name,reason:x.net<=0?'Nonpositive estimated net':R.kind(x.id)&&R.evaluate(x,copied,eligibleIds,completedRegions,end).locked?'Regional unlock unconfirmed':R.kind(x.id)&&!R.evaluate(x,copied,eligibleIds,completedRegions,end).ready?'Recorded rematch gate or cooldown not satisfied':!R.kind(x.id)&&(!x.manual||x.readyAt>end)?'Manual availability not confirmed':'No suitable free slot in this heuristic itinerary'}));
  return {rows,omitted,minutes,net,perHour:minutes?net*60/minutes:0};
 }
-return {plan};
+function record(input,now=Date.now()){
+ if(typeof input?.activityId!=='string'||!input.activityId.trim()||input.activityId.length>200||typeof input.id!=='string'||!input.id.trim()||input.id.length>200)throw Error('Invalid activity record identity');
+ const at=num(input.at,1,now),minutes=num(input.minutes,1,720),reward=num(input.reward,0,1e9),cost=num(input.cost,0,1e9);
+ if(!Number.isInteger(minutes)||!Number.isInteger(reward)||!Number.isInteger(cost))throw Error('Use whole minutes and Pokéyen');
+ return {id:input.id,activityId:input.activityId,at,minutes,reward,cost};
+}
+function historySummary(records,{now=Date.now(),days=30,activityId=null}={}){
+ days=num(days,1,365);if(!Array.isArray(records)||records.length>2000)throw Error('Maximum 2,000 earnings records');
+ const seen=new Set(),groups=new Map();let total={count:0,minutes:0,reward:0,cost:0,net:0};
+ for(const raw of records){const x=record(raw,now);if(seen.has(x.id))throw Error('Duplicate earnings record');seen.add(x.id);if(x.at<now-days*24*H||activityId!==null&&x.activityId!==activityId)continue;
+ let g=groups.get(x.activityId);if(!g){g={activityId:x.activityId,count:0,minutes:0,reward:0,cost:0,net:0};groups.set(x.activityId,g)}
+ for(const a of [total,g]){a.count++;a.minutes+=x.minutes;a.reward+=x.reward;a.cost+=x.cost;a.net+=x.reward-x.cost}}
+ function finish(g){return {...g,perHour:g.minutes?g.net*60/g.minutes:0,estimate:g.count?{minutes:Math.max(1,Math.ceil(g.minutes/g.count)),reward:Math.floor(g.reward/g.count),cost:Math.ceil(g.cost/g.count)}:null}}
+ return {total:finish(total),groups:[...groups.values()].map(finish).sort((a,b)=>b.perHour-a.perHour||a.activityId.localeCompare(b.activityId)),days};
+}
+return {plan,record,historySummary};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ActivityPlan;
