@@ -194,6 +194,24 @@ function customBuild(template,{nature=template.nature,iv=template.iv,ev=template
  natureFactors(nature);const targets=six(iv,31),training=six(ev,252);evBudget(training);
  return {...template,nature,iv:targets,ev:training};
 }
-return {customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+function selectBuildMachine(goal,moveId,itemId,spec,moves,items){
+ const x=buildMoveOptions(spec,moves).find(x=>x.id===moveId),item=items.find(x=>x.id===itemId),norm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+ const match=item&&/^TM\s*-\s*(.+)$/i.exec(item.name);
+ if(spec?.id!==goal.speciesId||!goal.moveIds.includes(moveId)||!x||x.referenceMissing||!x.methods.some(m=>m.type==='TM??')||!match||norm(match[1])!==norm(x.name))throw Error('Choose an exact listed TM candidate for the selected move');
+ return {...goal,machineChoices:{...goal.machineChoices,[moveId]:itemId}};
+}
+function buildItemNeeds(goal,mon,spec,moves,items){
+ if(!mon||mon.object_id!==goal.objectId||mon.species_id!==goal.speciesId||mon.form_id!==0||spec?.id!==goal.speciesId)throw Error('Matching individual and reference required');
+ const needs=[],warnings=[];
+ if(goal.heldItem&&mon.held_item_name!==goal.heldItem){
+  if(typeof mon.held_item_name!=='string')warnings.push('Current held item unknown; review before purchase');
+  else{const matches=items.filter(x=>x.name===goal.heldItem);if(matches.length===1)needs.push({id:matches[0].id,qty:1});else warnings.push('Held item reference missing or ambiguous')}
+ }
+ const r=missingBuildMoves(goal,spec,mon,moves,items);
+ if(r.status==='Current moves not fully known')warnings.push(r.status);
+ for(const x of r.rows){const id=goal.machineChoices?.[x.id];if(id==null){warnings.push(x.name+': no TM method selected');continue}try{selectBuildMachine(goal,x.id,id,spec,moves,items);needs.push({id,qty:1})}catch(e){warnings.push(x.name+': selected TM no longer matches')}}
+ return {needs,warnings};
+}
+return {selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;

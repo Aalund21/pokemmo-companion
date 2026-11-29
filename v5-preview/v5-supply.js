@@ -84,5 +84,14 @@ function liveEVRequests(requests,goals,review,items,consumed=new Set()){
  }
  return {requests:rows,warnings};
 }
-return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests};
+function buildGoalSource(g){if(typeof g?.id!=='string'||!g.id||g.id.length>80)throw Error('Invalid build goal ID');return 'build-goal:'+g.id}
+function liveBuildRequests(requests,goals,review,items,consumed=new Set()){
+ const by=new Map(goals.map(g=>[buildGoalSource(g),g])),linked=new Set(),rows=[],warnings=[];
+ for(const r of requests){if(!r.source.startsWith('build-goal:')){rows.push(r);continue}const g=by.get(r.source);
+ if(!g||consumed.has(g.objectId)||linked.has(g.objectId)){warnings.push(r.label+': missing, consumed or alternate build; excluded');continue}
+ linked.add(g.objectId);try{const x=review(g);rows.push(snapshot(r.source,r.label,x.needs,items));warnings.push(...x.warnings.map(w=>r.label+': '+w))}catch(e){warnings.push(r.label+': '+e.message+'; excluded')}
+ }
+ return {requests:rows,warnings};
+}
+return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests,buildGoalSource,liveBuildRequests};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;

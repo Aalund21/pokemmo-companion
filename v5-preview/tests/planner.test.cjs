@@ -107,3 +107,12 @@ test('custom build targets validate all six stats, nature and total EV budget',(
  assert.throws(()=>api.customBuild(base,{ev:[252,252,252,0,0,0]}),/budget/);
  assert.throws(()=>api.customBuild(base,{iv:[31,31,31,31,31,32]}));assert.throws(()=>api.customBuild(base,{nature:'Unknown'}),/nature/);assert.throws(()=>api.customBuild(base,{ev:[4,252,0,0,0,'']}));
 });
+
+test('build item requests require explicit exact TM selection and remove learned moves and equipped items',()=>{
+ const A=require('../v5-planner.js'),S=require('../v5-supply.js'),assert=require('node:assert/strict'),spec={id:1,moves:[{id:7,type:'TM??'},{id:8,type:'level',level:5}]},moves=[{id:7,name:'Hit'},{id:8,name:'Other'}],items=[{id:9,name:'TM - Hit'},{id:10,name:'HM - Hit'},{id:11,name:'Choice item'}],g={id:'g',objectId:'a',speciesId:1,moveIds:[7,8],heldItem:'Choice item'},mon={object_id:'a',species_id:1,form_id:0,moves:[],held_item_name:''};
+ assert.deepEqual(A.buildItemNeeds(g,mon,spec,moves,items).needs,[{id:11,qty:1}]);
+ assert.throws(()=>A.selectBuildMachine(g,7,10,spec,moves,items),/TM candidate/);assert.throws(()=>A.selectBuildMachine(g,8,9,spec,moves,items),/TM candidate/);
+ const next=A.selectBuildMachine(g,7,9,spec,moves,items),r=A.buildItemNeeds(next,mon,spec,moves,items);assert.deepEqual(r.needs,[{id:11,qty:1},{id:9,qty:1}]);assert.equal(r.warnings.length,1);
+ const equipped={...mon,moves:[{move_id:7},{move_id:8}],held_item_name:'Choice item'};assert.deepEqual(A.buildItemNeeds(next,equipped,spec,moves,items).needs,[]);
+ const req=S.snapshot(S.buildGoalSource(next),'Build',r.needs,items),review=x=>A.buildItemNeeds(x,equipped,spec,moves,items);assert.deepEqual(S.liveBuildRequests([req],[next],review,items).requests[0].needs,[]);assert.equal(S.liveBuildRequests([req],[next],review,items,new Set(['a'])).requests.length,0);
+});
