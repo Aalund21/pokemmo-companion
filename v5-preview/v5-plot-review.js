@@ -102,6 +102,7 @@ function mapPlot(m,input,plots,maps=[]){
  if(maps.some(x=>x.id!==m.id&&(x.plotLinks||[]).some(l=>l.plotId===p.id&&l.revision===(x.tileGrid?.revision??null)&&x.tileGrid)))throw Error('Plot already linked on another current map; remove that link first');
  const links=(m.plotLinks||[]).filter(l=>l.plotId!==p.id);
  if(links.some(l=>l.revision===(g.revision??null)&&l.col===col&&l.row===row))throw Error('Another plot occupies this tile');
+ if(links.some(l=>l.revision===(g.revision??null)&&(l.col===accessCol&&l.row===accessRow||l.accessCol===col&&l.accessRow===row)))throw Error('Interaction tile conflicts with another planting position');
  return [...links,{plotId:p.id,col,row,accessCol,accessRow,revision:g.revision??null}];
 }
 function mappedPlots(maps,plots,observations=[]){
@@ -140,6 +141,20 @@ function mapPlotRow(m,input,plots,maps=[]){
  next={...next,plotLinks:mapPlot(next,{plotId:p.plotId,col:x,row:y,accessCol:x+side[0],accessRow:y+side[1],confirmed:true},plots,maps)}}
  return next.plotLinks;
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow};
+function compactBeds(plots,region){
+ const groups=new Map();
+ for(const r of patchRows(plots,region)){const parts=JSON.parse(r.key),row=parts.pop(),key=JSON.stringify(parts),g=groups.get(key)||{key,label:parts[1]+' · '+parts[2],rows:[]};g.rows.push({...r,row});groups.set(key,g)}
+ return [...groups.values()].filter(g=>g.rows.length===2&&g.rows.every(r=>r.plots.length===6)&&g.rows.some(r=>r.row===1)&&g.rows.some(r=>r.row===2)).map(g=>({...g,rows:g.rows.sort((a,b)=>a.row-b.row)}));
+}
+function mapCompactBed(m,input,plots,maps=[]){
+ const bed=compactBeds(plots,m.region).find(b=>b.key===input.key),dirs={east:[1,0],west:[-1,0],north:[0,-1],south:[0,1]},along=dirs[input.along],across=dirs[input.across],col=Number(input.col),row=Number(input.row),spacing=Number(input.spacing),rowSpacing=Number(input.rowSpacing);
+ if(!bed||!along||!across||along[0]*across[0]+along[1]*across[1]!==0||!Number.isInteger(col)||!Number.isInteger(row)||!Number.isInteger(spacing)||spacing<1||spacing>10||!Number.isInteger(rowSpacing)||rowSpacing<1||rowSpacing>10||input.confirmed!==true)throw Error('Confirm the compact bed origin, perpendicular row direction and actual tile spacing');
+ const ids=new Set(bed.rows.flatMap(r=>r.plots.map(p=>p.plotId)));
+ let next={...m,plotLinks:(m.plotLinks||[]).filter(l=>!ids.has(l.plotId))};
+ for(const r of bed.rows){for(const p of r.plots){const x=col+(p.column-1)*spacing*along[0]+(r.row-1)*rowSpacing*across[0],y=row+(p.column-1)*spacing*along[1]+(r.row-1)*rowSpacing*across[1],side=r.row===1?-1:1;
+ next={...next,plotLinks:mapPlot(next,{plotId:p.plotId,col:x,row:y,accessCol:x+side*across[0],accessRow:y+side*across[1],confirmed:true},plots,maps)}}}
+ return next.plotLinks;
+}
+return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
