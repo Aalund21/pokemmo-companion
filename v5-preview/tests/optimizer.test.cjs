@@ -32,3 +32,23 @@ test('saved breeding plans preserve parent identity and flag missing, protected,
  assert.equal(api.reviewPlan(m,{records,listings:[{id:'m',speciesId:1,gender:1,iv:[0,31,0,0,0,0],nature:'Hardy',price:30,confirmed:true}]}).rows.find(x=>x.kind==='market').status,'Reviewed listing — recheck availability');
  assert.throws(()=>api.savePlan({...r,tree:{...r.tree,parents:[r.tree.parents[0],r.tree.parents[0]]}},{id:'bad',targetId:1,targetName:'Target'}),/more than once/);
 });
+
+test('actual breeding progress validates prerequisite steps, unique offspring, cash and predicted IVs',()=>{
+ const assert=require('node:assert/strict'),reference=[{id:1,name:'Target',obtainable:true,egg_groups:['field'],gender_ratio:127,evolutions:[]}],p=(id,gender,iv)=>({object_id:id,species_id:1,species_name:'Target',form_id:0,gender,iv,nature_name:'Hardy',location:'pc'}),records=[p('a',0,[31,0,0,0,0,0]),p('b',1,[0,31,0,0,0,0]),p('c',0,[0,31,0,0,0,0]),p('d',1,[0,0,31,0,0,0])],r=api.optimize({reference,records,targetId:1,wanted:[0,1,2],costs:{brace:10,stone:5,gender:2,parent:1}}).rows[0],project=api.savePlan(r,{id:'project',targetId:1,targetName:'Target',at:1000});
+ const rows=api.projectSteps(project);assert.equal(rows.length,3);assert.equal(rows.at(-1).id,'root');
+ const ctx={reference,records:[],now:10000},input={stepId:'root',confirmed:true,cash:10,at:2000,offspringId:'x'};
+ assert.throws(()=>api.recordStep(project,input,ctx),/prerequisites/);
+ let q=project;
+ for(const [i,s] of rows.entries()){
+ const child=p('child'+i,s.node.gender??0,Array.from({length:6},(_,j)=>s.node.guaranteed.includes(j)?31:0));
+ q=api.recordStep(q,{...input,stepId:s.id,offspringId:child.object_id,at:2000+i*1000,cash:12},{...ctx,records:[child]});
+ }
+ assert.equal(api.stepProgress(q).complete,true);assert.equal(api.stepProgress(q).actualCash,36);
+ assert.equal(api.stepProgress(project).completed,0);assert.equal(api.reviewPlan(q,{records:[]}).needsReview,0);
+ assert.throws(()=>api.undoStep(q,rows[0].id),/dependent/);
+ assert.equal(api.stepProgress(api.undoStep(q,'root')).completed,2);
+ const s=rows[0],wrong=p('wrong',s.node.gender??0,[0,0,0,0,0]),z=api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong'},{...ctx,records:[wrong]});
+ assert.equal(api.stepProgress(z).matched,0);assert.equal(api.stepProgress(z).rows.at(-1).ready,false);
+ assert.throws(()=>api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong',cash:-1},{...ctx,records:[wrong]}));
+ assert.throws(()=>api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong'},{...ctx,records:[wrong],projects:[{...z,id:'other'}]}),/already recorded/);
+});

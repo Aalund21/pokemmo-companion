@@ -199,6 +199,9 @@ async function pokemonWorkflow(page){
  assert.ok((await optimizer.textContent()).includes('No guaranteed plan found'));
  await submit('form[data-planner="v5protect"]',{id:'parent-a'});
  assert.ok((await optimizer.textContent()).includes('Plan 1'));
+ await page.locator('[data-breed-project-save]').first().evaluate(b=>b.click());
+ assert.equal(await page.evaluate(()=>V().drafts.savedBreedingPlansV5.length),1);
+ assert.ok((await page.locator('[data-vdetails="v5breed-projects"]').textContent()).includes('0/1 steps recorded'));
  await page.evaluate(()=>go('Workshop','Pokémon'));
  await submit('form[data-planner="v5build"]',{target:9999,role:'Physical attacker'});
  assert.ok((await page.locator('[data-vdetails="v5build-panel"]').textContent()).includes('Synthetic Water hit'));

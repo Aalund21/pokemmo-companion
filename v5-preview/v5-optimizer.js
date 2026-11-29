@@ -59,7 +59,7 @@ function savePlan(row,{id,targetId,targetName,at=Date.now(),snapshotAt=null}){
  return JSON.parse(JSON.stringify({id,targetId,targetName,at,snapshotAt,tree:row.tree,cost:row.cost,steps:row.steps}));
 }
 function reviewPlan(project,{records=null,listings=[],protectedIds=[],projects=[]}={}){
- const parents=leaves(project.tree),other=new Set();
+ const parents=leaves(project.tree),other=new Set(),consumed=new Set((project.completedSteps||[]).flatMap(x=>x.parentIds));
  for(const p of projects)if(p.id!==project.id)for(const q of leaves(p.tree))if(q.kind==='owned')other.add(q.id);
  const rows=parents.map(p=>{
   const overlap=p.kind==='owned'&&other.has(p.id);
@@ -68,10 +68,53 @@ function reviewPlan(project,{records=null,listings=[],protectedIds=[],projects=[
   let status;
   if(p.kind==='owned')status=records===null?'Inventory not imported':!current?'Missing from snapshot':P.protectedMon(current,protectedIds)?'Protected — do not consume':current.form_id!==0||!same(current.species_id,current.gender,current.iv,current.nature_name)?'Parent details changed':'Matches imported snapshot';
   else status=!current?'Listing missing from reviewed records':!same(current.speciesId,current.gender,current.iv,current.nature)||current.price!==p.price||current.confirmed!==true?'Listing details changed':'Reviewed listing — recheck availability';
-  return {kind:p.kind,id:p.id,name:p.name,status,overlap};
+  if(p.kind==='owned'&&consumed.has(p.id))status='Consumed — player confirmed';return {kind:p.kind,id:p.id,name:p.name,status,overlap};
  });
- return {rows,shared:rows.filter(x=>x.overlap).length,needsReview:rows.filter(x=>x.status!=='Matches imported snapshot').length};
+ return {rows,shared:rows.filter(x=>x.overlap).length,needsReview:rows.filter(x=>!['Matches imported snapshot','Consumed — player confirmed'].includes(x.status)).length};
 }
-return {optimize,listing,savePlan,reviewPlan};
+// Stable postorder step IDs derived from the saved tree, never from a fresh search.
+function projectSteps(project){
+ leaves(project.tree);const rows=[];
+ function walk(node,id){
+  if(node.kind!=='breed')return {kind:node.kind,id:node.id,name:node.name};
+  const parents=node.parents.map((p,i)=>walk(p,id+'.'+i));
+  rows.push({id,node,parents});return {kind:'step',id,name:node.species};
+ }
+ walk(project.tree,'root');if(rows.length!==project.steps)throw Error('Invalid saved step count');return rows;
+}
+function stepProgress(project){
+ const steps=projectSteps(project),logs=project.completedSteps??[];
+ if(!Array.isArray(logs)||logs.length>steps.length||new Set(logs.map(x=>x.stepId)).size!==logs.length||logs.some(x=>!steps.some(s=>s.id===x.stepId)))throw Error('Invalid breeding step history');
+ const by=new Map(logs.map(x=>[x.stepId,x]));
+ const rows=steps.map(s=>({...s,record:by.get(s.id)||null,ready:!by.has(s.id)&&s.parents.every(p=>p.kind!=='step'||by.get(p.id)?.matches===true)}));
+ return {rows,completed:logs.length,matched:logs.filter(x=>x.matches===true).length,actualCash:logs.reduce((n,x)=>n+x.cash,0),complete:logs.length===steps.length&&logs.every(x=>x.matches===true)};
+}
+function recordStep(project,input,{records,reference,projects=[],now=Date.now()}){
+ const progress=stepProgress(project),s=progress.rows.find(x=>x.id===input.stepId);
+ if(!s?.ready||input.confirmed!==true)throw Error('Confirm an available breeding step after completing its prerequisites');
+ const cash=checked(input.cash),at=Number(input.at);
+ if(!Number.isSafeInteger(cash)||cash>1e9||!Number.isFinite(at)||at<project.at||at>now)throw Error('Enter actual cash spent and a valid completion time after saving the plan');
+ const actual=records?.find(p=>p.object_id===input.offspringId);
+ if(!actual||actual.form_id!==0||!Array.isArray(actual.iv)||actual.iv.length!==6||actual.iv.some(v=>!Number.isInteger(v)||v<0||v>31)||![-1,0,1].includes(actual.gender))throw Error('Import and select the actual base-form offspring');
+ const known=new Map((project.completedSteps||[]).map(x=>[x.stepId,x]));
+ const marketIds=Array.isArray(input.marketIds)?input.marketIds:[];
+ const parentIds=s.parents.map((p,i)=>p.kind==='step'?known.get(p.id).offspring.id:p.kind==='owned'?p.id:String(marketIds[i]||'').trim());
+ if(parentIds.some(id=>!id||id.length>150)||new Set(parentIds).size!==2||parentIds.includes(actual.object_id)||leaves(project.tree).some(p=>p.kind==='owned'&&p.id===actual.object_id))throw Error('Confirm two distinct actual parent IDs and a new offspring ID');
+ const all=[...(project.completedSteps||[]),...projects.filter(p=>p.id!==project.id).flatMap(p=>p.completedSteps||[])];
+ if(all.some(x=>x.offspring.id===actual.object_id||x.parentIds.includes(actual.object_id)||x.parentIds.some(id=>parentIds.includes(id))))throw Error('Offspring or consumed parent already recorded in a completed step');
+ for(const p of s.parents)if(p.kind==='step'&&known.get(p.id).at>at)throw Error('Completion precedes a prerequisite step');
+ const expected=reference.filter(p=>p.name===s.node.species);
+ if(expected.length!==1)throw Error('Expected offspring species is unresolved in the imported reference');
+ const matches=actual.species_id===expected[0].id&&s.node.guaranteed.every(i=>actual.iv[i]===31)&&(!s.node.nature||actual.nature_name===s.node.nature)&&(s.node.gender===null||actual.gender===s.node.gender);
+ const entry={stepId:s.id,at,cash,parentIds,offspring:{id:actual.object_id,speciesId:actual.species_id,name:actual.species_name,iv:actual.iv.slice(),nature:actual.nature_name??'',gender:actual.gender},matches};
+ return {...project,completedSteps:[...(project.completedSteps||[]),entry]};
+}
+function undoStep(project,stepId){
+ const p=stepProgress(project),row=p.rows.find(s=>s.id===stepId);
+ if(!row?.record)throw Error('No recorded step');
+ if(p.rows.some(s=>s.record&&row.id.startsWith(s.id+'.')))throw Error('Remove dependent completed steps first');
+ return {...project,completedSteps:project.completedSteps.filter(x=>x.stepId!==stepId)};
+}
+return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
