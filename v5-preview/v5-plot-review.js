@@ -160,6 +160,13 @@ function orderedFarmTargets(rows,plots){
  const key=x=>{const p=by.get(x.id),m=/^Row ([1-9]\d*) \/ Plot ([1-9]\d*)$/.exec(p?.position||'');return {group:JSON.stringify([x.point.mapId,p?.region,p?.location,p?.patch]),row:m?Number(m[1]):0,col:m?Number(m[2]):0}};
  return rows.slice().sort((a,b)=>{const x=key(a),y=key(b);return x.group.localeCompare(y.group)||x.row-y.row||(x.row%2===0?y.col-x.col:x.col-y.col)||a.id.localeCompare(b.id)});
 }
-return {orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function routeBudget(snapshot,extraMinutes,now=Date.now()){
+ if(!snapshot||snapshot.complete!==true||!Number.isInteger(snapshot.visits)||snapshot.visits<1||!Number.isFinite(snapshot.seconds)||snapshot.seconds<0||!Number.isFinite(snapshot.at)||snapshot.at>now||snapshot.validUntil!=null&&(!Number.isFinite(snapshot.validUntil)||snapshot.validUntil<=now))throw Error('Calculate a complete, current farm route first');
+ if(extraMinutes===''||extraMinutes==null||!Number.isFinite(Number(extraMinutes))||Number(extraMinutes)<0||Number(extraMinutes)>120)throw Error('Enter extra visit minutes between 0 and 120');
+ const minutes=Math.max(1,Math.ceil(snapshot.seconds/60+Number(extraMinutes)));
+ if(minutes>120)throw Error('Visit exceeds the 120-minute planner limit; split the route into smaller batches');
+ return {minutes,routeMinutes:snapshot.seconds/60,extraMinutes:Number(extraMinutes),visits:snapshot.visits,location:String(snapshot.location||''),at:snapshot.at,validUntil:snapshot.validUntil??null};
+}
+return {routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;

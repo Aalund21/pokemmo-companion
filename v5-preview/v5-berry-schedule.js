@@ -29,7 +29,7 @@ function plan({week,start,horizon=7,duration=10,buffer=30,growth,water,initial,m
  for(let i=0;i<stages.length;i++){let [lo,hi]=stages[i],next=new Map();for(const t of between(plant+lo*H,plant+hi*H-buffer*MIN-duration*MIN)){for(const s of waterStates){if(t<s.last+duration*MIN)continue;let gap=t+duration*MIN-s.last;if((initial||i>0)&&gap>maxGap*H-buffer*MIN)continue;let margin=Math.min(s.margin,plant+hi*H-t-duration*MIN,(initial||i>0)?maxGap*H-gap:Infinity);let old=next.get(t);if(!old||margin>old.margin)next.set(t,{last:t,steps:[...s.steps,t],margin})}}
  waterStates=[...next.values()];if(!waterStates.length)break}
  waterStates=waterStates.filter(s=>mature-s.last<=maxGap*H-buffer*MIN);if(!waterStates.length){counts.waterFailed++;continue}
- let harvest=between(mature,deadline-buffer*MIN-duration*MIN)[0];if(harvest===undefined){counts.harvestFailed++;continue}
+ let harvest=between(Math.max(mature,plant+duration*MIN),deadline-buffer*MIN-duration*MIN)[0];if(harvest===undefined){counts.harvestFailed++;continue}
  waterStates.sort((a,b)=>b.margin-a.margin||a.last-b.last);let best=waterStates[0],margin=Math.min(best.margin,deadline-harvest-duration*MIN,maxGap*H-(mature-best.last));
  results.push({plant,mature,harvest,deadline,water:best.steps,initial,marginMinutes:Math.floor(margin/MIN),harvestDelayMinutes:Math.round((harvest-mature)/MIN),visits:2+best.steps.length});}
  // Prefer earlier harvest relative to maturity, then an earlier planting date. Return distinct sessions (at least 1h apart).

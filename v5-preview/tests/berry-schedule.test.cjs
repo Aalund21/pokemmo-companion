@@ -23,3 +23,5 @@ function reservedTests(S){
  let bad=false;try{S.plan({...base,blocked:[[start,start]]})}catch{bad=true}ok(bad);
 }
 test('reserved slots exclude full visit intervals',()=>reservedTests(A));
+
+test('long care visits cannot overlap planting and harvest even for short modeled growth',()=>{const M=60000,start=new Date(2026,10,29,0).getTime(),r=A.plan({week:Array(7).fill('00:00-24:00'),start,horizon:1,duration:120,buffer:0,growth:1,water:'',initial:true,maxGap:12,wilt:4});if(!r.choices.length||r.choices.some(x=>x.harvest<x.plant+120*M))throw Error('Overlapping visit');});
