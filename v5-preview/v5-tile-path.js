@@ -49,6 +49,27 @@ function trainerRisk(g){
  for(const t of g.trainers||[]){if(t.defeated)continue;for(const p of t.poses){result.add(index(g,p));let d=dirs.find(x=>x[2]===p.facing);if(!d)continue;for(let n=1;n<=p.range;n++){const col=p.col+d[0]*n,row=p.row+d[1]*n;if(col<0||row<0||col>=g.cols||row>=g.rows)break;const i=row*g.cols+col;if(g.cells[i]==='blocked')break;result.add(i)}}}
  return result;
 }
-return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk};
+function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false){
+ if(!Array.isArray(targets)||targets.length>12||new Set(targets.map(t=>t.id)).size!==targets.length)throw Error('Select up to 12 distinct objectives');
+ if(targets.some(t=>typeof t.id!=='string'||!t.id||typeof t.label!=='string'||!t.point))throw Error('Invalid objective');
+ let current=from,pending=targets.slice(),legs=[],steps=[],omitted=[];
+ const route=(a,b)=>multiFind(maps,links,a,b,unlocked,avoid);
+ const finish=route(from,to);
+ if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length};
+ // All chosen objectives have an explicit checked interaction point; no assumption that a nearby tile is valid.
+ const canFinish=new Map(pending.map(t=>[t.id,route(t.point,to).status==='Connected']));
+ function append(r,label,id=null){legs.push({id,label,steps:r.steps.length-1});steps.push(...(steps.length?r.steps.slice(1):r.steps))}
+ while(pending.length){let choices=[];
+  for(const t of pending){if(!canFinish.get(t.id))continue;const r=route(current,t.point);if(r.status==='Connected')choices.push({t,r})}
+  if(!choices.length)break;
+  choices.sort((a,b)=>Number(!!b.t.required)-Number(!!a.t.required)||a.r.steps.length-b.r.steps.length||a.t.id.localeCompare(b.t.id));
+  const {t,r}=choices[0];append(r,t.label,t.id);current=t.point;pending=pending.filter(x=>x.id!==t.id)
+ }
+ for(const t of pending)omitted.push({id:t.id,label:t.label,required:!!t.required,reason:canFinish.get(t.id)?'Not reachable from current route':'Cannot reach final destination after this stop'});
+ append(route(current,to),'Final destination');
+ const segments=[];for(const p of steps){let last=segments[segments.length-1];if(!last||last.mapId!==p.mapId){last={mapId:p.mapId,points:[]};segments.push(last)}last.points.push({col:p.col,row:p.row})}
+ return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,completed:targets.length-omitted.length,total:targets.length};
+}
+return {types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
