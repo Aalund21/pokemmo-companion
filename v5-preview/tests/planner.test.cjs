@@ -100,3 +100,10 @@ test('custom build moves include all learnset methods, missing metadata and exac
  assert.equal(A.missingBuildMoves(g,spec,{...mon,moves:[{}]},moves,items).status,'Current moves not fully known');
  assert.equal(A.missingBuildMoves(g,spec,{...mon,object_id:'b'},moves,items).rows.length,0);
 });
+
+test('custom build targets validate all six stats, nature and total EV budget',()=>{
+ const assert=require('node:assert/strict'),base={role:'Physical attacker',nature:'Jolly',iv:[31,31,31,0,31,31],ev:[4,252,0,0,0,252]},x=api.customBuild(base,{nature:'Adamant',iv:['31','31','31','0','31','0'],ev:['252','252','4','0','0','0']});
+ assert.equal(x.nature,'Adamant');assert.deepEqual(x.iv,[31,31,31,0,31,0]);assert.deepEqual(x.ev,[252,252,4,0,0,0]);assert.equal(base.nature,'Jolly');assert.deepEqual(base.ev,[4,252,0,0,0,252]);
+ assert.throws(()=>api.customBuild(base,{ev:[252,252,252,0,0,0]}),/budget/);
+ assert.throws(()=>api.customBuild(base,{iv:[31,31,31,31,31,32]}));assert.throws(()=>api.customBuild(base,{nature:'Unknown'}),/nature/);assert.throws(()=>api.customBuild(base,{ev:[4,252,0,0,0,'']}));
+});

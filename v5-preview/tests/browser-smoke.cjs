@@ -212,6 +212,10 @@ async function pokemonWorkflow(page){
  assert.deepEqual(await page.evaluate(()=>v5Data('owned').records.find(p=>p.object_id==='party-test').ev),[0,0,0,0,0,0]);
  await page.locator('[data-evgoal-save]').evaluate(b=>b.click());
  assert.equal(await page.evaluate(()=>V().drafts.evGoalsV5.length),1);
+ await submit('form[data-planner="v5buildSave"]',{targetNature:'Adamant',targetIV5:0,targetEV0:252,targetEV1:252,targetEV2:4,targetEV5:0});
+ assert.equal(await page.evaluate(()=>V().drafts.buildGoalsV5.length),1);
+ assert.equal(await page.evaluate(()=>V().drafts.buildGoalsV5[0].nature),'Adamant');
+ assert.deepEqual(await page.evaluate(()=>V().drafts.buildGoalsV5[0].ev),[252,252,4,0,0,0]);
  assert.deepEqual(await page.evaluate(()=>V().drafts.evGoalsV5[0].target),[4,252,0,0,0,252]);
  await page.evaluate(()=>go('Workshop','Team coverage'));
  page.once('dialog',d=>d.accept());await page.locator('[data-team-import="party"]').click();

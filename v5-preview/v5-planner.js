@@ -190,6 +190,10 @@ function missingBuildMoves(goal,spec,mon,moves,items){
  });
  return {status:rows.length?'Selected moves remaining':'All selected moves present',rows};
 }
-return {buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+function customBuild(template,{nature=template.nature,iv=template.iv,ev=template.ev}={}){
+ natureFactors(nature);const targets=six(iv,31),training=six(ev,252);evBudget(training);
+ return {...template,nature,iv:targets,ev:training};
+}
+return {customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
