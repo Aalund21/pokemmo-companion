@@ -12,3 +12,5 @@
 - Route 3 contributors, revision 65771: https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771; Wellspring Cave contributors, revision 65057: https://pokemmo.shoutwiki.com/w/index.php?title=Wellspring_Cave&oldid=65057 — CC BY 4.0 text unless otherwise noted. Facts adapted into structured checkpoints; no artwork copied. https://creativecommons.org/licenses/by/4.0/ .
 
 - Type mechanics: https://pokemmo.shoutwiki.com/wiki/Ghost ; https://www.mmoshowdown.com/resources/mechanics-reference ; https://bulbapedia.bulbagarden.net/wiki/Type_chart_(Generation_II-IV) . Gen II–V 17-type chart facts implemented independently; no art copied.
+
+- Accumula Town contributors, revision 65406: https://pokemmo.shoutwiki.com/w/index.php?title=Accumula_Town&oldid=65406; Striaton City contributors, revision 61191: https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191 — CC BY 4.0 text unless otherwise noted. Selected item, connection and story battle facts reorganized; no artwork copied. Route 2 full page unavailable on review; no new item or trainer claims imported from it.

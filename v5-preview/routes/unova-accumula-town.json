@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:accumula-town",
+  "region": "Unova",
+  "name": "Accumula Town",
+  "source": {
+    "title": "Accumula Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Accumula_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Accumula_Town&oldid=65406",
+    "pageLastEdited": "2026-07-17",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts organized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Accumula_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 1",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 2",
+      "direction": "west",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "gate-pokeball",
+      "name": "Poké Ball",
+      "kind": "gift",
+      "location": "Upstairs NPC in building near gate",
+      "requires": [],
+      "quantity": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:accumula-n",
+      "name": "N",
+      "listedReward": 380,
+      "rematchListed": false,
+      "team": [
+        {
+          "species": "Zorua",
+          "level": 5
+        },
+        {
+          "species": "Purrloin",
+          "level": 5
+        }
+      ],
+      "teamStatus": "Listed Zorua uses Illusion; story battle only",
+      "rewardStatus": "Listed story battle reward, not a rematch payout"
+    }
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected story battles; not a complete trainer inventory",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "External source only; no coordinates verified"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:striaton-city",
+  "region": "Unova",
+  "name": "Striaton City",
+  "source": {
+    "title": "Striaton City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+    "pageLastEdited": "2026-05-05",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts organized into original structured records; no artwork copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 3",
+      "direction": "northwest",
+      "requires": []
+    },
+    {
+      "name": "Dreamyard",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "gift",
+      "location": "NPC in southeastern building",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "garden-pokeball",
+      "name": "Poké Ball",
+      "kind": "item",
+      "location": "Southwest garden",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "alley-dusk-ball",
+      "name": "Dusk Ball",
+      "kind": "gift",
+      "location": "Roughneck in far eastern alley",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "school-full-heal",
+      "name": "Full Heal",
+      "kind": "gift",
+      "location": "Schoolboy quiz, northeast area",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "cheren-oran",
+      "name": "Oran Berry",
+      "kind": "gift",
+      "location": "Trainer school, after Cheren battle",
+      "requires": [],
+      "quantity": 3
+    },
+    {
+      "id": "south-x-speed",
+      "name": "X Speed",
+      "kind": "item",
+      "location": "Behind southern buildings",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "gym-water",
+      "name": "Fresh Water",
+      "kind": "gift",
+      "location": "Gym guide",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "fennel-cut",
+      "name": "HM - Cut",
+      "kind": "gift",
+      "location": "Fennel, after gym victory",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "fennel-cgear",
+      "name": "C-Gear",
+      "kind": "gift",
+      "location": "Fennel, after Dreamyard rescue",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "amanita-pal-pad",
+      "name": "Pal Pad",
+      "kind": "gift",
+      "location": "Amanita, after Dreamyard rescue",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "route3-zinc",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "East side of Route 3 exit",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "route3-pearl",
+      "name": "Big Pearl",
+      "kind": "gift",
+      "location": "Fisherman west of Route 3 exit",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:striaton-cheren",
+      "name": "Rival Cheren",
+      "listedReward": 760,
+      "rematchListed": false,
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": "Purrloin",
+          "level": 9
+        }
+      ],
+      "teamStatus": "Community-listed story battle; confirm in game",
+      "rewardStatus": "Listed story battle reward, not a rematch payout",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Tepig",
+            "Purrloin"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Oshawott",
+            "Purrloin"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Snivy",
+            "Purrloin"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "items": "Selected listed entries; completeness unverified",
+    "trainers": "Selected story battles; not a complete trainer inventory",
+    "encounters": "Use locally imported official Pokédex",
+    "map": "External source only; no coordinates verified"
+  }
+}
