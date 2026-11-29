@@ -1,6 +1,6 @@
 /* Private atlas mathematics and manual report parser. */
 const V5Atlas=(function atlas(){
- const kinds=['Alpha','Swarm','Item','Hidden item','Trainer','NPC','Berry','Entrance','HM gate','Encounter','Other','Phenomenon','Legendary'];
+ const kinds=['Alpha','Swarm','Item','Hidden item','Trainer','NPC','Berry','Entrance','HM gate','Encounter','Other','Phenomenon','Legendary','Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];
  function check(p){if(!p||![p.x,p.y].every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('Invalid map point');return {x:p.x,y:p.y}}
  function point(x,y,r){if(![x,y,r.left,r.top,r.width,r.height].every(Number.isFinite)||r.width<=0||r.height<=0)throw Error('Invalid image bounds');return check({x:(x-r.left)/r.width,y:(y-r.top)/r.height})}
  function marker(p,kind,label){if(!kinds.includes(kind)||typeof label!=='string'||!label.trim()||label.trim().length>100)throw Error('Marker needs a layer and label');return {...check(p),kind,label:label.trim()}}
@@ -48,6 +48,8 @@ function huntZones(maps,idx,{query='',region='',method='',horde='all',season=''}
  if(rows.length)out.push({mapId:m.id,index:i,label:z.label,area:e.area,region:e.region,method:e.method,rows,point:{mapId:m.id,col:z.accessCol,row:z.accessRow}})}}
  return out;
 }
- return {kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+ function services(maps,kind=''){const kinds=['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];return destinations(maps,[],{}).filter(x=>kinds.includes(x.kind)&&(!kind||x.kind===kind)&&x.hasGrid)}
+function nearestService(maps,kind,route){const rows=services(maps,kind);if(rows.length>100)throw Error('Choose a more specific service type or fewer maps (100 candidates maximum)');let best=null,unreachable=0;for(const x of rows){const r=route(x);if(r?.status!=='Connected'){unreachable++;continue}if(!best||r.steps.length<best.result.steps.length)best={destination:x,result:r}}return {best,unreachable,total:rows.length}}
+ return {services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

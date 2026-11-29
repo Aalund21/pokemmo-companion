@@ -17,6 +17,18 @@ function scent(input){
  const restored=Math.min(maxPP-pp,restorePP);wastedPP+=restorePP-restored;pp+=restored;usedItems++}
  return {goal,initialCasts:Math.floor(initialPP/perUse),castsPerFull:Math.floor(maxPP/perUse),usedHeals,usedItems,buy:Math.max(0,usedItems-stock),cost:Math.max(0,usedItems-stock)*price,remainingPP:pp,wastedPP};
 }
-return {repels,scent};
+function huntOdds(input){
+ const encounters=whole(input.encounters,0,100000000,'encounter count'),perEncounter=whole(input.perEncounter,1,5,'Pokémon per encounter'),denominator=whole(input.denominator,1,1000000000,'odds denominator'),targetPercent=Number(input.targetPercent),seconds=Number(input.seconds);
+ if(input.targetPercent===''||!Number.isFinite(targetPercent)||targetPercent<=0||targetPercent>=100||input.seconds===''||!Number.isFinite(seconds)||seconds<=0||seconds>3600)throw Error('Choose a probability below 100% and positive encounter duration');
+ const p=1/denominator,n=encounters*perEncounter,chance=n===0?0:p===1?1:-Math.expm1(n*Math.log1p(-p)),required=p===1?1:Math.ceil(Math.log1p(-targetPercent/100)/Math.log1p(-p)),battles=Math.ceil(required/perEncounter);
+ return {encounters,pokemon:n,chance,requiredPokemon:required,requiredEncounters:battles,activeHours:encounters*seconds/3600,targetHours:battles*seconds/3600};
+}
+function fishing(input){
+ const casts=whole(input.casts,1,100000,'planned casts'),bite=Number(input.bitePercent),target=Number(input.targetPercent),seconds=Number(input.castSeconds),battle=Number(input.battleSeconds);
+ if([input.bitePercent,input.targetPercent,input.castSeconds,input.battleSeconds].some(x=>x===''||x==null)||![bite,target].every(x=>Number.isFinite(x)&&x>=0&&x<=100)||!Number.isFinite(seconds)||seconds<=0||seconds>3600||!Number.isFinite(battle)||battle<0||battle>3600)throw Error('Enter valid observed fishing assumptions');
+ const encounters=casts*bite/100,p=bite*target/10000,minutes=(casts*seconds+encounters*battle)/60;
+ return {casts,expectedEncounters:encounters,expectedTargets:casts*p,chance:p===1?1:-Math.expm1(casts*Math.log1p(-p)),minutes,targetsPerHour:casts*p*60/minutes};
+}
+return {repels,scent,huntOdds,fishing};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HuntResources;
