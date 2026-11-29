@@ -47,8 +47,20 @@ test('actual breeding progress validates prerequisite steps, unique offspring, c
  assert.equal(api.stepProgress(project).completed,0);assert.equal(api.reviewPlan(q,{records:[]}).needsReview,0);
  assert.throws(()=>api.undoStep(q,rows[0].id),/dependent/);
  assert.equal(api.stepProgress(api.undoStep(q,'root')).completed,2);
- const s=rows[0],wrong=p('wrong',s.node.gender??0,[0,0,0,0,0]),z=api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong'},{...ctx,records:[wrong]});
+ const s=rows[0],wrong=p('wrong',s.node.gender??0,[0,0,0,0,0,0]),z=api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong'},{...ctx,records:[wrong]});
  assert.equal(api.stepProgress(z).matched,0);assert.equal(api.stepProgress(z).rows.at(-1).ready,false);
  assert.throws(()=>api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong',cash:-1},{...ctx,records:[wrong]}));
  assert.throws(()=>api.recordStep(project,{...input,stepId:s.id,offspringId:'wrong'},{...ctx,records:[wrong],projects:[{...z,id:'other'}]}),/already recorded/);
+});
+
+test('confirmed consumption filters stale inventory and market candidates without changing original data',()=>{
+ const assert=require('node:assert/strict'),reference=[{id:1,name:'Target',obtainable:true,egg_groups:['field'],gender_ratio:127,evolutions:[]}],p=(id,gender,iv)=>({object_id:id,species_id:1,species_name:'Target',form_id:0,gender,iv,nature_name:'Hardy',location:'pc'}),records=[p('a',0,[31,0,0,0,0,0]),p('b',1,[0,31,0,0,0,0])],listings=[{id:'m',speciesId:1,gender:1,iv:[0,31,0,0,0,0],nature:'Hardy',price:5,confirmed:true}],base={reference,records:records.slice(0,1),listings,targetId:1,wanted:[0,1],costs:{brace:10,stone:5,gender:2,parent:1}},row=api.optimize(base).rows[0],project=api.savePlan(row,{id:'p',targetId:1,targetName:'Target',at:1000});
+ const child=p('child',0,[31,31,0,0,0,0]),q=api.recordStep(project,{stepId:'root',offspringId:'child',confirmed:true,at:2000,cash:30,marketIds:row.tree.parents.map(x=>x.kind==='market'?'b':'')},{reference,records:[child],now:3000});
+ const pool=api.availableParents([...records,child],listings,[q]);
+ assert.deepEqual(pool.records.map(x=>x.object_id),['child']);assert.equal(pool.excluded,2);assert.equal(pool.excludedListings,1);assert.equal(records.length,2);assert.equal(listings.length,1);
+ assert.equal(api.reviewPlan(q,{records,listings}).needsReview,0);
+ const other=api.savePlan(api.optimize({...base,records,listings:[]}).rows[0],{id:'other',targetId:1,targetName:'Target',at:1000});
+ assert.equal(api.reviewPlan(other,{records,projects:[q]}).rows[0].status,'Consumed in another project — do not reuse');
+ assert.equal(api.availableParents(records,listings,[api.undoStep(q,'root')]).records.length,2);
+ assert.throws(()=>api.undoStep(q,'root',[{id:'other',completedSteps:[{parentIds:['child','x']}]}]),/dependent/);
 });

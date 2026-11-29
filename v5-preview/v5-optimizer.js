@@ -59,7 +59,7 @@ function savePlan(row,{id,targetId,targetName,at=Date.now(),snapshotAt=null}){
  return JSON.parse(JSON.stringify({id,targetId,targetName,at,snapshotAt,tree:row.tree,cost:row.cost,steps:row.steps}));
 }
 function reviewPlan(project,{records=null,listings=[],protectedIds=[],projects=[]}={}){
- const parents=leaves(project.tree),other=new Set(),consumed=new Set((project.completedSteps||[]).flatMap(x=>x.parentIds));
+ const parents=leaves(project.tree),other=new Set(),consumed=consumedParents([project]),allConsumed=consumedParents([project,...projects.filter(p=>p.id!==project.id)]);
  for(const p of projects)if(p.id!==project.id)for(const q of leaves(p.tree))if(q.kind==='owned')other.add(q.id);
  const rows=parents.map(p=>{
   const overlap=p.kind==='owned'&&other.has(p.id);
@@ -68,7 +68,7 @@ function reviewPlan(project,{records=null,listings=[],protectedIds=[],projects=[
   let status;
   if(p.kind==='owned')status=records===null?'Inventory not imported':!current?'Missing from snapshot':P.protectedMon(current,protectedIds)?'Protected — do not consume':current.form_id!==0||!same(current.species_id,current.gender,current.iv,current.nature_name)?'Parent details changed':'Matches imported snapshot';
   else status=!current?'Listing missing from reviewed records':!same(current.speciesId,current.gender,current.iv,current.nature)||current.price!==p.price||current.confirmed!==true?'Listing details changed':'Reviewed listing — recheck availability';
-  if(p.kind==='owned'&&consumed.has(p.id))status='Consumed — player confirmed';return {kind:p.kind,id:p.id,name:p.name,status,overlap};
+  if(consumed[p.kind].has(p.id))status='Consumed — player confirmed';else if(allConsumed[p.kind].has(p.id))status='Consumed in another project — do not reuse';return {kind:p.kind,id:p.id,name:p.name,status,overlap};
  });
  return {rows,shared:rows.filter(x=>x.overlap).length,needsReview:rows.filter(x=>!['Matches imported snapshot','Consumed — player confirmed'].includes(x.status)).length};
 }
@@ -109,12 +109,31 @@ function recordStep(project,input,{records,reference,projects=[],now=Date.now()}
  const entry={stepId:s.id,at,cash,parentIds,offspring:{id:actual.object_id,speciesId:actual.species_id,name:actual.species_name,iv:actual.iv.slice(),nature:actual.nature_name??'',gender:actual.gender},matches};
  return {...project,completedSteps:[...(project.completedSteps||[]),entry]};
 }
-function undoStep(project,stepId){
+function undoStep(project,stepId,projects=[]){
  const p=stepProgress(project),row=p.rows.find(s=>s.id===stepId);
  if(!row?.record)throw Error('No recorded step');
- if(p.rows.some(s=>s.record&&row.id.startsWith(s.id+'.')))throw Error('Remove dependent completed steps first');
+ if(p.rows.some(s=>s.record&&row.id.startsWith(s.id+'.'))||projects.some(q=>q.id!==project.id&&(q.completedSteps||[]).some(x=>x.parentIds.includes(row.record.offspring.id))))throw Error('Remove dependent completed steps first');
  return {...project,completedSteps:project.completedSteps.filter(x=>x.stepId!==stepId)};
 }
-return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep};
+// Player-confirmed consumption persists even if a later import is stale.
+function consumedParents(projects){
+ const owned=new Set(),market=new Set();
+ for(const p of projects||[]){
+  if(!(p.completedSteps||[]).length)continue;
+  const steps=projectSteps(p),by=new Map(steps.map(s=>[s.id,s]));
+  for(const log of p.completedSteps){
+   const step=by.get(log.stepId);
+   if(!step||!Array.isArray(log.parentIds)||log.parentIds.length!==2||log.parentIds.some(id=>typeof id!=='string'||!id))throw Error('Invalid consumed parent history');
+   for(const id of log.parentIds)owned.add(id);
+   for(const parent of step.parents)if(parent.kind==='market')market.add(parent.id);
+  }
+ }
+ return {owned,market};
+}
+function availableParents(records,listings,projects){
+ const used=consumedParents(projects);
+ return {records:records.filter(p=>!used.owned.has(p.object_id)),listings:listings.filter(p=>!used.market.has(p.id)),excluded:records.filter(p=>used.owned.has(p.object_id)).length,excludedListings:listings.filter(p=>used.market.has(p.id)).length};
+}
+return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
