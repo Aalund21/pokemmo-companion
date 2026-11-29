@@ -42,14 +42,33 @@ function notificationGroups(rows,interval){
  const key=JSON.stringify([c.berry,c.quantity,c.itemId]);if(!active||active.key!==key||r.seconds-prev>interval*1.01){active={key,berry:c.berry,quantity:c.quantity,itemId:c.itemId,start:r.seconds,end:r.seconds,first:i,samples:1};groups.push(active)}else{active.end=r.seconds;active.samples++}prev=r.seconds}
  return groups.map(({key,...rest})=>rest);
 }
-function terrainScan(grid,read,rect,allowed,{maxDistance=.06,minMargin=.025}={}){
+function terrainScan(grid,read,rect,allowed,{maxDistance=.06,minMargin=.025,eligible=()=>true}={}){
  const {cols,rows,cells}=grid,{left,top,right,bottom}=rect;
- if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||!Array.isArray(allowed)||typeof read!=='function')throw Error('Choose a rectangle of up to 400 tiles');
- const groups=new Map();for(let i=0;i<cells.length;i++){const label=cells[i];if(!allowed.includes(label))continue;const list=groups.get(label)||[];list.push(i);groups.set(label,list)}
- if(groups.size<2||groups.size>30)throw Error('Review examples of at least two supported terrain types first');
- const templates=[],crop=[0,0,1,1];const limit=Math.floor(30/groups.size);for(const [label,indices] of groups){const count=Math.min(limit,indices.length);for(let i=0;i<count;i++){const k=indices[Math.floor(i*indices.length/count)];templates.push({id:String(k),label,crop,signature:read(k%cols,Math.floor(k/cols))})}}
- const candidates=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0};for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){if(cells[row*cols+col]!=='unknown'){counts.known++;continue}const x=classify(read(col,row),templates,crop,maxDistance,minMargin);if(x.status==='Candidate'){candidates.push({col,row,label:x.candidates[0].label,distance:x.candidates[0].distance});counts.candidate++}else if(x.status==='Ambiguous')counts.ambiguous++;else counts.noMatch++}
- return {candidates,counts,templates:templates.length};
+ if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||!Array.isArray(allowed)||typeof read!=='function'||typeof eligible!=='function')throw Error('Choose a rectangle of up to 400 tiles');
+ const groups=new Map();let skippedExamples=0;
+ for(let i=0;i<cells.length;i++){const label=cells[i];if(!allowed.includes(label))continue;if(!eligible(i%cols,Math.floor(i/cols))){skippedExamples++;continue}const list=groups.get(label)||[];list.push(i);groups.set(label,list)}
+ if(groups.size<2||groups.size>30)throw Error('Review fully observed examples of at least two supported terrain types first');
+ const templates=[],crop=[0,0,1,1],limit=Math.floor(30/groups.size);
+ for(const [label,indices] of groups){
+  // Spread bounded attempts over the source image; transparent samples cannot teach the classifier.
+  const attempts=Math.min(indices.length,limit*4);let accepted=0;
+  for(let i=0;i<attempts&&accepted<limit;i++){const k=indices[Math.floor(i*indices.length/attempts)],sig=read(k%cols,Math.floor(k/cols));if(sig===null){skippedExamples++;continue}templates.push({id:String(k),label,crop,signature:sig});accepted++}
+ }
+ if(new Set(templates.map(t=>t.label)).size<2)throw Error('Review opaque examples of at least two supported terrain types first');
+ const candidates=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0,insufficient:0};
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+  if(cells[row*cols+col]!=='unknown'){counts.known++;continue}
+  if(!eligible(col,row)){counts.insufficient++;continue}
+  const sig=read(col,row);if(sig===null){counts.insufficient++;continue}
+  const x=classify(sig,templates,crop,maxDistance,minMargin);
+  if(x.status==='Candidate'){candidates.push({col,row,label:x.candidates[0].label,distance:x.candidates[0].distance});counts.candidate++}else if(x.status==='Ambiguous')counts.ambiguous++;else counts.noMatch++
+ }
+ return {candidates,counts,templates:templates.length,skippedExamples,classes:[...new Set(templates.map(t=>t.label))]};
+}
+function opaqueTerrainSignature(rgba){
+ if(!rgba||rgba.length!==size*size*4)throw Error('Invalid terrain image');
+ for(let i=3;i<rgba.length;i+=4)if(rgba[i]!==255)return null;
+ return signature(rgba);
 }
 function applyTerrainCandidates(grid,scan,selected,edit){
  if(!Array.isArray(selected)||new Set(selected).size!==selected.length||selected.length>400)throw Error('Invalid reviewed selection');let next=grid;for(const i of selected){if(!Number.isInteger(i)||!scan.candidates[i])throw Error('Unknown candidate');const c=scan.candidates[i];if(next.cells[c.row*next.cols+c.col]!=='unknown')throw Error('Terrain has changed; rescan');next=edit(next,{col:c.col,row:c.row},c.label)}return next;
@@ -250,6 +269,6 @@ function calibrateGrid(image,{tileWidth,tileHeight,left,top,cols,rows},confirmed
  }
  return {width,height,pixels:out,calibration:{tileWidth,tileHeight,left,top,cols,rows},coverage,complete:coverage.filter(x=>x.complete).length,grid:{cols,rows,cells:Array(cols*rows).fill('unknown'),start:null,end:null,portals:[]}};
 }
-return {gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+return {opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

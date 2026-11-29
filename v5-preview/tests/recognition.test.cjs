@@ -98,3 +98,13 @@ test('periodic tile edge candidates and exact whole-tile calibration preserve un
  assert.throws(()=>A.calibrateGrid(img,{tileWidth:8,tileHeight:8,left:8,top:8,cols:10,rows:4},true),/whole tiles/);
  assert.throws(()=>A.calibrateGrid(img,{tileWidth:8,tileHeight:8,left:0,top:0,cols:5,rows:4},false),/Confirm/);
 });
+
+test('terrain recognition abstains on incomplete imagery and ignores transparent training examples',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js');
+ let g=T.create(7,1);for(const [col,label] of [[0,'walk'],[1,'smash-rock'],[2,'grass']])g=T.edit(g,{col,row:0},label);
+ const sig=x=>Array(432).fill(x),read=c=>c===1||c===5?null:sig([10,80,200,10,200,80,10][c]),rect={left:0,right:6,top:0,bottom:0};
+ const r=A.terrainScan(g,read,rect,['walk','grass','smash-rock'],{eligible:c=>c!==4});
+ assert.deepEqual(r.classes,['walk','grass']);assert.equal(r.skippedExamples,1);assert.equal(r.counts.insufficient,2);assert.deepEqual(r.candidates.map(x=>[x.col,x.label]),[[3,'walk'],[6,'walk']]);
+ assert.throws(()=>A.terrainScan(g,read,rect,['walk','smash-rock']),/opaque examples/);
+ const rgba=new Uint8ClampedArray(12*12*4).fill(255);assert.equal(A.opaqueTerrainSignature(rgba).length,432);rgba[3]=0;assert.equal(A.opaqueTerrainSignature(rgba),null);
+});
