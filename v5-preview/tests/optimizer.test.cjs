@@ -12,3 +12,5 @@ function more(api){
  let failed=false;try{api.optimize({...base,finalGender:2})}catch{failed=true}assert(failed,'Invalid gender rejected');
 }
 test('Ditto support, final gender and existing matches',()=>more(api));
+
+test('three-generation search can produce a guaranteed four-IV child from single-IV parents',()=>{const ref=[{id:1,name:'Target',egg_groups:['field'],gender_ratio:127,evolutions:[]}],p=(i,gender,stat)=>({object_id:String(i),species_id:1,species_name:'Target',form_id:0,gender,iv:Array.from({length:6},(_,j)=>stat===j?31:0),nature_name:'Hardy',location:'pc'}),records=[p(1,0,0),p(2,1,1),p(3,0,1),p(4,1,2),p(5,0,1),p(6,1,2),p(7,0,2),p(8,1,3)],base={records,reference:ref,targetId:1,wanted:[0,1,2,3],costs:{brace:10,stone:5,gender:2,parent:1}};const two=api.optimize(base);if(two.rows.length)throw Error('Unexpected two-gen result');const three=api.optimize({...base,generations:3});if(!three.rows.length||three.rows.some(x=>new Set(x.usedIds).size!==x.resources.parents||x.resources.parents>8))throw Error('No valid larger plan');});
