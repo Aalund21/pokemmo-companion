@@ -57,3 +57,12 @@ test('overlapping frames estimate directed translation and abstain on flat or re
  const stripe=frame(0,0);for(let i=0;i<stripe.length;i+=4){stripe[i]=stripe[i+1]=stripe[i+2]=(Math.floor(i/4)%w)%2*255}assert.notEqual(A.alignFrames(stripe,stripe,{width:w,height:h,maxShift:8}).status,'Candidate');
  assert.throws(()=>A.composeFrames(a,b,w,h,48,0));
 });
+
+test('multi-frame mosaic preserves signed origins, coverage, conflicts and undo without inferring unseen pixels',()=>{
+ const assert=require('node:assert/strict'),w=24,h=24,frame=(seconds,x,y)=>{const data=new Uint8ClampedArray(w*h*4);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;data[k]=((i+x)*13+(j+y)*7+128)&255;data[k+3]=255}return {width:w,height:h,seconds,data,x,y}},a=frame(1,0,0),b=frame(2,5,0),c=frame(3,5,-6);
+ let r=A.appendMosaicFrame([a],b,5,0,true);r=A.appendMosaicFrame(r.frames,c,0,-6,true);
+ assert.equal(r.frames.length,3);assert.deepEqual([r.mosaic.left,r.mosaic.top,r.mosaic.width,r.mosaic.height],[0,-6,29,30]);assert.equal(r.mosaic.different,0);assert.equal(r.mosaic.unknown,30);
+ assert.equal(A.mosaicFrames(r.frames.slice(0,2)).height,24);assert.equal(r.mosaic.coverage.some(x=>x===3),true);
+ const changed=frame(4,5,-6);changed.data[0]=255-changed.data[0];const q=A.appendMosaicFrame(r.frames,changed,0,0,true);assert.equal(q.mosaic.different,1);
+ assert.throws(()=>A.appendMosaicFrame(r.frames,c,0,0,true),/duplicate/);assert.throws(()=>A.appendMosaicFrame(r.frames,changed,0,0,false),/Confirm/);assert.throws(()=>A.appendMosaicFrame(r.frames,changed,23,0,true),/overlap/);
+});

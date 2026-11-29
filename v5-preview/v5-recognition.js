@@ -138,6 +138,31 @@ function composeFrames(a,b,width,height,dx,dy){
  }
  return {width:w,height:h,pixels,conflict,overlap,different};
 }
-return {alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+function mosaicFrames(frames){
+ if(!Array.isArray(frames)||!frames.length||frames.length>24)throw Error('Choose 1–24 reviewed frames');
+ const {width,height}=frames[0],seen=new Set();
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<16||height<16||width>128||height>128)throw Error('Invalid frame dimensions');
+ for(const f of frames){if(f.width!==width||f.height!==height||!(f.data instanceof Uint8ClampedArray)||f.data.length!==width*height*4||![f.x,f.y].every(Number.isSafeInteger)||Math.abs(f.x)>512||Math.abs(f.y)>512||!Number.isFinite(f.seconds)||f.seconds<0||seen.has(f.seconds))throw Error('Invalid or duplicate mosaic frame');seen.add(f.seconds)}
+ const left=Math.min(...frames.map(f=>f.x)),top=Math.min(...frames.map(f=>f.y)),right=Math.max(...frames.map(f=>f.x+width)),bottom=Math.max(...frames.map(f=>f.y+height)),w=right-left,h=bottom-top;
+ if(w>512||h>512)throw Error('Mosaic exceeds 512 × 512 reduced-resolution pixels; start another section');
+ const pixels=new Uint8ClampedArray(w*h*4),coverage=new Uint8Array(w*h),conflict=new Uint8Array(w*h);let observed=0,overlap=0,different=0;
+ for(const f of frames)for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=(y*width+x)*4,j=(y+f.y-top)*w+x+f.x-left,k=j*4;
+  if(f.data[i+3]!==255)continue;
+  if(coverage[j]){if(coverage[j]===1)overlap++;if(!conflict[j]&&[0,1,2].some(a=>Math.abs(pixels[k+a]-f.data[i+a])>35)){conflict[j]=1;different++}}
+  else{observed++;pixels.set(f.data.subarray(i,i+4),k)}
+  coverage[j]++;
+ }
+ return {left,top,width:w,height:h,pixels,coverage,conflict,observed,overlap,different,unknown:w*h-observed};
+}
+function appendMosaicFrame(frames,next,dx,dy,confirmed){
+ if(confirmed!==true||!frames.length||frames.length>=24||![dx,dy].every(Number.isInteger))throw Error('Confirm a reviewed alignment, up to 24 frames');
+ const last=frames.at(-1);
+ if(Math.abs(dx)>=last.width||Math.abs(dy)>=last.height||(last.width-Math.abs(dx))*(last.height-Math.abs(dy))<last.width*last.height*.55)throw Error('Insufficient overlap with previous frame');
+ const f={...next,x:last.x+dx,y:last.y+dy};
+ const result=[...frames,f],mosaic=mosaicFrames(result);
+ return {frames:result,mosaic};
+}
+return {mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
