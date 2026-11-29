@@ -1,0 +1,3 @@
+# Private resource library — real archive verification
+
+The committed v5-assets.js blob `bd3eb2331b1e1ee94665f643c123ea05791bfb4e` was reconstructed locally and its Git blob hash matched before execution in Node.js 22.16.0. The reader successfully decoded all six user-provided archives: 569 trainer sprites, 2,860 monster icons, 2,366 item icons, 3,033 battle sprites, 24,659 overworld sprites, and 17 XML string files (33,504 resources total). The XML root and DTD rejection checks also passed in Node. These tests verify extraction, CRC and resource validation, not full PNG decoding, IndexedDB, browser storage or mobile performance. No archive, source strings, images, or private records are committed. Description/variant association remains unverified. No deployment.
