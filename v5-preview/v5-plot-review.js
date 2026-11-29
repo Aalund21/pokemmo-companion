@@ -116,6 +116,30 @@ function visitEstimate(result,stepSeconds,actionSeconds){
  const moves=Math.max(0,result.steps.length-1),visits=result.completed;
  return {moves,visits,seconds:moves*step+visits*action,complete:result.status==='Connected'&&visits===result.total};
 }
-return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate};
+function patchPlots(plots,input,idFactory){
+ const region=str(input.region,80),location=str(input.location,120),patch=str(input.patch,100),rows=Number(input.rows),columns=Number(input.columns);
+ if(input.confirmed!==true||!Number.isInteger(rows)||rows<1||rows>20||!Number.isInteger(columns)||columns<1||columns>50||rows*columns>200)throw Error('Confirm a layout of up to 200 plots');
+ let next=plots.slice(),added=0;
+ for(let r=1;r<=rows;r++)for(let c=1;c<=columns;c++){const position='Row '+r+' / Plot '+c;
+ const existing=next.find(p=>JSON.stringify([p.region,p.location,p.patch,p.position].map(norm))===JSON.stringify([region,location,patch,position].map(norm)));
+ if(existing)continue;
+ next=addPlot(next,{id:idFactory(),region,location,patch,position});added++}
+ return {plots:next,added,existing:rows*columns-added};
+}
+function patchRows(plots,region){
+ const groups=new Map();
+ for(const p of plots){if(p.region!==region)continue;const m=/^Row ([1-9]\d*) \/ Plot ([1-9]\d*)$/.exec(p.position);if(!m)continue;const row=Number(m[1]),column=Number(m[2]),key=JSON.stringify([p.region,p.location,p.patch,row]);const g=groups.get(key)||{key,label:p.location+' · '+p.patch+' · Row '+row,plots:[]};g.plots.push({plotId:p.id,column});groups.set(key,g)}
+ return [...groups.values()].map(g=>({...g,plots:g.plots.sort((a,b)=>a.column-b.column)})).filter(g=>g.plots.length<=50&&g.plots.every((p,i)=>p.column===i+1));
+}
+function mapPlotRow(m,input,plots,maps=[]){
+ const row=patchRows(plots,m.region).find(r=>r.key===input.key);
+ const col=Number(input.col),r=Number(input.row),d={east:[1,0],west:[-1,0],north:[0,-1],south:[0,1]},along=d[input.along],side=d[input.side],spacing=Number(input.spacing);
+ if(!row||!along||!side||along[0]*side[0]+along[1]*side[1]!==0||!Number.isInteger(col)||!Number.isInteger(r)||!Number.isInteger(spacing)||spacing<1||spacing>10||input.confirmed!==true)throw Error('Confirm a row origin, spacing and perpendicular interaction direction');
+ const ids=new Set(row.plots.map(p=>p.plotId));let next={...m,plotLinks:(m.plotLinks||[]).filter(l=>!ids.has(l.plotId))};
+ for(const p of row.plots){const x=col+(p.column-1)*along[0]*spacing,y=r+(p.column-1)*along[1]*spacing;
+ next={...next,plotLinks:mapPlot(next,{plotId:p.plotId,col:x,row:y,accessCol:x+side[0],accessRow:y+side[1],confirmed:true},plots,maps)}}
+ return next.plotLinks;
+}
+return {stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
