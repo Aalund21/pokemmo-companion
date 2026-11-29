@@ -24,3 +24,5 @@ function timelineTests(A){
  return 15
 }
 test('candidate timeline and confirmed observation validation',()=>timelineTests(A));
+
+test('notification candidates discard raw text and group only adjacent unambiguous samples',()=>{const parse=x=>{const m=/^.+ picked (\d+) (.+ Berry)\.$/.exec(x);if(!m)throw Error('Not a harvest');return {quantity:Number(m[1]),berry:m[2],itemId:null}};const c=A.notificationCandidates(['PrivateName picked 5','Chesto Berry.','PrivateName picked 5 Chesto Berry.'],[],parse);if(c.length!==1||c[0].quantity!==5||JSON.stringify(c).includes('PrivateName'))throw Error('Invalid extraction');const rows=[{seconds:0,candidates:c},{seconds:2,candidates:c},{seconds:4,candidates:[]},{seconds:6,candidates:c},{seconds:8,candidates:[...c,{berry:'Other Berry',quantity:3,itemId:null}]}];const g=A.notificationGroups(rows,2);if(g.length!==2||g[0].samples!==2||g[1].samples!==1)throw Error('Notification grouping failed')});

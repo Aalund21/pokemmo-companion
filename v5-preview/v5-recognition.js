@@ -28,6 +28,20 @@ function makeReview(input){
  if(!allowed.includes(status))throw Error('Invalid recognition status');
  return {label:label.trim(),seconds,sessionId,reviewedAt,crop:region.slice(),sourceStatus:status,method:'Manual review'}
 }
- return {size,crop,signature,distance,classify,times,segments,makeReview};
+ function notificationCandidates(lines,items,parse){
+ if(!Array.isArray(lines)||lines.length>200||typeof parse!=='function')throw Error('Invalid text detection results');
+ const out=new Map(),add=text=>{try{const x=parse(text,items),key=JSON.stringify([x.berry,x.quantity,x.itemId]);if(!out.has(key))out.set(key,x)}catch{}};
+ for(let i=0;i<lines.length;i++){const a=String(lines[i]??'').trim();if(a.length>300)continue;add(a);if(i+1<lines.length){const b=String(lines[i+1]??'').trim();if(a.length+b.length<300)add(a+' '+b)}}
+ return [...out.values()];
+}
+function notificationGroups(rows,interval){
+ if(!Array.isArray(rows)||rows.length>60||!Number.isFinite(interval)||interval<=0)throw Error('Invalid notification samples');
+ const groups=[];let prev=-1,active=null;
+ for(let i=0;i<rows.length;i++){const r=rows[i];if(!Number.isFinite(r.seconds)||r.seconds<0||r.seconds<=prev||!Array.isArray(r.candidates))throw Error('Invalid sample order');const c=r.candidates.length===1?r.candidates[0]:null;
+ if(!c){active=null;prev=r.seconds;continue}
+ const key=JSON.stringify([c.berry,c.quantity,c.itemId]);if(!active||active.key!==key||r.seconds-prev>interval*1.01){active={key,berry:c.berry,quantity:c.quantity,itemId:c.itemId,start:r.seconds,end:r.seconds,first:i,samples:1};groups.push(active)}else{active.end=r.seconds;active.samples++}prev=r.seconds}
+ return groups.map(({key,...rest})=>rest);
+}
+return {notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
