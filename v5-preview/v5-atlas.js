@@ -12,6 +12,7 @@ const V5Atlas=(function atlas(){
  return {...marker(p,s.kind,s.species),sightingId:s.id};
 }
 function markerStatus(p,records,now=Date.now()){
+ if(['Item','Hidden item'].includes(p.kind)&&p.collected===true)return 'Collected';
  if(!p.sightingId)return ['Alpha','Swarm','Phenomenon','Legendary'].includes(p.kind)?'Unlinked observation':'Static marker';
  const s=records.find(x=>x.id===p.sightingId);
  if(!s||s.kind!==p.kind||s.species!==p.label)return 'Sighting unavailable';
@@ -23,7 +24,7 @@ function destinations(maps,records,{query='',kind='',region='',activeOnly=false,
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
  const q=norm(query),rows=[];
  for(const m of maps){if(region&&m.region!==region)continue;for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(kind&&p.kind!==kind)continue;const status=markerStatus(p,records,now);if(activeOnly&&status!=='Reported active')continue;if(q&&!norm([p.label,p.kind,m.title,m.floor,m.region].join(' ')).includes(q))continue;
- const s=p.sightingId?records.find(x=>x.id===p.sightingId):null;rows.push({mapId:m.id,index:i,label:p.label,kind:p.kind,region:m.region,title:m.title,floor:m.floor,x:p.x,y:p.y,status,ends:s?.ends>0?s.ends:null,routeAllowed:!['Caught','Expired','Sighting unavailable'].includes(status),hasGrid:!!m.tileGrid});
+ const s=p.sightingId?records.find(x=>x.id===p.sightingId):null;rows.push({mapId:m.id,index:i,label:p.label,kind:p.kind,region:m.region,title:m.title,floor:m.floor,x:p.x,y:p.y,status,ends:s?.ends>0?s.ends:null,routeAllowed:!['Caught','Expired','Sighting unavailable','Collected'].includes(status),hasGrid:!!m.tileGrid});
  }}
  return rows.sort((a,b)=>a.region.localeCompare(b.region)||a.title.localeCompare(b.title)||a.label.localeCompare(b.label)||a.index-b.index);
 }
