@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and paraphrased locations, no artwork.",
+    "changes": "Expanded from user-supplied desktop PDF; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -34,13 +34,170 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "East of Pokémon Ranger Shelly",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "North of Pokémon Ranger Shelly",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "venoshock",
+      "name": "TM - Venoshock",
+      "kind": "item",
+      "location": "Area below Hiker Kit",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "up-grade",
+      "name": "Up-Grade",
+      "kind": "item",
+      "location": "Southeast of Pokémon Ranger Keith",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "max-elixir",
+      "name": "Max Elixir",
+      "kind": "gift",
+      "location": "Held by Eeks, a trade Rotom",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Item table says Rotom; prose says Klang-for-Ditto. Conflicting trade identity; verify before claiming reward."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-15:pok-fan-elliot",
+      "name": "Pokéfan Elliot",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 2744,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:route-15:pok-mon-ranger-shelly",
+      "name": "Pokémon Ranger Shelly",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 2912,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:route-15:battle-girl-susie",
+      "name": "Battle Girl Susie",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:route-15:pok-mon-ranger-keith",
+      "name": "Pokémon Ranger Keith",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 2912,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:route-15:hiker-kit",
+      "name": "Hiker Kit",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    }
+  ],
   "navigationNotes": [
-    "Source describes cliff route, periodic mist and a trailer west of stairs south of Poké Transfer Lab. Lillian's Klang-for-Ditto trade is source-listed; confirm availability in PokeMMO."
+    "Source describes cliff route, periodic mist and a trailer west of stairs south of Poké Transfer Lab. Lillian's Klang-for-Ditto trade is source-listed; confirm availability in PokeMMO.",
+    "Source header lists Strength and Rock Smash; item-specific requirements retained. Trade item table names Rotom whereas prose names Klang; unresolved."
   ],
   "coverage": {
-    "items": "Partial: item section inaccessible",
-    "trainers": "Partial: trainer section inaccessible"
+    "items": "Five supplied table rows; trade reward conflicts with prose",
+    "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved"
   }
 }
