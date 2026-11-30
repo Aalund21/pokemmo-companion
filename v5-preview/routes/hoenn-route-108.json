@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records; independently worded locations; no artwork.",
+    "changes": "Expanded from user-supplied desktop PDF; original IDs preserved; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -62,12 +62,218 @@
       ]
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-108:swimmer-missy",
+      "name": "Swimmer Missy",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-108:swimmer-matthew",
+      "name": "Swimmer Matthew",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-108:swimmer-tara",
+      "name": "Swimmer Tara",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 200,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-108:swimmer-carolina",
+      "name": "Swimmer Carolina",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Item prose calls this trainer Cooltrainer Carolina; card says Swimmer. Verify class."
+    },
+    {
+      "id": "npc:hoenn:route-108:sailor-cory",
+      "name": "Sailor Cory",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 28
+            },
+            {
+              "species": null,
+              "level": 30
+            }
+          ],
+          "listedReward": 960
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            }
+          ],
+          "listedReward": 1216
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 1504
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-108:swimmer-jerome",
+      "name": "Swimmer Jerome",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
   "navigationNotes": [
-    "Abandoned Ship is a separate interior; outdoor approaches use Surf. Only two item rows visible before access error."
+    "Abandoned Ship is a separate interior; outdoor approaches use Surf. Carolina's class differs between item prose and trainer card."
   ],
   "coverage": {
-    "items": "Partial: two visible rows; remainder not reviewed",
-    "trainers": "Partial: trainer table blocked"
-  }
+    "items": "Both supplied item table entries reviewed",
+    "trainers": "Six initial cards and three Cory rematch stages reviewed"
+  },
+  "encounterSectors": [
+    {
+      "name": "Main waters",
+      "rowCount": 15,
+      "hordeRowCount": 3,
+      "methods": [
+        "Surfing",
+        "Old Rod",
+        "Good Rod",
+        "Super Rod"
+      ],
+      "surfLevels": [
+        27,
+        28
+      ],
+      "lure": [
+        {
+          "species": "Octillery",
+          "level": 31,
+          "method": "Surfing"
+        }
+      ],
+      "hordeLevels": [
+        24,
+        26
+      ]
+    }
+  ]
 }
