@@ -312,7 +312,16 @@ function movementCoverage(map,traces,positions,T){
  else counts.observedClassified++;
  const x=i%g.cols,y=Math.floor(i/g.cols);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,j=ny*g.cols+nx;if(nx>=0&&ny>=0&&nx<g.cols&&ny<g.rows&&!visited.has(j)&&g.cells[j]==='unknown')frontier.add(j)}
  }
- return {counts,stale,issues,flags,frontierCount:frontier.size,frontier:[...frontier].slice(0,100).map(i=>({col:i%g.cols,row:Math.floor(i/g.cols)})),meaning:'Confirmed positions only; adjacent observations are not proof of an uninterrupted step. Unknown and visually classified tiles remain distinct. No terrain or routes changed.'};
+ return {counts,stale,issues,flags,observed:[...visited].sort((a,b)=>a-b).map(i=>({col:i%g.cols,row:Math.floor(i/g.cols),terrain:g.cells[i]})),frontierCount:frontier.size,frontier:[...frontier].slice(0,100).map(i=>({col:i%g.cols,row:Math.floor(i/g.cols)})),meaning:'Confirmed positions only; adjacent observations are not proof of an uninterrupted step. Unknown and visually classified tiles remain distinct. No terrain or routes changed.'};
+}
+// A reviewed occupied tile is not automatically ordinary ground. The operator must confirm the actual terrain.
+function classifyObservedTerrain(map,traces,positions,input,T){
+ const g=T.validate(map.tileGrid),r=movementCoverage(map,traces,positions,T),allowed=['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','surf','dark-cave'];
+ if(input.confirmed!==true||!Array.isArray(input.tiles)||!input.tiles.length||input.tiles.length>100||!allowed.includes(input.terrain))throw Error('Confirm 1–100 observed tiles and their actual terrain');
+ const observed=new Set(r.observed.filter(p=>p.terrain==='unknown').map(p=>p.row*g.cols+p.col)),indices=new Set();
+ for(const p of input.tiles){if(!p||!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.col>=g.cols||p.row<0||p.row>=g.rows)throw Error('Invalid tile');const i=p.row*g.cols+p.col;if(!observed.has(i)||indices.has(i))throw Error('Only distinct currently unclassified, reviewed positions can be changed');indices.add(i)}
+ const cells=g.cells.slice();for(const i of indices)cells[i]=input.terrain;
+ return {grid:T.validate({...g,cells}),changed:indices.size};
 }
 function reviewedPosition(map,sample,p,confirmed,T){
  if(confirmed!==true||!sample||typeof sample.id!=='string'||!sample.id||typeof sample.sessionId!=='string'||!sample.sessionId||sample.sessionId.length>120||!Number.isFinite(sample.seconds)||sample.seconds<0)throw Error('Confirm exact recording position');
@@ -368,6 +377,6 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

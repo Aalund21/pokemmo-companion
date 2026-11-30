@@ -1,7 +1,7 @@
 /* Local beta verification checklist. No access to game data or personal profile identifiers. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5Beta=api})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
-const build='0.168';
+const build='0.169';
 const checks=Object.freeze([
  ['startup','Startup and navigation','Open each main tab, reload and confirm navigation is restored.'],
  ['imports','Official game exports','Import reference, owned Pokémon and encounter exports; check counts and duplicate handling.'],

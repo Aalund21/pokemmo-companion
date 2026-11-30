@@ -93,3 +93,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 ## Checkpoint 0.168
 - 0.167 CI failed at the Mistralton route unit test because city normalization preserves spaces. Corrected comparison to normalize the canonical city string consistently.
 - Added per-map movement evidence audit, separating reviewed position observations from classified-but-unvisited and unknown tiles, surfacing observed blocked/unknown conflicts and nearby unknown review leads. Stale grid revisions excluded. No path interpolation, automatic terrain classification or changes to route permissions. Adjacent observations are not claimed to prove uninterrupted movement. Added regression test. Owner recording visually establishes berry-area layout and preferred order, not exact grid coordinates or every collision tile; no private footage committed.
+
+## Checkpoint 0.169
+- 0.168 CI passed (46432573820), confirming Mistralton normalization fix. Added atlas movement evidence overlay (reviewed classified/unknown/blocked positions), and explicit batch classification of up to 100 reviewed currently unknown occupied tiles. Requires actual terrain confirmation, never infers ordinary walking from occupation, never interpolates or overrides existing labels, and rejects stale/duplicate evidence. Tests added. No footage, coordinates or live game data uploaded.
