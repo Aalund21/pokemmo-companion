@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:mt-moon",
+  "region": "Kanto",
+  "name": "Mt. Moon",
+  "source": {
+    "title": "Mt. Moon — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Moon",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Moon",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 4",
+      "direction": "western and eastern cave mouths",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "kind": "item",
+      "location": "Northwest of Kent",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "tiny-first",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "First ladder branch; rock beyond bend",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "big-first",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "First branch; north rock of three",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "tiny-west",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "First branch; west rock of three",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "silk",
+      "name": "Silk Scarf",
+      "kind": "item",
+      "location": "First branch; Rocket platform",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "East of west cave entrance",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Southeast corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "Southeast wall",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "tiny-second",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Second ladder branch; northeast rock",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "assurance",
+      "name": "TM - Assurance",
+      "kind": "item",
+      "location": "Second branch; Rocket room",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Isolated rock east of Rocket grunt",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "moon-ground",
+      "name": "Moon Stone",
+      "kind": "item",
+      "location": "Northwest corner beyond Hiker",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "big-third",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Third branch; rock before bend",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Third branch; north of entry",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "moon-hidden",
+      "name": "Moon Stone",
+      "kind": "hidden",
+      "location": "East wall rock before fossil steps",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "dome",
+      "name": "Dome Fossil",
+      "kind": "gift",
+      "location": "Defeat Miguel; choose one fossil",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F",
+      "choiceGroup": "fossil-choice"
+    },
+    {
+      "id": "helix",
+      "name": "Helix Fossil",
+      "kind": "gift",
+      "location": "Defeat Miguel; choose one fossil",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F",
+      "choiceGroup": "fossil-choice"
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "item",
+      "location": "West of exit ladder beyond fossils",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "tiny-exit",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Exit branch; northeast rock",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:mt-moon:bug-catcher-kent",
+      "name": "Bug Catcher Kent",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:lass-iris",
+      "name": "Lass Iris",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:super-nerd-jovan",
+      "name": "Super Nerd Jovan",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:bug-catcher-robby",
+      "name": "Bug Catcher Robby",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 120,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:lass-miriam",
+      "name": "Lass Miriam",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 176,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:youngster-josh",
+      "name": "Youngster Josh",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 160,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:hiker-marcos",
+      "name": "Hiker Marcos",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:grunt-1",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:grunt-2",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:grunt-3",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 416,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:grunt-4",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 416,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:kanto:mt-moon:super-nerd-miguel",
+      "name": "Super Nerd Miguel",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "floor": "B2F"
+    }
+  ],
+  "navigationNotes": [
+    "Both cave entrances are on Route 4 per source; do not copy inconsistent infobox Pewter link.",
+    "Distinct ladder branches on the same floor need separate map instances.",
+    "Fossils are mutually exclusive."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
