@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -29,10 +29,22 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Route 41 archipelago; Surf explicitly listed. Four 1F entrances NW/NE/SW/SE; B1F, B2F, B3F, B3F Lugia's Cave. Dark caves and whirlpools; exact traversal unverified. Source stub lacks item and battle tables. Official local encounter export primary."
+    "Route 41 archipelago; Surf explicitly listed. Four 1F entrances NW/NE/SW/SE; B1F, B2F, B3F, B3F Lugia's Cave. Dark caves and whirlpools; exact traversal unverified. Source stub lacks item and battle tables. Official local encounter export primary.",
+    "Replacement PDF reaches the regional footer. Four wild encounter tables (1F, B1F, B2F, B3F); source itself is a stub without item or trainer tables. Do not request another identical PDF; verify missing pickups and interactions in game."
   ],
   "coverage": {
-    "items": "Source stub, no item table; absence unconfirmed",
-    "trainers": "Source stub, no trainer table; absence unconfirmed"
-  }
+    "items": "Complete replacement PDF has no item table; in-game evidence needed",
+    "trainers": "Complete replacement PDF has no trainer table; in-game evidence needed",
+    "encounters": "Four floor-specific source encounter tables; official local export primary"
+  },
+  "layoutReferences": [
+    "1F Northwest",
+    "1F Northeast",
+    "1F Southwest",
+    "1F Southeast",
+    "B1F",
+    "B2F",
+    "B3F",
+    "B3F Lugia's Cave"
+  ]
 }

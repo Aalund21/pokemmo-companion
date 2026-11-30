@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF; independently worded; no artwork.",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -1341,10 +1341,24 @@
     }
   ],
   "navigationNotes": [
-    "Eleven floors; warp tiles and locked doors. Card Key 5F south hallway, rival and Lapras employee 7F, healing woman SW 9F, Giovanni and president 11F. Boss defeat clears opposition per source; optional battles may be missed. Prose says 31 battles; 30 ordinary cards plus rival and Giovanni visible. Exact warp sequence and Card Key gate logic not tested."
+    "Eleven floors; warp tiles and locked doors. Card Key 5F south hallway, rival and Lapras employee 7F, healing woman SW 9F, Giovanni and president 11F. Boss defeat clears opposition per source; optional battles may be missed. Prose says 31 battles; 30 ordinary cards plus rival and Giovanni visible. Exact warp sequence and Card Key gate logic not tested.",
+    "Replacement PDF reaches end of source and confirms 11 layout panels, 32 item rows, 30 ordinary cards plus rival and Giovanni. Preserve unresolved 31-versus-32 prose/card discrepancy; optional battles may be missed."
   ],
   "coverage": {
     "items": "32 rows; Card Key gates explicit",
     "trainers": "30 ordinary cards and two named boss/rival records; source prose says 31"
-  }
+  },
+  "layoutReferences": [
+    "Silph Co 1F",
+    "Silph Co 2F",
+    "Silph Co 3F",
+    "Silph Co 4F",
+    "Silph Co 5F",
+    "Silph Co 6F",
+    "Silph Co 7F",
+    "Silph Co 8F",
+    "Silph Co 9F",
+    "Silph Co 10F",
+    "Silph Co 11F"
+  ]
 }

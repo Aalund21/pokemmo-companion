@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -154,10 +154,11 @@
   "trainers": [],
   "navigationNotes": [
     "Cave, entrance and crater forest have separate encounters. Strength boulders and Rock Smash gate specific pickups. Source states Kyurem is not available here; do not create capture objective. Official local encounter export primary.",
-    "PDF confirms Route 13 connection, Surf/Strength/Rock Smash navigation list, and no Kyurem encounter at source date. No blanket gate inferred."
+    "PDF confirms Route 13 connection, Surf/Strength/Rock Smash navigation list, and no Kyurem encounter at source date. No blanket gate inferred.",
+    "Replacement PDF includes Cave, Entrance and Forest encounter tables but ends at the forest horde table (Ditto 57–59); item, crater forest pickup and phenomenon sections listed in contents are not reached. Existing item and random reward records retained."
   ],
   "coverage": {
-    "items": "13 visible rows; 29 Dust Cloud candidates separate; supplied PDF clipped before item section",
+    "items": "13 prior visible rows; 29 Dust Cloud candidates separate; replacement again ends before item section",
     "trainers": "No trainer table in reviewed source"
   },
   "randomRewardPools": [

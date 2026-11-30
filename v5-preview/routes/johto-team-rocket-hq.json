@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF; independently worded; no artwork.",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -620,10 +620,18 @@
     }
   ],
   "navigationNotes": [
-    "Hideout beneath Just a Souvenir Shop. Layout before/after Team Rocket and B1–B3. Password grunt and signal shutdown/Lance gift source locations retained; exact password sequence, trap path and battle grouping unverified. Ariana partner grouped rather than duplicate objective."
+    "Hideout beneath Just a Souvenir Shop. Layout before/after Team Rocket and B1–B3. Password grunt and signal shutdown/Lance gift source locations retained; exact password sequence, trap path and battle grouping unverified. Ariana partner grouped rather than duplicate objective.",
+    "Replacement PDF reaches regional footer; confirms five layout states including shop before and after story. Lance's Whirlpool gift after signal shutdown and password grunt reference retained. No new objective inferred from repeated upload."
   ],
   "coverage": {
     "items": "11 rows",
     "trainers": "20 battle objectives including Ariana with partner and Petrel; unnamed grunt cards distinguished by floor and letter"
-  }
+  },
+  "layoutReferences": [
+    "1F before Team Rocket",
+    "1F after Team Rocket",
+    "B1",
+    "B2",
+    "B3"
+  ]
 }

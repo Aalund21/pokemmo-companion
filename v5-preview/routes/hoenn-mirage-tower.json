@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -56,10 +56,17 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Intermittent four-floor tower on Route 111; Mach Bike and Rock Smash to summit. Choose one fossil; alternative excluded by choice-group logic."
+    "Intermittent four-floor tower on Route 111; Mach Bike and Rock Smash to summit. Choose one fossil; alternative excluded by choice-group logic.",
+    "Replacement PDF reaches the regional footer; confirms both 4F fossil alternatives and all four layout labels. No trainer table; official local encounter export remains primary."
   ],
   "coverage": {
     "items": "Two alternatives, one completion objective",
     "trainers": "No trainer table in PDF"
-  }
+  },
+  "layoutReferences": [
+    "1F",
+    "2F",
+    "3F",
+    "4F"
+  ]
 }

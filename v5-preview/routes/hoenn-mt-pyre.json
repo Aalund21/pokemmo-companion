@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -526,10 +526,19 @@
     }
   ],
   "navigationNotes": [
-    "Six interior floors and exterior summit. Floor holes reach incense pickups. Source describes Aqua/Magma orb storyline; exact orb handoff and encounter availability not asserted. Source calls lower approach Interior Lower; exterior/interior boundary needs gameplay review."
+    "Six interior floors and exterior summit. Floor holes reach incense pickups. Source describes Aqua/Magma orb storyline; exact orb handoff and encounter availability not asserted. Source calls lower approach Interior Lower; exterior/interior boundary needs gameplay review.",
+    "Replacement confirms all 15 initial cards, both normal rematch cards, and Gabrielle postgame six levels (48,48,48,49,47,48; 1960). Ends at 6F postgame heading before Valerie card; existing Valerie postgame reference retained, not independently reconfirmed. Mountainside and Summit encounter sections distinct."
   ],
   "coverage": {
     "items": "13 PDF rows confirmed; Interior Lower source label ambiguous",
-    "trainers": "15 initial cards, four later battle stages; PDF ends at 6F later-stage heading; prior records preserved"
-  }
+    "trainers": "15 initial cards and three later-stage cards confirmed from replacement; Valerie postgame card still clipped, earlier reference retained"
+  },
+  "layoutReferences": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ]
 }

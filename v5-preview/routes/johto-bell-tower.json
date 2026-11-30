@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -251,10 +251,24 @@
     }
   ],
   "navigationNotes": [
-    "Ten floors and rooftop. Boss challenge after Kimono Girls and Clear Bell/Rainbow Wing. Two phases stored as one objective; second phase source overlay mixes phase moves, clearer repeated row used. Exact path and mechanics unverified."
+    "Ten floors and rooftop. Boss challenge after Kimono Girls and Clear Bell/Rainbow Wing. Two phases stored as one objective; second phase source overlay mixes phase moves, clearer repeated row used. Exact path and mechanics unverified.",
+    "Replacement PDF reaches regional footer and confirms 12 item rows and both Ho-Oh phases; preserve single battle objective. Phase display and exact stair/warp graph pending."
   ],
   "coverage": {
     "items": "12 listed pickups",
     "trainers": "One two-phase boss reference"
-  }
+  },
+  "layoutReferences": [
+    "1F",
+    "2F",
+    "3F",
+    "4F",
+    "5F",
+    "6F",
+    "7F",
+    "8F",
+    "9F",
+    "10F",
+    "Roof"
+  ]
 }

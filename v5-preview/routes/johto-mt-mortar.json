@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -499,10 +499,17 @@
     }
   ],
   "navigationNotes": [
-    "Three Route 42 entrances; separate entrance, lower, upper and basement sectors. Waterfall and Rock Climb unlock different pickups; no exact internal route inferred. Kiyo gift listed after victory, repeatability not assumed. Source has malformed Iron location."
+    "Three Route 42 entrances; separate entrance, lower, upper and basement sectors. Waterfall and Rock Climb unlock different pickups; no exact internal route inferred. Kiyo gift listed after victory, repeatability not assumed. Source has malformed Iron location.",
+    "Replacement PDF again ends during Harrison and Markus cards. Item tables and level-10 Tyrogue gift are visible, prior later battle records retained. Request only missing lower/upper/basement trainer sections, or use in-game evidence."
   ],
   "coverage": {
     "items": "34 pickups confirmed from PDF plus level 10 Tyrogue gift from encounter table; malformed Iron location retained",
-    "trainers": "Four cards; later stages not supplied; PDF ends during first two trainer cards; earlier later-floor records retained"
-  }
+    "trainers": "Four prior cards retained; replacement ends during first two lower-cave cards"
+  },
+  "layoutReferences": [
+    "Entrance",
+    "Lower Cave",
+    "Upper Cave",
+    "Basement"
+  ]
 }

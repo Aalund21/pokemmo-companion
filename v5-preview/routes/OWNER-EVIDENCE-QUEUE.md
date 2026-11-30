@@ -3,14 +3,14 @@ Development branch only. Keep developing accessible references instead of pausin
 
 ## PDF sources still blocked or incomplete
 - [ ] Ancient Tomb (previous PDF empty)
-- [ ] Whirl Islands (previous source stub, no detailed item or trainer table)
+- [x] Whirl Islands (complete replacement received; source itself lacks item and trainer tables; move to in-game evidence)
 - [ ] Wayward Cave (detail follow-up blocked)
 - [ ] Bellchime Trail (detail follow-up blocked)
 - [ ] Stark Mountain (both earlier PDFs cut off at Skylar; remainder of trainers, commanders and later battles)
-- [ ] Mt. Coronet (previous PDF clipped before items; reconcile floor-wide gates and pickups)
-- [ ] Giant Chasm (previous PDF clipped before items)
-- [ ] Mt. Mortar (previous PDF clipped in trainer section)
-- [ ] Mt. Pyre (previous PDF clipped in trainer section)
+- [ ] Mt. Coronet (two PDFs clipped before items; need item/trainer sections only)
+- [ ] Giant Chasm (two PDFs clipped before items; need item/phenomenon sections only)
+- [ ] Mt. Mortar (two PDFs clipped during first two trainer cards; need trainer section only)
+- [ ] Mt. Pyre (replacement confirms all initial and three later cards; only Valerie postgame card remains to confirm)
 - [ ] Victory Road (Kanto) (overview accessible but item/trainer follow-ups blocked)
 - [ ] Victory Road (Sinnoh) (access denied)
 - [ ] Iron Island (complete supplied page did not contain item or trainer tables; in-game footage may be more useful than another PDF)
@@ -58,11 +58,11 @@ Exact map dimensions and tile passability, doors/warps, directional ledges and c
 - V5-DEVELOPMENT.md checkpoints 0.251–0.255.
 
 ## Checkpoint 0.259 — direct PDF links, consolidated
-44 requested pages below (the first 22 repeat the previous queue; do not count them twice). Earlier notes retained for provenance. Print the full desktop page including trainer/item sections; if there is no table, mark it as source missing rather than repeatedly export the same stub. Some links are reachable only from the owner's browser; access-denied pages were not used as evidence.
+44 original requested pages below (43 still open after checkpoint 0.260) (the first 22 repeat the previous queue; do not count them twice). Earlier notes retained for provenance. Print the full desktop page including trainer/item sections; if there is no table, mark it as source missing rather than repeatedly export the same stub. Some links are reachable only from the owner's browser; access-denied pages were not used as evidence.
 
 ### Batch 1: Original incomplete sources
 - [ ] [Ancient Tomb](https://pokemmo.shoutwiki.com/wiki/Ancient_Tomb)
-- [ ] [Whirl Islands](https://pokemmo.shoutwiki.com/wiki/Whirl_Islands)
+- [x] [Whirl Islands](https://pokemmo.shoutwiki.com/wiki/Whirl_Islands)
 - [ ] [Wayward Cave](https://pokemmo.shoutwiki.com/wiki/Wayward_Cave)
 - [ ] [Bellchime Trail](https://pokemmo.shoutwiki.com/wiki/Bellchime_Trail)
 - [ ] [Stark Mountain](https://pokemmo.shoutwiki.com/wiki/Stark_Mountain)
@@ -116,3 +116,6 @@ Exact map dimensions and tile passability, doors/warps, directional ledges and c
 
 ## Coverage audit correction
 333 was a planning denominator, not a verified complete area inventory. [Sevii category](https://pokemmo.shoutwiki.com/wiki/Category:Sevii_locations) lists 39 pages, including island overview/index pages; [Four Island navigation](https://pokemmo.shoutwiki.com/wiki/Four_Island_(Town)) also names One Island (Town), Five Island (Town), Three Isle Port and Three Isle Path. Audit physical locations separately from index pages and event-only or unimplemented locations. Existing count is 326 structured references; remaining exact denominator unknown. Further Sevii pages not yet audited; don't request all before checking availability. In-game evidence still needed for geometry, rotation/reset rules, facility access, first-visit battles and source conflicts. No duplicate Iron Island or Glitter Lighthouse PDF request.
+
+## Checkpoint 0.260 — replacement PDF receipt
+Received ten PDFs: Mirage Tower, Whirl Islands, Giant Chasm, Team Rocket HQ, Mt. Coronet, Bell Tower, Silph Co., Mt. Mortar, Mt. Pyre and Abandoned Ship. All ten correspond to existing records. Mirage Tower, Team Rocket HQ, Bell Tower, Silph Co. and Abandoned Ship do not need repeat uploads. Whirl Islands source is complete but missing item/trainer tables; move to in-game verification. Four still incomplete: Giant Chasm (items and phenomenon), Mt. Coronet (items and trainers), Mt. Mortar (trainers), Mt. Pyre (only final Valerie postgame card). Ask for screenshots or PDFs of missing sections only, not identical whole-page exports. Original 44-link list now has 43 open entries, including these four. No new fixed objectives or battle cards created; source layout labels added to 9 records.
