@@ -297,3 +297,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.236
 - Implemented Route Library displays for special storyline encounters and random reward pools, with source-listed rates, field access, stages, moves, abilities and unverified status. Added source coverage notices, trainer note fallback, unknown team and optional revision handling. Fixed route/item rendering for null access requirements; 104+ records may use unknown access (actual count reviewed in this batch: 112). Read-only metadata stays separate from completion and rematch timers. No new area records added in this checkpoint; existing 165 references preserved. Browser and full Node CI pending. No deployment.
+
+## Checkpoint 0.237
+- Added Kanto Route 20, Hoenn Route 130, Unova Route 14 and Sprout Tower from reviewed community wiki pages. Added 10 items and 26 trainers; totals 169 areas, 1113 item records, 828 trainers. Kept Seafoam crossing unresolved, waterfall access explicit and Sprout Tower floor-specific pickups; Elder Li named team and source-listed moves retained. Veilstone City access denied. Validated unique IDs, levels and bundle parity; filesystem regression added. Full CI and gameplay verification pending. No deployment or unapproved images.
