@@ -114,3 +114,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.175
 - Added pre-body authentication, loopback Host validation, Expect rejection and real HTTP recovery regressions. Existing database operations still reauthorize inside transactions. No external listener or live integration. Tests pending.
+
+## Checkpoint 0.176
+- 0.174 CI passed; 0.175 Host-header regression failed because fetch normalized the test header. Replaced with raw HTTP test, retaining server protection. Added deterministic local profile fingerprints, section comparison and conflict/deletion review planning. No network or profile changes. Synthetic tests pending.

@@ -16,3 +16,6 @@ SQLite now supports 256-bit random enrollment tickets (10-minute lifetime, singl
 
 ## 0.175 transport hardening
 Added pre-body credential authentication (storage operations still reauthorize transactionally), literal loopback Host validation, rejection of Expect: 100-continue, and HTTP recovery regression including stale authorization and preservation of ciphertext. Still loopback/test-only. Browser and public proxy access are intentionally disabled; no production TLS or distributed throttling yet.
+
+## 0.176 client conflict planning
+Local-only fingerprints ignore export time and object-key ordering but include the trainer, progress and official personal snapshots. Section comparison reports changed section names and status, not record contents. Version/baseline review distinguishes initial upload, first sync, local changes, remote changes, concurrent changes and remote deletion. No auto-merge, network access or writes. The prior Host-header test used fetch, which normalized the header; the replacement uses raw Node HTTP requests to exercise the actual rejection.
