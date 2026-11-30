@@ -318,3 +318,5 @@ test('image overlap search finds signed offsets without portals and rejects repe
  a.equal(A.sectionImageSearch(x,y,()=>null,read(2,0),T).total,0);
  a.equal(A.sectionImageSearch(x,{...y,tileGrid:{...y.tileGrid,cells:Array(20).fill('blocked')}},read(0,0),read(2,0),T).total,0);
 });
+
+test('walkthrough reachability distinguishes an unmapped objective from a reachable linked interaction',()=>{const a=require('node:assert/strict'),T=require('../v5-tile-path.js'),r={id:'r',region:'Unova',name:'Town',items:[{id:'p',name:'Potion',requires:[]},{id:'q',name:'Other',requires:[]}],trainers:[]},key=JSON.stringify(['r','items','p']),other=JSON.stringify(['r','items','q']),m={id:'m',region:'Unova',title:'Town',tileGrid:{...T.create(2,1),cells:['walk','walk']},markers:[{kind:'Item',label:'Potion',x:.75,y:.5,routeCheckpoint:key}]};const q=A.objectiveReachability([r],[m],[],{},[key,other],{mapId:'m',col:0,row:0},[],T);a.equal(q[0].steps,1);a.equal(q[1].status,'No linked interaction marker');});
