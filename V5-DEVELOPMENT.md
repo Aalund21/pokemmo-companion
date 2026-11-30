@@ -222,3 +222,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.211
 - Added optional strict multi-view reconstruction cleanup: one vote per distinct accepted camera origin, internally inconsistent origins abstain, at least three agreeing origins and 75% of observed origins required, insufficient or disputed pixels remain transparent. Added independent preview and private PNG export, preserving original reconstruction. Synthetic tests cover repeated-origin bias, changing viewpoints, and unknown pixels. Stationary or repeated sprites can remain; no object identity, collision, or actual footage verification claimed. CI pending. No deployment or private asset publication.
+
+## Checkpoint 0.212
+- Added experimental private cropped-interior image descriptors, up to six examples per reviewed layout and 120 total, comparable aspect ratio gate, 16-block similarity with limited outlier tolerance, and distinct-layout ambiguity rejection. Added local screenshot learning/matching UI; reduced descriptors stored in the trainer draft, no raw images committed. Existing building and storyline association remains explicit; no automatic collision, NPC, or entrance copying. Synthetic regression tests added; CI and actual gameplay validation pending. No deployment or private asset publication.
