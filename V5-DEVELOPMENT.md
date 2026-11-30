@@ -204,3 +204,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.205
 - 0.204 CI passed. Added ground-quadrilateral projective rectification, private screenshot export and reviewed terrain/area-transition evidence import in Adventure → Town terrain evidence. The real iPhone town footage demonstrates perspective distortion and HUD area boundaries; private offline experiment reconstructed part of the berry field from 33 registered frames. No real footage, player data, images or evidence packet committed. Projection is experimental and does not classify collision or certify navigation. Synthetic tests added.
+
+## Checkpoint 0.206
+- 0.205 CI passed. Connected optional user-reviewed ground-plane rectification directly to single and batch video alignment captures, with fixed calibration per reconstruction. Added manually reviewed upper-left HUD area/environment/instance labels and blocking guard for known boundary changes. Unknown intervals remain unknown; no OCR or automatic route certification. Synthetic tests. Private real-video experiments recovered four provisional outdoor sections; raw footage and map images not committed.
