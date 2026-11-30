@@ -26224,5 +26224,2147 @@ const V5Routes=[
       "items": "Partial source review; further checkpoints unknown",
       "trainers": "Partial source review; further battles unknown"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-11",
+    "region": "Kanto",
+    "name": "Route 11",
+    "source": {
+      "title": "Route 11 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_11",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_11",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Vermilion City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 12",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Diglett's Cave",
+        "direction": "southwest entrance",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "awakening",
+        "name": "Awakening",
+        "kind": "item",
+        "location": "NW area",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "magnet",
+        "name": "Magnet",
+        "kind": "item",
+        "location": "Grass NE of Jasper",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "item",
+        "location": "NE of Dirk",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "rope",
+        "name": "Escape Rope",
+        "kind": "hidden",
+        "location": "Rock north of east gate entrance",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "finder",
+        "name": "Itemfinder",
+        "kind": "gift",
+        "location": "Oak aide in gate; 30 Pokédex entries",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-11:youngster-eddie",
+        "name": "Youngster Eddie",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 336,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:gamer-hugo",
+        "name": "Gamer Hugo",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:youngster-dillon",
+        "name": "Youngster Dillon",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:youngster-dave",
+        "name": "Youngster Dave",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 288,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:engineer-bernie",
+        "name": "Engineer Bernie",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:gamer-jasper",
+        "name": "Gamer Jasper",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:engineer-braxton",
+        "name": "Engineer Braxton",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:gamer-darian",
+        "name": "Gamer Darian",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:youngster-yasu",
+        "name": "Youngster Yasu",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 272,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-11:gamer-dirk",
+        "name": "Gamer Dirk",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Dirt trails provide candidate grass-avoidance paths; confirm actual collision. Gate trade and Itemfinder service separate."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:rock-tunnel",
+    "region": "Kanto",
+    "name": "Rock Tunnel",
+    "source": {
+      "title": "Rock Tunnel — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Rock_Tunnel",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Rock_Tunnel",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 10",
+        "direction": "north and south cave mouths",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "repel",
+        "name": "Repel",
+        "kind": "item",
+        "location": "NE entry room",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "SW corridor from northern ladder",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "hard",
+        "name": "Hard Stone",
+        "kind": "item",
+        "location": "SE corner of NW section",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "slide",
+        "name": "TM - Rock Slide",
+        "kind": "item",
+        "location": "Path south of Sofia",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "ether",
+        "name": "Max Ether",
+        "kind": "item",
+        "location": "North of Sofia",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "pearl",
+        "name": "Pearl",
+        "kind": "item",
+        "location": "North fork beyond picnickers",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:rock-tunnel:pok-maniac-ashton",
+        "name": "PokéManiac Ashton",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 1288,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:hiker-lenny",
+        "name": "Hiker Lenny",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 684,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:hiker-oliver",
+        "name": "Hiker Oliver",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 720,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:hiker-lucas",
+        "name": "Hiker Lucas",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 756,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:picnicker-leah",
+        "name": "Picnicker Leah",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 440,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:picnicker-ariana",
+        "name": "Picnicker Ariana",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 380,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:picnicker-dana",
+        "name": "Picnicker Dana",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 400,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:pok-maniac-winston",
+        "name": "PokéManiac Winston",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 1400,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:picnicker-martha",
+        "name": "Picnicker Martha",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 440,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:pok-maniac-steve",
+        "name": "Pokémaniac Steve",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 1232,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:hiker-eric",
+        "name": "Hiker Eric",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 720,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:hiker-allen",
+        "name": "Hiker Allen",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 900,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:picnicker-sofia",
+        "name": "Picnicker Sofia",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 420,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:hiker-dudley",
+        "name": "Hiker Dudley",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 900,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:kanto:rock-tunnel:pok-maniac-cooper",
+        "name": "Pokémaniac Cooper",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "B1F"
+      }
+    ],
+    "navigationNotes": [
+      "Flash recommended for visibility; not assumed mandatory. Separate ladder branches and Route 10 cave mouths."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:mahogany-town",
+    "region": "Johto",
+    "name": "Mahogany Town",
+    "source": {
+      "title": "Mahogany Town — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 42",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 43",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 44",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Team Rocket HQ",
+        "direction": "shop stairs",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "candy",
+        "name": "RageCandyBar",
+        "kind": "item",
+        "location": "East exit salesman; purchase 300",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Paid story event, not a free pickup."
+      },
+      {
+        "id": "snow",
+        "name": "TM - Snowscape",
+        "kind": "gift",
+        "location": "Pryce reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "East exit gated until Rocket Radio Tower event. Souvenir shop changes after HQ clearance; gym ice puzzle requires initial-state footage."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-43",
+    "region": "Johto",
+    "name": "Route 43",
+    "source": {
+      "title": "Route 43 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_43",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_43",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mahogany Town",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Lake of Rage",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "black",
+        "name": "Blk Apricorn",
+        "kind": "item",
+        "location": "Tree beyond pond",
+        "quantity": null,
+        "requires": [
+          "Cut",
+          "Surf"
+        ],
+        "repeat": "Daily"
+      },
+      {
+        "id": "sludge",
+        "name": "TM - Sludge Bomb",
+        "kind": "gift",
+        "location": "Toll gate guard after Rocket clearance",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "sun",
+        "name": "Sun Stone",
+        "kind": "item",
+        "location": "West of toll gate",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "doll",
+        "name": "Poké Doll",
+        "kind": "gift",
+        "location": "Reported Tiffany phone gift",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Original-game phone mechanic may differ."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-43:camper-spencer",
+        "name": "Camper Spencer",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 464,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-43:picnicker-tiffany",
+        "name": "Picnicker Tiffany",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 336,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-43:pok-maniac-brent",
+        "name": "Poké Maniac Brent",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 1536,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-43:pok-maniac-beckett",
+        "name": "Poké Maniac Beckett",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1568,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-43:pok-maniac-ron",
+        "name": "Poké Maniac Ron",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-43:fisherman-marvin",
+        "name": "Fisherman Marvin",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Toll gate reportedly charges 1000 before Rocket clearance. Western grass route is an alternative."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:mossdeep-city",
+    "region": "Hoenn",
+    "name": "Mossdeep City",
+    "source": {
+      "title": "Mossdeep City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 124",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 125",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 127",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Mossdeep Space Center",
+        "direction": "city building",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "beldum",
+        "name": "Beldum",
+        "kind": "gift",
+        "location": "Steven's house after Elite Four",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Pokémon gift, not bag item."
+      },
+      {
+        "id": "dive",
+        "name": "HM - Dive",
+        "kind": "gift",
+        "location": "Steven after Space Center event",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "king",
+        "name": "King's Rock",
+        "kind": "gift",
+        "location": "Boy by Steven's house",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "net",
+        "name": "Net Ball",
+        "kind": "item",
+        "location": "SE cliff",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "rod",
+        "name": "Super Rod",
+        "kind": "gift",
+        "location": "Fisher east of gym",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "calm",
+        "name": "TM - Calm Mind",
+        "kind": "gift",
+        "location": "Tate and Liza reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "punch",
+        "name": "TM - DynamicPunch",
+        "kind": "gift",
+        "location": "Black Belt on SW shore",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:solaceon-town",
+    "region": "Sinnoh",
+    "name": "Solaceon Town",
+    "source": {
+      "title": "Solaceon Town — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Town",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Town",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 209",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 210",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Solaceon Ruins",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "history",
+        "name": "Pokémon History",
+        "kind": "gift",
+        "location": "Ruin Maniac in town",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pp",
+        "name": "PP Up",
+        "kind": "item",
+        "location": "Second-last eastern ledge",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "mushroom",
+        "name": "Big Mushroom",
+        "kind": "hidden",
+        "location": "NE tree",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:solaceon-town:pok-kid-ariel",
+        "name": "Poké Kid Ariel",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 152,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "note": "Source lists Tuesday and Friday; verify schedule."
+      }
+    ],
+    "navigationNotes": [
+      "Breeding service and ruin ledges require separate mapping. Original-game daycare costs and seal mechanics not assumed."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-210",
+    "region": "Sinnoh",
+    "name": "Route 210",
+    "source": {
+      "title": "Route 210 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_210",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_210",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Solaceon Town",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 215",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Celestic Town",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "roost",
+        "name": "TM - Roost",
+        "kind": "gift",
+        "location": "Girl on hill below Honey Tree",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "repel",
+        "name": "Super Repel",
+        "kind": "item",
+        "location": "North of Kahlil",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "Grass west of Honey Tree",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "charm",
+        "name": "Old Charm",
+        "kind": "gift",
+        "location": "Cynthia after Psyduck medicine",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "max",
+        "name": "Max Repel",
+        "kind": "item",
+        "location": "Behind tree west of Psyduck",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "heal",
+        "name": "Full Heal",
+        "kind": "hidden",
+        "location": "NE of Max Repel",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "Tall grass center",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "hyper-hidden",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "SE of visible potion",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "ultra-bruce",
+        "name": "Ultra Ball",
+        "kind": "hidden",
+        "location": "NE of source-listed Bruce",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "ultra-nw",
+        "name": "Ultra Ball",
+        "kind": "hidden",
+        "location": "NW of potion",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "nest",
+        "name": "Nest Ball",
+        "kind": "item",
+        "location": "NE grass before fog",
+        "quantity": null,
+        "requires": null,
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "shadow",
+        "name": "TM - Shadow Ball",
+        "kind": "item",
+        "location": "Beyond two logs",
+        "quantity": null,
+        "requires": null,
+        "floor": "Fog"
+      },
+      {
+        "id": "shiny",
+        "name": "Shiny Stone",
+        "kind": "hidden",
+        "location": "South of climbing pit",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ],
+        "floor": "Fog"
+      },
+      {
+        "id": "plate",
+        "name": "Meadow Plate",
+        "kind": "hidden",
+        "location": "Eastern waterfall top",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Waterfall"
+        ],
+        "floor": "Fog"
+      },
+      {
+        "id": "wave",
+        "name": "Wave Incense",
+        "kind": "item",
+        "location": "Below third bridge",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Waterfall"
+        ],
+        "floor": "Fog"
+      },
+      {
+        "id": "smoke",
+        "name": "Smoke Ball",
+        "kind": "item",
+        "location": "Under second bridge",
+        "quantity": null,
+        "requires": null,
+        "floor": "Fog"
+      },
+      {
+        "id": "red",
+        "name": "Red Shard",
+        "kind": "item",
+        "location": "East of Alyssa",
+        "quantity": null,
+        "requires": null,
+        "floor": "Fog"
+      },
+      {
+        "id": "zinc",
+        "name": "Zinc",
+        "kind": "item",
+        "location": "Ledge south of Patrick",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ],
+        "floor": "Fog"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-210:jogger-wyatt",
+        "name": "Jogger Wyatt",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 768,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-210:rancher-marco",
+        "name": "Rancher Marco",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-210:belle-pa-ava-matt",
+        "name": "Belle & Pa Ava & Matt",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 2688,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-210:twins-teri-tia",
+        "name": "Twins Teri & Tia",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 736,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-210:pok-mon-breeder-kahlil",
+        "name": "Pokémon Breeder Kahlil",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 1104,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-210:pok-mon-breeder-amber",
+        "name": "Pokémon Breeder Amber",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 828,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-210:ninja-boy-fabian",
+        "name": "Ninja Boy Fabian",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 248,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:ninja-boy-brennan",
+        "name": "Ninja Boy Brennan",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Psyduck to Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:joel-north",
+        "name": "Ninja Boy Joel",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 264,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Psyduck to Fog",
+        "note": "Source repeats name; identity unresolved."
+      },
+      {
+        "id": "npc:sinnoh:route-210:joel-fog",
+        "name": "Ninja Boy Joel",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 232,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog",
+        "note": "Source repeats name; identity unresolved."
+      },
+      {
+        "id": "npc:sinnoh:route-210:ace-trainer-alyssa",
+        "name": "Ace Trainer Alyssa",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1980,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:double-team-zac-jen",
+        "name": "Double Team Zac & Jen",
+        "team": [
+          {
+            "species": null,
+            "level": 36
+          },
+          {
+            "species": null,
+            "level": 36
+          }
+        ],
+        "listedReward": 8640,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:ace-trainer-ernest",
+        "name": "Ace Trainer Ernest",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 2040,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:ninja-boy-davido",
+        "name": "Ninja Boy Davido",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 264,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:black-belt-adam",
+        "name": "Black Belt Adam",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 816,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:ninja-boy-nathan",
+        "name": "Ninja Boy Nathan",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 248,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:bird-keeper-brianna",
+        "name": "Bird Keeper Brianna",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1056,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:veteran-brian",
+        "name": "Veteran Brian",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 2560,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      },
+      {
+        "id": "npc:sinnoh:route-210:dragon-tamer-patrick",
+        "name": "Dragon Tamer Patrick",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1088,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Fog"
+      }
+    ],
+    "navigationNotes": [
+      "Psyduck gate requires story medicine. Fog visibility can be improved by Defog; source says optional. No bike in deep grass; review log crossings."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-8",
+    "region": "Unova",
+    "name": "Route 8",
+    "source": {
+      "title": "Route 8 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Icirrus City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Moor of Icirrus",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Tubeline Bridge",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "barb",
+        "name": "Poison Barb",
+        "kind": "item",
+        "location": "North of Lewis",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "wave",
+        "name": "TM - Sludge Wave",
+        "kind": "item",
+        "location": "NE of Lewis",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "East of Melita",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "NW of Annie",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "item",
+        "location": "East of Annie",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "facade",
+        "name": "TM - Facade",
+        "kind": "gift",
+        "location": "Parasol Lady midway",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "restore",
+        "name": "Full Restore",
+        "kind": "gift",
+        "location": "Bianca after battle",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-8:pok-mon-ranger-lewis",
+        "name": "Pokémon Ranger Lewis",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1904,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-8:parasol-lady-melita",
+        "name": "Parasol Lady Melita",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1088,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-8:pok-mon-ranger-annie",
+        "name": "Pokémon Ranger Annie",
+        "team": [
+          {
+            "species": null,
+            "level": 36
+          }
+        ],
+        "listedReward": 2016,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-8:fisherman-bruce",
+        "name": "Fisherman Bruce",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1088,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-8:parasol-lady-lumi",
+        "name": "Parasol Lady Lumi",
+        "team": [
+          {
+            "species": null,
+            "level": 35
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-8:rival-bianca",
+        "name": "Rival Bianca",
+        "team": [
+          {
+            "species": "Stoutland",
+            "level": 38
+          },
+          {
+            "species": "Musharna",
+            "level": 38
+          },
+          {
+            "species": "Mienfoo",
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 40
+          }
+        ],
+        "listedReward": 3040,
+        "rematchListed": false,
+        "teamStatus": "Source-listed fifth rival battle",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Stoutland",
+              "Musharna",
+              "Mienfoo",
+              "Simisear",
+              "Samurott"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Stoutland",
+              "Musharna",
+              "Mienfoo",
+              "Simipour",
+              "Serperior"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Stoutland",
+              "Musharna",
+              "Mienfoo",
+              "Simisage",
+              "Emboar"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Dark Stone gate before bridge. Winter freezes puddles; confirm seasonal collision. Weather rock gifts mentioned in prose; schedule unverified."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:opelucid-city",
+    "region": "Unova",
+    "name": "Opelucid City",
+    "source": {
+      "title": "Opelucid City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 9",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 10",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 11",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "repel",
+        "name": "Max Repel",
+        "kind": "hidden",
+        "location": "South of Center",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "knot",
+        "name": "Destiny Knot",
+        "kind": "gift",
+        "location": "Building between gym and Battle House",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "ultra",
+        "name": "Ultra Ball",
+        "kind": "hidden",
+        "location": "Road west of Battle House",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "float",
+        "name": "Float Stone",
+        "kind": "gift",
+        "location": "Drayden house upstairs",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "ring",
+        "name": "Ring Target",
+        "kind": "gift",
+        "location": "Drayden house upstairs",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "battery",
+        "name": "Cell Battery",
+        "kind": "gift",
+        "location": "Bach in building east of Drayden; show Charge move",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "master",
+        "name": "Master Ball",
+        "kind": "gift",
+        "location": "Juniper after Legend Badge",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:opelucid-city:ace-trainer-lou",
+        "name": "Ace Trainer Lou",
+        "team": [
+          {
+            "species": null,
+            "level": 39
+          },
+          {
+            "species": null,
+            "level": 39
+          },
+          {
+            "species": null,
+            "level": 39
+          }
+        ],
+        "listedReward": 2184,
+        "rematchListed": null,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Battle House 1F",
+        "note": "Prose says daily repeat, table says no rematch; unresolved."
+      },
+      {
+        "id": "npc:unova:opelucid-city:ace-trainer-eileen",
+        "name": "Ace Trainer Eileen",
+        "team": [
+          {
+            "species": null,
+            "level": 39
+          },
+          {
+            "species": null,
+            "level": 39
+          },
+          {
+            "species": null,
+            "level": 39
+          }
+        ],
+        "listedReward": 2184,
+        "rematchListed": null,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Battle House 2F",
+        "note": "Prose says daily repeat, table says no rematch; unresolved."
+      }
+    ],
+    "navigationNotes": [
+      "Drayden house story dialogue precedes Iris gym. Draco Meteor tutor reportedly postleague and friendship gated. No repeat timer inferred."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
   }
 ];
