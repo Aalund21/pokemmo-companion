@@ -135,3 +135,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.182
 - Added community event identifiers, structured account-deduplicated concerns, aggregate recent flag counts, persisted per-account mutation quotas, and retention pruning on reads/publication. Exposed concern endpoint to isolated test client. Flags never automatically end sightings. Synthetic regression tests added; no game or public network connection.
+
+## Checkpoint 0.183
+- 0.181 and 0.182 CI passed. Added trusted operator-only moderation methods for reversible timed account posting restrictions and hidden events, private decision audit, filtering suspended reports/flags, and preserved personal sync and own withdrawal. Synthetic tests added; no public moderator endpoint or live moderation.

@@ -37,3 +37,6 @@ Authenticated local-only feed, publish and withdrawal endpoints and Node test-cl
 
 ## 0.182 community concern handling
 Stable event identifiers derived from the normalized event key; explicit structured concerns (no longer present, incorrect location/identity, other inaccuracy), one current flag per account/event across devices, visible aggregate counts for recent flags. Flags do not automatically end or suppress a report. Persisted 60 successful community mutations/hour/account shared across devices, including withdrawal; retention cleanup on reads and publication. This is not complete moderation: operator review, account sanctions, privacy review, actual expiry verification and scalable throttling remain pending. No live feed.
+
+## 0.183 operator moderation prototype
+Trusted storage-layer methods only: timed account-wide community posting suspension, timed event hiding, explicit reversal, bounded private decision audit with reasons. Suspensions exclude that account's reports/flags from feed counts, but preserve personal encrypted synchronization and own-report withdrawal. Hidden event IDs cannot be republished while restricted. No moderator API or UI is exposed. Audit retention/appeals and identity controls remain production design work. Expiry is administrative, not game state.
