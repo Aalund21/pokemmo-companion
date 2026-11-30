@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:verdanturf-town",
+  "region": "Hoenn",
+  "name": "Verdanturf Town",
+  "source": {
+    "title": "Charm — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Charm",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Charm",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [
+    {
+      "id": "charm",
+      "name": "TM - Charm",
+      "kind": "gift",
+      "location": "Talk to girl",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Location confirmed by move acquisition page; town page unavailable. Additional rewards, trainers and outbound routes not reviewed."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
