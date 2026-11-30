@@ -162,3 +162,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.191
 - 0.189 CI passed. Added browser notification capability inspection and explicit local calendar-reminder metadata preview using existing calendar, without permission prompts or network. Added desktop/mobile Chromium workflow for selecting an actual synthetic farming reminder and checking redacted preview. No production or Railway changes.
+
+## Checkpoint 0.192
+- 0.190 CI passed. Added explicitly simulated browser account/device management rehearsal, with one-use expiring practice invitations, revoke and recovery flows, clear practice action, and links to actual local transfer and notification preview. Unit and browser tests added. No real credentials, network access or deployment.

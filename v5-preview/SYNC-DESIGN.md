@@ -64,3 +64,6 @@ The isolated notification worker can use an injected Web Push-shaped transport v
 
 ## 0.191 browser reminder setup preview
 Settings → Notification setup displays device capability and current permission without requesting it. Select existing calendar events, explicitly review metadata disclosure, then compute generic reminder category/due/expiry with temporary opaque HMAC keys entirely locally. Preview is memory-only, uses a fresh temporary namespace (not a production schedule identity), does not upload or register push, and guards against stale selected calendar entries. Browser regression uses synthetic actual farming entry and verifies name/location absent from preview. No live account connection.
+
+## 0.192 browser account practice
+Settings → Account and devices explicitly separates real local profile transfer from an in-memory synthetic account rehearsal. Practice invitation, redemption, revocation, recovery and reset never request actual tokens or secrets, never modify trainer data, never connect to storage or HTTP, and disappear on reload. This is UX rehearsal, not actual account linking. Unit and Chromium workflows added.
