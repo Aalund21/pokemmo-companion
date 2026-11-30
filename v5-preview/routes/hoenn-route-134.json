@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-134",
+  "region": "Hoenn",
+  "name": "Route 134",
+  "source": {
+    "title": "Hoenn Route 134 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_134",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_134",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Slateport City",
+      "direction": "west; current-driven exit",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "Southwest island via west exit of rock maze; southern or central path",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "North-central island via northern current",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-134:swimmer-laurel",
+      "name": "Swimmer Laurel",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:swimmer-jack",
+      "name": "Swimmer Jack",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:black-belt-hitoshi",
+      "name": "Black Belt Hitoshi",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1024,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:battle-girl-reyna",
+      "name": "Battle Girl Reyna",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 792,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:sailor-hudson",
+      "name": "Sailor Hudson",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:dragon-tamer-aaron",
+      "name": "Dragon Tamer Aaron",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:cooltrainer-marley",
+      "name": "Cooltrainer Marley",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:bird-keeper-alex",
+      "name": "Bird Keeper Alex",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-134:sailor-kelvin",
+      "name": "Sailor Kelvin",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Westbound one-way current route completes Pacifidlog-to-Slateport chain. Dive spot mentioned; exact entrance to ruins and current tile geometry not established."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unverified",
+    "trainers": "Source initial trainer cards reviewed; species and rematch teams unknown"
+  }
+}
