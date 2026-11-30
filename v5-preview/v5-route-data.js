@@ -29452,5 +29452,1167 @@ const V5Routes=[
       "items": "Partial source review; fixed item table unavailable",
       "trainers": "Partial source review; trainer roster unavailable"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-44",
+    "region": "Johto",
+    "name": "Route 44",
+    "source": {
+      "title": "Route 44 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_44",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_44&oldid=60800",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records, independently worded locations; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_44",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mahogany Town",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Ice Path",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "red-apricorn",
+        "name": "Red Apricorn",
+        "kind": "item",
+        "location": "Northeast of town entrance",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "max-repel",
+        "name": "Max Repel",
+        "kind": "item",
+        "location": "East of town entrance",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "max-revive",
+        "name": "Max Revive",
+        "kind": "item",
+        "location": "Grass island within ponds",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "ultra-ball",
+        "name": "Ultra Ball",
+        "kind": "item",
+        "location": "Northeast of pond area",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "elixir",
+        "name": "Elixir",
+        "kind": "hidden",
+        "location": "Dead end on east side of ponds",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "carbos",
+        "name": "Carbos",
+        "kind": "gift",
+        "location": "Reported Bird Keeper Vance rematch reward",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Item table names Vance, but rendered battle table lists Roy; do not link or schedule until verified."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-44:psychic-phil",
+        "name": "Psychic Phil",
+        "team": [
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-44:fisherman-edgar",
+        "name": "Fisherman Edgar",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-44:ace-trainer-cybil",
+        "name": "Ace Trainer Cybil",
+        "team": [
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          }
+        ],
+        "listedReward": 1740,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-44:ace-trainer-allen",
+        "name": "Ace Trainer Allen",
+        "team": [
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          }
+        ],
+        "listedReward": 2280,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-44:pok-maniac-zach",
+        "name": "Poké Maniac Zach",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1920,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-44:fisherman-wilton",
+        "name": "Fisherman Wilton",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-44:bird-keeper-roy",
+        "name": "Bird Keeper Roy",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Source reports Rocket Radio Tower completion gates this area; exact PokeMMO progression unverified.",
+      "Ponds divide the walking paths; grass island is optional."
+    ],
+    "coverage": {
+      "items": "Rendered item table reviewed; rematch gift identity disputed",
+      "trainers": "Rendered trainer table reviewed; exact species, patrols and tiles unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:blackthorn-city",
+    "region": "Johto",
+    "name": "Blackthorn City",
+    "source": {
+      "title": "Blackthorn City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Blackthorn_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Blackthorn_City&oldid=66137",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records, independently worded locations; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Blackthorn_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Ice Path",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 45",
+        "direction": "south; exit only reported",
+        "requires": null
+      },
+      {
+        "name": "Dragon's Den",
+        "direction": "behind gym",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Blackthorn Gym",
+        "direction": "interior",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "effort-ribbon",
+        "name": "Effort Ribbon",
+        "kind": "gift",
+        "location": "Northeast house; show Pokémon with 510 EVs",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "smoke-ball",
+        "name": "Smoke Ball",
+        "kind": "gift",
+        "location": "Trade a female Dragonair for Dodrio in northeast house",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "snooze-ribbon",
+        "name": "Snooze Ribbon",
+        "kind": "gift",
+        "location": "Saturday weekday NPC after seven gifts",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "soft-sand",
+        "name": "Soft Sand",
+        "kind": "gift",
+        "location": "Saturday weekday NPC",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Prose names Santos; item table names Arthur. Verify NPC and condition."
+      },
+      {
+        "id": "draco-meteor",
+        "name": "TM - Draco Meteor",
+        "kind": "gift",
+        "location": "Tutor house west of Mart",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Gym opens after Rocket storyline according to source; badge reportedly requires Dragon's Den after Clair.",
+      "Route 45 descent reported one-way; reverse access not assumed.",
+      "Tutor availability and fees require PokeMMO confirmation; wiki prose and separate tutor reference may differ."
+    ],
+    "coverage": {
+      "items": "Rendered city item table reviewed; gift conditions unverified",
+      "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:ice-path",
+    "region": "Johto",
+    "name": "Ice Path",
+    "source": {
+      "title": "Ice Path — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ice_Path",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records, independently worded locations; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ice_Path",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 44",
+        "direction": "entrance",
+        "requires": null
+      },
+      {
+        "name": "Blackthorn City",
+        "direction": "exit",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "max-potion-1f",
+        "name": "Max Potion",
+        "kind": "hidden",
+        "location": "Southwest of entry ice puzzle",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "waterfall",
+        "name": "HM - Waterfall",
+        "kind": "item",
+        "location": "Beyond first ice puzzle, south of NPC",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "ice-heal",
+        "name": "Ice Heal",
+        "kind": "hidden",
+        "location": "Large pillar north of NPC",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "max-potion-b2f",
+        "name": "Max Potion",
+        "kind": "item",
+        "location": "Northwest ice puzzle sector",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "carbos",
+        "name": "Carbos",
+        "kind": "hidden",
+        "location": "Gap near boulder and wall in southeast sector",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "full-heal",
+        "name": "Full Heal",
+        "kind": "item",
+        "location": "Central ice puzzle platform",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "never-melt-ice",
+        "name": "NeverMeltIce",
+        "kind": "item",
+        "location": "Center of lower floor",
+        "quantity": null,
+        "requires": null,
+        "floor": "B3F",
+        "requirementsUnknown": true,
+        "note": "Rock Smash listed as optional; exact alternative unverified."
+      },
+      {
+        "id": "ice-punch",
+        "name": "TM - Ice Punch",
+        "kind": "item",
+        "location": "Southeast of second puzzle",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "iron",
+        "name": "Iron",
+        "kind": "item",
+        "location": "Central small ice puzzle",
+        "quantity": null,
+        "requires": [
+          "Strength"
+        ],
+        "floor": "B1F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "hidden",
+        "location": "Boulder east of Iron",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "protein",
+        "name": "Protein",
+        "kind": "item",
+        "location": "Platform near exit",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "pp-up",
+        "name": "PP Up",
+        "kind": "item",
+        "location": "South part of exit ice puzzle",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Four floors: 1F, B1F, B2F, B3F. Strength boulder puzzle is reported along the main passage.",
+      "Sliding directions and exact boulder positions remain unverified; no puzzle solution generated."
+    ],
+    "coverage": {
+      "items": "Rendered item table reviewed; exact puzzle path and tiles unknown",
+      "trainers": "Partial: no battle table reviewed"
+    },
+    "throughReview": [
+      {
+        "from": "Route 44",
+        "to": "Blackthorn City",
+        "via": "Ice and boulder puzzles",
+        "requires": [
+          "Strength"
+        ],
+        "requirementMode": "mandatory",
+        "note": "Source describes boulder puzzle as required to progress; exact route unverified."
+      },
+      {
+        "from": "Blackthorn City",
+        "to": "Route 44",
+        "via": "Ice and boulder puzzles",
+        "requires": [],
+        "requirementMode": "unresolved",
+        "note": "Reverse puzzle path unverified."
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-212",
+    "region": "Sinnoh",
+    "name": "Route 212",
+    "source": {
+      "title": "Route 212 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_212",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records, independently worded locations; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_212",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Hearthome City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Pastoria City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Pokémon Mansion",
+        "direction": "north sector",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "pearl",
+        "name": "Pearl",
+        "kind": "hidden",
+        "location": "Bushes west of mansion entrance",
+        "quantity": null,
+        "requires": null,
+        "floor": "North"
+      },
+      {
+        "id": "elixir-north",
+        "name": "Elixir",
+        "kind": "item",
+        "location": "Behind sign southwest of mansion",
+        "quantity": null,
+        "requires": null,
+        "floor": "North"
+      },
+      {
+        "id": "fire-fang",
+        "name": "TM - Fire Fang",
+        "kind": "item",
+        "location": "West of mansion",
+        "quantity": null,
+        "requires": null,
+        "floor": "North",
+        "requirementsUnknown": true,
+        "note": "Cut or Surf alternatives reported; do not require both."
+      },
+      {
+        "id": "rose-incense",
+        "name": "Rose Incense",
+        "kind": "item",
+        "location": "West of mansion",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "North"
+      },
+      {
+        "id": "iron",
+        "name": "Iron",
+        "kind": "item",
+        "location": "West of mansion",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "North"
+      },
+      {
+        "id": "ultra-ball-north",
+        "name": "Ultra Ball",
+        "kind": "hidden",
+        "location": "Bush beside right entrance wall",
+        "quantity": null,
+        "requires": null,
+        "floor": "North"
+      },
+      {
+        "id": "green-shard",
+        "name": "Green Shard",
+        "kind": "item",
+        "location": "East of mansion",
+        "quantity": null,
+        "requires": null,
+        "floor": "North"
+      },
+      {
+        "id": "big-mushroom",
+        "name": "Big Mushroom",
+        "kind": "hidden",
+        "location": "Small hill among cycle bridges",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "full-heal-sw",
+        "name": "Full Heal",
+        "kind": "item",
+        "location": "Southwest corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "full-heal-marsh",
+        "name": "Full Heal",
+        "kind": "hidden",
+        "location": "Marsh southeast of Elixir",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "blue-shard",
+        "name": "Blue Shard",
+        "kind": "item",
+        "location": "North of southwest corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "silver-wind",
+        "name": "TM - Silver Wind",
+        "kind": "item",
+        "location": "Small island by fishermen",
+        "quantity": null,
+        "requires": null,
+        "floor": "South",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "toxic",
+        "name": "TM - Toxic",
+        "kind": "item",
+        "location": "Southeast of large marsh",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "poison-jab",
+        "name": "TM - Poison Jab",
+        "kind": "item",
+        "location": "Tree in log-and-bridge loop",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "South"
+      },
+      {
+        "id": "max-ether",
+        "name": "Max Ether",
+        "kind": "hidden",
+        "location": "Beyond trees near fishermen",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "South"
+      },
+      {
+        "id": "hyper-potion-shaun",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "Near Scientist Shaun",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ],
+        "floor": "South"
+      },
+      {
+        "id": "zinc",
+        "name": "Zinc",
+        "kind": "item",
+        "location": "Northeast of shard house",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ],
+        "floor": "South"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Near north hill by eastern log",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "hyper-potion-marsh",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "Marsh near route end",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "rare-candy",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "Marsh south of Elixir",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "dawn-stone",
+        "name": "Dawn Stone",
+        "kind": "hidden",
+        "location": "Marsh near Pastoria",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "ultra-ball-south",
+        "name": "Ultra Ball",
+        "kind": "hidden",
+        "location": "Marsh near Pastoria",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "max-repel",
+        "name": "Max Repel",
+        "kind": "hidden",
+        "location": "Marsh near tutor house",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      },
+      {
+        "id": "elixir-south",
+        "name": "Elixir",
+        "kind": "item",
+        "location": "Southwest of Honey Tree",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-212:policeman-bobby",
+        "name": "Policeman Bobby",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1040,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North",
+        "note": "Night only, source-listed"
+      },
+      {
+        "id": "npc:sinnoh:route-212:policeman-alex",
+        "name": "Policeman Alex",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 1000,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North",
+        "note": "Night only, source-listed"
+      },
+      {
+        "id": "npc:sinnoh:route-212:policeman-dylan",
+        "name": "Policeman Dylan",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North",
+        "note": "Night only, source-listed"
+      },
+      {
+        "id": "npc:sinnoh:route-212:socialite-reina",
+        "name": "Socialite Reina",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 2160,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North"
+      },
+      {
+        "id": "npc:sinnoh:route-212:gentleman-jeremy",
+        "name": "Gentleman Jeremy",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 2160,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North"
+      },
+      {
+        "id": "npc:sinnoh:route-212:policeman-caleb",
+        "name": "Policeman Caleb",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North",
+        "note": "Night only, source-listed"
+      },
+      {
+        "id": "npc:sinnoh:route-212:rich-boy-jason",
+        "name": "Rich Boy Jason",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 2160,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North"
+      },
+      {
+        "id": "npc:sinnoh:route-212:lady-melissa",
+        "name": "Lady Melissa",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 2160,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "North"
+      },
+      {
+        "id": "npc:sinnoh:route-212:pok-mon-ranger-jeffrey",
+        "name": "Pokémon Ranger Jeffrey",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 1860,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:pok-mon-ranger-allison",
+        "name": "Pokémon Ranger Allison",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1740,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:scientist-stefano",
+        "name": "Scientist Stefano",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1440,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:officer-danny",
+        "name": "Officer Danny",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South",
+        "note": "Night only, source-listed"
+      },
+      {
+        "id": "npc:sinnoh:route-212:collector-dean",
+        "name": "Collector Dean",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1404,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:fisherman-travis",
+        "name": "Fisherman Travis",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 800,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:fisherman-josh",
+        "name": "Fisherman Josh",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:fisherman-juan",
+        "name": "Fisherman Juan",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:parasol-lady-alexa",
+        "name": "Parasol Lady Alexa",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:pok-mon-ranger-taylor",
+        "name": "Pokémon Ranger Taylor",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1800,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:scientist-shaun",
+        "name": "Scientist Shaun",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1248,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-212:parasol-lady-sabrina",
+        "name": "Parasol Lady Sabrina",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "South"
+      }
+    ],
+    "navigationNotes": [
+      "Northern gate reported blocked until visiting Pastoria; exact PokeMMO story trigger unverified.",
+      "Bicycle required for narrow elevated log crossings; marsh terrain can impede movement. Separate northern and southern sectors.",
+      "Mansion is an independent interior; its items and battle records are not included."
+    ],
+    "coverage": {
+      "items": "Rendered north and south item tables reviewed; exact tiles unknown",
+      "trainers": "Rendered north and south trainer tables reviewed; species, patrol directions and rematch timing unknown"
+    }
   }
 ];
