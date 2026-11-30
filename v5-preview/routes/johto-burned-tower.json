@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:burned-tower",
+  "region": "Johto",
+  "name": "Burned Tower",
+  "source": {
+    "title": "Johto Burned Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Burned_Tower",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Burned_Tower&oldid=66138",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Burned_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ecruteak City",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "item",
+      "location": "First-floor item ball",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "First-floor item ball",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Near northwest wooden support",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "West of entrance near breakable rocks",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:burned-tower:firebreather-ned",
+      "name": "Firebreather Ned",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:johto:burned-tower:firebreather-richard",
+      "name": "Firebreather Richard",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:johto:burned-tower:rival-silver",
+      "name": "Rival Silver",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1408,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent source roster",
+      "rewardStatus": "Source-listed initial payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Chikorita",
+          "species": [
+            "Magnemite",
+            "Gastly",
+            "Golbat",
+            "Quilava"
+          ]
+        },
+        {
+          "starter": "Cyndaquil",
+          "species": [
+            "Magnemite",
+            "Gastly",
+            "Golbat",
+            "Croconaw"
+          ]
+        },
+        {
+          "starter": "Totodile",
+          "species": [
+            "Magnemite",
+            "Gastly",
+            "Golbat",
+            "Bayleef"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Separate first floor and basement encounter sections. Exact ladder or hole positions and access conditions require map review."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "Two ordinary cards and three Silver starter variants reviewed"
+  }
+}
