@@ -79,3 +79,6 @@ Disposable browser account harness adds credential rotation, explicit recovery-c
 
 ## 0.196 connected synthetic reminder controls
 Two browser sessions can review the shared reminder version, explicitly replace/cancel the synthetic schedule, view due reminders, and change independent device dispatch preferences. The Chromium regression exercises stale cancellation rejection, cross-device schedule visibility, preference isolation and cancellation. No actual trainer calendar data, background scheduler, push registration or delivery. Tests remain disposable and isolated.
+
+## 0.197 connected community browser controls
+Disposable harness now previews and explicitly submits invented sightings, fetches aggregated feed with expiry and concern indicators, flags an event and withdraws only the current account's report. Chromium workflow uses an independent second account to verify visibility, concern propagation and withdrawal rights. No actual game data, public feed, or external reporting. Corroboration and duplicate handling remain covered by backend tests; the browser regression does not depend on wall-clock bucket boundaries for matching two reports.

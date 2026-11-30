@@ -177,3 +177,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.196
 - 0.194 CI passed, including connected two-context Chromium workflow. Extended connected test harness with synthetic reminder schedule review/replacement/cancellation, due list and per-device dispatch preference. Added stale-write and cross-device regression. No real calendar data or notification delivery. Production offline host unchanged.
+
+## Checkpoint 0.197
+- 0.195 and 0.196 CI passed. Added connected synthetic community report preview, publication, feed, flags and own-report withdrawal, with independent-account browser regression. No production community connection or real reports.
