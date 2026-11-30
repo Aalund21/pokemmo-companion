@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-211",
+  "region": "Sinnoh",
+  "name": "Route 211",
+  "source": {
+    "title": "Sinnoh Route 211 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_211",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_211",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Eterna City",
+      "direction": "west side",
+      "requires": null
+    },
+    {
+      "name": "Celestic Town",
+      "direction": "east side",
+      "requires": null
+    },
+    {
+      "name": "Mt. Coronet",
+      "direction": "intermediate passage",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Mountain separates eastern and western portions. Item and trainer sections blocked on follow-up; no claims of zero items or trainers."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  },
+  "throughReview": [
+    {
+      "from": "Eterna City",
+      "to": "Celestic Town",
+      "via": "Mt. Coronet",
+      "requires": [],
+      "note": "Separate exterior sections, exact passage and access unreviewed.",
+      "requirementMode": "unresolved"
+    },
+    {
+      "from": "Celestic Town",
+      "to": "Eterna City",
+      "via": "Mt. Coronet",
+      "requires": [],
+      "note": "Reverse passage also unreviewed.",
+      "requirementMode": "unresolved"
+    }
+  ]
+}
