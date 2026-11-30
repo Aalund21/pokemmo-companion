@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-4",
+  "region": "Unova",
+  "name": "Route 4",
+  "source": {
+    "title": "Route 4 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Castelia City",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Nimbasa City",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Desert Resort",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "accuracy",
+      "name": "X Accuracy",
+      "kind": "item",
+      "location": "NW of south entry",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "NW of rest house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "kind": "item",
+      "location": "West of April",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-april",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "NE of April",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "NE of Waylon",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "burn-gus",
+      "name": "Burn Heal",
+      "kind": "hidden",
+      "location": "North of Gus",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "torment",
+      "name": "TM - Torment",
+      "kind": "item",
+      "location": "NW of Shelby",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-shelby",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "NW of Shelby",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "West of Anna",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "burn-keane",
+      "name": "Burn Heal",
+      "kind": "item",
+      "location": "Behind Keane",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "North of Jill",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "kind": "gift",
+      "location": "Juniper at north gate",
+      "quantity": 10,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-4:fisherman-hubert",
+      "name": "Fisherman Hubert",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:fisherman-andrew",
+      "name": "Fisherman Andrew",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 512,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:parasol-lady-april",
+      "name": "Parasol Lady April",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:worker-gus",
+      "name": "Worker Gus",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 680,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:worker-shelby",
+      "name": "Worker Shelby",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:backpacker-keane",
+      "name": "Backpacker Keane",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 456,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:backpacker-anna",
+      "name": "Backpacker Anna",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 456,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:backpacker-jill",
+      "name": "Backpacker Jill",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 432,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:backpacker-waylon",
+      "name": "Backpacker Waylon",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 456,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:worker-scott",
+      "name": "Worker Scott",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:worker-zack",
+      "name": "Worker Zack",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:backpacker-jerome",
+      "name": "Backpacker Jerome",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 456,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Deep sand encounter terrain; reported Insect Badge gate blocks northern continuation. Cheren battle table not fully reviewed."
+  ],
+  "coverage": {
+    "items": "Partial source review, additional items unknown",
+    "trainers": "Partial source review, additional trainers unknown"
+  }
+}
