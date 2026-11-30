@@ -94,3 +94,6 @@ Settings → Merge backups explicitly selects two encrypted files, decrypts both
 
 ## 0.201 opt-in stable-ID record merge
 Optional record review for present task, legacy crop and farm-care batch arrays with unique valid stable string IDs. Other arrays, absent sections, invalid/duplicate IDs and imported snapshots remain whole-section choices. Explicit selection for each differing record including deletion, optional baseline recommendations in core, local ordering retained with remote-only IDs appended. No same-record field merging or counter summation; no automatic write. UI checkbox enables mode. Unit tests cover concurrent additions and deletion and unsafe-ID fallback.
+
+## 0.202 optional baseline and targeted merge audit
+Offline merge accepts an explicitly selected earlier matching trainer backup to show one-sided-change suggestions, never preselects choices. Before export, targeted audit rejects invalid/duplicate task/crop IDs and orphaned plot observations, harvest links, loss/care/completion cycle references and duplicate closures. Audit does not verify external atlas maps, species/reference imports, or every domain invariant; source backups remain unchanged. Browser regression exercises individual task merge with baseline suggestions and encrypted export. No automatic merging or live restore.

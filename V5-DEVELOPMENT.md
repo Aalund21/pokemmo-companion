@@ -192,3 +192,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.201
 - 0.199–0.200 CI passed. Added optional stable-ID individual task/crop/farm-care merge, explicit record decisions including deletion, local ordering, conservative whole-section fallback and tests. Offline merge screen supports opt-in record review. No auto sync or deployment.
+
+## Checkpoint 0.202
+- Added optional common baseline file for explicit merge recommendations and targeted pre-export consistency audit for stable task/crop IDs, plot/cycle references and harvest links/closure conflicts. Browser regression covers record-level merge with baseline and new encrypted file. No live profile replacement, production or Railway changes.

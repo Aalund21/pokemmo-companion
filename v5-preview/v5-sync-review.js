@@ -61,6 +61,27 @@ function buildRecordMerge(local,remote,choices,{baseline=null,confirmed=false,no
  for(const s of p.splits){const records=[];for(const r of s.children){const v=(map.get(r.id)==='remote'?s.b:s.a).get(r.recordId);if(v!==undefined)records.push(clone(v))}let parent=result;for(const k of s.section.path.slice(0,-1))parent=parent[k];parent[s.section.path.at(-1)]=records}
  P.validate(result);if(new TextEncoder().encode(JSON.stringify(result)).length>P.maxBytes)throw Error('Merged backup exceeds limit');return result;
 }
-return {fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge};
+
+function auditMerge(payload){
+ P.validate(payload);const issues=[],add=(code,count)=>{if(count)issues.push({code,count})},v=payload.profile.v4||{},d=v.drafts||{},plot=d.plotReviewV5;
+ for(const k of ['tasks','crops','farmCareV5'])if(v[k]!==undefined&&recordMap(v[k])===null)add('Invalid or duplicate '+k+' record IDs',1);
+ if(plot!==undefined){
+ if(!plot||typeof plot!=='object'||Array.isArray(plot)||!Array.isArray(plot.plots)||!Array.isArray(plot.observations)){add('Invalid plot review collections',1);return issues}
+ const plots=recordMap(plot.plots);if(!plots){add('Invalid or duplicate plot IDs',1);return issues}
+ const obs=plot.observations,cycle=x=>JSON.stringify([x?.plotId,x?.cycle]),known=new Set(obs.filter(x=>x&&plots.has(x.plotId)&&typeof x.cycle==='string'&&['Planted','Growing','Mature'].includes(x.stage)).map(cycle));
+ add('Plot observations without registered plots',obs.filter(x=>!x||!plots.has(x.plotId)).length);
+ const harvests=d.harvestReviewsV5??[];if(!Array.isArray(harvests)){add('Invalid harvest review collection',1);return issues}
+ const hkeys=new Set(harvests.filter(x=>x&&typeof x.session==='string'&&typeof x.event==='string').map(x=>JSON.stringify([x.session,x.event])));
+ const closed=new Set(),used=new Set();
+ for(const k of ['links','losses','care','completeCare']){
+ const rows=plot[k]??[];if(!Array.isArray(rows)){add('Invalid plot '+k+' collection',1);continue}
+ add('Plot '+k+' without registered plot or observed planting cycle',rows.filter(x=>!x||!plots.has(x.plotId)||!known.has(cycle(x))).length);
+ if(k==='links')add('Harvest links without matching reviewed harvest',rows.filter(x=>!hkeys.has(x?.harvestKey)).length);
+ if(k==='links'||k==='losses'){let duplicates=0;for(const x of rows){const c=cycle(x);if(closed.has(c))duplicates++;closed.add(c);if(k==='links'){if(used.has(x?.harvestKey))duplicates++;used.add(x?.harvestKey)}}add('Conflicting or duplicate closed plot cycles/harvest links',duplicates)}
+ }
+ }
+ return issues;
+}
+return {fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge};
 })(typeof module!=='undefined'&&module.exports?require('./v5-portable.js'):V5Portable);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5SyncReview;
