@@ -1,0 +1,1350 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:silph-co",
+  "region": "Kanto",
+  "name": "Silph Co.",
+  "source": {
+    "title": "Silph Co. — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Silph_Co.",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Silph_Co.",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Saffron City",
+      "direction": "building entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "2f-tm-thunder-wave",
+      "floor": "2F",
+      "name": "TM - Thunder Wave",
+      "kind": "item",
+      "location": "NW room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "2f-great-ball",
+      "floor": "2F",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Potted plant SW room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "3f-protein",
+      "floor": "3F",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "SE potted plant",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "3f-dubious-disc",
+      "floor": "3F",
+      "name": "Dubious Disc",
+      "kind": "item",
+      "location": "West-central room near Scientist",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "4f-tm-torment",
+      "floor": "4F",
+      "name": "TM - Torment",
+      "kind": "item",
+      "location": "SE room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "4f-iron",
+      "floor": "4F",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "SE potted plant",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "4f-full-heal",
+      "floor": "4F",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "West room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "4f-escape-rope",
+      "floor": "4F",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "West room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "4f-max-revive",
+      "floor": "4F",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "West room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "5f-tm-electro-ball",
+      "floor": "5F",
+      "name": "TM - Electro Ball",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "5f-card-key",
+      "floor": "5F",
+      "name": "Card Key",
+      "kind": "item",
+      "location": "Southern hallway",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "5f-pp-up",
+      "floor": "5F",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Large central room potted plant",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "5f-protein",
+      "floor": "5F",
+      "name": "Protein",
+      "kind": "item",
+      "location": "NW room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "5f-elixir",
+      "floor": "5F",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Small central room potted plant",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "6f-carbos",
+      "floor": "6F",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "NW potted plant",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "6f-hp-up",
+      "floor": "6F",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "6f-x-special",
+      "floor": "6F",
+      "name": "X Special",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "7f-lapras",
+      "floor": "7F",
+      "name": "Lapras",
+      "kind": "gift",
+      "location": "Employee near rival battle",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Gift Pokémon"
+    },
+    {
+      "id": "7f-calcium",
+      "floor": "7F",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "7f-tm-imprison",
+      "floor": "7F",
+      "name": "TM - Imprison",
+      "kind": "item",
+      "location": "East-central room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "7f-zinc",
+      "floor": "7F",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "East-central potted plant",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "8f-iron",
+      "floor": "8F",
+      "name": "Iron",
+      "kind": "item",
+      "location": "East room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "8f-nugget",
+      "floor": "8F",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "East room potted plant",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "9f-calcium",
+      "floor": "9F",
+      "name": "Calcium",
+      "kind": "hidden",
+      "location": "Large SW room potted plant",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "9f-hyper-potion",
+      "floor": "9F",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Small SW room right of boxes",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "10f-hp-up",
+      "floor": "10F",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "NE room potted plant",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "10f-carbos",
+      "floor": "10F",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "10f-great-ball",
+      "floor": "10F",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "10f-rare-candy",
+      "floor": "10F",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "SW room",
+      "quantity": null,
+      "requires": [
+        "Card Key"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "11f-zinc",
+      "floor": "11F",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "SE corner",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "11f-revive",
+      "floor": "11F",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Potted plant outside president office",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "11f-master-ball",
+      "floor": "11F",
+      "name": "Master Ball",
+      "kind": "gift",
+      "location": "President after Giovanni",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:silph-co:2f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "2F",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:2f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "2F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:2f-scientist-jerry",
+      "name": "Scientist Jerry",
+      "floor": "2F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:2f-scientist-connor",
+      "name": "Scientist Connor",
+      "floor": "2F",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:3f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "3F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:3f-scientist-jose",
+      "name": "Scientist Jose",
+      "floor": "3F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:4f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "4F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:4f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "4F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:4f-scientist-rodney",
+      "name": "Scientist Rodney",
+      "floor": "4F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1584,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:5f-scientist-beau",
+      "name": "Scientist Beau",
+      "floor": "5F",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:5f-juggler-dalton",
+      "name": "Juggler Dalton",
+      "floor": "5F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1160,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:5f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "5F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:5f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "5F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:6f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "6F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:6f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "6F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:6f-scientist-taylor",
+      "name": "Scientist Taylor",
+      "floor": "6F",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1200,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:7f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "7F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:7f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "7F",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:7f-team-rocket-grunt-c",
+      "name": "Team Rocket Grunt C",
+      "floor": "7F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:7f-scientist-joshua",
+      "name": "Scientist Joshua",
+      "floor": "7F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:8f-scientist-parker",
+      "name": "Scientist Parker",
+      "floor": "8F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:8f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "8F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:8f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "8F",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:9f-scientist-ed",
+      "name": "Scientist Ed",
+      "floor": "9F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:9f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "9F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:9f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "9F",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:10f-scientist-travis",
+      "name": "Scientist Travis",
+      "floor": "10F",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:10f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "10F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:11f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "11F",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:11f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "11F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1024,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:kanto:silph-co:7f-rival-gary",
+      "name": "Rival Gary",
+      "floor": "7F",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2240,
+      "rematchListed": false,
+      "teamStatus": "Three mutually exclusive starter-dependent teams",
+      "rewardStatus": "Source-listed; game verification pending",
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "team": [
+            {
+              "species": "Alakazam",
+              "level": 35,
+              "moves": [
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": 35,
+              "moves": [
+                "Flamethrower",
+                "Crunch",
+                "Extreme Speed",
+                "Dig"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Charcoal"
+            },
+            {
+              "species": "Pidgeot",
+              "level": 37,
+              "moves": [
+                "Take Down",
+                "Wing Attack",
+                "Quick Attack",
+                "FeatherDance"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 38,
+              "moves": [
+                "Water Pulse",
+                "Aurora Beam",
+                "Bite",
+                "Acid Armor"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Mystic Water"
+            },
+            {
+              "species": "Venusaur",
+              "level": 40,
+              "moves": [
+                "Take Down",
+                "Petal Dance",
+                "Leech Seed",
+                "Sleep Powder"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Miracle Seed"
+            }
+          ],
+          "species": [
+            "Alakazam",
+            "Arcanine",
+            "Pidgeot",
+            "Vaporeon",
+            "Venusaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "team": [
+            {
+              "species": "Alakazam",
+              "level": 35,
+              "moves": [
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": 35,
+              "moves": [
+                "Waterfall",
+                "Crunch",
+                "Thunderbolt",
+                "Strength"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Mystic Water"
+            },
+            {
+              "species": "Pidgeot",
+              "level": 37,
+              "moves": [
+                "Take Down",
+                "Wing Attack",
+                "Quick Attack",
+                "FeatherDance"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Leafeon",
+              "level": 38,
+              "moves": [
+                "Razor Leaf",
+                "Double Kick",
+                "Synthesis",
+                "Swords Dance"
+              ],
+              "ability": "Leaf Guard",
+              "heldItem": "Miracle Seed"
+            },
+            {
+              "species": "Charizard",
+              "level": 40,
+              "moves": [
+                "Flamethrower",
+                "Air Slash",
+                "Dragon Claw",
+                "Submission"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Charcoal"
+            }
+          ],
+          "species": [
+            "Alakazam",
+            "Gyarados",
+            "Pidgeot",
+            "Leafeon",
+            "Charizard"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "team": [
+            {
+              "species": "Alakazam",
+              "level": 35,
+              "moves": [
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Exeggutor",
+              "level": 35,
+              "moves": [
+                "Giga Drain",
+                "Psybeam",
+                "Sleep Powder",
+                "Leech Seed"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Miracle Seed"
+            },
+            {
+              "species": "Pidgeot",
+              "level": 37,
+              "moves": [
+                "Take Down",
+                "Wing Attack",
+                "Quick Attack",
+                "FeatherDance"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Flareon",
+              "level": 38,
+              "moves": [
+                "Lava Plume",
+                "Bite",
+                "Double Kick",
+                "Fire Fang"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Charcoal"
+            },
+            {
+              "species": "Blastoise",
+              "level": 40,
+              "moves": [
+                "Aqua Tail",
+                "Ice Beam",
+                "Rapid Spin",
+                "Submission"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Mystic Water"
+            }
+          ],
+          "species": [
+            "Alakazam",
+            "Exeggutor",
+            "Pidgeot",
+            "Flareon",
+            "Blastoise"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:silph-co:11f-boss-giovanni",
+      "name": "Boss Giovanni",
+      "floor": "11F",
+      "team": [
+        {
+          "species": "Kangaskhan",
+          "level": 36,
+          "moves": [
+            "Return",
+            "Brick Break",
+            "Fake Out",
+            "Crunch"
+          ],
+          "ability": "Scrappy",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Nidoqueen",
+          "level": 40,
+          "moves": [
+            "Flamethrower",
+            "Ice Beam",
+            "Sludge Bomb",
+            "Superpower"
+          ],
+          "ability": "Poison Point",
+          "heldItem": "White Herb"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 37,
+          "moves": [
+            "Drill Peck",
+            "Dark Pulse",
+            "Psychic",
+            "Heat Wave"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Rhyhorn",
+          "level": 36,
+          "moves": [
+            "Zap Cannon",
+            "Rock Blast",
+            "Drill Run",
+            "Return"
+          ],
+          "ability": "Rock Head",
+          "heldItem": "Zoom Lens"
+        },
+        {
+          "species": "Nidoking",
+          "level": 38,
+          "moves": [
+            "Megahorn",
+            "Flamethrower",
+            "Thunderbolt",
+            "Earth Power"
+          ],
+          "ability": "Poison Point",
+          "heldItem": "Lum Berry"
+        }
+      ],
+      "listedReward": 3200,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed; game verification pending",
+      "note": "Max Potion listed."
+    }
+  ],
+  "navigationNotes": [
+    "Eleven floors; warp tiles and locked doors. Card Key 5F south hallway, rival and Lapras employee 7F, healing woman SW 9F, Giovanni and president 11F. Boss defeat clears opposition per source; optional battles may be missed. Prose says 31 battles; 30 ordinary cards plus rival and Giovanni visible. Exact warp sequence and Card Key gate logic not tested."
+  ],
+  "coverage": {
+    "items": "32 rows; Card Key gates explicit",
+    "trainers": "30 ordinary cards and two named boss/rival records; source prose says 31"
+  }
+}

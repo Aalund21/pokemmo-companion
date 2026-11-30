@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -502,7 +502,7 @@
     "Three Route 42 entrances; separate entrance, lower, upper and basement sectors. Waterfall and Rock Climb unlock different pickups; no exact internal route inferred. Kiyo gift listed after victory, repeatability not assumed. Source has malformed Iron location."
   ],
   "coverage": {
-    "items": "34 table pickups plus Tyrogue gift; ambiguous Iron location retained",
-    "trainers": "Four cards; later stages not supplied"
+    "items": "34 pickups confirmed from PDF plus level 10 Tyrogue gift from encounter table; malformed Iron location retained",
+    "trainers": "Four cards; later stages not supplied; PDF ends during first two trainer cards; earlier later-floor records retained"
   }
 }

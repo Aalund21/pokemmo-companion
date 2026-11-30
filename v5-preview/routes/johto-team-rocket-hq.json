@@ -1,0 +1,629 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:team-rocket-hq",
+  "region": "Johto",
+  "name": "Team Rocket HQ",
+  "source": {
+    "title": "Team Rocket HQ — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Team_Rocket_HQ",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Team_Rocket_HQ",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mahogany Town",
+      "direction": "building entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "b1f-up-grade",
+      "floor": "B1F",
+      "name": "Up-Grade",
+      "kind": "item",
+      "location": "Beside Scientist Greg",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b1f-nugget",
+      "floor": "B1F",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Southern corridor",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b1f-hyper-potion",
+      "floor": "B1F",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "South of entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b2f-full-heal",
+      "floor": "B2F",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Middle box near entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b2f-tm-gunk-shot",
+      "floor": "B2F",
+      "name": "TM - Gunk Shot",
+      "kind": "item",
+      "location": "Isolated west room",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b2f-hm-whirlpool",
+      "floor": "B2F",
+      "name": "HM - Whirlpool",
+      "kind": "gift",
+      "location": "Lance after signal shutoff",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "b3f-full-heal",
+      "floor": "B3F",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "North of entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b3f-tm-foul-play",
+      "floor": "B3F",
+      "name": "TM - Foul Play",
+      "kind": "item",
+      "location": "West of exit",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b3f-x-special",
+      "floor": "B3F",
+      "name": "X Special",
+      "kind": "item",
+      "location": "West of male password grunt",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b3f-protein",
+      "floor": "B3F",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "West of X Special",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "b3f-ultra-ball",
+      "floor": "B3F",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "In front of Giovanni room",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-c",
+      "name": "Team Rocket Grunt C",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-d",
+      "name": "Team Rocket Grunt D",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-e",
+      "name": "Team Rocket Grunt E",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-f",
+      "name": "Team Rocket Grunt F",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-g",
+      "name": "Team Rocket Grunt G",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-h",
+      "name": "Team Rocket Grunt H",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-i",
+      "name": "Team Rocket Grunt I",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-j",
+      "name": "Team Rocket Grunt J",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-scientist-greg",
+      "name": "Scientist Greg",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1554,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b1f-executive-ariana",
+      "name": "Executive Ariana",
+      "floor": "B1F",
+      "team": [
+        {
+          "species": "Murkrow",
+          "level": 37,
+          "moves": [
+            "Aerial Ace",
+            "Night Slash",
+            "Icy Wind",
+            "Heat Wave"
+          ],
+          "ability": "Super Luck",
+          "heldItem": null
+        },
+        {
+          "species": "Vileplume",
+          "level": 35,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Teeter Dance",
+            "Synthesis"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Arbok",
+          "level": 35,
+          "moves": [
+            "Poison Jab",
+            "Ice Fang",
+            "Glare",
+            "Rock Slide"
+          ],
+          "ability": "Intimidate",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 4576,
+      "rematchListed": false,
+      "teamStatus": "Named source team; paired grunt grouped",
+      "rewardStatus": "Source-listed; game verification pending",
+      "partnerTeam": [
+        {
+          "species": "Grimer",
+          "level": 33,
+          "moves": [
+            "Sludge Bomb",
+            "Mud Bomb",
+            "Minimize",
+            "Poison Gas"
+          ],
+          "ability": "Stench",
+          "heldItem": null
+        },
+        {
+          "species": "Drowzee",
+          "level": 33,
+          "moves": [
+            "Psybeam",
+            "Wake-Up Slap",
+            "Poison Gas",
+            "Headbutt"
+          ],
+          "ability": "Forewarn",
+          "heldItem": null
+        }
+      ],
+      "note": "Partner grunt zero payout per source; grouped pending verification."
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "B2F",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "B2F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-c",
+      "name": "Team Rocket Grunt C",
+      "floor": "B2F",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b3f-team-rocket-grunt-a",
+      "name": "Team Rocket Grunt A",
+      "floor": "B3F",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b3f-team-rocket-grunt-b",
+      "name": "Team Rocket Grunt B",
+      "floor": "B3F",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b3f-scientist-mitch",
+      "name": "Scientist Mitch",
+      "floor": "B3F",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b3f-scientist-ross",
+      "name": "Scientist Ross",
+      "floor": "B3F",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1554,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:team-rocket-hq:b3f-executive-petrel",
+      "name": "Executive Petrel",
+      "floor": "B3F",
+      "team": [
+        {
+          "species": "Raticate",
+          "level": 37,
+          "moves": [
+            "Hyper Fang",
+            "Sucker Punch",
+            "Flame Wheel",
+            "U-turn"
+          ],
+          "ability": "Guts",
+          "heldItem": "Flame Orb"
+        },
+        {
+          "species": "Weezing",
+          "level": 35,
+          "moves": [
+            "Selfdestruct",
+            "Shadow Ball",
+            "Venoshock",
+            "Toxic"
+          ],
+          "ability": "Reactive Gas",
+          "heldItem": null
+        },
+        {
+          "species": "Golbat",
+          "level": 35,
+          "moves": [
+            "Cross Poison",
+            "Wing Attack",
+            "Giga Drain",
+            "U-turn"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 3256,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed; game verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Hideout beneath Just a Souvenir Shop. Layout before/after Team Rocket and B1–B3. Password grunt and signal shutdown/Lance gift source locations retained; exact password sequence, trap path and battle grouping unverified. Ariana partner grouped rather than duplicate objective."
+  ],
+  "coverage": {
+    "items": "11 rows",
+    "trainers": "20 battle objectives including Ariana with partner and Petrel; unnamed grunt cards distinguished by floor and letter"
+  }
+}

@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -529,7 +529,7 @@
     "Six interior floors and exterior summit. Floor holes reach incense pickups. Source describes Aqua/Magma orb storyline; exact orb handoff and encounter availability not asserted. Source calls lower approach Interior Lower; exterior/interior boundary needs gameplay review."
   ],
   "coverage": {
-    "items": "13 listed rows; lower approach floor label needs review",
-    "trainers": "15 initial cards, four later battle stages"
+    "items": "13 PDF rows confirmed; Interior Lower source label ambiguous",
+    "trainers": "15 initial cards, four later battle stages; PDF ends at 6F later-stage heading; prior records preserved"
   }
 }

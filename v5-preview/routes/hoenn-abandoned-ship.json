@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -428,7 +428,7 @@
     "Dive accesses second part of ship. Key chain indicated by source locations: room 3 → room 1 → room 4 → room 6 → room 5 → room 2 and Scanner; actual door mechanics and key order to verify. Storage Key in captain's office for Ice Beam room. Source item table says Pearl String; preserve source label."
   ],
   "coverage": {
-    "items": "14 listed rows; key chain based on locations, Dive applied to locked rooms as inferred sector gate",
-    "trainers": "Seven initial cards, six later stages"
+    "items": "14 rows confirmed from complete PDF, including room coordinates; inferred sector gates unverified",
+    "trainers": "Seven initial and six later cards confirmed against supplied PDF"
   }
 }

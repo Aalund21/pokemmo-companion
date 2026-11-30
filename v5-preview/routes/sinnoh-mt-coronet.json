@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -969,10 +969,11 @@
     }
   ],
   "navigationNotes": [
-    "Mountain connects southern and northern Sinnoh, with snowy exterior and multi-floor caves. Detailed floor tables used instead of overlapping summary table; unmatched summary entries need reconciliation, not automatic duplication. Surf, Strength, Rock Climb, Rock Smash and Waterfall gates retained where explicit; Defog optional for foggy B1F. Some floor-wide requirements and exact summit routing need verification. Generic all-HM template ignored."
+    "Mountain connects southern and northern Sinnoh, with snowy exterior and multi-floor caves. Detailed floor tables used instead of overlapping summary table; unmatched summary entries need reconciliation, not automatic duplication. Surf, Strength, Rock Climb, Rock Smash and Waterfall gates retained where explicit; Defog optional for foggy B1F. Some floor-wide requirements and exact summit routing need verification. Generic all-HM template ignored.",
+    "PDF confirms HM-free southern 1F connection 207–208; Surf and Rock Climb to summit, Galactic HQ defeat clears cave painting before 3F. Northern Route 211 path uses Rock Smash/Strength; Mars defeat at Lake Verity opens northern passage. Source describes four daily-changing Feebas tiles among 528 (one per 132), any rod; actual implementation unverified."
   ],
   "coverage": {
-    "items": "Selected detailed floor rows; overlapping summary not added; unmatched summary entries and floor gates require reconciliation",
-    "trainers": "Ten visible Galactic Grunt cards, distinguished by floor and letter"
+    "items": "Selected detailed floor rows; overlapping summary not added; unmatched summary entries and floor gates require reconciliation; PDF clipped before item section, existing records retained",
+    "trainers": "Ten visible Galactic Grunt cards, distinguished by floor and letter; PDF clipped before trainer section"
   }
 }

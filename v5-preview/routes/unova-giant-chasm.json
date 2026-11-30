@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -153,10 +153,11 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Cave, entrance and crater forest have separate encounters. Strength boulders and Rock Smash gate specific pickups. Source states Kyurem is not available here; do not create capture objective. Official local encounter export primary."
+    "Cave, entrance and crater forest have separate encounters. Strength boulders and Rock Smash gate specific pickups. Source states Kyurem is not available here; do not create capture objective. Official local encounter export primary.",
+    "PDF confirms Route 13 connection, Surf/Strength/Rock Smash navigation list, and no Kyurem encounter at source date. No blanket gate inferred."
   ],
   "coverage": {
-    "items": "13 visible rows; 29 Dust Cloud candidates separate",
+    "items": "13 visible rows; 29 Dust Cloud candidates separate; supplied PDF clipped before item section",
     "trainers": "No trainer table in reviewed source"
   },
   "randomRewardPools": [
