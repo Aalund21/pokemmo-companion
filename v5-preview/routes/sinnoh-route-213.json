@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-213",
+  "region": "Sinnoh",
+  "name": "Route 213",
+  "source": {
+    "title": "Route 213 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_213",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_213",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pastoria City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Valor Lakefront",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Hotel Grand Lake",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Beside Honey Tree",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "max-revive-islet",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Island to west",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "max-revive-pool",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Pool umbrella near director suite",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "West of hotel",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "item",
+      "location": "Cliff east of southern hotel door",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "High cliff above beach",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "pearl-kenneth",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Near Kenneth",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl-south",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "South of reported Aerial Ace landmark",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "pearl-chelsea",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Near Chelsea",
+      "quantity": 2,
+      "requires": null,
+      "note": "Source groups two pearls; separate tile positions unverified."
+    },
+    {
+      "id": "big-pearl-west",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Island west of Shelton",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "big-pearl-se",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Southeast water sector",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "water-stone",
+      "name": "Water Stone",
+      "kind": "item",
+      "location": "Shallows north of Evan and Mary",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "West of hotel approach",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "suite-key",
+      "name": "Suite Key",
+      "kind": "hidden",
+      "location": "Northwest of reception north door",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-east",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Eastern beach edge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-west",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Shore south of Footstep house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "roar",
+      "name": "TM - Roar",
+      "kind": "item",
+      "location": "High seaside cliff",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "skull-bash",
+      "name": "TM - Skull Bash",
+      "kind": "item",
+      "location": "East of Footstep house",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "footprint-ribbon",
+      "name": "Footprint Ribbon",
+      "kind": "gift",
+      "location": "Footstep house; maximum friendship",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "trick-room",
+      "name": "TM - Trick Room",
+      "kind": "gift",
+      "location": "Clown in northwest bungalow",
+      "quantity": null,
+      "requires": null,
+      "floor": "Hotel Grand Lake"
+    },
+    {
+      "id": "max-revive-bin",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Northeast bungalow bin",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "Hotel Grand Lake"
+    },
+    {
+      "id": "coin-toss",
+      "name": "Coin Toss",
+      "kind": "gift",
+      "location": "Northeast bungalow",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "Hotel Grand Lake",
+      "requirementsUnknown": true,
+      "note": "Possible original-game Pokétch feature; verify availability."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-213:beauty-cyndy",
+      "name": "Beauty Cyndy",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1288,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:fisherman-kenneth",
+      "name": "Fisherman Kenneth",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:tuber-chelsea",
+      "name": "Tuber Chelsea",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 92,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:tuber-jared",
+      "name": "Tuber Jared",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 80,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:swimmer-haley",
+      "name": "Swimmer Haley",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 496,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:swimmer-shelton",
+      "name": "Swimmer Shelton",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 496,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:sailor-paul",
+      "name": "Sailor Paul",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 992,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:swimmer-evan",
+      "name": "Swimmer Evan",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 512,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-213:swimmer-mary",
+      "name": "Swimmer Mary",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Distinguish beach, water, Rock Climb ledges, Rock Smash access, hotel interiors and berry patch near Pastoria.",
+    "Source lists hotel healing service; verify in game."
+  ],
+  "coverage": {
+    "items": "Rendered table reviewed including hotel; individual pearl tiles unknown",
+    "trainers": "Rendered table reviewed; species and patrols unresolved"
+  }
+}
