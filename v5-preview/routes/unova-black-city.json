@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:black-city",
+  "region": "Unova",
+  "name": "Black City",
+  "source": {
+    "title": "Unova Black City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Black_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Black_City&oldid=62285"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Black_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 14",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 15",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Community wiki explicitly states White Forest does not exist in PokeMMO and directs players to Black City. Black City page is a stub; lists standard Mart and evolution stones. No invented pickups or battles."
+  ],
+  "coverage": {
+    "items": "Source stub reports no items; actual coverage unknown",
+    "trainers": "Source stub has empty trainer section; completeness unknown"
+  }
+}
