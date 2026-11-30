@@ -67,3 +67,6 @@ Settings → Notification setup displays device capability and current permissio
 
 ## 0.192 browser account practice
 Settings → Account and devices explicitly separates real local profile transfer from an in-memory synthetic account rehearsal. Practice invitation, redemption, revocation, recovery and reset never request actual tokens or secrets, never modify trainer data, never connect to storage or HTTP, and disappear on reload. This is UX rehearsal, not actual account linking. Unit and Chromium workflows added.
+
+## 0.193 isolated browser transport
+Explicit browserTest factory option enables a separate disposable loopback harness, not the static companion. Exact bound IPv4 loopback Host, same-origin Origin/fetch metadata, custom test header, static file allowlist and restrictive CSP. Shared client retains in-memory credentials and reviewed uploads. Default HTTP and static beta policies unchanged. No public listener or persistent browser credentials. Tests check rejected cross-origin requests and explicit opt-in.

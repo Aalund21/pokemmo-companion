@@ -2,14 +2,14 @@
  * No public registration; operator provisions accounts through the storage API.
  * No CORS, no cookies, no URL credentials, no request logging. */
 'use strict';
-const http=require('node:http'),crypto=require('node:crypto');
+const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs/promises'),path=require('node:path');
 const SMALL=8192,LARGE=23*1024*1024;
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 function limiter({clock=Date.now,windowMs=60000,maxKeys=2048}={}){
  const buckets=new Map();
  return (key,limit)=>{const now=clock();for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);let b=buckets.get(key);if(!b){if(buckets.size>=maxKeys)return false;b={count:0,until:now+windowMs};buckets.set(key,b)}if(b.count>=limit)return false;b.count++;return true};
 }
-function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,communityLimit=15,maxInflight=4}={}){
+function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,communityLimit=15,maxInflight=4,browserTest=false}={}){
  const allow=limiter({clock});let inflight=0;
  const routes={
  'POST /v1/community/flag':{auth:true,body:['eventId','reason','confirmed'],community:true,run:(t,b)=>storage.flagCallout(t,b.eventId,b.reason,b.confirmed)},
@@ -51,7 +51,13 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  let acquired=false;try{
  if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))return send(403,{error:'Loopback only'});
  if(!/^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?$/i.test(req.headers.host||''))return send(403,{error:'Loopback host required'});
- if(req.headers.origin||req.headers['sec-fetch-site'])return send(403,{error:'Browser transport not enabled'});
+ if(browserTest===true){
+ const addr=server.address(),host='127.0.0.1:'+addr?.port,origin='http://'+host,site=req.headers['sec-fetch-site'];
+ if(req.headers.host!==host||addr?.address!=='127.0.0.1'||(req.headers.origin&&req.headers.origin!==origin)||(site&&!['same-origin','none'].includes(site)))return send(403,{error:'Isolated same-origin loopback test only'});
+ const files={'/test':'sync-browser-test.html','/v5-core.js':'v5-core.js','/v5-portable.js':'v5-portable.js','/v5-sync-review.js':'v5-sync-review.js','/v5-events.js':'v5-events.js','/v5-callouts.js':'v5-callouts.js','/v5-reminder-plan.js':'v5-reminder-plan.js','/v5-sync-client.js':'v5-sync-client.js','/sync-browser-test.js':'sync-browser-test.js'};
+ if(req.method==='GET'&&Object.hasOwn(files,req.url)){const filename=files[req.url],data=await fs.readFile(path.join(__dirname,filename));res.writeHead(200,{...headers,'Content-Type':filename.endsWith('.html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});return res.end(data)}
+ if(req.url?.startsWith('/v1/')&&(req.headers['x-v5-local-test']!=='1'||site&&site!=='same-origin'||(req.method!=='GET'&&site&&req.headers.origin!==origin)))return send(403,{error:'Explicit same-origin test request required'});
+ }else if(req.headers.origin||req.headers['sec-fetch-site'])return send(403,{error:'Browser transport not enabled'});
  const ip=req.socket.remoteAddress;if(!allow('ip:'+ip,ipLimit))return send(429,{error:'Request limit reached'});
  if(req.method==='GET'&&req.url==='/healthz')return send(200,{ok:true});
  const route=routes[req.method+' '+req.url];if(!route)return send(404,{error:'Not found'});

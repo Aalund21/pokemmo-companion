@@ -165,3 +165,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.192
 - 0.190 CI passed. Added explicitly simulated browser account/device management rehearsal, with one-use expiring practice invitations, revoke and recovery flows, clear practice action, and links to actual local transfer and notification preview. Unit and browser tests added. No real credentials, network access or deployment.
+
+## Checkpoint 0.193
+- 0.191 and 0.192 CI passed. Added separate opt-in same-origin loopback browser test harness and shared test client; ordinary offline companion remains network-disabled. Added transport regression tests. No real user data, public hosting or private server changes.
