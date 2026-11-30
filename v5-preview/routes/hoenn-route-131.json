@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-131",
+  "region": "Hoenn",
+  "name": "Route 131",
+  "source": {
+    "title": "Hoenn Route 131 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_131",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_131&oldid=65295",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_131",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 130",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Pacifidlog Town",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Sky Pillar",
+      "direction": "north entrance",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-131:swimmer-kevin",
+      "name": "Swimmer Kevin",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-131:triathlete-talia",
+      "name": "Triathlete Talia",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-131:swimmer-richard",
+      "name": "Swimmer Richard",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-131:swimmer-kara",
+      "name": "Swimmer Kara",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-131:swimmer-herman",
+      "name": "Swimmer Herman",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-131:swimmer-susie",
+      "name": "Swimmer Susie",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-131:sis-and-bro-reli-ian",
+      "name": "Sis and Bro Reli & Ian",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 420,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Ocean passage between Route 130 and Pacifidlog; entrance to Sky Pillar lies north. Story-specific entry to Sky Pillar needs verification."
+  ],
+  "coverage": {
+    "items": "No item section in reviewed source; not proof of no pickups",
+    "trainers": "Source initial cards reviewed; ordinary species and rematch teams unresolved"
+  }
+}
