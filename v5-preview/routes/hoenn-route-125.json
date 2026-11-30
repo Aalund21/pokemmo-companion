@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-125",
+  "region": "Hoenn",
+  "name": "Route 125",
+  "source": {
+    "title": "Hoenn Route 125 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_125",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual records from user-provided desktop PDF; paraphrased locations, no source artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_125",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mossdeep City",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Shoal Cave",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "kind": "item",
+      "location": "Central island with three rocks near Presley and Auron",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-125:swimmer-sharon",
+      "name": "Swimmer Sharon",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-125:sailor-ernest",
+      "name": "Sailor Ernest",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": true,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 1632
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-125:swimmer-nolen",
+      "name": "Swimmer Nolen",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-125:sr-and-jr-kim-iris",
+      "name": "Sr. and Jr. Kim & Iris",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-125:swimmer-tanya",
+      "name": "Swimmer Tanya",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-125:bird-keeper-presley",
+      "name": "Bird Keeper Presley",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-125:expert-auron",
+      "name": "Expert Auron",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-125:swimmer-stan",
+      "name": "Swimmer Stan",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Surface route links Mossdeep and Shoal Cave. Source header lists Dive as navigation ability; exact Dive use not established."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "Eight initial battles and Ernest postgame rematch; species unresolved"
+  }
+}
