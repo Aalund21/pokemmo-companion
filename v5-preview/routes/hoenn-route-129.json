@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-129",
+  "region": "Hoenn",
+  "name": "Route 129",
+  "source": {
+    "title": "Hoenn Route 129 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_129",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_129",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 128",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 130",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-129:swimmer-reed",
+      "name": "Swimmer Reed",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-129:triathlete-chase",
+      "name": "Triathlete Chase",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-129:triathlete-allison",
+      "name": "Triathlete Allison",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-129:triathlete-clarence",
+      "name": "Triathlete Clarence",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-129:triathlete-tisha",
+      "name": "Triathlete Tisha",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Ocean passage between Routes 128 and 130; no item table in reviewed source. Listed class and payout retained even when atypical."
+  ],
+  "coverage": {
+    "items": "No item table in source; not proof of no pickups",
+    "trainers": "Five initial cards reviewed; rematch teams and tiles unresolved"
+  }
+}
