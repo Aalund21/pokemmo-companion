@@ -301,3 +301,12 @@ test('section composite preserves signed offsets, unknown gaps and source maps w
  a.deepEqual([r.grid.cols,r.grid.rows,r.origin.col,r.origin.row],[4,4,-1,-1]);a.equal(r.classified,14);a.equal(r.uncovered,2);a.equal(r.unknown,2);a.deepEqual(r.grid.portals,[]);a.equal(r.grid.start,null);a.equal(first.tileGrid.portals.length,1);
  a.throws(()=>A.sectionComposite(first,second,p,q,T,false));a.throws(()=>A.sectionComposite(first,{...second,floor:'2F'},p,q,T,true));
 });
+
+test('connected section groups compose a chain and reject inconsistent coordinate cycles or stale bridges',()=>{
+ const a=require('node:assert/strict'),T=require('../v5-tile-path.js'),m=id=>({id,region:'Unova',title:'Town',floor:'1F',tileGrid:{...T.create(4,2),revision:id,cells:Array(8).fill('walk'),portals:[{col:0,row:0,kind:'Portal',label:'West'},{col:1,row:0,kind:'Portal',label:'Middle'},{col:2,row:0,kind:'Portal',label:'East'}]}});
+ const x=m('a'),y=m('b'),z=m('c'),p=c=>({col:c,row:0}),ab=A.makeSectionLinks(x,y,p(2),p(0),T,[],'shared',true),bc=A.makeSectionLinks(y,z,p(2),p(0),T,ab,'shared',true),links=[...ab,...bc];
+ const r=A.sectionNetwork([x,y,z],links,'a',T,true);a.deepEqual([r.grid.cols,r.grid.rows,r.classified,r.uncovered],[8,2,16,0]);a.deepEqual(r.offsets.map(o=>o.col),[0,2,4]);a.equal(r.coverage[2],2);a.deepEqual(r.grid.portals,[]);
+ const ac=A.makeSectionLinks(x,z,p(1),p(0),T,links,'incorrect shared',true);a.throws(()=>A.sectionNetwork([x,y,z],[...links,...ac],'a',T,true),/cycle/);
+ a.throws(()=>A.sectionNetwork([x,{...y,tileGrid:{...y.tileGrid,revision:'new'}},z],links,'a',T,true),/Stale/);
+ a.throws(()=>A.sectionNetwork([x,y,z],links,'a',T,false));
+});
