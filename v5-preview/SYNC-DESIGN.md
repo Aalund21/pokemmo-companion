@@ -91,3 +91,6 @@ Pure local merge planning compares matching trainer backups by whole sections (v
 
 ## 0.200 offline merge screen
 Settings → Merge backups explicitly selects two encrypted files, decrypts both locally (separate phrases supported), checks matching trainer identities, requires a side for each differing section and explicit confirmation, and exports a newly encrypted backup. No automatic restore, mutation, upload or persistent decrypted copies; clearing removes the in-memory review. Baseline suggestions are implemented in the core but not exposed in this screen yet. Chromium workflow exercises two synthetic encrypted inputs and decrypts the exported merge to verify both choices. Related section consistency remains a manual review responsibility.
+
+## 0.201 opt-in stable-ID record merge
+Optional record review for present task, legacy crop and farm-care batch arrays with unique valid stable string IDs. Other arrays, absent sections, invalid/duplicate IDs and imported snapshots remain whole-section choices. Explicit selection for each differing record including deletion, optional baseline recommendations in core, local ordering retained with remote-only IDs appended. No same-record field merging or counter summation; no automatic write. UI checkbox enables mode. Unit tests cover concurrent additions and deletion and unsafe-ID fallback.

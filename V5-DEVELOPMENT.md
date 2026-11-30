@@ -189,3 +189,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.200
 - Added offline encrypted backup merge screen with explicit whole-section choices, confirmation, fresh encryption and new-file export. Browser regression checks independent crop/task changes survive export. No current profile replacement, production sync, or network access.
+
+## Checkpoint 0.201
+- 0.199–0.200 CI passed. Added optional stable-ID individual task/crop/farm-care merge, explicit record decisions including deletion, local ordering, conservative whole-section fallback and tests. Offline merge screen supports opt-in record review. No auto sync or deployment.

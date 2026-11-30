@@ -35,6 +35,32 @@ function buildMerge(local,remote,choices,{baseline=null,confirmed=false,now=Date
  if(!Object.hasOwn(result.profile,'v4')&&Object.hasOwn(local.profile,'v4')&&Object.hasOwn(remote.profile,'v4')&&rows.every(r=>r.path.length!==2||r.path[1]!=='v4'))result.profile.v4={};
  P.validate(result);if(new TextEncoder().encode(JSON.stringify(result)).length>P.maxBytes)throw Error('Merged backup exceeds limit');return result;
 }
-return {fingerprint,compare,plan,mergeSections,buildMerge};
+
+const recordPaths=new Set(['["profile","v4","tasks"]','["profile","v4","crops"]','["profile","v4","farmCareV5"]']);
+const getPath=(p,path)=>path.reduce((x,k)=>x!==undefined&&Object.hasOwn(x,k)?x[k]:undefined,p);
+function recordMap(rows){if(!Array.isArray(rows)||rows.length>2000)return null;const m=new Map();for(const r of rows){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id.trim()||r.id.length>100||/[\x00-\x1f\x7f]/.test(r.id)||m.has(r.id))return null;m.set(r.id,r)}return m}
+function detailedPlan(local,remote,baseline=null){
+ const sections=mergeSections(local,remote,baseline),rows=[],splits=[];
+ for(const s of sections){
+ const a=recordPaths.has(s.id)&&s.status!=='unchanged'?recordMap(getPath(local,s.path)):null,b=a?recordMap(getPath(remote,s.path)):null,c=b&&baseline?recordMap(getPath(baseline,s.path)):null;
+ if(!a||!b||baseline&&!c){rows.push(s);continue}
+ const ids=[...new Set([...a.keys(),...b.keys()])];if(ids.length>2000)throw Error('Too many records for individual review');
+ const children=ids.map(id=>{const l=a.get(id),r=b.get(id),old=c?.get(id),same=equal(l,r);return {id:JSON.stringify([...s.path,'record',id]),path:s.path,recordId:id,label:s.label+' / '+String(l?.name??r?.name??id).slice(0,120)+' ['+id+']',status:same?'unchanged':l===undefined?'remote only':r===undefined?'local only':'different',suggestion:!same&&baseline?(equal(l,old)?'remote':equal(r,old)?'local':null):null,localPresent:l!==undefined,remotePresent:r!==undefined}});
+ // Even if record content is identical, splitting preserves local ordering and appends remote-only IDs.
+ splits.push({section:s,children,a,b});rows.push(...children);
+ }
+ if(rows.length>5000)throw Error('Too many sections or records for review');return {rows,splits,sections};
+}
+function recordMergeSections(local,remote,baseline=null){return detailedPlan(local,remote,baseline).rows}
+function buildRecordMerge(local,remote,choices,{baseline=null,confirmed=false,now=Date.now()}={}){
+ if(confirmed!==true||!Array.isArray(choices))throw Error('Confirm all record and section choices');
+ const p=detailedPlan(local,remote,baseline),different=p.rows.filter(r=>r.status!=='unchanged'),map=new Map();
+ for(const c of choices){if(!c||Object.keys(c).length!==2||typeof c.id!=='string'||!['local','remote'].includes(c.side)||map.has(c.id))throw Error('Invalid or duplicate choice');map.set(c.id,c.side)}
+ if(map.size!==different.length||different.some(r=>!map.has(r.id)))throw Error('Choose a copy for every differing record or section');
+ const splitIds=new Set(p.splits.map(x=>x.section.id)),result=buildMerge(local,remote,p.sections.filter(s=>s.status!=='unchanged').map(s=>({id:s.id,side:splitIds.has(s.id)?'local':map.get(s.id)})),{baseline,confirmed:true,now});
+ for(const s of p.splits){const records=[];for(const r of s.children){const v=(map.get(r.id)==='remote'?s.b:s.a).get(r.recordId);if(v!==undefined)records.push(clone(v))}let parent=result;for(const k of s.section.path.slice(0,-1))parent=parent[k];parent[s.section.path.at(-1)]=records}
+ P.validate(result);if(new TextEncoder().encode(JSON.stringify(result)).length>P.maxBytes)throw Error('Merged backup exceeds limit');return result;
+}
+return {fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge};
 })(typeof module!=='undefined'&&module.exports?require('./v5-portable.js'):V5Portable);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5SyncReview;
