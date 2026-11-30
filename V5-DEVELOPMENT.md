@@ -50,3 +50,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 ## Checkpoint 0.154
 - Added Dashboard → Reviewed events: explicitly confirmed historical victories update individual rematch records only if newer; local reports distinguish observation from spawn and unknown expiry; independent manually verified raid reward/recapture intervals feed calendar reminders. No live game access, automatic callout publishing, or presumed raid cooldowns.
 - 0.153 Actions run 46355514099 passed. Added synthetic unit and browser checks for event integration.
+
+## Checkpoint 0.155
+- 0.154 CI passed (46355993734). Added reviewed personal catches/evolutions/sightings to historical Pokédex flags with explicit OT/shiny/Alpha confirmation. Added reviewed planting, watering, inspection, harvest and loss to existing crop care batches, with historical action timestamps, deduplication, maturity reminders and conservative validation. No inventory changes or moisture inference; separate plot history and legacy crops are not automatically reconciled. Synthetic coverage added; actual log grammar still unknown.

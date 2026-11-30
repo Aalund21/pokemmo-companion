@@ -297,6 +297,18 @@ async function pokemonWorkflow(page){
  await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>sub),'Reviewed events');
  assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.length),1);
+ await page.evaluate(()=>go('Dashboard','Reviewed events'));
+ await page.locator('form[data-personal-event="dex"] [name="species"]').selectOption('1');
+ await page.locator('form[data-personal-event="dex"] [name="confirmed"]').check();
+ await page.locator('form[data-personal-event="dex"] button').click();
+ assert.equal(await page.evaluate(()=>p().dex[1].seen),true);
+ await page.locator('form[data-personal-event="plant"] [name="berry"]').selectOption('Belue');
+ await page.locator('form[data-personal-event="plant"] [name="location"]').fill('Synthetic bed 155');
+ await page.locator('form[data-personal-event="plant"] [name="plots"]').fill('12');
+ await page.locator('form[data-personal-event="plant"] [name="confirmed"]').check();
+ await page.locator('form[data-personal-event="plant"] button').click();
+ assert.ok(await page.evaluate(()=>V().farmCareV5.some(b=>b.location==='Synthetic bed 155'&&b.growth===42)));
+ assert.ok(await page.evaluate(()=>schedules41().some(e=>e.name.includes('Synthetic bed 155')&&e.cat==='Harvest')));
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
