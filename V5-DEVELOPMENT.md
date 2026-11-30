@@ -186,3 +186,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.199
 - 0.198 CI passed. Added conservative section-level merge plan and explicit choice builder, optional baseline suggestions, deletion/presence handling, exact choice coverage, immutable inputs and validation. Synthetic tests cover independent crop/task changes and conflicting same-section changes. No automatic writes or live synchronization.
+
+## Checkpoint 0.200
+- Added offline encrypted backup merge screen with explicit whole-section choices, confirmation, fresh encryption and new-file export. Browser regression checks independent crop/task changes survive export. No current profile replacement, production sync, or network access.
