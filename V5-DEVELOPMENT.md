@@ -105,3 +105,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.172
 - Added durable SQLite synchronization protocol prototype, transactional compare-and-swap, credential digest storage, persistent revocation/rotation and deletion versions. Synthetic tests cover separate database connections, reopening, cross-account rejection and rollback. Private filesystem requirements documented. Not exposed to browser or HTTP; no Railway deployment or private server changes.
+
+## Checkpoint 0.173
+- 0.171 and 0.172 CI passed. Added transactional, short-lived one-use device enrollment tickets and recovery credentials to SQLite, issuer revocation/rotation cancellation, account-wide cancellation, recovery invalidating old devices and tickets while preserving encrypted snapshot/version. Synthetic expiry, replay, restart and recovery tests. No HTTP endpoints, real credentials or deployment.
