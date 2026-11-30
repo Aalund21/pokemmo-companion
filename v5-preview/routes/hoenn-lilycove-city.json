@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:lilycove-city",
+  "region": "Hoenn",
+  "name": "Lilycove City",
+  "source": {
+    "title": "Lilycove City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 121",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 124",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Aqua Hideout",
+      "direction": "coastal approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "ribbon-beauty-normal",
+      "name": "Beauty Ribbon",
+      "kind": "gift",
+      "location": "Contest Hall; Normal rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-beauty-hyper",
+      "name": "Beauty Ribbon Hyper",
+      "kind": "gift",
+      "location": "Contest Hall; Hyper rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-beauty-super",
+      "name": "Beauty Ribbon Super",
+      "kind": "gift",
+      "location": "Contest Hall; Super rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-beauty-master",
+      "name": "Beauty Ribbon Master",
+      "kind": "gift",
+      "location": "Contest Hall; Master rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cool-normal",
+      "name": "Cool Ribbon",
+      "kind": "gift",
+      "location": "Contest Hall; Normal rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cool-hyper",
+      "name": "Cool Ribbon Hyper",
+      "kind": "gift",
+      "location": "Contest Hall; Hyper rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cool-super",
+      "name": "Cool Ribbon Super",
+      "kind": "gift",
+      "location": "Contest Hall; Super rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cool-master",
+      "name": "Cool Ribbon Master",
+      "kind": "gift",
+      "location": "Contest Hall; Master rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cute-normal",
+      "name": "Cute Ribbon",
+      "kind": "gift",
+      "location": "Contest Hall; Normal rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cute-hyper",
+      "name": "Cute Ribbon Hyper",
+      "kind": "gift",
+      "location": "Contest Hall; Hyper rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cute-super",
+      "name": "Cute Ribbon Super",
+      "kind": "gift",
+      "location": "Contest Hall; Super rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-cute-master",
+      "name": "Cute Ribbon Master",
+      "kind": "gift",
+      "location": "Contest Hall; Master rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-smart-normal",
+      "name": "Smart Ribbon",
+      "kind": "gift",
+      "location": "Contest Hall; Normal rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-smart-hyper",
+      "name": "Smart Ribbon Hyper",
+      "kind": "gift",
+      "location": "Contest Hall; Hyper rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-smart-super",
+      "name": "Smart Ribbon Super",
+      "kind": "gift",
+      "location": "Contest Hall; Super rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-smart-master",
+      "name": "Smart Ribbon Master",
+      "kind": "gift",
+      "location": "Contest Hall; Master rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-tough-normal",
+      "name": "Tough Ribbon",
+      "kind": "gift",
+      "location": "Contest Hall; Normal rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-tough-hyper",
+      "name": "Tough Ribbon Hyper",
+      "kind": "gift",
+      "location": "Contest Hall; Hyper rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-tough-super",
+      "name": "Tough Ribbon Super",
+      "kind": "gift",
+      "location": "Contest Hall; Super rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ribbon-tough-master",
+      "name": "Tough Ribbon Master",
+      "kind": "gift",
+      "location": "Contest Hall; Master rank",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "heart",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Rock at west end of beach",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "Ocean overlook monument",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "pp",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Rock west of hideout entrance",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "kind": "hidden",
+      "location": "SE beach rock",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "case",
+      "name": "Pokéblock Case",
+      "kind": "gift",
+      "location": "Contest Hall left counter",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "pearl",
+      "name": "Prismatic Pearl",
+      "kind": "gift",
+      "location": "Hotel shiny exchange service",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "repeat": "Exchange",
+      "note": "Amount depends on exchanged Pokémon; not a free fixed reward."
+    },
+    {
+      "id": "rest",
+      "name": "TM - Rest",
+      "kind": "gift",
+      "location": "Easternmost house",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "substitute",
+      "name": "TM - Substitute",
+      "kind": "gift",
+      "location": "Department store NPC after Elite Four",
+      "quantity": 1,
+      "requires": null,
+      "floor": "5F",
+      "requirementsUnknown": true,
+      "note": "Source prose describes rooftop; table says 5F; verify."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:lilycove-city:rival-brendan-may",
+      "name": "Rival Brendan / May",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": "Swellow",
+          "level": 35
+        },
+        {
+          "species": "Breloom",
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": "Raichu",
+          "level": 35
+        },
+        {
+          "species": "Claydol",
+          "level": 35
+        }
+      ],
+      "listedReward": 2160,
+      "rematchListed": false,
+      "teamStatus": "Source-listed fifth rival battle",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamVariants": [
+        {
+          "starter": "Treecko",
+          "species": [
+            "Blaziken",
+            "Swellow",
+            "Breloom",
+            "Wailord",
+            "Raichu",
+            "Claydol"
+          ]
+        },
+        {
+          "starter": "Torchic",
+          "species": [
+            "Swampert",
+            "Swellow",
+            "Breloom",
+            "Magcargo",
+            "Raichu",
+            "Claydol"
+          ]
+        },
+        {
+          "starter": "Mudkip",
+          "species": [
+            "Sceptile",
+            "Swellow",
+            "Breloom",
+            "Wailord",
+            "Raichu",
+            "Claydol"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Department store access follows rival battle. Harbor, hotel, contest facilities and move deleter are distinct services; contest rewards and mechanics require verification."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+  }
+}
