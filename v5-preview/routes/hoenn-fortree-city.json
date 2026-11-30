@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:fortree-city",
+  "region": "Hoenn",
+  "name": "Fortree City",
+  "source": {
+    "title": "Fortree City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fortree_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries and independently worded notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fortree_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 119",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 120",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "mental",
+      "name": "Mental Herb",
+      "kind": "gift",
+      "location": "NE treehouse after Mossdeep Wingull interaction",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "aerial",
+      "name": "TM - Aerial Ace",
+      "kind": "gift",
+      "location": "Winona gym reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "sleep",
+      "name": "TM - Sleep Talk",
+      "kind": "gift",
+      "location": "Second treehouse east of Pokémon Center",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+  }
+}
