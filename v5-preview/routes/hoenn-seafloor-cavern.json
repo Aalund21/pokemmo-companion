@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:seafloor-cavern",
+  "region": "Hoenn",
+  "name": "Seafloor Cavern",
+  "source": {
+    "title": "Seafloor Cavern — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 128",
+      "direction": "underwater approach",
+      "requires": [
+        "Surf",
+        "Dive"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-weather-ball-1",
+      "name": "TM - Weather Ball",
+      "kind": "item",
+      "location": "Near entrance to final chamber",
+      "quantity": 1,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "Deepest room"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-1",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Room 1"
+    },
+    {
+      "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-2",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Room 1"
+    },
+    {
+      "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-3",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Room 3"
+    },
+    {
+      "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-4",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Room 3"
+    },
+    {
+      "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-5",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 700,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Room 7"
+    },
+    {
+      "id": "npc:hoenn:seafloor-cavern:aqua-admin-shelly-6",
+      "name": "Aqua Admin Shelly",
+      "team": [
+        {
+          "species": "Crawdaunt",
+          "level": 41,
+          "moves": [
+            "Waterfall",
+            "Night Slash",
+            "Avalanche",
+            "Close Combat"
+          ],
+          "ability": "Hyper Cutter",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Sharpedo",
+          "level": 40,
+          "moves": [
+            "Crunch",
+            "Waterfall",
+            "Aqua Jet"
+          ],
+          "ability": "Rough Skin",
+          "heldItem": "Water Gem",
+          "note": "Fourth move malformed in source; not inferred"
+        },
+        {
+          "species": "Walrein",
+          "level": 40,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Apicot Berry"
+        },
+        {
+          "species": "Mightyena",
+          "level": 40,
+          "moves": [
+            "Crunch",
+            "Ice Fang",
+            "Fire Fang",
+            "Thunder Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Expert Belt"
+        }
+      ],
+      "listedReward": 1640,
+      "rematchListed": false,
+      "teamStatus": "Named source team; verify in game",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Entry beyond guard requires Mossdeep Space Center story completion. Strength and Rock Smash needed inside. Underwater, entrance, rooms 1–8 and deepest room listed. Archie encounter mentioned but detailed cards blocked; no invented team."
+  ],
+  "coverage": {
+    "items": "One source-listed TM",
+    "trainers": "Five grunt cards and Shelly; later notable battles blocked"
+  }
+}

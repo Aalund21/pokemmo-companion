@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:relic-castle",
+  "region": "Unova",
+  "name": "Relic Castle",
+  "source": {
+    "title": "Relic Castle — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Relic_Castle",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Relic_Castle",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Desert Resort",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "cover-fossil-1",
+      "name": "Cover Fossil",
+      "kind": "gift",
+      "location": "Backpacker first choice",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F",
+      "choiceGroup": "relic-fossil"
+    },
+    {
+      "id": "plume-fossil-2",
+      "name": "Plume Fossil",
+      "kind": "gift",
+      "location": "Backpacker second choice",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F",
+      "choiceGroup": "relic-fossil"
+    },
+    {
+      "id": "tm-flare-blitz-3",
+      "name": "TM - Flare Blitz",
+      "kind": "item",
+      "location": "NW tower from lowest floor",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F",
+      "note": "Postgame"
+    },
+    {
+      "id": "revive-4",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Position not specified",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "elixir-5",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Left sand mound",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "hyper-potion-6",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "SE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "tm-fire-spin-7",
+      "name": "TM - Fire Spin",
+      "kind": "item",
+      "location": "SE of female Plasma grunt",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "revive-8",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Alcove south of central sand trap",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "pp-max-9",
+      "name": "PP Max",
+      "kind": "hidden",
+      "location": "NW tower south of stairs, via lowest floor",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F",
+      "note": "Postgame"
+    },
+    {
+      "id": "super-potion-10",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "SE sand pile",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    },
+    {
+      "id": "sun-stone-11",
+      "name": "Sun Stone",
+      "kind": "item",
+      "location": "East of north sand pile",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    },
+    {
+      "id": "tm-nasty-plot-12",
+      "name": "TM - Nasty Plot",
+      "kind": "gift",
+      "location": "Ryoku in chamber south of Volcarona",
+      "quantity": null,
+      "requires": null,
+      "floor": "Lowest floor",
+      "note": "Postgame"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:relic-castle:psychic-perry-1",
+      "name": "Psychic Perry",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:relic-castle:psychic-dua-2",
+      "name": "Psychic Dua",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-3",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-4",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-5",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-6",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B3F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-7",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B3F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-8",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-9",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:unova:relic-castle:team-plasma-grunt-10",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 2080,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Lowest floor"
+    }
+  ],
+  "navigationNotes": [
+    "Walk around outer sand-trap edges; running or crossing the center causes a drop. Lower floors open after Dragonspiral Tower story; final maze opens after main story. Volcarona encounter referenced, exact repeatability not established. Fossils are alternatives, not two mandatory pickups."
+  ],
+  "coverage": {
+    "items": "12 rows including two exclusive fossil alternatives",
+    "trainers": "Ten story cards; sprite identities pending"
+  }
+}

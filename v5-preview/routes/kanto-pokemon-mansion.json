@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:pokemon-mansion",
+  "region": "Kanto",
+  "name": "Pokémon Mansion",
+  "source": {
+    "title": "Pokémon Mansion — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pokémon_Mansion",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pokémon_Mansion",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Cinnabar Island",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "escape-rope-1",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "North pillars",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "protein-2",
+      "name": "Protein",
+      "kind": "item",
+      "location": "Basement staircase",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "moon-stone-3",
+      "name": "Moon Stone",
+      "kind": "hidden",
+      "location": "One tile north and three west of NW entrance pillar base",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "carbos-4",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "SE corner via third floor",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "zinc-5",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "Balcony",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "calcium-6",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "NE sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "hp-up-7",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "East sector via south 3F stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "wise-glasses-8",
+      "name": "Wise Glasses",
+      "kind": "item",
+      "location": "SW sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "iron-9",
+      "name": "Iron",
+      "kind": "item",
+      "location": "NE sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "rare-candy-10",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Path end east of Braydon",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "full-restore-11",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "SW corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "elixir-12",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Eight tiles east of NE statue",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "tm-blizzard-13",
+      "name": "TM - Blizzard",
+      "kind": "item",
+      "location": "North sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "secret-key-14",
+      "name": "Secret Key",
+      "kind": "item",
+      "location": "NW sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "tm-solarbeam-15",
+      "name": "TM - SolarBeam",
+      "kind": "item",
+      "location": "West sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:pokemon-mansion:youngster-johnson-1",
+      "name": "Youngster Johnson",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:pokemon-mansion:scientist-ted-2",
+      "name": "Scientist Ted",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:pokemon-mansion:burglar-arnie-3",
+      "name": "Burglar Arnie",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1904,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:kanto:pokemon-mansion:burglar-simon-4",
+      "name": "Burglar Simon",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 2128,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:pokemon-mansion:scientist-braydon-5",
+      "name": "Scientist Braydon",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1584,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:pokemon-mansion:burglar-lewis-6",
+      "name": "Burglar Lewis",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1904,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:pokemon-mansion:scientist-ivan-7",
+      "name": "Scientist Ivan",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    }
+  ],
+  "navigationNotes": [
+    "Statue switches toggle door access; third-floor east drop returns to 2F, west drop reaches 1F basement approach. SE 1F exit returns to front. Secret Key unlocks Cinnabar Gym. Ignore erroneous Pewter City links in infobox."
+  ],
+  "coverage": {
+    "items": "15 listed pickups",
+    "trainers": "Seven source cards; actual rematch payouts and species pending"
+  }
+}

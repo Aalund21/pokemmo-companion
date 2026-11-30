@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:new-mauville",
+  "region": "Hoenn",
+  "name": "New Mauville",
+  "source": {
+    "title": "New Mauville — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/New_Mauville",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/New_Mauville",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 110",
+      "direction": "water approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Access via surf east under cycling road. After Balance Badge speak to Wattson at Route 110/118 junction for Basement Key; shut down generator and return to Mauville for Thunderbolt. Both rewards already tracked in Mauville City; do not duplicate. Entrance cave has 5x horde references; official import remains primary."
+  ],
+  "coverage": {
+    "items": "Item table inaccessible; existing city gifts not duplicated",
+    "trainers": "Follow-up unavailable"
+  }
+}

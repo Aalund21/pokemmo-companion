@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:pokemon-tower",
+  "region": "Kanto",
+  "name": "Pokémon Tower",
+  "source": {
+    "title": "Pokémon Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pokémon_Tower",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pokémon_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Lavender Town",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Seven floors; wild encounters from 3F. Silph Scope required to reveal disguised wild Pokémon. Story Marowak encounter cannot be caught per source. Safe healing area on 5F. Rescue Mr. Fuji; Poké Flute objective remains in Lavender Town to prevent duplication."
+  ],
+  "coverage": {
+    "items": "Detailed table blocked",
+    "trainers": "Detailed table blocked; story events noted"
+  }
+}

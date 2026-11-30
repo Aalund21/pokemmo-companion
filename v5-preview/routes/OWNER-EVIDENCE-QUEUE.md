@@ -18,11 +18,20 @@ Development branch only. Keep developing accessible references instead of pausin
 
 Already processed: Fight Area, Survival Area, Frontier Access, Sinnoh Routes 225 and 226, Glitter Lighthouse, Iron Island. Do not re-request the same PDFs unless a complete replacement is specifically useful.
 
+### Added at checkpoint 0.257
+- [ ] Pokémon Tower (items and battle tables blocked)
+- [ ] New Mauville (items and battle tables blocked)
+- [ ] P2 Laboratory (access denied)
+- [ ] Ever Grande City (access denied)
+- [ ] Seafloor Cavern (later notable trainer cards blocked)
+
+Cave of Origin: item heading absent; verify in game if necessary. Radio Tower exact wiki page unresolved; verify alternate title before requesting a PDF.
+
 ## Independent development queue (do not request PDFs unless access fails)
-- Kanto: Indigo Plateau, Pokémon Mansion, Pokémon Tower, Rocket Game Corner, Safari Zone, S.S. Anne; Sevii Islands towns and landmarks (separate area audit).
+- Kanto: Indigo Plateau, Rocket Game Corner, Safari Zone; Sevii Islands towns and landmarks (separate area audit).
 - Johto: Radio Tower, Global Terminal, Goldenrod Tunnel, Moomoo Farm, Battle Frontier, Embedded Tower, Safari Zone, Mt. Silver, Mt. Silver Cave.
-- Hoenn: Ever Grande City, New Mauville, Cave of Origin, Safari Zone, Seafloor Cavern, Sealed Chamber, Sky Pillar, Battle Frontier, Artisan Cave, Desert Underpass; reconcile underwater sectors with existing route records.
-- Unova: P2 Laboratory, Relic Castle, Abundant Shrine, Poké Transfer Lab and League/N's Castle.
+- Hoenn: Ever Grande City, Safari Zone, Sealed Chamber, Sky Pillar, Battle Frontier, Artisan Cave, Desert Underpass; reconcile underwater sectors with existing route records.
+- Unova: P2 Laboratory, Poké Transfer Lab and League/N's Castle.
 - Sinnoh: audit regional index, lake and Galactic facilities, League, Great Marsh and other missing areas.
 These are candidate records from regional listings, not a reconciled final denominator; some may be covered by a parent location or not implemented in PokeMMO. Verify before creating a separate record.
 

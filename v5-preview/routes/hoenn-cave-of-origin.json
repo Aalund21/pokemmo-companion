@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:cave-of-origin",
+  "region": "Hoenn",
+  "name": "Cave of Origin",
+  "source": {
+    "title": "Cave of Origin — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cave_of_Origin",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cave_of_Origin",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Sootopolis City",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Entrance, 1F and B1F layout listed. Guarded by Wallace. Cave encounter and lure/horde references available; no assumed legendary capture or fixed objectives."
+  ],
+  "coverage": {
+    "items": "No item heading found in reviewed source",
+    "trainers": "No verified cards"
+  }
+}

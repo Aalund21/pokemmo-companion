@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:abundant-shrine",
+  "region": "Unova",
+  "name": "Abundant Shrine",
+  "source": {
+    "title": "Abundant Shrine — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Abundant_Shrine",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Abundant_Shrine",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 14",
+      "direction": "south",
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-ally-switch-1",
+      "name": "TM - Ally Switch",
+      "kind": "item",
+      "location": "West of entrance house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-potion-2",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "NE of Wes",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tinymushroom-3",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "SW of Lurleen",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tinymushroom-4",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "North of Wes",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "razor-fang-5",
+      "name": "Razor Fang",
+      "kind": "item",
+      "location": "SW of Maki",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rare-candy-6",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "SE of Lester",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "big-mushroom-7",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "East of shrine",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "tm-power-swap-8",
+      "name": "TM - Power Swap",
+      "kind": "item",
+      "location": "SE of shrine",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:abundant-shrine:youngster-wes-1",
+      "name": "Youngster Wes",
+      "team": [
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:abundant-shrine:lass-lurleen-2",
+      "name": "Lass Lurleen",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:abundant-shrine:lass-maki-3",
+      "name": "Lass Maki",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:abundant-shrine:youngster-lester-4",
+      "name": "Youngster Lester",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Surf and Waterfall are required for approach; two separate hidden TinyMushroom entries. No original-game legendary event inferred."
+  ],
+  "coverage": {
+    "items": "Eight listed pickups",
+    "trainers": "Four rematch-listed cards; stages and actual payouts pending"
+  }
+}
