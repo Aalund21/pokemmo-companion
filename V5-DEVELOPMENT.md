@@ -13,10 +13,8 @@ This branch is an isolated development workspace. Do not merge into main or chan
 - Test isolated storage, migration and navigation persistence on iPhone, iPad and desktop.
 - Integrate Pokédex, breeding, EV training, farming, activities, walkthroughs and video recognition incrementally.
 
-## Pending owner gameplay verification — berries (2026-11-29)
-- Belue Berry: catalog retains 42 hours; another community guide reports 20 hours. Check actual in-game growing time.
-- Rowap Berry: catalog retains 44 hours; an older community guide reports 42 hours. Check actual in-game growing time.
-- Do not block atlas development on these checks. Retain current references until confirmed; watering windows, growth-stage appearance and moisture recognition still require actual gameplay evidence.
+## Owner gameplay verification — berries (2026-11-29)
+- Owner screenshots of in-game descriptions resolve Belue 42h and Rowap 44h growth, both 8h wilt. Historical conflicting references are superseded for these displayed times; watering intervals, yields and seed recovery remain unverified.
 
 ## Gameplay verification queue (not blocking coding)
 - Collect stable player-centered 3 × 3 tile crops at known positions, plus the corresponding private calibrated atlas imagery. Test stationary, scrolling, repeated terrain, weather/animation and camera changes; record uncertainty rather than filling gaps.
@@ -34,3 +32,9 @@ This branch is an isolated development workspace. Do not merge into main or chan
 ## Checkpoint 0.150 — private beta preparation
 - Added local Windows launcher, beta testing guide, per-trainer verification checklist, explicit privacy-minimal feedback export and unit tests.
 - Existing 0.149 GitHub Actions workflow passed (run 46330568639); 0.150 requires a new run. No merge/deploy, no new gameplay verification claimed.
+
+## Checkpoint 0.151
+- Private resource preview moved above results and focused after opening. Added Close preview; storage schema unchanged.
+- Corrected stale importer instructions and expanded beta checklist from 12 to 37 tests, preserving existing IDs.
+- Owner confirmed reference import, all six XML previews, three sprite categories and persistence after refresh/browser restart. No personal snapshots or game assets committed.
+- Berry growth/wilt audit now records owner verification; no automatic moisture claim.
