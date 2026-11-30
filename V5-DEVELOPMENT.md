@@ -210,3 +210,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.207
 - Ground-plane screenshot and video correction now require reviewed whole-tile columns and rows, preserving their proportions rather than forcing a screen-shaped rectangle. Added ratio/bounds tests, blank-coordinate rejection and stale screenshot export protection. Existing mosaics remain provisional; no real recording reprocessed in this checkpoint and no verified collision or OCR claimed. CI and physical-device testing pending. No deployment or private asset publication.
+
+## Checkpoint 0.208
+- Frame alignment now ignores non-opaque pixels in texture and match scoring, requires minimum visible overlap and sample counts, and rejects inadequate earlier-frame support in drift checks. Added rectangular-frame and transparency regression cases. Existing manual and batch search already bound shifts by both dimensions. Synthetic tests added; CI and actual gameplay accuracy pending. No gameplay data or deployment changes.
