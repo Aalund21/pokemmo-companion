@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:pastoria-city",
+  "region": "Sinnoh",
+  "name": "Pastoria City",
+  "source": {
+    "title": "Pastoria City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pastoria_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pastoria_City&oldid=66627",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pastoria_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 212",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 213",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Great Marsh",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Pastoria Gym",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "Puddle below western entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mystic-water",
+      "name": "Mystic Water",
+      "kind": "item",
+      "location": "Land north of southeast boats",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "macho-brace",
+      "name": "Macho Brace",
+      "kind": "gift",
+      "location": "House north of Mart; show both Combee sexes",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "turtwig-mask",
+      "name": "Turtwig Mask",
+      "kind": "gift",
+      "location": "Parasol Lady near Pokémon Center",
+      "quantity": null,
+      "requires": null,
+      "choiceGroup": "starter-mask",
+      "requirementsUnknown": true,
+      "note": "Source condition: selected starter Piplup."
+    },
+    {
+      "id": "chimchar-mask",
+      "name": "Chimchar Mask",
+      "kind": "gift",
+      "location": "Parasol Lady near Pokémon Center",
+      "quantity": null,
+      "requires": null,
+      "choiceGroup": "starter-mask",
+      "requirementsUnknown": true,
+      "note": "Source condition: selected starter Turtwig."
+    },
+    {
+      "id": "piplup-mask",
+      "name": "Piplup Mask",
+      "kind": "gift",
+      "location": "Parasol Lady near Pokémon Center",
+      "quantity": null,
+      "requires": null,
+      "choiceGroup": "starter-mask",
+      "requirementsUnknown": true,
+      "note": "Source condition: selected starter Chimchar."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:pastoria-city:guitarist-arturo",
+      "name": "Guitarist Arturo",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "note": "Source weekday restriction: Wed/Sat/Sun; verify."
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:idol-grace",
+      "name": "Idol Grace",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "note": "Source weekday restriction: Mon/Fri; verify."
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:clown-lee",
+      "name": "Clown Lee",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "note": "Source weekday restriction: Tue/Thu; verify."
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:rival-barry",
+      "name": "Rival Barry",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 3300,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent team",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamVariants": [
+        {
+          "starter": "Piplup",
+          "species": [
+            "Staravia",
+            "Munchlax",
+            "Buizel",
+            "Ponyta",
+            "Grotle"
+          ]
+        },
+        {
+          "starter": "Turtwig",
+          "species": [
+            "Staravia",
+            "Munchlax",
+            "Buizel",
+            "Roselia",
+            "Monferno"
+          ]
+        },
+        {
+          "starter": "Chimchar",
+          "species": [
+            "Staravia",
+            "Munchlax",
+            "Ponyta",
+            "Roselia",
+            "Prinplup"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Move reminder, scarf gifts, berry gift NPC, Great Marsh and gym require separate verification; original-game mechanics may differ."
+  ],
+  "coverage": {
+    "items": "Rendered table reviewed; other services not exhaustive",
+    "trainers": "City table and rival battle reviewed; gym is a separate interior"
+  }
+}
