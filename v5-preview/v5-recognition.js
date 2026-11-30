@@ -354,6 +354,22 @@ function scanRegionalTerrain(grid,read,rect,templates,{eligible=()=>true}={}){
  }
  return {candidates,counts,classes,templates:templates.length,skippedExamples:0};
 }
+// Require agreement across separately reviewed source maps; one visual pattern cannot certify mechanics.
+function scanIndependentTerrain(grid,read,rect,templates,{eligible=()=>true,targetMapId}={}){
+ const {cols,rows,cells}=grid,{left,top,right,bottom}=rect;
+ if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||!Array.isArray(templates)||templates.length>30)throw Error('Choose a rectangle of up to 400 tiles and valid examples');
+ const groups=new Map();for(const t of templates){if(!t.mapId||t.mapId===targetMapId)continue;distance(t.signature,t.signature);if(!groups.has(t.mapId))groups.set(t.mapId,[]);groups.get(t.mapId).push(t)}
+ if(groups.size<2)throw Error('Save reviewed examples on at least two other maps in this region');
+ const classes=[...new Set([...groups.values()].flat().map(t=>t.label))];if(classes.length<2)throw Error('Need examples of at least two terrain classes');
+ const candidates=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0,insufficient:0};
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+  if(cells[row*cols+col]!=='unknown'){counts.known++;continue}const sig=eligible(col,row)?read(col,row):null;if(sig===null){counts.insufficient++;continue}
+  const votes=[];for(const [mapId,ts] of groups){if(new Set(ts.map(t=>t.label)).size<2)continue;const r=classify(sig,ts,[0,0,1,1],.06,.025);if(r.status==='Candidate')votes.push({mapId,...r.candidates[0]})}
+  const labels=new Set(votes.map(v=>v.label));if(labels.size>1){counts.ambiguous++;continue}if(votes.length<2){counts.noMatch++;continue}
+  candidates.push({col,row,label:votes[0].label,distance:Math.max(...votes.map(v=>v.distance)),independentSources:votes.length});counts.candidate++;
+ }
+ return {candidates,counts,classes,templates:[...groups.values()].flat().length,skippedExamples:templates.length-[...groups.values()].flat().length};
+}
 // Visual soil candidates, not proof of plot identity or interaction geometry.
 function compactBedCandidates(grid,read,rect,examples,{eligible=()=>true,spacing=1,rowSpacing=1}={}){
  const {cols,rows}=grid,{left,top,right,bottom}=rect;
@@ -447,6 +463,6 @@ function locatePositionBatch(samples,grid,read,rect,options={}){
  const cache=new Map(),cached=(x,y)=>{const k=y*grid.cols+x;if(!cache.has(k))cache.set(k,read(x,y));return cache.get(k)};
  return samples.slice().sort((a,b)=>a.seconds-b.seconds).map(sample=>({sample,result:locatePosition(sample.signatures,grid,cached,rect,options)}));
 }
-return {locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+return {locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
