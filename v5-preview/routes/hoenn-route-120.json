@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-120",
+  "region": "Hoenn",
+  "name": "Route 120",
+  "source": {
+    "title": "Hoenn Route 120 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_120",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual records; paraphrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_120",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Fortree City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 121",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Ancient Tomb",
+      "direction": "side path",
+      "requires": null
+    },
+    {
+      "name": "Scorched Slab",
+      "direction": "cave approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "scope",
+      "name": "Devon Scope",
+      "kind": "gift",
+      "location": "Steven on north bridge",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "SW pond bank",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "West grass maze",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rare-surf",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Small SW bank",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "rare-cut",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Northern tree path",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "revive-hidden",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "North grass clearing",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "NE of Keigo",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "shiny",
+      "name": "Shiny Stone",
+      "kind": "item",
+      "location": "Northern ledge",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Devon Scope gate"
+    },
+    {
+      "id": "sitrus",
+      "name": "Sitrus Berry",
+      "kind": "item",
+      "location": "Grass bend near Route 121",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "Bare ground SW of maze entrance",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-120:parasol-lady-clarissa",
+      "name": "Parasol Lady Clarissa",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:bird-keeper-robert",
+      "name": "Bird Keeper Robert",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 1312
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 1568
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-120:bird-keeper-colin",
+      "name": "Bird Keeper Colin",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:cooltrainer-leonel",
+      "name": "Cooltrainer Leonel",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:parasol-lady-angelica",
+      "name": "Parasol Lady Angelica",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:ninja-boy-riley",
+      "name": "Ninja Boy Riley",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:battle-girl-callie",
+      "name": "Battle Girl Callie",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:cooltrainer-jennifer",
+      "name": "Cooltrainer Jennifer",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:pok-mon-ranger-jenna",
+      "name": "Pokémon Ranger Jenna",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:pok-mon-ranger-lorenzo",
+      "name": "Pokémon Ranger Lorenzo",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:bug-maniac-jeffrey",
+      "name": "Bug Maniac Jeffrey",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            }
+          ],
+          "listedReward": 2128
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 2688
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-120:ninja-boy-keigo",
+      "name": "Ninja Boy Keigo",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-120:ruin-maniac-chip",
+      "name": "Ruin Maniac Chip",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Five invisible Kecleon positions reported; record each obstacle and Devon Scope state separately."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, gameplay verification pending",
+    "trainers": "Source-listed battles, exact tiles and species unverified"
+  }
+}
