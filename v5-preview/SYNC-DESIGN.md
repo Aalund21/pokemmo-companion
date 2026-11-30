@@ -34,3 +34,6 @@ Strict portable report allowlist, recomputed expiry, 30-minute observation fresh
 
 ## 0.181 community loopback transport
 Authenticated local-only feed, publish and withdrawal endpoints and Node test-client methods. Strict request fields, explicit publication and withdrawal consent, existing request limits plus separate per-credential community mutation throttle (15/minute). Account-level abuse and moderation remain separate; no browser/public transport. Tests exercise same-account devices and unauthorized withdrawal through HTTP. Free-text report fields remain user-reviewed, not guaranteed anonymous.
+
+## 0.182 community concern handling
+Stable event identifiers derived from the normalized event key; explicit structured concerns (no longer present, incorrect location/identity, other inaccuracy), one current flag per account/event across devices, visible aggregate counts for recent flags. Flags do not automatically end or suppress a report. Persisted 60 successful community mutations/hour/account shared across devices, including withdrawal; retention cleanup on reads and publication. This is not complete moderation: operator review, account sanctions, privacy review, actual expiry verification and scalable throttling remain pending. No live feed.

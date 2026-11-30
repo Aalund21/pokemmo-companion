@@ -132,3 +132,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.181
 - 0.180 CI passed. Connected community report storage to loopback HTTP and test client, requiring explicit sharing/withdrawal consent and adding community mutation throttling. Synthetic end-to-end tests cover deduplication, account isolation, private field rejection and withdrawal. No deployed or real reports.
+
+## Checkpoint 0.182
+- Added community event identifiers, structured account-deduplicated concerns, aggregate recent flag counts, persisted per-account mutation quotas, and retention pruning on reads/publication. Exposed concern endpoint to isolated test client. Flags never automatically end sightings. Synthetic regression tests added; no game or public network connection.

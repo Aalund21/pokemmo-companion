@@ -12,6 +12,7 @@ function limiter({clock=Date.now,windowMs=60000,maxKeys=2048}={}){
 function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,communityLimit=15,maxInflight=4}={}){
  const allow=limiter({clock});let inflight=0;
  const routes={
+ 'POST /v1/community/flag':{auth:true,body:['eventId','reason','confirmed'],community:true,run:(t,b)=>storage.flagCallout(t,b.eventId,b.reason,b.confirmed)},
  'GET /v1/community/feed':{auth:true,run:t=>storage.communityFeed(t)},
  'POST /v1/community/publish':{auth:true,body:['report','confirmed'],community:true,run:(t,b)=>storage.publishCallout(t,b.report,b.confirmed)},
  'POST /v1/community/withdraw':{auth:true,body:['id','confirmed'],community:true,run:(t,b)=>{if(b.confirmed!==true)throw Object.assign(new Error('Confirm withdrawal'),{code:'INVALID'});if(typeof b.id!=='string'||!/^[0-9a-f-]{36}$/.test(b.id))throw Object.assign(new Error('Invalid report identity'),{code:'INVALID'});return storage.withdrawCallout(t,b.id)}},
