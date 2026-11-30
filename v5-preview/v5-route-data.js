@@ -22569,5 +22569,2230 @@ const V5Routes=[
       "items": "Selected source-listed checkpoints; gameplay unverified",
       "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-6",
+    "region": "Kanto",
+    "name": "Route 6",
+    "source": {
+      "title": "Kanto Route 6 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_6",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_6&oldid=65924",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_6",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Saffron City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Vermilion City",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Underground Route 5-6",
+        "direction": "north approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "East of Saffron gate near ledges",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "sitrus",
+        "name": "Sitrus Berry",
+        "kind": "hidden",
+        "location": "Marked ground west of Saffron gate",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-6:bug-catcher-keigo",
+        "name": "Bug Catcher Keigo",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 192,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-6:camper-ricky",
+        "name": "Camper Ricky",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 400,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-6:picnicker-nancy",
+        "name": "Picnicker Nancy",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-6:bug-catcher-elijah",
+        "name": "Bug Catcher Elijah",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-6:picnicker-isabelle",
+        "name": "Picnicker Isabelle",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-6:camper-jeff",
+        "name": "Camper Jeff",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Underground approach bypasses Saffron gate; verify return ledge routes."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-120",
+    "region": "Hoenn",
+    "name": "Route 120",
+    "source": {
+      "title": "Hoenn Route 120 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_120",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_120",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Fortree City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 121",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Ancient Tomb",
+        "direction": "side path",
+        "requires": null
+      },
+      {
+        "name": "Scorched Slab",
+        "direction": "cave approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "scope",
+        "name": "Devon Scope",
+        "kind": "gift",
+        "location": "Steven on north bridge",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "heal",
+        "name": "Full Heal",
+        "kind": "item",
+        "location": "SW pond bank",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "item",
+        "location": "West grass maze",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "rare-surf",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "Small SW bank",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "rare-cut",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "Northern tree path",
+        "quantity": 1,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "revive-hidden",
+        "name": "Revive",
+        "kind": "hidden",
+        "location": "North grass clearing",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "NE of Keigo",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "shiny",
+        "name": "Shiny Stone",
+        "kind": "item",
+        "location": "Northern ledge",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Devon Scope gate"
+      },
+      {
+        "id": "sitrus",
+        "name": "Sitrus Berry",
+        "kind": "item",
+        "location": "Grass bend near Route 121",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "zinc",
+        "name": "Zinc",
+        "kind": "hidden",
+        "location": "Bare ground SW of maze entrance",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:route-120:parasol-lady-clarissa",
+        "name": "Parasol Lady Clarissa",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:bird-keeper-robert",
+        "name": "Bird Keeper Robert",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 39
+              },
+              {
+                "species": null,
+                "level": 41
+              }
+            ],
+            "listedReward": 1312
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 48
+              }
+            ],
+            "listedReward": 1568
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-120:bird-keeper-colin",
+        "name": "Bird Keeper Colin",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:cooltrainer-leonel",
+        "name": "Cooltrainer Leonel",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1440,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:parasol-lady-angelica",
+        "name": "Parasol Lady Angelica",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:ninja-boy-riley",
+        "name": "Ninja Boy Riley",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 336,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:battle-girl-callie",
+        "name": "Battle Girl Callie",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:cooltrainer-jennifer",
+        "name": "Cooltrainer Jennifer",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1440,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:pok-mon-ranger-jenna",
+        "name": "Pokémon Ranger Jenna",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1344,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:pok-mon-ranger-lorenzo",
+        "name": "Pokémon Ranger Lorenzo",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1344,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:bug-maniac-jeffrey",
+        "name": "Bug Maniac Jeffrey",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 38
+              },
+              {
+                "species": null,
+                "level": 38
+              },
+              {
+                "species": null,
+                "level": 38
+              },
+              {
+                "species": null,
+                "level": 38
+              },
+              {
+                "species": null,
+                "level": 38
+              }
+            ],
+            "listedReward": 2128
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 46
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 48
+              }
+            ],
+            "listedReward": 2688
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-120:ninja-boy-keigo",
+        "name": "Ninja Boy Keigo",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 336,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-120:ruin-maniac-chip",
+        "name": "Ruin Maniac Chip",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Five invisible Kecleon positions reported; record each obstacle and Devon Scope state separately."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-40",
+    "region": "Johto",
+    "name": "Route 40",
+    "source": {
+      "title": "Johto Route 40 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_40",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_40",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Olivine City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 41",
+        "direction": "south",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Frontier Access",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "sharp",
+        "name": "Sharp Beak",
+        "kind": "gift",
+        "location": "Monica on Monday",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon",
+        "name": "Alert Ribbon",
+        "kind": "gift",
+        "location": "Monica after weekday siblings",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "razor",
+        "name": "TM - Razor Shell",
+        "kind": "item",
+        "location": "Sand SE of Elaine",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "Reported near TM tile",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Source names conflicting TM; verify exact tile."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-40:fisherman-barni",
+        "name": "Fisherman Barni",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 900,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-40:fisherman-peppe",
+        "name": "Fisherman Peppe",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 972,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-40:swimmer-simon",
+        "name": "Swimmer Simon",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-40:swimmer-elaine",
+        "name": "Swimmer Elaine",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 336,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-40:fisherman-ioel",
+        "name": "Fisherman Ioel",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 972,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-40:swimmer-paula",
+        "name": "Swimmer Paula",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-40:swimmer-randall",
+        "name": "Swimmer Randall",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 288,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Surf gate south of beach; weekday gifts require current game confirmation."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-208",
+    "region": "Sinnoh",
+    "name": "Route 208",
+    "source": {
+      "title": "Sinnoh Route 208 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_208",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_208",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mt. Coronet",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Hearthome City",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "item",
+        "location": "Steps south of Kyle",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "item",
+        "location": "East waterfall bank",
+        "quantity": null,
+        "requires": [
+          "Rock Smash"
+        ]
+      },
+      {
+        "id": "star",
+        "name": "Star Piece",
+        "kind": "hidden",
+        "location": "NW of Alexander",
+        "quantity": null,
+        "requires": [
+          "Rock Smash",
+          "Rock Climb"
+        ]
+      },
+      {
+        "id": "carbos",
+        "name": "Carbos",
+        "kind": "item",
+        "location": "North river shoal",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Waterfall"
+        ]
+      },
+      {
+        "id": "tiny",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Honey Tree vicinity",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "keystone",
+        "name": "Odd Keystone",
+        "kind": "gift",
+        "location": "Black Belt near tree",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-208:hiker-robert",
+        "name": "Hiker Robert",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:route-208:black-belt-kyle",
+        "name": "Black Belt Kyle",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:route-208:hiker-jonathan",
+        "name": "Hiker Jonathan",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:route-208:aroma-lady-hannah",
+        "name": "Aroma Lady Hannah",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:route-208:artist-william",
+        "name": "Artist William",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:route-208:fisherman-cody",
+        "name": "Fisherman Cody",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1056,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:route-208:hiker-alexander",
+        "name": "Hiker Alexander",
+        "team": [
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 40
+          }
+        ],
+        "listedReward": 1280,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Bridge and lower river levels require distinct geometry. Berry Master random daily gift reported; pool and availability unverified."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:dragonspiral-tower",
+    "region": "Unova",
+    "name": "Dragonspiral Tower",
+    "source": {
+      "title": "Dragonspiral Tower — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Icirrus City",
+        "direction": "south entrance",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "item",
+        "location": "Entrance slope",
+        "quantity": null,
+        "requires": null,
+        "floor": "Entrance",
+        "requirementsUnknown": true,
+        "note": "Winter"
+      },
+      {
+        "id": "gateau",
+        "name": "Old Gateau",
+        "kind": "gift",
+        "location": "Cedric Juniper",
+        "quantity": null,
+        "requires": null,
+        "floor": "Entrance"
+      },
+      {
+        "id": "heart",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "East outer wall",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "Entrance"
+      },
+      {
+        "id": "embargo",
+        "name": "TM - Embargo",
+        "kind": "item",
+        "location": "East shore",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "Entrance"
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "NE corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "stardust-2",
+        "name": "Stardust",
+        "kind": "item",
+        "location": "Pillar top",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "shiny",
+        "name": "Shiny Stone",
+        "kind": "item",
+        "location": "NE corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "3F"
+      },
+      {
+        "id": "fang",
+        "name": "Dragon Fang",
+        "kind": "item",
+        "location": "NE platform",
+        "quantity": null,
+        "requires": null,
+        "floor": "4F"
+      },
+      {
+        "id": "stardust-5a",
+        "name": "Stardust",
+        "kind": "item",
+        "location": "Inner route first ring",
+        "quantity": null,
+        "requires": null,
+        "floor": "5F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Second ring",
+        "quantity": null,
+        "requires": null,
+        "floor": "5F"
+      },
+      {
+        "id": "stardust-5b",
+        "name": "Stardust",
+        "kind": "item",
+        "location": "Third ring",
+        "quantity": null,
+        "requires": null,
+        "floor": "5F"
+      },
+      {
+        "id": "elixir",
+        "name": "Elixir",
+        "kind": "item",
+        "location": "NE corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "6F"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:dragonspiral-tower:ace-trainer-jesse",
+        "name": "Ace Trainer Jesse",
+        "team": [
+          {
+            "species": null,
+            "level": 36
+          },
+          {
+            "species": null,
+            "level": 36
+          }
+        ],
+        "listedReward": 2016,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "Exterior",
+        "requires": [
+          "Surf"
+        ],
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 52
+              }
+            ],
+            "listedReward": 2912
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:ace-trainer-jamie",
+        "name": "Ace Trainer Jamie",
+        "team": [
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          }
+        ],
+        "listedReward": 1960,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "Exterior",
+        "requires": [
+          "Surf"
+        ],
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 52
+              }
+            ],
+            "listedReward": 2912
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-1",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1360,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "4F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-2",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1360,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "4F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-3",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1360,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "4F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-4",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1320,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "4F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-5",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 1280,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "4F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-6",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1320,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "6F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-7",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1360,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "6F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-8",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1320,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "6F"
+      },
+      {
+        "id": "npc:unova:dragonspiral-tower:grunt-9",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1360,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "floor": "6F"
+      }
+    ],
+    "navigationNotes": [
+      "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-121",
+    "region": "Hoenn",
+    "name": "Route 121",
+    "source": {
+      "title": "Hoenn Route 121 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_121",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_121",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 120",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Lilycove City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Safari Zone",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 122",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "carbos",
+        "name": "Carbos",
+        "kind": "item",
+        "location": "Fence near Walter",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "enigma",
+        "name": "Enigma Berry",
+        "kind": "item",
+        "location": "South of Safari entrance",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "heal",
+        "name": "Full Heal",
+        "kind": "hidden",
+        "location": "East enclosed grass beyond tree",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "hp",
+        "name": "HP Up",
+        "kind": "hidden",
+        "location": "South of Jessica",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "max",
+        "name": "Max Revive",
+        "kind": "hidden",
+        "location": "Grass between Marcel and Cristin",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "hidden",
+        "location": "Flowers north of Vanessa",
+        "quantity": 1,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Between Pat and Myles",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:route-121:bug-maniac-cale",
+        "name": "Bug Maniac Cale",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1624,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:hex-maniac-tammy",
+        "name": "Hex Maniac Tammy",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 696,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:beauty-jessica",
+        "name": "Beauty Jessica",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1624,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "Unspecified rematch",
+            "team": [
+              {
+                "species": null,
+                "level": 33
+              },
+              {
+                "species": null,
+                "level": 33
+              },
+              {
+                "species": null,
+                "level": 33
+              }
+            ],
+            "listedReward": 1848
+          },
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 39
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 2296
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 50
+              }
+            ],
+            "listedReward": 2800
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-121:sr-and-jr-kate-joy",
+        "name": "Sr. and Jr. Kate & Joy",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 512,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:pok-mon-breeder-pat",
+        "name": "Pokémon Breeder Pat",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 1000,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:pok-mon-breeder-myles",
+        "name": "Pokémon Breeder Myles",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 1000,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:gentleman-walter",
+        "name": "Gentleman Walter",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1680,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 2240
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              }
+            ],
+            "listedReward": 2744
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-121:pok-fan-vanessa",
+        "name": "Pokéfan Vanessa",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1680,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:cooltrainer-marcel",
+        "name": "Cooltrainer Marcel",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1392,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game"
+      },
+      {
+        "id": "npc:hoenn:route-121:cooltrainer-cristin",
+        "name": "Cooltrainer Cristin",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1392,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "Unspecified rematch",
+            "team": [
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 33
+              },
+              {
+                "species": null,
+                "level": 33
+              },
+              {
+                "species": null,
+                "level": 42
+              }
+            ],
+            "listedReward": 2016
+          },
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 42
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 2016
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              }
+            ],
+            "listedReward": 2304
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Safari entrance and southern shoreline require separate interaction points. Unspecified rematch stage not assigned a badge threshold."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:hearthome-city",
+    "region": "Sinnoh",
+    "name": "Hearthome City",
+    "source": {
+      "title": "Hearthome City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hearthome_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hearthome_City&oldid=65309",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hearthome_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 208",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 209",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 212",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Amity Square",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "mushroom",
+        "name": "Big Mushroom",
+        "kind": "hidden",
+        "location": "Tree north of Pokémon Center",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "shell",
+        "name": "Shell Bell",
+        "kind": "gift",
+        "location": "Woman upstairs near Fan Club",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "shadow",
+        "name": "TM - Shadow Claw",
+        "kind": "gift",
+        "location": "Fantina reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:hearthome-city:reporter-kinsey",
+        "name": "Reporter Kinsey",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 880,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "note": "Reported Pokémon Center schedule: Tuesday/Friday; verify."
+      },
+      {
+        "id": "npc:sinnoh:hearthome-city:cameraman-tevin",
+        "name": "Cameraman Tevin",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "note": "Reported Pokémon Center schedule: Tuesday/Friday; verify."
+      },
+      {
+        "id": "npc:sinnoh:hearthome-city:clown-lee",
+        "name": "Clown Lee",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Community-listed payout; verify in game",
+        "note": "Reported Pokémon Center schedule: Saturday/Sunday; verify."
+      }
+    ],
+    "navigationNotes": [
+      "Gym lighting and door choices need initial-state footage. Source says Super Contests not implemented; do not infer original-game contest mechanics."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, gameplay verification pending",
+      "trainers": "Source-listed battles, exact tiles and species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:cianwood-city",
+    "region": "Johto",
+    "name": "Cianwood City",
+    "source": {
+      "title": "Cianwood City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cianwood_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Structured factual records; paraphrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cianwood_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 41",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Cliff Edge Gate",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "secret",
+        "name": "SecretPotion",
+        "kind": "gift",
+        "location": "Pharmacy after lighthouse request",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "fly",
+        "name": "HM - Fly",
+        "kind": "gift",
+        "location": "Chuck's wife after gym",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access."
+    ],
+    "coverage": {
+      "items": "Partial source review; additional items unknown",
+      "trainers": "Partial source review; additional trainers unknown"
+    }
   }
 ];
