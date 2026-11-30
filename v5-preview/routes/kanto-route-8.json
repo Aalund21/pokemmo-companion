@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-8",
+  "region": "Kanto",
+  "name": "Route 8",
+  "source": {
+    "title": "Kanto Route 8 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_8",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_8",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Saffron City",
+      "direction": "west; guard gate",
+      "requires": null
+    },
+    {
+      "name": "Lavender Town",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Underground Route 7-8",
+      "direction": "northwest entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "rawst",
+      "name": "Rawst Berry",
+      "kind": "hidden",
+      "location": "Northeast marked tile of fenced grass",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "lum",
+      "name": "Lum Berry",
+      "kind": "hidden",
+      "location": "Northwest marked tile of fenced grass",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "leppa",
+      "name": "Leppa Berry",
+      "kind": "hidden",
+      "location": "Southeast marked tile of fenced grass",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-8:lass-julia",
+      "name": "Lass Julia",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:gamer-rich",
+      "name": "Gamer Rich",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:super-nerd-glenn",
+      "name": "Super Nerd Glenn",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 528,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:twins-eli-anne",
+      "name": "Twins Eli & Anne",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:lass-paige",
+      "name": "Lass Paige",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 368,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:super-nerd-leslie",
+      "name": "Super Nerd Leslie",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:lass-andrea",
+      "name": "Lass Andrea",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 384,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:lass-megan",
+      "name": "Lass Megan",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:biker-jaren",
+      "name": "Biker Jaren",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:biker-ricardo",
+      "name": "Biker Ricardo",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 460,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:super-nerd-aidan",
+      "name": "Super Nerd Aidan",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-8:gamer-stan",
+      "name": "Gamer Stan",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 1232,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Cut trees on both sides of fenced grass offer a shortcut; normal road bypasses grass. Underground path bypasses Saffron guard until drink-related story unlock; exact requirement unverified."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unverified",
+    "trainers": "Initial source battle cards reviewed; species and additional stages unresolved"
+  }
+}
