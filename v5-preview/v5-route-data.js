@@ -24794,5 +24794,1435 @@ const V5Routes=[
       "items": "Partial source review; additional items unknown",
       "trainers": "Partial source review; additional trainers unknown"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-42",
+    "region": "Johto",
+    "name": "Route 42",
+    "source": {
+      "title": "Johto Route 42 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_42",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_42",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Ecruteak City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Mahogany Town",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Mt. Mortar",
+        "direction": "three cave approaches",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "icy",
+        "name": "TM - Icy Wind",
+        "kind": "item",
+        "location": "West cave mouth",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "strength",
+        "name": "HM - Strength",
+        "kind": "gift",
+        "location": "Hiker leaving cave",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "max-west",
+        "name": "Max Potion",
+        "kind": "item",
+        "location": "Recess by west cave mouth",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Pickup kind unspecified in source."
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "NE of central grove",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "apricorn-0",
+        "name": "Pnk Apricorn",
+        "kind": "item",
+        "location": "Central grove tree 1",
+        "quantity": null,
+        "requires": [
+          "Cut",
+          "Surf"
+        ],
+        "repeat": "Daily"
+      },
+      {
+        "id": "apricorn-1",
+        "name": "Grn Apricorn",
+        "kind": "item",
+        "location": "Central grove tree 2",
+        "quantity": null,
+        "requires": [
+          "Cut",
+          "Surf"
+        ],
+        "repeat": "Daily"
+      },
+      {
+        "id": "apricorn-2",
+        "name": "Ylw Apricorn",
+        "kind": "item",
+        "location": "Central grove tree 3",
+        "quantity": null,
+        "requires": [
+          "Cut",
+          "Surf"
+        ],
+        "repeat": "Daily"
+      },
+      {
+        "id": "max-rock",
+        "name": "Max Potion",
+        "kind": "hidden",
+        "location": "Rock south of east pond",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "water",
+        "name": "Water Stone",
+        "kind": "gift",
+        "location": "Reported Tully phone reward",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Original-game phone mechanic requires verification."
+      },
+      {
+        "id": "disc",
+        "name": "Dubious Disc",
+        "kind": "item",
+        "location": "North bank via high cave exit",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-42:camper-tom",
+        "name": "Camper Tom",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 608,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:johto:route-42:fisherman-tully",
+        "name": "Fisherman Tully",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 608,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:johto:route-42:pok-maniac-shane",
+        "name": "Poké Maniac Shane",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 1088,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:johto:route-42:hiker-benjamin",
+        "name": "Hiker Benjamin",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 544,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      }
+    ],
+    "navigationNotes": [
+      "Two lakes divide surface path. Mt. Mortar provides a reported alternative; identify each entrance separately. Suicune event reported, no capture assumed."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+    },
+    "throughReview": [
+      {
+        "from": "Ecruteak City",
+        "to": "Mahogany Town",
+        "via": "Mt. Mortar",
+        "requires": [
+          "Surf"
+        ],
+        "note": "Surf surface path or cave alternative; exact cave passage unverified.",
+        "requirementMode": "alternative"
+      },
+      {
+        "from": "Mahogany Town",
+        "to": "Ecruteak City",
+        "via": "Mt. Mortar",
+        "requires": [
+          "Surf"
+        ],
+        "note": "Reverse passage unverified.",
+        "requirementMode": "alternative"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-10",
+    "region": "Kanto",
+    "name": "Route 10",
+    "source": {
+      "title": "Kanto Route 10 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_10",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_10&oldid=66133",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_10",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 9",
+        "direction": "north approach",
+        "requires": null
+      },
+      {
+        "name": "Lavender Town",
+        "direction": "south approach",
+        "requires": null
+      },
+      {
+        "name": "Rock Tunnel",
+        "direction": "two mouths",
+        "requires": null
+      },
+      {
+        "name": "Power Plant",
+        "direction": "river access",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "everstone",
+        "name": "Everstone",
+        "kind": "gift",
+        "location": "North Pokémon Center; Oak aide, 20 Pokédex entries",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "floor": "North"
+      },
+      {
+        "id": "persim",
+        "name": "Persim Berry",
+        "kind": "hidden",
+        "location": "SE fence corner below Center",
+        "quantity": null,
+        "requires": null,
+        "floor": "North"
+      },
+      {
+        "id": "cheri",
+        "name": "Cheri Berry",
+        "kind": "hidden",
+        "location": "Grass edge west of Heidi",
+        "quantity": null,
+        "requires": null,
+        "floor": "North"
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "hidden",
+        "location": "Wall corner west of Center",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ],
+        "floor": "North"
+      },
+      {
+        "id": "nanab",
+        "name": "Nanab Berry",
+        "kind": "hidden",
+        "location": "Grass east of southern cave exit",
+        "quantity": null,
+        "requires": null,
+        "floor": "South"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-10:picnicker-heidi",
+        "name": "Picnicker Heidi",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 400,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "North"
+      },
+      {
+        "id": "npc:kanto:route-10:pok-maniac-mark",
+        "name": "PokéManiac Mark",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1624,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "North"
+      },
+      {
+        "id": "npc:kanto:route-10:picnicker-carol",
+        "name": "Picnicker Carol",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 420,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "South"
+      },
+      {
+        "id": "npc:kanto:route-10:hiker-clark",
+        "name": "Hiker Clark",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 756,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "South"
+      },
+      {
+        "id": "npc:kanto:route-10:hiker-trent",
+        "name": "Hiker Trent",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 684,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "South"
+      },
+      {
+        "id": "npc:kanto:route-10:pok-maniac-herman",
+        "name": "PokéManiac Herman",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "South"
+      }
+    ],
+    "navigationNotes": [
+      "Rock Tunnel separates northern and southern routes. Power Plant backdoor exit has a directional ledge."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+    },
+    "throughReview": [
+      {
+        "from": "Route 9",
+        "to": "Lavender Town",
+        "via": "Rock Tunnel",
+        "requires": [],
+        "note": "Separate cave mouths; exact route unverified.",
+        "requirementMode": "unresolved"
+      },
+      {
+        "from": "Lavender Town",
+        "to": "Route 9",
+        "via": "Rock Tunnel",
+        "requires": [],
+        "note": "Reverse path unverified.",
+        "requirementMode": "unresolved"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-9",
+    "region": "Kanto",
+    "name": "Route 9",
+    "source": {
+      "title": "Take Down — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Take_Down",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Take_Down",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 10",
+        "direction": "connection reported by Route 10 source",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "take-down",
+        "name": "TM - Take Down",
+        "kind": "item",
+        "location": "Southern path",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Area page access denied; item acquisition page supplies one checkpoint. Adjacent routes and trainer table need review."
+    ],
+    "coverage": {
+      "items": "Partial source review; further checkpoints unknown",
+      "trainers": "Partial source review; further battles unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-16",
+    "region": "Unova",
+    "name": "Route 16",
+    "source": {
+      "title": "Unova Route 16 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_16",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_16",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Nimbasa City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Marvelous Bridge",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Lostlorn Forest",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "item",
+        "location": "Above Stephen",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "payback",
+        "name": "TM - Payback",
+        "kind": "item",
+        "location": "Beyond movable boulder",
+        "quantity": null,
+        "requires": [
+          "Strength"
+        ]
+      },
+      {
+        "id": "charcoal",
+        "name": "Charcoal",
+        "kind": "item",
+        "location": "Fenced ground NW of bridge gate",
+        "quantity": null,
+        "requires": [
+          "Strength"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-16:policeman-daniel",
+        "name": "Policeman Daniel",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:unova:route-16:cyclist-krissa",
+        "name": "Cyclist Krissa",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:unova:route-16:backpacker-stephen",
+        "name": "Backpacker Stephen",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:unova:route-16:backpacker-peter",
+        "name": "Backpacker Peter",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:unova:route-16:cyclist-hector",
+        "name": "Cyclist Hector",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:unova:route-16:backpacker-lora",
+        "name": "Backpacker Lora",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      }
+    ],
+    "navigationNotes": [
+      "Bridge gate reportedly locked until postgame. Distinguish accessible forest path from Strength-gated dark grass."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:lilycove-city",
+    "region": "Hoenn",
+    "name": "Lilycove City",
+    "source": {
+      "title": "Lilycove City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 121",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 124",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Aqua Hideout",
+        "direction": "coastal approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "ribbon-beauty-normal",
+        "name": "Beauty Ribbon",
+        "kind": "gift",
+        "location": "Contest Hall; Normal rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-beauty-hyper",
+        "name": "Beauty Ribbon Hyper",
+        "kind": "gift",
+        "location": "Contest Hall; Hyper rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-beauty-super",
+        "name": "Beauty Ribbon Super",
+        "kind": "gift",
+        "location": "Contest Hall; Super rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-beauty-master",
+        "name": "Beauty Ribbon Master",
+        "kind": "gift",
+        "location": "Contest Hall; Master rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cool-normal",
+        "name": "Cool Ribbon",
+        "kind": "gift",
+        "location": "Contest Hall; Normal rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cool-hyper",
+        "name": "Cool Ribbon Hyper",
+        "kind": "gift",
+        "location": "Contest Hall; Hyper rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cool-super",
+        "name": "Cool Ribbon Super",
+        "kind": "gift",
+        "location": "Contest Hall; Super rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cool-master",
+        "name": "Cool Ribbon Master",
+        "kind": "gift",
+        "location": "Contest Hall; Master rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cute-normal",
+        "name": "Cute Ribbon",
+        "kind": "gift",
+        "location": "Contest Hall; Normal rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cute-hyper",
+        "name": "Cute Ribbon Hyper",
+        "kind": "gift",
+        "location": "Contest Hall; Hyper rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cute-super",
+        "name": "Cute Ribbon Super",
+        "kind": "gift",
+        "location": "Contest Hall; Super rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-cute-master",
+        "name": "Cute Ribbon Master",
+        "kind": "gift",
+        "location": "Contest Hall; Master rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-smart-normal",
+        "name": "Smart Ribbon",
+        "kind": "gift",
+        "location": "Contest Hall; Normal rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-smart-hyper",
+        "name": "Smart Ribbon Hyper",
+        "kind": "gift",
+        "location": "Contest Hall; Hyper rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-smart-super",
+        "name": "Smart Ribbon Super",
+        "kind": "gift",
+        "location": "Contest Hall; Super rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-smart-master",
+        "name": "Smart Ribbon Master",
+        "kind": "gift",
+        "location": "Contest Hall; Master rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-tough-normal",
+        "name": "Tough Ribbon",
+        "kind": "gift",
+        "location": "Contest Hall; Normal rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-tough-hyper",
+        "name": "Tough Ribbon Hyper",
+        "kind": "gift",
+        "location": "Contest Hall; Hyper rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-tough-super",
+        "name": "Tough Ribbon Super",
+        "kind": "gift",
+        "location": "Contest Hall; Super rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ribbon-tough-master",
+        "name": "Tough Ribbon Master",
+        "kind": "gift",
+        "location": "Contest Hall; Master rank",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "heart",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "Rock at west end of beach",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "repel",
+        "name": "Max Repel",
+        "kind": "item",
+        "location": "Ocean overlook monument",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "pp",
+        "name": "PP Up",
+        "kind": "hidden",
+        "location": "Rock west of hideout entrance",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "ball",
+        "name": "Poké Ball",
+        "kind": "hidden",
+        "location": "SE beach rock",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "case",
+        "name": "Pokéblock Case",
+        "kind": "gift",
+        "location": "Contest Hall left counter",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "pearl",
+        "name": "Prismatic Pearl",
+        "kind": "gift",
+        "location": "Hotel shiny exchange service",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "repeat": "Exchange",
+        "note": "Amount depends on exchanged Pokémon; not a free fixed reward."
+      },
+      {
+        "id": "rest",
+        "name": "TM - Rest",
+        "kind": "gift",
+        "location": "Easternmost house",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "substitute",
+        "name": "TM - Substitute",
+        "kind": "gift",
+        "location": "Department store NPC after Elite Four",
+        "quantity": 1,
+        "requires": null,
+        "floor": "5F",
+        "requirementsUnknown": true,
+        "note": "Source prose describes rooftop; table says 5F; verify."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:lilycove-city:rival-brendan-may",
+        "name": "Rival Brendan / May",
+        "team": [
+          {
+            "species": null,
+            "level": 36
+          },
+          {
+            "species": "Swellow",
+            "level": 35
+          },
+          {
+            "species": "Breloom",
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": "Raichu",
+            "level": 35
+          },
+          {
+            "species": "Claydol",
+            "level": 35
+          }
+        ],
+        "listedReward": 2160,
+        "rematchListed": false,
+        "teamStatus": "Source-listed fifth rival battle",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "teamVariants": [
+          {
+            "starter": "Treecko",
+            "species": [
+              "Blaziken",
+              "Swellow",
+              "Breloom",
+              "Wailord",
+              "Raichu",
+              "Claydol"
+            ]
+          },
+          {
+            "starter": "Torchic",
+            "species": [
+              "Swampert",
+              "Swellow",
+              "Breloom",
+              "Magcargo",
+              "Raichu",
+              "Claydol"
+            ]
+          },
+          {
+            "starter": "Mudkip",
+            "species": [
+              "Sceptile",
+              "Swellow",
+              "Breloom",
+              "Wailord",
+              "Raichu",
+              "Claydol"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Department store access follows rival battle. Harbor, hotel, contest facilities and move deleter are distinct services; contest rewards and mechanics require verification."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-124",
+    "region": "Hoenn",
+    "name": "Route 124",
+    "source": {
+      "title": "Route 124 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Route_124",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Route_124",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Lilycove City",
+        "direction": "west",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Mossdeep City",
+        "direction": "east",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Route 126",
+        "direction": "south",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "pearl-big",
+        "name": "Big Pearl",
+        "kind": "hidden",
+        "location": "Dark tile south of large dive spot near trader",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 1"
+      },
+      {
+        "id": "blue",
+        "name": "Blue Shard",
+        "kind": "item",
+        "location": "SW surfaced enclosure via western dive spot",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Water Area 2"
+      },
+      {
+        "id": "carbos",
+        "name": "Carbos",
+        "kind": "hidden",
+        "location": "Seaweed clearing in west dive zone",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 2"
+      },
+      {
+        "id": "green",
+        "name": "Green Shard",
+        "kind": "hidden",
+        "location": "Western sandbar via paired dive spots",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 2"
+      },
+      {
+        "id": "heart-east",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "Below dive spot nearest Mossdeep",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 1"
+      },
+      {
+        "id": "heart-central",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "Central dive spot dark tile",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 1"
+      },
+      {
+        "id": "pearl",
+        "name": "Pearl",
+        "kind": "hidden",
+        "location": "North of paired dive spots near trader",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 1"
+      },
+      {
+        "id": "red-under",
+        "name": "Red Shard",
+        "kind": "hidden",
+        "location": "Northern central dive spot",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Dive Area 1"
+      },
+      {
+        "id": "red-surface",
+        "name": "Red Shard",
+        "kind": "item",
+        "location": "NW surface enclosure",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Water Area 1"
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow Shard",
+        "kind": "item",
+        "location": "NE surface enclosure",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Dive"
+        ],
+        "floor": "Water Area 1"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:route-124:swimmer-grace",
+        "name": "Swimmer Grace",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": null,
+        "rematchListed": null,
+        "teamStatus": "Species not resolved in rendered table",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      }
+    ],
+    "navigationNotes": [
+      "Route access reportedly follows Lilycove Aqua clearance. Shard trader offers evolution stones. Cached table only; remaining trainer records unavailable."
+    ],
+    "coverage": {
+      "items": "Partial source review; further checkpoints unknown",
+      "trainers": "Partial source review; further battles unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-209",
+    "region": "Sinnoh",
+    "name": "Route 209",
+    "source": {
+      "title": "Sinnoh Route 209 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_209",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_209",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Hearthome City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Solaceon Town",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Lost Tower",
+        "direction": "east approach",
+        "requires": null
+      },
+      {
+        "name": "Hallowed Tower",
+        "direction": "stream approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "steel",
+        "name": "TM - Steel Wing",
+        "kind": "item",
+        "location": "Tree below Lost Tower",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "calcium",
+        "name": "Calcium",
+        "kind": "item",
+        "location": "NW bike slope",
+        "quantity": null,
+        "requires": [
+          "Bike"
+        ]
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "Near Pikachu",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Relic Badge gate reported. Berry soil, Honey Tree and Odd Keystone interaction require PokeMMO-specific confirmation; do not assume original-game Underground mechanics. Item table blocked on follow-up."
+    ],
+    "coverage": {
+      "items": "Partial source review; further checkpoints unknown",
+      "trainers": "Partial source review; further battles unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:lost-tower",
+    "region": "Sinnoh",
+    "name": "Lost Tower",
+    "source": {
+      "title": "Lost Tower — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Lost_Tower",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Tower&oldid=61824",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Lost_Tower",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 209",
+        "direction": "entrance",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "cleanse",
+        "name": "Cleanse Tag",
+        "kind": "gift",
+        "location": "East NPC",
+        "quantity": 1,
+        "requires": null,
+        "floor": "5F"
+      },
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "Floor pickup",
+        "quantity": 1,
+        "requires": null,
+        "floor": "4F"
+      },
+      {
+        "id": "honey",
+        "name": "Honey",
+        "kind": "hidden",
+        "location": "Grave",
+        "quantity": 1,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "oval",
+        "name": "Oval Stone",
+        "kind": "item",
+        "location": "Near trainer",
+        "quantity": 1,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Foggy area",
+        "quantity": 1,
+        "requires": null,
+        "floor": "3F",
+        "requirementsUnknown": true,
+        "note": "Source mentions Defog; exact need unverified."
+      },
+      {
+        "id": "spell",
+        "name": "Spell Tag",
+        "kind": "gift",
+        "location": "West NPC",
+        "quantity": 1,
+        "requires": null,
+        "floor": "5F"
+      },
+      {
+        "id": "return",
+        "name": "TM - Return",
+        "kind": "item",
+        "location": "Near trainer battles",
+        "quantity": 1,
+        "requires": null,
+        "floor": "4F"
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Source marked stub; trainer identities and encounters not established. Do not interpret absence as no battles. Incorrect Pewter links ignored."
+    ],
+    "coverage": {
+      "items": "Partial source review; further checkpoints unknown",
+      "trainers": "Partial source review; further battles unknown"
+    }
   }
 ];
