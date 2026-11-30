@@ -22018,5 +22018,556 @@ const V5Routes=[
         "requirementMode": "unresolved"
       }
     ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:icirrus-city",
+    "region": "Unova",
+    "name": "Icirrus City",
+    "source": {
+      "title": "Icirrus City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Icirrus_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Icirrus_City&oldid=65860",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries and independently worded notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Icirrus_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Twist Mountain",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 8",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Dragonspiral Tower",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "brick",
+        "name": "TM - Brick Break",
+        "kind": "gift",
+        "location": "Pokémon Center NPC",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "exp",
+        "name": "Exp. Share",
+        "kind": "gift",
+        "location": "Fan Club chairman; show Pokémon gained 25–49 levels since met",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "cleanse",
+        "name": "Cleanse Tag",
+        "kind": "gift",
+        "location": "Fan Club chairman; show Pokémon gained 50–98 levels since met",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "king",
+        "name": "King's Rock",
+        "kind": "gift",
+        "location": "Fan Club chairman; show Pokémon gained 99 levels since met",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "East cliff by windmill",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "timer",
+        "name": "Timer Ball",
+        "kind": "hidden",
+        "location": "East cliff by windmill",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "max",
+        "name": "Max Potion",
+        "kind": "hidden",
+        "location": "West of Pokémon Center",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Winter source listing; verify."
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "item",
+        "location": "West of Pokémon Center",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Winter source listing."
+      },
+      {
+        "id": "rage",
+        "name": "RageCandyBar",
+        "kind": "gift",
+        "location": "Former Rocket member's house",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Winter access."
+      },
+      {
+        "id": "tiny",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Trees east of southern windmill",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Winter source listing."
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Source explicitly requests verification of seasonal items. Snow and puddle traversal are separate layouts."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:fortree-city",
+    "region": "Hoenn",
+    "name": "Fortree City",
+    "source": {
+      "title": "Fortree City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Fortree_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries and independently worded notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Fortree_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 119",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 120",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "mental",
+        "name": "Mental Herb",
+        "kind": "gift",
+        "location": "NE treehouse after Mossdeep Wingull interaction",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "aerial",
+        "name": "TM - Aerial Ace",
+        "kind": "gift",
+        "location": "Winona gym reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "sleep",
+        "name": "TM - Sleep Talk",
+        "kind": "gift",
+        "location": "Second treehouse east of Pokémon Center",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:ecruteak-city",
+    "region": "Johto",
+    "name": "Ecruteak City",
+    "source": {
+      "title": "Ecruteak City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ecruteak_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries and independently worded notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ecruteak_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 37",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 38",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 42",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Burned Tower",
+        "direction": "NW entrance",
+        "requires": null
+      },
+      {
+        "name": "Bell Tower",
+        "direction": "NE approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "bell",
+        "name": "Clear Bell",
+        "kind": "gift",
+        "location": "Dance Theater after Kimono Girl battles",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "dowsing",
+        "name": "Dowsing MCHN",
+        "kind": "gift",
+        "location": "House east of gym",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "hidden",
+        "location": "Near Burned Tower entrance",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "surf",
+        "name": "HM - Surf",
+        "kind": "gift",
+        "location": "Dance Theater after Rocket Grunt",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "NW of Pokémon Center",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "NE district",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "shadow",
+        "name": "TM - Shadow Ball",
+        "kind": "gift",
+        "location": "Morty gym reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "ultra",
+        "name": "Ultra Ball",
+        "kind": "hidden",
+        "location": "NW of gym",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:ecruteak-city:rocket-grunt",
+        "name": "Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:ecruteak-city:kimono-girl-zuki",
+        "name": "Kimono Girl Zuki",
+        "team": [
+          {
+            "species": "Umbreon",
+            "level": 42
+          }
+        ],
+        "listedReward": 3360,
+        "rematchListed": false,
+        "teamStatus": "Source-listed species and levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Dance Theater",
+        "note": "Late-story sequence; verify prerequisites."
+      },
+      {
+        "id": "npc:johto:ecruteak-city:kimono-girl-naoko",
+        "name": "Kimono Girl Naoko",
+        "team": [
+          {
+            "species": "Espeon",
+            "level": 42
+          }
+        ],
+        "listedReward": 3360,
+        "rematchListed": false,
+        "teamStatus": "Source-listed species and levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Dance Theater",
+        "note": "Late-story sequence; verify prerequisites."
+      },
+      {
+        "id": "npc:johto:ecruteak-city:kimono-girl-miki",
+        "name": "Kimono Girl Miki",
+        "team": [
+          {
+            "species": "Flareon",
+            "level": 42
+          }
+        ],
+        "listedReward": 3360,
+        "rematchListed": false,
+        "teamStatus": "Source-listed species and levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Dance Theater",
+        "note": "Late-story sequence; verify prerequisites."
+      },
+      {
+        "id": "npc:johto:ecruteak-city:kimono-girl-sayo",
+        "name": "Kimono Girl Sayo",
+        "team": [
+          {
+            "species": "Jolteon",
+            "level": 42
+          }
+        ],
+        "listedReward": 3360,
+        "rematchListed": false,
+        "teamStatus": "Source-listed species and levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Dance Theater",
+        "note": "Late-story sequence; verify prerequisites."
+      },
+      {
+        "id": "npc:johto:ecruteak-city:kimono-girl-kuni",
+        "name": "Kimono Girl Kuni",
+        "team": [
+          {
+            "species": "Vaporeon",
+            "level": 42
+          }
+        ],
+        "listedReward": 3360,
+        "rematchListed": false,
+        "teamStatus": "Source-listed species and levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Dance Theater",
+        "note": "Late-story sequence; verify prerequisites."
+      }
+    ],
+    "navigationNotes": [
+      "Burned Tower event reported before Morty returns. Gym dark-path puzzle changes when trainers are defeated; capture initial state."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:olivine-city",
+    "region": "Johto",
+    "name": "Olivine City",
+    "source": {
+      "title": "Olivine City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Olivine_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Olivine_City&oldid=64723",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries and independently worded notes; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Olivine_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 39",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 40",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Glitter Lighthouse",
+        "direction": "lighthouse entrance",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "cheri",
+        "name": "Cheri Berry",
+        "kind": "gift",
+        "location": "Held by NPC trade Voltorb; Krabby exchange",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "full",
+        "name": "Full Heal",
+        "kind": "hidden",
+        "location": "Rock above Mart",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "rod",
+        "name": "Good Rod",
+        "kind": "gift",
+        "location": "Fisher in house north of Pokémon Center",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "pearl",
+        "name": "Pearl",
+        "kind": "hidden",
+        "location": "SW building left room",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "NE of lighthouse",
+        "quantity": 1,
+        "requires": [
+          "Rock Climb"
+        ]
+      },
+      {
+        "id": "charge",
+        "name": "TM - Charge Beam",
+        "kind": "item",
+        "location": "East offshore",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "iron",
+        "name": "TM - Iron Tail",
+        "kind": "gift",
+        "location": "Jasmine gym reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:olivine-city:beauty-charlotte",
+        "name": "Beauty Charlotte",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Jasmine remains at lighthouse until medicine delivery. Elevator access is story-dependent. Port travel is separate from ordinary local paths."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    }
   }
 ];
