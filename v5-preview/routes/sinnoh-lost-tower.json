@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:lost-tower",
+  "region": "Sinnoh",
+  "name": "Lost Tower",
+  "source": {
+    "title": "Lost Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lost_Tower",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Tower&oldid=61824",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lost_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 209",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "cleanse",
+      "name": "Cleanse Tag",
+      "kind": "gift",
+      "location": "East NPC",
+      "quantity": 1,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "honey",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Grave",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "oval",
+      "name": "Oval Stone",
+      "kind": "item",
+      "location": "Near trainer",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Foggy area",
+      "quantity": 1,
+      "requires": null,
+      "floor": "3F",
+      "requirementsUnknown": true,
+      "note": "Source mentions Defog; exact need unverified."
+    },
+    {
+      "id": "spell",
+      "name": "Spell Tag",
+      "kind": "gift",
+      "location": "West NPC",
+      "quantity": 1,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "return",
+      "name": "TM - Return",
+      "kind": "item",
+      "location": "Near trainer battles",
+      "quantity": 1,
+      "requires": null,
+      "floor": "4F"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Source marked stub; trainer identities and encounters not established. Do not interpret absence as no battles. Incorrect Pewter links ignored."
+  ],
+  "coverage": {
+    "items": "Partial source review; further checkpoints unknown",
+    "trainers": "Partial source review; further battles unknown"
+  }
+}
