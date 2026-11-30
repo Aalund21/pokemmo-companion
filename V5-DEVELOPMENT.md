@@ -62,3 +62,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.158
 - Added World → Community callouts: filter reviewed local reports, copy single-line standardized callouts, export only allowlisted event fields, distinguish unknown channel and expiry, and prevent formatting ended/expired reports as active. No remote sharing or automatic in-game chat. Added synthetic unit and browser checks.
+
+## Checkpoint 0.159
+- 0.157 and 0.158 CI passed. Added local artwork coverage audit and indexed bare/numeric-suffix filename candidates without inferring form/shiny identity. Added six permanent raid reference leads, explicit Mt. Silver/access/location/reward/recapture review, and links to source material. No presumed timers or automatic eligibility. Added synthetic tests.

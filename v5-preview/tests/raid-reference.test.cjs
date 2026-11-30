@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-raid-reference.js');
+test('raid reference has distinct locations and does not assume eligibility',()=>{assert.equal(A.rows.length,6);assert.equal(new Set(A.rows.map(r=>r.id)).size,6);const r=A.rows.find(r=>r.id==='cobalion');assert.equal(A.readiness(r,{}).access,'Mt. Silver not confirmed');assert.equal(A.readiness(r,{mtSilver:true}).access,'Access unverified');assert.equal(A.readiness(r,{mtSilver:true,cobalion:{access:true}}).reward,'Unknown current reward interval');});

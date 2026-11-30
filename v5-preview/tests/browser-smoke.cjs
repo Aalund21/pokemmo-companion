@@ -332,6 +332,13 @@ async function pokemonWorkflow(page){
  await page.locator('#v5-callout-filter [name="status"]').selectOption('closed');
  await page.locator('#v5-callout-filter button').click();
  assert.equal(await page.locator('#content textarea').count(),0);
+ await page.evaluate(()=>go('Settings','Artwork coverage'));
+ await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('Items with exact icon paths'));
+ await page.evaluate(()=>go('World','Raid reference'));
+ assert.equal(await page.locator('form[data-raid-reference]').count(),7);
+ await page.locator('form[data-raid-reference="mt"] [name="mtSilver"]').check();
+ await page.locator('form[data-raid-reference="mt"] button').click();
+ assert.equal(await page.evaluate(()=>V().drafts.raidReferencesV5.mtSilver),true);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
