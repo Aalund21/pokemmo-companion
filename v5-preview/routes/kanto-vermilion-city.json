@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:vermilion-city",
+  "region": "Kanto",
+  "name": "Vermilion City",
+  "source": {
+    "title": "Vermilion City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Vermilion_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Vermilion_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 6",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 11",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "S.S. Anne",
+      "direction": "harbor",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "bike-voucher",
+      "name": "Bike Voucher",
+      "kind": "gift",
+      "location": "Fan Club chairman, house above gym",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "S.S. Anne boarding requires ticket from Bill. Gym switch puzzle and port NPC need distinct markers. Spearow-for-Farfetch'd trade reported; city item/trainer tables inaccessible."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
