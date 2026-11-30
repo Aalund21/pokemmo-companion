@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:lake-of-rage",
+  "region": "Johto",
+  "name": "Lake of Rage",
+  "source": {
+    "title": "Johto Lake of Rage — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_of_Rage",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual records from user-provided desktop PDF; paraphrased locations, no source artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_of_Rage",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 43",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "red-scale",
+      "name": "Red Scale",
+      "kind": "reward",
+      "location": "Defeat red Gyarados",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hidden-power",
+      "name": "TM - Hidden Power",
+      "kind": "gift",
+      "location": "Man in northwest house during flood",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hurricane",
+      "name": "TM - Hurricane",
+      "kind": "item",
+      "location": "Land northeast of northwest house during flood",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "razor-claw",
+      "name": "Razor Claw",
+      "kind": "item",
+      "location": "North of red Gyarados",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Lake layout varies during rain/flood; Cut and Surf listed for navigation. Fisher Pete Magikarp size challenge source-listed; reward unknown. Special triple battle is storyline encounter, not a rematch."
+  ],
+  "coverage": {
+    "items": "Four listed rewards and pickups; exact flood state and tiles unverified",
+    "trainers": "No ordinary trainer table; special encounter stored separately (display pending)"
+  },
+  "specialEncounters": [
+    {
+      "id": "shiny-alpha-gyarados",
+      "name": "Shiny Alpha Gyarados",
+      "format": "Triple battle (3v3)",
+      "story": true,
+      "rematchListed": false,
+      "listedReward": 0,
+      "team": [
+        {
+          "species": "Gyarados",
+          "level": 33,
+          "shiny": true,
+          "alpha": true,
+          "ability": "Maelstrom",
+          "moves": [
+            "Dragon Rage",
+            "Thunder",
+            "Waterfall",
+            "Hurricane"
+          ]
+        },
+        {
+          "species": "Magikarp",
+          "level": 28,
+          "ability": "Rapid Evolution",
+          "moves": [
+            "Splash",
+            "Tackle",
+            "Flail"
+          ]
+        },
+        {
+          "species": "Magikarp",
+          "level": 28,
+          "ability": "Rapid Evolution",
+          "moves": [
+            "Splash",
+            "Tackle",
+            "Flail"
+          ]
+        }
+      ],
+      "notes": [
+        "Maelstrom creates rain and rotates player Pokémon; possible underwater pull.",
+        "Dragon Rage hits all three opposing slots.",
+        "Magikarp can evolve during battle into Gyarados with Intimidate."
+      ],
+      "verifiedInGame": false
+    }
+  ]
+}
