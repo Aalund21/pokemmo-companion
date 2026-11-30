@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:safari-zone-gate",
+  "region": "Johto",
+  "name": "Safari Zone Gate",
+  "source": {
+    "title": "Safari Zone Gate — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_Gate",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Safari_Zone_Gate&oldid=66635",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_Gate",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 48",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Safari Zone",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "tinymushroom-east",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Grass east of Pokémon Center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tinymushroom-southwest",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Grass southwest of Pokémon Center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tinymushroom-kangaskhan",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Grass east of woman with Kangaskhan",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Bazaar north of Route 48, Safari Zone entrance. Headbutt encounters listed. Baoba and ownership prose not assumed to be implemented in PokeMMO."
+  ],
+  "coverage": {
+    "items": "Three distinct hidden pickups",
+    "trainers": "No trainer table on reviewed page"
+  }
+}

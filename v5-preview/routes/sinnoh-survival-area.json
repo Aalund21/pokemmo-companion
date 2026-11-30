@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:survival-area",
+  "region": "Sinnoh",
+  "name": "Survival Area",
+  "source": {
+    "title": "Survival Area — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Survival_Area",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from supplied PDF; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Survival_Area",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 225",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 226",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "red-shard",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "West of Move Tutor house",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Behind Poké Mart",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Tree west of southern house",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:survival-area:rival-barry",
+      "name": "Rival Barry",
+      "team": [
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 63
+        },
+        {
+          "species": null,
+          "level": 63
+        },
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 65
+        }
+      ],
+      "listedReward": 6500,
+      "rematchListed": false,
+      "teamStatus": "Three starter-dependent named teams; source-listed details retained",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source says one-time battle on an in-game Sunday only; not a weekly rematch.",
+      "teamVariants": [
+        {
+          "starter": "Piplup",
+          "species": [
+            "Staraptor",
+            "Heracross",
+            "Floatzel",
+            "Rapidash",
+            "Snorlax",
+            "Torterra"
+          ],
+          "team": [
+            {
+              "species": "Staraptor",
+              "level": 64,
+              "moves": [
+                "Return",
+                "Brave Bird",
+                "Close Combat",
+                "U-turn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Heracross",
+              "level": 64,
+              "moves": [
+                "Megahorn",
+                "Close Combat",
+                "Facade",
+                "Shadow Claw"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Floatzel",
+              "level": 63,
+              "moves": [
+                "Hidden Power",
+                "Low Kick",
+                "Ice Beam",
+                "Waterfall"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Rapidash",
+              "level": 63,
+              "moves": [
+                "Wild Charge",
+                "Drill Run",
+                "Hidden Power",
+                "Flare Blitz"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Snorlax",
+              "level": 64,
+              "moves": [
+                "Rest",
+                "Crunch",
+                "Body Slam",
+                "Earthquake"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Torterra",
+              "level": 65,
+              "moves": [
+                "Sleep Powder",
+                "Earthquake",
+                "Stealth Rock",
+                "Wood Hammer"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Grass Gem"
+            }
+          ]
+        },
+        {
+          "starter": "Turtwig",
+          "species": [
+            "Staraptor",
+            "Heracross",
+            "Floatzel",
+            "Roserade",
+            "Snorlax",
+            "Infernape"
+          ],
+          "team": [
+            {
+              "species": "Staraptor",
+              "level": 64,
+              "moves": [
+                "Return",
+                "Brave Bird",
+                "Close Combat",
+                "U-turn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Heracross",
+              "level": 64,
+              "moves": [
+                "Megahorn",
+                "Close Combat",
+                "Facade",
+                "Shadow Claw"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Floatzel",
+              "level": 63,
+              "moves": [
+                "Hidden Power",
+                "Low Kick",
+                "Ice Beam",
+                "Waterfall"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Roserade",
+              "level": 63,
+              "moves": [
+                "Giga Drain",
+                "Sludge Bomb",
+                "Stun Spore",
+                "Hidden Power"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Snorlax",
+              "level": 64,
+              "moves": [
+                "Rest",
+                "Crunch",
+                "Body Slam",
+                "Earthquake"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Infernape",
+              "level": 65,
+              "moves": [
+                "Overheat",
+                "Close Combat",
+                "Stealth Rock",
+                "Grass Knot"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Fire Gem"
+            }
+          ]
+        },
+        {
+          "starter": "Chimchar",
+          "species": [
+            "Staraptor",
+            "Heracross",
+            "Rapidash",
+            "Roserade",
+            "Snorlax",
+            "Empoleon"
+          ],
+          "team": [
+            {
+              "species": "Staraptor",
+              "level": 64,
+              "moves": [
+                "Return",
+                "Brave Bird",
+                "Close Combat",
+                "U-turn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Heracross",
+              "level": 64,
+              "moves": [
+                "Megahorn",
+                "Close Combat",
+                "Facade",
+                "Shadow Claw"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Rapidash",
+              "level": 63,
+              "moves": [
+                "Wild Charge",
+                "Drill Run",
+                "Hidden Power",
+                "Flare Blitz"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Roserade",
+              "level": 63,
+              "moves": [
+                "Giga Drain",
+                "Sludge Bomb",
+                "Stun Spore",
+                "Hidden Power"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Snorlax",
+              "level": 64,
+              "moves": [
+                "Rest",
+                "Crunch",
+                "Body Slam",
+                "Earthquake"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Empoleon",
+              "level": 65,
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Stealth Rock",
+                "Grass Knot"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Water Gem"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Battle Zone settlement between Routes 225 and 226. Barry battle one time on in-game Sunday according to PDF; no recurrence scheduled. Move Tutor house cliff access."
+  ],
+  "coverage": {
+    "items": "Three source rows",
+    "trainers": "One battle with three mutually exclusive starter-dependent teams"
+  }
+}

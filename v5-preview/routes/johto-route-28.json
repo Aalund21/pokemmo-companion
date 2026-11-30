@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-28",
+  "region": "Johto",
+  "name": "Route 28",
+  "source": {
+    "title": "Johto Route 28 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_28",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_28&oldid=62778",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_28",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mt. Silver",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Pokémon League Reception Gate",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hm-defog",
+      "name": "HM - Defog",
+      "kind": "item",
+      "location": "Location not supplied",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Northeast step of main path",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "tm-flamethrower",
+      "name": "TM - Flamethrower",
+      "kind": "item",
+      "location": "Eastern step of grass",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "tm-steel-wing",
+      "name": "TM - Steel Wing",
+      "kind": "gift",
+      "location": "Girl in house",
+      "quantity": 1,
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Mountain path from reception gate to Mt. Silver. Grass, Surf and 5x hordes in source. Defog listed without location; regional usefulness/actual pickup unverified. Generic HM infobox not treated as required abilities."
+  ],
+  "coverage": {
+    "items": "Four rows, one without exact location",
+    "trainers": "No trainer table on reviewed page"
+  }
+}

@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-26",
+  "region": "Johto",
+  "name": "Route 26",
+  "source": {
+    "title": "Johto Route 26 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_26",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_26",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 27",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Pokémon League Reception Gate",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Small land patch west of Nikki",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "blu-apricorn",
+      "name": "Blu Apricorn",
+      "kind": "item",
+      "location": "Next to house midway through route",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-elixir",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "North of Bird Keeper Boris",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-rod",
+      "name": "Super Rod",
+      "kind": "gift",
+      "location": "Fishing Guru's younger brother in upper house",
+      "quantity": null,
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-26:swimmer-nikki",
+      "name": "Swimmer Nikki",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 656,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 768
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:fisherman-scott",
+      "name": "Fisherman Scott",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 1692
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:psychic-vernon",
+      "name": "Psychic Vernon",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 1312,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 1504
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:psychic-herman",
+      "name": "Psychic Herman",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1312,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 1538
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:ace-trainer-joyce",
+      "name": "Ace Trainer Joyce",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2580,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 2880
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:ace-trainer-gaven",
+      "name": "Ace Trainer Gaven",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 2520,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 46
+            }
+          ],
+          "listedReward": 2880
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:ace-trainer-jake",
+      "name": "Ace Trainer Jake",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 2820
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:ace-trainer-jamie",
+      "name": "Ace Trainer Jamie",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2520,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 2820
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-26:bird-keeper-boris",
+      "name": "Bird Keeper Boris",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 1504
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Winding route to League Reception Gate. Source lists later teams after Johto Elite Four but rematch fields '?' and no cooldown confirmed. Black Belt Manford appears only in this page's later section; initial card is on Route 27 PDF, so later card stored there with unresolved location rather than duplicating the objective. Generic infobox lists all HMs; no blanket access requirement assumed."
+  ],
+  "coverage": {
+    "items": "Four source rows; Super Rod gift and apricorn repeat behavior unverified",
+    "trainers": "Nine initial and nine later cards; tenth later card cross-referenced on Route 27"
+  }
+}

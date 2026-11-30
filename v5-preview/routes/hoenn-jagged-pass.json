@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:jagged-pass",
+  "region": "Hoenn",
+  "name": "Jagged Pass",
+  "source": {
+    "title": "Jagged Pass — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Jagged_Pass",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Jagged_Pass",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mt. Chimney",
+      "direction": "north; uphill ledges",
+      "requires": [
+        "Acro Bike"
+      ]
+    },
+    {
+      "name": "Route 112",
+      "direction": "south; downhill",
+      "requires": []
+    },
+    {
+      "name": "Magma Hideout",
+      "direction": "entrance on pass",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "black-belt",
+      "name": "Black Belt",
+      "kind": "item",
+      "location": "North of tree east of Julio",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Ash-covered grass southwest of mountain entrance",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Second ledge northwest of Route 112 entrance",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:jagged-pass:hiker-eric",
+      "name": "Hiker Eric",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:jagged-pass:team-magma-grunt",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:jagged-pass:picnicker-diana",
+      "name": "Picnicker Diana",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 576
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            }
+          ],
+          "listedReward": 720
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:jagged-pass:picnicker-autumn",
+      "name": "Picnicker Autumn",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:jagged-pass:triathlete-julio",
+      "name": "Triathlete Julio",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 840,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:jagged-pass:camper-ethan",
+      "name": "Camper Ethan",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 34
+            },
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 34
+            },
+            {
+              "species": null,
+              "level": 34
+            },
+            {
+              "species": null,
+              "level": 33
+            }
+          ],
+          "listedReward": 560
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 42
+            }
+          ],
+          "listedReward": 704
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Opens after Maxie defeat on Mt. Chimney per source. Steep ledges allow downhill progress toward Route 112/Lavaridge; Acro Bike enables uphill ledge traversal. Magma Hideout entrance listed; story gate unverified."
+  ],
+  "coverage": {
+    "items": "Three source rows",
+    "trainers": "Six initial cards and four later stages"
+  }
+}

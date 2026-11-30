@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-27",
+  "region": "Johto",
+  "name": "Route 27",
+  "source": {
+    "title": "Johto Route 27 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_27",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from supplied PDF; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_27",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "New Bark Town",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Tohjo Falls",
+      "direction": "north; cave entrance",
+      "requires": null
+    },
+    {
+      "name": "Route 26",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-sandstorm",
+      "name": "TM - Sandstorm",
+      "kind": "gift",
+      "location": "Woman in house opposite Tohjo Falls; happiness condition",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Dead end south of Tohjo Falls",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-power-whip",
+      "name": "TM - Power Whip",
+      "kind": "item",
+      "location": "Beside Bird Keeper Jose",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "electirizer",
+      "name": "Electirizer",
+      "kind": "item",
+      "location": "Grass near eastern end",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-27:ace-trainer-megan",
+      "name": "Ace Trainer Megan",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:swimmer-elmo",
+      "name": "Swimmer Elmo",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:ace-trainer-blake",
+      "name": "Ace Trainer Blake",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:fisherman-liam",
+      "name": "Fisherman Liam",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1404,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:fisherman-arnold",
+      "name": "Fisherman Arnold",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:ace-trainer-brian",
+      "name": "Ace Trainer Brian",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:bird-keeper-jose",
+      "name": "Bird Keeper Jose",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:swimmer-chelan",
+      "name": "Swimmer Chelan",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 656,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:psychic-fidel",
+      "name": "Psychic Fidel",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:psychic-eli",
+      "name": "Psychic Eli",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:ace-trainer-reena",
+      "name": "Ace Trainer Reena",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2340,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Source rematch field is '?'; no generic timer assumed."
+    },
+    {
+      "id": "npc:johto:route-27:black-belt-manford",
+      "name": "Black Belt Manford",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": null,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Initial card on Route 27; Route 26 page lists later card under its post-Elite Four section. Location/identity cross-check needed; no second completion objective created.",
+      "rematchStages": [
+        {
+          "stage": "After Johto Elite Four",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            }
+          ],
+          "listedReward": 1504
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Surf east from New Bark Town; bridge-linked land sections lead toward Route 26. Tohjo Falls cave access; exact cross-cave route and HM gates not confirmed. Grass, Surf, rods, Headbutt and 5x hordes in source; Electivire and Cloyster lures. Official imported encounters primary."
+  ],
+  "coverage": {
+    "items": "Four listed rows; happiness threshold unspecified",
+    "trainers": "12 source cards, all rematch fields unknown; Manford later stage listed on Route 26 and location uncertain"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:cliff-edge-gate",
+  "region": "Johto",
+  "name": "Cliff Edge Gate",
+  "source": {
+    "title": "Cliff Edge Gate — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cliff_Edge_Gate",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cliff_Edge_Gate",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Cianwood City",
+      "direction": "town entrance",
+      "requires": null
+    },
+    {
+      "name": "Route 47",
+      "direction": "cliff exit",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Small cavern connecting town to route; source says pass opens after Amphy is cured in Olivine. Surf and fishing encounters; source marked stub. Generic HM infobox not treated as actual travel gates."
+  ],
+  "coverage": {
+    "items": "Source stub, no item table located",
+    "trainers": "Source stub, no trainer coverage established"
+  }
+}

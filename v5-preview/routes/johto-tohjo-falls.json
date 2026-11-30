@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:tohjo-falls",
+  "region": "Johto",
+  "name": "Tohjo Falls",
+  "source": {
+    "title": "Tohjo Falls — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Tohjo_Falls",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Tohjo_Falls",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 27",
+      "direction": "cave entrances",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Cave on Route 27 containing two waterfalls and linking the original regional boundary. Exact internal access requirements and item/trainer coverage not reviewed; don't infer from generic all-HM infobox. Cave and water encounters in source."
+  ],
+  "coverage": {
+    "items": "Partial: follow-up table access denied",
+    "trainers": "Partial: follow-up table access denied"
+  }
+}

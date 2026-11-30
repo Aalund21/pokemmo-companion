@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:fiery-path",
+  "region": "Hoenn",
+  "name": "Fiery Path",
+  "source": {
+    "title": "Fiery Path — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fiery_Path",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fiery_Path",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 112",
+      "direction": "north and south entrances",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "item",
+      "location": "Southern chamber of western side path",
+      "quantity": 1,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "tm-toxic",
+      "name": "TM - Toxic",
+      "kind": "item",
+      "location": "Northern chamber of western side path",
+      "quantity": 1,
+      "requires": [
+        "Strength"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Tunnel beneath Mt. Chimney used before Go-Goggles open Route 111 desert. Strength opens optional west side path. Source has cave encounters and 3x hordes; no tile path asserted."
+  ],
+  "coverage": {
+    "items": "Two source rows, both Strength",
+    "trainers": "No trainer table on reviewed page"
+  }
+}

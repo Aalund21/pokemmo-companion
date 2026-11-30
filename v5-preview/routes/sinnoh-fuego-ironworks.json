@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:fuego-ironworks",
+  "region": "Sinnoh",
+  "name": "Fuego Ironworks",
+  "source": {
+    "title": "Fuego Ironworks — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fuego_Ironworks",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fuego_Ironworks",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 205",
+      "direction": "stream access",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Floaroma Meadow",
+      "direction": "across southern stream",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "West along Route 205 stream using Surf. Interior spin tiles; exact directions not mapped. Mr. Fuego repeatable exchange described: one Star Piece for one shard of each of four colors; kept as note, not a fixed pickup. Ignore unrelated Pewter City template link."
+  ],
+  "coverage": {
+    "items": "Partial: follow-up item table denied; repeatable exchange prose only",
+    "trainers": "Partial: battle cards inaccessible"
+  }
+}
