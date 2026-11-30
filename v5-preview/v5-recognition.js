@@ -4,7 +4,7 @@ const V5Recognition=(function recognition(){
  function crop(x){let c=['x','y','w','h'].map(k=>Number(x[k]));if(c.some(v=>!Number.isFinite(v)||v<0||v>1)||c[2]<.02||c[3]<.02||c[0]+c[2]>1.00000001||c[1]+c[3]>1.00000001)throw Error('Crop must fit inside frame, at least 2% wide and tall');return c.map(v=>Math.round(v*10000)/10000)}
  function signature(rgba){if(!rgba||rgba.length!==size*size*4)throw Error('Expected 12 × 12 RGBA image');const a=[];for(let i=0;i<rgba.length;i+=4)for(let j=0;j<3;j++){let v=rgba[i+j];if(!Number.isInteger(v)||v<0||v>255)throw Error('Invalid pixel');a.push(v)}return a}
  function distance(a,b){if(!Array.isArray(a)||!Array.isArray(b)||a.length!==n||b.length!==n||[...a,...b].some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('Invalid signature');return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/(n*255)}
- function classify(sig,templates,region,maxDistance=.10,minMargin=.025){if(!Array.isArray(templates)||templates.length>30||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Invalid recognition settings');const k=JSON.stringify(region),groups=new Map();for(const t of templates){if(JSON.stringify(t.crop)!==k)continue;if(typeof t.label!=='string'||!t.label.trim())throw Error('Invalid template label');const score=distance(sig,t.signature),old=groups.get(t.label);if(!old||score<old.distance)groups.set(t.label,{label:t.label,distance:score,templateId:t.id})}const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance),best=ranked[0],second=ranked[1];let status=!best?'No compatible template':best.distance>maxDistance?'No close match':second&&second.distance-best.distance<minMargin?'Ambiguous':'Candidate';return {status,candidates:ranked.slice(0,3)}}
+ function classify(sig,templates,region,maxDistance=.10,minMargin=.025){if(!Array.isArray(templates)||templates.length>240||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Invalid recognition settings');const k=JSON.stringify(region),groups=new Map();for(const t of templates){if(JSON.stringify(t.crop)!==k)continue;if(typeof t.label!=='string'||!t.label.trim())throw Error('Invalid template label');const score=distance(sig,t.signature),old=groups.get(t.label);if(!old||score<old.distance)groups.set(t.label,{label:t.label,distance:score,templateId:t.id})}const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance),best=ranked[0],second=ranked[1];let status=!best?'No compatible template':best.distance>maxDistance?'No close match':second&&second.distance-best.distance<minMargin?'Ambiguous':'Candidate';return {status,candidates:ranked.slice(0,3)}}
  function times(duration,start,interval,limit=40){if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(start)||start<0||start>=duration||!Number.isFinite(interval)||interval<.5||!Number.isInteger(limit)||limit<1||limit>60)throw Error('Invalid sample range');return Array.from({length:Math.min(limit,Math.ceil((duration-start)/interval))},(_,i)=>start+i*interval).filter(t=>t<duration)}
 function segments(rows,interval){
  if(!Array.isArray(rows)||!Number.isFinite(interval)||interval<=0)throw Error('Invalid timeline');
@@ -107,7 +107,7 @@ function identity(kind,raw,species=[],items=[]){
  if(!Object.hasOwn(types,kind))throw Error('Invalid observation category');const match=types[kind].find(x=>norm(x)===norm(v));if(!match)throw Error('Choose one of: '+types[kind].join(', '));return {kind,key:match,label:match,input:match};
 }
 function typedTemplates(templates,kind){
- if(!Array.isArray(templates)||templates.length>30)throw Error('Invalid template list');return templates.filter(t=>(t.identity?.kind||'label')===kind).map(t=>({...t,label:t.identity?.label||t.label}));
+ if(!Array.isArray(templates)||templates.length>240)throw Error('Invalid template list');return templates.filter(t=>(t.identity?.kind||'label')===kind).map(t=>({...t,label:t.identity?.label||t.label}));
 }
 function typedReview(input,species,existing=[],items=[]){
  const x=identity(input.kind,input.value,species,items),r=makeReview({...input,label:x.label.slice(0,100)});if(existing.some(o=>o.sessionId===r.sessionId&&o.seconds===r.seconds&&JSON.stringify(o.crop)===JSON.stringify(r.crop)&&(o.identity?.kind||'label')===x.kind))throw Error('This frame, crop and category already has a confirmed observation');
@@ -394,6 +394,19 @@ function locatePosition(sample,grid,read,rect,{eligible=()=>true,maxDistance=.06
  const best=ranks[0],second=ranks[1],margin=second?second.distance-best.distance:null;
  return {status:!best?(lowTexture?'Insufficient distinctive terrain':'Insufficient visible surroundings'):best.distance>maxDistance?'No close match':!second?'Single candidate — review':margin<minMargin?'Ambiguous':'Candidate',candidates:ranks.slice(0,5),margin,compared:ranks.length};
 }
-return {positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Candidate-only sequence extension. Caller must review the complete sequence before applying it.
+function previewAlignmentStep(frames,next){
+ if(!Array.isArray(frames)||!frames.length||frames.length>=24) return {status:'Frame limit reached',frames};
+ const a=frames.at(-1);
+ if(!Number.isFinite(next.seconds)||next.seconds<=a.seconds||next.width!==a.width||next.height!==a.height) return {status:'Recording order or scale changed',frames};
+ const r=alignFrames(a.data,next.data,{width:a.width,height:a.height,maxShift:Math.min(24,a.width-1,a.height-1)});
+ if(r.status!=='Candidate')return {status:r.status,frames};
+ const best=r.candidates[0];
+ if(best.dx===0&&best.dy===0)return {status:'Stationary candidate',frames};
+ const drift=mosaicDrift(frames,next,best.dx,best.dy);
+ if(drift.status==='Possible alignment drift or scene change')return {status:drift.status,frames};
+ try{const extended=appendMosaicFrame(frames,next,best.dx,best.dy,true);return {status:'Candidate extension',frames:extended.frames,dx:best.dx,dy:best.dy,drift:drift.status,error:best.error}}catch(e){return {status:e.message,frames}}
+}
+return {previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

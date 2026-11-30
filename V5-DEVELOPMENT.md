@@ -71,3 +71,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.161
 - 0.159 and 0.160 CI passed (46425380782, 46425555727). Added explicit PC/iPhone/iPad/Android/other recording context with viewport dimensions, layout/zoom, observed weather and season. Frame and bed-template matching now require identical context and preserve legacy templates separately; no automatic weather recognition or cross-device inference. Context preferences persist per trainer. Added synthetic tests. Existing 30-template total cap retained; actual recognition performance needs footage.
+
+## Checkpoint 0.162
+- 0.161 CI passed (46426448730). Expanded screen/plot recognition templates from 30 to 240 globally, scoped by existing context/crop gates; terrain example cap unchanged. Added up-to-eight-frame local map alignment preview, stationary skip, conservative stop conditions, explicit review before committing candidate offsets, existing 24-frame mosaic cap retained. No automatic tile classification or gameplay operation. Synthetic tests; actual footage still required for accuracy and throughput.
