@@ -12143,5 +12143,1134 @@ const V5Routes=[
       "items": "Selected source-listed items; in-game verification pending",
       "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-4",
+    "region": "Kanto",
+    "name": "Route 4",
+    "source": {
+      "title": "Route 4 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_4",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_4&oldid=61222",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_4",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 3",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Mt. Moon",
+        "direction": "two cave mouths",
+        "requires": null
+      },
+      {
+        "name": "Cerulean City",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "persim",
+        "name": "Persim Berry",
+        "kind": "hidden",
+        "location": "Marked ground by western Pokémon Center",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "great-ball",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "Plateau NW of cave exit",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "mega-punch",
+        "name": "TM - Mega Punch",
+        "kind": "gift",
+        "location": "Western fighter at east-side platform",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "mega-kick",
+        "name": "TM - Mega Kick",
+        "kind": "gift",
+        "location": "Eastern fighter at east-side platform",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "razz",
+        "name": "Razz Berry",
+        "kind": "hidden",
+        "location": "Marked tile below eastern ledge",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "mega-drain",
+        "name": "TM - Mega Drain",
+        "kind": "item",
+        "location": "Second ledge beyond fighters",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-4:lass-crissy",
+        "name": "Lass Crissy",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 496,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Western and eastern segments are separated by Mt. Moon; map both entrances separately.",
+      "Eastbound ledge prevents ordinary return to cave; reported Surf approach via Route 24 requires review.",
+      "Magikarp purchase at western Pokémon Center reported at 500; not a free gift."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    },
+    "throughReview": [
+      {
+        "from": "Route 3",
+        "to": "Cerulean City",
+        "via": "Mt. Moon",
+        "requires": [],
+        "note": "Cave crossing separates land segments; verify exact portals.",
+        "requirementMode": "unresolved"
+      },
+      {
+        "from": "Cerulean City",
+        "to": "Route 3",
+        "via": "Mt. Moon",
+        "requires": [
+          "Surf"
+        ],
+        "note": "Reverse ledge and water approach require review; no confirmed return path.",
+        "requirementMode": "unresolved"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:mistralton-cave",
+    "region": "Unova",
+    "name": "Mistralton Cave",
+    "source": {
+      "title": "Mistralton Cave — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_Cave",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mistralton_Cave&oldid=66116",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_Cave",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 6",
+        "direction": "river mouth",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "North of Clarke",
+        "quantity": null,
+        "requires": [
+          "Strength"
+        ],
+        "floor": "1F"
+      },
+      {
+        "id": "super-1",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "East of entrance",
+        "quantity": null,
+        "requires": [
+          "Strength"
+        ],
+        "floor": "1F"
+      },
+      {
+        "id": "repel",
+        "name": "Super Repel",
+        "kind": "item",
+        "location": "East of Clarke",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "super-2",
+        "name": "Super Potion",
+        "kind": "hidden",
+        "location": "SE corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "great-2",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "South of entrance",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "hard",
+        "name": "Hard Stone",
+        "kind": "item",
+        "location": "Southern section",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "rock-blast",
+        "name": "TM - Rock Blast",
+        "kind": "item",
+        "location": "NW corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "iron",
+        "name": "Iron",
+        "kind": "item",
+        "location": "NE of entrance",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "West of entrance",
+        "quantity": null,
+        "requires": null,
+        "floor": "Guidance Chamber"
+      },
+      {
+        "id": "great-guidance",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "NE corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "Guidance Chamber"
+      },
+      {
+        "id": "dusk",
+        "name": "Dusk Stone",
+        "kind": "item",
+        "location": "NE corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "Guidance Chamber"
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "item",
+        "location": "North of movable rocks",
+        "quantity": null,
+        "requires": null,
+        "floor": "Guidance Chamber"
+      },
+      {
+        "id": "carbos",
+        "name": "Carbos",
+        "kind": "hidden",
+        "location": "Behind Rare Candy",
+        "quantity": null,
+        "requires": null,
+        "floor": "Guidance Chamber"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:mistralton-cave:hiker-hugh",
+        "name": "Hiker Hugh",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1056,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:mistralton-cave:hiker-clarke",
+        "name": "Hiker Clarke",
+        "team": [
+          {
+            "species": null,
+            "level": 34
+          }
+        ],
+        "listedReward": 1088,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "floor": "1F"
+      }
+    ],
+    "navigationNotes": [
+      "Surf access from Route 6; Flash reported to illuminate interior, not necessarily required for entry.",
+      "Separate 1F, 2F and Guidance Chamber; review Strength puzzle states.",
+      "Ignore inconsistent Pewter City infobox entry; cave is not Chargestone Cave."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-115",
+    "region": "Hoenn",
+    "name": "Route 115",
+    "source": {
+      "title": "Route 115 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_115",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_115",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Rustboro City",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Meteor Falls",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "item",
+        "location": "Rock south of falls exit",
+        "quantity": 1,
+        "requires": [
+          "Rock Smash"
+        ]
+      },
+      {
+        "id": "heal",
+        "name": "Heal Powder",
+        "kind": "item",
+        "location": "NW grove",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "heart",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "Beach just north of Cyndy",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "lum",
+        "name": "Lum Berry",
+        "kind": "item",
+        "location": "Northern muddy slope",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Bike"
+        ],
+        "note": "Source specifies Mach Bike; verify PokeMMO bike mechanics."
+      },
+      {
+        "id": "pp",
+        "name": "PP Up",
+        "kind": "item",
+        "location": "Path south of falls exit",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "Beach corner near Rustboro",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "hurricane",
+        "name": "TM - Hurricane",
+        "kind": "item",
+        "location": "Rock above trainer area",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:route-115:black-belt-nob",
+        "name": "Black Belt Nob",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 608,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "rematchStages": [
+          {
+            "stage": "After Norman",
+            "team": [
+              {
+                "species": null,
+                "level": 28
+              },
+              {
+                "species": null,
+                "level": 29
+              }
+            ],
+            "listedReward": 928
+          },
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              }
+            ],
+            "listedReward": 1152
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 44
+              },
+              {
+                "species": null,
+                "level": 43
+              },
+              {
+                "species": null,
+                "level": 44
+              },
+              {
+                "species": null,
+                "level": 43
+              },
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 45
+              }
+            ],
+            "listedReward": 1440
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-115:collector-hector",
+        "name": "Collector Hector",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:hoenn:route-115:psychic-marlene",
+        "name": "Psychic Marlene",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 432,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:hoenn:route-115:battle-girl-cyndy",
+        "name": "Battle Girl Cyndy",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 432,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "requires": [
+          "Surf"
+        ],
+        "rematchStages": [
+          {
+            "stage": "After Norman",
+            "team": [
+              {
+                "species": null,
+                "level": 27
+              },
+              {
+                "species": null,
+                "level": 28
+              },
+              {
+                "species": null,
+                "level": 27
+              }
+            ],
+            "listedReward": 672
+          },
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 35
+              },
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 37
+              }
+            ],
+            "listedReward": 888
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 44
+              },
+              {
+                "species": null,
+                "level": 46
+              },
+              {
+                "species": null,
+                "level": 45
+              }
+            ],
+            "listedReward": 1104
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-115:triathlete-kyra",
+        "name": "Triathlete Kyra",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1040,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:hoenn:route-115:black-belt-koichi",
+        "name": "Black Belt Koichi",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:hoenn:route-115:ninja-boy-jaiden",
+        "name": "Ninja Boy Jaiden",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 312,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:hoenn:route-115:expert-timothy",
+        "name": "Expert Timothy",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 39
+              },
+              {
+                "species": null,
+                "level": 38
+              },
+              {
+                "species": null,
+                "level": 38
+              },
+              {
+                "species": null,
+                "level": 39
+              },
+              {
+                "species": null,
+                "level": 39
+              }
+            ],
+            "listedReward": 1560
+          },
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 48
+              }
+            ],
+            "listedReward": 1920
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:route-115:psychic-alix",
+        "name": "Psychic Alix",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 624,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:hoenn:route-115:battle-girl-helene",
+        "name": "Battle Girl Helene",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 624,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      }
+    ],
+    "navigationNotes": [
+      "Early access limited; northern section requires Surf according to source.",
+      "Verify muddy slope movement and individual trainer positions."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-36",
+    "region": "Johto",
+    "name": "Route 36",
+    "source": {
+      "title": "Route 36 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_36",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_36&oldid=66611",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_36",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Violet City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 37",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "National Park",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 35",
+        "direction": "south",
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "name": "Ruins of Alph",
+        "direction": "south entrance approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "hard",
+        "name": "Hard Stone",
+        "kind": "gift",
+        "location": "Arthur on Thursday",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "rock-smash",
+        "name": "HM - Rock Smash",
+        "kind": "gift",
+        "location": "NPC near Sudowoodo",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "blu",
+        "name": "Blu Apricorn",
+        "kind": "item",
+        "location": "National Park gate tree",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "awakening",
+        "name": "Awakening",
+        "kind": "hidden",
+        "location": "Tree above grass, southwest tile",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "fire",
+        "name": "Fire Stone",
+        "kind": "gift",
+        "location": "Reported Alan phone-number gift",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Original-game phone mechanic may differ; verify before use."
+      },
+      {
+        "id": "pots",
+        "name": "Berry Pots",
+        "kind": "gift",
+        "location": "Reported Floria reward after Sudowoodo",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "oran",
+        "name": "Oran Berry",
+        "kind": "gift",
+        "location": "Reported Floria reward",
+        "quantity": 3,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "pecha",
+        "name": "Pecha Berry",
+        "kind": "gift",
+        "location": "Reported Floria reward",
+        "quantity": 3,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "NW of Sudowoodo near grove",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-36:psychic-mark",
+        "name": "Psychic Mark",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:johto:route-36:bird-keeper-justin",
+        "name": "Bird Keeper Justin",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:johto:route-36:school-kid-alan",
+        "name": "School Kid Alan",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 340,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      },
+      {
+        "id": "npc:johto:route-36:youngster-fernando",
+        "name": "Youngster Fernando",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify actual battle stage"
+      }
+    ],
+    "navigationNotes": [
+      "Sudowoodo junction is storyline gated; reported SquirtBottle/Plain Badge conditions require PokeMMO confirmation.",
+      "Original-game phone and Berry Pots claims flagged as uncertain."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-201",
+    "region": "Sinnoh",
+    "name": "Route 201",
+    "source": {
+      "title": "Route 201 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_201",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_201",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Twinleaf Town",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Sandgem Town",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Verity Lakefront",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-201:rival-barry",
+        "name": "Rival Barry",
+        "team": [
+          {
+            "species": null,
+            "level": 5
+          }
+        ],
+        "listedReward": 500,
+        "rematchListed": false,
+        "teamStatus": "Starter-dependent first battle; source lists all variants",
+        "rewardStatus": "Source-listed payout; verify actual battle stage",
+        "teamVariants": [
+          {
+            "starter": "Piplup",
+            "species": [
+              "Turtwig"
+            ]
+          },
+          {
+            "starter": "Turtwig",
+            "species": [
+              "Chimchar"
+            ]
+          },
+          {
+            "starter": "Chimchar",
+            "species": [
+              "Piplup"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "One-way ledges and tall-grass detour require separate movement review.",
+      "Source prose says no ordinary trainers; separate first rival battle table retained.",
+      "No fixed item checkpoints listed in reviewed page."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
   }
 ];
