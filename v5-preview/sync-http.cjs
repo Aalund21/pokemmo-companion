@@ -37,19 +37,22 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  const send=(status,value)=>{if(res.destroyed)return;res.writeHead(status,{...headers,...(status===429?{'Retry-After':'60'}:{}),...(status>=400?{Connection:'close'}:{})});res.end(JSON.stringify(value))};
  let acquired=false;try{
  if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))return send(403,{error:'Loopback only'});
+ if(!/^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?$/i.test(req.headers.host||''))return send(403,{error:'Loopback host required'});
  if(req.headers.origin||req.headers['sec-fetch-site'])return send(403,{error:'Browser transport not enabled'});
  const ip=req.socket.remoteAddress;if(!allow('ip:'+ip,ipLimit))return send(429,{error:'Request limit reached'});
  if(req.method==='GET'&&req.url==='/healthz')return send(200,{ok:true});
  const route=routes[req.method+' '+req.url];if(!route)return send(404,{error:'Not found'});
  if(route.sensitive&&!allow('recovery:'+ip,recoveryLimit))return send(429,{error:'Request limit reached'});
  let token=null;
- if(route.auth){const m=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'');if(!m)return send(401,{error:'Unauthorized'});token=m[1];if(!allow('credential:'+digest(token),credentialLimit))return send(429,{error:'Request limit reached'})}
+ if(route.auth){const m=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'');if(!m)return send(401,{error:'Unauthorized'});token=m[1];if(!allow('credential:'+digest(token),credentialLimit))return send(429,{error:'Request limit reached'});storage.authorize(token)}
  if(inflight>=maxInflight)return send(429,{error:'Request limit reached'});inflight++;acquired=true;
  const b=route.body?await body(req,route.large?LARGE:SMALL,route.body):null;
  if(!route.body&&(req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0))return send(400,{error:'Unexpected request body'});
  const result=route.run(token,b);send(200,{result});
  }catch(e){const codes={INVALID:400,UNAUTHORIZED:401,NOT_FOUND:404,CONFLICT:409,LIMIT:429,TOO_LARGE:413};const status=codes[e.code]||500;send(status,{error:status===500?'Internal error':e.code==='UNAUTHORIZED'?'Unauthorized':e.message})}finally{if(acquired)inflight--}
  });
+ // Reject Expect: 100-continue rather than invite a body before authentication.
+ server.on('checkContinue',(req,res)=>{res.writeHead(417,{...headers,Connection:'close'});res.end(JSON.stringify({error:'Expect not supported'}))});
  return server;
 }
 module.exports={createSyncHttp,limiter};

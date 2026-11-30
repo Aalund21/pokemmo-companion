@@ -111,3 +111,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.174
 - 0.173 CI passed. Added isolated loopback synchronization HTTP transport and bounded rate/request limits. Real HTTP regression tests cover isolation, stale writes, enrollment, revocation, request validation and throttling. No browser network permissions, deployed endpoints or private server changes.
+
+## Checkpoint 0.175
+- Added pre-body authentication, loopback Host validation, Expect rejection and real HTTP recovery regressions. Existing database operations still reauthorize inside transactions. No external listener or live integration. Tests pending.

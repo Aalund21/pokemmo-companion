@@ -37,6 +37,7 @@ function openSync(file,{clock=Date.now,maxAccounts=100,maxDevices=10,tokenLifeti
  // It restores access to ciphertext, not the independently held encryption passphrase.
  function issueRecovery(token){return tx(()=>{const d=auth(token),code=opaque();db.prepare('INSERT INTO recovery(account_id,digest) VALUES(?,?) ON CONFLICT(account_id) DO UPDATE SET digest=excluded.digest').run(d.account_id,hash(code));return {code}})}
  function recover(code,name,confirmed){return tx(()=>{if(confirmed!==true)fail('INVALID','Confirm replacement of all existing device access');if(typeof code!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(code))fail('UNAUTHORIZED','Invalid recovery credential');const r=db.prepare('SELECT account_id FROM recovery WHERE digest=?').get(hash(code));if(!r)fail('UNAUTHORIZED','Invalid recovery credential');name=label(name);db.prepare('DELETE FROM devices WHERE account_id=?').run(r.account_id);db.prepare('DELETE FROM enrollments WHERE account_id=?').run(r.account_id);const result=mint(r.account_id,name),next=opaque();db.prepare('UPDATE recovery SET digest=? WHERE account_id=?').run(hash(next),r.account_id);return {...result,recoveryCode:next}})}
- return {provision,addDevice,listDevices,revoke,rotate,get,write,enrollment,redeem,cancelEnrollments,issueRecovery,recover,close:()=>db.close()};
+ function authorize(token){return tx(()=>{auth(token);return true})}
+ return {authorize,provision,addDevice,listDevices,revoke,rotate,get,write,enrollment,redeem,cancelEnrollments,issueRecovery,recover,close:()=>db.close()};
 }
 module.exports={openSync};

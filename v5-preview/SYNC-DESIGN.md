@@ -13,3 +13,6 @@ SQLite now supports 256-bit random enrollment tickets (10-minute lifetime, singl
 
 ## 0.174 loopback HTTP transport
 `sync-http.cjs` exposes a test-only loopback HTTP server factory, strict request schemas, bounded JSON requests, per-IP and per-credential fixed-window throttling, separate recovery/enrollment attempt limits and concurrent request cap. Refuses browser origins/fetch metadata; no CORS, cookies, public account creation, external bind entry point or production deployment. Tests exercise real local HTTP against temporary SQLite databases. These are single-process prototype limits, not distributed production rate limiting; TLS, proxy trust, pre-body authenticated request quota, browser credential UX and security review remain required.
+
+## 0.175 transport hardening
+Added pre-body credential authentication (storage operations still reauthorize transactionally), literal loopback Host validation, rejection of Expect: 100-continue, and HTTP recovery regression including stale authorization and preservation of ciphertext. Still loopback/test-only. Browser and public proxy access are intentionally disabled; no production TLS or distributed throttling yet.
