@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-215",
+  "region": "Sinnoh",
+  "name": "Route 215",
+  "source": {
+    "title": "Sinnoh Route 215 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_215",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_215",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 210",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Veilstone City",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "max-ether",
+      "name": "Max Ether",
+      "kind": "item",
+      "location": "Beyond first bridge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "payback",
+      "name": "TM - Payback",
+      "kind": "gift",
+      "location": "Black Belt near second bridge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Middle of raised land between second and third bridges",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "fist-plate",
+      "name": "Fist Plate",
+      "kind": "item",
+      "location": "Beyond Gregory",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Past fourth bridge below first berry patch",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Northeast of largest grass patch",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Southern edge of largest grass patch",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "air-slash",
+      "name": "TM - Air Slash",
+      "kind": "item",
+      "location": "South of largest grass patch",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "Bare ground beyond Scott",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Below ledge beyond Scott",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-215:ruin-maniac-clavin",
+      "name": "Ruin Maniac Clavin",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1104,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-215:jogger-craig",
+      "name": "Jogger Craig",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Morning only per source; verify."
+    },
+    {
+      "id": "npc:sinnoh:route-215:black-belt-derek",
+      "name": "Black Belt Derek",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-215:black-belt-gregory",
+      "name": "Black Belt Gregory",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-215:black-belt-nathaniel",
+      "name": "Black Belt Nathaniel",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-215:jogger-scott",
+      "name": "Jogger Scott",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Morning only per source; verify."
+    },
+    {
+      "id": "npc:sinnoh:route-215:ace-trainer-dennis",
+      "name": "Ace Trainer Dennis",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-215:ace-trainer-maya",
+      "name": "Ace Trainer Maya",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Rainy hills joined by bridges; Cut detours for optional items; berry patch near fourth bridge."
+  ],
+  "coverage": {
+    "items": "Ten source-listed item rows; exact tiles unknown",
+    "trainers": "Eight initial trainers, morning restrictions retained; rematch teams unknown"
+  }
+}
