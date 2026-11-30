@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-9",
+  "region": "Kanto",
+  "name": "Route 9",
+  "source": {
+    "title": "Take Down — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Take_Down",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Take_Down",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 10",
+      "direction": "connection reported by Route 10 source",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "take-down",
+      "name": "TM - Take Down",
+      "kind": "item",
+      "location": "Southern path",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Area page access denied; item acquisition page supplies one checkpoint. Adjacent routes and trainer table need review."
+  ],
+  "coverage": {
+    "items": "Partial source review; further checkpoints unknown",
+    "trainers": "Partial source review; further battles unknown"
+  }
+}
