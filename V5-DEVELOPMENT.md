@@ -183,3 +183,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.198
 - Added encrypted portable-file transfer bridge in isolated browser harness: local decrypt/review, exact-envelope consent binding, versioned encrypted upload, passphrase-verified retrieval. Chromium workflow tests a synthetic backup round trip and wrong-passphrase rejection; no actual user data or deployed service. Tests pending.
+
+## Checkpoint 0.199
+- 0.198 CI passed. Added conservative section-level merge plan and explicit choice builder, optional baseline suggestions, deletion/presence handling, exact choice coverage, immutable inputs and validation. Synthetic tests cover independent crop/task changes and conflicting same-section changes. No automatic writes or live synchronization.

@@ -7,6 +7,34 @@ async function digest(x,c=globalThis.crypto){P.guard(x);if(!c?.subtle)throw Erro
 async function fingerprint(p,c){P.validate(p);return digest({trainer:p.trainer,profile:p.profile,official:p.official},c)}
 async function compare(local,remote,c){P.validate(local);P.validate(remote);if(local.trainer!==remote.trainer)throw Error('Compare matching trainer identities only');const sections=[];for(const k of [...new Set([...Object.keys(local.profile),...Object.keys(remote.profile)])].sort()){if(k==='v4'){if(Object.hasOwn(local.profile,k)!==Object.hasOwn(remote.profile,k))sections.push(['profile.v4 (presence)',Object.hasOwn(local.profile,k)?true:undefined,Object.hasOwn(remote.profile,k)?true:undefined]);const a=local.profile.v4||{},b=remote.profile.v4||{};for(const j of [...new Set([...Object.keys(a),...Object.keys(b)])].sort())sections.push(['profile.v4.'+j,a[j],b[j]])}else sections.push(['profile.'+k,local.profile[k],remote.profile[k]])}for(const k of ['owned','encounters'])sections.push(['official.'+k,local.official[k],remote.official[k]]);const rows=[];for(const [section,a,b] of sections){const status=a===undefined?(b===undefined?'unchanged':'remote only'):b===undefined?'local only':await digest(a,c)===await digest(b,c)?'unchanged':'different';rows.push({section,status})}return {same:await fingerprint(local,c)===await fingerprint(remote,c),rows}}
 function plan({baseline=null,local,remoteVersion,remote,remoteDeleted=false}){if(!validDigest(local)||!Number.isSafeInteger(remoteVersion)||remoteVersion<0||typeof remoteDeleted!=='boolean'||(remote===null?!((remoteVersion===0&&!remoteDeleted)||(remoteVersion>0&&remoteDeleted)):!validDigest(remote)||remoteVersion===0||remoteDeleted))throw Error('Invalid sync comparison');if(baseline!==null&&(!Number.isSafeInteger(baseline.version)||baseline.version<1||baseline.version>remoteVersion||!validDigest(baseline.digest)))throw Error('Invalid baseline');if(baseline&&baseline.version===remoteVersion&&baseline.digest!==remote)throw Error('Remote version integrity mismatch');if(remote===local)return 'matching';if(remoteDeleted)return 'review-deletion';if(remoteVersion===0)return 'initial-upload-review';if(!baseline)return 'review-first-sync';if(local===baseline.digest)return 'review-remote-update';if(remote===baseline.digest)return 'review-local-update';return 'review-conflict'}
-return {fingerprint,compare,plan};
+
+// Section-level choices only. Never infer array identity, merge counters, or resurrect deleted records.
+function mergeInputs(local,remote,baseline){for(const p of [local,remote,...(baseline===null?[]:[baseline])]){P.validate(p);if(p.trainer!==local.trainer)throw Error('Merge matching trainer identities only');if(Object.keys(p).some(k=>!['format','version','trainer','createdAt','profile','official'].includes(k)))throw Error('Unsupported backup fields; retain the original files')} }
+const clone=x=>JSON.parse(JSON.stringify(x));
+const equal=(a,b)=>a===undefined||b===undefined?a===b:canonical(a)===canonical(b);
+function mergeSections(local,remote,baseline=null){
+ mergeInputs(local,remote,baseline);
+ const profiles=[local.profile,remote.profile,...(baseline?[baseline.profile]:[])],paths=[];
+ for(const k of [...new Set(profiles.flatMap(p=>Object.keys(p)))].sort()){
+ if(k==='v4'&&profiles.every(p=>Object.hasOwn(p,'v4'))){for(const j of [...new Set(profiles.flatMap(p=>Object.keys(p.v4)))].sort())paths.push(['profile','v4',j]);}
+ else paths.push(['profile',k]);
+ }
+ for(const k of ['owned','encounters'])paths.push(['official',k]);
+ if(paths.length>1000)throw Error('Too many profile sections for review');
+ const get=(p,path)=>path.reduce((x,k)=>x!==undefined&&Object.hasOwn(x,k)?x[k]:undefined,p);
+ return paths.map(path=>{const l=get(local,path),r=get(remote,path),b=baseline===null?undefined:get(baseline,path),same=equal(l,r),status=same?'unchanged':l===undefined?'remote only':r===undefined?'local only':'different';let suggestion=null;if(!same&&baseline!==null){if(equal(l,b))suggestion='remote';else if(equal(r,b))suggestion='local'}return {id:JSON.stringify(path),path,label:path.join(' / '),status,suggestion,localPresent:l!==undefined,remotePresent:r!==undefined};});
+}
+function buildMerge(local,remote,choices,{baseline=null,confirmed=false,now=Date.now()}={}){
+ if(confirmed!==true||!Array.isArray(choices)||!Number.isSafeInteger(now))throw Error('Explicitly confirm all differing section choices');
+ const rows=mergeSections(local,remote,baseline),different=rows.filter(r=>r.status!=='unchanged'),map=new Map();
+ for(const c of choices){if(!c||typeof c.id!=='string'||!['local','remote'].includes(c.side)||map.has(c.id)||Object.keys(c).length!==2)throw Error('Invalid or duplicate section choice');map.set(c.id,c.side)}
+ if(map.size!==different.length||different.some(r=>!map.has(r.id)))throw Error('Choose a copy for every differing section');
+ const result={format:local.format,version:local.version,trainer:local.trainer,createdAt:new Date(now).toISOString(),profile:{},official:{}};
+ for(const row of rows){const src=map.get(row.id)==='remote'?remote:local;let val=src,parent=result;for(const k of row.path.slice(0,-1)){val=Object.hasOwn(val,k)?val[k]:undefined;if(val===undefined)break;if(!Object.hasOwn(parent,k))parent[k]={};parent=parent[k]}const k=row.path.at(-1);if(val!==undefined&&Object.hasOwn(val,k))parent[k]=clone(val[k]);}
+ // A present but empty v4 is meaningful, including when both copies have no child keys.
+ if(!Object.hasOwn(result.profile,'v4')&&Object.hasOwn(local.profile,'v4')&&Object.hasOwn(remote.profile,'v4')&&rows.every(r=>r.path.length!==2||r.path[1]!=='v4'))result.profile.v4={};
+ P.validate(result);if(new TextEncoder().encode(JSON.stringify(result)).length>P.maxBytes)throw Error('Merged backup exceeds limit');return result;
+}
+return {fingerprint,compare,plan,mergeSections,buildMerge};
 })(typeof module!=='undefined'&&module.exports?require('./v5-portable.js'):V5Portable);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5SyncReview;
