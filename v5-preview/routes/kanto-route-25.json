@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-25",
+  "region": "Kanto",
+  "name": "Route 25",
+  "source": {
+    "title": "Kanto Route 25 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_25",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual entries transcribed from supplied desktop PDF; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_25",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 24",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Sea Cottage",
+      "direction": "east; interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "leppa",
+      "name": "Leppa Berry",
+      "kind": "hidden",
+      "location": "Three tiles east and two north of Franklin",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "secret-power",
+      "name": "TM - Secret Power",
+      "kind": "item",
+      "location": "Northwest of cuttable tree",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Cut or make Camper Flint move by challenging him; alternate path reported, exact trigger unverified."
+    },
+    {
+      "id": "oran",
+      "name": "Oran Berry",
+      "kind": "hidden",
+      "location": "Marked tile southwest of Chad",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "bluk",
+      "name": "Bluk Berry",
+      "kind": "hidden",
+      "location": "Marked tile northeast of Chad",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Two tiles south and six east of Sea Cottage entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ss-ticket",
+      "name": "S.S. Ticket",
+      "kind": "reward",
+      "location": "Help Bill restore his normal form in Sea Cottage",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-25:hiker-franklin",
+      "name": "Hiker Franklin",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 540,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:youngster-joey",
+      "name": "Youngster Joey",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 240,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:hiker-wayne",
+      "name": "Hiker Wayne",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 612,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:youngster-dan",
+      "name": "Youngster Dan",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:picnicker-kelsey",
+      "name": "Picnicker Kelsey",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 300,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:hiker-nob",
+      "name": "Hiker Nob",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 468,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:camper-flint",
+      "name": "Camper Flint",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 280,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:youngster-chad",
+      "name": "Youngster Chad",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-25:lass-haley",
+      "name": "Lass Haley",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Shrub maze and optional Cut detour. Southern express path returns to Cerulean via Route 24 one-way ledge. Bill's cottage is the S.S. Ticket story objective. Prose mentions Kevin and a Nugget, but neither is in this area's table; not added as fixed entries."
+  ],
+  "coverage": {
+    "items": "Supplied item table reviewed; exact tiles unverified",
+    "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved"
+  }
+}
