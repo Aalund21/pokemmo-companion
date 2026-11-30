@@ -348,6 +348,15 @@ async function pokemonWorkflow(page){
  await page.locator('#v5-travel-plan [name="badges"]').fill('4');
  await page.locator('#v5-travel-plan button').click();
  assert.ok((await page.locator('#content').innerText()).includes('Speak to the port Captain'));
+ await page.evaluate(()=>go(Object.keys(moduleTabs).find(m=>moduleTabs[m].includes('Video review')),'Video review'));
+ await page.locator('#v5-recognition-form [name="device"]').selectOption('iPhone');
+ await page.locator('#v5-recognition-form [name="weather"]').selectOption('Rain');
+ await page.locator('#v5-recognition-form [name="layout"]').fill('Synthetic layout');
+ await page.locator('#v5-recognition-form [name="layout"]').press('Tab');
+ await page.reload({waitUntil:'load'});
+ assert.equal(await page.locator('#v5-recognition-form [name="device"]').inputValue(),'iPhone');
+ assert.equal(await page.locator('#v5-recognition-form [name="weather"]').inputValue(),'Rain');
+ assert.equal(await page.locator('#v5-recognition-form [name="layout"]').inputValue(),'Synthetic layout');
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');

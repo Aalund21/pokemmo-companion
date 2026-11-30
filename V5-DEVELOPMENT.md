@@ -68,3 +68,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.160
 - Added regional travel prerequisite evaluator based on official support article (checked 2026-11-30), port directory for all five regions, first-change four-badge gate, starter/Mom return to previous region before port access, and Captain route when port access confirmed. Separate from tile-level pathfinding; no unverified arrival tiles or routes. Unit/browser tests added.
+
+## Checkpoint 0.161
+- 0.159 and 0.160 CI passed (46425380782, 46425555727). Added explicit PC/iPhone/iPad/Android/other recording context with viewport dimensions, layout/zoom, observed weather and season. Frame and bed-template matching now require identical context and preserve legacy templates separately; no automatic weather recognition or cross-device inference. Context preferences persist per trainer. Added synthetic tests. Existing 30-template total cap retained; actual recognition performance needs footage.
