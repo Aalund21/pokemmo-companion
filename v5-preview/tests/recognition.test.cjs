@@ -147,3 +147,7 @@ test('official berry identities include unpriced items and reject non-berries or
  const assert=require('node:assert/strict'),items=[{id:100,name:'Oran Berry'},{id:101,name:'Rare Berry'},{id:102,name:'Potion'}];
  assert.equal(A.identity('berry','Rare Berry',[],items).itemId,101);assert.equal(A.identity('berry','100',[],items).label,'Oran Berry');assert.equal(A.identity('berry','Unknown',[],items).key,'Unknown');assert.throws(()=>A.identity('berry','Potion',[],items),/official item/);assert.throws(()=>A.identity('berry','Oran Berry',[],[...items,{id:103,name:'Oran Berry'}]),/official item/);
 });
+
+test('official item and reviewed landmarks can be attached to exact atlas tiles without implying completion',()=>{
+ const assert=require('node:assert/strict'),M=require('../v5-atlas.js'),T=require('../v5-tile-path.js'),items=[{id:7,name:'Potion'}],map={id:'m',tileGrid:{...T.create(2,2),revision:'r'},markers:[]},r=A.typedReview({kind:'item',value:'7',seconds:1,sessionId:'s',reviewedAt:10000,region:[0,0,1,1],status:'Manual'},[],[],items),p=M.videoMarker(map,r,{col:1,row:0},items,true,A,T);assert.equal(p.label,'Potion');assert.equal(p.x,.75);assert.equal(p.collected,undefined);assert.equal(p.videoEvidence.revision,'r');assert.equal(A.identity('landmark','Trainer | Test').landmarkType,'Trainer');assert.throws(()=>M.videoMarker(map,r,{col:1,row:0},[],true,A,T),/official item/);assert.throws(()=>M.videoMarker({...map,markers:[p]},r,{col:1,row:0},items,true,A,T),/already linked/);
+});

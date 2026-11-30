@@ -269,3 +269,12 @@ test('overlapping section comparison reports conflicts and unknown tiles without
  assert.equal(r.overlap,4);assert.equal(r.agree,3);assert.equal(r.unknown,1);assert.equal(r.conflicts,0);assert.equal(r.status,'Insufficient reviewed overlap');
  const c=m('c',['blocked','grass','walk','walk','walk','walk']);assert.equal(A.sectionOverlap(a,c,{col:1,row:0},{col:0,row:0},T).conflicts,1);assert.throws(()=>A.sectionOverlap(a,{...b,floor:'2F'},{col:0,row:0},{col:0,row:0},T),/same named area/);
 });
+
+test('reviewed overlapping section bridges route between coordinate systems and invalidate on conflict',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),m=(id)=>({id,region:'Unova',title:'A',floor:'1F',tileGrid:{...T.create(3,2),revision:'r',cells:Array(6).fill('walk'),portals:[{col:1,row:0,kind:'Portal',label:'shared'}]}}),a=m('a'),b=m('b'),p={col:1,row:0},links=A.makeSectionLinks(a,b,p,p,T,[],'Same visible tile',true,false);
+ assert.equal(links.length,1);assert.equal(T.multiFind([a,b],links,{mapId:'a',col:0,row:0},{mapId:'b',col:2,row:0}).status,'Connected');assert.notEqual(T.multiFind([a,b],links,{mapId:'b',col:2,row:0},{mapId:'a',col:0,row:0}).status,'Connected');
+ const changed={...b,tileGrid:{...b.tileGrid,cells:['blocked',...b.tileGrid.cells.slice(1)]}};assert.equal(T.sectionLinkValid(links[0],a,changed),false);assert.notEqual(T.multiFind([a,changed],links,{mapId:'a',col:0,row:0},{mapId:'b',col:2,row:0}).status,'Connected');assert.throws(()=>A.makeSectionLinks(a,b,p,p,T,links,'duplicate',true),/duplicate/);
+});
+test('movement trace keeps observed gaps and flags directional inconsistencies',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),m={id:'a',tileGrid:{...T.create(4,1),revision:'r',cells:['west','walk','unknown','walk']}},points=[{seconds:1,col:0,row:0},{seconds:2,col:1,row:0},{seconds:5,col:3,row:0},{seconds:6,col:3,row:0}],r=A.movementTrace(m,'s',points,T);assert.deepEqual([r.adjacent,r.gaps,r.stationary,r.conflicts],[1,1,1,1]);assert.equal(r.transitions[0].direction,'East');assert.equal(r.transitions[1].direction,null);assert.throws(()=>A.movementTrace(m,'s',[points[1],points[0]],T),/chronological/);
+});

@@ -77,6 +77,18 @@ function identity(kind,raw,species=[],items=[]){
  const norm=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),v=String(raw??'').trim();
  if(!v||v.length>200)throw Error('Enter a valid observation identity');
  if(kind==='label'){if(v.length>100)throw Error('Label is too long');return {kind,key:v,label:v,input:v}}
+ if(kind==='item'){
+  if(norm(v)==='unknown')return {kind,key:'Unknown',label:'Unknown',input:'Unknown'};
+  const hits=items.filter(x=>Number.isSafeInteger(x.id)&&x.id>=0&&typeof x.name==='string'&&(String(x.id)===v||norm(x.name)===norm(v)));
+  if(hits.length!==1)throw Error('Choose an exact official item name or ID, or Unknown');
+  const x=hits[0];return {kind,key:String(x.id),label:x.name,input:String(x.id),itemId:x.id};
+ }
+ if(kind==='landmark'){
+  const parts=v.split('|').map(x=>x.trim()),kinds=['NPC','Trainer','Entrance','Building','Pokémon Center','Healing station','PC','Mart','Transport','Fishing access','HM gate','Hidden item','Other'];
+  const type=kinds.find(x=>norm(x)===norm(parts[0]));
+  if(parts.length!==2||!type||!parts[1]||parts[1].length>80)throw Error('Use landmark category | reviewed name');
+  return {kind,key:JSON.stringify([type,parts[1]]),label:type+' · '+parts[1],input:type+' | '+parts[1],landmarkType:type,name:parts[1]};
+ }
  if(kind==='berry'){
   if(norm(v)==='unknown')return {kind,key:'Unknown',label:'Unknown',input:'Unknown'};
   const hits=items.filter(x=>Number.isSafeInteger(x.id)&&x.id>=0&&typeof x.name==='string'&&/ Berry$/i.test(x.name)&&(String(x.id)===v||norm(x.name)===norm(v)));

@@ -89,6 +89,17 @@ function corridor(maps,links,from,to){
  return {maps:maps.filter(m=>keep.has(m.id)),links:links.filter(l=>keep.has(l?.from?.mapId)&&keep.has(l?.to?.mapId)),reachable:f.has(to.mapId),ids:keep};
 }
 function earliestExpiry(a,b){return a==null?b??null:b==null?a:Math.min(a,b)}
+// A section bridge changes image coordinate systems, not physical position.
+function sectionLinkValid(l,a,b){
+ if(!l?.section)return true;
+ const s=l.section,g=a?.tileGrid,h=b?.tileGrid;
+ if(!g||!h||a.id===b.id||a.region!==b.region||a.title!==b.title||(a.floor||'')!==(b.floor||'')||l.kind||l.routeReference||!Array.isArray(l.requires)||l.requires.length||!Number.isInteger(s.dx)||!Number.isInteger(s.dy)||s.dx!==l.from.col-l.to.col||s.dy!==l.from.row-l.to.row||typeof s.note!=='string'||!s.note.trim()||s.note.length>500)return false;
+ const type=g.cells[l.from.row*g.cols+l.from.col],other=h.cells[l.to.row*h.cols+l.to.col];
+ if(type!==other||!['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','surf'].includes(type))return false;
+ const left=Math.max(0,s.dx),top=Math.max(0,s.dy),right=Math.min(g.cols,s.dx+h.cols),bottom=Math.min(g.rows,s.dy+h.rows);let agree=0;
+ for(let row=top;row<bottom;row++)for(let col=left;col<right;col++){const x=g.cells[row*g.cols+col],y=h.cells[(row-s.dy)*h.cols+col-s.dx];if(x==='unknown'||y==='unknown')continue;if(x!==y)return false;agree++}
+ return agree>=4;
+}
 function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
  const relevant=corridor(maps,links,from,to);maps=relevant.maps;links=relevant.links;if(maps.length>100||links.length>1000)throw Error('This connected route exceeds 100 relevant grids or 1,000 connections; select a nearer destination');
  const by=new Map(),offsets=[];let size=0;
@@ -97,12 +108,12 @@ function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncou
  const pass=(m,i)=>!m.risk.has(i)&&canTraverse(m.g.cells[i],m.abilities,avoidEncounters);
  const resolve=(p,portal=false)=>{const m=by.get(p?.mapId);if(!m)return null;try{const i=index(m.g,p);if(portal&&(p.revision!==(m.g.revision??null)||!m.g.portals.some(x=>x.col===p.col&&x.row===p.row&&x.kind===p.kind&&x.label===p.label)))return null;return {m,i,id:m.offset+i}}catch{return null}};
  const s=resolve(from),t=resolve(to);if(!s||!t)throw Error('Choose existing start and destination tiles');
- const adj=new Map();let stale=0,gated=0;
- for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id){stale++;continue}
+ const adj=new Map(),mapById=new Map(maps.map(m=>[m.id,m]));let stale=0,gated=0;
+ for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id||!sectionLinkValid(l,mapById.get(l.from.mapId),mapById.get(l.to.mapId))){stale++;continue}
  if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid transition requirements');
  const special=l.kind?specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter):null;
  if((special?.requires||l.requires).some(x=>!a.m.abilities.has(x.trim().toLowerCase()))||regional&&special?.kind==='Fly'&&!unlocked.flyMaps?.includes(b.m.id)||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
- if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:'Map transition',note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice()}})}
+ if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:l.section?'Section continuation':'Map transition',note:l.section?l.section.note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice()}})}
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
  const prev=new Int32Array(size);prev.fill(-2);prev[s.id]=-1;const q=[s.id],via=new Map();
  function locate(id){let lo=0,hi=offsets.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(offsets[mid].offset<=id)lo=mid;else hi=mid}const m=offsets[lo];return {m,i:id-m.offset}}
@@ -170,6 +181,6 @@ function rectangle(g,input){
 }
 function makePattern(g,input){validate(g);const {left,top,right,bottom}=input;index(g,{col:left,row:top});index(g,{col:right,row:bottom});const name=String(input.name||'').trim(),cols=right-left+1,rows=bottom-top+1;if(!name||name.length>80||cols<1||rows<1||cols*rows>400||input.confirmed!==true)throw Error('Confirm a named reviewed terrain pattern of up to 400 tiles');const cells=[];for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++)cells.push(g.cells[r*g.cols+c]);return {name,cols,rows,cells}}
 function stampPattern(g,pattern,input){validate(g);const {col,row}=input;if(input.confirmed!==true||!pattern||!Number.isInteger(pattern.cols)||!Number.isInteger(pattern.rows)||pattern.cols<1||pattern.rows<1||pattern.cols*pattern.rows>400||!Array.isArray(pattern.cells)||pattern.cells.length!==pattern.cols*pattern.rows||pattern.cells.some(x=>!types.includes(x)))throw Error('Confirm a valid reviewed terrain pattern');index(g,{col,row});index(g,{col:col+pattern.cols-1,row:row+pattern.rows-1});const cells=g.cells.slice(),changed=new Set();for(let r=0;r<pattern.rows;r++)for(let c=0;c<pattern.cols;c++){const v=pattern.cells[r*pattern.cols+c],i=(row+r)*g.cols+col+c;if(v==='unknown'||input.overwrite!==true&&cells[i]!=='unknown'||cells[i]===v)continue;cells[i]=v;changed.add(i)}const next={...g,cells};if(g.obstacles)next.obstacles=g.obstacles.filter(o=>!changed.has(index(g,o)));return {grid:validate(next),changed:changed.size}}
-return {corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+return {sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;

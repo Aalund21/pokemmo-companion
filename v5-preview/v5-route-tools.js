@@ -199,7 +199,7 @@ function portalCoverage(routes,maps,links,T){
   const a=byId.get(l.from?.mapId),b=byId.get(l.to?.mapId);
   try{T.validate(a.tileGrid);T.validate(b.tileGrid);if(!same(T.portalRef(a,l.from),l.from)||!same(T.portalRef(b,l.to),l.to))throw Error('Stale portal');}catch{stale.push({from:l.from?.mapId??null,to:l.to?.mapId??null,label:l.from?.label??''});continue}
   // Special crossings and transport do not prove an ordinary area entrance.
-  if(l.kind||a.id===b.id)continue;
+  if(l.kind||l.section||a.id===b.id)continue;
   const k=JSON.stringify([key(a.region,a.title),key(b.region,b.title)]),hits=pairs.get(k)||[];
   const terrain=(m,p)=>m.tileGrid.cells[p.row*m.tileGrid.cols+p.col],f=terrain(a,l.from),z=terrain(b,l.to),reviewed=x=>!['unknown','blocked'].includes(x)&&!T.terrain[x]?.complex;
   hits.push({index,pair:portalPairKey(l),from:l.from,to:l.to,terrain:[f,z],reviewed:reviewed(f)&&reviewed(z),requires:Array.isArray(l.requires)?l.requires:null,routeReference:l.routeReference??null});pairs.set(k,hits)
@@ -225,7 +225,7 @@ function throughPortals(maps,links,mapId,T){
   if(l.from?.mapId!==mapId&&l.to?.mapId!==mapId)continue;
   if(!valid(l)){stale.push(index);continue}
   if(l.from.mapId===mapId&&l.to.mapId===mapId){if(l.kind&&!['Fly','Teleport','Dig'].includes(l.kind))local.push(l);continue}
-  if(l.kind)continue;
+  if(l.kind||l.section)continue;
   const row={index,pair:portalPairKey(l),from:l.from,to:l.to,requires:l.requires.slice()};
   if(l.to.mapId===mapId)incoming.push(row);if(l.from.mapId===mapId)outgoing.push(row);
  }
@@ -251,6 +251,26 @@ function sectionOverlap(a,b,first,second,T){
  }
  return {dx,dy,overlap:(right-left)*(bottom-top),agree,unknown,conflicts,differences,status:conflicts?'Conflicting terrain':agree<4?'Insufficient reviewed overlap':'Compatible terrain candidate'};
 }
-return {throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+function makeSectionLinks(a,b,first,second,T,links,note,confirmed,reverse=false){
+ if(confirmed!==true||typeof note!=='string'||!note.trim()||note.length>500)throw Error('Confirm the same physical tile in both sections and describe evidence');
+ const q=sectionOverlap(a,b,first,second,T);if(q.status!=='Compatible terrain candidate')throw Error('Resolve overlapping terrain conflicts and review at least four matching tiles');
+ const from=T.portalRef(a,first),to=T.portalRef(b,second),link={from,to,requires:[],section:{dx:q.dx,dy:q.dy,note:note.trim()}};
+ if(!T.sectionLinkValid(link,a,b))throw Error('Choose matching reviewed ordinary terrain at marked shared tiles');
+ const next=[link,...(reverse===true?[{from:to,to:from,requires:[],section:{dx:-q.dx,dy:-q.dy,note:note.trim()}}]:[])];
+ if(links.length+next.length>1000||next.some(x=>links.some(l=>portalPairKey(l)===portalPairKey(x))))throw Error('Connection limit or duplicate directed pair');
+ return next;
+}
+function movementTrace(map,session,points,T){
+ const g=T.validate(map?.tileGrid);if(typeof session!=='string'||!session.trim()||session.length>120||!Array.isArray(points)||points.length<2||points.length>500)throw Error('Enter 2–500 observed positions from one recording');
+ const rows=points.map((p,i)=>{if(!Number.isFinite(p.seconds)||p.seconds<0||i&&p.seconds<=points[i-1].seconds||!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=g.cols||p.row>=g.rows)throw Error('Positions must be in bounds and strictly chronological');return {seconds:p.seconds,col:p.col,row:p.row}});
+ let adjacent=0,gaps=0,stationary=0,conflicts=0;const transitions=[];
+ for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i],dx=b.col-a.col,dy=b.row-a.row,d=Math.abs(dx)+Math.abs(dy),direction=d===1?(dx===1?'East':dx===-1?'West':dy===1?'South':'North'):null,terrain=g.cells[b.row*g.cols+b.col],origin=g.cells[a.row*g.cols+a.col];let status=d===0?'Stationary':d===1?'Adjacent observation':'Unobserved intermediate movement';
+ if(d===0)stationary++;else if(d===1)adjacent++;else gaps++;
+ if(d===1&&(['blocked','unknown'].includes(terrain)||['blocked','unknown'].includes(origin)||T.terrain[terrain]?.complex||T.terrain[origin]?.complex||['north','east','south','west'].includes(origin)&&origin!==direction.toLowerCase())){status='Terrain or direction needs review';conflicts++}
+ transitions.push({from:a,to:b,direction,status,terrain,requires:T.terrain[terrain]?.requires||[]});
+ }
+ return {session,mapId:map.id,revision:g.revision??null,points:rows,transitions,adjacent,gaps,stationary,conflicts};
+}
+return {makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

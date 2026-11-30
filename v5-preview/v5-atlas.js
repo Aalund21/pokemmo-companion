@@ -99,6 +99,14 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const tileGrid={...T.create(c.cols,c.rows),revision},m={id,owner,title:title.trim(),region,floor:floor.trim(),source:source.trim(),width:result.width,height:result.height,markers:[],path:[],tileGrid,reconstruction:{method:'Reviewed gameplay mosaic',revision,frameCount:frameTimes.length,frameTimes:frameTimes.slice(),calibration:{...c},coverage:result.coverage.map(x=>x.observed)}};
  validateReconstruction(m);return m;
 }
- return {validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+ function videoMarker(map,review,p,items,confirmed,R,T){
+ if(confirmed!==true||!map?.tileGrid||!review||review.method!=='Manual review'||!['item','landmark'].includes(review.identity?.kind))throw Error('Confirm a reviewed item or landmark on the actual map');
+ const g=T.validate(map.tileGrid),key=R.reviewKey(review),x=R.identity(review.identity.kind,review.identity.input,[],items);
+ if(x.key!==review.identity.key||x.key==='Unknown')throw Error('Identity unknown or changed');
+ if((map.markers||[]).some(m=>m.videoEvidence?.key===key))throw Error('This reviewed frame is already linked');
+ const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
+ return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
+}
+return {videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
