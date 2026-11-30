@@ -1,0 +1,20 @@
+# Private beta — checkpoint 0.150
+
+This is a testing candidate, not a production release. Checkpoint 0.149 passed the development Actions workflow; 0.150 must receive its own successful run. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
+
+## Launch on Windows
+1. In your existing live app, export a progress backup. Keep official game exports and private map images outside GitHub.
+2. Download the v5-development branch ZIP from the repository (Code > Download ZIP), extract it, and open v5-preview.
+3. Double-click start-beta-windows.cmd (Python 3 required), or run `py -3 -m http.server 8765 --bind 127.0.0.1` in that folder. Keep the window open.
+4. Open http://127.0.0.1:8765/index.html on the same PC. This is a separate origin from production. Do not double-click index.html.
+5. Settings > Backup: restore a copy of your progress if desired. Settings > Game exports: import your original local exports. Keep originals; do not commit them.
+6. Settings > Beta testing: work through the checklist, save results, export beta feedback JSON to share after reviewing notes. Use a disposable trainer for restore/profile tests.
+7. Keep the same URL/port for subsequent sessions; browser storage is origin-specific. Stop the local server by closing its window or Ctrl+C.
+
+No external connection is required for the application. On another desktop OS run `python3 -m http.server 8765 --bind 127.0.0.1` from v5-preview. The launcher is intentionally loopback-only. It does not expose an unencrypted server on the LAN. Actual iPhone/iPad testing will require a separate approved secure local/HTTPS preview approach; the live site remains untouched.
+
+## Known limitations
+- Exact map geometry, trainer triggers, field obstacles, some berry times and video recognition accuracy need gameplay evidence.
+- No live GTL, Alpha feeds, cloud sync or push notifications. No Railway deployment.
+- Browser storage is not durable backup. Keep progress, encrypted trainer backup, separate atlas backup and original game exports.
+- No private assets, credentials, gameplay footage or game dumps should be committed. The feedback export contains only explicit checklist answers, build and export time, not trainer details or automatic snapshots.

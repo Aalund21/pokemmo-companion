@@ -1,4 +1,4 @@
-# PokeMMO Companion — v5 development preview 0.1
+# PokeMMO Companion — v5 development preview
 
 This is an **unpublished development package**, not a replacement for the installed app. Do not upload to `main`, replace the live website, or deploy Railway. The isolated v5-development branch now exists. The source is staged under v5-preview/; GitHub Pages remains on main. The GitHub `main` snapshot was identified as commit `401e8ae825ad20c07366a06bf376bdc3773a6e47`; its `index.html` matched the saved v3 package by Git blob SHA. This preview builds on the separately saved v4.1 package, not an assumption that v4.1 is already published. 
 
@@ -38,3 +38,6 @@ JavaScript syntax checks passed. Node 22 successfully parsed the user's four str
 6. Add video recognition locally (user recordings only, opt-in server processing later), manual data fallback, competitive usage and leaderboard snapshots with source/month/tier; recommendations distinguish observed individual statistics from inferred joint builds. Do not rely on Showdown.
 7. Secure cross-device sync, encrypted backup and push notification service only after server permission, design review and user-approved deployment. GTL prices/history and Alpha notifications remain manual until reliable, permitted sources are identified. No live API assumptions or fabricated values.
 8. Accessibility and responsive design, accuracy tests, credits/license review, production migration and a consolidated release after approval. 
+
+## Current beta
+See [BETA-TESTING.md](BETA-TESTING.md) for the checkpoint 0.150 local launch and feedback checklist. The initial implementation history above is retained for reference; later checkpoints supersede its feature and testing descriptions.

@@ -30,3 +30,7 @@ This branch is an isolated development workspace. Do not merge into main or chan
 - Ambiguous TM/tutor records are excluded from acquisition matching; mixed Route 32 battle stages cannot register rematches from the reference alone.
 - Field access readiness audit, cross-catalog integrity report, startup restoration after all tabs register, map ID reconciliation for profile evidence on atlas restore.
 - Remaining independent work: expand every missing community reference, verify data and story prerequisites, implement broader browser coverage, improve large-atlas backup and performance. Actual gameplay capture, private reference exports, iOS/iPad testing and integration permission are separate blockers. Do not declare release-ready on synthetic tests alone.
+
+## Checkpoint 0.150 — private beta preparation
+- Added local Windows launcher, beta testing guide, per-trainer verification checklist, explicit privacy-minimal feedback export and unit tests.
+- Existing 0.149 GitHub Actions workflow passed (run 46330568639); 0.150 requires a new run. No merge/deploy, no new gameplay verification claimed.
