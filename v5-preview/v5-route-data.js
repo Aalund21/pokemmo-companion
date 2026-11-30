@@ -16168,7 +16168,8 @@ const V5Routes=[
       "license": "CC BY 4.0 (text only, unless otherwise noted)",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "changes": "Structured factual reference; independently phrased notes; no images.",
-      "authority": "community wiki"
+      "authority": "community wiki",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     "map": {
       "status": "external-reference-only",
@@ -16197,14 +16198,1940 @@ const V5Routes=[
         "requires": null
       }
     ],
-    "items": [],
-    "trainers": [],
+    "items": [
+      {
+        "id": "mail",
+        "name": "Grass Mail",
+        "kind": "gift",
+        "location": "Exact tile not stated",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "apricorn",
+        "name": "Grn Apricorn",
+        "kind": "item",
+        "location": "Tree, exact tile unverified",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "item",
+        "location": "Across pond north of tree",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "kind": "item",
+        "location": "East of Irwin among trees",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "payback",
+        "name": "TM - Payback",
+        "kind": "item",
+        "location": "South grass",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "air-cutter",
+        "name": "TM - Air Cutter",
+        "kind": "item",
+        "location": "SE corner beyond grass",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "hp-up",
+        "name": "HP Up",
+        "kind": "gift",
+        "location": "Southern gate after delivering Spearow with mail to Route 31",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-35:picnicker-kim",
+        "name": "Picnicker Kim",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:youngster-warren",
+        "name": "Youngster Warren",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": null,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:camper-elliot",
+        "name": "Camper Elliot",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:picnicker-brooke",
+        "name": "Picnicker Brooke",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 288,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:camper-ivan",
+        "name": "Camper Ivan",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 288,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:juggler-irwin",
+        "name": "Juggler Irwin",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 420,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:firebreather-walt",
+        "name": "Firebreather Walt",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 608,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:policeman-dirk",
+        "name": "Policeman Dirk",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 800,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:bug-catcher-arnie",
+        "name": "Bug Catcher Arnie",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-35:bird-keeper-bryan",
+        "name": "Bird Keeper Bryan",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 448,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
     "navigationNotes": [
-      "Gate guard's Spearow mail delivery is source-listed; verify exact quest behavior. Item and trainer tables not reviewed in this batch."
+      "Southern gate mail delivery; verify exact quest and return. Short path around pond and park entrance."
     ],
     "coverage": {
-      "items": "Selected source-listed items; in-game verification pending",
-      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+      "items": "Visible source table reviewed; unlabeled Surf row omitted, mail location unknown",
+      "trainers": "Ten source-listed trainers; species and tiles unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-24",
+    "region": "Kanto",
+    "name": "Route 24",
+    "source": {
+      "title": "Route 24 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_24",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_24",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Cerulean City",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 25",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 4",
+        "direction": "water approach",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Cerulean Cave",
+        "direction": "water approach",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "beat-up",
+        "name": "TM - Beat Up",
+        "kind": "item",
+        "location": "NW plateau, eastern edge",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pecha",
+        "name": "Pecha Berry",
+        "kind": "hidden",
+        "location": "NE plateau, approach from Route 25",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "gift",
+        "location": "Bridge reward after five battles",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-24:bug-catcher-cale",
+        "name": "Bug Catcher Cale",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 120,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "6 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              }
+            ],
+            "listedReward": 420
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-24:lass-ali",
+        "name": "Lass Ali",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 192,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "6 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 37
+              },
+              {
+                "species": null,
+                "level": 35
+              },
+              {
+                "species": null,
+                "level": 33
+              }
+            ],
+            "listedReward": 592
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-24:youngster-timmy",
+        "name": "Youngster Timmy",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "6 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 35
+              },
+              {
+                "species": null,
+                "level": 35
+              },
+              {
+                "species": null,
+                "level": 35
+              }
+            ],
+            "listedReward": 224
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-24:lass-reli",
+        "name": "Lass Reli",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "6 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 36
+              },
+              {
+                "species": null,
+                "level": 36
+              }
+            ],
+            "listedReward": 576
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-24:camper-ethan",
+        "name": "Camper Ethan",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 360,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "6 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 35
+              },
+              {
+                "species": null,
+                "level": 35
+              },
+              {
+                "species": null,
+                "level": 35
+              }
+            ],
+            "listedReward": 700
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-24:team-rocket-grunt",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-24:camper-shane",
+        "name": "Camper Shane",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 280,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-24:rival-gary",
+        "name": "Rival Gary",
+        "team": [
+          {
+            "species": "Rattata",
+            "level": 15
+          },
+          {
+            "species": "Abra",
+            "level": 16
+          },
+          {
+            "species": "Pidgey",
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1008,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "teamVariants": [
+          {
+            "starter": "Squirtle",
+            "species": [
+              "Rattata",
+              "Abra",
+              "Pidgey",
+              "Ivysaur"
+            ]
+          },
+          {
+            "starter": "Bulbasaur",
+            "species": [
+              "Rattata",
+              "Abra",
+              "Pidgey",
+              "Charmeleon"
+            ]
+          },
+          {
+            "starter": "Charmander",
+            "species": [
+              "Rattata",
+              "Abra",
+              "Pidgey",
+              "Wartortle"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Bridge battles, one-way eastern return path, and water access require tile review."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, not exhaustive or game-verified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:meteor-falls",
+    "region": "Hoenn",
+    "name": "Meteor Falls",
+    "source": {
+      "title": "Meteor Falls — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Meteor_Falls",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Meteor_Falls",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 114",
+        "direction": "cave entrance",
+        "requires": null
+      },
+      {
+        "name": "Route 115",
+        "direction": "cave exit",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "fang",
+        "name": "Dragon Fang",
+        "kind": "item",
+        "location": "Hill above Route 114 entrance",
+        "quantity": 1,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "moon",
+        "name": "Moon Stone",
+        "kind": "item",
+        "location": "Western hill",
+        "quantity": 1,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "stardust",
+        "name": "Stardust",
+        "kind": "item",
+        "location": "SE waterfall step",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "claw",
+        "name": "TM - Dragon Claw",
+        "kind": "item",
+        "location": "Back room",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Waterfall"
+        ],
+        "floor": "B1F"
+      },
+      {
+        "id": "fissure",
+        "name": "TM - Fissure",
+        "kind": "item",
+        "location": "NW of main room",
+        "quantity": 1,
+        "requires": [
+          "Surf",
+          "Waterfall"
+        ],
+        "floor": "1F"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:meteor-falls:old-couple-john-and-jay",
+        "name": "Old Couple John and Jay",
+        "team": [
+          {
+            "species": null,
+            "level": 39
+          },
+          {
+            "species": null,
+            "level": 39
+          }
+        ],
+        "listedReward": 1560,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 54
+              },
+              {
+                "species": null,
+                "level": 54
+              },
+              {
+                "species": null,
+                "level": 54
+              },
+              {
+                "species": null,
+                "level": 54
+              },
+              {
+                "species": null,
+                "level": 54
+              },
+              {
+                "species": null,
+                "level": 54
+              }
+            ],
+            "listedReward": 2160
+          }
+        ]
+      },
+      {
+        "id": "npc:hoenn:meteor-falls:dragon-tamer-nicolas",
+        "name": "Dragon Tamer Nicolas",
+        "team": [
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          }
+        ],
+        "listedReward": 1776,
+        "rematchListed": true,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 55
+              },
+              {
+                "species": null,
+                "level": 55
+              },
+              {
+                "species": null,
+                "level": 55
+              },
+              {
+                "species": null,
+                "level": 55
+              },
+              {
+                "species": null,
+                "level": 55
+              }
+            ],
+            "listedReward": 2640
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Separate the main chamber, upper chambers, basement rooms and Steven's room. Entry and deeper waterfall access are different."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, not exhaustive or game-verified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:eterna-forest",
+    "region": "Sinnoh",
+    "name": "Eterna Forest",
+    "source": {
+      "title": "Eterna Forest — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_Forest",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_Forest",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 205",
+        "direction": "two forest gates",
+        "requires": null
+      },
+      {
+        "name": "Old Chateau",
+        "direction": "northeast",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "antidote",
+        "name": "Antidote",
+        "kind": "item",
+        "location": "West step",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Main Path"
+      },
+      {
+        "id": "tree",
+        "name": "Big Tree",
+        "kind": "gift",
+        "location": "Girl outside forest",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "egg",
+        "name": "Chansey Egg",
+        "kind": "gift",
+        "location": "Cheryl after escort; free party slot",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Main Path"
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "item",
+        "location": "Outside mansion",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Old Chateau"
+      },
+      {
+        "id": "plate",
+        "name": "Insect Plate",
+        "kind": "hidden",
+        "location": "Mansion wall",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Old Chateau"
+      },
+      {
+        "id": "net",
+        "name": "Net Ball",
+        "kind": "item",
+        "location": "South step",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Main Path"
+      },
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "kind": "item",
+        "location": "NE step",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Main Path"
+      },
+      {
+        "id": "potion",
+        "name": "Potion",
+        "kind": "item",
+        "location": "SE step",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Main Path"
+      },
+      {
+        "id": "silver",
+        "name": "SilverPowder",
+        "kind": "item",
+        "location": "South step",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "soothe",
+        "name": "Soothe Bell",
+        "kind": "item",
+        "location": "Cut-tree area",
+        "quantity": 1,
+        "requires": [
+          "Cut"
+        ],
+        "floor": "Main Path"
+      },
+      {
+        "id": "amnesia",
+        "name": "TM - Amnesia",
+        "kind": "item",
+        "location": "East step",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Exterior"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:eterna-forest:bug-catcher-jack",
+        "name": "Bug Catcher Jack",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 208,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:lass-briana",
+        "name": "Lass Briana",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:psychic-lindsey",
+        "name": "Psychic Lindsey",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 544,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:psychic-elijah",
+        "name": "Psychic Elijah",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 544,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:bug-catcher-phillip",
+        "name": "Bug Catcher Phillip",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:bug-catcher-donald",
+        "name": "Bug Catcher Donald",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:psychic-kody",
+        "name": "Psychic Kody",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 544,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:sinnoh:eterna-forest:psychic-rachael",
+        "name": "Psychic Rachael",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 544,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Escort state changes battle format and healing. Moss Rock lies in the western forest. Ignore unrelated Pewter infobox entry."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, not exhaustive or game-verified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:castelia-city",
+    "region": "Unova",
+    "name": "Castelia City",
+    "source": {
+      "title": "Castelia City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 4",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Skyarrow Bridge",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "stone-leaf",
+        "name": "Leaf Stone",
+        "kind": "gift",
+        "location": "Scientist, Thumb Pier",
+        "quantity": null,
+        "requires": null,
+        "choiceGroup": "thumb-stone",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "stone-fire",
+        "name": "Fire Stone",
+        "kind": "gift",
+        "location": "Scientist, Thumb Pier",
+        "quantity": null,
+        "requires": null,
+        "choiceGroup": "thumb-stone",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "stone-water",
+        "name": "Water Stone",
+        "kind": "gift",
+        "location": "Scientist, Thumb Pier",
+        "quantity": null,
+        "requires": null,
+        "choiceGroup": "thumb-stone",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "outsider-5",
+        "name": "Wide Lens",
+        "kind": "gift",
+        "location": "Pokémon Center; 5 distinct outsider IDs",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "outsider-10",
+        "name": "Everstone",
+        "kind": "gift",
+        "location": "Pokémon Center; 10 distinct outsider IDs",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "outsider-20",
+        "name": "Zoom Lens",
+        "kind": "gift",
+        "location": "Pokémon Center; 20 distinct outsider IDs",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "outsider-30",
+        "name": "Choice Scarf",
+        "kind": "gift",
+        "location": "Pokémon Center; 30 distinct outsider IDs",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "outsider-40",
+        "name": "PP Max",
+        "kind": "gift",
+        "location": "Pokémon Center; 40 distinct outsider IDs",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "outsider-50",
+        "name": "Master Ball",
+        "kind": "gift",
+        "location": "Pokémon Center; 50 distinct outsider IDs",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "quick",
+        "name": "Quick Ball",
+        "kind": "gift",
+        "location": "Clerk, Battle Company",
+        "quantity": null,
+        "requires": null,
+        "floor": "47F"
+      },
+      {
+        "id": "timer",
+        "name": "Timer Ball",
+        "kind": "gift",
+        "location": "Clerk, Battle Company",
+        "quantity": null,
+        "requires": null,
+        "floor": "47F"
+      },
+      {
+        "id": "scope",
+        "name": "Scope Lens",
+        "kind": "gift",
+        "location": "Scientist, Battle Company",
+        "quantity": null,
+        "requires": null,
+        "floor": "47F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "SW of Battle Company floor",
+        "quantity": null,
+        "requires": null,
+        "floor": "47F"
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "Central Battle Company floor",
+        "quantity": null,
+        "requires": null,
+        "floor": "55F"
+      },
+      {
+        "id": "exp",
+        "name": "Exp. Share",
+        "kind": "gift",
+        "location": "Defeat Geoff",
+        "quantity": null,
+        "requires": null,
+        "floor": "55F",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "rest",
+        "name": "TM - Rest",
+        "kind": "gift",
+        "location": "Hiker in west building on Castelia Street",
+        "quantity": null,
+        "requires": null,
+        "floor": "11F"
+      },
+      {
+        "id": "studio-cheri",
+        "name": "Cheri Berry",
+        "kind": "gift",
+        "location": "Studio; show requested Pokémon type, one choice per day",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily",
+        "requirementsUnknown": true,
+        "note": "Shared daily choice; not five independent daily rewards."
+      },
+      {
+        "id": "studio-chesto",
+        "name": "Chesto Berry",
+        "kind": "gift",
+        "location": "Studio; show requested Pokémon type, one choice per day",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily",
+        "requirementsUnknown": true,
+        "note": "Shared daily choice; not five independent daily rewards."
+      },
+      {
+        "id": "studio-pecha",
+        "name": "Pecha Berry",
+        "kind": "gift",
+        "location": "Studio; show requested Pokémon type, one choice per day",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily",
+        "requirementsUnknown": true,
+        "note": "Shared daily choice; not five independent daily rewards."
+      },
+      {
+        "id": "studio-rawst",
+        "name": "Rawst Berry",
+        "kind": "gift",
+        "location": "Studio; show requested Pokémon type, one choice per day",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily",
+        "requirementsUnknown": true,
+        "note": "Shared daily choice; not five independent daily rewards."
+      },
+      {
+        "id": "studio-aspear",
+        "name": "Aspear Berry",
+        "kind": "gift",
+        "location": "Studio; show requested Pokémon type, one choice per day",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily",
+        "requirementsUnknown": true,
+        "note": "Shared daily choice; not five independent daily rewards."
+      },
+      {
+        "id": "flash",
+        "name": "HM - Flash",
+        "kind": "gift",
+        "location": "NPC by dumpster on Narrow Street",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "yache",
+        "name": "Yache Berry",
+        "kind": "gift",
+        "location": "Iris after Munna rescue",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "smoke",
+        "name": "Smoke Ball",
+        "kind": "item",
+        "location": "Plasma hideout after rescue",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "amulet",
+        "name": "Amulet Coin",
+        "kind": "gift",
+        "location": "Complete three dancer battles",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "attract",
+        "name": "TM - Attract",
+        "kind": "gift",
+        "location": "SE building on Route 4 street",
+        "quantity": null,
+        "requires": null,
+        "floor": "47F"
+      },
+      {
+        "id": "eviolite",
+        "name": "Eviolite",
+        "kind": "gift",
+        "location": "Scientist in NE building; 25 seen in Pokédex",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F",
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:castelia-city:clerk-ingrid",
+        "name": "Clerk Ingrid",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 760,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "47F"
+      },
+      {
+        "id": "npc:unova:castelia-city:clerk-clemens",
+        "name": "Clerk Clemens",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 760,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "47F"
+      },
+      {
+        "id": "npc:unova:castelia-city:scientist-randall",
+        "name": "Scientist Randall",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 912,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "47F"
+      },
+      {
+        "id": "npc:unova:castelia-city:clerk-warren",
+        "name": "Clerk Warren",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 680,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "47F"
+      },
+      {
+        "id": "npc:unova:castelia-city:clerk-alberta",
+        "name": "Clerk Alberta",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 720,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "47F"
+      },
+      {
+        "id": "npc:unova:castelia-city:clerk-ivan",
+        "name": "Clerk Ivan",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 800,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "55F"
+      },
+      {
+        "id": "npc:unova:castelia-city:scientist-samantha",
+        "name": "Scientist Samantha",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "55F"
+      },
+      {
+        "id": "npc:unova:castelia-city:scientist-steve",
+        "name": "Scientist Steve",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "55F"
+      },
+      {
+        "id": "npc:unova:castelia-city:clerk-wade",
+        "name": "Clerk Wade",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 1520,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "55F"
+      },
+      {
+        "id": "npc:unova:castelia-city:janitor-geoff",
+        "name": "Janitor Geoff",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 2000,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "55F"
+      },
+      {
+        "id": "npc:unova:castelia-city:dancer-mickey",
+        "name": "Dancer Mickey",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Central Plaza"
+      },
+      {
+        "id": "npc:unova:castelia-city:dancer-edmond",
+        "name": "Dancer Edmond",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Narrow Street"
+      },
+      {
+        "id": "npc:unova:castelia-city:dancer-raymond",
+        "name": "Dancer Raymond",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Unity Pier"
+      },
+      {
+        "id": "npc:unova:castelia-city:team-plasma-grunt",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 680,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Gym Street"
+      },
+      {
+        "id": "npc:unova:castelia-city:rival-bianca",
+        "name": "Rival Bianca",
+        "team": [
+          {
+            "species": "Herdier",
+            "level": 21
+          },
+          {
+            "species": "Munna",
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 1672,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Herdier",
+              "Munna",
+              "Pansear",
+              "Dewott"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Herdier",
+              "Munna",
+              "Panpour",
+              "Servine"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Herdier",
+              "Munna",
+              "Pansage",
+              "Pignite"
+            ]
+          }
+        ],
+        "note": "After Insect Badge"
+      }
+    ],
+    "navigationNotes": [
+      "Separate pier and building maps, including Battle Company elevator floors; no implied geometry."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, not exhaustive or game-verified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:driftveil-city",
+    "region": "Unova",
+    "name": "Driftveil City",
+    "source": {
+      "title": "Driftveil City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Driftveil_City&oldid=66145",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 6",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Driftveil Drawbridge",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Cold Storage",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "shell",
+        "name": "Shell Bell",
+        "kind": "gift",
+        "location": "House SE of Pokémon Center; more than 50 seen",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "sitrus",
+        "name": "Sitrus Berry",
+        "kind": "gift",
+        "location": "Held by trade Basculin Redeye",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "repeat",
+        "name": "Repeat Ball",
+        "kind": "gift",
+        "location": "Pokémon Center upper floor",
+        "quantity": 3,
+        "requires": null
+      },
+      {
+        "id": "heart-hidden",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "SE of sold-out market stall",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pearl",
+        "name": "Pearl",
+        "kind": "item",
+        "location": "SW market corner via west gate",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "item",
+        "location": "NW narrow path",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "fly",
+        "name": "HM - Fly",
+        "kind": "gift",
+        "location": "Bianca after battle",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "water",
+        "name": "Water Stone",
+        "kind": "item",
+        "location": "Lighthouse offshore",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "expert",
+        "name": "Expert Belt",
+        "kind": "gift",
+        "location": "Market NPC; level 30 Pokémon",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "heart-daily",
+        "name": "Heart Scale",
+        "kind": "gift",
+        "location": "House north of market; requested TM move",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily",
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:driftveil-city:motorcyclist-charles",
+        "name": "Motorcyclist Charles",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:driftveil-city:youngster-kyle",
+        "name": "Youngster Kyle",
+        "team": [
+          {
+            "species": null,
+            "level": 65
+          }
+        ],
+        "listedReward": 1040,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "note": "Postgame only"
+      },
+      {
+        "id": "npc:unova:driftveil-city:rival-bianca",
+        "name": "Rival Bianca",
+        "team": [
+          {
+            "species": "Herdier",
+            "level": 27
+          },
+          {
+            "species": "Musharna",
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 2204,
+        "rematchListed": false,
+        "teamStatus": "Unresolved species remain unknown; source-listed levels",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Herdier",
+              "Musharna",
+              "Simisear",
+              "Dewott"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Herdier",
+              "Musharna",
+              "Simipour",
+              "Servine"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Herdier",
+              "Musharna",
+              "Simisage",
+              "Pignite"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Market, move tutor and gym separate; confirm Cold Storage storyline gate."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints, not exhaustive or game-verified",
+      "trainers": "Source-listed battles; exact tiles and unresolved species require review"
     }
   }
 ];
