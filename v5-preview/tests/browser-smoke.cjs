@@ -359,6 +359,8 @@ async function pokemonWorkflow(page){
  assert.equal(await page.locator('#v5-recognition-form [name="layout"]').inputValue(),'Synthetic layout');
  assert.equal(await page.locator('#v5-align-batch').count(),1);
  assert.equal(await page.locator('#v5-align-batch-accept').count(),1);
+ assert.equal(await page.locator('#v5-align-audit').count(),1);
+ assert.equal(await page.locator('#v5-align-audit-export').count(),1);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');

@@ -74,3 +74,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.162
 - 0.161 CI passed (46426448730). Expanded screen/plot recognition templates from 30 to 240 globally, scoped by existing context/crop gates; terrain example cap unchanged. Added up-to-eight-frame local map alignment preview, stationary skip, conservative stop conditions, explicit review before committing candidate offsets, existing 24-frame mosaic cap retained. No automatic tile classification or gameplay operation. Synthetic tests; actual footage still required for accuracy and throughput.
+
+## Checkpoint 0.163
+- 0.162 CI passed (46427017493). Raised accepted frame cap from 24 to 48, retaining 512x512 coarse and 2.5M detailed pixel limits. Added accepted-mosaic coverage audit and private metadata export (no frame pixels), with single/repeated/conflicting/unknown observations. Guarded map reconstruction against changed recording context and stale batch preview after seek. Synthetic tests added. No claim of automatic tile classification, joined atlas sections, or verified game-map completeness.
