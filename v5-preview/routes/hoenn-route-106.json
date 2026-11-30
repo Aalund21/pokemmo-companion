@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-106",
+  "region": "Hoenn",
+  "name": "Route 106",
+  "source": {
+    "title": "Hoenn Route 106 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_106",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_106",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 105",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Granite Cave",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Dewford Town",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Beach one tile south and four east of first fisherman",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "poke-ball",
+      "name": "Poké Ball",
+      "kind": "hidden",
+      "location": "Westernmost tile behind Granite Cave entrance",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Northernmost rock near second fisherman",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "super-repel",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "Far western shoreline approaching from Route 105",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Beach and ocean approaches distinct. Trainer section inaccessible on follow-up retrieval."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unverified",
+    "trainers": "Partial: trainer table blocked"
+  }
+}
