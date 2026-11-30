@@ -284,6 +284,28 @@ function sectionNetwork(maps,links,rootId,T,confirmed){
  for(const p of parts){const col=p.col-left,row=p.row-top;offsets.push({mapId:p.id,col,row,revision:p.g.revision??null});for(let y=0;y<p.g.rows;y++)for(let x=0;x<p.g.cols;x++){const i=(row+y)*grid.cols+col+x,t=p.g.cells[y*p.g.cols+x];coverage[i]++;if(t==='unknown')continue;if(grid.cells[i]!=='unknown'&&grid.cells[i]!==t)throw Error('Conflicting terrain between connected sections');grid.cells[i]=t}}
  return {grid:T.validate(grid),coverage,coverageMeaning:'Number of source section bounds covering each tile',origin:{col:left,row:top},offsets,classified:grid.cells.filter(x=>x!=='unknown').length,uncovered:coverage.filter(x=>!x).length,unknown:grid.cells.filter(x=>x==='unknown').length};
 }
+// Bounded image/terrain registration at integer tile offsets; does not require portal markers.
+function sectionImageSearch(a,b,readA,readB,T){
+ if(!a||!b||a.id===b.id||a.region!==b.region||a.title!==b.title||(a.floor||'')!==(b.floor||''))throw Error('Choose two sections of the same area and floor');
+ const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid);
+ if(g.cells.length*h.cells.length>4000000)throw Error('Search exceeds four million tile pairs; use smaller sections or manual alignment');
+ const cache=(grid,read)=>grid.cells.map((_,i)=>{const s=read(i%grid.cols,Math.floor(i/grid.cols));if(s===null)return null;if(!Array.isArray(s)||s.length!==48||s.some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('Invalid tile image descriptor');return s});
+ const u=cache(g,readA),v=cache(h,readB),ranks=[];
+ for(let dy=1-h.rows;dy<g.rows;dy++)for(let dx=1-h.cols;dx<g.cols;dx++){
+  const left=Math.max(0,dx),top=Math.max(0,dy),right=Math.min(g.cols,dx+h.cols),bottom=Math.min(g.rows,dy+h.rows),area=(right-left)*(bottom-top);
+  if(area<8||area<Math.min(g.cells.length,h.cells.length)*.2)continue;
+  let sum=0,visible=0,agree=0,conflicts=0,anchor=null;const colors=new Set();
+  for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+   const i=y*g.cols+x,j=(y-dy)*h.cols+x-dx,s=u[i],t=v[j],k=g.cells[i],l=h.cells[j];
+   if(k!=='unknown'&&l!=='unknown'){if(k!==l)conflicts++;else agree++}
+   if(!s||!t)continue;let d=0;for(let n=0;n<48;n++)d+=Math.abs(s[n]-t[n]);sum+=d/(48*255);visible++;colors.add(s.filter((_,n)=>n%6===0).map(n=>Math.floor(n/32)).join(','));if(!anchor&&k!=='unknown'&&k===l)anchor={first:{col:x,row:y},second:{col:x-dx,row:y-dy}};
+  }
+  if(conflicts||visible<8||visible/area<.65||colors.size<3)continue;
+  ranks.push({dx,dy,error:sum/visible,visible,agree,area,distinct:colors.size,first:anchor?.first||{col:left,row:top},second:anchor?.second||{col:left-dx,row:top-dy}});
+ }
+ ranks.sort((a,b)=>a.error-b.error||b.visible-a.visible);const best=ranks[0],second=ranks[1];
+ return {status:!best?'No distinctive compatible overlap':best.error>.08?'No close image match':second&&second.error-best.error<.025?'Ambiguous overlap':'Image overlap candidate — manual review',total:ranks.length,candidates:ranks.slice(0,5)};
+}
 // Compare only reviewed, marked portal pairs with matching ordinary terrain.
 // Matching terrain is a candidate, never proof of the same physical tile.
 function sectionCandidates(a,b,T){
@@ -409,6 +431,6 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
