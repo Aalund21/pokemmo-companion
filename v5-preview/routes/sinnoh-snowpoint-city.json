@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:snowpoint-city",
+  "region": "Sinnoh",
+  "name": "Snowpoint City",
+  "source": {
+    "title": "Sinnoh Snowpoint City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Snowpoint_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Snowpoint_City&oldid=60850",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Snowpoint_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Acuity Lakefront",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Snowpoint Temple",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Snowpoint Gym",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Fight Area",
+      "direction": "port ferry; access conditions unknown",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Candice awards Icicle Badge; gym separate. Port provides transport to Fight Area according to source; story eligibility unverified. Source lists no wild encounters in city."
+  ],
+  "coverage": {
+    "items": "No item table on source; completeness unknown",
+    "trainers": "No city trainer table; gym and temple separate"
+  }
+}
