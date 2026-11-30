@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; paraphrased locations; no artwork.",
+    "changes": "Expanded from supplied desktop PDF; existing pickup IDs preserved; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -72,12 +72,181 @@
       ]
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-106:fisherman-ned",
+      "name": "Fisherman Ned",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-106:fisherman-elliot",
+      "name": "Fisherman Elliot",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 23
+            },
+            {
+              "species": null,
+              "level": 24
+            },
+            {
+              "species": null,
+              "level": 24
+            }
+          ],
+          "listedReward": 960
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 33
+            }
+          ],
+          "listedReward": 960
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            }
+          ],
+          "listedReward": 1680
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-106:swimmer-douglas",
+      "name": "Swimmer Douglas",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 192,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-106:swimmer-kyla",
+      "name": "Swimmer Kyla",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    }
+  ],
   "navigationNotes": [
-    "Beach and ocean approaches distinct. Trainer section inaccessible on follow-up retrieval."
+    "Beach and ocean approaches distinct. Exact trainer positions and swimming paths unverified."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",
-    "trainers": "Partial: trainer table blocked"
-  }
+    "trainers": "Four initial trainers and three Elliot rematch stages reviewed from supplied PDF"
+  },
+  "encounterSectors": [
+    {
+      "name": "Main waters",
+      "rowCount": 15,
+      "hordeRowCount": 3,
+      "methods": [
+        "Surfing",
+        "Old Rod",
+        "Good Rod",
+        "Super Rod"
+      ],
+      "surfLevels": [
+        27,
+        28
+      ],
+      "lure": [
+        {
+          "species": "Remoraid",
+          "level": 31,
+          "method": "Surfing"
+        }
+      ],
+      "hordeLevels": [
+        24,
+        26
+      ]
+    }
+  ]
 }
