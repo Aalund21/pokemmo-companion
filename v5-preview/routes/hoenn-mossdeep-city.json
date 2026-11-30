@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:mossdeep-city",
+  "region": "Hoenn",
+  "name": "Mossdeep City",
+  "source": {
+    "title": "Mossdeep City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 124",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 125",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 127",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Mossdeep Space Center",
+      "direction": "city building",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "beldum",
+      "name": "Beldum",
+      "kind": "gift",
+      "location": "Steven's house after Elite Four",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Pokémon gift, not bag item."
+    },
+    {
+      "id": "dive",
+      "name": "HM - Dive",
+      "kind": "gift",
+      "location": "Steven after Space Center event",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "king",
+      "name": "King's Rock",
+      "kind": "gift",
+      "location": "Boy by Steven's house",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "net",
+      "name": "Net Ball",
+      "kind": "item",
+      "location": "SE cliff",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rod",
+      "name": "Super Rod",
+      "kind": "gift",
+      "location": "Fisher east of gym",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "calm",
+      "name": "TM - Calm Mind",
+      "kind": "gift",
+      "location": "Tate and Liza reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "punch",
+      "name": "TM - DynamicPunch",
+      "kind": "gift",
+      "location": "Black Belt on SW shore",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
