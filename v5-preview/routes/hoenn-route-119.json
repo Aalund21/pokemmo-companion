@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-119",
+  "region": "Hoenn",
+  "name": "Route 119",
+  "source": {
+    "title": "Hoenn Route 119 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_119",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_119",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 118",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Fortree City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Weather Institute",
+      "direction": "building entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "hidden",
+      "location": "Flowers west of lower waterfall",
+      "quantity": 1,
+      "requires": [
+        "Bike"
+      ],
+      "note": "Source specifies Acro Bike; verify exact bike type."
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "West of rocky rise",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "full",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Grass clearing near Brent",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Grass east of river bend",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "fly",
+      "name": "HM - Fly",
+      "kind": "gift",
+      "location": "Rival battle reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Slope below institute",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf Stone",
+      "kind": "item",
+      "location": "Southern end of middle river",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "max-ether",
+      "name": "Max Ether",
+      "kind": "hidden",
+      "location": "Eastern bank at upper falls",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "mystic",
+      "name": "Mystic Water",
+      "kind": "item",
+      "location": "SE of northern bridge",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Beyond upper falls, NE end",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall",
+        "Bike"
+      ],
+      "note": "Acro Bike specified."
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Far end of bike path above falls",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall",
+        "Bike"
+      ],
+      "note": "Acro Bike specified."
+    },
+    {
+      "id": "razz",
+      "name": "Razz Berry",
+      "kind": "item",
+      "location": "Near Brent in first grass patch",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "repel",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "NE of first grass patch",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "wiki",
+      "name": "Wiki Berry",
+      "kind": "item",
+      "location": "NW of Chris",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-119:bug-catcher-kent",
+      "name": "Bug Catcher Kent",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bug-maniac-donald",
+      "name": "Bug Maniac Donald",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bug-catcher-greg",
+      "name": "Bug Catcher Greg",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bug-maniac-taylor",
+      "name": "Bug Maniac Taylor",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bug-catcher-doug",
+      "name": "Bug Catcher Doug",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 448,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bug-maniac-brent",
+      "name": "Bug Maniac Brent",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1456,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:fisherman-chris",
+      "name": "Fisherman Chris",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1160,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:pok-mon-ranger-catherine",
+      "name": "Pokémon Ranger Catherine",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 1920
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 2352
+        }
+      ],
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:pok-mon-ranger-jackson",
+      "name": "Pokémon Ranger Jackson",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 1920
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 2304
+        }
+      ],
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:parasol-lady-rachel",
+      "name": "Parasol Lady Rachel",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bird-keeper-phil",
+      "name": "Bird Keeper Phil",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:ninja-boy-takashi",
+      "name": "Ninja Boy Takashi",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 300,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:kindler-dayton",
+      "name": "Kindler Dayton",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:bird-keeper-hugh",
+      "name": "Bird Keeper Hugh",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Before Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:guitarist-fabian",
+      "name": "Guitarist Fabian",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "After Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:ninja-boy-yasu",
+      "name": "Ninja Boy Yasu",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 312,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "After Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:ninja-boy-hideo",
+      "name": "Ninja Boy Hideo",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 300,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "After Weather Institute clearance"
+    },
+    {
+      "id": "npc:hoenn:route-119:rival-brendan-may",
+      "name": "Rival Brendan / May",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": "Swellow",
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": "Pikachu",
+          "level": 30
+        }
+      ],
+      "listedReward": 1920,
+      "rematchListed": false,
+      "teamStatus": "Source-listed fourth rival battle variants",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Treecko",
+          "species": [
+            "Combusken",
+            "Swellow",
+            "Breloom",
+            "Wailord",
+            "Pikachu"
+          ]
+        },
+        {
+          "starter": "Torchic",
+          "species": [
+            "Marshtomp",
+            "Swellow",
+            "Breloom",
+            "Magcargo",
+            "Pikachu"
+          ]
+        },
+        {
+          "starter": "Mudkip",
+          "species": [
+            "Grovyle",
+            "Swellow",
+            "Wailord",
+            "Magcargo",
+            "Pikachu"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Separate tall grass, river and bike-only sections. Institute first-floor PC and rest service reported; confirm exact service tiles. Feebas special fishing tiles not inferred."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact positions unverified"
+  }
+}
