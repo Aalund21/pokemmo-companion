@@ -38,3 +38,7 @@ This branch is an isolated development workspace. Do not merge into main or chan
 - Corrected stale importer instructions and expanded beta checklist from 12 to 37 tests, preserving existing IDs.
 - Owner confirmed reference import, all six XML previews, three sprite categories and persistence after refresh/browser restart. No personal snapshots or game assets committed.
 - Berry growth/wilt audit now records owner verification; no automatic moisture claim.
+
+## Checkpoint 0.152
+- Added explicit owned-species positive evidence merge into manual Pokédex flags by exact base name, preserving historical and original-trainer flags. Unmatched forms remain unknown. No automatic OT claims.
+- Added manually selected offline text log keyword review, transient candidate lines and deduplicated reviewed event ledger. No actual game log grammar validated; no automatic tracker updates, network transmission or monitoring. Obtain redacted samples and authorization before expanding.
