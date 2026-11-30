@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-132",
+  "region": "Hoenn",
+  "name": "Route 132",
+  "source": {
+    "title": "Hoenn Route 132 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_132",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual entries transcribed from supplied desktop PDF; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_132",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 133",
+      "direction": "west; current-driven exit",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "item",
+      "location": "Western edge of southwest circular island via southern current",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "North half of northwest island via currents south of Gilbert's still-water area",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-132:swimmer-gilbert",
+      "name": "Swimmer Gilbert",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:swimmer-dana",
+      "name": "Swimmer Dana",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:fisherman-ronald",
+      "name": "Fisherman Ronald",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:black-belt-kiyo",
+      "name": "Black Belt Kiyo",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:expert-paxton",
+      "name": "Expert Paxton",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:cooltrainer-darcy",
+      "name": "Cooltrainer Darcy",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1584,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:expert-makayla",
+      "name": "Expert Makayla",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-132:expert-jonathan",
+      "name": "Expert Jonathan",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1584,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Source explicitly describes one-way westward travel from Pacifidlog toward Slateport. No outgoing east connection recorded; select current branch before entering. Exact current tile directions unknown."
+  ],
+  "coverage": {
+    "items": "Supplied item table reviewed; exact tiles unverified",
+    "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved"
+  }
+}
