@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-219",
+  "region": "Sinnoh",
+  "name": "Route 219",
+  "source": {
+    "title": "Sinnoh Route 219 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_219",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_219",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Sandgem Town",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 220",
+      "direction": "south; ocean approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Sandgem Beach extends south to a sandbar. Source prose describes two Tuber battles; item and trainer tables inaccessible on follow-up. Winter Lapras and lure Qwilfish listed; official import primary."
+  ],
+  "coverage": {
+    "items": "Partial: item table not retrieved",
+    "trainers": "Partial: source describes two Tubers; battle cards not retrieved"
+  }
+}
