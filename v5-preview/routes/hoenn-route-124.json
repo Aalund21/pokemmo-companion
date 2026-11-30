@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-124",
+  "region": "Hoenn",
+  "name": "Route 124",
+  "source": {
+    "title": "Route 124 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Route_124",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Route_124",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Lilycove City",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Mossdeep City",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 126",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "pearl-big",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Dark tile south of large dive spot near trader",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "blue",
+      "name": "Blue Shard",
+      "kind": "item",
+      "location": "SW surfaced enclosure via western dive spot",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Water Area 2"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "Seaweed clearing in west dive zone",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 2"
+    },
+    {
+      "id": "green",
+      "name": "Green Shard",
+      "kind": "hidden",
+      "location": "Western sandbar via paired dive spots",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 2"
+    },
+    {
+      "id": "heart-east",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Below dive spot nearest Mossdeep",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "heart-central",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Central dive spot dark tile",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "North of paired dive spots near trader",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "red-under",
+      "name": "Red Shard",
+      "kind": "hidden",
+      "location": "Northern central dive spot",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "red-surface",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "NW surface enclosure",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Water Area 1"
+    },
+    {
+      "id": "yellow",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "NE surface enclosure",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Water Area 1"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-124:swimmer-grace",
+      "name": "Swimmer Grace",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Route access reportedly follows Lilycove Aqua clearance. Shard trader offers evolution stones. Cached table only; remaining trainer records unavailable."
+  ],
+  "coverage": {
+    "items": "Partial source review; further checkpoints unknown",
+    "trainers": "Partial source review; further battles unknown"
+  }
+}
