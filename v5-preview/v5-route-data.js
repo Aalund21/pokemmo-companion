@@ -19487,5 +19487,1303 @@ const V5Routes=[
       "items": "Partial source review, additional items unknown",
       "trainers": "Partial source review, additional trainers unknown"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-5",
+    "region": "Unova",
+    "name": "Route 5",
+    "source": {
+      "title": "Unova Route 5 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Nimbasa City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Driftveil Drawbridge",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "ball",
+        "name": "Poké Ball",
+        "kind": "hidden",
+        "location": "East of Lois",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "zinc",
+        "name": "Zinc",
+        "kind": "item",
+        "location": "Dark grass above bridge",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "SW of Michael",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "Fence south side near bridge",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-5:preschooler-sarah",
+        "name": "Preschooler Sarah",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 104,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:preschooler-billy",
+        "name": "Preschooler Billy",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 104,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:baker-jenn",
+        "name": "Baker Jenn",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 840,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:harlequin-paul",
+        "name": "Harlequin Paul",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:dancer-brian",
+        "name": "Dancer Brian",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:artist-horton",
+        "name": "Artist Horton",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 1104,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:backpacker-lois",
+        "name": "Backpacker Lois",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:backpacker-micheal",
+        "name": "Backpacker Micheal",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-5:rival-cheren",
+        "name": "Rival Cheren",
+        "team": [
+          {
+            "species": "Tranquill",
+            "level": 24
+          },
+          {
+            "species": "Liepard",
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1976,
+        "rematchListed": false,
+        "teamStatus": "Source-listed starter variants",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Tranquill",
+              "Liepard",
+              "Pansage",
+              "Pignite"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Tranquill",
+              "Liepard",
+              "Pansear",
+              "Dewott"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Tranquill",
+              "Liepard",
+              "Panpour",
+              "Servine"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Drawbridge access reported after Elesa and two preschooler battles; confirm story gate. Trailer NPC buys selected ingredients."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact positions unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:valley-windworks",
+    "region": "Sinnoh",
+    "name": "Valley Windworks",
+    "source": {
+      "title": "Valley Windworks — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Valley_Windworks",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Valley_Windworks&oldid=61817",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Valley_Windworks",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 205",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "electirizer",
+        "name": "Electirizer",
+        "kind": "item",
+        "location": "Northern water",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "Exterior"
+      },
+      {
+        "id": "max-elixir",
+        "name": "Max Elixir",
+        "kind": "hidden",
+        "location": "Ground outside plant",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "potion",
+        "name": "Potion",
+        "kind": "item",
+        "location": "East of plant",
+        "quantity": 1,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "thunderbolt",
+        "name": "TM - Thunderbolt",
+        "kind": "item",
+        "location": "NE bank",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ],
+        "floor": "Exterior"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:valley-windworks:grunt-1",
+        "name": "Galactic Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 520,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Exterior"
+      },
+      {
+        "id": "npc:sinnoh:valley-windworks:grunt-2",
+        "name": "Galactic Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 520,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Interior"
+      },
+      {
+        "id": "npc:sinnoh:valley-windworks:grunt-3",
+        "name": "Galactic Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 440,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Interior"
+      },
+      {
+        "id": "npc:sinnoh:valley-windworks:commander-mars",
+        "name": "Commander Mars",
+        "team": [
+          {
+            "species": "Elekid",
+            "level": 15
+          },
+          {
+            "species": "Purugly",
+            "level": 16
+          }
+        ],
+        "listedReward": 1280,
+        "rematchListed": false,
+        "teamStatus": "Source-listed first battle",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Interior"
+      }
+    ],
+    "navigationNotes": [
+      "Locked power plant story access and Galactic occupation need separate states. Friday Drifloon claim is not assumed because ordinary encounter table also lists it. Incorrect Pewter infobox link omitted."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact positions unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:eterna-city",
+    "region": "Sinnoh",
+    "name": "Eterna City",
+    "source": {
+      "title": "Eterna City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Eterna_City&oldid=66147",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 205",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 211",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 206",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "bike",
+        "name": "Bicycle",
+        "kind": "gift",
+        "location": "Cycle shop after owner rescue",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "plate",
+        "name": "Draco Plate",
+        "kind": "hidden",
+        "location": "Statue vicinity",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "cut",
+        "name": "HM - Cut",
+        "kind": "gift",
+        "location": "Cynthia",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "moon",
+        "name": "Moon Stone",
+        "kind": "hidden",
+        "location": "Far NE",
+        "quantity": 1,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "Behind gym",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "grass-knot",
+        "name": "TM - Grass Knot",
+        "kind": "gift",
+        "location": "Gardenia reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "recycle",
+        "name": "TM - Recycle",
+        "kind": "gift",
+        "location": "Condominium resident",
+        "quantity": 1,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "retaliate",
+        "name": "TM - Retaliate",
+        "kind": "item",
+        "location": "NE tree",
+        "quantity": 1,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "togepi",
+        "name": "Togepi Egg",
+        "kind": "gift",
+        "location": "Cynthia near cycle shop",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:eterna-city:interviewers-roxy-oli",
+        "name": "Interviewers Roxy & Oli",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 3312,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "note": "Source lists Mon/Tue/Sat/Sun; verify schedule."
+      }
+    ],
+    "navigationNotes": [
+      "Exp. Share at south gate already recorded under Route 206; retain one checkpoint, not duplicate. Galactic building requires Cut; cycle shop reward follows rescue. Gym and headquarters need separate maps."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact positions unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:goldenrod-city",
+    "region": "Johto",
+    "name": "Goldenrod City",
+    "source": {
+      "title": "Goldenrod City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 34",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 35",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "antidote",
+        "name": "Antidote",
+        "kind": "hidden",
+        "location": "Department store box",
+        "quantity": 1,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "burn",
+        "name": "Burn Heal",
+        "kind": "item",
+        "location": "NE store basement",
+        "quantity": 1,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "item",
+        "location": "South of first Machoke",
+        "quantity": 1,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "kind": "hidden",
+        "location": "Large store box",
+        "quantity": 1,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "super-basement",
+        "name": "Super Potion",
+        "kind": "hidden",
+        "location": "Large store box",
+        "quantity": 1,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "ultra",
+        "name": "Ultra Ball",
+        "kind": "item",
+        "location": "SE basement",
+        "quantity": 1,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "bike",
+        "name": "Bicycle",
+        "kind": "gift",
+        "location": "Cycle shop owner",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "coin",
+        "name": "Coin Case",
+        "kind": "gift",
+        "location": "House north of Pokémon Center",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "fashion",
+        "name": "Fashion Case",
+        "kind": "gift",
+        "location": "SW underground entrance",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "gracidea",
+        "name": "Gracidea",
+        "kind": "gift",
+        "location": "House NE of gym; lead Shaymin",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "radio",
+        "name": "Radio Card",
+        "kind": "gift",
+        "location": "Radio Tower quiz",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Source quiz answers yes/yes/no/no/no; verify."
+      },
+      {
+        "id": "squirt",
+        "name": "SquirtBottle",
+        "kind": "gift",
+        "location": "Flower shop by gym",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "super-city",
+        "name": "Super Potion",
+        "kind": "hidden",
+        "location": "SE of Mart",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "attract",
+        "name": "TM - Attract",
+        "kind": "gift",
+        "location": "Whitney reward",
+        "quantity": 1,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "return",
+        "name": "TM - Return",
+        "kind": "gift",
+        "location": "Department store Sunday; high happiness",
+        "quantity": 1,
+        "requires": null,
+        "floor": "5F",
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift reported; not yet entered as item."
+    ],
+    "coverage": {
+      "items": "Partial source review; additional items unknown",
+      "trainers": "Partial source review; additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-13",
+    "region": "Kanto",
+    "name": "Route 13",
+    "source": {
+      "title": "Kanto Route 13 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_13",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_13",
+      "coordinates": null
+    },
+    "connections": [],
+    "items": [
+      {
+        "id": "pp",
+        "name": "PP Up",
+        "kind": "hidden",
+        "location": "Two tiles east of Trainer Tips sign",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-13:picnicker-alma",
+        "name": "Picnicker Alma",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:bird-keeper-sebastian",
+        "name": "Bird Keeper Sebastian",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:picnicker-susie",
+        "name": "Picnicker Susie",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:beauty-lola",
+        "name": "Beauty Lola",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:beauty-shelia",
+        "name": "Beauty Shelia",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1624,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:picnicker-valerie",
+        "name": "Picnicker Valerie",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 600,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:picnicker-gwen",
+        "name": "Picnicker Gwen",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 540,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:bird-keeper-robert",
+        "name": "Bird Keeper Robert",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 832,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:biker-jared",
+        "name": "Biker Jared",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-13:bird-keeper-perry",
+        "name": "Bird Keeper Perry",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 800,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Source search extract reviewed; adjacent route geometry and exact positions not reviewed."
+    ],
+    "coverage": {
+      "items": "Partial source review; additional items unknown",
+      "trainers": "Partial source review; additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-39",
+    "region": "Johto",
+    "name": "Route 39",
+    "source": {
+      "title": "Johto Route 39 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+      "coordinates": null
+    },
+    "connections": [],
+    "items": [
+      {
+        "id": "apricorn",
+        "name": "Grn Apricorn",
+        "kind": "item",
+        "location": "Tree by farm",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "natural",
+        "name": "TM - Natural Gift",
+        "kind": "gift",
+        "location": "Farmer's wife after healing Miltank",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "seal",
+        "name": "Seal Case",
+        "kind": "gift",
+        "location": "Farm girl after healing Miltank",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "attack",
+        "name": "X Attack",
+        "kind": "hidden",
+        "location": "NE pasture grass",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pp",
+        "name": "PP Up",
+        "kind": "hidden",
+        "location": "Western pasture grass",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "hidden",
+        "location": "Southern pasture by silo",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "drain",
+        "name": "TM - Drain Punch",
+        "kind": "item",
+        "location": "West of silo",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "nugget-phone",
+        "name": "Nugget",
+        "kind": "gift",
+        "location": "Reported Derek phone gift",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Original-game phone feature may differ."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-39:psychic-nelson",
+        "name": "Psychic Nelson",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 832,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-39:sailor-eugene",
+        "name": "Sailor Eugene",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 800,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-39:pok-fan-derek",
+        "name": "Pokéfan Derek",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1664,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-39:pok-fan-ruth",
+        "name": "Pokéfan Ruth",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1664,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-39:pok-fan-joshua",
+        "name": "Pokéfan Joshua",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 1472,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered trainer table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Farm milk sales and healing prerequisites require review. Cached source table only; no inferred directional connections."
+    ],
+    "coverage": {
+      "items": "Partial source review; additional items unknown",
+      "trainers": "Partial source review; additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:verdanturf-town",
+    "region": "Hoenn",
+    "name": "Verdanturf Town",
+    "source": {
+      "title": "Charm — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Charm",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Charm",
+      "coordinates": null
+    },
+    "connections": [],
+    "items": [
+      {
+        "id": "charm",
+        "name": "TM - Charm",
+        "kind": "gift",
+        "location": "Talk to girl",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Location confirmed by move acquisition page; town page unavailable. Additional rewards, trainers and outbound routes not reviewed."
+    ],
+    "coverage": {
+      "items": "Partial source review; additional items unknown",
+      "trainers": "Partial source review; additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-118",
+    "region": "Hoenn",
+    "name": "Route 118",
+    "source": {
+      "title": "Hoenn Route 118 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independently phrased location notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mauville City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 119",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 123",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims."
+    ],
+    "coverage": {
+      "items": "Partial source review; additional items unknown",
+      "trainers": "Partial source review; additional trainers unknown"
+    }
   }
 ];
