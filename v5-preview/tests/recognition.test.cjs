@@ -164,3 +164,15 @@ test('expanded template bank and candidate sequence safety',()=>{const A=require
 test('48-frame bounded reconstruction and coverage audit distinguish repeated and unknown pixels',()=>{const A=require('../v5-recognition.js'),a=require('node:assert/strict'),w=16,h=16,data=new Uint8ClampedArray(w*h*4);for(let i=0;i<data.length;i+=4){data[i]=30;data[i+3]=255}const frames=Array.from({length:48},(_,i)=>({width:w,height:h,data,x:i%2,y:i%2,seconds:i})),r=A.mosaicAudit(frames);a.equal(r.frameCount,48);a.equal(r.observed+r.unknown,17*17);a.equal(r.unknown,2);a.equal(r.repeated,r.observed);a.equal(r.conflicting,0);a.throws(()=>A.mosaicFrames([...frames,{...frames[0],seconds:49}]));a.equal(A.previewAlignmentStep(frames,{...frames[0],seconds:50}).status,'Frame limit reached');const second=new Uint8ClampedArray(data);second[0]=255;const x=A.mosaicAudit([{...frames[0]},{...frames[0],seconds:1,data:second}]);a.equal(x.conflicting,1);a.equal(x.consistent,255)});
 
 test('batch player location candidates share tile reads and never join recordings',()=>{const A=require('../v5-recognition.js'),a=require('node:assert/strict'),sig=Array(A.size*A.size*3).fill(100),samples=[{id:'b',sessionId:'s',seconds:2,signatures:Array(8).fill(sig)},{id:'a',sessionId:'s',seconds:1,signatures:Array(8).fill(sig)}],g={cols:4,rows:4},rect={left:0,top:0,right:3,bottom:3};let reads=0;const r=A.locatePositionBatch(samples,g,()=>{reads++;return sig},rect);a.deepEqual(r.map(x=>x.sample.id),['a','b']);a.ok(reads<=16);a.equal(r[0].result.status,'Insufficient distinctive terrain');a.throws(()=>A.locatePositionBatch([samples[0],{...samples[1],sessionId:'other'}],g,()=>sig,rect));a.throws(()=>A.locatePositionBatch([...samples,samples[0]],g,()=>sig,rect))});
+
+test('alignment uses only opaque overlap and rectangular searches respect both axes',()=>{
+ const a=require('node:assert/strict'),w=96,h=16,frame=(ox,oy)=>{const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const z=(((x+ox)*73856093)^((y+oy)*19349663))>>>0;data.set([z&255,(z>>>8)&255,(z>>>16)&255,255],(y*w+x)*4)}return data},first=frame(0,0),next=frame(4,2);
+ const r=A.alignFrames(first,next,{width:w,height:h,maxShift:15});a.equal(r.status,'Candidate');a.deepEqual([r.candidates[0].dx,r.candidates[0].dy],[4,2]);a.equal(r.candidates[0].error,0);
+ const masked=next.slice();for(let i=0;i<masked.length;i+=4)if((i/4)%w<80)masked[i+3]=0;
+ a.notEqual(A.alignFrames(first,masked,{width:w,height:h,maxShift:15}).status,'Candidate');
+ const blank=next.slice();for(let i=3;i<blank.length;i+=4)blank[i]=0;
+ a.equal(A.alignFrames(first,blank,{width:w,height:h,maxShift:15}).status,'Insufficient texture');
+ const frames=[{width:w,height:h,data:first,x:0,y:0,seconds:1},{width:w,height:h,data:first,x:0,y:0,seconds:2}];
+ a.equal(A.mosaicDrift(frames,{width:w,height:h,data:masked,seconds:3},4,2).status,'No independent overlap');
+ a.equal(A.previewAlignmentStep(frames.slice(0,1),{width:w,height:h,data:next,seconds:3}).status,'Candidate extension');
+});
