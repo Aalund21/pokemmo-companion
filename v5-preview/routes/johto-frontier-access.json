@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -47,5 +47,62 @@
   "coverage": {
     "items": "One listed hidden pickup",
     "trainers": "No trainer table in reviewed source"
-  }
+  },
+  "shopReferences": [
+    {
+      "name": "Pokémon MART",
+      "items": [
+        "Poké Ball",
+        "Great Ball",
+        "Potion",
+        "Super Potion",
+        "Antidote",
+        "Parlyz Heal",
+        "Awakening",
+        "Burn Heal",
+        "Ice Heal",
+        "Escape Rope",
+        "Repel"
+      ]
+    },
+    {
+      "name": "Pokémon MART",
+      "badges": 3,
+      "items": [
+        "Hyper Potion",
+        "Revive",
+        "Super Repel"
+      ]
+    },
+    {
+      "name": "Pokémon MART",
+      "badges": 5,
+      "items": [
+        "Ultra Ball",
+        "Max Repel",
+        "X Attack",
+        "X Special",
+        "X Defend",
+        "X Sp. Def",
+        "X Speed",
+        "X Accuracy",
+        "Dire Hit",
+        "Guard Spec."
+      ]
+    },
+    {
+      "name": "Pokémon MART",
+      "badges": 7,
+      "items": [
+        "Max Potion"
+      ]
+    },
+    {
+      "name": "Pokémon MART",
+      "badges": 8,
+      "items": [
+        "Full Restore"
+      ]
+    }
+  ]
 }

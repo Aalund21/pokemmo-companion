@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -32,5 +32,26 @@
   "coverage": {
     "items": "Shop inventory in notes; no fixed pickup table",
     "trainers": "Challenge explicitly unimplemented in source"
-  }
+  },
+  "shopReferences": [
+    {
+      "floor": "Lobby",
+      "name": "Pokémon MART",
+      "items": [
+        "Potion",
+        "Super Potion",
+        "Antidote",
+        "Parlyz Heal",
+        "Awakening",
+        "X Attack",
+        "X Special",
+        "Dire Hit",
+        "X Defend",
+        "X Sp. Def",
+        "Guard Spec.",
+        "X Speed",
+        "X Accuracy"
+      ]
+    }
+  ]
 }

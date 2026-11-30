@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual reference data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -24,13 +24,448 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Rock NW of Terry",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Wall north of B2F stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "NW corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "South end of bridge",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Rock near NE corner",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "max-ether",
+      "name": "Max Ether",
+      "kind": "hidden",
+      "location": "Rock NW of SE corner",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "timer-ball",
+      "name": "Timer Ball",
+      "kind": "item",
+      "location": "Under bridge in SE corner",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Rock in SW corner",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Rock west of Julia, SE of Protein",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "item",
+      "location": "Pit west of Julia",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "tm-stone-edge",
+      "name": "TM - Stone Edge",
+      "kind": "item",
+      "location": "East of Protein",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "South end of island NE of Julia",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "oval-stone",
+      "name": "Oval Stone",
+      "kind": "item",
+      "location": "Middle of long island NE of Julia",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "black-belt",
+      "name": "Black Belt",
+      "kind": "item",
+      "location": "East river bank north of ledge",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:challenger-s-cave:backpacker-toru",
+      "name": "Backpacker Toru",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:challenger-s-cave:ace-trainer-terry",
+      "name": "Ace Trainer Terry",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 2800,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:challenger-s-cave:ace-trainer-beverly",
+      "name": "Ace Trainer Beverly",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 2856,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:challenger-s-cave:veteran-shaun",
+      "name": "Veteran Shaun",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 3328,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:unova:challenger-s-cave:veteran-julia",
+      "name": "Veteran Julia",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 3328,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "B2F"
+    }
+  ],
   "navigationNotes": [
-    "Black Belt entrance guard allows access after defeating Elite Four and Team Plasma per source. Source item and trainer tables blocked on follow-up; no internal HM gates or exact paths inferred. Ignore unrelated Pewter City template link."
+    "Entry after Elite Four and Team Plasma per source. Flash assists dark cave navigation. B1F three branches connect upper/lower stairs and raised bridge to Nugget. B2F river splits sectors; Surf to east, bridges lead southwest; south stream accessible east of Julia. Exact tiles unverified."
   ],
   "coverage": {
-    "items": "Partial: follow-up table blocked",
-    "trainers": "Partial: follow-up table blocked"
-  }
+    "items": "14 fixed pickups; 36 separate phenomenon candidates",
+    "trainers": "Five cards"
+  },
+  "randomRewardPools": [
+    {
+      "id": "dust-cloud",
+      "kind": "Dust Cloud",
+      "verified": false,
+      "items": [
+        {
+          "name": "Fire Gem",
+          "rate": null
+        },
+        {
+          "name": "Steel Gem",
+          "rate": null
+        },
+        {
+          "name": "Water Gem",
+          "rate": null
+        },
+        {
+          "name": "Normal Gem",
+          "rate": null
+        },
+        {
+          "name": "Electric Gem",
+          "rate": null
+        },
+        {
+          "name": "Everstone",
+          "rate": null
+        },
+        {
+          "name": "Grass Gem",
+          "rate": null
+        },
+        {
+          "name": "Sun Stone",
+          "rate": null
+        },
+        {
+          "name": "Ice Gem",
+          "rate": null
+        },
+        {
+          "name": "Moon Stone",
+          "rate": null
+        },
+        {
+          "name": "Fighting Gem",
+          "rate": null
+        },
+        {
+          "name": "Fire Stone",
+          "rate": null
+        },
+        {
+          "name": "Poison Gem",
+          "rate": null
+        },
+        {
+          "name": "Water Stone",
+          "rate": null
+        },
+        {
+          "name": "Ground Gem",
+          "rate": null
+        },
+        {
+          "name": "Thunderstone",
+          "rate": null
+        },
+        {
+          "name": "Flying Gem",
+          "rate": null
+        },
+        {
+          "name": "Leaf Stone",
+          "rate": null
+        },
+        {
+          "name": "Psychic Gem",
+          "rate": null
+        },
+        {
+          "name": "Shiny Stone",
+          "rate": null
+        },
+        {
+          "name": "Bug Gem",
+          "rate": null
+        },
+        {
+          "name": "Dusk Stone",
+          "rate": null
+        },
+        {
+          "name": "Rock Gem",
+          "rate": null
+        },
+        {
+          "name": "Dawn Stone",
+          "rate": null
+        },
+        {
+          "name": "Ghost Gem",
+          "rate": null
+        },
+        {
+          "name": "Hard Stone",
+          "rate": null
+        },
+        {
+          "name": "Dragon Gem",
+          "rate": null
+        },
+        {
+          "name": "Oval Stone",
+          "rate": null
+        },
+        {
+          "name": "Dark Gem",
+          "rate": null
+        }
+      ]
+    },
+    {
+      "id": "possible-item-encounters",
+      "kind": "Phenomenon item encounters",
+      "verified": false,
+      "items": [
+        {
+          "name": "Health Wing",
+          "rate": null
+        },
+        {
+          "name": "Muscle Wing",
+          "rate": null
+        },
+        {
+          "name": "Resist Wing",
+          "rate": null
+        },
+        {
+          "name": "Genius Wing",
+          "rate": null
+        },
+        {
+          "name": "Clever Wing",
+          "rate": null
+        },
+        {
+          "name": "Swift Wing",
+          "rate": null
+        },
+        {
+          "name": "Pretty Wing",
+          "rate": null
+        }
+      ]
+    }
+  ]
 }

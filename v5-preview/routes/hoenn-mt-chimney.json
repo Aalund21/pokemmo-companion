@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual reference data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -29,13 +29,373 @@
       "requires": []
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "meteorite",
+      "name": "Meteorite",
+      "kind": "reward",
+      "location": "Machine at summit after Maxie defeat",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:mt-chimney:team-magma-grunt-a",
+      "name": "Team Magma Grunt A",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "First visit"
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:team-magma-grunt-b",
+      "name": "Team Magma Grunt B",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "First visit"
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:magma-admin-tabitha",
+      "name": "Magma Admin Tabitha",
+      "team": [
+        {
+          "species": "Golbat",
+          "level": 22,
+          "moves": [
+            "Wing Attack",
+            "Poison Fang",
+            "Hypnosis",
+            "Mega Drain"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": null
+        },
+        {
+          "species": "Mightyena",
+          "level": 23,
+          "moves": [
+            "Bite",
+            "Fire Fang",
+            "Thunder Fang",
+            "Ice Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": null
+        },
+        {
+          "species": "Torkoal",
+          "level": 24,
+          "moves": [
+            "Flame Wheel",
+            "Curse",
+            "Will-O-Wisp",
+            "Rock Slide"
+          ],
+          "ability": "Drought",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Numel",
+          "level": 22,
+          "moves": [
+            "Lava Plume",
+            "Bulldoze",
+            "Rock Tomb",
+            "Curse"
+          ],
+          "ability": "Simple",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "First visit",
+      "note": "Source lists a Super Potion."
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:maxie",
+      "name": "Maxie",
+      "team": [
+        {
+          "species": "Houndoom",
+          "level": 25,
+          "moves": [
+            "Incinerate",
+            "Snarl",
+            "Thunder Fang",
+            "Rock Smash"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Camerupt",
+          "level": 24,
+          "moves": [
+            "Flame Burst",
+            "Magnitude",
+            "Rock Tomb",
+            "Sunny Day"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Golbat",
+          "level": 24,
+          "moves": [
+            "Wing Attack",
+            "Crunch",
+            "Poison Fang",
+            "Steel Wing"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": null
+        },
+        {
+          "species": "Mightyena",
+          "level": 23,
+          "moves": [
+            "Bite",
+            "Fire Fang",
+            "Thunder Fang",
+            "Ice Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": null
+        },
+        {
+          "species": "Kadabra",
+          "level": 23,
+          "moves": [
+            "Psybeam",
+            "Shock Wave",
+            "Disable",
+            "Night Shade"
+          ],
+          "ability": "Synchronize",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1500,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "First visit",
+      "note": "Source card labels him Aqua Admin Maxie; class conflict unresolved."
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:expert-shelby",
+      "name": "Expert Shelby",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 860,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "Second visit",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 37
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 35
+            }
+          ],
+          "listedReward": 1480
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            }
+          ],
+          "listedReward": 1800
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:beauty-shirley",
+      "name": "Beauty Shirley",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1176,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "Second visit"
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:hiker-sawyer",
+      "name": "Hiker Sawyer",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 840,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "Second visit",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 1440
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            }
+          ],
+          "listedReward": 1800
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:beauty-melissa",
+      "name": "Beauty Melissa",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1176,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "Second visit"
+    },
+    {
+      "id": "npc:hoenn:mt-chimney:beauty-shelia",
+      "name": "Beauty Shelia",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1176,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "floor": "Second visit"
+    }
+  ],
   "navigationNotes": [
-    "Summit reached by cable car from Route 112; crater uphill, Jagged Pass south. Story battle and item tables not recovered on follow-up. No generic all-HM infobox requirements inferred."
+    "Cable car from Route 112; crater uphill, Jagged Pass downhill to Route 112 and Lavaridge. First visit Magma battles and Meteorite retrieval; second visit separate trainers. Exact tiles unverified."
   ],
   "coverage": {
-    "items": "Partial: follow-up table blocked",
-    "trainers": "Partial: follow-up table blocked"
+    "items": "One event pickup",
+    "trainers": "Nine cards, four later stages; two named teams"
   }
 }

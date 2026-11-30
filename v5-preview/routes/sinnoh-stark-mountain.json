@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -557,6 +557,6 @@
   ],
   "coverage": {
     "items": "22 visible rows with cumulative area requirements",
-    "trainers": "Partial: 13 complete cards; PDF clipped at Skylar heading, commander and later battles missing"
+    "trainers": "Partial: both supplied PDFs end at Skylar heading; 13 complete cards, remaining commander/later battles missing"
   }
 }

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:maniac-tunnel",
+  "region": "Sinnoh",
+  "name": "Maniac Tunnel",
+  "source": {
+    "title": "Maniac Tunnel — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Maniac_Tunnel",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Maniac_Tunnel",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 214",
+      "direction": "entrance",
+      "requires": null
+    },
+    {
+      "name": "Solaceon Ruins",
+      "direction": "upper chamber after 26 forms seen",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Three digging stages, originally Ruin Maniac Cave. Source describes 10–25 forms as intermediate stage and 26 seen opens passage to punctuation forms; Hippopotas frequency changes. PokeMMO gate unverified. No duplicate Rare Candy objective from Solaceon Ruins."
+  ],
+  "coverage": {
+    "items": "No items listed",
+    "trainers": "No trainer table"
+  }
+}

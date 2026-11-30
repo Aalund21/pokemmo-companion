@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual reference data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -34,14 +34,106 @@
       "requires": [],
       "requirementsUnknown": true,
       "note": "Source describes first gift; PokeMMO implementation unverified."
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Grass north of town",
+      "quantity": null,
+      "requires": null
     }
   ],
   "trainers": [],
   "navigationNotes": [
-    "Source describes train access from Gear Station without battle requirement, weekend trades, and lost-and-found rewards for seven-win subway streaks. Later reward list partially visible; not treated as implemented or fixed completion objectives. Follow-up table access denied."
+    "Train from Gear Station; no battle required per source. Depot Agent first gift Rare Candy; seven-win Subway streak rewards accumulate up to ten, implementation unverified. Weekend traders absent on Hyperspeed Train dialogue days; game clock unverified."
   ],
   "coverage": {
-    "items": "Partial: first gift in prose; repeatable reward candidates incomplete",
-    "trainers": "Partial: follow-up source blocked"
-  }
+    "items": "Two fixed rows; ten lost-and-found candidates and three voluntary trades",
+    "trainers": "No battle table in supplied PDF"
+  },
+  "randomRewardPools": [
+    {
+      "id": "lost-and-found",
+      "kind": "Battle Subway seven-win reward candidates",
+      "verified": false,
+      "items": [
+        {
+          "name": "Rare Candy",
+          "rate": null
+        },
+        {
+          "name": "Full Restore",
+          "rate": null
+        },
+        {
+          "name": "Max Revive",
+          "rate": null
+        },
+        {
+          "name": "Elixir",
+          "rate": null
+        },
+        {
+          "name": "Protein",
+          "rate": null
+        },
+        {
+          "name": "Iron",
+          "rate": null
+        },
+        {
+          "name": "Calcium",
+          "rate": null
+        },
+        {
+          "name": "Zinc",
+          "rate": null
+        },
+        {
+          "name": "Carbos",
+          "rate": null
+        },
+        {
+          "name": "HP Up",
+          "rate": null
+        }
+      ]
+    }
+  ],
+  "exchangeReferences": [
+    {
+      "id": "revive",
+      "name": "Revive",
+      "input": "2 Escape Ropes",
+      "npc": "Weekend trader",
+      "location": "Anville Town",
+      "outputMinimumSourceListed": 1,
+      "quantityVaries": false,
+      "verifiedInGame": false,
+      "note": "Saturday/Sunday except Hyperspeed Train dialogue days"
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "input": "1 Star Piece",
+      "npc": "Weekend trader",
+      "location": "Anville Town",
+      "outputMinimumSourceListed": 1,
+      "quantityVaries": false,
+      "verifiedInGame": false,
+      "note": "Saturday/Sunday except Hyperspeed Train dialogue days"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "input": "20 Poké Balls",
+      "npc": "Weekend trader",
+      "location": "Anville Town",
+      "outputMinimumSourceListed": 1,
+      "quantityVaries": false,
+      "verifiedInGame": false,
+      "note": "Saturday/Sunday except Hyperspeed Train dialogue days"
+    }
+  ]
 }

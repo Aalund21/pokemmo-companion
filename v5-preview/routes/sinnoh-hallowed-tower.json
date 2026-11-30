@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:hallowed-tower",
+  "region": "Sinnoh",
+  "name": "Hallowed Tower",
+  "source": {
+    "title": "Hallowed Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hallowed_Tower",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hallowed_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 209",
+      "direction": "tower site",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Odd Keystone insertion and 32 Underground player interactions described by wiki; original-game-like mechanic unverified in PokeMMO. No mandatory capture objective."
+  ],
+  "coverage": {
+    "items": "No items listed",
+    "trainers": "No ordinary battle table; Spiritomb event unverified"
+  }
+}
