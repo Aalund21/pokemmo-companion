@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-10",
+  "region": "Unova",
+  "name": "Route 10",
+  "source": {
+    "title": "Unova Route 10 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual item and battle data transcribed from user-provided page PDF; paraphrased locations; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Opelucid City",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Victory Road",
+      "direction": "north; Badge Check Gates",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "dawn-stone",
+      "name": "Dawn Stone",
+      "kind": "item",
+      "location": "Grass by northern step",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "dusk-stone",
+      "name": "Dusk Stone",
+      "kind": "gift",
+      "location": "Black-clad NPC on main path",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Far eastern grass",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "reward",
+      "location": "After defeating Cheren",
+      "quantity": 2,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Story battle prerequisite; source also describes Bianca as giver."
+    },
+    {
+      "id": "super-potion-east",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Eastern grass item ball",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "super-potion-north",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Grass by northern step",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "cross-poison",
+      "name": "TM - Cross Poison",
+      "kind": "item",
+      "location": "East step of main path",
+      "quantity": 1,
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-10:amy",
+      "name": "Battle Girl Amy",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:johan",
+      "name": "Ace Trainer Johan",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2184,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:karla",
+      "name": "Veteran Karla",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:corey",
+      "name": "Black Belt Corey",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:bret",
+      "name": "Hiker Bret",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:cheyenne",
+      "name": "Ace Trainer Cheyenne",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2240,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:chester",
+      "name": "Veteran Chester",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-10:rival-cheren",
+      "name": "Rival Cheren",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 44
+        }
+      ],
+      "listedReward": 3344,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent named species in source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Unfezant",
+            "Liepard",
+            "Gigalith",
+            "Simisage",
+            "Emboar"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Unfezant",
+            "Liepard",
+            "Gigalith",
+            "Simisear",
+            "Samurott"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Unfezant",
+            "Liepard",
+            "Gigalith",
+            "Simipour",
+            "Serperior"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Bridge elevation prevents Surf entry; dark grass detour returns to main path via southbound ledge.",
+    "Badge Check Gates separate the final approach to Victory Road; source describes eight badge checks, but exact trigger requires gameplay review.",
+    "Foongus and Amoonguss can resemble item balls. Source labels a second item table Fake but repeats real item rewards; kept seven real records, not fourteen pickups.",
+    "Gate encounter table was collapsed in PDF; official local encounter export remains primary."
+  ],
+  "coverage": {
+    "items": "Real item table reviewed; fake table duplicates not counted",
+    "trainers": "Seven ordinary trainers and starter-dependent rival reviewed; ordinary trainer species require visual review"
+  }
+}
