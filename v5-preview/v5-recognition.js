@@ -157,14 +157,16 @@ function alignFrames(a,b,{width,height,maxShift=16,minOverlap=.55,maxError=.075,
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<16||height<16||width>128||height>128||a?.length!==width*height*4||b?.length!==a.length||!Number.isInteger(maxShift)||maxShift<1||maxShift>32||maxShift>=Math.min(width,height)||![minOverlap,maxError,minMargin].every(Number.isFinite)||minOverlap<.4||minOverlap>1||maxError<0||maxError>1||minMargin<0||minMargin>1)throw Error('Invalid alignment dimensions or settings');
  const ranks=[],total=width*height;
  // Low texture is not evidence of a unique alignment.
- function texture(p){let sum=0,n=0;for(let y=0;y<height-1;y++)for(let x=0;x<width-1;x++){const i=(y*width+x)*4;for(let k=0;k<3;k++){sum+=Math.abs(p[i+k]-p[i+4+k])+Math.abs(p[i+k]-p[i+width*4+k]);n+=2}}return sum/(255*n)}
+ function texture(p){let sum=0,n=0;for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=(y*width+x)*4;if(p[i+3]!==255)continue;for(const j of [x+1<width?i+4:-1,y+1<height?i+width*4:-1]){if(j<0||p[j+3]!==255)continue;for(let k=0;k<3;k++){sum+=Math.abs(p[i+k]-p[j+k]);n++}}}return n>=96?sum/(255*n):0}
  if(Math.min(texture(a),texture(b))<.012)return {status:'Insufficient texture',candidates:[]};
  for(let dy=-maxShift;dy<=maxShift;dy++)for(let dx=-maxShift;dx<=maxShift;dx++){
   const left=Math.max(0,dx),right=Math.min(width,width+dx),top=Math.max(0,dy),bottom=Math.min(height,height+dy),overlap=(right-left)*(bottom-top)/total;
   if(overlap<minOverlap)continue;
-  let err=0,n=0;
-  for(let y=top;y<bottom;y+=2)for(let x=left;x<right;x+=2){const i=(y*width+x)*4,j=((y-dy)*width+x-dx)*4;for(let k=0;k<3;k++)err+=Math.min(128,Math.abs(a[i+k]-b[j+k]));n+=3}
-  ranks.push({dx,dy,overlap,error:err/(n*255)});
+  let err=0,n=0,sampled=0;
+  for(let y=top;y<bottom;y+=2)for(let x=left;x<right;x+=2){const i=(y*width+x)*4,j=((y-dy)*width+x-dx)*4;sampled++;if(a[i+3]!==255||b[j+3]!==255)continue;for(let k=0;k<3;k++)err+=Math.min(128,Math.abs(a[i+k]-b[j+k]));n++}
+  const visibleOverlap=overlap*n/sampled;
+  if(n<32||visibleOverlap<minOverlap)continue;
+  ranks.push({dx,dy,overlap:visibleOverlap,geometricOverlap:overlap,error:err/(n*3*255)});
  }
  ranks.sort((a,b)=>a.error-b.error||b.overlap-a.overlap||a.dy-b.dy||a.dx-b.dx);
  const best=ranks[0],second=ranks.find(x=>Math.abs(x.dx-best.dx)>1||Math.abs(x.dy-best.dy)>1);
@@ -232,8 +234,9 @@ function mosaicDrift(frames,next,dx,dy){
   if(r<=l||b<=t||(r-l)*(b-t)<w*h*.25)continue;
   let err=0,n=0,high=0;
   for(let j=t;j<b;j+=2)for(let i=l;i<r;i+=2){const k=(j*w+i)*4,q=((j-ay)*w+i-ax)*4;if(f.data[k+3]!==255||next.data[q+3]!==255)continue;let d=0;for(let z=0;z<3;z++)d+=Math.abs(f.data[k+z]-next.data[q+z]);err+=d/(3*255);if(d/3>35)high++;n++}
-  if(n<32)continue;
-  checks.push({seconds:f.seconds,overlap:(r-l)*(b-t)/(w*h),error:err/n,conflictFraction:high/n});
+  const visibleOverlap=(r-l)*(b-t)/(w*h)*n/(Math.ceil((r-l)/2)*Math.ceil((b-t)/2));
+  if(n<32||visibleOverlap<.25)continue;
+  checks.push({seconds:f.seconds,overlap:visibleOverlap,error:err/n,conflictFraction:high/n});
  }
  return {x,y,checks,status:!checks.length?'No independent overlap':checks.some(z=>z.error>.12&&z.conflictFraction>.30)?'Possible alignment drift or scene change':'Independent overlaps consistent'};
 }
