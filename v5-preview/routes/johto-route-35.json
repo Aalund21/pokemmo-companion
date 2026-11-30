@@ -10,7 +10,8 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Structured factual reference; independently phrased notes; no images.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
   },
   "map": {
     "status": "external-reference-only",
@@ -39,13 +40,280 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "mail",
+      "name": "Grass Mail",
+      "kind": "gift",
+      "location": "Exact tile not stated",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "apricorn",
+      "name": "Grn Apricorn",
+      "kind": "item",
+      "location": "Tree, exact tile unverified",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Across pond north of tree",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "kind": "item",
+      "location": "East of Irwin among trees",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "payback",
+      "name": "TM - Payback",
+      "kind": "item",
+      "location": "South grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "air-cutter",
+      "name": "TM - Air Cutter",
+      "kind": "item",
+      "location": "SE corner beyond grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "gift",
+      "location": "Southern gate after delivering Spearow with mail to Route 31",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-35:picnicker-kim",
+      "name": "Picnicker Kim",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:youngster-warren",
+      "name": "Youngster Warren",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": null,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:camper-elliot",
+      "name": "Camper Elliot",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 240,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:picnicker-brooke",
+      "name": "Picnicker Brooke",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:camper-ivan",
+      "name": "Camper Ivan",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:juggler-irwin",
+      "name": "Juggler Irwin",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 420,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:firebreather-walt",
+      "name": "Firebreather Walt",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:policeman-dirk",
+      "name": "Policeman Dirk",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:bug-catcher-arnie",
+      "name": "Bug Catcher Arnie",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 240,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-35:bird-keeper-bryan",
+      "name": "Bird Keeper Bryan",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 448,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
   "navigationNotes": [
-    "Gate guard's Spearow mail delivery is source-listed; verify exact quest behavior. Item and trainer tables not reviewed in this batch."
+    "Southern gate mail delivery; verify exact quest and return. Short path around pond and park entrance."
   ],
   "coverage": {
-    "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "items": "Visible source table reviewed; unlabeled Surf row omitted, mail location unknown",
+    "trainers": "Ten source-listed trainers; species and tiles unverified"
   }
 }
