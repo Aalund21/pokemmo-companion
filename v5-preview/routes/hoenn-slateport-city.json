@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:slateport-city",
+  "region": "Hoenn",
+  "name": "Slateport City",
+  "source": {
+    "title": "Slateport City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Slateport_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Slateport_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 110",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 109",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "scale",
+      "name": "DeepSeaScale",
+      "kind": "gift",
+      "location": "Captain Stern; Scanner exchange",
+      "quantity": 1,
+      "requires": null,
+      "choiceGroup": "scanner-exchange"
+    },
+    {
+      "id": "tooth",
+      "name": "DeepSeaTooth",
+      "kind": "gift",
+      "location": "Captain Stern; Scanner exchange",
+      "quantity": 1,
+      "requires": null,
+      "choiceGroup": "scanner-exchange"
+    },
+    {
+      "id": "effort",
+      "name": "Effort Ribbon",
+      "kind": "gift",
+      "location": "Market NPC; show 510 EV Pokémon",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "gift",
+      "location": "Battle Tent; three consecutive wins",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "powder-jar",
+      "name": "Powder Jar",
+      "kind": "gift",
+      "location": "North market NPC",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "soothe",
+      "name": "Soothe Bell",
+      "kind": "gift",
+      "location": "Fan Club; maximum happiness",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "swagger",
+      "name": "TM - Swagger",
+      "kind": "gift",
+      "location": "Fan Club boy near Azumarill",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "thief",
+      "name": "TM - Thief",
+      "kind": "gift",
+      "location": "Aqua member in museum",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "torment",
+      "name": "TM - Torment",
+      "kind": "gift",
+      "location": "Battle Tent sailor",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:slateport-city:grunt-1",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 300,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:hoenn:slateport-city:grunt-2",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 280,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    }
+  ],
+  "navigationNotes": [
+    "Route 134 current prevents eastward Surf; no outbound connection inferred.",
+    "Market, museum and harbor require distinct interior/service mapping."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
