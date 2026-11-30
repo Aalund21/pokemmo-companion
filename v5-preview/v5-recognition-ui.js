@@ -58,16 +58,24 @@ document.addEventListener('click',e=>{if(e.target.id==='v5-rec-travel-export')do
 let bedFrame=null;
 function bedFramePanel(){return card('Review twelve plots in a paused recording','<p>Set the recognition crop to the full bed with no gaps outside its 2 × 6 equal cells. Teach plant and moisture examples separately using individual plot-sized crops at the same scale. At least two distinct known labels per category are needed. These are visual suggestions only; moisture may not be visually distinguishable. Check actual plot identity and frame before saving.</p><label>Bed orientation<select id="v5-bed-frame-orientation"><option value="horizontal">Two horizontal rows of six</option><option value="vertical">Two vertical rows of six</option></select></label><button type="button" id="v5-bed-frame-scan">Suggest states for 12 plots</button><div id="v5-bed-frame-results"></div>')}
 document.addEventListener('click',e=>{
- const b=e.target.closest('#v5-bed-frame-scan,[data-bed-frame-review]');if(!b||running||reviewing)return;
+ const b=e.target.closest('#v5-bed-frame-scan,#v5-bed-frame-save,[data-bed-frame-review]');if(!b||running||reviewing)return;
  const out=document.getElementById('v5-bed-frame-results');if(!out)return;
  try{const v=video(),d=local();if(!v)throw Error('Select a recording first');v.pause();
- if(b.id==='v5-bed-frame-scan'){const region=A.crop(formData(document.getElementById('v5-recognition-form'))),orientation=document.getElementById('v5-bed-frame-orientation').value,rows=A.bedFrameSuggestions(region,orientation,c=>capture(v,c),d.templates);bedFrame={v,owner:state.current,seconds:v.currentTime,rows};out.innerHTML=rows.map((r,i)=>'<div class="vrow"><span>Row '+r.row+' / Plot '+r.col+' · '+esc(r.plant.value+' ('+r.plant.status+') / '+r.moisture.value+' ('+r.moisture.status+')')+'</span><button type="button" data-bed-frame-review="'+i+'">Review exact crop</button></div>').join('');return}
+ if(b.id==='v5-bed-frame-scan'){const region=A.crop(formData(document.getElementById('v5-recognition-form'))),orientation=document.getElementById('v5-bed-frame-orientation').value,rows=A.bedFrameSuggestions(region,orientation,c=>capture(v,c),d.templates);bedFrame={v,owner:state.current,seconds:v.currentTime,rows,region,orientation};out.innerHTML=rows.map((r,i)=>'<div class="vrow"><span>Row '+r.row+' / Plot '+r.col+' · '+esc(r.plant.value+' ('+r.plant.status+') / '+r.moisture.value+' ('+r.moisture.status+')')+'</span><button type="button" data-bed-frame-review="'+i+'">Review exact crop</button></div>').join('')+'<button type="button" id="v5-bed-frame-save">Save reviewed bed frame for Farming</button>';return}
  if(!bedFrame||bedFrame.v!==v||bedFrame.owner!==state.current||Math.abs(v.currentTime-bedFrame.seconds)>.001)throw Error('Return to the scanned frame or rescan');
+ if(b.id==='v5-bed-frame-save'){
+ const frame={sessionId:session(v),seconds:bedFrame.seconds,region:bedFrame.region.slice(),orientation:bedFrame.orientation},cells=V5PlotReview.reviewedBedFrame(d.reviews,frame,A);
+ if(cells.some(x=>!x.key))throw Error('Review all twelve plant stages before saving the batch');
+ const frames=d.bedFrames??=[];if(frames.length>=100)throw Error('Maximum 100 saved bed frames');
+ const key=JSON.stringify(frame);if(frames.some(x=>JSON.stringify(x.frame)===key))throw Error('This bed frame is already saved');
+ if(!confirm('Save this reviewed 12-plot frame for assignment to a registered bed? No farming events are recorded yet.'))return;
+ frames.push({id:uid(),frame});save();b.textContent='Saved for Farming';return;
+ }
  const r=bedFrame.rows[Number(b.dataset.bedFrameReview)];if(!r)throw Error('Unknown plot crop');
  if(!confirm('Verify row '+r.row+', plot '+r.col+' on this displayed frame and crop '+r.crop.map(x=>x.toFixed(3)).join(' / ')+'?'))return;
  const same=kind=>d.reviews.some(x=>x.sessionId===session(v)&&x.seconds===bedFrame.seconds&&x.identity?.kind===kind&&JSON.stringify(x.crop)===JSON.stringify(r.crop));
  for(const kind of ['plant','moisture'])if(!same(kind))confirmFrame(d,v,bedFrame.seconds,r.crop,r[kind].status==='Candidate'?'Candidate':'Manual',r[kind].value,kind);
- b.textContent='Review saved / checked';
+ b.textContent=same('plant')?'Plant reviewed'+(same('moisture')?' · moisture reviewed':' · moisture unknown'):'Plant review not saved';
  }catch(err){alert(err.message)}
 });
 const old=renderers['Video review'];renderers['Video review']=()=>old()+panel()+bedFramePanel()+alignmentPanel()+'<div id="v5-rec-event-panel">'+eventPanel()+'</div><div id="v5-rec-travel-panel">'+travelPanel()+'</div>';

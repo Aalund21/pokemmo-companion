@@ -218,6 +218,34 @@ function fromVideo(data,reviews,input,now=Date.now()){
  if(data.observations.some(x=>x.plotId===row.plotId&&x.cycle===row.cycle&&x.at===at))throw Error('Plot already has an observation at this time');
  return {...data,observations:append(data.observations,{...row,method:'Reviewed video frame',video:{key,sessionId:r.sessionId,seconds:r.seconds,crop:r.crop.slice(),reviewedAt:r.reviewedAt,recordingStart:start,...(moistureEvidence?{moisture:moistureEvidence}:{})}})};
 }
-return {videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function reviewedBedFrame(reviews,frame,R){
+ if(!frame||typeof frame.sessionId!=='string'||!frame.sessionId||!Number.isFinite(frame.seconds)||frame.seconds<0)throw Error('Choose a reviewed bed frame');
+ const cells=R.bedFrameCrops(frame.region,frame.orientation);
+ return cells.map(c=>{
+  const matches=reviews.filter(x=>x.sessionId===frame.sessionId&&x.seconds===frame.seconds&&JSON.stringify(x.crop)===JSON.stringify(c.crop)&&x.method==='Manual review');
+  const plant=matches.filter(x=>x.identity?.kind==='plant'),moisture=matches.filter(x=>x.identity?.kind==='moisture');
+  let key=null;if(plant.length===1)try{key=videoKey(plant[0])}catch{}
+  return {...c,key,stage:key?plant[0].identity.key:'Unknown',moisture:moisture.length===1&&moistures.includes(moisture[0].identity.key)?moisture[0].identity.key:null};
+ });
+}
+function assignBedFrame(data,reviews,frame,input,R,now=Date.now()){
+ if(input.confirmed!==true||typeof input.reverseRows!=='boolean'||typeof input.reverseColumns!=='boolean')throw Error('Confirm exact bed identity, numbering, cycle and recording time');
+ const bed=[...new Set(data.plots.map(x=>x.region))].flatMap(r=>compactBeds(data.plots,r)).find(b=>b.key===input.key);
+ if(!bed)throw Error('Choose an existing compact 12-plot bed');
+ const cells=reviewedBedFrame(reviews,frame,R);
+ if(cells.some(x=>!x.key))throw Error('All twelve plant observations must be independently reviewed');
+ const used=new Set(data.observations.map(x=>x.video?.key));
+ if(cells.some(x=>used.has(x.key)))throw Error('A frame crop is already assigned');
+ if(typeof input.event!=='string'||!input.event.trim()||input.event.length>65)throw Error('Enter a distinct batch reference of up to 65 characters');
+ const overrides=input.overrides||[];if(!Array.isArray(overrides)||overrides.length>12||new Set(overrides.map(x=>x.position)).size!==overrides.length||overrides.some(x=>!/^([12])\/([1-6])$/.test(x.position)))throw Error('Invalid plot-specific overrides');
+ let next=data;
+ for(const c of cells){
+  const row=input.reverseRows?3-c.row:c.row,col=input.reverseColumns?7-c.col:c.col,plotId=bed.rows.find(x=>x.row===row).plots.find(x=>x.column===col).plotId,o=overrides.find(x=>x.position===row+'/'+col);
+  const cycle=o?.cycle||input.cycle,berry=o?.berry||input.berry;
+  next=fromVideo(next,reviews,{...input,plotId,reviewKey:c.key,cycle,berry,event:input.event+'-'+row+'-'+col,useMoisture:input.useMoisture===true&&c.moisture!==null},now);
+ }
+ return next;
+}
+return {reviewedBedFrame,assignBedFrame,videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;

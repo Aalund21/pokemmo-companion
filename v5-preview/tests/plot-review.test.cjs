@@ -26,3 +26,12 @@ test('video plot moisture is opt-in and requires an exact independently reviewed
  assert.equal(P.fromVideo(data,[stage,wet],input,20000).observations[0].moisture,'Unknown');const r=P.fromVideo(data,[stage,wet],{...input,useMoisture:true},20000);assert.equal(r.observations[0].moisture,'Wet');assert.equal(r.observations[0].video.moisture.label,'Wet');
  assert.throws(()=>P.fromVideo(data,[stage,{...wet,seconds:3}],{...input,useMoisture:true},20000),/same frame/);
 });
+
+test('whole-bed video assignment is atomic, supports flipped numbering and per-plot cycles',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-plot-review.js'),R=require('../v5-recognition.js'),frame={sessionId:'s',seconds:2,region:[0,0,.6,.2],orientation:'horizontal'},cells=R.bedFrameCrops(frame.region),reviews=cells.map((x,i)=>({identity:{kind:'plant',key:i===0?'Mature':'Growing'},method:'Manual review',sessionId:'s',seconds:2,crop:x.crop,reviewedAt:10000})),plots=cells.map(x=>({id:x.row+'/'+x.col,region:'Unova',location:'A',patch:'B',position:'Row '+x.row+' / Plot '+x.col})),data={plots,observations:[]},input={key:P.compactBeds(plots,'Unova')[0].key,confirmed:true,reverseRows:true,reverseColumns:true,cycle:'shared',berry:'Unknown',recordingStart:1000,session:'s',event:'batch',overrides:[{position:'2/6',cycle:'special',berry:'Oran Berry'}]};
+ const result=P.assignBedFrame(data,reviews,frame,input,R,20000);
+ assert.equal(result.observations.length,12);assert.equal(result.observations[0].plotId,'2/6');assert.equal(result.observations[0].cycle,'special');assert.equal(result.observations[0].stage,'Mature');assert.equal(result.observations[0].berry,'Oran Berry');assert.equal(data.observations.length,0);
+ assert.throws(()=>P.assignBedFrame(data,reviews.slice(1),frame,input,R,20000),/twelve/);
+ assert.throws(()=>P.assignBedFrame(result,reviews,frame,input,R,20000),/already assigned/);
+ assert.throws(()=>P.assignBedFrame(data,reviews,frame,{...input,confirmed:false},R,20000),/Confirm/);
+});
