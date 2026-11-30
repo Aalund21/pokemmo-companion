@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:cold-storage",
+  "region": "Unova",
+  "name": "Cold Storage",
+  "source": {
+    "title": "Cold Storage — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Driftveil City",
+      "direction": "north approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "super-out",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "NE yard",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "helmet",
+      "name": "Rocky Helmet",
+      "kind": "gift",
+      "location": "Worker in alley",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "East shore",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "dive",
+      "name": "Dive Ball",
+      "kind": "hidden",
+      "location": "SW dark grass",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "item",
+      "location": "NE dark grass",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "heart",
+      "name": "Heart Scale",
+      "kind": "item",
+      "location": "West of warehouse",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "net",
+      "name": "Net Ball",
+      "kind": "item",
+      "location": "Stairs near door",
+      "quantity": null,
+      "requires": null,
+      "floor": "Storage Building"
+    },
+    {
+      "id": "scald",
+      "name": "TM - Scald",
+      "kind": "item",
+      "location": "SE of first ice field",
+      "quantity": null,
+      "requires": null,
+      "floor": "Storage Building"
+    },
+    {
+      "id": "ice",
+      "name": "Ice Heal",
+      "kind": "item",
+      "location": "SE near Patton",
+      "quantity": null,
+      "requires": null,
+      "floor": "Storage Building"
+    },
+    {
+      "id": "super-in",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "NE near Ryan",
+      "quantity": null,
+      "requires": null,
+      "floor": "Storage Building"
+    },
+    {
+      "id": "never",
+      "name": "NeverMeltIce",
+      "kind": "item",
+      "location": "Plasma container after battles",
+      "quantity": null,
+      "requires": null,
+      "floor": "Storage Container",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hone",
+      "name": "TM - Hone Claws",
+      "kind": "gift",
+      "location": "Zinzolin, postgame",
+      "quantity": null,
+      "requires": null,
+      "floor": "Storage Container",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:cold-storage:youngster-kenneth",
+      "name": "Youngster Kenneth",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 384,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Exterior"
+    },
+    {
+      "id": "npc:unova:cold-storage:youngster-albert",
+      "name": "Youngster Albert",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 384,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Exterior"
+    },
+    {
+      "id": "npc:unova:cold-storage:worker-eddie",
+      "name": "Worker Eddie",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Exterior"
+    },
+    {
+      "id": "npc:unova:cold-storage:worker-victor",
+      "name": "Worker Victor",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Building"
+    },
+    {
+      "id": "npc:unova:cold-storage:worker-glenn",
+      "name": "Worker Glenn",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Building"
+    },
+    {
+      "id": "npc:unova:cold-storage:worker-filipe",
+      "name": "Worker Filipe",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Building"
+    },
+    {
+      "id": "npc:unova:cold-storage:worker-patton",
+      "name": "Worker Patton",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Building"
+    },
+    {
+      "id": "npc:unova:cold-storage:worker-ryan",
+      "name": "Worker Ryan",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Building"
+    },
+    {
+      "id": "npc:unova:cold-storage:grunt-1",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 920,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Container"
+    },
+    {
+      "id": "npc:unova:cold-storage:grunt-2",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Container"
+    },
+    {
+      "id": "npc:unova:cold-storage:grunt-3",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Storage Container"
+    }
+  ],
+  "navigationNotes": [
+    "Ice-slide puzzle and container story state require recorded transitions; remaining Plasma roster not fully reviewed."
+  ],
+  "coverage": {
+    "items": "Partial source review, additional items unknown",
+    "trainers": "Partial source review, additional trainers unknown"
+  }
+}
