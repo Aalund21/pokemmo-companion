@@ -2,3 +2,20 @@ const test=require('node:test'),a=require('node:assert/strict'),M=require('../v5
 test('reviewed HUD changes block joining different areas and same-label interiors',()=>{let r=[];r=M.hudSample(r,{seconds:1,label:'Synthetic Town',environment:'CITY',confirmed:true});r=M.hudSample(r,{seconds:5,label:'Synthetic Route',environment:'CITY',confirmed:true});a.equal(M.hudBoundary(r,1,5).blocked,true);a.equal(M.hudBoundary(r,2,4).reviewed,0);r=M.hudSample(r,{seconds:10,label:'Synthetic Town',environment:'INSIDE',instance:'House A',confirmed:true});r=M.hudSample(r,{seconds:20,label:'Synthetic Town',environment:'INSIDE',instance:'House B',confirmed:true});a.equal(M.hudBoundary(r,10,20).blocked,true);a.equal(M.hudBoundary(r,10,19).blocked,false)});
 
 test('ground output dimensions follow reviewed tile proportions rather than screen aspect',()=>{a.deepEqual(M.groundSize(12,6),{width:96,height:48});a.deepEqual(M.groundSize(6,12),{width:48,height:96});a.deepEqual(M.groundSize(8,8),{width:96,height:96});a.deepEqual(M.groundSize(12,6,768),{width:768,height:384});for(const pair of [[0,4],[2.5,4],[NaN,4],[129,1],[1,128]])a.throws(()=>M.groundSize(...pair));});
+
+test('HUD OCR accepts only unique exact known labels with standalone environment',()=>{
+ const labels=M.hudLabels('Mistralton City\nChargestone Cave');
+ a.deepEqual(M.hudCandidate(['MISTRALTON CITY','CITY','Private player'],labels),{status:'Candidate',label:'Mistralton City',environment:'CITY'});
+ a.deepEqual(M.hudCandidate(['Mistralton C1ty','CITY'],labels),{status:'Unknown'});
+ a.deepEqual(M.hudCandidate(['Mistralton City','Chargestone Cave','CITY'],labels),{status:'Ambiguous'});
+ a.deepEqual(M.hudCandidate(['Mistralton City','CITY','INSIDE'],labels),{status:'Ambiguous'});
+ a.deepEqual(M.hudCandidate(['Mistralton City'],labels),{status:'Unknown'});
+ a.throws(()=>M.hudLabels('Town\ntown'));
+});
+test('HUD sample grouping preserves unknown gaps and never creates confirmed boundaries',()=>{
+ const s={status:'Candidate',label:'Mistralton City',environment:'CITY'};
+ const r=M.hudRuns([{...s,seconds:1},{...s,seconds:3},{status:'Unknown',seconds:5},{...s,seconds:7},{...s,seconds:13}],2);
+ a.deepEqual(r.map(x=>[x.first,x.last,x.count,x.status]),[[1,3,2,'Candidate'],[5,5,1,'Unknown'],[7,7,1,'Candidate'],[13,13,1,'Candidate']]);
+ a.equal(r.every(x=>!Object.hasOwn(x,'confirmed')),true);
+ a.throws(()=>M.hudRuns([{...s,seconds:3},{...s,seconds:1}],2));
+});
