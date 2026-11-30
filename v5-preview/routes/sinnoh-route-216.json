@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-216",
+  "region": "Sinnoh",
+  "name": "Route 216",
+  "source": {
+    "title": "Sinnoh Route 216 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_216",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_216",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mt. Coronet",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 217",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Upper ledge southwest of first bridge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Western end of middle ledge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "South of western bridge near Maria",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mental-herb",
+      "name": "Mental Herb",
+      "kind": "item",
+      "location": "Middle of snowy upper ledge",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Northeast of Mental Herb",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "South of Andrea",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "ice-beam",
+      "name": "TM - Ice Beam",
+      "kind": "item",
+      "location": "East of Andrea",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-216:ace-trainer-blake",
+      "name": "Ace Trainer Blake",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:ace-trainer-maria",
+      "name": "Ace Trainer Maria",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:skier-edward",
+      "name": "Skier Edward",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:ace-trainer-laura",
+      "name": "Ace Trainer Laura",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2520,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:ace-trainer-garrett",
+      "name": "Ace Trainer Garrett",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2340,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:black-belt-philip",
+      "name": "Black Belt Philip",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:skier-bradley",
+      "name": "Skier Bradley",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:skier-kaitlyn",
+      "name": "Skier Kaitlyn",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-216:skier-andrea",
+      "name": "Skier Andrea",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Deep snow restricts running and cycling according to source. Snowbound Lodge near west end offers party healing. Upper ledge items require Rock Climb."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "Source initial cards reviewed; ordinary species and rematch teams unresolved"
+  }
+}
