@@ -141,3 +141,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.184
 - Added conservative, opt-in notification candidate planning with subscription, freshness, corroboration, concern and expiry checks plus event-key deduplication. Added synthetic tests; no background worker, delivery ledger or real notifications. Corrected HTTP status for community posting restrictions.
+
+## Checkpoint 0.185
+- 0.183 passed. Added privacy-minimized calendar reminder metadata, explicit versioned account schedule replacement, due/expiry filtering and durable per-device delivery receipt prototype. Synthetic tests include isolated accounts, stale schedule rejection and restart persistence. No actual delivery or uploaded user information.
