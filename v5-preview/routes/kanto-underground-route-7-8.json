@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:underground-route-7-8",
+  "region": "Kanto",
+  "name": "Underground Route 7-8",
+  "source": {
+    "title": "Kanto Underground Route 7-8 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Underground_Route_7-8",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Underground_Route_7-8",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 7",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 8",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "fresh-water",
+      "name": "Fresh Water",
+      "kind": "hidden",
+      "location": "Three east of second light from Route 8, red stripe",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "hidden",
+      "location": "South edge midway between lights two and three",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "North edge two west of third light",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "burn-heal",
+      "name": "Burn Heal",
+      "kind": "hidden",
+      "location": "Red stripe two west of fourth light",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "awakening",
+      "name": "Awakening",
+      "kind": "hidden",
+      "location": "Blue stripe one west of fifth light",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-potion",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "South edge midpoint between lights six and seven counting from east",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "hidden",
+      "location": "Red stripe midpoint between lights seven and eight counting from east",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "East-west Saffron bypass. Source lists no wild encounters. Relative tile descriptions retained without absolute coordinates."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles"
+  }
+}
