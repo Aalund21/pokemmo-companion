@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:mistralton-city",
+  "region": "Unova",
+  "name": "Mistralton City",
+  "source": {
+    "title": "Mistralton City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mistralton_City&oldid=65076",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 7",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Chargestone Cave",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "repel",
+      "name": "Repel",
+      "kind": "hidden",
+      "location": "Southern runway garden",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "kind": "hidden",
+      "location": "Southern runway garden",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "sharp-beak",
+      "name": "Sharp Beak",
+      "kind": "gift",
+      "location": "Cargo Service building",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "sky-drop",
+      "name": "TM - Sky Drop",
+      "kind": "item",
+      "location": "Plane near cargo building",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "aerial-ace",
+      "name": "TM - Aerial Ace",
+      "kind": "hidden",
+      "location": "Runway south; speak to boy north of Pokémon Center after Skyla",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Gym north of runway; cannon sequence and pre-completion trainers need footage.",
+    "Cargo Service and Move Family house require separate interior IDs.",
+    "Elixir mentioned in prose but absent from item table; verify before adding."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+  }
+}
