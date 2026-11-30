@@ -56,3 +56,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.156
 - Added rotating encounter observations for Great Marsh (separate two-slot identity), Johto Safari, Trophy Garden and Altering Cave, preserving historical observations and optional entered reset reminders. Unknown rotations remain unverified; no prediction of current encounters. Added conditional Legendary Lure probability calculator with explicit base rate and editable relative bonus (community example 30%, not verified). Added unit/browser tests.
+
+## Checkpoint 0.157
+- 0.156 CI passed (46356907168). Added Settings → Import center: classify archives by central-directory paths, route to existing validators/confirmation/storage, recognize redacted log files, reject mixed structured/private archives without writing. Existing separate importers remain available. Added strict private ZIP local-header consistency validation and corrected stale core error. Browser and unit tests added. No raw data uploaded.

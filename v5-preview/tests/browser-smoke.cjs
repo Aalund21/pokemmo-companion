@@ -318,6 +318,14 @@ async function pokemonWorkflow(page){
  await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>sub),'Rotating encounters');
  assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows.length),1);
+ await page.evaluate(()=>go('Settings','Import center'));
+ page.once('dialog',d=>d.accept());
+ await page.locator('#v5-smart-import').setInputFiles({name:'arbitrary-name.zip',mimeType:'application/zip',buffer:fixtureZip([['info/items.json',[{id:777,name:'Smart import item',desc:'Test',icon_id:0}]]])});
+ await page.waitForFunction(()=>sub==='Game exports'&&v5Data('items')?.[0]?.name==='Smart import item');
+ await page.evaluate(()=>go('Settings','Import center'));
+ await page.locator('#v5-smart-import').setInputFiles({name:'mixed.zip',mimeType:'application/zip',buffer:fixtureZip([['info/items.json',[]],['dump_BPE_en.xml',{}]])});
+ await page.waitForFunction(()=>document.querySelector('#content [role="status"]')?.textContent.includes('Mixed structured'));
+ assert.equal(await page.evaluate(()=>v5Data('items')[0].name),'Smart import item');
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
