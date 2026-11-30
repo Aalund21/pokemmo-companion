@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:goldenrod-city",
+  "region": "Johto",
+  "name": "Goldenrod City",
+  "source": {
+    "title": "Goldenrod City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 34",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Route 35",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "hidden",
+      "location": "Department store box",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "burn",
+      "name": "Burn Heal",
+      "kind": "item",
+      "location": "NE store basement",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "South of first Machoke",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "kind": "hidden",
+      "location": "Large store box",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "super-basement",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "Large store box",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "SE basement",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "bike",
+      "name": "Bicycle",
+      "kind": "gift",
+      "location": "Cycle shop owner",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "coin",
+      "name": "Coin Case",
+      "kind": "gift",
+      "location": "House north of Pokémon Center",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "fashion",
+      "name": "Fashion Case",
+      "kind": "gift",
+      "location": "SW underground entrance",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "gracidea",
+      "name": "Gracidea",
+      "kind": "gift",
+      "location": "House NE of gym; lead Shaymin",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "radio",
+      "name": "Radio Card",
+      "kind": "gift",
+      "location": "Radio Tower quiz",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Source quiz answers yes/yes/no/no/no; verify."
+    },
+    {
+      "id": "squirt",
+      "name": "SquirtBottle",
+      "kind": "gift",
+      "location": "Flower shop by gym",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "super-city",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "SE of Mart",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "attract",
+      "name": "TM - Attract",
+      "kind": "gift",
+      "location": "Whitney reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "return",
+      "name": "TM - Return",
+      "kind": "gift",
+      "location": "Department store Sunday; high happiness",
+      "quantity": 1,
+      "requires": null,
+      "floor": "5F",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift reported; not yet entered as item."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
