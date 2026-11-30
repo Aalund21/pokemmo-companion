@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-6",
+  "region": "Unova",
+  "name": "Route 6",
+  "source": {
+    "title": "Route 6 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Driftveil City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Chargestone Cave",
+      "direction": "northwest",
+      "requires": null
+    },
+    {
+      "name": "Mistralton Cave",
+      "direction": "river approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "West side of research lab",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Grass south of lab",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "leaf-ground",
+      "name": "Leaf Stone",
+      "kind": "item",
+      "location": "Between Tihana and Richard",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "leaf-reward",
+      "name": "Leaf Stone",
+      "kind": "gift",
+      "location": "Scientist; show all seasonal Deerling forms",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "shiny",
+      "name": "Shiny Stone",
+      "kind": "gift",
+      "location": "Child in healing house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "bug-buzz",
+      "name": "TM - Bug Buzz",
+      "kind": "item",
+      "location": "Above southern bridge",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "silk",
+      "name": "Silk Scarf",
+      "kind": "item",
+      "location": "River area below Mistralton Cave",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "mushroom-lab",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Behind lab north gate",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "mushroom-cave",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Cave approach",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-6:scientist-william",
+      "name": "Scientist William",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1296,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:unova:route-6:pok-mon-ranger-shanti",
+      "name": "Pokémon Ranger Shanti",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:unova:route-6:parasol-lady-nicole",
+      "name": "Parasol Lady Nicole",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:unova:route-6:scientist-ron",
+      "name": "Scientist Ron",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1296,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:unova:route-6:scientist-maria",
+      "name": "Scientist Maria",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1296,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:unova:route-6:parasol-lady-tihana",
+      "name": "Parasol Lady Tihana",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    },
+    {
+      "id": "npc:unova:route-6:pok-mon-ranger-richard",
+      "name": "Pokémon Ranger Richard",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify battle stage"
+    }
+  ],
+  "navigationNotes": [
+    "Healing NPC north of the Season Research Lab; verify interaction tile.",
+    "Foongus may resemble item pickups; classify separately.",
+    "Seasonal weather and bridge geometry require review."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
