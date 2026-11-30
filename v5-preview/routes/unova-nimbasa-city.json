@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:nimbasa-city",
+  "region": "Unova",
+  "name": "Nimbasa City",
+  "source": {
+    "title": "Nimbasa City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Nimbasa_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Nimbasa_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 4",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Route 5",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 16",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Anville Town",
+      "direction": "Gear Station service",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "bike",
+      "name": "Bicycle",
+      "kind": "gift",
+      "location": "Day-Care man after Plasma fight",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "strength",
+      "name": "HM - Strength",
+      "kind": "gift",
+      "location": "Ace Trainer in NW residential building",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "soothe",
+      "name": "Soothe Bell",
+      "kind": "gift",
+      "location": "Socialite in same building; friendship check",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "recorder",
+      "name": "Vs. Recorder",
+      "kind": "gift",
+      "location": "Trainer leaving subway",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "attack",
+      "name": "X Attack",
+      "kind": "item",
+      "location": "Below Ferris wheel",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "repel",
+      "name": "Super Repel",
+      "kind": "hidden",
+      "location": "SE of wheel",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "sun",
+      "name": "Sun Stone",
+      "kind": "gift",
+      "location": "Building north of Pokémon Center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "macho",
+      "name": "Macho Brace",
+      "kind": "gift",
+      "location": "East gate NPC",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "prop",
+      "name": "Prop Case",
+      "kind": "gift",
+      "location": "Musical theater",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "echo",
+      "name": "TM - Echoed Voice",
+      "kind": "gift",
+      "location": "Theater employee east of desk",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "volt",
+      "name": "TM - Volt Switch",
+      "kind": "gift",
+      "location": "Elesa gym reward",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:nimbasa-city:team-plasma-grunt",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:nimbasa-city:n",
+      "name": "N",
+      "team": [
+        {
+          "species": "Zorua",
+          "level": 26
+        },
+        {
+          "species": "Scraggy",
+          "level": 24
+        },
+        {
+          "species": "Sandile",
+          "level": 24
+        },
+        {
+          "species": "Darumaka",
+          "level": 23
+        },
+        {
+          "species": "Sigilyph",
+          "level": 22
+        }
+      ],
+      "listedReward": 1976,
+      "rematchListed": false,
+      "teamStatus": "Source-listed third N battle",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Zorua reported disguised as Sigilyph."
+    }
+  ],
+  "navigationNotes": [
+    "Separate roller coaster gym, subway and stadium interiors; verify repeatable stadium battles and operating hours."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact positions unverified"
+  }
+}
