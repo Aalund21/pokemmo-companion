@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-214",
+  "region": "Sinnoh",
+  "name": "Route 214",
+  "source": {
+    "title": "Route 214 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_214",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries and original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_214",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Veilstone City",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Valor Lakefront",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Maniac Tunnel",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Spring Path",
+      "direction": "east; postgame gate",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "red-shard",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "Grass west of Honey Tree",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "big-root",
+      "name": "Big Root",
+      "kind": "item",
+      "location": "North of Honey Tree between fence maze and grass",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "Bare grass tile near fence west of Psychic Mitchell",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Trees northeast of Beauty Devon",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "Location not provided",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Source contains placeholder rather than usable location."
+    },
+    {
+      "id": "razor-fang",
+      "name": "Razor Fang",
+      "kind": "hidden",
+      "location": "Bare tile within southern grass",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "magmarizer",
+      "name": "Magmarizer",
+      "kind": "item",
+      "location": "North of Ruin Maniac Bryan",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Other side of northeast pond",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-214:collector-dogulas",
+      "name": "Collector Dogulas",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:ruin-maniac-ronald",
+      "name": "Ruin Maniac Ronald",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1296,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:collector-jamal",
+      "name": "Collector Jamal",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1728,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:ruin-maniac-bryan",
+      "name": "Ruin Maniac Bryan",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:psychic-mitchell",
+      "name": "Psychic Mitchell",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:beauty-devon",
+      "name": "Beauty Devon",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:collector-brady",
+      "name": "Collector Brady",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:pi-carlos",
+      "name": "PI Carlos",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 3600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-214:psychic-abigail",
+      "name": "Psychic Abigail",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Hill trail and fence maze are alternative paths. Honey Tree near southern end.",
+    "Source reports Spring Path opens after Hall of Fame; actual PokeMMO story gate unverified.",
+    "Collector Dogulas retained as source spelling; Abigail reward absent."
+  ],
+  "coverage": {
+    "items": "Eight source-listed rows; Max Repel location unknown",
+    "trainers": "Nine initial trainers; species, patrols and rematch teams unverified"
+  }
+}
