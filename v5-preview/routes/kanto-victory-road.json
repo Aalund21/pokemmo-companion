@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:victory-road",
+  "region": "Kanto",
+  "name": "Victory Road",
+  "source": {
+    "title": "Victory Road — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Kanto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Kanto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 23",
+      "direction": "entrance",
+      "requires": null
+    },
+    {
+      "name": "Indigo Plateau",
+      "direction": "exit",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "full-heal-2f",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "full-restore-1f",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Rock",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "great-ball-1f",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Rock",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-revive-2f",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "protector-3f",
+      "name": "Protector",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "rare-candy-1f",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "tm-aura-sphere-1f",
+      "name": "TM - Aura Sphere",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "tm-double-edge-3f",
+      "name": "TM - Double-Edge",
+      "kind": "gift",
+      "location": "Move tutor near exit",
+      "quantity": 1,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "tm-focus-blast-3f",
+      "name": "TM - Focus Blast",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "tm-hyper-beam-2f",
+      "name": "TM - Hyper Beam",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "tm-overheat-2f",
+      "name": "TM - Overheat",
+      "kind": "item",
+      "location": "Floor pickup",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:victory-road:cooltrainer-naomi-1f",
+      "name": "Cooltrainer Naomi",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:victory-road:cooltrainer-rolando-1f",
+      "name": "Cooltrainer Rolando",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:victory-road:black-belt-daisuke-2f",
+      "name": "Black Belt Daisuke",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 1032,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:kanto:victory-road:juggler-gregory-2f",
+      "name": "Juggler Gregory",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1920,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:kanto:victory-road:tamer-vincent-2f",
+      "name": "Tamer Vincent",
+      "team": [
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        }
+      ],
+      "listedReward": 1760,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:kanto:victory-road:juggler-nelson-2f",
+      "name": "Juggler Nelson",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 1740,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:kanto:victory-road:pokemaniac-dawson-2f",
+      "name": "Pokémaniac Dawson",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2240,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:kanto:victory-road:cooltrainer-george-3f",
+      "name": "Cooltrainer George",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:victory-road:cooltrainer-alexa-3f",
+      "name": "Cooltrainer Alexa",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:victory-road:cooltrainer-colby-3f",
+      "name": "Cooltrainer Colby",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1548,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:victory-road:cooltrainer-caroline-3f",
+      "name": "Cooltrainer Caroline",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:victory-road:cool-couple-ray-tyra-3f",
+      "name": "Cool Couple Ray & Tyra",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    }
+  ],
+  "navigationNotes": [
+    "Eight Kanto badges required; Strength navigation; three floor panels. Source lists all ordinary battles as rematchable; no cooldown or current payout inferred. Source calls Double-Edge an NPC gift despite tutor description; preserve source distinction."
+  ],
+  "coverage": {
+    "items": "11 listed rows",
+    "trainers": "12 rematch-listed cards; species and actual rematches pending"
+  },
+  "layoutReferences": [
+    "1F",
+    "2F",
+    "3F"
+  ]
+}

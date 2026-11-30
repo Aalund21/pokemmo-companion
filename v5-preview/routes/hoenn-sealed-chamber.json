@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt.",
     "authority": "community wiki"
   },
   "map": {
@@ -30,10 +30,11 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Approach through Route 134 current network and dive point. Wiki describes chamber as a gate for Regi caves; exact puzzle, capture availability and item sections unverified. Source fishing/surf encounters are supplemental to official local imports."
+    "Approach through Route 134 current network and dive point. Wiki describes chamber as a gate for Regi caves; exact puzzle, capture availability and item sections unverified. Source fishing/surf encounters are supplemental to official local imports.",
+    "Complete owner PDF confirms current-network dive approach and Regi cave unlock reference; puzzle and item details absent. No repeat PDF needed."
   ],
   "coverage": {
-    "items": "Follow-up blocked; no invented pickups",
-    "trainers": "Unverified"
+    "items": "Complete source stub lacks item table",
+    "trainers": "Complete source stub lacks trainer table"
   }
 }

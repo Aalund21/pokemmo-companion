@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:mt-silver-cave",
+  "region": "Johto",
+  "name": "Mt. Silver Cave",
+  "source": {
+    "title": "Mt. Silver Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Silver_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Silver_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mt. Silver",
+      "direction": "mountain base entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source states National OT Pokédex gate; cave, mountainside and summit distinct from Mt. Silver base. Red at summit, source claims one-week return after defeat; no timer or guessed team added. PDF ends before item table. Encounter sections visible 1F, 2F, 3F, Lower Mountainside and Northern Room; season tags and exact boundaries require verification."
+  ],
+  "coverage": {
+    "items": "Owner PDF received; item table not visible; independent research pending",
+    "trainers": "Red referenced, roster not supplied",
+    "encounters": "Five visible tables; later sections not established"
+  }
+}

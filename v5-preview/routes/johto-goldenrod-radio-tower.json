@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:goldenrod-radio-tower",
+  "region": "Johto",
+  "name": "Goldenrod Radio Tower",
+  "source": {
+    "title": "Goldenrod Radio Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Goldenrod City",
+      "direction": "entrance near Magnet Train",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-1f",
+      "name": "Team Rocket Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-2f",
+      "name": "Team Rocket Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-2f",
+      "name": "Team Rocket Grunt 2",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 920,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-3-2f",
+      "name": "Team Rocket Grunt 3",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-4-2f",
+      "name": "Team Rocket Grunt 4",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-3f",
+      "name": "Team Rocket Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 920,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-3f",
+      "name": "Team Rocket Grunt 2",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-3-3f",
+      "name": "Team Rocket Grunt 3",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-4f",
+      "name": "Team Rocket Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 880,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-4f",
+      "name": "Team Rocket Grunt 2",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:scientist-garett-3f",
+      "name": "Scientist Garett",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:scientist-trenton-4f",
+      "name": "Scientist Trenton",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:executive-proton-area",
+      "name": "Executive Proton",
+      "team": [
+        {
+          "species": "Weezing",
+          "level": 40,
+          "moves": [
+            "Venoshock",
+            "Psywave",
+            "Pain Split",
+            "Toxic"
+          ],
+          "ability": "Reactive Gas",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Weavile",
+          "level": 38,
+          "moves": [
+            "Ice Punch",
+            "Bite",
+            "Brick Break",
+            "Psycho Cut"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Muk",
+          "level": 38,
+          "moves": [
+            "Gunk Shot",
+            "ThunderPunch",
+            "Fire Punch",
+            "Ice Punch"
+          ],
+          "ability": "Stench",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Golbat",
+          "level": 38,
+          "moves": [
+            "Acrobatics",
+            "Giga Drain",
+            "U-turn",
+            "Cross Poison"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Flying Gem"
+        }
+      ],
+      "listedReward": 3520,
+      "rematchListed": false,
+      "teamStatus": "Named roster from owner PDF; source dated 2024; current game verification pending",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:executive-petrel-area",
+      "name": "Executive Petrel",
+      "team": [
+        {
+          "species": "Raticate",
+          "level": 36,
+          "moves": [
+            "Facade",
+            "Sucker Punch",
+            "Flame Wheel",
+            "U-turn"
+          ],
+          "ability": "Guts",
+          "heldItem": "Flame Orb"
+        },
+        {
+          "species": "Weezing",
+          "level": 36,
+          "moves": [
+            "Explosion",
+            "Thunderbolt",
+            "Venoshock",
+            "Toxic"
+          ],
+          "ability": "Reactive Gas",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Weezing",
+          "level": 35,
+          "moves": [
+            "Selfdestruct",
+            "Heat Wave",
+            "Sludge Bomb",
+            "Will-O-Wisp"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Silk Scarf"
+        },
+        {
+          "species": "Koffing",
+          "level": 35,
+          "moves": [
+            "Explosion",
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Pain Split"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Silk Scarf"
+        },
+        {
+          "species": "Koffing",
+          "level": 35,
+          "moves": [
+            "Selfdestruct",
+            "Psywave",
+            "Venoshock",
+            "Toxic"
+          ],
+          "ability": "Reactive Gas",
+          "heldItem": "Silk Scarf"
+        },
+        {
+          "species": "Golbat",
+          "level": 35,
+          "moves": [
+            "Cross Poison",
+            "Wing Attack",
+            "Giga Drain",
+            "U-turn"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Payapa Berry"
+        }
+      ],
+      "listedReward": 3168,
+      "rematchListed": false,
+      "teamStatus": "Named roster from owner PDF; source dated 2024; current game verification pending",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:executive-ariana-area",
+      "name": "Executive Ariana",
+      "team": [
+        {
+          "species": "Honchkrow",
+          "level": 40,
+          "moves": [
+            "Sky Attack",
+            "Night Slash",
+            "Icy Wind",
+            "Heat Wave"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "Power Herb"
+        },
+        {
+          "species": "Vileplume",
+          "level": 38,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Teeter Dance",
+            "Synthesis"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Muk",
+          "level": 38,
+          "moves": [
+            "Sludge Bomb",
+            "Thunderbolt",
+            "Giga Drain",
+            "Flamethrower"
+          ],
+          "ability": "Stench",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Arbok",
+          "level": 38,
+          "moves": [
+            "Poison Jab",
+            "Ice Fang",
+            "Glare",
+            "Rock Slide"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Life Orb"
+        }
+      ],
+      "listedReward": 3520,
+      "rematchListed": false,
+      "teamStatus": "Named roster from owner PDF; source dated 2024; current game verification pending",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:johto:goldenrod-radio-tower:executive-archer-area",
+      "name": "Executive Archer",
+      "team": [
+        {
+          "species": "Houndoom",
+          "level": 40,
+          "moves": [
+            "Fire Blast",
+            "Dark Pulse",
+            "Iron Tail",
+            "Thunder Fang"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Wide Lens"
+        },
+        {
+          "species": "Weezing",
+          "level": 38,
+          "moves": [
+            "Sludge Bomb",
+            "Thunderbolt",
+            "Shadow Ball",
+            "Explosion"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Magmar",
+          "level": 38,
+          "moves": [
+            "Lava Plume",
+            "Low Kick",
+            "ThunderPunch",
+            "Hyper Beam"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Fire Gem"
+        },
+        {
+          "species": "Golbat",
+          "level": 37,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "Heat Wave",
+            "Super Fang"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Poison Barb"
+        },
+        {
+          "species": "Electrode",
+          "level": 37,
+          "moves": [
+            "Thunderbolt",
+            "Magnet Rise",
+            "Signal Beam",
+            "Explosion"
+          ],
+          "ability": "Soundproof",
+          "heldItem": "Normal Gem"
+        }
+      ],
+      "listedReward": 3520,
+      "rematchListed": false,
+      "teamStatus": "Named roster from owner PDF; source dated 2024; current game verification pending",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Six layout panels; 1F–5F and Observation Deck. Source describes takeover after seven badges, and Buena password 6 PM–midnight, but implementation and time basis unverified. Do not create a recurring timer. Source dated September 2024; verify current battle values. City gifts remain separate."
+  ],
+  "coverage": {
+    "items": "No item table on complete page; city objectives not duplicated",
+    "trainers": "12 ordinary cards and four named executive rosters"
+  },
+  "layoutReferences": [
+    "1F",
+    "2F",
+    "3F",
+    "4F",
+    "5F",
+    "Observation Deck"
+  ]
+}

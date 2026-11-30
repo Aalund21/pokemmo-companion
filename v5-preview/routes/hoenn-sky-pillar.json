@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:sky-pillar",
+  "region": "Hoenn",
+  "name": "Sky Pillar",
+  "source": {
+    "title": "Sky Pillar — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sky_Pillar",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sky_Pillar",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 131",
+      "direction": "cave approach",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Entrance cave has no wild encounters according to source; tower has five encounter floor tables. Rayquaza story presence at summit, not an asserted catch objective. Complete source stub has no item or trainer table."
+  ],
+  "coverage": {
+    "items": "No table in complete source stub",
+    "trainers": "No table in complete source stub",
+    "encounters": "1F–5F source tables; official local import primary"
+  }
+}

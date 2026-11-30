@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt.",
     "authority": "community wiki"
   },
   "map": {
@@ -26,13 +26,73 @@
       ]
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "calcium-b1f",
+      "name": "Calcium",
+      "kind": "hidden",
+      "location": "Right of two rocks on ledge NW of stairs",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "carbos-1f",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "End of eastern path from exit",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "hp-up-b1f",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Center of SE pit south of Zinc",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "iron-b1f",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "Northern of two rocks NE of entrance",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "protein-b1f",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Northern of two rocks at far NW",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "zinc-b1f",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "Rock in pit north of HP Up",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
-    "After story completion, use Surf or Surf Ocarina and Wailmer Pail to reach cave. Two floors (1F and B1F); source references Smeargle singles and 5x hordes and Wobbuffet lure. Official local import primary."
+    "After story completion, use Surf or Surf Ocarina and Wailmer Pail to reach cave. Two floors (1F and B1F); source references Smeargle singles and 5x hordes and Wobbuffet lure. Official local import primary.",
+    "Complete PDF confirms six items. Surf and Wailmer Pail access as previously noted; exact path pending."
   ],
   "coverage": {
-    "items": "Follow-up blocked",
-    "trainers": "Unverified"
-  }
+    "items": "Six one-unit source pickups",
+    "trainers": "No table in complete PDF"
+  },
+  "layoutReferences": [
+    "1F",
+    "B1F"
+  ]
 }

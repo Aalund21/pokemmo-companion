@@ -1,0 +1,638 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:indigo-plateau",
+  "region": "Kanto",
+  "name": "Indigo Plateau",
+  "source": {
+    "title": "Indigo Plateau — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Kanto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Kanto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 23",
+      "direction": "approach",
+      "requires": null
+    },
+    {
+      "name": "Victory Road",
+      "direction": "via Route 23",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:indigo-plateau:elite-four-lorelei-area",
+      "name": "Elite Four Lorelei",
+      "team": [
+        {
+          "species": "Slowbro",
+          "level": 55,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Psychic",
+            "Slack Off"
+          ],
+          "ability": "Own Tempo",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Cloyster",
+          "level": 54,
+          "moves": [
+            "Icicle Spear",
+            "Rock Blast",
+            "Surf",
+            "Shell Smash"
+          ],
+          "ability": "Skill Link",
+          "heldItem": "White Herb"
+        },
+        {
+          "species": "Dewgong",
+          "level": 54,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Jynx",
+          "level": 55,
+          "moves": [
+            "Ice Beam",
+            "Psychic",
+            "Lovely Kiss",
+            "Energy Ball"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Wise Glasses"
+        },
+        {
+          "species": "Lapras",
+          "level": 56,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Thunderbolt",
+            "Psychic"
+          ],
+          "ability": "Water Absorb",
+          "heldItem": "Leftovers"
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:indigo-plateau:elite-four-bruno-area",
+      "name": "Elite Four Bruno",
+      "team": [
+        {
+          "species": "Steelix",
+          "level": 55,
+          "moves": [
+            "Earthquake",
+            "Gyro Ball",
+            "Stone Edge",
+            "Roar"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Custap Berry"
+        },
+        {
+          "species": "Hitmonchan",
+          "level": 54,
+          "moves": [
+            "Close Combat",
+            "Fire Punch",
+            "Ice Punch",
+            "ThunderPunch"
+          ],
+          "ability": "Iron Fist",
+          "heldItem": "White Herb"
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 54,
+          "moves": [
+            "Hi Jump Kick",
+            "Fake Out",
+            "Rock Slide",
+            "Sucker Punch"
+          ],
+          "ability": "Reckless",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Machamp",
+          "level": 56,
+          "moves": [
+            "Drain Punch",
+            "Mach Punch",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "ability": "Guts",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Poliwrath",
+          "level": 55,
+          "moves": [
+            "Waterfall",
+            "Superpower",
+            "Ice Beam",
+            "Psychic"
+          ],
+          "ability": "Water Absorb",
+          "heldItem": "Focus Band"
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:indigo-plateau:elite-four-agatha-area",
+      "name": "Elite Four Agatha",
+      "team": [
+        {
+          "species": "Mismagius",
+          "level": 54,
+          "moves": [
+            "Shadow Ball",
+            "Thunderbolt",
+            "Pain Split",
+            "Will-O-Wisp"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Crobat",
+          "level": 55,
+          "moves": [
+            "Sludge Bomb",
+            "Brave Bird",
+            "Giga Drain",
+            "U-turn"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Payapa Berry"
+        },
+        {
+          "species": "Arbok",
+          "level": 54,
+          "moves": [
+            "Poison Jab",
+            "Crunch",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Rocky Helmet"
+        },
+        {
+          "species": "Weezing",
+          "level": 55,
+          "moves": [
+            "Sludge Bomb",
+            "Flamethrower",
+            "Pain Split",
+            "Will-O-Wisp"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Gengar",
+          "level": 56,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Focus Blast",
+            "Thunderbolt"
+          ],
+          "ability": "Cursed Body",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:indigo-plateau:elite-four-lance-area",
+      "name": "Elite Four Lance",
+      "team": [
+        {
+          "species": "Kingdra",
+          "level": 54,
+          "moves": [
+            "Surf",
+            "Dragon Pulse",
+            "Hurricane",
+            "Rain Dance"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Gyarados",
+          "level": 54,
+          "moves": [
+            "Aqua Tail",
+            "Ice Fang",
+            "Crunch",
+            "Power Whip"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 55,
+          "moves": [
+            "Sky Attack",
+            "Rock Slide",
+            "Earthquake",
+            "Stealth Rock"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Power Herb"
+        },
+        {
+          "species": "Charizard",
+          "level": 55,
+          "moves": [
+            "Flamethrower",
+            "Air Slash",
+            "Earthquake",
+            "Dragon Pulse"
+          ],
+          "ability": "Blaze",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Dragonite",
+          "level": 56,
+          "moves": [
+            "Draco Meteor",
+            "Dragon Claw",
+            "Thunderbolt",
+            "Fire Punch"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "White Herb"
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:indigo-plateau:champion-gary-area",
+      "name": "Champion Gary",
+      "team": [
+        {
+          "species": "Pidgeot",
+          "level": 56,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-Turn",
+            "Steel Wing"
+          ],
+          "ability": "Tangled Feet",
+          "heldItem": "Life Orb"
+        },
+        {
+          "species": "Alakazam",
+          "level": 56,
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Recover",
+            "Calm Mind"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Rhyperior",
+          "level": 56,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Heat Crash",
+            "Rest"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Chesto Berry"
+        },
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": null
+        }
+      ],
+      "listedReward": 34800,
+      "rematchListed": true,
+      "teamStatus": "Three complete first-battle variants; final level varies 58 or 60",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Pidgeot",
+            "Alakazam",
+            "Rhyperior",
+            "Arcanine",
+            "Vaporeon",
+            "Venusaur"
+          ],
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": 56,
+              "moves": [
+                "Brave Bird",
+                "Return",
+                "U-Turn",
+                "Steel Wing"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Alakazam",
+              "level": 56,
+              "moves": [
+                "Psychic",
+                "Shadow Ball",
+                "Recover",
+                "Calm Mind"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 56,
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "Heat Crash",
+                "Rest"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": 57,
+              "moves": [
+                "Flamethrower",
+                "Wild Charge",
+                "Extreme Speed",
+                "Crunch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 57,
+              "moves": [
+                "Surf",
+                "Ice Beam",
+                "Toxic",
+                "Acid Armor"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Venusaur",
+              "level": 58,
+              "moves": [
+                "Frenzy Plant",
+                "Sludge Bomb",
+                "Earthquake",
+                "Sleep Powder"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Pidgeot",
+            "Alakazam",
+            "Rhyperior",
+            "Gyarados",
+            "Leafeon",
+            "Charizard"
+          ],
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": 56,
+              "moves": [
+                "Brave Bird",
+                "Return",
+                "U-Turn",
+                "Steel Wing"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Alakazam",
+              "level": 56,
+              "moves": [
+                "Psychic",
+                "Shadow Ball",
+                "Recover",
+                "Calm Mind"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 56,
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "Heat Crash",
+                "Rest"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": 57,
+              "moves": [
+                "Aqua Tail",
+                "Dragon Dance",
+                "Ice Fang",
+                "Crunch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Leafeon",
+              "level": 57,
+              "moves": [
+                "Leaf Blade",
+                "Double Kick",
+                "Swords Dance",
+                "Synthesis"
+              ],
+              "ability": "Leaf Guard",
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Charizard",
+              "level": 58,
+              "moves": [
+                "Blast Burn",
+                "Hurricane",
+                "Earthquake",
+                "Will-O-Wisp"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Pidgeot",
+            "Alakazam",
+            "Rhyperior",
+            "Exeggutor",
+            "Flareon",
+            "Blastoise"
+          ],
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": 56,
+              "moves": [
+                "Brave Bird",
+                "Return",
+                "U-Turn",
+                "Steel Wing"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Alakazam",
+              "level": 56,
+              "moves": [
+                "Psychic",
+                "Shadow Ball",
+                "Recover",
+                "Calm Mind"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 56,
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "Heat Crash",
+                "Rest"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Exeggutor",
+              "level": 57,
+              "moves": [
+                "Leech Seed",
+                "Psychic",
+                "Sleep Powder",
+                "Wood Hammer"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Flareon",
+              "level": 57,
+              "moves": [
+                "Flare Blitz",
+                "Iron Tail",
+                "Double-Edge",
+                "Quick Attack"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Fire Gem"
+            },
+            {
+              "species": "Blastoise",
+              "level": 60,
+              "moves": [
+                "Hydro Cannon",
+                "Ice Beam",
+                "Toxic",
+                "Earthquake"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        }
+      ],
+      "note": "Source also lists 3500 Battle Points; rematch payout not inferred."
+    }
+  ],
+  "navigationNotes": [
+    "Eight Kanto badges; center, mart and crafting NPC on west side above stairs. Champion Ribbon award per Hall of Fame Pokémon, not fixed loot. Rematch teams chosen independently per member; source links to separate rosters, not supplied in this PDF. Current roster selection and cooldown unverified."
+  ],
+  "coverage": {
+    "items": "Champion Ribbon event reference only",
+    "trainers": "Five first-battle cards; three Gary variants with full moves; rematches linked externally"
+  }
+}

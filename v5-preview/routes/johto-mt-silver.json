@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Owner PDF reviewed; incomplete data separated from receipt.",
     "authority": "community wiki"
   },
   "map": {
@@ -32,10 +32,12 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Source describes an OT Pokédex completion access gate. This area represents the mountain base; cave, exterior cliffs and summit are a separate location. Source encounter table appears to include cave sectors; do not assign those to mountain base without evidence."
+    "Source describes an OT Pokédex completion access gate. This area represents the mountain base; cave, exterior cliffs and summit are a separate location. Source encounter table appears to include cave sectors; do not assign those to mountain base without evidence.",
+    "Owner PDF received; cave encounter headings overlap Mt. Silver Cave despite source defining this as base. No duplicated encounter data or guessed pickups."
   ],
   "coverage": {
-    "items": "Detailed section unavailable",
-    "trainers": "Detailed section unavailable"
+    "items": "Owner PDF ends before item section",
+    "trainers": "No card table visible",
+    "encounters": "Source repeats cave-sector headings; keep base and cave encounter identities separate"
   }
 }

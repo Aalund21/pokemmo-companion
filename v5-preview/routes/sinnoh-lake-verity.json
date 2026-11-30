@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt.",
     "authority": "community wiki"
   },
   "map": {
@@ -24,13 +24,164 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "tm-fire-blast-area",
+      "name": "TM - Fire Blast",
+      "kind": "item",
+      "location": "SW water sector",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "tinymushroom-area",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Main lake near entrance",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:lake-verity:galactic-grunt-1-area",
+      "name": "Galactic Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:lake-verity:galactic-grunt-2-area",
+      "name": "Galactic Grunt 2",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1480,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:lake-verity:galactic-grunt-3-area",
+      "name": "Galactic Grunt 3",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:lake-verity:galactic-grunt-4-area",
+      "name": "Galactic Grunt 4",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:lake-verity:commander-mars-area",
+      "name": "Commander Mars",
+      "team": [
+        {
+          "species": "Yanma",
+          "level": 36,
+          "moves": [
+            "Silver Wind",
+            "Aerial Ace",
+            "Giga Drain",
+            "AncientPower"
+          ],
+          "ability": "Speed Boost",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Electabuzz",
+          "level": 36,
+          "moves": [
+            "Discharge",
+            "Brick Break",
+            "Swift",
+            "Light Screen"
+          ],
+          "ability": "Static",
+          "heldItem": "Shuca Berry"
+        },
+        {
+          "species": "Porygon",
+          "level": 36,
+          "moves": [
+            "Hyper Beam",
+            "Psybeam",
+            "Thunderbolt",
+            "Recover"
+          ],
+          "ability": "Trace",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Purugly",
+          "level": 38,
+          "moves": [
+            "Fake Out",
+            "Thief",
+            "Water Pulse",
+            "Slash"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 3600,
+      "rematchListed": false,
+      "teamStatus": "Complete named second-battle roster from PDF",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    }
+  ],
   "navigationNotes": [
-    "Early story visit with Barry, later Team Galactic incident involving Mars. Starter received on Route 201 per source. Named legendary story presence is not a catch guarantee. Source encounter table contains seasonal grass and lure entries; official export primary."
+    "Early story visit with Barry, later Team Galactic incident involving Mars. Starter received on Route 201 per source. Named legendary story presence is not a catch guarantee. Source encounter table contains seasonal grass and lure entries; official export primary.",
+    "Complete owner PDF confirms second Mars battle, four grunt cards, Surf pickup and hidden mushroom. No inferred capture objective."
   ],
   "coverage": {
-    "items": "Detailed source follow-up blocked",
-    "trainers": "Later story cards unverified"
+    "items": "Two one-unit pickups",
+    "trainers": "Four grunts and Commander Mars"
   }
 }

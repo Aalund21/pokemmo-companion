@@ -1,18 +1,8 @@
-# Owner PDF collection — checkpoint 0.263
+# Owner PDF collection — checkpoint 0.264
 
-**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 25 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
+**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 15 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
 
 ## Outstanding collection links (only if not previously sent)
-- [ ] [Victory Road (Kanto)](https://pokemmo.shoutwiki.com/wiki/Victory_Road_%28Kanto%29)
-- [ ] [Goldenrod Radio Tower](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower)
-- [ ] [Sky Pillar](https://pokemmo.shoutwiki.com/wiki/Sky_Pillar)
-- [ ] [Sealed Chamber](https://pokemmo.shoutwiki.com/wiki/Sealed_Chamber)
-- [ ] [Artisan Cave](https://pokemmo.shoutwiki.com/wiki/Artisan_Cave)
-- [ ] [Great Marsh](https://pokemmo.shoutwiki.com/wiki/Great_Marsh)
-- [ ] [Lake Verity](https://pokemmo.shoutwiki.com/wiki/Lake_Verity)
-- [ ] [Indigo Plateau (Kanto)](https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_%28Kanto%29)
-- [ ] [Mt. Silver](https://pokemmo.shoutwiki.com/wiki/Mt._Silver)
-- [ ] [Mt. Silver Cave](https://pokemmo.shoutwiki.com/wiki/Mt._Silver_Cave)
 - [ ] [Embedded Tower](https://pokemmo.shoutwiki.com/wiki/Embedded_Tower)
 - [ ] [Safari Zone (Hoenn)](https://pokemmo.shoutwiki.com/wiki/Safari_Zone/Hoenn)
 - [ ] [Underwater](https://pokemmo.shoutwiki.com/wiki/Underwater)
@@ -30,6 +20,16 @@
 - [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
 
 ## Received — no repeat uploads
+- [x] Victory Road (Kanto)
+- [x] Goldenrod Radio Tower
+- [x] Sky Pillar
+- [x] Sealed Chamber
+- [x] Artisan Cave
+- [x] Great Marsh
+- [x] Lake Verity
+- [x] Indigo Plateau (Kanto)
+- [x] Mt. Silver
+- [x] Mt. Silver Cave
 - [x] Victory Road (Sinnoh)
 - [x] Pokémon Tower
 - [x] New Mauville
@@ -58,6 +58,10 @@
 - [x] Glitter Lighthouse
 
 ## Independent research / in-game verification (not owner PDF requests)
+- Mt. Silver / Mt. Silver Cave: both supplied PDFs stop before items; overlapping encounter tables, exact base/cave separation, Red roster and weekly return unverified.
+- Great Marsh: six headings, Area 6 clipped, malformed special encounter placeholders; source omissions remain.
+- Sky Pillar / Sealed Chamber: complete stubs, missing item and trainer details; no duplicate request.
+- Kanto Victory Road, Indigo Plateau, Goldenrod Radio Tower, Artisan Cave and Lake Verity: available data integrated; exact paths, current rosters, rematch pools, timers and NPC interactions remain to verify.
 - Sinnoh Victory Road: parent and four encounter subpages received; exact floor transitions, postgame gate and encounter season labels require game verification.
 - Pokémon Tower, New Mauville, Seafloor Cavern, P2 Laboratory, Ever Grande City: complete PDFs received; exact puzzle paths, missing sprite identities and gameplay state verification remain. No repeated PDFs.
 - Ancient Tomb: page empty; verify via another source or gameplay.
