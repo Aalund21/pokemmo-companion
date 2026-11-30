@@ -102,3 +102,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.171
 - 0.169 and 0.170 CI passed. Added isolated, non-deployed account/device and encrypted snapshot protocol prototype with scoped credentials, expiry/revocation/rotation, CAS version conflict and deletion tombstones. Tests use existing encrypted portable format. No HTTP endpoints or durable database, no changes to private server, no actual credentials or data. Static Docker allowlist excludes prototype.
+
+## Checkpoint 0.172
+- Added durable SQLite synchronization protocol prototype, transactional compare-and-swap, credential digest storage, persistent revocation/rotation and deletion versions. Synthetic tests cover separate database connections, reopening, cross-account rejection and rollback. Private filesystem requirements documented. Not exposed to browser or HTTP; no Railway deployment or private server changes.
