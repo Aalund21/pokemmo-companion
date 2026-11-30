@@ -117,3 +117,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.176
 - 0.174 CI passed; 0.175 Host-header regression failed because fetch normalized the test header. Replaced with raw HTTP test, retaining server protection. Added deterministic local profile fingerprints, section comparison and conflict/deletion review planning. No network or profile changes. Synthetic tests pending.
+
+## Checkpoint 0.177
+- Added local-only encrypted backup comparison UI with no restore/upload, section status display and explicit clearing. Strengthened baseline integrity and absent-section comparison. Unit tests added. Production synchronization still disabled; no actual data accessed.

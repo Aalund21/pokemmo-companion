@@ -19,3 +19,6 @@ Added pre-body credential authentication (storage operations still reauthorize t
 
 ## 0.176 client conflict planning
 Local-only fingerprints ignore export time and object-key ordering but include the trainer, progress and official personal snapshots. Section comparison reports changed section names and status, not record contents. Version/baseline review distinguishes initial upload, first sync, local changes, remote changes, concurrent changes and remote deletion. No auto-merge, network access or writes. The prior Host-header test used fetch, which normalized the header; the replacement uses raw Node HTTP requests to exercise the actual rejection.
+
+## 0.177 local conflict review interface
+Settings → Profile transfer now compares a matching encrypted trainer backup with the current local trainer without importing, uploading or replacing either. Displays section labels/status only, with explicit clearing; no passphrase or decrypted remote profile retained in results. Guarded against profile changes and canceled comparisons. Added integrity checks for same-version content mismatch and distinction between absent and empty v4 sections. Existing app network policy unchanged.
