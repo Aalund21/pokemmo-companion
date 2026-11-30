@@ -151,7 +151,9 @@
       "location": "Forest tutor; free according to prose",
       "quantity": null,
       "kind": "gift",
-      "requires": []
+      "requires": [],
+      "identityUnknown": true,
+      "requirementsUnknown": true
     }
   ],
   "trainers": [

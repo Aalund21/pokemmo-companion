@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-204",
+  "region": "Sinnoh",
+  "name": "Route 204",
+  "source": {
+    "title": "Sinnoh Route 204 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_204",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?oldid=64044&title=Sinnoh_Route_204",
+    "pageLastEdited": "2026-06-24",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical and paraphrased location facts; no images. Live page reviewed; permanent link identified, direct revision access denied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_204",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Floaroma Town",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Jubilife City",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Ravaged Path",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "kind": "item",
+      "location": "South near Jubilife fence",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Eastern pond",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "sea-incense",
+      "name": "Sea Incense",
+      "kind": "item",
+      "location": "Southwest",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "awakening",
+      "name": "Awakening",
+      "kind": "item",
+      "location": "North near cave exit",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "bullet-seed",
+      "name": "TM - Bullet Seed",
+      "kind": "item",
+      "location": "North near Floaroma",
+      "requires": [],
+      "quantity": null
+    },
+    {
+      "id": "captivate",
+      "name": "TM - Captivate",
+      "kind": "gift",
+      "location": "North path NPC",
+      "requires": [
+        "Cut"
+      ],
+      "quantity": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-204:sarah",
+      "name": "Lass Sarah",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-204:tyler",
+      "name": "Youngster Tyler",
+      "team": [
+        {
+          "species": null,
+          "level": 8
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-204:samantha",
+      "name": "Lass Samantha",
+      "team": [
+        {
+          "species": null,
+          "level": 7
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-204:taylor",
+      "name": "Aroma Lady Taylor",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout",
+      "floor": "North"
+    },
+    {
+      "id": "npc:sinnoh:route-204:brandon",
+      "name": "Bug Catcher Brandon",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 176,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout",
+      "floor": "North"
+    },
+    {
+      "id": "npc:sinnoh:route-204:liv-liz",
+      "name": "Twins Liv & Liz",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout",
+      "floor": "North"
+    }
+  ],
+  "throughReview": [
+    {
+      "from": "Jubilife City",
+      "to": "Floaroma Town",
+      "via": "Ravaged Path",
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Cave divides the two route sections."
+    },
+    {
+      "from": "Floaroma Town",
+      "to": "Jubilife City",
+      "via": "Ravaged Path",
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source describes mandatory cave crossing; reverse geometry needs review."
+    }
+  ],
+  "coverage": {
+    "items": "Selected source-listed records",
+    "trainers": "Initial source-listed battles; species unresolved; rematch stage tables not transcribed",
+    "encounters": "Use local official exports",
+    "map": "No verified tile coordinates"
+  },
+  "navigationNotes": [
+    "Ravaged Path separates north and south; Rock Smash required to cross according to source."
+  ]
+}

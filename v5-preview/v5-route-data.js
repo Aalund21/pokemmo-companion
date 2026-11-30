@@ -9045,12 +9045,12 @@ const V5Routes=[
     "source": {
       "title": "Hoenn Route 110 — PokeMMO Wiki contributors",
       "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_110",
-      "revision": null,
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?oldid=69696&title=Hoenn_Route_110",
       "pageLastEdited": "2026-10-29",
       "reviewed": "2026-11-29",
       "license": "CC BY 4.0 (text only)",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Selected numerical and location facts, paraphrased. No images. Live page reviewed; permanent revision not resolved.",
+      "changes": "Selected numerical and paraphrased location facts; no images. Live page reviewed; permanent link identified, direct revision access denied.",
       "authority": "community wiki"
     },
     "map": {
@@ -9404,6 +9404,15 @@ const V5Routes=[
         "requirementMode": "alternative",
         "note": "Source lists a story gate until Devon Goods delivery; cycling road is optional."
       }
+    ],
+    "coverage": {
+      "items": "Selected source-listed records",
+      "trainers": "Initial source-listed battles; species unresolved; rematch stage tables not transcribed",
+      "encounters": "Use local official exports",
+      "map": "No verified tile coordinates"
+    },
+    "navigationNotes": [
+      "Devon Goods delivery is a source-listed story gate; lower road and optional Cycling Road require separate verification."
     ]
   },
   {
@@ -9414,12 +9423,12 @@ const V5Routes=[
     "source": {
       "title": "Sinnoh Route 204 — PokeMMO Wiki contributors",
       "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_204",
-      "revision": null,
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?oldid=64044&title=Sinnoh_Route_204",
       "pageLastEdited": "2026-06-24",
       "reviewed": "2026-11-29",
       "license": "CC BY 4.0 (text only)",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Selected numerical and location facts, paraphrased. No images. Live page reviewed; permanent revision not resolved.",
+      "changes": "Selected numerical and paraphrased location facts; no images. Live page reviewed; permanent link identified, direct revision access denied.",
       "authority": "community wiki"
     },
     "map": {
@@ -9625,6 +9634,15 @@ const V5Routes=[
         "requirementMode": "mandatory",
         "note": "Source describes mandatory cave crossing; reverse geometry needs review."
       }
+    ],
+    "coverage": {
+      "items": "Selected source-listed records",
+      "trainers": "Initial source-listed battles; species unresolved; rematch stage tables not transcribed",
+      "encounters": "Use local official exports",
+      "map": "No verified tile coordinates"
+    },
+    "navigationNotes": [
+      "Ravaged Path separates north and south; Rock Smash required to cross according to source."
     ]
   }
 ];

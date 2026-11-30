@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-110",
+  "region": "Hoenn",
+  "name": "Route 110",
+  "source": {
+    "title": "Hoenn Route 110 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_110",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?oldid=69696&title=Hoenn_Route_110",
+    "pageLastEdited": "2026-10-29",
+    "reviewed": "2026-11-29",
+    "license": "CC BY 4.0 (text only)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical and paraphrased location facts; no images. Live page reviewed; permanent link identified, direct revision access denied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_110",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mauville City",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 103",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Slateport City",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "dire-hit",
+      "name": "Dire Hit",
+      "kind": "item",
+      "location": "Near Timmy",
+      "requires": [],
+      "quantity": 1
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Near item-sorting sign",
+      "requires": [],
+      "quantity": 1
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Grass north of rival battle",
+      "requires": [],
+      "quantity": 1
+    },
+    {
+      "id": "itemfinder",
+      "name": "Itemfinder",
+      "kind": "gift",
+      "location": "Rival battle event",
+      "requires": [],
+      "quantity": 1
+    },
+    {
+      "id": "leppa",
+      "name": "Leppa Berry",
+      "kind": "item",
+      "location": "Near Edward and Alyssa",
+      "requires": [],
+      "quantity": 1
+    },
+    {
+      "id": "pokeball",
+      "name": "Poké Ball",
+      "kind": "hidden",
+      "location": "Grass near Edward",
+      "requires": [],
+      "quantity": 1
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Small island",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": 1
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Grass near status sign",
+      "requires": [],
+      "quantity": 1
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-110:isabel",
+      "name": "Pokéfan Isabel",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 784,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:caleb",
+      "name": "Pokéfan Caleb",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 784,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:timmy",
+      "name": "Youngster Timmy",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 240,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:joseph",
+      "name": "Guitarist Joseph",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 448,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:edwin",
+      "name": "Collector Edwin",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 784,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:alyssa",
+      "name": "Triathlete Alyssa",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:edward",
+      "name": "Psychic Edward",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:dale",
+      "name": "Fisherman Dale",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:jaclyn",
+      "name": "Psychic Jaclyn",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:abigail",
+      "name": "Triathlete Abigail",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:anthony",
+      "name": "Triathlete Anthony",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:benjamin",
+      "name": "Triathlete Benjamin",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:jasmine",
+      "name": "Triathlete Jasmine",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 520,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    },
+    {
+      "id": "npc:hoenn:route-110:jacob",
+      "name": "Triathlete Jacob",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed, verify actual payout"
+    }
+  ],
+  "throughReview": [
+    {
+      "from": "Slateport City",
+      "to": "Mauville City",
+      "via": "Lower path or Cycling Road",
+      "requires": [
+        "Bike"
+      ],
+      "requirementMode": "alternative",
+      "note": "Source lists a story gate until Devon Goods delivery; cycling road is optional."
+    }
+  ],
+  "coverage": {
+    "items": "Selected source-listed records",
+    "trainers": "Initial source-listed battles; species unresolved; rematch stage tables not transcribed",
+    "encounters": "Use local official exports",
+    "map": "No verified tile coordinates"
+  },
+  "navigationNotes": [
+    "Devon Goods delivery is a source-listed story gate; lower road and optional Cycling Road require separate verification."
+  ]
+}

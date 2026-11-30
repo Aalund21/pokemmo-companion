@@ -23,7 +23,7 @@ test('walkthrough data keeps stable IDs, valid levels, explicit source attributi
   assert.ok(['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(r.region),r.id);
   for(const k of ['url','revision','licenseUrl'])assert.equal(new URL(r.source[k]).protocol,'https:',r.id+' '+k);
   assert.equal(r.map.coordinates,null,'Unverified coordinates must remain absent: '+r.id);
-  for(const c of r.connections){assert.ok(c.name&&c.direction,r.id);assert.ok(abilities(c.requires),r.id+' '+c.name)}
+  for(const c of r.connections){assert.ok(c.name&&c.direction,r.id);assert.ok(c.requires===null||abilities(c.requires),r.id+' '+c.name)}
   const groups=new Map();
   for(const i of r.items){
    assert.ok(['gift','item','hidden','reward'].includes(i.kind),r.id+' '+i.id);

@@ -156,10 +156,11 @@
         }
       ],
       "listedReward": 168,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:liz",
@@ -175,10 +176,11 @@
         }
       ],
       "listedReward": 168,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:henry",
@@ -198,10 +200,11 @@
         }
       ],
       "listedReward": 453,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:justin",
@@ -225,10 +228,11 @@
         }
       ],
       "listedReward": 567,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:ralph",
@@ -240,10 +244,11 @@
         }
       ],
       "listedReward": 491,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:roland",
@@ -255,10 +260,11 @@
         }
       ],
       "listedReward": 201,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:gordon",
@@ -270,10 +276,11 @@
         }
       ],
       "listedReward": 201,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:miah",
@@ -289,10 +296,11 @@
         }
       ],
       "listedReward": 1400,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:mason",
@@ -316,10 +324,11 @@
         }
       ],
       "listedReward": 1880,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:nicolas",
@@ -335,10 +344,11 @@
         }
       ],
       "listedReward": 1836,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:madeline",
@@ -354,10 +364,11 @@
         }
       ],
       "listedReward": 1836,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     },
     {
       "id": "npc:johto:route-32:eve-jon",
@@ -373,10 +384,11 @@
         }
       ],
       "listedReward": 1400,
-      "rematchListed": true,
+      "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels."
+      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "stageUnresolved": true
     }
   ],
   "navigationNotes": [

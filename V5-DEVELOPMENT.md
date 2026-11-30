@@ -25,7 +25,7 @@ This branch is an isolated development workspace. Do not merge into main or chan
 - Verify entrance/exit pairs, floors, one-way paths, HM requirements and coordinates of items/NPCs. Exact name matches are suggestions only.
 
 ## Independent completion pass — 2026-11-29
-- Added sourced Hoenn Route 110 and Sinnoh Route 204 checkpoints. Kanto Route 3, Johto Route 34 and Unova Route 4 wiki pages returned access-denied; do not invent details. Route 110 rematch-stage tables remain untranscribed, and source revision IDs are not resolved.
+- Added sourced Hoenn Route 110 and Sinnoh Route 204 checkpoints. Kanto Route 3, Johto Route 34 and Unova Route 4 wiki pages returned access-denied; do not invent details. Route 110 rematch-stage tables remain untranscribed, and permanent links identified (69696 and 64044), but direct revision requests were denied.
 - Regional inventory aggregates named encounter locations/floors, milestone names, directed references, HM acquisition and private maps. Export the capture queue; it is not an exhaustive inventory of non-encounter interiors.
 - Ambiguous TM/tutor records are excluded from acquisition matching; mixed Route 32 battle stages cannot register rematches from the reference alone.
 - Field access readiness audit, cross-catalog integrity report, startup restoration after all tabs register, map ID reconciliation for profile evidence on atlas restore.

@@ -260,6 +260,7 @@ async function pokemonWorkflow(page){
  assert.equal(await b.isChecked(),true);
  await page.evaluate(()=>{remember();save()});
  await page.reload({waitUntil:'load'});
+ assert.equal(await page.evaluate(()=>sub),'Route library');
  await page.evaluate(()=>go('Adventure','Route library'));
  await page.locator('[data-library-route="unova:nacrene-city"]').click();
  assert.equal(await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').isChecked(),true);
