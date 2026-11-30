@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:meteor-falls",
+  "region": "Hoenn",
+  "name": "Meteor Falls",
+  "source": {
+    "title": "Meteor Falls — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Meteor_Falls",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Meteor_Falls",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 114",
+      "direction": "cave entrance",
+      "requires": null
+    },
+    {
+      "name": "Route 115",
+      "direction": "cave exit",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "fang",
+      "name": "Dragon Fang",
+      "kind": "item",
+      "location": "Hill above Route 114 entrance",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "moon",
+      "name": "Moon Stone",
+      "kind": "item",
+      "location": "Western hill",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "SE waterfall step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "claw",
+      "name": "TM - Dragon Claw",
+      "kind": "item",
+      "location": "Back room",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "fissure",
+      "name": "TM - Fissure",
+      "kind": "item",
+      "location": "NW of main room",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "floor": "1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:meteor-falls:old-couple-john-and-jay",
+      "name": "Old Couple John and Jay",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 54
+            },
+            {
+              "species": null,
+              "level": 54
+            },
+            {
+              "species": null,
+              "level": 54
+            },
+            {
+              "species": null,
+              "level": 54
+            },
+            {
+              "species": null,
+              "level": 54
+            },
+            {
+              "species": null,
+              "level": 54
+            }
+          ],
+          "listedReward": 2160
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:meteor-falls:dragon-tamer-nicolas",
+      "name": "Dragon Tamer Nicolas",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1776,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 55
+            },
+            {
+              "species": null,
+              "level": 55
+            },
+            {
+              "species": null,
+              "level": 55
+            },
+            {
+              "species": null,
+              "level": 55
+            },
+            {
+              "species": null,
+              "level": 55
+            }
+          ],
+          "listedReward": 2640
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Separate the main chamber, upper chambers, basement rooms and Steven's room. Entry and deeper waterfall access are different."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, not exhaustive or game-verified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+  }
+}
