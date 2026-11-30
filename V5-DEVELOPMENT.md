@@ -77,3 +77,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.163
 - 0.162 CI passed (46427017493). Raised accepted frame cap from 24 to 48, retaining 512x512 coarse and 2.5M detailed pixel limits. Added accepted-mosaic coverage audit and private metadata export (no frame pixels), with single/repeated/conflicting/unknown observations. Guarded map reconstruction against changed recording context and stale batch preview after seek. Synthetic tests added. No claim of automatic tile classification, joined atlas sections, or verified game-map completeness.
+
+## Checkpoint 0.164
+- Added Map atlas batch comparison of up to eight unreviewed player-neighborhood samples from one recording against the same bounded map rectangle. Shared tile image reads, sorted recording order, independent candidate results, existing exact-position confirmation and stale map/profile checks. No movement interpolation, automatic location or route inference. Added synthetic regression tests.

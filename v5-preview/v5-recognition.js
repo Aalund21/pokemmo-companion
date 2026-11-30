@@ -414,6 +414,12 @@ function mosaicAudit(frames){
  for(let i=0;i<total;i++){if(m.coverage[i]===1)single++;if(m.coverage[i]>=2){repeated++;if(!m.conflict[i])consistent++}}
  return {frameCount:frames.length,width:m.width,height:m.height,observed:m.observed,unknown:m.unknown,single,repeated,consistent,conflicting:m.different,observedFraction:m.observed/total,conflictingFraction:m.observed?m.different/m.observed:0,frameTimes:frames.map(f=>f.seconds),bounds:{left:m.left,top:m.top},meaning:'Pixel coverage only; not verified terrain'};
 }
-return {mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Search a small set of recorded neighborhoods independently, sharing tile image reads.
+function locatePositionBatch(samples,grid,read,rect,options={}){
+ if(!Array.isArray(samples)||!samples.length||samples.length>8||samples.some(s=>!s.id||!s.sessionId||s.sessionId!==samples[0].sessionId||!Number.isFinite(s.seconds)||s.seconds<0)||new Set(samples.map(s=>s.id)).size!==samples.length)throw Error('Select 1–8 distinct samples from one recording');
+ const cache=new Map(),cached=(x,y)=>{const k=y*grid.cols+x;if(!cache.has(k))cache.set(k,read(x,y));return cache.get(k)};
+ return samples.slice().sort((a,b)=>a.seconds-b.seconds).map(sample=>({sample,result:locatePosition(sample.signatures,grid,cached,rect,options)}));
+}
+return {locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
