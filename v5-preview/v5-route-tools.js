@@ -114,6 +114,24 @@ function validateObjectiveSelection(links,selected){
  }
  return true;
 }
+// Audits actual local graph reachability independently of story completion.
+function objectiveReachability(routes,maps,links,checks,keys,from,access,T,avoidTrainers=false,avoidEncounters=false){
+ if(!Array.isArray(keys)||!keys.length||keys.length>12||new Set(keys).size!==keys.length)throw Error('Select 1–12 distinct walkthrough objectives');
+ const by=new Map(maps.map(m=>[m.id,m])),start=by.get(from?.mapId);if(!start?.tileGrid)throw Error('Choose a reviewed start tile');
+ const linked=mappedObjectives(routes,maps,checks),out=[];
+ for(const key of keys){const x=checkpoint(routes,key);if(!x)throw Error('Unknown objective');
+  const base={key,name:x.entry.name,area:x.route.name,region:x.route.region},hits=linked.filter(l=>l.key===key),gate=objectiveAccess({valid:true,entry:x.entry,route:x.route,kind:x.kind},access);
+  const stop=(status)=>out.push({...base,status,steps:null});
+  if(hits.length!==1||!hits[0].valid){stop(hits.length?'Invalid or duplicate marker':'No linked interaction marker');continue}
+  const l=hits[0],m=by.get(l.mapId);if(!l.routeAllowed){stop(l.done?'Already completed':'Objective unavailable');continue}
+  if(!gate.allowed){stop(gate.status);continue}
+  if(!m?.tileGrid){stop('No reviewed grid');continue}
+  const dest={mapId:m.id,...T.cellAt(m.tileGrid,m.markers[l.index])};let r;
+  try{r=T.multiFind(maps.filter(m=>m.tileGrid),links,from,dest,access,avoidTrainers,avoidEncounters)}catch(e){stop('Route review needed: '+e.message);continue}
+  out.push({...base,status:r.status==='Connected'?'Mapped path available — verify story state':r.status,steps:r.status==='Connected'?r.steps.length-1:null,mapId:m.id});
+ }
+ return out;
+}
 function objectiveCoverage(routes,maps,checks,T){
  const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map();
  for(const l of linked){const list=byKey.get(l.key)||[];list.push(l);byKey.set(l.key,list)}
@@ -431,6 +449,6 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
