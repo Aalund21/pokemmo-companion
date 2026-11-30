@@ -82,3 +82,6 @@ Two browser sessions can review the shared reminder version, explicitly replace/
 
 ## 0.197 connected community browser controls
 Disposable harness now previews and explicitly submits invented sightings, fetches aggregated feed with expiry and concern indicators, flags an event and withdraws only the current account's report. Chromium workflow uses an independent second account to verify visibility, concern propagation and withdrawal rights. No actual game data, public feed, or external reporting. Corroboration and duplicate handling remain covered by backend tests; the browser regression does not depend on wall-clock bucket boundaries for matching two reports.
+
+## 0.198 encrypted-file bridge rehearsal
+Shared client reviews a selected encrypted portable backup by decrypting locally and binding the exact envelope to its latest session review. Confirmed upload preserves the original ciphertext and uses CAS, avoiding inadvertent passphrase changes. Explicit retrieval checks the passphrase locally before returning the original envelope for download. Separate loopback page exposes file selection, review, upload, retrieval and clearing; uses synthetic backups only in tests and never reads the main companion storage. No production file transfer or live profile integration enabled. Existing portable validation and single-profile account constraints still apply.

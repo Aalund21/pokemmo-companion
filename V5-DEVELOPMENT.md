@@ -180,3 +180,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.197
 - 0.195 and 0.196 CI passed. Added connected synthetic community report preview, publication, feed, flags and own-report withdrawal, with independent-account browser regression. No production community connection or real reports.
+
+## Checkpoint 0.198
+- Added encrypted portable-file transfer bridge in isolated browser harness: local decrypt/review, exact-envelope consent binding, versioned encrypted upload, passphrase-verified retrieval. Chromium workflow tests a synthetic backup round trip and wrong-passphrase rejection; no actual user data or deployed service. Tests pending.
