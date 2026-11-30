@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-44",
+  "region": "Johto",
+  "name": "Route 44",
+  "source": {
+    "title": "Route 44 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_44",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_44&oldid=60800",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_44",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mahogany Town",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Ice Path",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "red-apricorn",
+      "name": "Red Apricorn",
+      "kind": "item",
+      "location": "Northeast of town entrance",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "East of town entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Grass island within ponds",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Northeast of pond area",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Dead end on east side of ponds",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "gift",
+      "location": "Reported Bird Keeper Vance rematch reward",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Item table names Vance, but rendered battle table lists Roy; do not link or schedule until verified."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-44:psychic-phil",
+      "name": "Psychic Phil",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-44:fisherman-edgar",
+      "name": "Fisherman Edgar",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-44:ace-trainer-cybil",
+      "name": "Ace Trainer Cybil",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1740,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-44:ace-trainer-allen",
+      "name": "Ace Trainer Allen",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 2280,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-44:pok-maniac-zach",
+      "name": "Poké Maniac Zach",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1920,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-44:fisherman-wilton",
+      "name": "Fisherman Wilton",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-44:bird-keeper-roy",
+      "name": "Bird Keeper Roy",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Source reports Rocket Radio Tower completion gates this area; exact PokeMMO progression unverified.",
+    "Ponds divide the walking paths; grass island is optional."
+  ],
+  "coverage": {
+    "items": "Rendered item table reviewed; rematch gift identity disputed",
+    "trainers": "Rendered trainer table reviewed; exact species, patrols and tiles unknown"
+  }
+}
