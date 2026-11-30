@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:dragon-s-den",
+  "region": "Johto",
+  "name": "Dragon's Den",
+  "source": {
+    "title": "Johto Dragon's Den — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dragon%27s_Den",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Dragon%27s_Den&oldid=66606",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dragon%27s_Den",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Blackthorn City",
+      "direction": "entrance; after Clair battle",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Rock west of Ace Trainer Kobe",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "East of entrance stairs",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-elixir",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "South of Twins Clea & Gil",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "dragon-fang",
+      "name": "Dragon Fang",
+      "kind": "item",
+      "location": "Eastern shore",
+      "quantity": null,
+      "requires": [
+        "Whirlpool"
+      ]
+    },
+    {
+      "id": "dratini",
+      "name": "Dratini",
+      "kind": "gift",
+      "location": "Return to shrine master after Dragon Pulse reward",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "note": "Source reports Extreme Speed if every quiz answer is correct; game availability unverified."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:dragon-s-den:ace-trainer-kobe",
+      "name": "Ace Trainer Kobe",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 2460,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:dragon-s-den:ace-trainer-piper",
+      "name": "Ace Trainer Piper",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:dragon-s-den:twins-clea-gil",
+      "name": "Twins Clea & Gil",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 468,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Clair battle gates cave; shrine reached by western whirlpool. Source describes five-question quiz followed by Rising Badge. Answers in order: Ally/Friend; Strategy/Training; Anyone; Love/Knowledge; Both. Return after Dragon Pulse for reported gift. Entrance, main room and shrine remain separate sectors; incorrect Route 44 header description not used."
+  ],
+  "coverage": {
+    "items": "Four table pickups and one prose-listed conditional Pokémon gift; exact tiles unknown",
+    "trainers": "Initial trainer cards reviewed; species and later stages unresolved"
+  }
+}
