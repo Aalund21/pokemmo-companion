@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-22",
+  "region": "Kanto",
+  "name": "Route 22",
+  "source": {
+    "title": "Route 22 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_22",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_22",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Viridian City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 23",
+      "direction": "league reception gate",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-22:gary-early",
+      "name": "Rival Gary (optional)",
+      "team": [
+        {
+          "species": "Pidgey",
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": false,
+      "teamStatus": "Source-listed; confirm in game",
+      "rewardStatus": "Source-listed payout",
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Pidgey",
+            "Bulbasaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Pidgey",
+            "Charmander"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Pidgey",
+            "Squirtle"
+          ]
+        }
+      ],
+      "note": "Optional after parcel delivery; disappears following Cerulean rival battle."
+    },
+    {
+      "id": "npc:kanto:route-22:gary-late",
+      "name": "Rival Gary (required)",
+      "team": [
+        {
+          "species": "Pidgeot",
+          "level": 49
+        },
+        {
+          "species": "Alakazam",
+          "level": 49
+        },
+        {
+          "species": "Rhydon",
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 2912,
+      "rematchListed": false,
+      "teamStatus": "Source-listed; confirm in game",
+      "rewardStatus": "Source-listed payout",
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Pidgeot",
+            "Alakazam",
+            "Rhydon",
+            "Arcanine",
+            "Vaporeon",
+            "Venusaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Pidgeot",
+            "Alakazam",
+            "Rhydon",
+            "Gyarados",
+            "Leafeon",
+            "Charizard"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Pidgeot",
+            "Alakazam",
+            "Rhydon",
+            "Exeggutor",
+            "Flareon",
+            "Blastoise"
+          ]
+        }
+      ],
+      "note": "After eight badges; separate story battle, not rematch."
+    }
+  ],
+  "navigationNotes": [
+    "Westbound ledge and eastbound return passage require separate route review.",
+    "Fixed-item coverage not verified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
