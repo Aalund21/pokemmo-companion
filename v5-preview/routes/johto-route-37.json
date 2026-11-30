@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-37",
+  "region": "Johto",
+  "name": "Route 37",
+  "source": {
+    "title": "Route 37 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_37",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_37",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ecruteak City",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 36",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "red",
+      "name": "Red Apricorn",
+      "kind": "item",
+      "location": "NW tree",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "blue",
+      "name": "Blu Apricorn",
+      "kind": "item",
+      "location": "NE tree",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "black",
+      "name": "Blk Apricorn",
+      "kind": "item",
+      "location": "Southern tree",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "kind": "gift",
+      "location": "Sunny on Sunday",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-37:bird-keeper-mig",
+      "name": "Bird Keeper Mig",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-37:twins-tori-til",
+      "name": "Twins Tori & Til",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 252,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-37:beauty-callie",
+      "name": "Beauty Callie",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-37:beauty-kassandra",
+      "name": "Beauty Kassandra",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-37:psychic-greg",
+      "name": "Psychic Greg",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "West path works both ways; eastern ledges allow north-to-south travel only."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints; in-game verification pending",
+    "trainers": "Source-listed battles, species and exact tiles unverified"
+  }
+}
