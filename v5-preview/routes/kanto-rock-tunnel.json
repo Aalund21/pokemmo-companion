@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:rock-tunnel",
+  "region": "Kanto",
+  "name": "Rock Tunnel",
+  "source": {
+    "title": "Rock Tunnel — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rock_Tunnel",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rock_Tunnel",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 10",
+      "direction": "north and south cave mouths",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "repel",
+      "name": "Repel",
+      "kind": "item",
+      "location": "NE entry room",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "SW corridor from northern ladder",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "hard",
+      "name": "Hard Stone",
+      "kind": "item",
+      "location": "SE corner of NW section",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "slide",
+      "name": "TM - Rock Slide",
+      "kind": "item",
+      "location": "Path south of Sofia",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "ether",
+      "name": "Max Ether",
+      "kind": "item",
+      "location": "North of Sofia",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "North fork beyond picnickers",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:rock-tunnel:pok-maniac-ashton",
+      "name": "PokéManiac Ashton",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1288,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:hiker-lenny",
+      "name": "Hiker Lenny",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 684,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:hiker-oliver",
+      "name": "Hiker Oliver",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:hiker-lucas",
+      "name": "Hiker Lucas",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 756,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:picnicker-leah",
+      "name": "Picnicker Leah",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:picnicker-ariana",
+      "name": "Picnicker Ariana",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 380,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:picnicker-dana",
+      "name": "Picnicker Dana",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:pok-maniac-winston",
+      "name": "PokéManiac Winston",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:picnicker-martha",
+      "name": "Picnicker Martha",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:pok-maniac-steve",
+      "name": "Pokémaniac Steve",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 1232,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:hiker-eric",
+      "name": "Hiker Eric",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:hiker-allen",
+      "name": "Hiker Allen",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:picnicker-sofia",
+      "name": "Picnicker Sofia",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 420,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:hiker-dudley",
+      "name": "Hiker Dudley",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rock-tunnel:pok-maniac-cooper",
+      "name": "Pokémaniac Cooper",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    }
+  ],
+  "navigationNotes": [
+    "Flash recommended for visibility; not assumed mandatory. Separate ladder branches and Route 10 cave mouths."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
