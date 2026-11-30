@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:acuity-lakefront",
+  "region": "Sinnoh",
+  "name": "Acuity Lakefront",
+  "source": {
+    "title": "Sinnoh Acuity Lakefront — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Acuity_Lakefront",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Acuity_Lakefront&oldid=68429",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Acuity_Lakefront",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 217",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Snowpoint City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Lake Acuity",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source distinguishes this lakefront from Route 217 Ice Rock: Eevee does not evolve into Glaceon here. Official encounter import remains primary."
+  ],
+  "coverage": {
+    "items": "No item table on source; completeness unknown",
+    "trainers": "No trainer table on source; completeness unknown"
+  }
+}
