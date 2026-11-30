@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "changes": "Expanded from user-supplied desktop PDF; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -36,18 +36,143 @@
       "kind": "gift",
       "location": "Restaurant minigame after defeating Baker Chris",
       "quantity": null,
-      "requires": null,
+      "requires": [],
       "requirementsUnknown": true,
       "repeat": "Daily",
-      "note": "Source prose only; verify the minigame and daily reset in PokeMMO."
+      "note": "Both prose and item table list reward; gameplay availability not verified."
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "Small island north of bridge",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Central bridge support land",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "Southeast of Derleth",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Northeast of Derleth",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "dive-ball",
+      "name": "Dive Ball",
+      "kind": "gift",
+      "location": "Fisherman requests a fish species caught that day",
+      "quantity": null,
+      "requires": [],
+      "repeat": "Daily",
+      "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:village-bridge:school-kid-serena",
+      "name": "School Kid Serena",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 900,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:village-bridge:scientist-shannon",
+      "name": "Scientist Shannon",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:village-bridge:baker-chris",
+      "name": "Baker Chris",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 2040,
+      "rematchListed": false,
+      "teamStatus": "Species displayed as sprites; not transcribed",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
   "navigationNotes": [
     "Bridge houses sit above river; restaurant on southeast side. Source header also lists Pewter City in error; omitted unrelated connection."
   ],
   "coverage": {
-    "items": "Partial: one prose-listed gift; table inaccessible",
-    "trainers": "Partial: trainer table inaccessible"
+    "items": "Six source table rows reviewed; daily rewards require verification",
+    "trainers": "Three source trainer cards reviewed; species unknown"
   }
 }
