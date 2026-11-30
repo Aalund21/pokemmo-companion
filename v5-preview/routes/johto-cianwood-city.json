@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:cianwood-city",
+  "region": "Johto",
+  "name": "Cianwood City",
+  "source": {
+    "title": "Cianwood City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cianwood_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual records; paraphrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cianwood_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 41",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Cliff Edge Gate",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "secret",
+      "name": "SecretPotion",
+      "kind": "gift",
+      "location": "Pharmacy after lighthouse request",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "fly",
+      "name": "HM - Fly",
+      "kind": "gift",
+      "location": "Chuck's wife after gym",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
