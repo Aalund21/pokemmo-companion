@@ -11056,5 +11056,1092 @@ const V5Routes=[
       "items": "Selected source-listed items; in-game verification pending",
       "trainers": "Source-listed battles; exact locations and unresolved species require review"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-6",
+    "region": "Unova",
+    "name": "Route 6",
+    "source": {
+      "title": "Route 6 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Driftveil City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Chargestone Cave",
+        "direction": "northwest",
+        "requires": null
+      },
+      {
+        "name": "Mistralton Cave",
+        "direction": "river approach",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "West side of research lab",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "elixir",
+        "name": "Elixir",
+        "kind": "item",
+        "location": "Grass south of lab",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "leaf-ground",
+        "name": "Leaf Stone",
+        "kind": "item",
+        "location": "Between Tihana and Richard",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "leaf-reward",
+        "name": "Leaf Stone",
+        "kind": "gift",
+        "location": "Scientist; show all seasonal Deerling forms",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "shiny",
+        "name": "Shiny Stone",
+        "kind": "gift",
+        "location": "Child in healing house",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "bug-buzz",
+        "name": "TM - Bug Buzz",
+        "kind": "item",
+        "location": "Above southern bridge",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "silk",
+        "name": "Silk Scarf",
+        "kind": "item",
+        "location": "River area below Mistralton Cave",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "mushroom-lab",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Behind lab north gate",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "mushroom-cave",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Cave approach",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-6:scientist-william",
+        "name": "Scientist William",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1296,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:unova:route-6:pok-mon-ranger-shanti",
+        "name": "Pokémon Ranger Shanti",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:unova:route-6:parasol-lady-nicole",
+        "name": "Parasol Lady Nicole",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 768,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:unova:route-6:scientist-ron",
+        "name": "Scientist Ron",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1296,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:unova:route-6:scientist-maria",
+        "name": "Scientist Maria",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1296,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:unova:route-6:parasol-lady-tihana",
+        "name": "Parasol Lady Tihana",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 832,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:unova:route-6:pok-mon-ranger-richard",
+        "name": "Pokémon Ranger Richard",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      }
+    ],
+    "navigationNotes": [
+      "Healing NPC north of the Season Research Lab; verify interaction tile.",
+      "Foongus may resemble item pickups; classify separately.",
+      "Seasonal weather and bridge geometry require review."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:cherrygrove-city",
+    "region": "Johto",
+    "name": "Cherrygrove City",
+    "source": {
+      "title": "Cherrygrove City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 29",
+        "direction": "east",
+        "requires": []
+      },
+      {
+        "name": "Route 30",
+        "direction": "north",
+        "requires": []
+      }
+    ],
+    "items": [
+      {
+        "id": "shoes",
+        "name": "Running Shoes",
+        "kind": "gift",
+        "location": "Guide Gent after tour",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "map-card",
+        "name": "Map Card",
+        "kind": "gift",
+        "location": "Guide Gent near Route 30",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "mystic",
+        "name": "Mystic Water",
+        "kind": "gift",
+        "location": "Island NPC",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "nugget-pond",
+        "name": "Nugget",
+        "kind": "hidden",
+        "location": "East of Pokémon Center via Route 30 pond",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "nugget-cliff",
+        "name": "Nugget",
+        "kind": "hidden",
+        "location": "Cliff north of island",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Rock Climb"
+        ]
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Rival first battle source lists three starter-dependent variants; keep battle checkpoint unresolved until its existing Route 29/30 placement is compared.",
+      "Tutorial tour and store access need gameplay review."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:slateport-city",
+    "region": "Hoenn",
+    "name": "Slateport City",
+    "source": {
+      "title": "Slateport City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Slateport_City",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Slateport_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 110",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 109",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "scale",
+        "name": "DeepSeaScale",
+        "kind": "gift",
+        "location": "Captain Stern; Scanner exchange",
+        "quantity": 1,
+        "requires": null,
+        "choiceGroup": "scanner-exchange"
+      },
+      {
+        "id": "tooth",
+        "name": "DeepSeaTooth",
+        "kind": "gift",
+        "location": "Captain Stern; Scanner exchange",
+        "quantity": 1,
+        "requires": null,
+        "choiceGroup": "scanner-exchange"
+      },
+      {
+        "id": "effort",
+        "name": "Effort Ribbon",
+        "kind": "gift",
+        "location": "Market NPC; show 510 EV Pokémon",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "full-heal",
+        "name": "Full Heal",
+        "kind": "gift",
+        "location": "Battle Tent; three consecutive wins",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "powder-jar",
+        "name": "Powder Jar",
+        "kind": "gift",
+        "location": "North market NPC",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "soothe",
+        "name": "Soothe Bell",
+        "kind": "gift",
+        "location": "Fan Club; maximum happiness",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "swagger",
+        "name": "TM - Swagger",
+        "kind": "gift",
+        "location": "Fan Club boy near Azumarill",
+        "quantity": 1,
+        "requires": null
+      },
+      {
+        "id": "thief",
+        "name": "TM - Thief",
+        "kind": "gift",
+        "location": "Aqua member in museum",
+        "quantity": 1,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "torment",
+        "name": "TM - Torment",
+        "kind": "gift",
+        "location": "Battle Tent sailor",
+        "quantity": 1,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:slateport-city:grunt-1",
+        "name": "Team Aqua Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 300,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      },
+      {
+        "id": "npc:hoenn:slateport-city:grunt-2",
+        "name": "Team Aqua Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 280,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage"
+      }
+    ],
+    "navigationNotes": [
+      "Route 134 current prevents eastward Surf; no outbound connection inferred.",
+      "Market, museum and harbor require distinct interior/service mapping."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:mt-moon",
+    "region": "Kanto",
+    "name": "Mt. Moon",
+    "source": {
+      "title": "Mt. Moon — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Moon",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Moon",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 4",
+        "direction": "western and eastern cave mouths",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "kind": "item",
+        "location": "Northwest of Kent",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "tiny-first",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "First ladder branch; rock beyond bend",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "big-first",
+        "name": "Big Mushroom",
+        "kind": "hidden",
+        "location": "First branch; north rock of three",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "tiny-west",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "First branch; west rock of three",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "silk",
+        "name": "Silk Scarf",
+        "kind": "item",
+        "location": "First branch; Rocket platform",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "potion",
+        "name": "Potion",
+        "kind": "item",
+        "location": "East of west cave entrance",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "item",
+        "location": "Southeast corner",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "rope",
+        "name": "Escape Rope",
+        "kind": "item",
+        "location": "Southeast wall",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "tiny-second",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Second ladder branch; northeast rock",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "assurance",
+        "name": "TM - Assurance",
+        "kind": "item",
+        "location": "Second branch; Rocket room",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "hidden",
+        "location": "Isolated rock east of Rocket grunt",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "moon-ground",
+        "name": "Moon Stone",
+        "kind": "item",
+        "location": "Northwest corner beyond Hiker",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "big-third",
+        "name": "Big Mushroom",
+        "kind": "hidden",
+        "location": "Third branch; rock before bend",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Third branch; north of entry",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "moon-hidden",
+        "name": "Moon Stone",
+        "kind": "hidden",
+        "location": "East wall rock before fossil steps",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "dome",
+        "name": "Dome Fossil",
+        "kind": "gift",
+        "location": "Defeat Miguel; choose one fossil",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F",
+        "choiceGroup": "fossil-choice"
+      },
+      {
+        "id": "helix",
+        "name": "Helix Fossil",
+        "kind": "gift",
+        "location": "Defeat Miguel; choose one fossil",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F",
+        "choiceGroup": "fossil-choice"
+      },
+      {
+        "id": "antidote",
+        "name": "Antidote",
+        "kind": "item",
+        "location": "West of exit ladder beyond fossils",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "tiny-exit",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Exit branch; northeast rock",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:mt-moon:bug-catcher-kent",
+        "name": "Bug Catcher Kent",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 132,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:lass-iris",
+        "name": "Lass Iris",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:super-nerd-jovan",
+        "name": "Super Nerd Jovan",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:bug-catcher-robby",
+        "name": "Bug Catcher Robby",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 120,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:lass-miriam",
+        "name": "Lass Miriam",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 176,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:youngster-josh",
+        "name": "Youngster Josh",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 160,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:hiker-marcos",
+        "name": "Hiker Marcos",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 360,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:grunt-1",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 352,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "B2F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:grunt-2",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 352,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "B2F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:grunt-3",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 416,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "B2F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:grunt-4",
+        "name": "Team Rocket Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 416,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "B2F"
+      },
+      {
+        "id": "npc:kanto:mt-moon:super-nerd-miguel",
+        "name": "Super Nerd Miguel",
+        "team": [
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 12
+          },
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 288,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed payout; verify battle stage",
+        "floor": "B2F"
+      }
+    ],
+    "navigationNotes": [
+      "Both cave entrances are on Route 4 per source; do not copy inconsistent infobox Pewter link.",
+      "Distinct ladder branches on the same floor need separate map instances.",
+      "Fossils are mutually exclusive."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:celestial-tower",
+    "region": "Unova",
+    "name": "Celestial Tower",
+    "source": {
+      "title": "Celestial Tower — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Celestial_Tower",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Celestial_Tower",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 7",
+        "direction": "tower entrance",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Story prerequisite candidate: speak with Skyla at the tower and ring rooftop bell before gym battle.",
+      "Record 1F, 2F, 3F, 4F and rooftop separately; exact staircase positions unknown.",
+      "Partial source: item and trainer tables inaccessible on follow-up; do not interpret empty lists as absence."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:floaroma-town",
+    "region": "Sinnoh",
+    "name": "Floaroma Town",
+    "source": {
+      "title": "Floaroma Town — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Town",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Town",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 204",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 205",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Floaroma Meadow",
+        "direction": "northeast",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "sprayduck",
+        "name": "Sprayduck",
+        "kind": "gift",
+        "location": "Flower shop NPC",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Flower shop daily berry and watering-tool mechanics require PokeMMO-specific verification; source may reflect original game.",
+      "Meadow initially gated by Galactic storyline; verify before routing.",
+      "Partial source; item and trainer tables inaccessible."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:ravaged-path",
+    "region": "Sinnoh",
+    "name": "Ravaged Path",
+    "source": {
+      "title": "Ravaged Path — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ravaged_Path",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ravaged_Path",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 204",
+        "direction": "south and north cave mouths",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Source reports Rock Smash needed for through passage and Surf for northern items.",
+      "Record cave mouths separately; do not infer direct travel across Route 204 without the gate.",
+      "Partial source; item and trainer tables inaccessible."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
   }
 ];
