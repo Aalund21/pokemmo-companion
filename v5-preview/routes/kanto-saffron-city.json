@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:saffron-city",
+  "region": "Kanto",
+  "name": "Saffron City",
+  "source": {
+    "title": "Kanto Saffron City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Saffron_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from supplied desktop PDF; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Saffron_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 5",
+      "direction": "north; Tea gate",
+      "requires": null
+    },
+    {
+      "name": "Route 6",
+      "direction": "south; Tea gate",
+      "requires": null
+    },
+    {
+      "name": "Route 7",
+      "direction": "west; Tea gate",
+      "requires": null
+    },
+    {
+      "name": "Route 8",
+      "direction": "east; Tea gate",
+      "requires": null
+    },
+    {
+      "name": "Silph Co.",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Fighting Dojo",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Saffron Gym",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Table in Copycat's upstairs northwest room",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "calm-mind",
+      "name": "TM - Calm Mind",
+      "kind": "reward",
+      "location": "Defeat Sabrina",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Gym reward; avoid duplicate interior objective."
+    },
+    {
+      "id": "mimic",
+      "name": "TM - Mimic",
+      "kind": "gift",
+      "location": "Copycat upstairs in northwest house",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "psychic",
+      "name": "TM - Psychic",
+      "kind": "gift",
+      "location": "Mr. Psychic in southeast house",
+      "quantity": 1,
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Tea from Celadon opens all four gates. Silph Co. has eleven floors, warp tiles and Card Key doors; Master Ball reward belongs to interior. Fighting Dojo offers choice of Hitmonlee or Hitmonchan after Koichi; do not count both as fixed pickups. Sabrina gym has nine rooms joined by warp tiles."
+  ],
+  "coverage": {
+    "items": "Four supplied item entries reviewed; dojo choice and Silph reward recorded as interior references",
+    "trainers": "No city trainer table; interiors separate"
+  }
+}
