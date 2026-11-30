@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:moomoo-farm",
+  "region": "Johto",
+  "name": "Moomoo Farm",
+  "source": {
+    "title": "Moomoo Farm — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Moomoo_Farm",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Moomoo_Farm",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 39",
+      "direction": "farm entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Barn and farmhouse; heal sick Miltank to unlock milk service and gifts. Route 39 already tracks Natural Gift, Seal Case and pasture pickups; retain existing progress IDs. Source Route 39 lists Moomoo Milk purchase at $500 after healing. Number/type of berries required and current service details unverified."
+  ],
+  "coverage": {
+    "items": "Existing Route 39 objectives referenced; no duplicates",
+    "trainers": "No wild Pokémon listed; no trainer table"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:verity-lakefront",
+  "region": "Sinnoh",
+  "name": "Verity Lakefront",
+  "source": {
+    "title": "Verity Lakefront — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Verity_Lakefront",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Verity_Lakefront",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 201",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Lake Verity",
+      "direction": "north approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "tinymushroom-1",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Raised ground one tile north of southernmost flower",
+      "quantity": null,
+      "requires": null,
+      "note": "Source contradicts itself: no items statement followed by hidden item table; verify in game."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "No wild encounters in reviewed source; eastbound ledge to Route 201. Erroneous Pewter City infobox link ignored."
+  ],
+  "coverage": {
+    "items": "One conflicting source row retained for review",
+    "trainers": "No listed cards"
+  }
+}

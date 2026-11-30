@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:goldenrod-tunnel",
+  "region": "Johto",
+  "name": "Goldenrod Tunnel",
+  "source": {
+    "title": "Goldenrod Tunnel — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Goldenrod City",
+      "direction": "two street entrances",
+      "requires": null
+    },
+    {
+      "name": "Goldenrod Department Store",
+      "direction": "warehouse branch",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "full-heal-1",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "NE sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "smoke-ball-2",
+      "name": "Smoke Ball",
+      "kind": "item",
+      "location": "SW door maze",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "ultra-ball-3",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "West sector",
+      "quantity": null,
+      "requires": null,
+      "floor": "Warehouse"
+    },
+    {
+      "id": "max-ether-4",
+      "name": "Max Ether",
+      "kind": "item",
+      "location": "SE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "Warehouse"
+    },
+    {
+      "id": "max-potion-5",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Middle of open hallway",
+      "quantity": null,
+      "requires": null,
+      "floor": "Warehouse"
+    },
+    {
+      "id": "revive-6",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Within C-shaped crates",
+      "quantity": null,
+      "requires": null,
+      "floor": "Warehouse"
+    },
+    {
+      "id": "tm-sleep-talk-7",
+      "name": "TM - Sleep Talk",
+      "kind": "gift",
+      "location": "Radio Director",
+      "quantity": null,
+      "requires": null,
+      "floor": "Warehouse"
+    },
+    {
+      "id": "card-key-8",
+      "name": "Card Key",
+      "kind": "gift",
+      "location": "Radio Director",
+      "quantity": null,
+      "requires": null,
+      "floor": "Warehouse"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:goldenrod-tunnel:pokemaniac-donald-1",
+      "name": "PokéManiac Donald",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:super-nerd-teru-2",
+      "name": "Super Nerd Teru",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 432,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:poke-maniac-issac-3",
+      "name": "Poké Maniac Issac",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 1064,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:super-nerd-eric-4",
+      "name": "Super Nerd Eric",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 456,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-5",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-6",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:burglar-duncan-7",
+      "name": "Burglar Duncan",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 2024,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:burglar-orson-8",
+      "name": "Burglar Orson",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1960,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-9",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-10",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-11",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Warehouse"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-12",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 920,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Warehouse"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-13",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Warehouse"
+    },
+    {
+      "id": "npc:johto:goldenrod-tunnel:rival-silver-14",
+      "name": "Rival Silver",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 2176,
+      "rematchListed": false,
+      "teamStatus": "Source named starter-dependent rosters",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F",
+      "teamVariants": [
+        {
+          "starter": "Chikorita",
+          "species": [
+            "Typhlosion",
+            "Magnezone",
+            "Sneasel",
+            "Golbat",
+            "Haunter"
+          ]
+        },
+        {
+          "starter": "Cyndaquil",
+          "species": [
+            "Meganium",
+            "Magnezone",
+            "Sneasel",
+            "Golbat",
+            "Haunter"
+          ]
+        },
+        {
+          "starter": "Totodile",
+          "species": [
+            "Feraligatr",
+            "Magnezone",
+            "Sneasel",
+            "Golbat",
+            "Haunter"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Fashion Case already tracked in Goldenrod City; do not duplicate. Source switch sequence for Smoke Ball: 1, 3, 2, 1, 3; verify initial switch state and exact door layout. Radio Director gives Card Key and Sleep Talk. Source schedule: haircut younger Sun/Wed/Fri ($300), older Tue/Thu/Sat ($500); bargain shop Mon morning, herb shop Sat/Sun. Game verification of scheduling pending."
+  ],
+  "coverage": {
+    "items": "8 new rows, one already tracked in city",
+    "trainers": "13 ordinary/story cards and one Silver battle"
+  }
+}

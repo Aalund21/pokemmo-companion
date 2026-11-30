@@ -27,12 +27,22 @@ Already processed: Fight Area, Survival Area, Frontier Access, Sinnoh Routes 225
 
 Cave of Origin: item heading absent; verify in game if necessary. Radio Tower exact wiki page unresolved; verify alternate title before requesting a PDF.
 
+### Added at checkpoint 0.258
+- [ ] Goldenrod Radio Tower (page denied; alternate Radio Tower link unresolved)
+- [ ] Sky Pillar (access denied)
+- [ ] Sealed Chamber (item follow-up blocked)
+- [ ] Artisan Cave (item follow-up blocked)
+- [ ] Great Marsh (item/other detail follow-up blocked)
+- [ ] Lake Verity (item/trainer detail follow-up blocked)
+
+Global Terminal and Moomoo Farm are source stubs; in-game verification preferred. Verity Lakefront hidden TinyMushroom conflicts with page's no-items statement. Magma Hideout guard may overlap Jagged Pass; compare actual identity. Desert Underpass second fossil depends on Mirage Tower selection; cross-area choice logic needed.
+
 ## Independent development queue (do not request PDFs unless access fails)
-- Kanto: Indigo Plateau, Rocket Game Corner, Safari Zone; Sevii Islands towns and landmarks (separate area audit).
-- Johto: Radio Tower, Global Terminal, Goldenrod Tunnel, Moomoo Farm, Battle Frontier, Embedded Tower, Safari Zone, Mt. Silver, Mt. Silver Cave.
-- Hoenn: Ever Grande City, Safari Zone, Sealed Chamber, Sky Pillar, Battle Frontier, Artisan Cave, Desert Underpass; reconcile underwater sectors with existing route records.
+- Kanto: Indigo Plateau, Safari Zone; Sevii Islands towns and landmarks (separate area audit).
+- Johto: Radio Tower, Battle Frontier, Embedded Tower, Safari Zone, Mt. Silver, Mt. Silver Cave.
+- Hoenn: Ever Grande City, Safari Zone, Sky Pillar, Battle Frontier; reconcile underwater sectors with existing route records.
 - Unova: P2 Laboratory, Poké Transfer Lab and League/N's Castle.
-- Sinnoh: audit regional index, lake and Galactic facilities, League, Great Marsh and other missing areas.
+- Sinnoh: audit regional index, Galactic facilities, League and other missing areas.
 These are candidate records from regional listings, not a reconciled final denominator; some may be covered by a parent location or not implemented in PokeMMO. Verify before creating a separate record.
 
 ## In-game evidence for later

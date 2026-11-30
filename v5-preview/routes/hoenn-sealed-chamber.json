@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:sealed-chamber",
+  "region": "Hoenn",
+  "name": "Sealed Chamber",
+  "source": {
+    "title": "Sealed Chamber — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sealed_Chamber",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sealed_Chamber",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 134",
+      "direction": "underwater entrance",
+      "requires": [
+        "Surf",
+        "Dive"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Approach through Route 134 current network and dive point. Wiki describes chamber as a gate for Regi caves; exact puzzle, capture availability and item sections unverified. Source fishing/surf encounters are supplemental to official local imports."
+  ],
+  "coverage": {
+    "items": "Follow-up blocked; no invented pickups",
+    "trainers": "Unverified"
+  }
+}

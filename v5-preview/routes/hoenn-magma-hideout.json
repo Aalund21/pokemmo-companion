@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:magma-hideout",
+  "region": "Hoenn",
+  "name": "Magma Hideout",
+  "source": {
+    "title": "Magma Hideout — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Magma_Hideout",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Magma_Hideout",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Jagged Pass",
+      "direction": "hidden entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "elixir-1",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "East of lava pool",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "escape-rope-2",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "SW corner",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B5F"
+    },
+    {
+      "id": "full-restore-3",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "West of lava pool",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "nugget-4",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "West of southern lava pool",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "pp-max-5",
+      "name": "PP Max",
+      "kind": "item",
+      "location": "West sector",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "rare-candy-6",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "West side via B1F",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Entrance"
+    },
+    {
+      "id": "revive-7",
+      "name": "Revive",
+      "kind": "item",
+      "location": "West of Tabitha",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B4F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-1",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Entrance"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-2",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-3",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-4",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-5",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-6",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Entrance elevated"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-7",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-8",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-9",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-10",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-11",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-12",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-13",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B3F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-14",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-15",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:team-magma-grunt-16",
+      "name": "Team Magma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:magma-admin-tabitha-17",
+      "name": "Magma Admin Tabitha",
+      "team": [
+        {
+          "species": "Golbat",
+          "level": 32,
+          "moves": [
+            "Wing Attack",
+            "Poison Fang",
+            "U-turn",
+            "Giga Drain"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Charti Berry"
+        },
+        {
+          "species": "Mightyena",
+          "level": 32,
+          "moves": [
+            "Bite",
+            "Fire Fang",
+            "Thunder Fang",
+            "Ice Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Muscle Band"
+        },
+        {
+          "species": "Torkoal",
+          "level": 35,
+          "moves": [
+            "Flamethrower",
+            "Body Slam",
+            "Will-O-Wisp",
+            "Rock Slide"
+          ],
+          "ability": "Drought",
+          "heldItem": "Shuca Berry"
+        },
+        {
+          "species": "Camerupt",
+          "level": 34,
+          "moves": [
+            "Lava Plume",
+            "Earth Power",
+            "Rock Slide",
+            "Take Down"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:hoenn:magma-hideout:maxie-18",
+      "name": "Maxie",
+      "team": [
+        {
+          "species": "Houndoom",
+          "level": 38,
+          "moves": [
+            "Flamethrower",
+            "Snarl",
+            "Thunder Fang",
+            "Nasty Plot"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Camerupt",
+          "level": 37,
+          "moves": [
+            "Lava Plume",
+            "Earth Power",
+            "Rock Slide",
+            "Sunny Day"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Charcoal"
+        },
+        {
+          "species": "Crobat",
+          "level": 36,
+          "moves": [
+            "Wing Attack",
+            "Crunch",
+            "Cross Poison",
+            "Giga Drain"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Mightyena",
+          "level": 36,
+          "moves": [
+            "Crunch",
+            "Fire Fang",
+            "Thunder Fang",
+            "Ice Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Alakazam",
+          "level": 37,
+          "moves": [
+            "Psyshock",
+            "Shock Wave",
+            "Recover",
+            "Reflect"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 2280,
+      "rematchListed": false,
+      "teamStatus": "Named source team; source erroneous Aqua label corrected from narrative",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Magma Emblem from Mt. Pyre required for access. Distinct entrance/elevated sectors and stairs, B1F–B5F. Guard on Jagged Pass recorded separately with different levels; verify whether the entry card duplicates that NPC before final completion counts."
+  ],
+  "coverage": {
+    "items": "7 pickups",
+    "trainers": "16 grunt cards and two named bosses; potential cross-area guard identity noted"
+  }
+}

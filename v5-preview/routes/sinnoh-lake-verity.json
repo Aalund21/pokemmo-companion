@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:lake-verity",
+  "region": "Sinnoh",
+  "name": "Lake Verity",
+  "source": {
+    "title": "Lake Verity — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_Verity",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_Verity",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Verity Lakefront",
+      "direction": "land entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Early story visit with Barry, later Team Galactic incident involving Mars. Starter received on Route 201 per source. Named legendary story presence is not a catch guarantee. Source encounter table contains seasonal grass and lure entries; official export primary."
+  ],
+  "coverage": {
+    "items": "Detailed source follow-up blocked",
+    "trainers": "Later story cards unverified"
+  }
+}

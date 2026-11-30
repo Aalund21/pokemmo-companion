@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:aqua-hideout",
+  "region": "Hoenn",
+  "name": "Aqua Hideout",
+  "source": {
+    "title": "Aqua Hideout — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Aqua_Hideout",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Aqua_Hideout",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Lilycove City",
+      "direction": "harbor cave",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "master-ball-1",
+      "name": "Master Ball",
+      "kind": "item",
+      "location": "NW item in Archie's office",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "muscle-band-2",
+      "name": "Muscle Band",
+      "kind": "item",
+      "location": "First room east warp",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "nest-ball-3",
+      "name": "Nest Ball",
+      "kind": "item",
+      "location": "Isolated chamber via south warp",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Submarine Room"
+    },
+    {
+      "id": "nugget-4",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "SW item in office",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-1",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Entrance"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-2",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-3",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 620,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-4",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 620,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-5",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Submarine Room"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-6",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F NW"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-7",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Submarine Room NW"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:team-aqua-grunt-8",
+      "name": "Team Aqua Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Submarine Room NW"
+    },
+    {
+      "id": "npc:hoenn:aqua-hideout:aqua-admin-matt-9",
+      "name": "Aqua Admin Matt",
+      "team": [
+        {
+          "species": "Golbat",
+          "level": 36,
+          "moves": [
+            "U-turn",
+            "Sludge Bomb",
+            "Wing Attack",
+            "Giga Drain"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Grass Gem"
+        },
+        {
+          "species": "Muk",
+          "level": 36,
+          "moves": [
+            "Poison Jab",
+            "Brick Break",
+            "Toxic",
+            "Strength"
+          ],
+          "ability": "Stench",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Sharpedo",
+          "level": 36,
+          "moves": [
+            "Ice Fang",
+            "Crunch",
+            "Waterfall",
+            "Bulldoze"
+          ],
+          "ability": "Rough Skin",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Azumarill",
+          "level": 37,
+          "moves": [
+            "Aqua Tail",
+            "Bounce",
+            "Strength",
+            "Seismic Toss"
+          ],
+          "ability": "Huge Power",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 1480,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "Submarine Room",
+      "note": "Source lists two Hyper Potions."
+    }
+  ],
+  "navigationNotes": [
+    "Entry story gate: submarine theft at Slateport. Office warp sequence source lists left, center, left, left; exact starting tile and warp graph pending. Defeat Matt to clear Wailmer blockade toward Route 124. Two guaranteed Electrode encounters (25–30) are separate wild encounter references, not trainer wins; verify in game."
+  ],
+  "coverage": {
+    "items": "4 fixed pickups",
+    "trainers": "8 grunts plus Matt"
+  }
+}

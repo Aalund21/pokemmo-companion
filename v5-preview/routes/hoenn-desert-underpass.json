@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:desert-underpass",
+  "region": "Hoenn",
+  "name": "Desert Underpass",
+  "source": {
+    "title": "Desert Underpass — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Desert_Underpass",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Desert_Underpass",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 114",
+      "direction": "behind Fossil Maniac house",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Hall of Fame required. Fossil Room contains the fossil not selected at Mirage Tower (Claw Fossil or Root Fossil); record as cross-area conditional pickup reference, not two mandatory objectives. Exact cross-area choice completion logic pending. Source cave encounters include Ditto and Loudred, 5x hordes and Exploud lure; official imported data primary."
+  ],
+  "coverage": {
+    "items": "Two conditional source alternatives; not fixed objectives until cross-area selection is supported",
+    "trainers": "No trainer cards in reviewed page"
+  }
+}

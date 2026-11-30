@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:rocket-game-corner",
+  "region": "Kanto",
+  "name": "Rocket Game Corner",
+  "source": {
+    "title": "Rocket Game Corner — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rocket_Game_Corner",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rocket_Game_Corner",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Celadon City",
+      "direction": "street entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "escape-rope-1",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "NW office table",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "pp-up-2",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "SE plant below entry",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "hyper-potion-3",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "SW corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "moon-stone-4",
+      "name": "Moon Stone",
+      "kind": "item",
+      "location": "NW maze corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "hyper-potion-5",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "NE maze corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "tm-snarl-6",
+      "name": "TM - Snarl",
+      "kind": "item",
+      "location": "South of Moon Stone",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "super-potion-7",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "SW maze corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "tm-fake-tears-8",
+      "name": "TM - Fake Tears",
+      "kind": "item",
+      "location": "South of north stairs past guard",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "nugget-9",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Under machine in NW corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "rare-candy-10",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "East maze",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "up-grade-11",
+      "name": "Up-Grade",
+      "kind": "item",
+      "location": "SE area",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "ether-12",
+      "name": "Ether",
+      "kind": "item",
+      "location": "Table west of stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    },
+    {
+      "id": "tm-snatch-13",
+      "name": "TM - Snatch",
+      "kind": "item",
+      "location": "Table north of stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    },
+    {
+      "id": "lift-key-14",
+      "name": "Lift Key",
+      "kind": "reward",
+      "location": "Defeated grunt drops key",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    },
+    {
+      "id": "calcium-15",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "Table west of lift",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F",
+      "note": "Lift Key needed"
+    },
+    {
+      "id": "net-ball-16",
+      "name": "Net Ball",
+      "kind": "hidden",
+      "location": "West side of desk by plants",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F",
+      "note": "Lift Key needed"
+    },
+    {
+      "id": "nest-ball-17",
+      "name": "Nest Ball",
+      "kind": "hidden",
+      "location": "East side of same desk",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F",
+      "note": "Lift Key needed"
+    },
+    {
+      "id": "silph-scope-18",
+      "name": "Silph Scope",
+      "kind": "reward",
+      "location": "NE after Giovanni battle",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F",
+      "note": "Lift Key and boss victory"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-1",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-2",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-3",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-4",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-5",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-6",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-7",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-8",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-9",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B3F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-10",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B3F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-11",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-12",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-13",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered cards",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F"
+    },
+    {
+      "id": "npc:kanto:rocket-game-corner:boss-giovanni-14",
+      "name": "Boss Giovanni",
+      "team": [
+        {
+          "species": "Kangaskhan",
+          "level": 29,
+          "moves": [
+            "Brick Break",
+            "Mega Punch",
+            "Bite",
+            "Fake Out"
+          ],
+          "ability": "Scrappy",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Nidorina",
+          "level": 29,
+          "moves": [
+            "Water Pulse",
+            "Shock Wave",
+            "Crunch",
+            "Double Kick"
+          ],
+          "ability": "Poison Point",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Murkrow",
+          "level": 30,
+          "moves": [
+            "Air Slash",
+            "Thunder Wave",
+            "Night Slash",
+            "Steel Wing"
+          ],
+          "ability": "Super Luck",
+          "heldItem": null
+        },
+        {
+          "species": "Nidorino",
+          "level": 29,
+          "moves": [
+            "Double Kick",
+            "Shadow Claw",
+            "Shock Wave",
+            "Bubble Beam"
+          ],
+          "ability": "Poison Point",
+          "heldItem": "Shuca Berry"
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "teamStatus": "Named source team",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "floor": "B4F",
+      "note": "Source reports one Super Potion."
+    }
+  ],
+  "navigationNotes": [
+    "Defeat the ground-floor guard, then interact with poster to reveal stairs. B2F and B3F maze paths and elevator entry require tile verification. Lift Key opens B4F office; Silph Scope enables Pokémon Tower story."
+  ],
+  "coverage": {
+    "items": "18 source-listed rows",
+    "trainers": "13 distinct grunt cards and Giovanni; no rematches listed"
+  }
+}

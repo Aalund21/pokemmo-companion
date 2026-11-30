@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:great-marsh",
+  "region": "Sinnoh",
+  "name": "Great Marsh",
+  "source": {
+    "title": "Great Marsh — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Great_Marsh",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Great_Marsh",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pastoria City",
+      "direction": "Safari entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Safari area with encounter sectors including numbered areas. Preserve local encounter import sector identities; do not substitute wiki rates or assume daily rotating species. Mud and tall-grass movement, transportation, fees and reset mechanics require gameplay evidence."
+  ],
+  "coverage": {
+    "items": "Detailed source follow-up blocked",
+    "trainers": "Unverified"
+  }
+}
