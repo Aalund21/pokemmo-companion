@@ -2,7 +2,7 @@
 const V5RouteTools=(function routeTools(){
 const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function validate(routes){const ids=new Set();for(const r of routes){if(ids.has(r.id)||!r.region||!r.name||!r.source?.url||!r.source?.licenseUrl)throw Error('Invalid route');ids.add(r.id);for(const kind of ['items','trainers']){const seen=new Set();for(const x of r[kind]){if(seen.has(x.id)||!x.name)throw Error('Duplicate checkpoint');seen.add(x.id);if(kind==='items'&&x.quantity!==null&&(!Number.isInteger(x.quantity)||x.quantity<1))throw Error('Invalid quantity');if(kind==='trainers'&&x.listedReward!==null&&(!Number.isInteger(x.listedReward)||x.listedReward<0))throw Error('Invalid reward')}}}return routes}
-function acquisition(routes,itemName){return routes.flatMap(r=>r.items.filter(x=>norm(x.name)===norm(itemName)).map(x=>({route:r,item:x})))}
+function acquisition(routes,itemName){return routes.flatMap(r=>r.items.filter(x=>x.identityUnknown!==true&&norm(x.name)===norm(itemName)).map(x=>({route:r,item:x})))}
 function summary(routes,checks){let out={items:0,trainers:0,itemsDone:0,trainersDone:0};for(const r of routes)for(const k of ['items','trainers'])for(const x of r[k]){out[k]++;if(checks[JSON.stringify([r.id,k,x.id])]===true)out[k+'Done']++}return out}
 function completion(route,kind,entry,checks){
  const key=JSON.stringify([route.id,kind,entry.id]),done=checks[key]===true;
@@ -70,6 +70,7 @@ function checkpoint(routes,key){
 }
 function markerOptions(routes,map,marker){
  const result=[];for(const r of routes){if(r.region!==map.region)continue;for(const kind of ['items','trainers'])for(const entry of r[kind]||[]){
+ if(entry.identityUnknown===true)continue;
  const allowed=kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item';
  if(allowed)result.push({key:JSON.stringify([r.id,kind,entry.id]),route:r,kind,entry});
  }}return result.sort((a,b)=>Number(norm(b.route.name)===norm(map.title))-Number(norm(a.route.name)===norm(map.title))||a.route.name.localeCompare(b.route.name)||a.entry.name.localeCompare(b.entry.name));
@@ -128,7 +129,7 @@ function requirementStatus(entry,available=null){
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access list');
  const valid=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.trim().length>0);
  const common=entry.requires,alternatives=entry.alternativeRequires;
- if(entry.requirementsUnknown===true||!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
+ if(entry.identityUnknown===true||entry.requirementsUnknown===true||!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
  const options=(alternatives||[[]]).map(a=>[...new Set([...common,...a])]);
  if(available===null)return {status:'Not evaluated',options,missing:[]};
  const access=new Set(available.map(abilityKey)),missing=options.map(a=>a.filter(x=>!access.has(abilityKey(x)))),status=missing.some(a=>a.length===0)?'Listed field access met':'Listed field access missing';
@@ -143,7 +144,7 @@ function accessItems(routes,available=null,{region='',query='',filter='all'}={})
  return rows;
 }
 function battleStages(trainer){
- const stages=[{id:'initial',stage:'Initial battle',team:trainer.team||[],teamVariants:trainer.teamVariants||[],listedReward:trainer.listedReward??null}];
+ const stages=[{id:'initial',stage:trainer.stageUnresolved?'Unassigned source battle stage':'Initial battle',team:trainer.team||[],teamVariants:trainer.teamVariants||[],listedReward:trainer.listedReward??null}];
  const seen=new Set(['initial']);
  for(const s of trainer.rematchStages||[]){if(typeof s.stage!=='string'||!s.stage.trim()||!Array.isArray(s.team)||s.listedReward!==null&&(!Number.isInteger(s.listedReward)||s.listedReward<0))throw Error('Invalid rematch reference');
  const id='rematch:'+s.stage;if(seen.has(id))throw Error('Duplicate rematch stage');seen.add(id);
@@ -302,6 +303,29 @@ function exactMarkerCandidates(routes,maps,map,marker){
  const used=new Set(maps.flatMap(x=>x.markers.map(y=>y.routeCheckpoint).filter(Boolean)));
  return markerOptions(routes,map,marker).filter(x=>norm(x.route.name)===norm(map.title)&&norm(x.entry.name)===norm(marker.label)&&!used.has(x.key)&&x.entry.identityUnknown!==true);
 }
-return {reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+// Union of known names, not a claim of complete geography. Full official location strings are retained.
+function regionalInventory(routes,species,maps,regionData,hmEntries,T){
+ const normKey=(region,name)=>JSON.stringify([region,norm(name)]),rows=new Map(),add=(region,name,source)=>{
+  if(typeof region!=='string'||!Object.hasOwn(regionData,region)||typeof name!=='string'||!name.trim())return null;
+  const key=normKey(region,name),r=rows.get(key)||{key,region,name,sources:[],maps:[],routes:[],hm:[],floors:[],speciesIds:[]};if(!r.sources.includes(source))r.sources.push(source);rows.set(key,r);return r;
+ };
+ for(const [region,d] of Object.entries(regionData))for(const name of d.places||[])add(region,name,'Milestone checklist');
+ for(const p of species||[])for(const l of p.locations||[]){const base=l.location_name||l.location_name_full,full=l.location_name_full||base,r=add(l.region_name,base,'Official encounters');if(!r)continue;if(full!==base&&!r.floors.includes(full))r.floors.push(full);if(!r.speciesIds.includes(p.id))r.speciesIds.push(p.id)}
+ for(const r of routes){const z=add(r.region,r.name,'Route reference');if(z)z.routes.push(r.id);for(const e of r.connections||[])add(e.region||r.region,e.name,'Listed destination')}
+ for(const h of hmEntries||[]){const z=add(h.region,h.location,'HM acquisition reference');if(z)z.hm.push({ability:h.ability,status:h.status,badge:h.badgeName||null})}
+ for(const m of maps||[]){const z=add(m.region,m.title,'Private atlas');if(!z)continue;let reviewed=0,total=0;try{const g=T.validate(m.tileGrid);total=g.cells.length;reviewed=g.cells.filter(x=>x!=='unknown').length}catch{}z.maps.push({id:m.id,floor:m.floor||'',reviewed,total})}
+ const list=[...rows.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name)),regions=[];
+ for(const [region] of Object.entries(regionData)){const a=list.filter(x=>x.region===region);regions.push({region,areas:a.length,reference:a.filter(x=>x.routes.length).length,mapped:a.filter(x=>x.maps.length).length,classified:a.filter(x=>x.maps.some(m=>m.total&&m.reviewed===m.total)).length,missingReference:a.filter(x=>!x.routes.length).length,missingMaps:a.filter(x=>!x.maps.length).length})}
+ return {rows:list,regions,officialSpeciesAvailable:Array.isArray(species)&&species.length>0};
+}
+function progressionAudit(routes,hmEntries,records,checks,T,regionData){
+ const snap=T.regionalAccess(records,checks),refs=new Map(hmEntries.map(x=>[JSON.stringify([x.region,abilityKey(x.ability)]),x])),rows=[];
+ for(const region of Object.keys(regionData)){const required=new Map(),add=(x,where)=>{const key=abilityKey(x),a=required.get(key)||{ability:x,uses:[]};if(!a.uses.includes(where))a.uses.push(where);required.set(key,a)};
+ for(const r of routes.filter(x=>x.region===region)){for(const e of r.connections||[])for(const x of e.requires||[])add(x,r.name+' → '+e.name);for(const i of r.items)for(const x of [...(i.requires||[]),...(i.alternativeRequires||[]).flat()])add(x,r.name+' / '+i.name);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x,r.name+' / '+w.via)}
+ for(const h of hmEntries.filter(x=>x.region===region))add(h.ability,'HM reference');
+ for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
+ return rows;
+}
+return {regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

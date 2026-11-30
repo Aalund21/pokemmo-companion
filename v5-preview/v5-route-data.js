@@ -4552,7 +4552,8 @@ const V5Routes=[
         "requires": [
           "Cut"
         ],
-        "requirementsUnknown": true
+        "requirementsUnknown": true,
+        "identityUnknown": true
       }
     ],
     "trainers": [],
@@ -7681,10 +7682,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 168,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:liz",
@@ -7700,10 +7702,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 168,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:henry",
@@ -7723,10 +7726,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 453,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:justin",
@@ -7750,10 +7754,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 567,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:ralph",
@@ -7765,10 +7770,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 491,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:roland",
@@ -7780,10 +7786,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 201,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:gordon",
@@ -7795,10 +7802,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 201,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:miah",
@@ -7814,10 +7822,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 1400,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:mason",
@@ -7841,10 +7850,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 1880,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:nicolas",
@@ -7860,10 +7870,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 1836,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:madeline",
@@ -7879,10 +7890,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 1836,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       },
       {
         "id": "npc:johto:route-32:eve-jon",
@@ -7898,10 +7910,11 @@ const V5Routes=[
           }
         ],
         "listedReward": 1400,
-        "rematchListed": true,
+        "rematchListed": null,
         "teamStatus": "Species not resolved in rendered source",
         "rewardStatus": "Source-listed payout; actual battle stage unverified",
-        "notes": "Battle stage not identified; source includes mixed low and high levels."
+        "notes": "Battle stage not identified; source includes mixed low and high levels.",
+        "stageUnresolved": true
       }
     ],
     "navigationNotes": [
@@ -8005,7 +8018,8 @@ const V5Routes=[
           "Strength"
         ],
         "floor": "B2F",
-        "requirementsUnknown": true
+        "requirementsUnknown": true,
+        "identityUnknown": true
       }
     ],
     "trainers": [
@@ -8254,7 +8268,9 @@ const V5Routes=[
         "location": "Forest tutor; free according to prose",
         "quantity": null,
         "kind": "gift",
-        "requires": []
+        "requires": [],
+        "identityUnknown": true,
+        "requirementsUnknown": true
       }
     ],
     "trainers": [
@@ -9020,5 +9036,596 @@ const V5Routes=[
       "encounters": "Use locally imported official Pokédex",
       "map": "No verified coordinates"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-110",
+    "region": "Hoenn",
+    "name": "Route 110",
+    "source": {
+      "title": "Hoenn Route 110 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_110",
+      "revision": null,
+      "pageLastEdited": "2026-10-29",
+      "reviewed": "2026-11-29",
+      "license": "CC BY 4.0 (text only)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical and location facts, paraphrased. No images. Live page reviewed; permanent revision not resolved.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_110",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mauville City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 103",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Slateport City",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "dire-hit",
+        "name": "Dire Hit",
+        "kind": "item",
+        "location": "Near Timmy",
+        "requires": [],
+        "quantity": 1
+      },
+      {
+        "id": "full-heal",
+        "name": "Full Heal",
+        "kind": "hidden",
+        "location": "Near item-sorting sign",
+        "requires": [],
+        "quantity": 1
+      },
+      {
+        "id": "great-ball",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "Grass north of rival battle",
+        "requires": [],
+        "quantity": 1
+      },
+      {
+        "id": "itemfinder",
+        "name": "Itemfinder",
+        "kind": "gift",
+        "location": "Rival battle event",
+        "requires": [],
+        "quantity": 1
+      },
+      {
+        "id": "leppa",
+        "name": "Leppa Berry",
+        "kind": "item",
+        "location": "Near Edward and Alyssa",
+        "requires": [],
+        "quantity": 1
+      },
+      {
+        "id": "pokeball",
+        "name": "Poké Ball",
+        "kind": "hidden",
+        "location": "Grass near Edward",
+        "requires": [],
+        "quantity": 1
+      },
+      {
+        "id": "rare-candy",
+        "name": "Rare Candy",
+        "kind": "item",
+        "location": "Small island",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": 1
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "hidden",
+        "location": "Grass near status sign",
+        "requires": [],
+        "quantity": 1
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:route-110:isabel",
+        "name": "Pokéfan Isabel",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 784,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:caleb",
+        "name": "Pokéfan Caleb",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 784,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:timmy",
+        "name": "Youngster Timmy",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 240,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:joseph",
+        "name": "Guitarist Joseph",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 448,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:edwin",
+        "name": "Collector Edwin",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 784,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:alyssa",
+        "name": "Triathlete Alyssa",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 600,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:edward",
+        "name": "Psychic Edward",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          }
+        ],
+        "listedReward": 360,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:dale",
+        "name": "Fisherman Dale",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:jaclyn",
+        "name": "Psychic Jaclyn",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 360,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:abigail",
+        "name": "Triathlete Abigail",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:anthony",
+        "name": "Triathlete Anthony",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:benjamin",
+        "name": "Triathlete Benjamin",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:jasmine",
+        "name": "Triathlete Jasmine",
+        "team": [
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 13
+          }
+        ],
+        "listedReward": 520,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      },
+      {
+        "id": "npc:hoenn:route-110:jacob",
+        "name": "Triathlete Jacob",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 13
+          },
+          {
+            "species": null,
+            "level": 12
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout"
+      }
+    ],
+    "throughReview": [
+      {
+        "from": "Slateport City",
+        "to": "Mauville City",
+        "via": "Lower path or Cycling Road",
+        "requires": [
+          "Bike"
+        ],
+        "requirementMode": "alternative",
+        "note": "Source lists a story gate until Devon Goods delivery; cycling road is optional."
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-204",
+    "region": "Sinnoh",
+    "name": "Route 204",
+    "source": {
+      "title": "Sinnoh Route 204 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_204",
+      "revision": null,
+      "pageLastEdited": "2026-06-24",
+      "reviewed": "2026-11-29",
+      "license": "CC BY 4.0 (text only)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected numerical and location facts, paraphrased. No images. Live page reviewed; permanent revision not resolved.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_204",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Floaroma Town",
+        "direction": "north",
+        "requires": []
+      },
+      {
+        "name": "Jubilife City",
+        "direction": "south",
+        "requires": []
+      },
+      {
+        "name": "Ravaged Path",
+        "direction": "interior",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "kind": "item",
+        "location": "South near Jubilife fence",
+        "requires": [],
+        "quantity": null
+      },
+      {
+        "id": "hp-up",
+        "name": "HP Up",
+        "kind": "item",
+        "location": "Eastern pond",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null
+      },
+      {
+        "id": "sea-incense",
+        "name": "Sea Incense",
+        "kind": "item",
+        "location": "Southwest",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null
+      },
+      {
+        "id": "awakening",
+        "name": "Awakening",
+        "kind": "item",
+        "location": "North near cave exit",
+        "requires": [],
+        "quantity": null
+      },
+      {
+        "id": "bullet-seed",
+        "name": "TM - Bullet Seed",
+        "kind": "item",
+        "location": "North near Floaroma",
+        "requires": [],
+        "quantity": null
+      },
+      {
+        "id": "captivate",
+        "name": "TM - Captivate",
+        "kind": "gift",
+        "location": "North path NPC",
+        "requires": [
+          "Cut"
+        ],
+        "quantity": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-204:sarah",
+        "name": "Lass Sarah",
+        "team": [
+          {
+            "species": null,
+            "level": 7
+          }
+        ],
+        "listedReward": 112,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-204:tyler",
+        "name": "Youngster Tyler",
+        "team": [
+          {
+            "species": null,
+            "level": 8
+          }
+        ],
+        "listedReward": 128,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-204:samantha",
+        "name": "Lass Samantha",
+        "team": [
+          {
+            "species": null,
+            "level": 7
+          }
+        ],
+        "listedReward": 112,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout",
+        "floor": "South"
+      },
+      {
+        "id": "npc:sinnoh:route-204:taylor",
+        "name": "Aroma Lady Taylor",
+        "team": [
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 352,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout",
+        "floor": "North"
+      },
+      {
+        "id": "npc:sinnoh:route-204:brandon",
+        "name": "Bug Catcher Brandon",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 176,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout",
+        "floor": "North"
+      },
+      {
+        "id": "npc:sinnoh:route-204:liv-liz",
+        "name": "Twins Liv & Liz",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 352,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed, verify actual payout",
+        "floor": "North"
+      }
+    ],
+    "throughReview": [
+      {
+        "from": "Jubilife City",
+        "to": "Floaroma Town",
+        "via": "Ravaged Path",
+        "requires": [
+          "Rock Smash"
+        ],
+        "requirementMode": "mandatory",
+        "note": "Cave divides the two route sections."
+      },
+      {
+        "from": "Floaroma Town",
+        "to": "Jubilife City",
+        "via": "Ravaged Path",
+        "requires": [
+          "Rock Smash"
+        ],
+        "requirementMode": "mandatory",
+        "note": "Source describes mandatory cave crossing; reverse geometry needs review."
+      }
+    ]
   }
 ];
+if(typeof module!=='undefined'&&module.exports)module.exports=V5Routes;

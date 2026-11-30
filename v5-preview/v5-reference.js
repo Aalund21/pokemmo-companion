@@ -38,7 +38,7 @@ function acquisitionCoverage(idx,notes=[],routes=[]){
  const names=new Map(),records=new Map(),unmatched=[];
  for(const item of idx.it.values()){const key=nameKey(item.name),ids=names.get(key)||[];ids.push(item.id);names.set(key,ids);records.set(item.id,{item,held:[],routes:[],confirmed:[],references:[]})}
  for(const [itemId,holders] of idx.holders){const x=records.get(itemId);if(!x)continue;const by=new Map();for(const h of holders)by.set(h.species.id,h.species);x.held=[...by.values()]}
- for(const r of list(routes))for(const x of list(r.items)){const ids=names.get(nameKey(x.name))||[];if(ids.length!==1){unmatched.push({route:r.name,name:x.name,reason:ids.length?'Ambiguous item name':'No matching official item'});continue}records.get(ids[0]).routes.push({region:r.region,area:r.name,floor:x.floor,location:x.location,kind:x.kind,source:r.source?.url})}
+ for(const r of list(routes))for(const x of list(r.items)){if(x.identityUnknown===true){unmatched.push({route:r.name,name:x.name,reason:'Unresolved source identity'});continue}const ids=names.get(nameKey(x.name))||[];if(ids.length!==1){unmatched.push({route:r.name,name:x.name,reason:ids.length?'Ambiguous item name':'No matching official item'});continue}records.get(ids[0]).routes.push({region:r.region,area:r.name,floor:x.floor,location:x.location,kind:x.kind,source:r.source?.url})}
  for(const note of list(notes)){const r=records.get(note.itemId);if(!r)continue;(note.verification==='Player confirmed'?r.confirmed:r.references).push(note)}
  const counts={total:records.size,withEvidence:0,noEvidence:0,withLocation:0,withConfirmed:0,withHeld:0,withRoute:0,withReference:0};
  for(const r of records.values()){r.hasEvidence=!!(r.held.length||r.routes.length||r.confirmed.length||r.references.length);r.hasLocation=!!(r.routes.length||r.confirmed.length||r.references.length||r.held.some(p=>list(p.locations).length));if(r.hasEvidence)counts.withEvidence++;else counts.noEvidence++;if(r.hasLocation)counts.withLocation++;if(r.confirmed.length)counts.withConfirmed++;if(r.held.length)counts.withHeld++;if(r.routes.length)counts.withRoute++;if(r.references.length)counts.withReference++}
@@ -71,6 +71,17 @@ function speciesMatches(r,filter='all',query=''){
  const locs=filter==='direct'?r.direct:filter==='evolution'||filter==='evolutionOnly'?r.ancestors.flatMap(x=>x.locations):[...r.direct,...r.ancestors.flatMap(x=>x.locations)];
  return locs.some(l=>[l.region_name,l.location_name,l.location_name_full,l.type,l.season].some(x=>norm(x).includes(q)))||(filter!=='direct'&&r.ancestors.some(a=>norm(a.species.name).includes(q)));
 }
-return {index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+function integrityAudit(idx){
+ const issues=[],add=(kind,id,reference,reason)=>issues.push({kind,id,reference,reason});
+ for(const p of idx.sp.values()){
+  for(const e of list(p.evolutions)){if(id(e.id)&&!idx.sp.has(e.id))add('species',p.id,e.id,'Missing evolution target');if(/ITEM/.test(e.type||'')&&id(e.val)&&!idx.it.has(e.val))add('species',p.id,e.val,'Missing evolution item')}
+  for(const h of list(p.held_items))if(id(h.id)&&!idx.it.has(h.id))add('species',p.id,h.id,'Missing held item');
+  for(const m of list(p.moves))if(id(m.id)&&!idx.mv.has(m.id))add('species',p.id,m.id,'Missing move');
+  const forms=new Set();for(const f of list(p.forms)){if(forms.has(f.form_id))add('species',p.id,f.form_id,'Duplicate form ID');forms.add(f.form_id)}
+ }
+ for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
+ return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
+}
+return {integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;

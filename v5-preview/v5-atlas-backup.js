@@ -16,7 +16,7 @@ function validate(bundle,T,A){
 function remap(bundle,owner,makeId,T,A){
  validate(bundle,T,A);const ids=new Map(bundle.maps.map(m=>[m.id,id(makeId())]));if(new Set(ids.values()).size!==ids.size)throw Error('Duplicate generated map ID');
  const by=new Map(bundle.maps.map(m=>[m.id,m])),links=[];let skipped=0;for(const l of bundle.links){let valid=true;for(const x of [l.from,l.to]){const m=by.get(x.mapId);try{const p=T.portalRef(m,x);if(p.revision!==x.revision||p.kind!==x.kind||p.label!==x.label)valid=false}catch{valid=false}}if(!valid||!T.sectionLinkValid(l,by.get(l.from.mapId),by.get(l.to.mapId))){skipped++;continue}links.push({...l,from:{...l.from,mapId:ids.get(l.from.mapId)},to:{...l.to,mapId:ids.get(l.to.mapId)}})}
- return {maps:bundle.maps.map(m=>({...m,id:ids.get(m.id),owner})),links,flyMaps:bundle.flyMaps.filter(x=>ids.has(x)).map(x=>ids.get(x)),skipped};
+ return {idMap:Object.fromEntries(ids),maps:bundle.maps.map(m=>({...m,id:ids.get(m.id),owner})),links,flyMaps:bundle.flyMaps.filter(x=>ids.has(x)).map(x=>ids.get(x)),skipped};
 }
 return {validate,remap};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5AtlasBackup;
