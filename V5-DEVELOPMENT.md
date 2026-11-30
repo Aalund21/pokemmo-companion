@@ -228,3 +228,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.213
 - Added explicitly confirmed two-section terrain and image composites with signed tile offsets, unknown-gap coverage, identical integer pixels-per-tile requirement, transparent image conflicts and bounded private PNG/JSON export. Source maps unchanged; no NPC, trainer, portal, path or route transfer and no automatic registration. Fixed stale atlas reconstruction validation cap from 24 to the existing 48 frames. Synthetic regressions added; CI and real footage accuracy pending. No deployment or private asset publication.
+
+## Checkpoint 0.214
+- Added connected section composites for 2–12 maps using existing reviewed shared-tile bridges as undirected spatial constraints, not travel permissions. Reject inconsistent coordinate cycles, stale incident links, terrain conflicts, mismatched integer image scale and oversized local memory usage. Exports private PNG and structured terrain/source-offset coverage metadata without transferring navigation entities or modifying originals. Synthetic regressions added; CI and actual footage verification pending. No deployment or private asset publication.
