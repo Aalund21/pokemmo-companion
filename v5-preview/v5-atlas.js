@@ -86,7 +86,7 @@ function encounterCoverage(maps,idx,T){
 }
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.
 function sectionImageComposite(plan,images){
- const g=plan?.grid;if(!g||!Array.isArray(plan.offsets)||plan.offsets.length!==2||!Array.isArray(images)||images.length!==2)throw Error('Choose two aligned section images');
+ const g=plan?.grid;if(!g||!Array.isArray(plan.offsets)||plan.offsets.length<2||plan.offsets.length>12||!Array.isArray(images)||images.length!==plan.offsets.length||new Set(plan.offsets.map(x=>x.mapId)).size!==plan.offsets.length||new Set(images.map(x=>x.mapId)).size!==images.length)throw Error('Choose 2–12 distinct aligned section images');
  let tw=0,th=0;
  for(const o of plan.offsets){
   const m=images.find(x=>x.mapId===o.mapId);if(!m||!Number.isInteger(m.cols)||!Number.isInteger(m.rows)||m.cols<1||m.rows<1||!Number.isInteger(m.width)||!Number.isInteger(m.height)||m.width<1||m.height<1||!(m.pixels instanceof Uint8ClampedArray)||m.pixels.length!==m.width*m.height*4||!Number.isInteger(o.col)||!Number.isInteger(o.row)||o.col<0||o.row<0||o.col+m.cols>g.cols||o.row+m.rows>g.rows)throw Error('Invalid section image');
