@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-217",
+  "region": "Sinnoh",
+  "name": "Route 217",
+  "source": {
+    "title": "Sinnoh Route 217 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_217",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_217",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 216",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Acuity Lakefront",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "revival-herb",
+      "name": "Revival Herb",
+      "kind": "hidden",
+      "location": "Northwest of Dalton",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "blue-shard",
+      "name": "Blue Shard",
+      "kind": "item",
+      "location": "Southwest of Revival Herb",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball-matthew",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Beside Matthew",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Near Shawn",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Northwest of Madison",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "iron-ethan",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "South of Ethan",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "iron-trees",
+      "name": "Iron",
+      "kind": "item",
+      "location": "West of southernmost tree pair",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball-trees",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "North of southernmost tree pair",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Southwest of TM location; source also calls it Hail",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "snowscape",
+      "name": "TM - Snowscape",
+      "kind": "item",
+      "location": "Southeast of hiker house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "East of hiker house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rock-climb",
+      "name": "HM - Rock Climb",
+      "kind": "item",
+      "location": "Northeast of hiker house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "icicle-plate",
+      "name": "Icicle Plate",
+      "kind": "gift",
+      "location": "Hiker in house closest to HM",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Collect Rock Climb HM before speaking to hiker."
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "South of Bjorn",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Southeast of Max Revive",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Near Bjorn",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball-lexie",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Southwest of Lexie",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "spell-tag",
+      "name": "Spell Tag",
+      "kind": "gift",
+      "location": "Woman in northernmost house",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-217:ace-trainer-dalton",
+      "name": "Ace Trainer Dalton",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:skier-shawn",
+      "name": "Skier Shawn",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1184,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:ninja-boy-matthew",
+      "name": "Ninja Boy Matthew",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 312,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:skier-madison",
+      "name": "Skier Madison",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:ninja-boy-ethan",
+      "name": "Ninja Boy Ethan",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 296,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:skier-bjorn",
+      "name": "Skier Bjorn",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:skier-lexie",
+      "name": "Skier Lexie",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1184,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:black-belt-luke",
+      "name": "Black Belt Luke",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 888,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:route-217:ace-trainer-olivia",
+      "name": "Ace Trainer Olivia",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2280,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed initial payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Blizzard limits visibility and movement. Northeast Ice Rock is listed as a Glaceon evolution location; verify actual game condition. Source lists Maylene dialogue at entry."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "Source initial cards reviewed; ordinary species and rematch teams unresolved"
+  }
+}
