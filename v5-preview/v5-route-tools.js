@@ -427,12 +427,56 @@ function exactMarkerCandidates(routes,maps,map,marker){
  return markerOptions(routes,map,marker).filter(x=>norm(x.route.name)===norm(map.title)&&norm(x.entry.name)===norm(marker.label)&&!used.has(x.key)&&x.entry.identityUnknown!==true);
 }
 // Union of known names, not a claim of complete geography. Full official location strings are retained.
-function regionalInventory(routes,species,maps,regionData,hmEntries,T){
+// Regional index leads only; not proof of implemented areas, access, floors or complete geography.
+const regionalIndex={
+  "Kanto": {
+    "source": "https://pokemmo.shoutwiki.com/wiki/Kanto",
+    "routes": [
+      1,
+      25
+    ],
+    "names": "Pallet Town|Viridian City|Pewter City|Cerulean City|Vermilion City|Lavender Town|Celadon City|Fuchsia City|Saffron City|Cinnabar Island|Cerulean Cave|Diglett's Cave|Indigo Plateau|Mt. Moon|Pokémon Mansion|Pokémon Tower|Power Plant|Rock Tunnel|Rocket Game Corner|Safari Zone|Seafoam Islands|Silph Co.|Victory Road|Viridian Forest|S.S. Anne|Underground Route 5-6|Underground Route 7-8"
+  },
+  "Johto": {
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto",
+    "routes": [
+      26,
+      48
+    ],
+    "names": "New Bark Town|Cherrygrove City|Violet City|Azalea Town|Goldenrod City|Ecruteak City|Olivine City|Cianwood City|Mahogany Town|Blackthorn City|Safari Zone Gate|Frontier Access|Dark Cave|Sprout Tower|Ruins of Alph|Union Cave|Slowpoke Well|Ilex Forest|Goldenrod Radio Tower|Global Terminal|Goldenrod Tunnel|National Park|Pokéathlon Dome|Bell Tower|Bellchime Trail|Burned Tower|Moomoo Farm|Glitter Lighthouse|Battle Frontier|Cliff Edge Gate|Cliff Cave|Embedded Tower|Safari Zone (Johto)|Whirl Islands|Mt. Mortar|Lake of Rage|Team Rocket HQ|Ice Path|Dragon's Den|Tohjo Falls|Victory Road|Mt. Silver"
+  },
+  "Hoenn": {
+    "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn",
+    "routes": [
+      101,
+      134
+    ],
+    "names": "Littleroot Town|Oldale Town|Petalburg City|Rustboro City|Dewford Town|Slateport City|Mauville City|Verdanturf Town|Fallarbor Town|Lavaridge Town|Fortree City|Lilycove City|Mossdeep City|Sootopolis City|Pacifidlog Town|Ever Grande City|Petalburg Woods|Rusturf Tunnel|Granite Cave|New Mauville|Mt. Chimney|Fiery Path|Cave of Origin|Scorched Slab|Safari Zone|Seafloor Cavern|Sealed Chamber|Meteor Falls|Shoal Cave|Mt. Pyre|Jagged Pass|Sky Pillar|Abandoned Ship|Trainer Hill|Battle Frontier (Hoenn)|Artisan Cave|Desert Underpass|Mirage Tower|Underwater"
+  },
+  "Sinnoh": {
+    "source": "https://pokemmo.fandom.com/wiki/Sinnoh",
+    "routes": [
+      201,
+      230
+    ],
+    "names": "Twinleaf Town|Sandgem Town|Jubilife City|Oreburgh City|Floaroma Town|Eterna City|Hearthome City|Solaceon Town|Veilstone City|Pastoria City|Celestic Town|Canalave City|Snowpoint City|Sunyshore City|Pokémon League|Fight Area|Survival Area|Resort Area|Oreburgh Gate|Oreburgh Mine|Oreburgh Mining Museum|Ravaged Path|Floaroma Meadow|Valley Windworks|Eterna Forest|Old Chateau|Wayward Cave|Snowpoint Temple"
+  },
+  "Unova": {
+    "source": "https://pokemmo.shoutwiki.com/wiki/Unova",
+    "routes": [
+      1,
+      18
+    ],
+    "names": "Nuvema Town|Accumula Town|Striaton City|Nacrene City|Castelia City|Nimbasa City|Driftveil City|Mistralton City|Icirrus City|Opelucid City|Pokémon League|Lacunosa Town|Undella Town|Black City|Anville Town|P2 Laboratory|Dreamyard|Wellspring Cave|Pinwheel Forest|Skyarrow Bridge|Desert Resort|Relic Castle|Driftveil Drawbridge|Cold Storage|Mistralton Cave|Chargestone Cave|Celestial Tower|Twist Mountain|Dragonspiral Tower|Moor of Icirrus|Tubeline Bridge|Challenger's Cave|Victory Road|Village Bridge|Giant Chasm|Undella Bay|Abundant Shrine|Poké Transfer Lab|Marvelous Bridge|Lostlorn Forest"
+  }
+};
+function regionalInventory(routes,species,maps,regionData,hmEntries,T,includeIndex=false){
  const normKey=(region,name)=>JSON.stringify([region,norm(name)]),rows=new Map(),add=(region,name,source)=>{
   if(typeof region!=='string'||!Object.hasOwn(regionData,region)||typeof name!=='string'||!name.trim())return null;
   const key=normKey(region,name),r=rows.get(key)||{key,region,name,sources:[],maps:[],routes:[],hm:[],floors:[],speciesIds:[]};if(!r.sources.includes(source))r.sources.push(source);rows.set(key,r);return r;
  };
  for(const [region,d] of Object.entries(regionData))for(const name of d.places||[])add(region,name,'Milestone checklist');
+ if(includeIndex)for(const [region,d] of Object.entries(regionalIndex)){for(const name of [...d.names.split('|'),...Array.from({length:d.routes[1]-d.routes[0]+1},(_,i)=>'Route '+(d.routes[0]+i))]){const r=add(region,name,'Community region index — candidate');if(r)r.indexSource=d.source}}
  for(const p of species||[])for(const l of p.locations||[]){const base=l.location_name||l.location_name_full,full=l.location_name_full||base,r=add(l.region_name,base,'Official encounters');if(!r)continue;if(full!==base&&!r.floors.includes(full))r.floors.push(full);if(!r.speciesIds.includes(p.id))r.speciesIds.push(p.id)}
  for(const r of routes){const z=add(r.region,r.name,'Route reference');if(z)z.routes.push(r.id);for(const e of r.connections||[])add(e.region||r.region,e.name,'Listed destination')}
  for(const h of hmEntries||[]){const z=add(h.region,h.location,'HM acquisition reference');if(z)z.hm.push({ability:h.ability,status:h.status,badge:h.badgeName||null})}
