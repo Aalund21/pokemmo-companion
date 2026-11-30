@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "changes": "Expanded from supplied desktop PDF; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -24,13 +24,548 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Northern ledge by pond overlooking Berry Master house",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges"
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "South of Berry Master house, east half of broken fence",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges"
+    },
+    {
+      "id": "leppa",
+      "name": "Leppa Berry",
+      "kind": "item",
+      "location": "Between northern ledges",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges"
+    },
+    {
+      "id": "pp-up-east",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "End of middle tree maze path",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "floor": "East Section"
+    },
+    {
+      "id": "pp-up-ledge",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "Southern ledges past Psychic Jacki and Expert Fredrick",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "End of middle tree maze path",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "floor": "East Section"
+    },
+    {
+      "id": "revival-herb",
+      "name": "Revival Herb",
+      "kind": "item",
+      "location": "Southern ledge via Fernando and Alberto or descent from northern cliff",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Westernmost tile behind fence north of garden",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges"
+    },
+    {
+      "id": "super-potion",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "Rock at east end of path guarded by Ed and Kindra",
+      "quantity": 1,
+      "requires": null,
+      "floor": "East Section"
+    },
+    {
+      "id": "super-repel",
+      "name": "Super Repel",
+      "kind": "hidden",
+      "location": "Open grass directly north of Leppa Berry",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ledges"
+    },
+    {
+      "id": "giga-drain",
+      "name": "TM - Giga Drain",
+      "kind": "gift",
+      "location": "East section NPC; bring a Grass-type Pokémon",
+      "quantity": 1,
+      "requires": [],
+      "floor": "East Section",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-123:bug-catcher-davis",
+      "name": "Bug Catcher Davis",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 432,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "West Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:cooltrainer-jazmyn",
+      "name": "Cooltrainer Jazmyn",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 540,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "West Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:aroma-lady-violet",
+      "name": "Aroma Lady Violet",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "West Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:twins-miu-yuki",
+      "name": "Twins Miu & Yuki",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 312,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "West Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:hex-maniac-kindra",
+      "name": "Hex Maniac Kindra",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:collector-ed",
+      "name": "Collector Ed",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:cooltrainer-wendy",
+      "name": "Cooltrainer Wendy",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:cooltrainer-braxton",
+      "name": "Cooltrainer Braxton",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:guitarist-fernando",
+      "name": "Guitarist Fernando",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 1312
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 1632
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-123:bird-keeper-alberto",
+      "name": "Bird Keeper Alberto",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:psychic-jacki",
+      "name": "Psychic Jacki",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 984
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 1200
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-123:expert-fredrick",
+      "name": "Expert Fredrick",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1200,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:psychic-cameron",
+      "name": "Psychic Cameron",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 744,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 984
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 1200
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-123:parasol-lady-kayley",
+      "name": "Parasol Lady Kayley",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1240,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    },
+    {
+      "id": "npc:hoenn:route-123:ninja-boy-jonas",
+      "name": "Ninja Boy Jonas",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 372,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "East Section"
+    }
+  ],
   "navigationNotes": [
-    "Eastern approach from Route 122 requires Surf; one-way westward ledges prevent an assumed reverse through-route. Western Berry Master garden accessible from Route 118. Source lists 12 plantable spots arranged as six pairs. Daily Berry Master gifts explicitly described as not implemented in PokeMMO. Exact plots and item/trainer tables pending."
+    "Eastern approach from Route 122 requires Surf; one-way westward ledges prevent an assumed reverse through-route. Western Berry Master garden accessible from Route 118. Source lists 12 plantable spots arranged as six pairs. Daily Berry Master gifts explicitly described as not implemented in PokeMMO. Exact plot and terrain coordinates pending."
   ],
   "coverage": {
-    "items": "Partial: item section inaccessible",
-    "trainers": "Partial: trainer section inaccessible"
+    "items": "Eleven supplied item rows; precise terrain unverified",
+    "trainers": "Fifteen initial cards and six later rematch stages; species unresolved"
   }
 }
