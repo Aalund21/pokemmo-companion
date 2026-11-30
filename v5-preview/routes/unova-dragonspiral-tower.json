@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:dragonspiral-tower",
+  "region": "Unova",
+  "name": "Dragonspiral Tower",
+  "source": {
+    "title": "Dragonspiral Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual records; paraphrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Icirrus City",
+      "direction": "south entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Entrance slope",
+      "quantity": null,
+      "requires": null,
+      "floor": "Entrance",
+      "requirementsUnknown": true,
+      "note": "Winter"
+    },
+    {
+      "id": "gateau",
+      "name": "Old Gateau",
+      "kind": "gift",
+      "location": "Cedric Juniper",
+      "quantity": null,
+      "requires": null,
+      "floor": "Entrance"
+    },
+    {
+      "id": "heart",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "East outer wall",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Entrance"
+    },
+    {
+      "id": "embargo",
+      "name": "TM - Embargo",
+      "kind": "item",
+      "location": "East shore",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Entrance"
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "stardust-2",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Pillar top",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "shiny",
+      "name": "Shiny Stone",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "fang",
+      "name": "Dragon Fang",
+      "kind": "item",
+      "location": "NE platform",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "stardust-5a",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Inner route first ring",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Second ring",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "stardust-5b",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Third ring",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "6F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:dragonspiral-tower:ace-trainer-jesse",
+      "name": "Ace Trainer Jesse",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "Exterior",
+      "requires": [
+        "Surf"
+      ],
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            }
+          ],
+          "listedReward": 2912
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:ace-trainer-jamie",
+      "name": "Ace Trainer Jamie",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1960,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "Exterior",
+      "requires": [
+        "Surf"
+      ],
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            }
+          ],
+          "listedReward": 2912
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-1",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-2",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-3",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-4",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-5",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-6",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "6F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-7",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "6F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-8",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "6F"
+    },
+    {
+      "id": "npc:unova:dragonspiral-tower:grunt-9",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "floor": "6F"
+    }
+  ],
+  "navigationNotes": [
+    "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, gameplay verification pending",
+    "trainers": "Source-listed battles, exact tiles and species unverified"
+  }
+}
