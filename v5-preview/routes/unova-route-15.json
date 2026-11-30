@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-15",
+  "region": "Unova",
+  "name": "Route 15",
+  "source": {
+    "title": "Unova Route 15 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_15",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_15",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Marvelous Bridge",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "White Forest",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Poké Transfer Lab",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source describes cliff route, periodic mist and a trailer west of stairs south of Poké Transfer Lab. Lillian's Klang-for-Ditto trade is source-listed; confirm availability in PokeMMO."
+  ],
+  "coverage": {
+    "items": "Partial: item section inaccessible",
+    "trainers": "Partial: trainer section inaccessible"
+  }
+}
