@@ -9644,6 +9644,1417 @@ const V5Routes=[
     "navigationNotes": [
       "Ravaged Path separates north and south; Rock Smash required to cross according to source."
     ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:mistralton-city",
+    "region": "Unova",
+    "name": "Mistralton City",
+    "source": {
+      "title": "Mistralton City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mistralton_City&oldid=65076",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 7",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Chargestone Cave",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "repel",
+        "name": "Repel",
+        "kind": "hidden",
+        "location": "Southern runway garden",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "parlyz",
+        "name": "Parlyz Heal",
+        "kind": "hidden",
+        "location": "Southern runway garden",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "sharp-beak",
+        "name": "Sharp Beak",
+        "kind": "gift",
+        "location": "Cargo Service building",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "sky-drop",
+        "name": "TM - Sky Drop",
+        "kind": "item",
+        "location": "Plane near cargo building",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "aerial-ace",
+        "name": "TM - Aerial Ace",
+        "kind": "hidden",
+        "location": "Runway south; speak to boy north of Pokémon Center after Skyla",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Gym north of runway; cannon sequence and pre-completion trainers need footage.",
+      "Cargo Service and Move Family house require separate interior IDs.",
+      "Elixir mentioned in prose but absent from item table; verify before adding."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-7",
+    "region": "Unova",
+    "name": "Route 7",
+    "source": {
+      "title": "Unova Route 7 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_7",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_7",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mistralton City",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Twist Mountain",
+        "direction": "northeast",
+        "requires": null
+      },
+      {
+        "name": "Celestial Tower",
+        "direction": "northwest",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "charge-beam",
+        "name": "TM - Charge Beam",
+        "kind": "gift",
+        "location": "Battle Girl near south approach",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "great-ball",
+        "name": "Great Ball",
+        "kind": "item",
+        "location": "Gap in southern grass",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "item",
+        "location": "Southeast of tower",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "x-scissor",
+        "name": "TM - X-Scissor",
+        "kind": "item",
+        "location": "Beyond east elevated path",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-7:backpacker-terrance",
+        "name": "Backpacker Terrance",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 744,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 50
+              }
+            ],
+            "listedReward": 1200
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:youngster-mikey",
+        "name": "Youngster Mikey",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 46
+              },
+              {
+                "species": null,
+                "level": 46
+              }
+            ],
+            "listedReward": 736
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:youngster-parker",
+        "name": "Youngster Parker",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 464,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 45
+              },
+              {
+                "species": null,
+                "level": 46
+              },
+              {
+                "species": null,
+                "level": 46
+              }
+            ],
+            "listedReward": 736
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:ace-trainer-elmer",
+        "name": "Ace Trainer Elmer",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 1792,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 50
+              },
+              {
+                "species": null,
+                "level": 50
+              },
+              {
+                "species": null,
+                "level": 50
+              }
+            ],
+            "listedReward": 2800
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:backpacker-ruth",
+        "name": "Backpacker Ruth",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 744,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              }
+            ],
+            "listedReward": 1176
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:pok-mon-ranger-mary",
+        "name": "Pokémon Ranger Mary",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1680,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              }
+            ],
+            "listedReward": 2744
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:pok-mon-ranger-pedro",
+        "name": "Pokémon Ranger Pedro",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 1736,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              }
+            ],
+            "listedReward": 2744
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:harlequin-pat",
+        "name": "Harlequin Pat",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              }
+            ],
+            "listedReward": 1536
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:route-7:harlequin-ian",
+        "name": "Harlequin Ian",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "rematchStages": [
+          {
+            "stage": "8 Badges",
+            "team": [
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 47
+              },
+              {
+                "species": null,
+                "level": 48
+              },
+              {
+                "species": null,
+                "level": 48
+              }
+            ],
+            "listedReward": 1536
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Elevated paths and long grass require collision review; no automatic ledge routing.",
+      "Two houses: reported trade and healing service; confirm mechanics in PokeMMO."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:chargestone-cave",
+    "region": "Unova",
+    "name": "Chargestone Cave",
+    "source": {
+      "title": "Chargestone Cave — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Chargestone_Cave",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Chargestone_Cave",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 6",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Mistralton City",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "lucky-egg",
+        "name": "Lucky Egg",
+        "kind": "gift",
+        "location": "Professor Juniper",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "parlyz-1",
+        "name": "Parlyz Heal",
+        "kind": "item",
+        "location": "Beyond second movable stone",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "revive-1",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Below two movable stones",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "heal-ball",
+        "name": "Heal Ball",
+        "kind": "item",
+        "location": "Northern ledge",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "elixir",
+        "name": "Elixir",
+        "kind": "hidden",
+        "location": "Recess above Jared",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "hyper-1",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "Bridge east side",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "iron",
+        "name": "Iron",
+        "kind": "item",
+        "location": "Southeast of bridge",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "hp-up",
+        "name": "HP Up",
+        "kind": "hidden",
+        "location": "Stairs west of Nugget Brothers",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "magnet",
+        "name": "Magnet",
+        "kind": "item",
+        "location": "East of Corky",
+        "quantity": null,
+        "requires": null,
+        "floor": "1F"
+      },
+      {
+        "id": "parlyz-b1",
+        "name": "Parlyz Heal",
+        "kind": "hidden",
+        "location": "Recess west of Nugget Brothers",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "gift",
+        "location": "Nugget Brothers",
+        "quantity": 2,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "revive-b1",
+        "name": "Revive",
+        "kind": "hidden",
+        "location": "Wall west of Wayne",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "timer",
+        "name": "Timer Ball",
+        "kind": "item",
+        "location": "North of Nugget Brothers",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "thunder",
+        "name": "Thunder Stone",
+        "kind": "item",
+        "location": "West of Plasma group",
+        "quantity": null,
+        "requires": null,
+        "floor": "B1F"
+      },
+      {
+        "id": "parlyz-b2",
+        "name": "Parlyz Heal",
+        "kind": "hidden",
+        "location": "Eastern area",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "bright",
+        "name": "BrightPowder",
+        "kind": "item",
+        "location": "Northeastern area",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "stardust",
+        "name": "Stardust",
+        "kind": "hidden",
+        "location": "Lower western area",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "hyper-b2",
+        "name": "Hyper Potion",
+        "kind": "item",
+        "location": "Lower western area",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "item",
+        "location": "Lower eastern area",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      },
+      {
+        "id": "rock-polish",
+        "name": "TM - Rock Polish",
+        "kind": "gift",
+        "location": "Bronius after main story",
+        "quantity": null,
+        "requires": null,
+        "floor": "B2F"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:chargestone-cave:scientist-ronald",
+        "name": "Scientist Ronald",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1392,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:ace-trainer-jared",
+        "name": "Ace Trainer Jared",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 1736,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:hiker-hardy",
+        "name": "Hiker Hardy",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 832,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:scientist-naoko",
+        "name": "Scientist Naoko",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1392,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:scientist-orville",
+        "name": "Scientist Orville",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1392,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:ace-trainer-corky",
+        "name": "Ace Trainer Corky",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1800,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:doctor-wayne",
+        "name": "Doctor Wayne",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1624,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:ace-trainer-allison",
+        "name": "Ace Trainer Allison",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 1680,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B2F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:ace-trainer-stella",
+        "name": "Ace Trainer Stella",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 1624,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B2F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-1",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1040,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-2",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-3",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-4",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1040,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-5",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-6",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-7",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "floor": "B1F"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-post-1",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 51
+          },
+          {
+            "species": null,
+            "level": 51
+          }
+        ],
+        "listedReward": 2040,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "note": "Postgame only; exact tile unknown"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-post-2",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 50
+          },
+          {
+            "species": null,
+            "level": 50
+          },
+          {
+            "species": null,
+            "level": 50
+          }
+        ],
+        "listedReward": 2000,
+        "rematchListed": false,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified",
+        "note": "Postgame only; exact tile unknown"
+      },
+      {
+        "id": "npc:unova:chargestone-cave:n-fourth",
+        "name": "N",
+        "team": [
+          {
+            "species": "Zoroark",
+            "level": 30
+          },
+          {
+            "species": "Ferroseed",
+            "level": 28
+          },
+          {
+            "species": "Boldore",
+            "level": 28
+          },
+          {
+            "species": "Klink",
+            "level": 28
+          }
+        ],
+        "listedReward": 2280,
+        "rematchListed": false,
+        "note": "Fourth story battle; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Three floors; magnetic stone puzzles and initial access gate require gameplay review.",
+      "Source infobox includes an inconsistent Pewter City link; omitted.",
+      "Postgame Grunts kept separate; exact identities and locations unverified."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:skyarrow-bridge",
+    "region": "Unova",
+    "name": "Skyarrow Bridge",
+    "source": {
+      "title": "Skyarrow Bridge — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Skyarrow_Bridge",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Skyarrow_Bridge&oldid=65058",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Skyarrow_Bridge",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Pinwheel Forest",
+        "direction": "forest gate",
+        "requires": null
+      },
+      {
+        "name": "Castelia City",
+        "direction": "city gate",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "quick-claw",
+        "name": "Quick Claw",
+        "kind": "gift",
+        "location": "Hiker at forest-side gate",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Story access follows Dragon Skull event according to source; confirm gate before routing.",
+      "Changing camera angles require separate alignment review."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-3",
+    "region": "Kanto",
+    "name": "Route 3",
+    "source": {
+      "title": "Kanto Route 3 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_3",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_3&oldid=61217",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_3",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Pewter City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 4",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Mt. Moon",
+        "direction": "east approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "oran",
+        "name": "Oran Berry",
+        "kind": "hidden",
+        "location": "Ledge section near Calvin",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-3:lass-janice",
+        "name": "Lass Janice",
+        "team": [
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          }
+        ],
+        "listedReward": 144,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:bug-catcher-colton",
+        "name": "Bug Catcher Colton",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 120,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:youngster-ben",
+        "name": "Youngster Ben",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 176,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:youngster-calvin",
+        "name": "Youngster Calvin",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:bug-catcher-greg",
+        "name": "Bug Catcher Greg",
+        "team": [
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          }
+        ],
+        "listedReward": 108,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:lass-sally",
+        "name": "Lass Sally",
+        "team": [
+          {
+            "species": null,
+            "level": 10
+          },
+          {
+            "species": null,
+            "level": 10
+          }
+        ],
+        "listedReward": 160,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:bug-catcher-james",
+        "name": "Bug Catcher James",
+        "team": [
+          {
+            "species": null,
+            "level": 11
+          },
+          {
+            "species": null,
+            "level": 11
+          }
+        ],
+        "listedReward": 132,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      },
+      {
+        "id": "npc:kanto:route-3:lass-robin",
+        "name": "Lass Robin",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          }
+        ],
+        "listedReward": 224,
+        "rematchListed": true,
+        "teamStatus": "Species not resolved in rendered source",
+        "rewardStatus": "Source-listed; actual payout unverified"
+      }
+    ],
+    "navigationNotes": [
+      "Split-level terrain; verify one-way ledges and exact access to Mt. Moon.",
+      "Pokémon Center near cave approach; confirm service tiles."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    }
   }
 ];
-if(typeof module!=='undefined'&&module.exports)module.exports=V5Routes;
