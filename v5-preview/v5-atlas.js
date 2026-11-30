@@ -84,6 +84,25 @@ function encounterCoverage(maps,idx,T){
  }
  return {totals,rows,issues,unmappedPlots:plots.filter(p=>!validPlots.has(p.id)).length,encounterReferencesChecked:!!encounters,encounterCoverage:encounters?encounterCoverage(maps,encounters,T):null};
 }
+// Image composite uses equal integer pixels per tile. Conflicts remain transparent.
+function sectionImageComposite(plan,images){
+ const g=plan?.grid;if(!g||!Array.isArray(plan.offsets)||plan.offsets.length!==2||!Array.isArray(images)||images.length!==2)throw Error('Choose two aligned section images');
+ let tw=0,th=0;
+ for(const o of plan.offsets){
+  const m=images.find(x=>x.mapId===o.mapId);if(!m||!Number.isInteger(m.cols)||!Number.isInteger(m.rows)||m.cols<1||m.rows<1||!Number.isInteger(m.width)||!Number.isInteger(m.height)||m.width<1||m.height<1||!(m.pixels instanceof Uint8ClampedArray)||m.pixels.length!==m.width*m.height*4||!Number.isInteger(o.col)||!Number.isInteger(o.row)||o.col<0||o.row<0||o.col+m.cols>g.cols||o.row+m.rows>g.rows)throw Error('Invalid section image');
+  const x=m.width/m.cols,y=m.height/m.rows;if(!Number.isInteger(x)||!Number.isInteger(y)||x<1||y<1||tw&&(tw!==x||th!==y))throw Error('Section images need equal whole pixels per tile');tw=x;th=y;
+ }
+ const width=g.cols*tw,height=g.rows*th;if(width*height>2500000)throw Error('Combined image exceeds 2.5 million pixels');
+ const pixels=new Uint8ClampedArray(width*height*4),coverage=new Uint8Array(width*height),conflict=new Uint8Array(width*height);let conflicting=0,observed=0;
+ for(const o of plan.offsets){const m=images.find(x=>x.mapId===o.mapId);
+ for(let y=0;y<m.height;y++)for(let x=0;x<m.width;x++){const i=(y*m.width+x)*4,j=(y+o.row*th)*width+x+o.col*tw,k=j*4;if(m.pixels[i+3]!==255)continue;
+ if(!coverage[j]){pixels.set(m.pixels.subarray(i,i+4),k);observed++}
+ else if(!conflict[j]&&[0,1,2].some(n=>Math.abs(pixels[k+n]-m.pixels[i+n])>35)){conflict[j]=1;conflicting++}
+ coverage[j]++;
+ }}
+ for(let i=0;i<conflict.length;i++)if(conflict[i])pixels[i*4+3]=0;
+ return {width,height,pixels,conflicting,unobserved:width*height-observed};
+}
 function validateReconstruction(m){
  const q=m.reconstruction;if(q===undefined)return null;
  if(!q||q.method!=='Reviewed gameplay mosaic'||typeof q.revision!=='string'||!q.revision||q.revision.length>120||!Number.isInteger(q.frameCount)||q.frameCount<2||q.frameCount>24||!Array.isArray(q.frameTimes)||q.frameTimes.length!==q.frameCount||q.frameTimes.some(x=>!Number.isFinite(x)||x<0)||new Set(q.frameTimes).size!==q.frameCount)throw Error('Invalid reconstruction provenance');
@@ -107,6 +126,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
