@@ -219,3 +219,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.210
 - Added regional HUD candidate catalogs from imported official species encounter area and full floor names, existing route references and listed destinations, plus manual labels. Case/whitespace deduplication retains source provenance; region selection prevents mixing identically named routes across regions. Catalog preview and bounded 2000-label matching added, with manual-only fallback. Catalog names are not verified HUD aliases; local browser TextDetector and explicit boundary review still required. Synthetic tests added; CI and real recording verification pending. No deployment or private asset publication.
+
+## Checkpoint 0.211
+- Added optional strict multi-view reconstruction cleanup: one vote per distinct accepted camera origin, internally inconsistent origins abstain, at least three agreeing origins and 75% of observed origins required, insufficient or disputed pixels remain transparent. Added independent preview and private PNG export, preserving original reconstruction. Synthetic tests cover repeated-origin bias, changing viewpoints, and unknown pixels. Stationary or repeated sprites can remain; no object identity, collision, or actual footage verification claimed. CI pending. No deployment or private asset publication.
