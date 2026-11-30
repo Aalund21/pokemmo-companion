@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "changes": "Expanded from supplied desktop PDF; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -36,13 +36,272 @@
       ]
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "dive",
+      "name": "HM - Dive",
+      "kind": "gift",
+      "location": "Girl outside Cynthia's villa",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "big-nugget",
+      "name": "Big Nugget",
+      "kind": "item",
+      "location": "East of Riches mansion, behind hedges",
+      "quantity": null,
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:undella-town:the-riches-draco",
+      "name": "The Riches Draco",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 5200,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Riches villa",
+      "note": "Source-listed story sequence position 1; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+    },
+    {
+      "id": "npc:unova:undella-town:lady-susan",
+      "name": "Lady Susan",
+      "team": [
+        {
+          "species": null,
+          "level": 61
+        },
+        {
+          "species": null,
+          "level": 61
+        }
+      ],
+      "listedReward": 12200,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Riches villa",
+      "note": "Source-listed story sequence position 2; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+    },
+    {
+      "id": "npc:unova:undella-town:socialite-clairdonna",
+      "name": "Socialite Clairdonna",
+      "team": [
+        {
+          "species": null,
+          "level": 62
+        },
+        {
+          "species": null,
+          "level": 62
+        },
+        {
+          "species": null,
+          "level": 62
+        }
+      ],
+      "listedReward": 12400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Riches villa",
+      "note": "Source-listed story sequence position 3; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+    },
+    {
+      "id": "npc:unova:undella-town:gentleman-zillion",
+      "name": "Gentleman Zillion",
+      "team": [
+        {
+          "species": null,
+          "level": 63
+        },
+        {
+          "species": null,
+          "level": 63
+        },
+        {
+          "species": null,
+          "level": 63
+        },
+        {
+          "species": null,
+          "level": 63
+        }
+      ],
+      "listedReward": 12600,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Riches villa",
+      "note": "Source-listed story sequence position 4; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+    },
+    {
+      "id": "npc:unova:undella-town:veteran-trish",
+      "name": "Veteran Trish",
+      "team": [
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 64
+        },
+        {
+          "species": null,
+          "level": 64
+        }
+      ],
+      "listedReward": 12800,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Riches villa",
+      "note": "Source-listed story sequence position 5; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+    },
+    {
+      "id": "npc:unova:undella-town:rich-boy-miles",
+      "name": "Rich Boy Miles",
+      "team": [
+        {
+          "species": null,
+          "level": 65
+        },
+        {
+          "species": null,
+          "level": 65
+        },
+        {
+          "species": null,
+          "level": 65
+        },
+        {
+          "species": null,
+          "level": 65
+        },
+        {
+          "species": null,
+          "level": 65
+        },
+        {
+          "species": null,
+          "level": 65
+        }
+      ],
+      "listedReward": 13000,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Riches villa",
+      "note": "Source-listed story sequence position 6; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+    },
+    {
+      "id": "npc:unova:undella-town:champion-cynthia",
+      "name": "Champion Cynthia",
+      "team": [
+        {
+          "species": "Spiritomb",
+          "level": 75,
+          "ability": "Pressure",
+          "heldItem": "Chesto Berry",
+          "moves": [
+            "Calm Mind",
+            "Dark Pulse",
+            "Psychic",
+            "Rest"
+          ]
+        },
+        {
+          "species": "Eelektross",
+          "level": 75,
+          "ability": "Levitate",
+          "heldItem": "Life Orb",
+          "moves": [
+            "Giga Drain",
+            "Volt Switch",
+            "Flamethrower",
+            "Superpower"
+          ]
+        },
+        {
+          "species": "Milotic",
+          "level": 75,
+          "ability": "Marvel Scale",
+          "heldItem": "Leftovers",
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Mirror Coat"
+          ]
+        },
+        {
+          "species": "Braviary",
+          "level": 75,
+          "ability": "Sheer Force",
+          "heldItem": "Choice Scarf",
+          "moves": [
+            "Return",
+            "Brave Bird",
+            "U-turn",
+            "Close Combat"
+          ]
+        },
+        {
+          "species": "Lucario",
+          "level": 75,
+          "ability": "Inner Focus",
+          "heldItem": "Focus Sash",
+          "moves": [
+            "Close Combat",
+            "Swords Dance",
+            "ExtremeSpeed",
+            "Crunch"
+          ]
+        },
+        {
+          "species": "Garchomp",
+          "level": 77,
+          "ability": "Sand Veil",
+          "heldItem": "Yache Berry",
+          "moves": [
+            "Dragon Claw",
+            "Earthquake",
+            "Fire Blast",
+            "Stone Edge"
+          ]
+        }
+      ],
+      "listedReward": 16560,
+      "rematchListed": true,
+      "teamStatus": "Named source roster; stage not explicitly identified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Caitlin's villa",
+      "stageUnresolved": true,
+      "note": "Source says first battle any season; later daily spring battles, including a second battle on first spring day. Exact reset and rematch roster unverified; do not register a generic timer."
+    }
+  ],
   "navigationNotes": [
-    "Caitlin villa: Cynthia initial battle in any season, then source reports daily spring rematches; summer visits do not imply battles. Riches villa: successive daily family battles reportedly add members until Miles; relic buyer described as not implemented. No timer or battle roster inferred without tables and gameplay verification."
+    "Cynthia first battle any season; source reports daily spring rematches and a second battle on the same day as first spring win. Summer presence is not battle availability. Riches family advances across days until Miles; after that no further challenges per source. Relic buyer described as not implemented. No generic cooldown inferred."
   ],
   "coverage": {
-    "items": "Partial: item table inaccessible",
-    "trainers": "Partial: battle tables inaccessible; villa narrative recorded only"
+    "items": "Two supplied table pickups reviewed",
+    "trainers": "Six Riches story trainers and one named Cynthia roster; stage and daily eligibility unverified"
   }
 }
