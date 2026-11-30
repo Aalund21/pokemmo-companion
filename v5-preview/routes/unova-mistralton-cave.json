@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:mistralton-cave",
+  "region": "Unova",
+  "name": "Mistralton Cave",
+  "source": {
+    "title": "Mistralton Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_Cave",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mistralton_Cave&oldid=66116",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mistralton_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 6",
+      "direction": "river mouth",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "North of Clarke",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "1F"
+    },
+    {
+      "id": "super-1",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "East of entrance",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "1F"
+    },
+    {
+      "id": "repel",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "East of Clarke",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "super-2",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "SE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "great-2",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "South of entrance",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "hard",
+      "name": "Hard Stone",
+      "kind": "item",
+      "location": "Southern section",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "rock-blast",
+      "name": "TM - Rock Blast",
+      "kind": "item",
+      "location": "NW corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "item",
+      "location": "NE of entrance",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "West of entrance",
+      "quantity": null,
+      "requires": null,
+      "floor": "Guidance Chamber"
+    },
+    {
+      "id": "great-guidance",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "Guidance Chamber"
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk Stone",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "Guidance Chamber"
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "North of movable rocks",
+      "quantity": null,
+      "requires": null,
+      "floor": "Guidance Chamber"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "Behind Rare Candy",
+      "quantity": null,
+      "requires": null,
+      "floor": "Guidance Chamber"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:mistralton-cave:hiker-hugh",
+      "name": "Hiker Hugh",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:mistralton-cave:hiker-clarke",
+      "name": "Hiker Clarke",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "floor": "1F"
+    }
+  ],
+  "navigationNotes": [
+    "Surf access from Route 6; Flash reported to illuminate interior, not necessarily required for entry.",
+    "Separate 1F, 2F and Guidance Chamber; review Strength puzzle states.",
+    "Ignore inconsistent Pewter City infobox entry; cave is not Chargestone Cave."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
