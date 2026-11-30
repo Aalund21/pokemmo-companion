@@ -216,3 +216,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.209
 - Added optional browser-local HUD text scanning over up to 40 sampled frames, exact user-provided area allowlist and standalone environment labels, ambiguous/unknown abstention, grouped adjacent samples and frame inspection. Raw recognized text is not retained; only candidates are shown. Manual confirmation remains required for area boundaries and building instances. Requires browser TextDetector support and suitable HUD crop; no external OCR, real-video verification or production changes. Synthetic tests added; CI pending.
+
+## Checkpoint 0.210
+- Added regional HUD candidate catalogs from imported official species encounter area and full floor names, existing route references and listed destinations, plus manual labels. Case/whitespace deduplication retains source provenance; region selection prevents mixing identically named routes across regions. Catalog preview and bounded 2000-label matching added, with manual-only fallback. Catalog names are not verified HUD aliases; local browser TextDetector and explicit boundary review still required. Synthetic tests added; CI and real recording verification pending. No deployment or private asset publication.
