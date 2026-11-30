@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-21",
+  "region": "Kanto",
+  "name": "Route 21",
+  "source": {
+    "title": "Kanto Route 21 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_21",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual entries transcribed from supplied desktop PDF; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_21",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pallet Town",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Cinnabar Island",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Island next to Swimmer Spencer",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-21:fisherman-wade",
+      "name": "Fisherman Wade",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 972,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:fisherman-ronald",
+      "name": "Fisherman Ronald",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:sis-and-bro-lil-ian",
+      "name": "Sis and Bro Lil & Ian",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:swimmer-spencer",
+      "name": "Swimmer Spencer",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:fisherman-claude",
+      "name": "Fisherman Claude",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1116,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:fisherman-nolan",
+      "name": "Fisherman Nolan",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1188,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:swimmer-jack",
+      "name": "Swimmer Jack",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 148,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:swimmer-roland",
+      "name": "Swimmer Roland",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 128,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:kanto:route-21:swimmer-jerome",
+      "name": "Swimmer Jerome",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": true,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Northern narrow channel has grass on eastern bank; open ocean and islands farther south. North and south encounter sections were collapsed in this PDF; official encounter import remains primary."
+  ],
+  "coverage": {
+    "items": "Supplied item table reviewed; exact tiles unverified",
+    "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved"
+  }
+}
