@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-9",
+  "region": "Unova",
+  "name": "Route 9",
+  "source": {
+    "title": "Route 9 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Tubeline Bridge",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Opelucid City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Challenger's Cave",
+      "direction": "south entrance",
+      "requires": null
+    },
+    {
+      "name": "Shopping Mall Nine",
+      "direction": "north entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up."
+  ],
+  "coverage": {
+    "items": "Partial source review; fixed item table unavailable",
+    "trainers": "Partial source review; trainer roster unavailable"
+  }
+}
