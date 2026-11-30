@@ -26,8 +26,22 @@ function hudLabels(raw){
  if(!labels.length||labels.length>100||new Set(labels.map(hudKey)).size!==labels.length)throw Error('Enter 1–100 distinct known area labels');
  return labels;
 }
+const hudRegions=['Kanto','Johto','Hoenn','Sinnoh','Unova'];
+function hudCatalog(region,species,routes,manual=''){
+ if(!hudRegions.includes(region)||!Array.isArray(species)||!Array.isArray(routes))throw Error('Choose a region for the HUD catalog');
+ const by=new Map(),add=(name,source)=>{
+  if(typeof name!=='string'||!name.trim()||name.length>100||/[\x00-\x1f\x7f]/.test(name.trim()))return;
+  const key=hudKey(name);if(['city','inside','cave','other'].includes(key))return;
+  const row=by.get(key)||{label:name.trim(),sources:[]};if(!row.sources.includes(source))row.sources.push(source);by.set(key,row);
+ };
+ for(const p of species)for(const l of p.locations||[])if(l.region_name===region){add(l.location_name,'Official encounters');add(l.location_name_full,'Official encounters')}
+ for(const r of routes){if(r.region===region)add(r.name,'Route reference');for(const e of r.connections||[])if((e.region||r.region)===region)add(e.name,'Listed destination')}
+ if(manual.trim())for(const name of hudLabels(manual))add(name,'Manual label');
+ if(by.size>2000)throw Error('HUD catalog exceeds 2000 labels; use a narrower manual list');
+ return [...by.values()].sort((a,b)=>a.label.localeCompare(b.label));
+}
 function hudCandidate(lines,labels){
- if(!Array.isArray(lines)||lines.length>200||!Array.isArray(labels)||!labels.length||labels.length>100)throw Error('Invalid HUD candidate input');
+ if(!Array.isArray(lines)||lines.length>200||!Array.isArray(labels)||!labels.length||labels.length>2000)throw Error('Invalid HUD candidate input');
  const normalized=lines.filter(s=>typeof s==='string'&&s.length<=200).flatMap(s=>s.split(/\r?\n/)).map(hudKey).filter(Boolean);
  const matches=labels.filter(l=>normalized.includes(hudKey(l)));
  const kinds=['CITY','INSIDE','CAVE','OTHER'].filter(k=>normalized.includes(k.toLowerCase()));
@@ -46,5 +60,5 @@ function hudRuns(samples,interval){
  }
  return runs.map(({key,...r})=>r);
 }
-return {terrains,calibration,project,groundSize,rectify,packet,hudSample,hudBoundary,hudLabels,hudCandidate,hudRuns};
+return {terrains,calibration,project,groundSize,rectify,packet,hudSample,hudBoundary,hudLabels,hudCatalog,hudRegions,hudCandidate,hudRuns};
 });
