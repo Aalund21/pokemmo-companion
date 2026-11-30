@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-114",
+  "region": "Hoenn",
+  "name": "Route 114",
+  "source": {
+    "title": "Route 114 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Meteor Falls",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Fallarbor Town",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "roar",
+      "name": "TM - Roar",
+      "kind": "gift",
+      "location": "NPC with Poochyena beside rock formation",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source item/trainer table inaccessible on follow-up."
+  ],
+  "coverage": {
+    "items": "Partial source review, additional items unknown",
+    "trainers": "Partial source review, additional trainers unknown"
+  }
+}
