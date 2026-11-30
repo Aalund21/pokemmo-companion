@@ -263,6 +263,27 @@ function sectionComposite(a,b,first,second,T,confirmed){
  }
  return {grid:T.validate(grid),coverage,origin:{col:left,row:top},offsets:[{mapId:a.id,col:-left,row:-top,revision:g.revision??null},{mapId:b.id,col:q.dx-left,row:q.dy-top,revision:h.revision??null}],classified:grid.cells.filter(x=>x!=='unknown').length,uncovered:coverage.filter(x=>!x).length,unknown:grid.cells.filter(x=>x==='unknown').length};
 }
+// Resolve reviewed coordinate bridges as undirected spatial constraints, not travel permissions.
+function sectionNetwork(maps,links,rootId,T,confirmed){
+ if(confirmed!==true||!Array.isArray(maps)||!Array.isArray(links)||links.length>1000)throw Error('Confirm reviewed shared-section links');
+ const by=new Map(maps.map(m=>[m.id,m])),root=by.get(rootId);if(!root||by.size!==maps.length)throw Error('Invalid map selection');
+ const positions=new Map([[rootId,{col:0,row:0}]]),queue=[rootId],adj=new Map(),stale=[];
+ const same=m=>m&&m.region===root.region&&m.title===root.title&&(m.floor||'')===(root.floor||'');
+ const portal=(m,p)=>p&&p.revision===(m.tileGrid.revision??null)&&m.tileGrid.portals.some(x=>x.col===p.col&&x.row===p.row&&x.kind===p.kind&&x.label===p.label);
+ const add=(id,e)=>{if(!adj.has(id))adj.set(id,[]);adj.get(id).push(e)};
+ for(const l of links){if(!l.section)continue;const a=by.get(l.from?.mapId),b=by.get(l.to?.mapId);if(!same(a)||!same(b))continue;
+ T.validate(a.tileGrid);T.validate(b.tileGrid);
+ if(!portal(a,l.from)||!portal(b,l.to)||!T.sectionLinkValid(l,a,b)){stale.push([a.id,b.id]);continue}
+ add(a.id,{id:b.id,dx:l.section.dx,dy:l.section.dy});add(b.id,{id:a.id,dx:-l.section.dx,dy:-l.section.dy});
+ }
+ for(let i=0;i<queue.length;i++){const id=queue[i],p=positions.get(id);for(const e of adj.get(id)||[]){const next={col:p.col+e.dx,row:p.row+e.dy},old=positions.get(e.id);if(old){if(old.col!==next.col||old.row!==next.row)throw Error('Inconsistent section coordinate cycle; review links')}else{positions.set(e.id,next);queue.push(e.id);if(queue.length>12)throw Error('Composite supports up to 12 connected sections')}}}
+ if(stale.some(pair=>pair.some(id=>positions.has(id))))throw Error('Stale section link touches this group; review or remove it');
+ if(queue.length<2)throw Error('Link at least two reviewed sections first');
+ const parts=queue.map(id=>({id,...positions.get(id),g:T.validate(by.get(id).tileGrid)}));
+ const left=Math.min(...parts.map(p=>p.col)),top=Math.min(...parts.map(p=>p.row)),right=Math.max(...parts.map(p=>p.col+p.g.cols)),bottom=Math.max(...parts.map(p=>p.row+p.g.rows)),grid=T.create(right-left,bottom-top),coverage=Array(grid.cells.length).fill(0),offsets=[];
+ for(const p of parts){const col=p.col-left,row=p.row-top;offsets.push({mapId:p.id,col,row,revision:p.g.revision??null});for(let y=0;y<p.g.rows;y++)for(let x=0;x<p.g.cols;x++){const i=(row+y)*grid.cols+col+x,t=p.g.cells[y*p.g.cols+x];coverage[i]++;if(t==='unknown')continue;if(grid.cells[i]!=='unknown'&&grid.cells[i]!==t)throw Error('Conflicting terrain between connected sections');grid.cells[i]=t}}
+ return {grid:T.validate(grid),coverage,coverageMeaning:'Number of source section bounds covering each tile',origin:{col:left,row:top},offsets,classified:grid.cells.filter(x=>x!=='unknown').length,uncovered:coverage.filter(x=>!x).length,unknown:grid.cells.filter(x=>x==='unknown').length};
+}
 // Compare only reviewed, marked portal pairs with matching ordinary terrain.
 // Matching terrain is a candidate, never proof of the same physical tile.
 function sectionCandidates(a,b,T){
@@ -388,6 +409,6 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
