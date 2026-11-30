@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-115",
+  "region": "Hoenn",
+  "name": "Route 115",
+  "source": {
+    "title": "Route 115 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_115",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_115",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Rustboro City",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Meteor Falls",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Rock south of falls exit",
+      "quantity": 1,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "heal",
+      "name": "Heal Powder",
+      "kind": "item",
+      "location": "NW grove",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "heart",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Beach just north of Cyndy",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "lum",
+      "name": "Lum Berry",
+      "kind": "item",
+      "location": "Northern muddy slope",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Bike"
+      ],
+      "note": "Source specifies Mach Bike; verify PokeMMO bike mechanics."
+    },
+    {
+      "id": "pp",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "Path south of falls exit",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Beach corner near Rustboro",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "hurricane",
+      "name": "TM - Hurricane",
+      "kind": "item",
+      "location": "Rock above trainer area",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-115:black-belt-nob",
+      "name": "Black Belt Nob",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 28
+            },
+            {
+              "species": null,
+              "level": 29
+            }
+          ],
+          "listedReward": 928
+        },
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 1152
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            }
+          ],
+          "listedReward": 1440
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-115:collector-hector",
+      "name": "Collector Hector",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    },
+    {
+      "id": "npc:hoenn:route-115:psychic-marlene",
+      "name": "Psychic Marlene",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 432,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    },
+    {
+      "id": "npc:hoenn:route-115:battle-girl-cyndy",
+      "name": "Battle Girl Cyndy",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 432,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "requires": [
+        "Surf"
+      ],
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 27
+            },
+            {
+              "species": null,
+              "level": 28
+            },
+            {
+              "species": null,
+              "level": 27
+            }
+          ],
+          "listedReward": 672
+        },
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 37
+            }
+          ],
+          "listedReward": 888
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 45
+            }
+          ],
+          "listedReward": 1104
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-115:triathlete-kyra",
+      "name": "Triathlete Kyra",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    },
+    {
+      "id": "npc:hoenn:route-115:black-belt-koichi",
+      "name": "Black Belt Koichi",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    },
+    {
+      "id": "npc:hoenn:route-115:ninja-boy-jaiden",
+      "name": "Ninja Boy Jaiden",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 312,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    },
+    {
+      "id": "npc:hoenn:route-115:expert-timothy",
+      "name": "Expert Timothy",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 38
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 39
+            }
+          ],
+          "listedReward": 1560
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 1920
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-115:psychic-alix",
+      "name": "Psychic Alix",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    },
+    {
+      "id": "npc:hoenn:route-115:battle-girl-helene",
+      "name": "Battle Girl Helene",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage"
+    }
+  ],
+  "navigationNotes": [
+    "Early access limited; northern section requires Surf according to source.",
+    "Verify muddy slope movement and individual trainer positions."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
