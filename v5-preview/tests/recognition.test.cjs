@@ -176,3 +176,12 @@ test('alignment uses only opaque overlap and rectangular searches respect both a
  a.equal(A.mosaicDrift(frames,{width:w,height:h,data:masked,seconds:3},4,2).status,'No independent overlap');
  a.equal(A.previewAlignmentStep(frames.slice(0,1),{width:w,height:h,data:next,seconds:3}).status,'Candidate extension');
 });
+
+test('strict multi-view cleanup discounts repeated origins and preserves uncertain pixels',()=>{
+ const a=require('node:assert/strict'),w=16,h=16,frame=(seconds,x,color)=>{const data=new Uint8ClampedArray(w*h*4);for(let i=0;i<data.length;i+=4)data.set([70,110,50,255],i);if(x<=6&&x+w>6)data.set([...color,255],(6-x)*4);return {width:w,height:h,seconds,x,y:0,data}};
+ const terrain=[70,110,50],sprite=[230,10,10],frames=[frame(1,0,sprite),frame(2,0,sprite),frame(3,0,sprite),frame(4,1,terrain),frame(5,2,terrain),frame(6,3,terrain)];
+ const r=A.mosaicViewConsensus(frames);a.equal(r.viewCount,4);a.equal(r.support[6],3);a.equal(r.views[6],4);a.equal(r.resolved[6],1);a.deepEqual(Array.from(r.pixels.slice(24,28)),[70,110,50,255]);a.equal(r.pixels[3],0);
+ const q=A.mosaicViewConsensus(frames.slice(0,5));a.equal(q.pixels[6*4+3],0);
+ const disputed=A.mosaicViewConsensus([...frames,frame(7,1,sprite)]);a.equal(disputed.pixels[6*4+3],0);
+ a.equal(A.mosaicViewConsensus(frames.slice(0,3)).retained,0);a.equal(frames[0].data[6*4],230);
+});
