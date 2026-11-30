@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-107",
+  "region": "Hoenn",
+  "name": "Route 107",
+  "source": {
+    "title": "Hoenn Route 107 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_107",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_107",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Dewford Town",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 108",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-107:swimmer-denise",
+      "name": "Swimmer Denise",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 200,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-107:swimmer-tony",
+      "name": "Swimmer Tony",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-107:sis-and-bro-lisa-and-ray",
+      "name": "Sis and Bro Lisa and Ray",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 324,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved from source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Open water east of Dewford; only first three complete trainer cards accessible. Source header lists generic HMs; Surf supported by water route."
+  ],
+  "coverage": {
+    "items": "Partial: item coverage not established",
+    "trainers": "Partial: three complete cards retrieved; remainder blocked"
+  }
+}
