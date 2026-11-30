@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:marvelous-bridge",
+  "region": "Unova",
+  "name": "Marvelous Bridge",
+  "source": {
+    "title": "Unova Marvelous Bridge — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Marvelous_Bridge",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Marvelous_Bridge&oldid=66618",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Marvelous_Bridge",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 16",
+      "direction": "west; elevator",
+      "requires": null
+    },
+    {
+      "name": "Route 15",
+      "direction": "east; elevator",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "adamant-orb",
+      "name": "Adamant Orb",
+      "kind": "gift",
+      "location": "Shadow Triad on first crossing",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "lustrous-orb",
+      "name": "Lustrous Orb",
+      "kind": "gift",
+      "location": "Shadow Triad on first crossing",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "griseous-orb",
+      "name": "Griseous Orb",
+      "kind": "gift",
+      "location": "Shadow Triad on first crossing",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "gift",
+      "location": "Win Patrat shuffle after speaking to troupe in Village Bridge",
+      "quantity": null,
+      "requires": [],
+      "repeat": "Daily",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:marvelous-bridge:ace-trainer-glinda",
+      "name": "Ace Trainer Glinda",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 2856,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Card says no rematch; prose reports daily Rotation Battle and additional battle linked to Opelucid Battle House. Do not infer eligibility or timer."
+    }
+  ],
+  "navigationNotes": [
+    "Source describes post-Ghetsis access and elevators at both ends. Magikarp purchase for 500 with guaranteed perfect Speed IV source-listed; actual availability unverified. Seven possible wing items from phenomena are not fixed pickups."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "One source battle card; conflicting rematch eligibility"
+  },
+  "randomRewardPools": [
+    {
+      "id": "bridge-phenomenon",
+      "kind": "Phenomenon items",
+      "verified": false,
+      "items": [
+        {
+          "name": "Health Wing",
+          "rate": null
+        },
+        {
+          "name": "Muscle Wing",
+          "rate": null
+        },
+        {
+          "name": "Resist Wing",
+          "rate": null
+        },
+        {
+          "name": "Genius Wing",
+          "rate": null
+        },
+        {
+          "name": "Clever Wing",
+          "rate": null
+        },
+        {
+          "name": "Swift Wing",
+          "rate": null
+        },
+        {
+          "name": "Pretty Wing",
+          "rate": null
+        }
+      ]
+    }
+  ]
+}
