@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-18",
+  "region": "Kanto",
+  "name": "Route 18",
+  "source": {
+    "title": "Route 18 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_18",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_18&oldid=60719",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries and original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_18",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 17",
+      "direction": "west then north",
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "name": "Fuchsia City",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-18:bird-keeper-wilton",
+      "name": "Bird Keeper Wilton",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-18:bird-keeper-jacob",
+      "name": "Bird Keeper Jacob",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-18:bird-keeper-ramiro",
+      "name": "Bird Keeper Ramiro",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Gate divides bicycle-only western section from eastern walking area. Grass enclosure south of eastern path contains bird trainers.",
+    "Source reports Golduck-for-Lickitung trade upstairs in gate; level matches offered Pokémon. Trade availability unverified."
+  ],
+  "coverage": {
+    "items": "No separate item table on reviewed page; not a claim of zero pickups",
+    "trainers": "Three listed initial battles; rematch teams and tiles unknown"
+  }
+}
