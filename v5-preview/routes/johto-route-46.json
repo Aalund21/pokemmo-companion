@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-46",
+  "region": "Johto",
+  "name": "Route 46",
+  "source": {
+    "title": "Route 46 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_46",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_46&oldid=60802",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_46",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 29",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Dark Cave",
+      "direction": "north; upper sector only",
+      "requires": [
+        "Strength"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "green",
+      "name": "Grn Apricorn",
+      "kind": "item",
+      "location": "Near western side of cave entrance",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "yellow",
+      "name": "Ylw Apricorn",
+      "kind": "item",
+      "location": "Near western side of cave entrance",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "x-speed",
+      "name": "X Speed",
+      "kind": "item",
+      "location": "West of Camper Ted",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "gift",
+      "location": "Reported reward for rematching Erin",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-46:camper-ted",
+      "name": "Camper Ted",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 416,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:route-46:picnicker-erin",
+      "name": "Picnicker Erin",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 416,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:johto:route-46:hiker-baily",
+      "name": "Hiker Baily",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Route 45 enters the upper sector; reverse travel not assumed. Route 29 enters below the one-way ledges.",
+    "Dark Cave access to upper sector reportedly needs three badges and Strength; exact cave passage remains unverified."
+  ],
+  "coverage": {
+    "items": "Source table reviewed; rematch gift condition unverified",
+    "trainers": "Source table reviewed; exact tiles and species unknown"
+  }
+}
