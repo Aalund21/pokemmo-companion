@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-16",
+  "region": "Unova",
+  "name": "Route 16",
+  "source": {
+    "title": "Unova Route 16 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_16",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_16",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Nimbasa City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Marvelous Bridge",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Lostlorn Forest",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Above Stephen",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "payback",
+      "name": "TM - Payback",
+      "kind": "item",
+      "location": "Beyond movable boulder",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "kind": "item",
+      "location": "Fenced ground NW of bridge gate",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-16:policeman-daniel",
+      "name": "Policeman Daniel",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:route-16:cyclist-krissa",
+      "name": "Cyclist Krissa",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:route-16:backpacker-stephen",
+      "name": "Backpacker Stephen",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:route-16:backpacker-peter",
+      "name": "Backpacker Peter",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:route-16:cyclist-hector",
+      "name": "Cyclist Hector",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:route-16:backpacker-lora",
+      "name": "Backpacker Lora",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Bridge gate reportedly locked until postgame. Distinguish accessible forest path from Strength-gated dark grass."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+  }
+}
