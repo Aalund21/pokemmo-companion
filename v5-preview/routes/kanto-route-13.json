@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-13",
+  "region": "Kanto",
+  "name": "Route 13",
+  "source": {
+    "title": "Kanto Route 13 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_13",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_13",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [
+    {
+      "id": "pp",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Two tiles east of Trainer Tips sign",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-13:picnicker-alma",
+      "name": "Picnicker Alma",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:bird-keeper-sebastian",
+      "name": "Bird Keeper Sebastian",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:picnicker-susie",
+      "name": "Picnicker Susie",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:beauty-lola",
+      "name": "Beauty Lola",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:beauty-shelia",
+      "name": "Beauty Shelia",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:picnicker-valerie",
+      "name": "Picnicker Valerie",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:picnicker-gwen",
+      "name": "Picnicker Gwen",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 540,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:bird-keeper-robert",
+      "name": "Bird Keeper Robert",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:biker-jared",
+      "name": "Biker Jared",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-13:bird-keeper-perry",
+      "name": "Bird Keeper Perry",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Source search extract reviewed; adjacent route geometry and exact positions not reviewed."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
