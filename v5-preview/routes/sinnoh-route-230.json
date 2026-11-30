@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -33,13 +33,171 @@
       ]
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "blue-shard",
+      "name": "Blue Shard",
+      "kind": "item",
+      "location": "West of island",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "North of island",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "water-stone",
+      "name": "Water Stone",
+      "kind": "hidden",
+      "location": "Wall behind rock west of Rare Candy",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "East of island",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Smash"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-230:swimmer-sophia",
+      "name": "Swimmer Sophia",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 53
+        }
+      ],
+      "listedReward": 848,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-230:swimmer-sam",
+      "name": "Swimmer Sam",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 53
+        }
+      ],
+      "listedReward": 848,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-230:swimmer-glenn",
+      "name": "Swimmer Glenn",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 53
+        }
+      ],
+      "listedReward": 848,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-230:swimmer-mallory",
+      "name": "Swimmer Mallory",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-230:swimmer-joanna",
+      "name": "Swimmer Joanna",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-230:swimmer-kurt",
+      "name": "Swimmer Kurt",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
   "navigationNotes": [
-    "Water route with rocks and central grass island; berry patch on Fight Area shore. Source describes National Pokédex gate; PokeMMO-specific unlock unverified."
+    "Central island pickups require Surf and Rock Smash; western Fight Area shore has berry patch. Source National Pokédex gate unverified for PokeMMO."
   ],
   "coverage": {
-    "items": "Partial: full item table unavailable",
-    "trainers": "Partial: battle cards unavailable"
+    "items": "Four listed rows, all require Surf and Rock Smash",
+    "trainers": "Six cards; later rematch teams absent"
   }
 }

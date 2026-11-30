@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:weather-institute",
+  "region": "Hoenn",
+  "name": "Weather Institute",
+  "source": {
+    "title": "Weather Institute — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Weather_Institute",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Weather_Institute",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 119",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "castform",
+      "name": "Castform",
+      "kind": "gift",
+      "location": "Head scientist after defeating Team Aqua; level 25",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "One-time Pokémon gift, not an inventory item."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:weather-institute:team-aqua-grunt-1f-a",
+      "name": "Team Aqua Grunt 1F A",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:weather-institute:team-aqua-grunt-1f-b",
+      "name": "Team Aqua Grunt 1F B",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 540,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:weather-institute:team-aqua-grunt-2f-a",
+      "name": "Team Aqua Grunt 2F A",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 540,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:hoenn:weather-institute:team-aqua-grunt-2f-b",
+      "name": "Team Aqua Grunt 2F B",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 540,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:hoenn:weather-institute:team-aqua-grunt-2f-c",
+      "name": "Team Aqua Grunt 2F C",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 520,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:hoenn:weather-institute:aqua-admin-shelly",
+      "name": "Aqua Admin Shelly",
+      "team": [
+        {
+          "species": "Crawdaunt",
+          "level": 32,
+          "moves": [
+            "Night Slash",
+            "Ice Beam",
+            "Razor Shell",
+            "Brick Break"
+          ],
+          "ability": "Hyper Cutter",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Sealeo",
+          "level": 30,
+          "moves": [
+            "Surf",
+            "Aurora Beam",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Ganlon Berry"
+        },
+        {
+          "species": "Mightyena",
+          "level": 30,
+          "moves": [
+            "Bite",
+            "Ice Fang",
+            "Fire Fang",
+            "Thunder Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Muscle Band"
+        },
+        {
+          "species": "Carvanha",
+          "level": 30,
+          "moves": [
+            "Ice Fang",
+            "Bite",
+            "Aqua Jet",
+            "Waterfall"
+          ],
+          "ability": "Rough Skin",
+          "heldItem": "Mystic Water"
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Named source team; game verification pending",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "2F"
+    }
+  ],
+  "navigationNotes": [
+    "First visit Aqua blockade prevents reaching Fortree until defeated; bottom floor far left PC and healing bed. Two accessible floors. Source describes Terra/Marine Cave weather events after Champion, not verified as PokeMMO availability. Castform gift level 25 after Aqua event."
+  ],
+  "coverage": {
+    "items": "One conditional gift Pokémon from source; separate from ordinary item pickup",
+    "trainers": "Five distinguishable story grunt cards and Shelly named team"
+  }
+}

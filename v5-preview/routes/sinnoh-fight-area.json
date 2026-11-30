@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:fight-area",
+  "region": "Sinnoh",
+  "name": "Fight Area",
+  "source": {
+    "title": "Fight Area — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fight_Area",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fight_Area",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 225",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 230",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "super-rod",
+      "name": "Super Rod",
+      "kind": "gift",
+      "location": "Fisherman near Route 225 gate",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "scope-lens",
+      "name": "Scope Lens",
+      "kind": "gift",
+      "location": "Old lady in Poké Mart",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:fight-area:elite-four-flint",
+      "name": "Elite Four Flint",
+      "team": [
+        {
+          "species": "Houndoom",
+          "level": 56,
+          "moves": [
+            "Foul Play",
+            "Flamethrower",
+            "Destiny Bond",
+            "Thunder Fang"
+          ],
+          "ability": "Early Bird",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Magmortar",
+          "level": 58,
+          "moves": [
+            "Flamethrower",
+            "Thunderbolt",
+            "Psychic",
+            "Focus Blast"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Air Balloon"
+        },
+        {
+          "species": "Flareon",
+          "level": 56,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Quick Attack",
+            "Hidden Power"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Shuca Berry"
+        }
+      ],
+      "listedReward": 2784,
+      "rematchListed": false,
+      "teamStatus": "Named source team, moves and held items; game verification pending",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "Story multi-battle",
+      "stageUnresolved": true,
+      "note": "Partner Barry; paired with Volkner; payouts shown separately, actual award unverified."
+    },
+    {
+      "id": "npc:sinnoh:fight-area:leader-volkner",
+      "name": "Leader Volkner",
+      "team": [
+        {
+          "species": "Electivire",
+          "level": 58,
+          "moves": [
+            "Wild Charge",
+            "Ice Punch",
+            "Flamethrower",
+            "Psychic"
+          ],
+          "ability": "Motor Drive",
+          "heldItem": "Air Balloon"
+        },
+        {
+          "species": "Luxray",
+          "level": 56,
+          "moves": [
+            "Wild Charge",
+            "Ice Fang",
+            "Superpower",
+            "Crunch"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Shuca Berry"
+        },
+        {
+          "species": "Jolteon",
+          "level": 56,
+          "moves": [
+            "Thunderbolt",
+            "Signal Beam",
+            "Shadow Ball",
+            "Hidden Power"
+          ],
+          "ability": "Volt Absorb",
+          "heldItem": "Focus Sash"
+        }
+      ],
+      "listedReward": 2784,
+      "rematchListed": false,
+      "teamStatus": "Named source team, moves and held items; game verification pending",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "Story multi-battle",
+      "stageUnresolved": true,
+      "note": "Partner Barry; paired with Flint; no ordinary rematch assumed."
+    }
+  ],
+  "navigationNotes": [
+    "Initial Battle Zone arrival town. Battle Frontier described as unimplemented; vents block entry. Source says National Pokédex gate for rest of zone; verify PokeMMO unlock."
+  ],
+  "coverage": {
+    "items": "Two listed gifts",
+    "trainers": "Two named teams in one story multi-battle, not ordinary rematches"
+  }
+}

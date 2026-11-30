@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -29,13 +29,281 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "razor-fang",
+      "name": "Razor Fang",
+      "kind": "item",
+      "location": "SW corner",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "rare-candy-east",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "East of Audrey, Ashlee and Daisy",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Ledge east of Dwayne",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rare-candy-ledge",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Lower ledge SE of Quinn",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Hill NE of Daisy",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "NW of Dwayne",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "leaf-stone",
+      "name": "Leaf Stone",
+      "kind": "hidden",
+      "location": "Grass south of house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "fresh-water",
+      "name": "Fresh Water",
+      "kind": "gift",
+      "location": "Man inside house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "West of house",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "poke-ball",
+      "name": "Poké Ball",
+      "kind": "item",
+      "location": "Across lake north of house",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "green-shard",
+      "name": "Green Shard",
+      "kind": "item",
+      "location": "NE grass east of berry patch",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Northernmost grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "dawn-stone",
+      "name": "Dawn Stone",
+      "kind": "item",
+      "location": "Ledge at north end",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-225:bird-keeper-audrey",
+      "name": "Bird Keeper Audrey",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 53
+        }
+      ],
+      "listedReward": 1760,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:pokemon-ranger-ashlee",
+      "name": "Pokémon Ranger Ashlee",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 55
+        }
+      ],
+      "listedReward": 3300,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:psychic-daisy",
+      "name": "Psychic Daisy",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 1792,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:pokemon-ranger-dwayne",
+      "name": "Pokémon Ranger Dwayne",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 3240,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:ace-trainer-rodolfo",
+      "name": "Ace Trainer Rodolfo",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3584,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:ace-trainer-quinn",
+      "name": "Ace Trainer Quinn",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3584,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:ace-trainer-deanna",
+      "name": "Ace Trainer Deanna",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3584,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-225:dragon-tamer-geoffrey",
+      "name": "Dragon Tamer Geoffrey",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 55
+        }
+      ],
+      "listedReward": 1760,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
   "navigationNotes": [
-    "Mountain route with elevated bridges in south, house and lake in center, grass and ledge in north. Source describes National Pokédex gate; exact PokeMMO unlock needs confirmation."
+    "Southern raised bridges; center house and lake; north grass and ledge. Cut, Surf and Rock Climb for distinct pickups. Source National Pokédex gate requires PokeMMO verification."
   ],
   "coverage": {
-    "items": "Partial: full item table unavailable",
-    "trainers": "Partial: battle cards unavailable"
+    "items": "13 listed rows, two distinct Rare Candy pickups",
+    "trainers": "Eight source cards; later teams not supplied"
   }
 }

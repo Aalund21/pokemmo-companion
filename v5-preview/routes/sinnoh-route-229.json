@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-229",
+  "region": "Sinnoh",
+  "name": "Route 229",
+  "source": {
+    "title": "Sinnoh Route 229 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_229",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_229",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 228",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 230",
+      "direction": "west; palm corridor",
+      "requires": null
+    },
+    {
+      "name": "Resort Area",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "East of Cut tree NE of Dana",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "gift",
+      "location": "Man in middle of route",
+      "quantity": 2,
+      "requires": []
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "item",
+      "location": "NE of pond",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "thunderstone",
+      "name": "Thunderstone",
+      "kind": "hidden",
+      "location": "SW edge of pond",
+      "quantity": null,
+      "requires": [
+        "Cut",
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-229:ace-trainer-felix",
+      "name": "Ace Trainer Felix",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3584,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-229:ace-trainer-dana",
+      "name": "Ace Trainer Dana",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3584,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-229:ace-trainer-sandra",
+      "name": "Ace Trainer Sandra",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 3520,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-229:pokemon-ranger-deshawn",
+      "name": "Pokémon Ranger Deshawn",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 3240,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Grass south of Route 228, palm corridor west to Route 230, curved eastern grass path with trainers and items, southern access to Resort Area. Cut and Surf for pond pickups."
+  ],
+  "coverage": {
+    "items": "Five rows including two Nuggets in one gift",
+    "trainers": "Four cards, no rematches"
+  }
+}

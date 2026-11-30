@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -33,13 +33,186 @@
       ]
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "Upper part of first sandbar",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "splash-plate",
+      "name": "Splash Plate",
+      "kind": "item",
+      "location": "Lower part of first sandbar",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Wall between first and second sandbars",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Shallows beyond second sandbar",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-220:swimmer-jessica",
+      "name": "Swimmer Jessica",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 528,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-220:swimmer-erica",
+      "name": "Swimmer Erica",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-220:swimmer-adrian",
+      "name": "Swimmer Adrian",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-220:swimmer-vincent",
+      "name": "Swimmer Vincent",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 528,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-220:swimmer-claire",
+      "name": "Swimmer Claire",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-220:swimmer-erik",
+      "name": "Swimmer Erik",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-220:swimmer-katelyn",
+      "name": "Swimmer Katelyn",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 512,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "Upper water lane"
+    }
+  ],
   "navigationNotes": [
-    "Three Surf lanes: upper has Katelyn alone per prose, middle most trainers, lower pickups. Sandbars; exact paths not mapped."
+    "Three Surf lanes; upper Katelyn only, middle most battles, lower pickups. Sandbars; exact lanes and markers unverified. Surf, fishing and hordes in source; official local encounter export primary."
   ],
   "coverage": {
-    "items": "Partial: item table blocked",
-    "trainers": "Partial: Katelyn named in prose, cards blocked"
+    "items": "Four listed rows",
+    "trainers": "Seven initial cards, no rematches listed"
   }
 }

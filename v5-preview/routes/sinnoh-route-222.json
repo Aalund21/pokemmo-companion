@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -32,19 +32,373 @@
   "items": [
     {
       "id": "full-restore",
-      "name": "Full Restore",
+      "name": "Full Restore / PP Up",
       "kind": "hidden",
-      "location": "Middle of three short westward branches off first northern grass patch",
+      "location": "End of middle northwest tree path",
+      "quantity": null,
+      "requires": null,
+      "identityUnknown": true,
+      "note": "Prose says Full Restore; item table says PP Up. Existing checkpoint ID retained, one unresolved pickup."
+    },
+    {
+      "id": "pp-up-fan-club",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "East of Pikachu Fan Club",
       "quantity": null,
       "requires": null
+    },
+    {
+      "id": "full-restore-ledge",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Top of jumpable ledge west of Fling NPC",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "full-restore-grass",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Grass SW of Quick Ball",
+      "quantity": null,
+      "requires": null,
+      "alternativeRequires": [
+        [
+          "Rock Smash"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "tm-fling",
+      "name": "TM - Fling",
+      "kind": "gift",
+      "location": "Man near cliff edge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "NE of Sailor Luther",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Grass NW of Fling NPC",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "South of westernmost beach rock",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-fishermen",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Between Brett and Cole",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-fan-club",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Beach south of Fan Club",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "net-ball",
+      "name": "Net Ball",
+      "kind": "reward",
+      "location": "Show Fisherman a larger Remoraid than requested",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "quick-ball",
+      "name": "Quick Ball",
+      "kind": "item",
+      "location": "Large grass east of beach",
+      "quantity": null,
+      "requires": null,
+      "alternativeRequires": [
+        [
+          "Rock Smash"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "tinymushroom",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Grass SE of Quick Ball",
+      "quantity": null,
+      "requires": null,
+      "alternativeRequires": [
+        [
+          "Rock Smash"
+        ],
+        [
+          "Surf"
+        ]
+      ]
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Small far-SE grass",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-222:rich-boy-trey",
+      "name": "Rich Boy Trey",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 3600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:beauty-nicola",
+      "name": "Beauty Nicola",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 2408,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:officer-thomas-night",
+      "name": "Officer Thomas (Night)",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Night only."
+    },
+    {
+      "id": "npc:sinnoh:route-222:sailor-marc",
+      "name": "Sailor Marc",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:tuber-conner",
+      "name": "Tuber Conner",
+      "team": [
+        {
+          "species": null,
+          "level": 44
+        }
+      ],
+      "listedReward": 176,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:sailor-luther",
+      "name": "Sailor Luther",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1376,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:fisherman-alec",
+      "name": "Fisherman Alec",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:fisherman-george",
+      "name": "Fisherman George",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:fisherman-brett",
+      "name": "Fisherman Brett",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:fisherman-cole",
+      "name": "Fisherman Cole",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 1312,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:tuber-holly",
+      "name": "Tuber Holly",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 172,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-222:poke-kid-janet",
+      "name": "Poké Kid Janet",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 328,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "Pikachu Fan Club"
+    }
+  ],
   "navigationNotes": [
-    "Entry follows Distortion World and conversation with Rowan according to source. Upper route has soil patch and Cut tree; lower beach has breakable rocks and four talk-to-battle trainers among five. Pikachu Fan Club includes disguised trainer; size contest prize identity not reviewed. Honey Tree near east gate."
+    "Entry after Distortion World and Rowan conversation per source. Upper path soil, ledges and Cut; lower beach breakable rocks and four talk-to-battle trainers. Fan Club disguised trainer; size contest requests larger Remoraid. Honey Tree near Sunyshore gate. Northwest hidden pickup prose/table conflict explicitly retained."
   ],
   "coverage": {
-    "items": "Partial: full item table unavailable",
-    "trainers": "Partial: battle cards unavailable"
+    "items": "14 table rows, one conflicting identity with prose; alternate Rock Smash or Surf access retained",
+    "trainers": "12 source cards; night-only Officer; rematch stages not supplied"
   }
 }

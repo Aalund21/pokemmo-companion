@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-226",
+  "region": "Sinnoh",
+  "name": "Route 226",
+  "source": {
+    "title": "Sinnoh Route 226 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_226",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_226",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Survival Area",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 227",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 228",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Far west after descending Rock Climb twice",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lagging-tail",
+      "name": "Lagging Tail",
+      "kind": "item",
+      "location": "Ledge two Rock Climb ascents from Carbos",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "tm-energy-ball",
+      "name": "TM - Energy Ball",
+      "kind": "item",
+      "location": "Ledge west of Meister house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tinymushroom",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Grass NW of Lydia",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Grass NW of Lydia",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "pp-max",
+      "name": "PP Max",
+      "kind": "hidden",
+      "location": "Grass NW of Lydia",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Isolated beach SW of Lydia",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Tree gap behind Meister house",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-226:ace-trainer-graham",
+      "name": "Ace Trainer Graham",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 3776,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-226:bird-keeper-geneva",
+      "name": "Bird Keeper Geneva",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 1824,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-226:dragon-tamer-stanley",
+      "name": "Dragon Tamer Stanley",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 2736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-226:swimmer-lydia",
+      "name": "Swimmer Lydia",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-226:swimmer-wade",
+      "name": "Swimmer Wade",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 53
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Cliff route with Surf around rocks and island house. Meister offers German Magikarp for Finneon according to source; trade and foreign Pokédex option not asserted as verified. Rock Climb reaches upper Survival Area; Surf and Rock Climb listed for navigation. Exact directional through-path requirements unverified."
+  ],
+  "coverage": {
+    "items": "Eight listed rows",
+    "trainers": "Five cards, no rematches listed"
+  }
+}
