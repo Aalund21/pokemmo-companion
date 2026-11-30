@@ -201,3 +201,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.204
 - 0.203 CI passed. Added private reusable interior layout evidence registry and individual building associations requiring explicit geometry comparison. Separate timestamped NPC, service, trainer, entrance and cannon/puzzle observations by storyline state. No automatic collision copying, route verification or geometry inference. Synthetic tests. No uploaded recordings, raw images, dialogue or private data committed. User's Mistralton footage sampled locally, including berry plots, exterior paths, interiors, services and post-completion gym; pre-completion cannon/trainer evidence still needed.
+
+## Checkpoint 0.205
+- 0.204 CI passed. Added ground-quadrilateral projective rectification, private screenshot export and reviewed terrain/area-transition evidence import in Adventure → Town terrain evidence. The real iPhone town footage demonstrates perspective distortion and HUD area boundaries; private offline experiment reconstructed part of the berry field from 33 registered frames. No real footage, player data, images or evidence packet committed. Projection is experimental and does not classify collision or certify navigation. Synthetic tests added.
