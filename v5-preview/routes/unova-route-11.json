@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-11",
+  "region": "Unova",
+  "name": "Route 11",
+  "source": {
+    "title": "Route 11 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_11",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_11",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Opelucid City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Village Bridge",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "protector",
+      "name": "Protector",
+      "kind": "item",
+      "location": "Lower land near second ranger",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Source prose mentions Surf and Waterfall descent; exact item access unclear."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Reported Team Plasma clearance gate; verify.",
+    "Main bridge path distinct from optional river, upper waterfall and lower dark grass."
+  ],
+  "coverage": {
+    "items": "Partial: prose only; item table inaccessible",
+    "trainers": "Partial: table inaccessible; no trainer count claimed"
+  }
+}
