@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:sootopolis-city",
+  "region": "Hoenn",
+  "name": "Sootopolis City",
+  "source": {
+    "title": "Sootopolis City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sootopolis_City&oldid=65896",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries and original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 126",
+      "direction": "underwater access",
+      "requires": [
+        "Surf",
+        "Dive"
+      ]
+    },
+    {
+      "name": "Cave of Origin",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Sootopolis Gym",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "waterfall",
+      "name": "HM - Waterfall",
+      "kind": "reward",
+      "location": "Wallace event",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "brick-break",
+      "name": "TM - Brick Break",
+      "kind": "gift",
+      "location": "Black Belt in far northwest house",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "double-edge",
+      "name": "TM - Double-Edge",
+      "kind": "gift",
+      "location": "Girl in northwest part of Pokémon Center",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "water-pulse",
+      "name": "TM - Water Pulse",
+      "kind": "reward",
+      "location": "Gym victory",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Item table names Wallace; gym header names Juan. Leader identity and reward trigger need verification."
+    },
+    {
+      "id": "wailmer-doll",
+      "name": "Wailmer Doll",
+      "kind": "gift",
+      "location": "Girl in house on ledge east of Center",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Verify decoration gift in PokeMMO."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "City occupies crater; access via diving or Fly as described by source. Stairs separate elevation levels.",
+    "Gym and Cave of Origin are independent interiors. Source conflicts on gym leader; not resolved from this page."
+  ],
+  "coverage": {
+    "items": "Five source-listed rewards reviewed; story trigger uncertain",
+    "trainers": "Partial: city page has no battle table; gym interior pending"
+  }
+}
