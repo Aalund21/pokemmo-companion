@@ -108,3 +108,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.173
 - 0.171 and 0.172 CI passed. Added transactional, short-lived one-use device enrollment tickets and recovery credentials to SQLite, issuer revocation/rotation cancellation, account-wide cancellation, recovery invalidating old devices and tickets while preserving encrypted snapshot/version. Synthetic expiry, replay, restart and recovery tests. No HTTP endpoints, real credentials or deployment.
+
+## Checkpoint 0.174
+- 0.173 CI passed. Added isolated loopback synchronization HTTP transport and bounded rate/request limits. Real HTTP regression tests cover isolation, stale writes, enrollment, revocation, request validation and throttling. No browser network permissions, deployed endpoints or private server changes.

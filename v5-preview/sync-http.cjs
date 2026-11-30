@@ -1,0 +1,55 @@
+/* Loopback-only HTTP transport prototype. Not connected to the static beta or deployed.
+ * No public registration; operator provisions accounts through the storage API.
+ * No CORS, no cookies, no URL credentials, no request logging. */
+'use strict';
+const http=require('node:http'),crypto=require('node:crypto');
+const SMALL=8192,LARGE=23*1024*1024;
+const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
+function limiter({clock=Date.now,windowMs=60000,maxKeys=2048}={}){
+ const buckets=new Map();
+ return (key,limit)=>{const now=clock();for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);let b=buckets.get(key);if(!b){if(buckets.size>=maxKeys)return false;b={count:0,until:now+windowMs};buckets.set(key,b)}if(b.count>=limit)return false;b.count++;return true};
+}
+function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,maxInflight=4}={}){
+ const allow=limiter({clock});let inflight=0;
+ const routes={
+ 'GET /v1/snapshot':{auth:true,run:t=>storage.get(t)},
+ 'PUT /v1/snapshot':{auth:true,body:['expectedVersion','snapshot'],large:true,run:(t,b)=>storage.write(t,b.expectedVersion,b.snapshot)},
+ 'GET /v1/devices':{auth:true,run:t=>storage.listDevices(t)},
+ 'POST /v1/devices/revoke':{auth:true,body:['deviceId'],run:(t,b)=>storage.revoke(t,b.deviceId)},
+ 'POST /v1/devices/rotate':{auth:true,body:[],run:t=>storage.rotate(t)},
+ 'POST /v1/enrollment':{auth:true,body:[],run:t=>storage.enrollment(t)},
+ 'POST /v1/enrollment/cancel':{auth:true,body:[],run:t=>storage.cancelEnrollments(t)},
+ 'POST /v1/enrollment/redeem':{body:['code','name'],sensitive:true,run:(_,b)=>storage.redeem(b.code,b.name)},
+ 'POST /v1/recovery/issue':{auth:true,body:[],run:t=>storage.issueRecovery(t)},
+ 'POST /v1/recovery/redeem':{body:['code','name','confirmed'],sensitive:true,run:(_,b)=>storage.recover(b.code,b.name,b.confirmed)}
+ };
+ const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
+ const error=(code,message)=>Object.assign(new Error(message),{code});
+ async function body(req,limit,keys){
+ if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||req.headers['content-encoding'])throw error('INVALID','Expected uncompressed JSON');
+ const n=req.headers['content-length'];if(n===undefined||!/^\d+$/.test(n))throw error('INVALID','Content-Length required');
+ if(Number(n)>limit)throw error('TOO_LARGE','Request exceeds limit');
+ const chunks=[];let size=0;for await(const c of req){size+=c.length;if(size>limit)throw error('TOO_LARGE','Request exceeds limit');chunks.push(c)}
+ let b;try{b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)))}catch{throw error('INVALID','Invalid JSON')}
+ if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).length!==keys.length||keys.some(k=>!Object.hasOwn(b,k)))throw error('INVALID','Unexpected request fields');return b;
+ }
+ const server=http.createServer({requestTimeout:30000,headersTimeout:10000,maxHeaderSize:8192},async(req,res)=>{
+ const send=(status,value)=>{if(res.destroyed)return;res.writeHead(status,{...headers,...(status===429?{'Retry-After':'60'}:{}),...(status>=400?{Connection:'close'}:{})});res.end(JSON.stringify(value))};
+ let acquired=false;try{
+ if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))return send(403,{error:'Loopback only'});
+ if(req.headers.origin||req.headers['sec-fetch-site'])return send(403,{error:'Browser transport not enabled'});
+ const ip=req.socket.remoteAddress;if(!allow('ip:'+ip,ipLimit))return send(429,{error:'Request limit reached'});
+ if(req.method==='GET'&&req.url==='/healthz')return send(200,{ok:true});
+ const route=routes[req.method+' '+req.url];if(!route)return send(404,{error:'Not found'});
+ if(route.sensitive&&!allow('recovery:'+ip,recoveryLimit))return send(429,{error:'Request limit reached'});
+ let token=null;
+ if(route.auth){const m=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'');if(!m)return send(401,{error:'Unauthorized'});token=m[1];if(!allow('credential:'+digest(token),credentialLimit))return send(429,{error:'Request limit reached'})}
+ if(inflight>=maxInflight)return send(429,{error:'Request limit reached'});inflight++;acquired=true;
+ const b=route.body?await body(req,route.large?LARGE:SMALL,route.body):null;
+ if(!route.body&&(req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0))return send(400,{error:'Unexpected request body'});
+ const result=route.run(token,b);send(200,{result});
+ }catch(e){const codes={INVALID:400,UNAUTHORIZED:401,NOT_FOUND:404,CONFLICT:409,LIMIT:429,TOO_LARGE:413};const status=codes[e.code]||500;send(status,{error:status===500?'Internal error':e.code==='UNAUTHORIZED'?'Unauthorized':e.message})}finally{if(acquired)inflight--}
+ });
+ return server;
+}
+module.exports={createSyncHttp,limiter};
