@@ -150,3 +150,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.187
 - 0.185 and 0.186 CI passed. Added persistent per-device opt-in and transactional notification dispatch claims, expiry, bounded retries, provider acceptance deduplication and recheck for revoked devices/cancelled schedules. Synthetic tests, no actual push subscriptions or delivery.
+
+## Checkpoint 0.188
+- Added single-pass reminder worker with injected mock provider, generic notification text, pre-send checks, bounded timeouts and failure handling; loopback device preference endpoints and tests. No live delivery, scheduler, actual subscriptions or production network changes.

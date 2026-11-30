@@ -16,6 +16,8 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  'GET /v1/community/feed':{auth:true,run:t=>storage.communityFeed(t)},
  'POST /v1/community/publish':{auth:true,body:['report','confirmed'],community:true,run:(t,b)=>storage.publishCallout(t,b.report,b.confirmed)},
  'POST /v1/community/withdraw':{auth:true,body:['id','confirmed'],community:true,run:(t,b)=>{if(b.confirmed!==true)throw Object.assign(new Error('Confirm withdrawal'),{code:'INVALID'});if(typeof b.id!=='string'||!/^[0-9a-f-]{36}$/.test(b.id))throw Object.assign(new Error('Invalid report identity'),{code:'INVALID'});return storage.withdrawCallout(t,b.id)}},
+ 'GET /v1/reminders/preference':{auth:true,run:t=>storage.dispatchPreference(t)},
+ 'PUT /v1/reminders/preference':{auth:true,body:['enabled','confirmed'],run:(t,b)=>storage.setReminderDispatch(t,b.enabled,b.confirmed)},
  'GET /v1/reminders/schedule':{auth:true,run:t=>storage.reminderSchedule(t)},
  'PUT /v1/reminders/schedule':{auth:true,body:['expectedVersion','rows','confirmed'],limit:65536,run:(t,b)=>storage.replaceReminders(t,b.expectedVersion,b.rows,b.confirmed)},
  'GET /v1/reminders/pending':{auth:true,run:t=>storage.pendingReminders(t)},
