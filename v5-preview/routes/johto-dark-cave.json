@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:dark-cave",
+  "region": "Johto",
+  "name": "Dark Cave",
+  "source": {
+    "title": "Johto Dark Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dark_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dark_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 31",
+      "direction": "southern sector",
+      "requires": null
+    },
+    {
+      "name": "Route 46",
+      "direction": "southern sector",
+      "requires": null
+    },
+    {
+      "name": "Route 45",
+      "direction": "northern sector; one-way ledges from north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "dire-hit",
+      "name": "Dire Hit",
+      "kind": "item",
+      "location": "Northwest of Route 46 exit",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "floor": "Route 31 side"
+    },
+    {
+      "id": "hyper-potion-s",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "South of northeast corner",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "floor": "Route 31 side"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "Near Route 31 exit",
+      "quantity": null,
+      "requires": null,
+      "floor": "Route 31 side"
+    },
+    {
+      "id": "poke-ball",
+      "name": "Poké Ball",
+      "kind": "hidden",
+      "location": "Rock northeast of Potion",
+      "quantity": null,
+      "requires": null,
+      "floor": "Route 31 side"
+    },
+    {
+      "id": "dusk-stone",
+      "name": "Dusk Stone",
+      "kind": "item",
+      "location": "East of Route 31 entrance",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Route 31 side"
+    },
+    {
+      "id": "max-ether",
+      "name": "Max Ether",
+      "kind": "hidden",
+      "location": "Wall between rocks southeast of Hyper Potion",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "floor": "Route 31 side",
+      "note": "Prose calls a hidden pickup Elixir; item table lists Max Ether. Verify identity."
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "North of Route 46 entrance",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "floor": "Route 31 side"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Southwest of Route 45 entrance",
+      "quantity": null,
+      "requires": null,
+      "floor": "Route 45 side"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Southeast corner",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Route 45 side"
+    },
+    {
+      "id": "drill-run",
+      "name": "TM - Drill Run",
+      "kind": "item",
+      "location": "Northeast of southern-sector exit",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Route 45 side"
+    },
+    {
+      "id": "black-glasses",
+      "name": "BlackGlasses",
+      "kind": "gift",
+      "location": "NPC at northwest corner",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Route 45 side"
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Rock north of BlackGlasses NPC",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Route 45 side"
+    },
+    {
+      "id": "hyper-potion-n",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Rock north of southern-sector exit",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Route 45 side"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Source prose describes one floor split into two sectors, while layout labels 1F/2F. Keep named sectors without asserting floor numbering.",
+    "Flash illuminates cave. North-to-south ledges block the reverse path; do not assume a through route back to Route 45. Source item table and prose differ on a hidden item."
+  ],
+  "coverage": {
+    "items": "Thirteen fixed table records; eight Rock Smash drops kept separately",
+    "trainers": "No battle table in reviewed source; not proof of no battles"
+  },
+  "throughReview": [
+    {
+      "from": "Route 31",
+      "to": "Route 45",
+      "via": "One-way ledges",
+      "requires": [],
+      "requirementMode": "unresolved",
+      "note": "Source explicitly reports reverse traversal blocked; do not use as confirmed route."
+    },
+    {
+      "from": "Route 46",
+      "to": "Route 45",
+      "via": "One-way ledges",
+      "requires": [],
+      "requirementMode": "unresolved",
+      "note": "Source explicitly reports south-to-north route blocked."
+    },
+    {
+      "from": "Route 45",
+      "to": "Route 31",
+      "via": "Northern and southern sectors",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source describes crossing ponds and southbound ledges; exact path requires game review."
+    }
+  ],
+  "randomRewardPools": [
+    {
+      "id": "rock-smash",
+      "kind": "Rock Smash",
+      "requires": [
+        "Rock Smash"
+      ],
+      "verified": false,
+      "items": [
+        {
+          "name": "Max Ether",
+          "rate": 25
+        },
+        {
+          "name": "Revive",
+          "rate": 20
+        },
+        {
+          "name": "Red Shard",
+          "rate": 10
+        },
+        {
+          "name": "Blue Shard",
+          "rate": 10
+        },
+        {
+          "name": "Yellow Shard",
+          "rate": 10
+        },
+        {
+          "name": "Green Shard",
+          "rate": 10
+        },
+        {
+          "name": "Heart Scale",
+          "rate": 10
+        },
+        {
+          "name": "Star Piece",
+          "rate": 5
+        }
+      ]
+    }
+  ]
+}
