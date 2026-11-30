@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-123",
+  "region": "Hoenn",
+  "name": "Route 123",
+  "source": {
+    "title": "Hoenn Route 123 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_123",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_123",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 118",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Eastern approach from Route 122 requires Surf; one-way westward ledges prevent an assumed reverse through-route. Western Berry Master garden accessible from Route 118. Source lists 12 plantable spots arranged as six pairs. Daily Berry Master gifts explicitly described as not implemented in PokeMMO. Exact plots and item/trainer tables pending."
+  ],
+  "coverage": {
+    "items": "Partial: item section inaccessible",
+    "trainers": "Partial: trainer section inaccessible"
+  }
+}
