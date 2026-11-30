@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:shopping-mall-nine",
+  "region": "Unova",
+  "name": "Shopping Mall Nine",
+  "source": {
+    "title": "Shopping Mall Nine — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Shopping_Mall_Nine",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Shopping_Mall_Nine",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 9",
+      "direction": "store entrance",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Three-floor department store with trainer battles per source. Individual pickups, floor services and battle cards not retrieved. No store inventory, prices or items inferred; ignore unrelated Pewter City template link."
+  ],
+  "coverage": {
+    "items": "Partial: follow-up table blocked",
+    "trainers": "Partial: source confirms battles but table blocked"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:solaceon-ruins",
+  "region": "Sinnoh",
+  "name": "Solaceon Ruins",
+  "source": {
+    "title": "Solaceon Ruins — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Ruins",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Ruins",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Solaceon Town",
+      "direction": "west approach",
+      "requires": []
+    },
+    {
+      "name": "Maniac Tunnel",
+      "direction": "upper room via Route 214; 26 Unown forms seen",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "hidden",
+      "location": "Rock",
+      "quantity": 1,
+      "requires": [],
+      "floor": "B1F"
+    },
+    {
+      "id": "green-shard",
+      "name": "Green Shard",
+      "kind": "gift",
+      "location": "NPC associated with Unown event",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hm-defog",
+      "name": "HM - Defog",
+      "kind": "item",
+      "location": "Deep chamber floor",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Deep Room"
+    },
+    {
+      "id": "mind-plate",
+      "name": "Mind Plate",
+      "kind": "item",
+      "location": "Deep chamber floor",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Deep Room"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Deep chamber floor",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Deep Room"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "Deep chamber floor",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Deep Room"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Room accessed from Route 214 through Maniac Tunnel",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "thunder-stone",
+      "name": "Thunder Stone",
+      "kind": "hidden",
+      "location": "Rock",
+      "quantity": 1,
+      "requires": [],
+      "floor": "B3F"
+    },
+    {
+      "id": "water-stone",
+      "name": "Water Stone",
+      "kind": "hidden",
+      "location": "Rock",
+      "quantity": 1,
+      "requires": [],
+      "floor": "B2F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:solaceon-ruins:ruin-maniac-karl",
+      "name": "Ruin Maniac Karl",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1104,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Staircase sequence from entrance plaque: upper right, lower left, upper right, upper left, upper left, lower left. Main chambers spell FRIEND; other rooms hold remaining letter forms. Upper ! and ? chamber reached through Maniac Tunnel after 26 forms seen per source; exact PokeMMO gate unverified. Ignore unrelated Pewter City template connection."
+  ],
+  "coverage": {
+    "items": "Nine listed rows, floor labels preserved",
+    "trainers": "One listed card"
+  }
+}

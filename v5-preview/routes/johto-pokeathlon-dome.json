@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:pokeathlon-dome",
+  "region": "Johto",
+  "name": "Pokéathlon Dome",
+  "source": {
+    "title": "Pokéathlon Dome — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pokéathlon_Dome",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pokéathlon_Dome",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 35",
+      "direction": "east approach",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "West of Route 35. Source explicitly says Pokéathlon competition is not implemented in PokeMMO; do not offer competition rewards or schedule. Headbutt encounters listed; item section stub."
+  ],
+  "coverage": {
+    "items": "Source stub, no item data",
+    "trainers": "No battle data in reviewed source"
+  }
+}

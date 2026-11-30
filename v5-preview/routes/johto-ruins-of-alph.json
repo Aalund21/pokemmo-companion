@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:ruins-of-alph",
+  "region": "Johto",
+  "name": "Ruins of Alph",
+  "source": {
+    "title": "Ruins of Alph — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ruins_of_Alph",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ruins_of_Alph",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 36",
+      "direction": "north approach",
+      "requires": []
+    },
+    {
+      "name": "Route 32",
+      "direction": "east approach",
+      "requires": []
+    },
+    {
+      "name": "Union Cave",
+      "direction": "western chambers via basement",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "unown-report",
+      "name": "Unown Report",
+      "kind": "gift",
+      "location": "Researcher after first slide puzzle",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "Left wall of southernmost northeast building",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Central solid rock near south entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tinymushroom",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Dirt mound east of western pond",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Solid rock west of breakable rock near north entrance",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "North of western pond",
+      "quantity": null,
+      "requires": [
+        "Rock Smash",
+        "Surf"
+      ]
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Boulder outside third chamber via Union Cave",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Boulder outside third chamber via Union Cave",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "upper-right-heal-powder",
+      "name": "Heal Powder",
+      "kind": "item",
+      "location": "Upper-right secret room",
+      "quantity": null,
+      "requires": [],
+      "floor": "Upper-right",
+      "requirementsUnknown": true,
+      "note": "Use Escape Rope at wall; not consumed."
+    },
+    {
+      "id": "upper-right-energypowder",
+      "name": "EnergyPowder",
+      "kind": "item",
+      "location": "Upper-right secret room",
+      "quantity": null,
+      "requires": [],
+      "floor": "Upper-right",
+      "requirementsUnknown": true,
+      "note": "Use Escape Rope at wall; not consumed."
+    },
+    {
+      "id": "upper-right-oran-berry",
+      "name": "Oran Berry",
+      "kind": "item",
+      "location": "Upper-right secret room",
+      "quantity": null,
+      "requires": [],
+      "floor": "Upper-right",
+      "requirementsUnknown": true,
+      "note": "Use Escape Rope at wall; not consumed."
+    },
+    {
+      "id": "upper-right-pecha-berry",
+      "name": "Pecha Berry",
+      "kind": "item",
+      "location": "Upper-right secret room",
+      "quantity": null,
+      "requires": [],
+      "floor": "Upper-right",
+      "requirementsUnknown": true,
+      "note": "Use Escape Rope at wall; not consumed."
+    },
+    {
+      "id": "lower-right-heal-powder",
+      "name": "Heal Powder",
+      "kind": "item",
+      "location": "Lower-right secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Flash"
+      ],
+      "floor": "Lower-right",
+      "requirementsUnknown": true,
+      "note": "Cross southern pond and use Flash at wall."
+    },
+    {
+      "id": "lower-right-energy-root",
+      "name": "Energy Root",
+      "kind": "item",
+      "location": "Lower-right secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Flash"
+      ],
+      "floor": "Lower-right",
+      "requirementsUnknown": true,
+      "note": "Cross southern pond and use Flash at wall."
+    },
+    {
+      "id": "lower-right-moon-stone",
+      "name": "Moon Stone",
+      "kind": "item",
+      "location": "Lower-right secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Flash"
+      ],
+      "floor": "Lower-right",
+      "requirementsUnknown": true,
+      "note": "Cross southern pond and use Flash at wall."
+    },
+    {
+      "id": "lower-right-sitrus-berry",
+      "name": "Sitrus Berry",
+      "kind": "item",
+      "location": "Lower-right secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Flash"
+      ],
+      "floor": "Lower-right",
+      "requirementsUnknown": true,
+      "note": "Cross southern pond and use Flash at wall."
+    },
+    {
+      "id": "upper-left-revival-herb",
+      "name": "Revival Herb",
+      "kind": "item",
+      "location": "Upper-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Upper-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement; interact with wall after storyline Ho-Oh defeat."
+    },
+    {
+      "id": "upper-left-charcoal",
+      "name": "Charcoal",
+      "kind": "item",
+      "location": "Upper-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Upper-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement; interact with wall after storyline Ho-Oh defeat."
+    },
+    {
+      "id": "upper-left-life-orb",
+      "name": "Life Orb",
+      "kind": "item",
+      "location": "Upper-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Upper-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement; interact with wall after storyline Ho-Oh defeat."
+    },
+    {
+      "id": "upper-left-leppa-berry",
+      "name": "Leppa Berry",
+      "kind": "item",
+      "location": "Upper-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Upper-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement; interact with wall after storyline Ho-Oh defeat."
+    },
+    {
+      "id": "lower-left-stardust",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Lower-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "Lower-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement boulder; use Water Stone while facing wall, selecting party Pokémon. Stone not consumed."
+    },
+    {
+      "id": "lower-left-star-piece",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "Lower-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "Lower-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement boulder; use Water Stone while facing wall, selecting party Pokémon. Stone not consumed."
+    },
+    {
+      "id": "lower-left-mystic-water",
+      "name": "Mystic Water",
+      "kind": "item",
+      "location": "Lower-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "Lower-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement boulder; use Water Stone while facing wall, selecting party Pokémon. Stone not consumed."
+    },
+    {
+      "id": "lower-left-leppa-berry",
+      "name": "Leppa Berry",
+      "kind": "item",
+      "location": "Lower-left secret room",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "floor": "Lower-left",
+      "requirementsUnknown": true,
+      "note": "Via Union Cave basement boulder; use Water Stone while facing wall, selecting party Pokémon. Stone not consumed."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:ruins-of-alph:psychic-nathan",
+      "name": "Psychic Nathan",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Four slide puzzles unlock different Unown groups; all four unlock 26 alphabetical forms. Source describes ! and ? after collecting alphabetic forms and completing first seven report pages; verify progression in game. Fossil revival scientist in blue-roofed building.",
+    "Upper-right Kabuto chamber: Use Escape Rope at wall; not consumed.",
+    "Lower-right Aerodactyl chamber: Cross southern pond and use Flash at wall.",
+    "Upper-left Ho-Oh chamber: Via Union Cave basement; interact with wall after storyline Ho-Oh defeat.",
+    "Lower-left Omanyte chamber: Via Union Cave basement boulder; use Water Stone while facing wall, selecting party Pokémon. Stone not consumed."
+  ],
+  "coverage": {
+    "items": "24 fixed/gift rows and eight separate random Rock Smash candidates; secret room access conditions retained",
+    "trainers": "One listed card",
+    "layout": "Four chambers; exact tiles unresolved"
+  },
+  "randomRewardPools": [
+    {
+      "id": "rock-smash",
+      "kind": "Rock Smash",
+      "requires": [
+        "Rock Smash"
+      ],
+      "verified": false,
+      "items": [
+        {
+          "name": "Max Ether",
+          "rate": 25
+        },
+        {
+          "name": "Revive",
+          "rate": 20
+        },
+        {
+          "name": "Red Shard",
+          "rate": 10
+        },
+        {
+          "name": "Blue Shard",
+          "rate": 10
+        },
+        {
+          "name": "Yellow Shard",
+          "rate": 10
+        },
+        {
+          "name": "Green Shard",
+          "rate": 10
+        },
+        {
+          "name": "Heart Scale",
+          "rate": 10
+        },
+        {
+          "name": "Star Piece",
+          "rate": 5
+        }
+      ]
+    }
+  ]
+}

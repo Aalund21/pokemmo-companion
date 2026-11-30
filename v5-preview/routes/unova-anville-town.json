@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:anville-town",
+  "region": "Unova",
+  "name": "Anville Town",
+  "source": {
+    "title": "Anville Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Anville_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Anville_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Nimbasa City",
+      "direction": "Gear Station train",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "gift",
+      "location": "Depot Agent in southeast house, first conversation",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Source describes first gift; PokeMMO implementation unverified."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Source describes train access from Gear Station without battle requirement, weekend trades, and lost-and-found rewards for seven-win subway streaks. Later reward list partially visible; not treated as implemented or fixed completion objectives. Follow-up table access denied."
+  ],
+  "coverage": {
+    "items": "Partial: first gift in prose; repeatable reward candidates incomplete",
+    "trainers": "Partial: follow-up source blocked"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:mt-chimney",
+  "region": "Hoenn",
+  "name": "Mt. Chimney",
+  "source": {
+    "title": "Mt. Chimney — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Chimney",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Chimney",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 112",
+      "direction": "cable car from base",
+      "requires": null
+    },
+    {
+      "name": "Jagged Pass",
+      "direction": "south; descending trail",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Summit reached by cable car from Route 112; crater uphill, Jagged Pass south. Story battle and item tables not recovered on follow-up. No generic all-HM infobox requirements inferred."
+  ],
+  "coverage": {
+    "items": "Partial: follow-up table blocked",
+    "trainers": "Partial: follow-up table blocked"
+  }
+}

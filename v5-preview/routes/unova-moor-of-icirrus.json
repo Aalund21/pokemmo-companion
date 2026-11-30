@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:moor-of-icirrus",
+  "region": "Unova",
+  "name": "Moor of Icirrus",
+  "source": {
+    "title": "Moor of Icirrus — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Moor_of_Icirrus",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Moor_of_Icirrus",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 8",
+      "direction": "south approach",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Northern wetland",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Northern wetland",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Northeast of Harry",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Ledge southeast of Harry",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Trees north of Damon",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Non-winter"
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Western wetland",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Northwest of Mariah",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "requirementsUnknown": true,
+      "note": "Non-winter"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Stumps west of Mariah",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:moor-of-icirrus:fisherman-damon",
+      "name": "Fisherman Damon",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:moor-of-icirrus:pokemon-ranger-chloris",
+      "name": "Pokémon Ranger Chloris",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 2040,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:moor-of-icirrus:pokemon-ranger-harry",
+      "name": "Pokémon Ranger Harry",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1960,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:unova:moor-of-icirrus:parasol-lady-mariah",
+      "name": "Parasol Lady Mariah",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "stageUnresolved": true,
+      "note": "Non-winter only."
+    }
+  ],
+  "navigationNotes": [
+    "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link."
+  ],
+  "coverage": {
+    "items": "Eight listed rows, seasonal conditions retained",
+    "trainers": "Four cards, one seasonal"
+  }
+}

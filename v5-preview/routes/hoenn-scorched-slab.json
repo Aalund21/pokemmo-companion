@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:scorched-slab",
+  "region": "Hoenn",
+  "name": "Scorched Slab",
+  "source": {
+    "title": "Scorched Slab — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Scorched_Slab",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Scorched_Slab",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 120",
+      "direction": "lake approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-sunny-day",
+      "name": "TM - Sunny Day",
+      "kind": "item",
+      "location": "Far end of cave",
+      "quantity": 1,
+      "requires": [],
+      "floor": "1F"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Surf into recessed lake near Fortree. Source layout shows 1F; later-generation additional floors and Heatran are not assumed present in PokeMMO. Cave, Surf, rods and 5x hordes in source."
+  ],
+  "coverage": {
+    "items": "One listed row",
+    "trainers": "No trainer table in reviewed source; source stub"
+  }
+}

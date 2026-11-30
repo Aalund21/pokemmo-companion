@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:old-chateau",
+  "region": "Sinnoh",
+  "name": "Old Chateau",
+  "source": {
+    "title": "Old Chateau — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Old_Chateau",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Old_Chateau",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Eterna Forest",
+      "direction": "tree-blocked entrance near exit",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "kind": "item",
+      "location": "East room",
+      "quantity": 1,
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "dread-plate",
+      "name": "Dread Plate",
+      "kind": "item",
+      "location": "Northwest room",
+      "quantity": 1,
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "honey",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Inside box",
+      "quantity": 1,
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "old-gateau",
+      "name": "Old Gateau",
+      "kind": "item",
+      "location": "West room",
+      "quantity": 1,
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "West room",
+      "quantity": 1,
+      "requires": [],
+      "floor": "2F"
+    },
+    {
+      "id": "tm-scary-face",
+      "name": "TM - Scary Face",
+      "kind": "item",
+      "location": "Northeast room",
+      "quantity": 1,
+      "requires": [],
+      "floor": "2F"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Cut tree on forest approach. Foyer stairs lead to upper rooms; dining hall and kitchen on entry floor. Source lists one-time Rotom interaction with television on 2F at night; event recorded as reference only, not ordinary item or repeatable battle. Exact tile positions and event availability unverified."
+  ],
+  "coverage": {
+    "items": "Six fixed rows plus one separate Pokémon event reference",
+    "trainers": "No trainer table in reviewed source"
+  }
+}
