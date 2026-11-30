@@ -28366,5 +28366,1091 @@ const V5Routes=[
       "items": "Selected source-listed checkpoints; gameplay unverified",
       "trainers": "Source-listed area battles; species and exact tiles require review"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-41",
+    "region": "Johto",
+    "name": "Route 41",
+    "source": {
+      "title": "Route 41 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_41",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independent location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_41",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 40",
+        "direction": "north",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Cianwood City",
+        "direction": "west",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Whirl Islands",
+        "direction": "four entrances",
+        "requires": [
+          "Surf",
+          "Whirlpool"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "ether",
+        "name": "Max Ether",
+        "kind": "hidden",
+        "location": "SE island beach",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Whirlpool"
+        ]
+      },
+      {
+        "id": "dust-ne",
+        "name": "Stardust",
+        "kind": "hidden",
+        "location": "NE island beach",
+        "quantity": 2,
+        "requires": [
+          "Surf",
+          "Whirlpool"
+        ]
+      },
+      {
+        "id": "dust-nw",
+        "name": "Stardust",
+        "kind": "hidden",
+        "location": "NW island beach",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Whirlpool"
+        ]
+      },
+      {
+        "id": "dust-sw",
+        "name": "Stardust",
+        "kind": "hidden",
+        "location": "SW island beach",
+        "quantity": null,
+        "requires": [
+          "Surf",
+          "Whirlpool"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-41:swimmer-jerome",
+        "name": "Swimmer Jerome",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-charlie",
+        "name": "Swimmer Charlie",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-george",
+        "name": "Swimmer George",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 25
+          },
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-susie",
+        "name": "Swimmer Susie",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 352,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-kaylee",
+        "name": "Swimmer Kaylee",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-matthew",
+        "name": "Swimmer Matthew",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-wendy",
+        "name": "Swimmer Wendy",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 336,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-berke",
+        "name": "Swimmer Berke",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 368,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-lori",
+        "name": "Swimmer Lori",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-kara",
+        "name": "Swimmer Kara",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-ronald",
+        "name": "Swimmer Ronald",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 320,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-41:swimmer-denise",
+        "name": "Swimmer Denise",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 352,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Open sea route to Cianwood; Whirlpool applies to island access, not every sea crossing. Four entrances need separate portal verification. Lugia availability not inferred."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-12",
+    "region": "Kanto",
+    "name": "Route 12",
+    "source": {
+      "title": "Route 12 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_12",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independent location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_12",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Lavender Town",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 11",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 13",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "return",
+        "name": "TM - Return",
+        "kind": "gift",
+        "location": "Lavender gate upstairs",
+        "quantity": null,
+        "requires": null,
+        "floor": "2F"
+      },
+      {
+        "id": "psywave",
+        "name": "TM - Psywave",
+        "kind": "item",
+        "location": "Island SE of north gate",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "Land south of Psywave",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "rod",
+        "name": "Super Rod",
+        "kind": "gift",
+        "location": "Fishing brother on island",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "leftovers",
+        "name": "Leftovers",
+        "kind": "hidden",
+        "location": "Former Snorlax tile",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Requires Itemfinder; ordinary interaction is insufficient."
+      },
+      {
+        "id": "sun",
+        "name": "Sun Stone",
+        "kind": "item",
+        "location": "Bush enclosure SW of fishing house",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "kind": "hidden",
+        "location": "Grass near SW corner",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ]
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-12:fisherman-ned",
+        "name": "Fisherman Ned",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 792,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:fisherman-chip",
+        "name": "Fisherman Chip",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:fisherman-hank",
+        "name": "Fisherman Hank",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 972,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:fisherman-elliot",
+        "name": "Fisherman Elliot",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 756,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:young-couple-gia-jes",
+        "name": "Young Couple Gia & Jes",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:rocker-luca",
+        "name": "Rocker Luca",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 696,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:camper-justin",
+        "name": "Camper Justin",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 580,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-12:fisherman-andrew",
+        "name": "Fisherman Andrew",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Snorlax story blockade at the junction requires verification. Fishing house service and bridge piers need separate markers."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-14",
+    "region": "Kanto",
+    "name": "Route 14",
+    "source": {
+      "title": "Route 14 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_14",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independent location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_14",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 13",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 15",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "zinc",
+        "name": "Zinc",
+        "kind": "hidden",
+        "location": "Grass near NE corner",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pinap",
+        "name": "Pinap Berry",
+        "kind": "hidden",
+        "location": "Marked square SE of twins",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-14:bird-keeper-carter",
+        "name": "Bird Keeper Carter",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:bird-keeper-mitch",
+        "name": "Bird Keeper Mitch",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 832,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:bird-keeper-beck",
+        "name": "Bird Keeper Beck",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:bird-keeper-marlon",
+        "name": "Bird Keeper Marlon",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 896,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:biker-gerald",
+        "name": "Biker Gerald",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 600,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:biker-lukas",
+        "name": "Biker Lukas",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 520,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:biker-malik",
+        "name": "Biker Malik",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 580,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:biker-isaac",
+        "name": "Biker Isaac",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:bird-keeper-donald",
+        "name": "Bird Keeper Donald",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 1056,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:bird-keeper-benny",
+        "name": "Bird Keeper Benny",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 928,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:kanto:route-14:twins-kiri-jan",
+        "name": "Twins Kiri & Jan",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 464,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Cut opens the grass and upper Route 15 approach; main lower route does not require Cut. Exact paths unreviewed."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:tubeline-bridge",
+    "region": "Unova",
+    "name": "Tubeline Bridge",
+    "source": {
+      "title": "Tubeline Bridge — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Tubeline_Bridge",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Tubeline_Bridge&oldid=65067",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independent location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Tubeline_Bridge",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 8",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 9",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "flame",
+        "name": "TM - Flame Charge",
+        "kind": "gift",
+        "location": "Running Battle Girl",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:tubeline-bridge:biker-morgann",
+        "name": "Biker Morgann",
+        "team": [
+          {
+            "species": null,
+            "level": 37
+          }
+        ],
+        "listedReward": 1184,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "note": "Source reports Friday night after story encounter; verify schedule."
+      },
+      {
+        "id": "npc:unova:tubeline-bridge:biker-jeremy",
+        "name": "Biker Jeremy",
+        "team": [
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          },
+          {
+            "species": null,
+            "level": 35
+          }
+        ],
+        "listedReward": 1120,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered table",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "note": "Source reports Friday night after story encounter; verify schedule."
+      }
+    ],
+    "navigationNotes": [
+      "First visit story dialogue reported. Friday night biker event is a candidate, not a scheduled reminder. Unrelated Pewter City infobox link omitted."
+    ],
+    "coverage": {
+      "items": "Selected source-listed checkpoints; gameplay unverified",
+      "trainers": "Source-listed area battles; species and exact tiles require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-9",
+    "region": "Unova",
+    "name": "Route 9",
+    "source": {
+      "title": "Route 9 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independent location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Tubeline Bridge",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Opelucid City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Challenger's Cave",
+        "direction": "south entrance",
+        "requires": null
+      },
+      {
+        "name": "Shopping Mall Nine",
+        "direction": "north entrance",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up."
+    ],
+    "coverage": {
+      "items": "Partial source review; fixed item table unavailable",
+      "trainers": "Partial source review; trainer roster unavailable"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-127",
+    "region": "Hoenn",
+    "name": "Route 127",
+    "source": {
+      "title": "Route 127 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_127",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual entries; independent location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_127",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Mossdeep City",
+        "direction": "north",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Route 126",
+        "direction": "west",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "name": "Route 128",
+        "direction": "south",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Water route with separate underwater mapping required where applicable. Item and trainer tables inaccessible; no invented Dive portals."
+    ],
+    "coverage": {
+      "items": "Partial source review; fixed item table unavailable",
+      "trainers": "Partial source review; trainer roster unavailable"
+    }
   }
 ];
