@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:p2-laboratory",
+  "region": "Unova",
+  "name": "P2 Laboratory",
+  "source": {
+    "title": "P2 Laboratory — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/P2_Laboratory",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Owner PDF facts and independently worded location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/P2_Laboratory",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 17",
+      "direction": "island approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "dubious-disc-area-inside-laboratory",
+      "name": "Dubious Disc",
+      "kind": "item",
+      "location": "Inside laboratory",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-thunderbolt-area-sw-island-corner",
+      "name": "TM - Thunderbolt",
+      "kind": "item",
+      "location": "SW island corner",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:p2-laboratory:scientist-nathan-area",
+      "name": "Scientist Nathan",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Small island lab with tall grass; source lists Surf and Route 17 connection. Memo on left side of desk is optional interaction; no legendary capture inferred. Official encounter import primary."
+  ],
+  "coverage": {
+    "items": "Two listed rows",
+    "trainers": "One ordinary card"
+  }
+}

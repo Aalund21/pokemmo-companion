@@ -1,0 +1,924 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:victory-road",
+  "region": "Sinnoh",
+  "name": "Victory Road",
+  "source": {
+    "title": "Victory Road — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Sinnoh)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Owner PDF facts and independently worded location summaries; no artwork.",
+    "authority": "community wiki",
+    "subpages": [
+      "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Sinnoh)/BF1",
+      "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Sinnoh)/1F",
+      "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Sinnoh)/2F",
+      "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Sinnoh)/B2F"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Sinnoh)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 223",
+      "direction": "southern approach",
+      "requires": null
+    },
+    {
+      "name": "Pokémon League",
+      "direction": "north exit",
+      "requires": null
+    },
+    {
+      "name": "Route 224",
+      "direction": "postgame passage",
+      "requires": [
+        "Rock Climb"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-giga-impact-1f-north-of-psychic-bryce",
+      "name": "TM - Giga Impact",
+      "kind": "item",
+      "location": "North of Psychic Bryce",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-repel-1f-north-of-bird-keeper-hana",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "North of Bird Keeper Hana",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "nugget-1f-rock-north-of-mariah",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Rock north of Mariah",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "ultra-ball-1f-east-of-miles",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "East of Miles",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "rare-candy-1f-isolated-sector-via-sw-b1f-stairs",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Isolated sector via SW B1F stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "zinc-1f-south-of-blocked-passage",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "South of blocked passage",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "razor-claw-1f-sw-of-edgar",
+      "name": "Razor Claw",
+      "kind": "item",
+      "location": "SW of Edgar",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-revive-1f-cliff-sw-of-edgar",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Cliff SW of Edgar",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-elixir-2f-nw-at-end-of-first-ramps",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "NW at end of first ramps",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "rare-candy-2f-ne-of-omar",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "NE of Omar",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "full-restore-2f-se-beyond-three-boulders-and-breakable-rock",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "SE beyond three boulders and breakable rock",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "2F"
+    },
+    {
+      "id": "full-restore-2f-end-of-second-bike-ramps",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "End of second bike ramps",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ],
+      "floor": "2F"
+    },
+    {
+      "id": "tm-stone-edge-2f-end-of-third-bike-ramps",
+      "name": "TM - Stone Edge",
+      "kind": "item",
+      "location": "End of third bike ramps",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ],
+      "floor": "2F"
+    },
+    {
+      "id": "tm-dark-pulse-2f-isolated-room-via-nw-1f-stairs",
+      "name": "TM - Dark Pulse",
+      "kind": "item",
+      "location": "Isolated room via NW 1F stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "heart-scale-b1f-rock-se-of-valencia",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Rock SE of Valencia",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "calcium-b1f-ne-of-jo-and-pat",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "NE of Jo and Pat",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "ultra-ball-b1f-east-of-henry",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "East of Henry",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "tm-tri-attack-b1f-nw-of-valencia-via-waterfall",
+      "name": "TM - Tri Attack",
+      "kind": "item",
+      "location": "NW of Valencia via waterfall",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "max-elixir-b1f-sw-of-ondrej-se-of-up-stairs",
+      "name": "Max Elixir",
+      "kind": "hidden",
+      "location": "SW of Ondrej, SE of up stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "dusk-stone-1f-back-2-nw-behind-northern-boulders",
+      "name": "Dusk Stone",
+      "kind": "item",
+      "location": "NW behind northern boulders",
+      "quantity": null,
+      "requires": [
+        "Rock Climb",
+        "Strength"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "full-restore-1f-back-2-nw-behind-southern-boulders",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "NW behind southern boulders",
+      "quantity": null,
+      "requires": [
+        "Rock Climb",
+        "Strength"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "heart-scale-1f-back-2-boulder-between-terrell-and-eddie",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Boulder between Terrell and Eddie",
+      "quantity": null,
+      "requires": [
+        "Rock Climb",
+        "Strength"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "hp-up-1f-back-2-west-of-upstairs-door",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "West of upstairs door",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "nugget-1f-back-2-ne-of-lake-ne-of-deandre-and-kendra",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "NE of lake NE of Deandre and Kendra",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate",
+      "alternativeRequires": [
+        [
+          "Surf"
+        ],
+        [
+          "Strength"
+        ]
+      ]
+    },
+    {
+      "id": "leftovers-1f-back-2-se-shore-of-sw-lake",
+      "name": "Leftovers",
+      "kind": "item",
+      "location": "SE shore of SW lake",
+      "quantity": null,
+      "requires": [
+        "Rock Climb",
+        "Surf"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "ultra-ball-1f-back-2-center-of-ne-land-at-sw-lake",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Center of NE land at SW lake",
+      "quantity": null,
+      "requires": [
+        "Rock Climb",
+        "Surf"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "ultra-ball-1f-back-2-dead-end-sw-of-deandre-and-kendra",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Dead end SW of Deandre and Kendra",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    },
+    {
+      "id": "rare-candy-1f-back-2-boulder-dead-end-east-of-stairs-from-lake-ne-of-mi",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Boulder dead end east of stairs from lake NE of Micah and Brandi",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "1F Back 2",
+      "note": "Postgame; source specifies Sinnoh National Pokédex gate"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:victory-road:psychic-bryce-area",
+      "name": "Psychic Bryce",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        }
+      ],
+      "listedReward": 1472,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:bird-keeper-hana-area",
+      "name": "Bird Keeper Hana",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 1504,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-mariah-area",
+      "name": "Ace Trainer Mariah",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 46
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-omar-area",
+      "name": "Ace Trainer Omar",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 46
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-sydney-area",
+      "name": "Ace Trainer Sydney",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:veteran-clayton-area",
+      "name": "Veteran Clayton",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 3760,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:double-team-al-kay-area",
+      "name": "Double Team Al & Kay",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 12000,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:black-belt-miles-area",
+      "name": "Black Belt Miles",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:psychic-valencia-area",
+      "name": "Psychic Valencia",
+      "team": [
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 1472,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:double-team-pat-jo-area",
+      "name": "Double Team Pat & Jo",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 12000,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-henry-area",
+      "name": "Ace Trainer Henry",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:dragon-tamer-ondrej-area",
+      "name": "Dragon Tamer Ondrej",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 1504,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:veteran-edgar-area",
+      "name": "Veteran Edgar",
+      "team": [
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 46
+        }
+      ],
+      "listedReward": 3680,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:dragon-tamer-clinton-area",
+      "name": "Dragon Tamer Clinton",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 1504,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-micah-area",
+      "name": "Ace Trainer Micah",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-brandi-area",
+      "name": "Ace Trainer Brandi",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 3420,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:psychic-desiree-area",
+      "name": "Psychic Desiree",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 1728,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:psychic-landon-area",
+      "name": "Psychic Landon",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 55
+        }
+      ],
+      "listedReward": 1760,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:black-belt-eddie-area",
+      "name": "Black Belt Eddie",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 53
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:veteran-terrell-area",
+      "name": "Veteran Terrell",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 4400,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:dragon-tamer-joe-area",
+      "name": "Dragon Tamer Joe",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 1792,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:bird-keeper-autumn-area",
+      "name": "Bird Keeper Autumn",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 1728,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:psychic-deandre-area",
+      "name": "Psychic Deandre",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 1792,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:psychic-kendra-area",
+      "name": "Psychic Kendra",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 1760,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:black-belt-willie-area",
+      "name": "Black Belt Willie",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 1296,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:veteran-brenden-area",
+      "name": "Veteran Brenden",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 4320,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-arthur-area",
+      "name": "Ace Trainer Arthur",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 3300,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    },
+    {
+      "id": "npc:sinnoh:victory-road:ace-trainer-clarice-area",
+      "name": "Ace Trainer Clarice",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 54
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "note": "After obtaining Sinnoh National Pokédex"
+    }
+  ],
+  "navigationNotes": [
+    "Six layout panels: B1F, 1F, 2F and 1F Back 1–3. Source describes Surf, Strength, Rock Climb, Rock Smash and Waterfall for full navigation. Route 224 passage after Hall of Fame and seeing all Sinnoh Pokédex entries according to source; exact PokeMMO gate unverified. Separate ordinary and postgame trainer cards; floor not inferred where source omits it. Six encounter tables from four supplied subpages: B1F, B1F East, 1F, 1F East, 2F, B2F East. Official encounter import remains primary; source rates not copied over it."
+  ],
+  "coverage": {
+    "items": "28 listed rows including nine postgame rows with Rock Climb gate",
+    "trainers": "28 cards (14 initial, 14 after National Pokédex); ordinary sprite identities unverified",
+    "encounters": "Six floor-specific tables, four owner PDF subpages"
+  },
+  "layoutReferences": [
+    "B1F",
+    "1F",
+    "2F",
+    "1F Back 1",
+    "1F Back 2",
+    "1F Back 3"
+  ]
+}

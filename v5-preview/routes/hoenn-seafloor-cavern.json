@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -177,13 +177,98 @@
       "rematchListed": false,
       "teamStatus": "Named source team; verify in game",
       "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room",
+      "name": "Aqua Admin Archie",
+      "team": [
+        {
+          "species": "Sharpedo",
+          "level": 43,
+          "moves": [
+            "Crunch",
+            "Ice Beam",
+            "Waterfall",
+            "Earthquake"
+          ],
+          "ability": "Rough Skin",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Lanturn",
+          "level": 43,
+          "moves": [
+            "Volt Switch",
+            "Surf",
+            "Ice Beam",
+            "Rain Dance"
+          ],
+          "ability": "Volt Absorb",
+          "heldItem": "Electric Gem"
+        },
+        {
+          "species": "Crobat",
+          "level": 41,
+          "moves": [
+            "Acrobatics",
+            "Shadow Ball",
+            "Cross Poison",
+            "Giga Drain"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Tentacruel",
+          "level": 41,
+          "moves": [
+            "Rain Dance",
+            "Surf",
+            "Ice Beam",
+            "Giga Drain"
+          ],
+          "ability": "Liquid Ooze",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Mightyena",
+          "level": 41,
+          "moves": [
+            "Crunch",
+            "Fire Fang",
+            "Thunder Fang",
+            "Ice Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Expert Belt"
+        }
+      ],
+      "listedReward": 2408,
+      "rematchListed": false,
+      "teamStatus": "Complete named source roster; game verification pending",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "Deepest Room"
     }
   ],
   "navigationNotes": [
-    "Entry beyond guard requires Mossdeep Space Center story completion. Strength and Rock Smash needed inside. Underwater, entrance, rooms 1–8 and deepest room listed. Archie encounter mentioned but detailed cards blocked; no invented team."
+    "Entry beyond guard requires Mossdeep Space Center story completion. Strength and Rock Smash needed inside. Underwater, entrance, rooms 1–8 and deepest room listed. Archie complete named roster now added.",
+    "Complete PDF confirms Archie roster and eleven layout panels. Shelly Sharpedo source malformed move remains unresolved. Story weather follows movement per source, not a real-world timer."
   ],
   "coverage": {
-    "items": "One source-listed TM",
-    "trainers": "Five grunt cards and Shelly; later notable battles blocked"
-  }
+    "items": "One existing TM confirmed",
+    "trainers": "Five grunts and two named admins; complete source cards"
+  },
+  "layoutReferences": [
+    "Underwater",
+    "Entrance",
+    "Room 1",
+    "Room 2",
+    "Room 3",
+    "Room 4",
+    "Room 5",
+    "Room 6",
+    "Room 7",
+    "Room 8",
+    "Deepest Room"
+  ]
 }

@@ -1,15 +1,9 @@
-# Owner PDF collection — checkpoint 0.262
+# Owner PDF collection — checkpoint 0.263
 
-**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 31 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
+**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 25 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
 
 ## Outstanding collection links (only if not previously sent)
 - [ ] [Victory Road (Kanto)](https://pokemmo.shoutwiki.com/wiki/Victory_Road_%28Kanto%29)
-- [ ] [Victory Road (Sinnoh)](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Victory_Road)
-- [ ] [Pokémon Tower](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon_Tower)
-- [ ] [New Mauville](https://pokemmo.shoutwiki.com/wiki/New_Mauville)
-- [ ] [P2 Laboratory](https://pokemmo.shoutwiki.com/wiki/P2_Laboratory)
-- [ ] [Ever Grande City](https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City)
-- [ ] [Seafloor Cavern](https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern)
 - [ ] [Goldenrod Radio Tower](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower)
 - [ ] [Sky Pillar](https://pokemmo.shoutwiki.com/wiki/Sky_Pillar)
 - [ ] [Sealed Chamber](https://pokemmo.shoutwiki.com/wiki/Sealed_Chamber)
@@ -36,6 +30,12 @@
 - [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
 
 ## Received — no repeat uploads
+- [x] Victory Road (Sinnoh)
+- [x] Pokémon Tower
+- [x] New Mauville
+- [x] P2 Laboratory
+- [x] Ever Grande City
+- [x] Seafloor Cavern
 - [x] Ancient Tomb
 - [x] Whirl Islands
 - [x] Wayward Cave
@@ -58,6 +58,8 @@
 - [x] Glitter Lighthouse
 
 ## Independent research / in-game verification (not owner PDF requests)
+- Sinnoh Victory Road: parent and four encounter subpages received; exact floor transitions, postgame gate and encounter season labels require game verification.
+- Pokémon Tower, New Mauville, Seafloor Cavern, P2 Laboratory, Ever Grande City: complete PDFs received; exact puzzle paths, missing sprite identities and gameplay state verification remain. No repeated PDFs.
 - Ancient Tomb: page empty; verify via another source or gameplay.
 - Whirl Islands: complete stub; item/trainer details absent.
 - Bellchime Trail: complete page mentions unnamed hidden items; Morty schedule verify.

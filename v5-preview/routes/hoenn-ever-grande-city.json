@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:ever-grande-city",
+  "region": "Hoenn",
+  "name": "Ever Grande City",
+  "source": {
+    "title": "Ever Grande City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Owner PDF facts and independently worded location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 128",
+      "direction": "sea approach below waterfall",
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    },
+    {
+      "name": "Victory Road",
+      "direction": "between city halves",
+      "requires": null
+    },
+    {
+      "name": "Pokémon League",
+      "direction": "north building after Victory Road",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "South Pokémon Center above waterfall; north League after traversing Victory Road. Eight badges for Elite Four. Crafting NPC on east side of Pokémon Center exchanges ingredients. Source lists surfing, fishing and horde encounters; official local import primary. No item or trainer table on complete city page."
+  ],
+  "coverage": {
+    "items": "No item table in complete source",
+    "trainers": "League battles separate"
+  }
+}

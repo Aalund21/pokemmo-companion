@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -24,13 +24,454 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "escape-rope-3f-ne-of-west-stairs",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "NE of west stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "elixir-4f-front-of-stairs",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Front of stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "awakening-4f-middle-left",
+      "name": "Awakening",
+      "kind": "item",
+      "location": "Middle left",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "great-ball-4f-south-side",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "South side",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "tinymushroom-5f-nw-part",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "NW part",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "cleanse-tag-5f-center",
+      "name": "Cleanse Tag",
+      "kind": "item",
+      "location": "Center",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "nugget-5f-south-side",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "South side",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "x-accuracy-6f-se-side",
+      "name": "X Accuracy",
+      "kind": "item",
+      "location": "SE side",
+      "quantity": null,
+      "requires": null,
+      "floor": "6F"
+    },
+    {
+      "id": "rare-candy-6f-sw-side",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "SW side",
+      "quantity": null,
+      "requires": null,
+      "floor": "6F"
+    },
+    {
+      "id": "soothe-bell-7f-mr-fuji-former-tile-after-talking-to-him-and-retur",
+      "name": "Soothe Bell",
+      "kind": "hidden",
+      "location": "Mr. Fuji former tile after talking to him and returning",
+      "quantity": null,
+      "requires": null,
+      "floor": "7F",
+      "note": "Itemfinder required; not a normal hidden item"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-hope-3f",
+      "name": "Channeler Hope",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-patricia-3f",
+      "name": "Channeler Patricia",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-carly-3f",
+      "name": "Channeler Carly",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-laurel-4f",
+      "name": "Channeler Laurel",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-jody-4f",
+      "name": "Channeler Jody",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-paula-4f",
+      "name": "Channeler Paula",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-ruth-5f",
+      "name": "Channeler Ruth",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "5F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-tammy-5f",
+      "name": "Channeler Tammy",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "5F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-karina-5f",
+      "name": "Channeler Karina",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "5F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-janae-5f",
+      "name": "Channeler Janae",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "5F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-angelica-6f",
+      "name": "Channeler Angelica",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "6F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-jennifer-6f",
+      "name": "Channeler Jennifer",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "6F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:channeler-emilia-6f",
+      "name": "Channeler Emilia",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "6F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:team-rocket-grunt-1-7f",
+      "name": "Team Rocket Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "7F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:team-rocket-grunt-2-7f",
+      "name": "Team Rocket Grunt 2",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "7F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:team-rocket-grunt-3-7f",
+      "name": "Team Rocket Grunt 3",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "floor": "7F"
+    },
+    {
+      "id": "npc:kanto:pokemon-tower:rival-gary-area",
+      "name": "Rival Gary",
+      "team": [
+        {
+          "species": "Pidgeotto",
+          "level": 27
+        },
+        {
+          "species": "Kadabra",
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": "Eevee",
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1736,
+      "rematchListed": false,
+      "teamStatus": "Complete starter-dependent source species variants; named moves available in source",
+      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Pidgeotto",
+            "Kadabra",
+            "Growlithe",
+            "Eevee",
+            "Ivysaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Pidgeotto",
+            "Kadabra",
+            "Gyarados",
+            "Eevee",
+            "Charmeleon"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Pidgeotto",
+            "Kadabra",
+            "Exeggcute",
+            "Eevee",
+            "Wartortle"
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
-    "Seven floors; wild encounters from 3F. Silph Scope required to reveal disguised wild Pokémon. Story Marowak encounter cannot be caught per source. Safe healing area on 5F. Rescue Mr. Fuji; Poké Flute objective remains in Lavender Town to prevent duplication."
+    "Seven floors; wild encounters from 3F. Silph Scope required to reveal disguised wild Pokémon. Story Marowak encounter cannot be caught per source. Safe healing area on 5F. Rescue Mr. Fuji; Poké Flute objective remains in Lavender Town to prevent duplication.",
+    "Complete PDF confirms seven floors, 10 pickups, Itemfinder return visit and 17 battle records. Rival variants retained; source does not supply a normal trainer card for story Marowak; do not infer a roster."
   ],
   "coverage": {
-    "items": "Detailed table blocked",
-    "trainers": "Detailed table blocked; story events noted"
-  }
+    "items": "Ten source rows; Poké Flute remains in Lavender Town",
+    "trainers": "16 ordinary cards and one rival with three variants"
+  },
+  "layoutReferences": [
+    "1F",
+    "2F",
+    "3F",
+    "4F",
+    "5F",
+    "6F",
+    "7F"
+  ]
 }

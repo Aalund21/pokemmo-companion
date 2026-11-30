@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -26,13 +26,60 @@
       ]
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "escape-rope-switch-puzzle-near-center-blue-switch",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "Near center, blue switch",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Switch Puzzle"
+    },
+    {
+      "id": "full-heal-switch-puzzle-west-and-south-of-generator-green-switch",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "West and south of generator, green switch",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Switch Puzzle"
+    },
+    {
+      "id": "parlyz-heal-switch-puzzle-nw-corner-green-switch",
+      "name": "Parlyz Heal",
+      "kind": "item",
+      "location": "NW corner, green switch",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Switch Puzzle"
+    },
+    {
+      "id": "repel-switch-puzzle-room-north-of-entrance",
+      "name": "Repel",
+      "kind": "item",
+      "location": "Room north of entrance",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Switch Puzzle"
+    },
+    {
+      "id": "thunderstone-switch-puzzle-east-of-generator",
+      "name": "Thunderstone",
+      "kind": "item",
+      "location": "East of generator",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Switch Puzzle"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
-    "Access via surf east under cycling road. After Balance Badge speak to Wattson at Route 110/118 junction for Basement Key; shut down generator and return to Mauville for Thunderbolt. Both rewards already tracked in Mauville City; do not duplicate. Entrance cave has 5x horde references; official import remains primary."
+    "Access via surf east under cycling road. After Balance Badge speak to Wattson at Route 110/118 junction for Basement Key; shut down generator and return to Mauville for Thunderbolt. Both rewards already tracked in Mauville City; do not duplicate. Entrance cave has 5x horde references; official import remains primary.",
+    "Five switch puzzle pickups confirmed. Entrance and interior encounter sections distinct. Exact switch state/path needs gameplay evidence."
   ],
   "coverage": {
-    "items": "Item table inaccessible; existing city gifts not duplicated",
-    "trainers": "Follow-up unavailable"
+    "items": "Five source-listed pickups; city gifts not duplicated",
+    "trainers": "No trainer section in complete source"
   }
 }
