@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-10",
+  "region": "Kanto",
+  "name": "Route 10",
+  "source": {
+    "title": "Kanto Route 10 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_10",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_10&oldid=66133",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_10",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 9",
+      "direction": "north approach",
+      "requires": null
+    },
+    {
+      "name": "Lavender Town",
+      "direction": "south approach",
+      "requires": null
+    },
+    {
+      "name": "Rock Tunnel",
+      "direction": "two mouths",
+      "requires": null
+    },
+    {
+      "name": "Power Plant",
+      "direction": "river access",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "everstone",
+      "name": "Everstone",
+      "kind": "gift",
+      "location": "North Pokémon Center; Oak aide, 20 Pokédex entries",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "floor": "North"
+    },
+    {
+      "id": "persim",
+      "name": "Persim Berry",
+      "kind": "hidden",
+      "location": "SE fence corner below Center",
+      "quantity": null,
+      "requires": null,
+      "floor": "North"
+    },
+    {
+      "id": "cheri",
+      "name": "Cheri Berry",
+      "kind": "hidden",
+      "location": "Grass edge west of Heidi",
+      "quantity": null,
+      "requires": null,
+      "floor": "North"
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "Wall corner west of Center",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ],
+      "floor": "North"
+    },
+    {
+      "id": "nanab",
+      "name": "Nanab Berry",
+      "kind": "hidden",
+      "location": "Grass east of southern cave exit",
+      "quantity": null,
+      "requires": null,
+      "floor": "South"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-10:picnicker-heidi",
+      "name": "Picnicker Heidi",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "North"
+    },
+    {
+      "id": "npc:kanto:route-10:pok-maniac-mark",
+      "name": "PokéManiac Mark",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "North"
+    },
+    {
+      "id": "npc:kanto:route-10:picnicker-carol",
+      "name": "Picnicker Carol",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 420,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "South"
+    },
+    {
+      "id": "npc:kanto:route-10:hiker-clark",
+      "name": "Hiker Clark",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 756,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "South"
+    },
+    {
+      "id": "npc:kanto:route-10:hiker-trent",
+      "name": "Hiker Trent",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 684,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "South"
+    },
+    {
+      "id": "npc:kanto:route-10:pok-maniac-herman",
+      "name": "PokéManiac Herman",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "South"
+    }
+  ],
+  "navigationNotes": [
+    "Rock Tunnel separates northern and southern routes. Power Plant backdoor exit has a directional ledge."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+  },
+  "throughReview": [
+    {
+      "from": "Route 9",
+      "to": "Lavender Town",
+      "via": "Rock Tunnel",
+      "requires": [],
+      "note": "Separate cave mouths; exact route unverified.",
+      "requirementMode": "unresolved"
+    },
+    {
+      "from": "Lavender Town",
+      "to": "Route 9",
+      "via": "Rock Tunnel",
+      "requires": [],
+      "note": "Reverse path unverified.",
+      "requirementMode": "unresolved"
+    }
+  ]
+}
