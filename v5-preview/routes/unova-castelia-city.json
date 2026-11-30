@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:castelia-city",
+  "region": "Unova",
+  "name": "Castelia City",
+  "source": {
+    "title": "Castelia City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 4",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Skyarrow Bridge",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "stone-leaf",
+      "name": "Leaf Stone",
+      "kind": "gift",
+      "location": "Scientist, Thumb Pier",
+      "quantity": null,
+      "requires": null,
+      "choiceGroup": "thumb-stone",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "stone-fire",
+      "name": "Fire Stone",
+      "kind": "gift",
+      "location": "Scientist, Thumb Pier",
+      "quantity": null,
+      "requires": null,
+      "choiceGroup": "thumb-stone",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "stone-water",
+      "name": "Water Stone",
+      "kind": "gift",
+      "location": "Scientist, Thumb Pier",
+      "quantity": null,
+      "requires": null,
+      "choiceGroup": "thumb-stone",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "outsider-5",
+      "name": "Wide Lens",
+      "kind": "gift",
+      "location": "Pokémon Center; 5 distinct outsider IDs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "outsider-10",
+      "name": "Everstone",
+      "kind": "gift",
+      "location": "Pokémon Center; 10 distinct outsider IDs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "outsider-20",
+      "name": "Zoom Lens",
+      "kind": "gift",
+      "location": "Pokémon Center; 20 distinct outsider IDs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "outsider-30",
+      "name": "Choice Scarf",
+      "kind": "gift",
+      "location": "Pokémon Center; 30 distinct outsider IDs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "outsider-40",
+      "name": "PP Max",
+      "kind": "gift",
+      "location": "Pokémon Center; 40 distinct outsider IDs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "outsider-50",
+      "name": "Master Ball",
+      "kind": "gift",
+      "location": "Pokémon Center; 50 distinct outsider IDs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "quick",
+      "name": "Quick Ball",
+      "kind": "gift",
+      "location": "Clerk, Battle Company",
+      "quantity": null,
+      "requires": null,
+      "floor": "47F"
+    },
+    {
+      "id": "timer",
+      "name": "Timer Ball",
+      "kind": "gift",
+      "location": "Clerk, Battle Company",
+      "quantity": null,
+      "requires": null,
+      "floor": "47F"
+    },
+    {
+      "id": "scope",
+      "name": "Scope Lens",
+      "kind": "gift",
+      "location": "Scientist, Battle Company",
+      "quantity": null,
+      "requires": null,
+      "floor": "47F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "SW of Battle Company floor",
+      "quantity": null,
+      "requires": null,
+      "floor": "47F"
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Central Battle Company floor",
+      "quantity": null,
+      "requires": null,
+      "floor": "55F"
+    },
+    {
+      "id": "exp",
+      "name": "Exp. Share",
+      "kind": "gift",
+      "location": "Defeat Geoff",
+      "quantity": null,
+      "requires": null,
+      "floor": "55F",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "rest",
+      "name": "TM - Rest",
+      "kind": "gift",
+      "location": "Hiker in west building on Castelia Street",
+      "quantity": null,
+      "requires": null,
+      "floor": "11F"
+    },
+    {
+      "id": "studio-cheri",
+      "name": "Cheri Berry",
+      "kind": "gift",
+      "location": "Studio; show requested Pokémon type, one choice per day",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily",
+      "requirementsUnknown": true,
+      "note": "Shared daily choice; not five independent daily rewards."
+    },
+    {
+      "id": "studio-chesto",
+      "name": "Chesto Berry",
+      "kind": "gift",
+      "location": "Studio; show requested Pokémon type, one choice per day",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily",
+      "requirementsUnknown": true,
+      "note": "Shared daily choice; not five independent daily rewards."
+    },
+    {
+      "id": "studio-pecha",
+      "name": "Pecha Berry",
+      "kind": "gift",
+      "location": "Studio; show requested Pokémon type, one choice per day",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily",
+      "requirementsUnknown": true,
+      "note": "Shared daily choice; not five independent daily rewards."
+    },
+    {
+      "id": "studio-rawst",
+      "name": "Rawst Berry",
+      "kind": "gift",
+      "location": "Studio; show requested Pokémon type, one choice per day",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily",
+      "requirementsUnknown": true,
+      "note": "Shared daily choice; not five independent daily rewards."
+    },
+    {
+      "id": "studio-aspear",
+      "name": "Aspear Berry",
+      "kind": "gift",
+      "location": "Studio; show requested Pokémon type, one choice per day",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily",
+      "requirementsUnknown": true,
+      "note": "Shared daily choice; not five independent daily rewards."
+    },
+    {
+      "id": "flash",
+      "name": "HM - Flash",
+      "kind": "gift",
+      "location": "NPC by dumpster on Narrow Street",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "yache",
+      "name": "Yache Berry",
+      "kind": "gift",
+      "location": "Iris after Munna rescue",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "smoke",
+      "name": "Smoke Ball",
+      "kind": "item",
+      "location": "Plasma hideout after rescue",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "amulet",
+      "name": "Amulet Coin",
+      "kind": "gift",
+      "location": "Complete three dancer battles",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "attract",
+      "name": "TM - Attract",
+      "kind": "gift",
+      "location": "SE building on Route 4 street",
+      "quantity": null,
+      "requires": null,
+      "floor": "47F"
+    },
+    {
+      "id": "eviolite",
+      "name": "Eviolite",
+      "kind": "gift",
+      "location": "Scientist in NE building; 25 seen in Pokédex",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:castelia-city:clerk-ingrid",
+      "name": "Clerk Ingrid",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "47F"
+    },
+    {
+      "id": "npc:unova:castelia-city:clerk-clemens",
+      "name": "Clerk Clemens",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "47F"
+    },
+    {
+      "id": "npc:unova:castelia-city:scientist-randall",
+      "name": "Scientist Randall",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 912,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "47F"
+    },
+    {
+      "id": "npc:unova:castelia-city:clerk-warren",
+      "name": "Clerk Warren",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 680,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "47F"
+    },
+    {
+      "id": "npc:unova:castelia-city:clerk-alberta",
+      "name": "Clerk Alberta",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "47F"
+    },
+    {
+      "id": "npc:unova:castelia-city:clerk-ivan",
+      "name": "Clerk Ivan",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "55F"
+    },
+    {
+      "id": "npc:unova:castelia-city:scientist-samantha",
+      "name": "Scientist Samantha",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "55F"
+    },
+    {
+      "id": "npc:unova:castelia-city:scientist-steve",
+      "name": "Scientist Steve",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "55F"
+    },
+    {
+      "id": "npc:unova:castelia-city:clerk-wade",
+      "name": "Clerk Wade",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 1520,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "55F"
+    },
+    {
+      "id": "npc:unova:castelia-city:janitor-geoff",
+      "name": "Janitor Geoff",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 2000,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "55F"
+    },
+    {
+      "id": "npc:unova:castelia-city:dancer-mickey",
+      "name": "Dancer Mickey",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Central Plaza"
+    },
+    {
+      "id": "npc:unova:castelia-city:dancer-edmond",
+      "name": "Dancer Edmond",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Narrow Street"
+    },
+    {
+      "id": "npc:unova:castelia-city:dancer-raymond",
+      "name": "Dancer Raymond",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Unity Pier"
+    },
+    {
+      "id": "npc:unova:castelia-city:team-plasma-grunt",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 680,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Gym Street"
+    },
+    {
+      "id": "npc:unova:castelia-city:rival-bianca",
+      "name": "Rival Bianca",
+      "team": [
+        {
+          "species": "Herdier",
+          "level": 21
+        },
+        {
+          "species": "Munna",
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 1672,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Herdier",
+            "Munna",
+            "Pansear",
+            "Dewott"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Herdier",
+            "Munna",
+            "Panpour",
+            "Servine"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Herdier",
+            "Munna",
+            "Pansage",
+            "Pignite"
+          ]
+        }
+      ],
+      "note": "After Insect Badge"
+    }
+  ],
+  "navigationNotes": [
+    "Separate pier and building maps, including Battle Company elevator floors; no implied geometry."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, not exhaustive or game-verified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+  }
+}
