@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-8",
+  "region": "Unova",
+  "name": "Route 8",
+  "source": {
+    "title": "Route 8 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Icirrus City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Moor of Icirrus",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Tubeline Bridge",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "barb",
+      "name": "Poison Barb",
+      "kind": "item",
+      "location": "North of Lewis",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "wave",
+      "name": "TM - Sludge Wave",
+      "kind": "item",
+      "location": "NE of Lewis",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "East of Melita",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "NW of Annie",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "East of Annie",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "facade",
+      "name": "TM - Facade",
+      "kind": "gift",
+      "location": "Parasol Lady midway",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "restore",
+      "name": "Full Restore",
+      "kind": "gift",
+      "location": "Bianca after battle",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-8:pok-mon-ranger-lewis",
+      "name": "Pokémon Ranger Lewis",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1904,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-8:parasol-lady-melita",
+      "name": "Parasol Lady Melita",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-8:pok-mon-ranger-annie",
+      "name": "Pokémon Ranger Annie",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-8:fisherman-bruce",
+      "name": "Fisherman Bruce",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-8:parasol-lady-lumi",
+      "name": "Parasol Lady Lumi",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-8:rival-bianca",
+      "name": "Rival Bianca",
+      "team": [
+        {
+          "species": "Stoutland",
+          "level": 38
+        },
+        {
+          "species": "Musharna",
+          "level": 38
+        },
+        {
+          "species": "Mienfoo",
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 3040,
+      "rematchListed": false,
+      "teamStatus": "Source-listed fifth rival battle",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Stoutland",
+            "Musharna",
+            "Mienfoo",
+            "Simisear",
+            "Samurott"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Stoutland",
+            "Musharna",
+            "Mienfoo",
+            "Simipour",
+            "Serperior"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Stoutland",
+            "Musharna",
+            "Mienfoo",
+            "Simisage",
+            "Emboar"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Dark Stone gate before bridge. Winter freezes puddles; confirm seasonal collision. Weather rock gifts mentioned in prose; schedule unverified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
