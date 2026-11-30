@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-126",
+  "region": "Hoenn",
+  "name": "Route 126",
+  "source": {
+    "title": "Route 126 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_126",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_126",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 124",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 127",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Sootopolis City",
+      "direction": "underwater entrance",
+      "requires": [
+        "Surf",
+        "Dive"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Southeast seaweed clearing",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "blue-shard",
+      "name": "Blue Shard",
+      "kind": "hidden",
+      "location": "Isolated southeast dive spot",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "green-shard-1",
+      "name": "Green Shard",
+      "kind": "hidden",
+      "location": "Northern seaweed trail endpoint",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "green-shard-2",
+      "name": "Green Shard",
+      "kind": "item",
+      "location": "Separate cove approached through Route 124",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 2"
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Northwest rocky trail endpoint",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "South tile in clearing after surfacing",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "West tile in same clearing after surfacing",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Northeast corner of main dive sector",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    },
+    {
+      "id": "yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "hidden",
+      "location": "Northeast tile in clearing after surfacing",
+      "quantity": 1,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Dive Area 1"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-126:triathlete-isobel",
+      "name": "Triathlete Isobel",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:swimmer-leonardo",
+      "name": "Swimmer Leonardo",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:swimmer-dean",
+      "name": "Swimmer Dean",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 248,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:swimmer-sienna",
+      "name": "Swimmer Sienna",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:triathlete-pablo",
+      "name": "Triathlete Pablo",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:swimmer-barry",
+      "name": "Swimmer Barry",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:swimmer-nikki",
+      "name": "Swimmer Nikki",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-126:swimmer-brenda",
+      "name": "Swimmer Brenda",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Surface ocean loops around the city crater. Dive access is necessary to enter Sootopolis.",
+    "Keep the isolated Route 124 cove distinct from the main underwater sector."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tile coordinates unknown",
+    "trainers": "Partial: eight initial trainers reviewed; later stages not reviewed"
+  }
+}
