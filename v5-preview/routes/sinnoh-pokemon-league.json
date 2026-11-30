@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:pokemon-league",
+  "region": "Sinnoh",
+  "name": "Pokémon League",
+  "source": {
+    "title": "Sinnoh Pokémon League — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Victory Road",
+      "direction": "south approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "sky-plate-1",
+      "name": "Sky Plate",
+      "kind": "hidden",
+      "location": "South of western Poké Ball statue at Victory Road exit",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "First approach to Elite Four door triggers Barry battle. Source shows starter-specific rosters; only Piplup branch fully visible in current excerpt; await remaining branches rather than create incomplete rival objective. Eight badges required. Ribbon per Pokémon separate."
+  ],
+  "coverage": {
+    "items": "One hidden pickup",
+    "trainers": "Barry and Elite Four full tables pending"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:icefall-cave",
+  "region": "Kanto",
+  "name": "Icefall Cave",
+  "source": {
+    "title": "Icefall Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Icefall_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Icefall_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Four Island",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "great-ball-1",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Center of second room",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "nevermeltice-2",
+      "name": "NeverMeltIce",
+      "kind": "item",
+      "location": "East side of ice puzzle",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "full-restore-3",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "SW area beyond ice puzzle",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "hm-waterfall-4",
+      "name": "HM - Waterfall",
+      "kind": "item",
+      "location": "SE area beyond ice puzzles",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:icefall-cave:team-rocket-grunt-1",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    }
+  ],
+  "navigationNotes": [
+    "Sevii Islands cave with ice movement puzzle and story Rocket battle. Exact ice path, floor drops and climb requirements not yet mapped."
+  ],
+  "coverage": {
+    "items": "Four listed pickups",
+    "trainers": "One listed grunt; sprite identities unknown"
+  }
+}

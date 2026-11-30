@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:battle-frontier",
+  "region": "Johto",
+  "name": "Battle Frontier",
+  "source": {
+    "title": "Battle Frontier (Johto) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Battle_Frontier_(Johto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Battle_Frontier_(Johto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Frontier Access",
+      "direction": "gate",
+      "requires": null
+    },
+    {
+      "name": "Route 40",
+      "direction": "approach via gate",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source under construction: no wild encounters and no sourced item records. Current facilities and implementation status need game review."
+  ],
+  "coverage": {
+    "items": "Source explicitly lacks item data",
+    "trainers": "Unverified"
+  }
+}

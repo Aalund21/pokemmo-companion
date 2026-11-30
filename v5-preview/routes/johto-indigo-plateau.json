@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:indigo-plateau",
+  "region": "Johto",
+  "name": "Indigo Plateau",
+  "source": {
+    "title": "Indigo Plateau (Johto) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Victory Road",
+      "direction": "south approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "rare-candy-1",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Right of second Poké Ball statue on left",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:indigo-plateau:elite-four-will-1",
+      "name": "Elite Four Will",
+      "team": [
+        {
+          "species": "Xatu",
+          "level": 49
+        },
+        {
+          "species": "Slowbro",
+          "level": 47
+        },
+        {
+          "species": "Exeggutor",
+          "level": 47
+        },
+        {
+          "species": "Espeon",
+          "level": 47
+        },
+        {
+          "species": "Jynx",
+          "level": 47
+        }
+      ],
+      "listedReward": 5040,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:johto:indigo-plateau:elite-four-koga-2",
+      "name": "Elite Four Koga",
+      "team": [
+        {
+          "species": "Crobat",
+          "level": 49
+        },
+        {
+          "species": "Venomoth",
+          "level": 47
+        },
+        {
+          "species": "Ariados",
+          "level": 47
+        },
+        {
+          "species": "Muk",
+          "level": 47
+        },
+        {
+          "species": "Forretress",
+          "level": 47
+        }
+      ],
+      "listedReward": 5280,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:johto:indigo-plateau:elite-four-bruno-3",
+      "name": "Elite Four Bruno",
+      "team": [
+        {
+          "species": "Machamp",
+          "level": 49
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 47
+        },
+        {
+          "species": "Hitmonchan",
+          "level": 47
+        },
+        {
+          "species": "Hitmontop",
+          "level": 47
+        },
+        {
+          "species": "Steelix",
+          "level": 47
+        }
+      ],
+      "listedReward": 5520,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:johto:indigo-plateau:elite-four-karen-4",
+      "name": "Elite Four Karen",
+      "team": [
+        {
+          "species": "Houndoom",
+          "level": 49
+        },
+        {
+          "species": "Umbreon",
+          "level": 47
+        },
+        {
+          "species": "Honchkrow",
+          "level": 47
+        },
+        {
+          "species": "Gengar",
+          "level": 47
+        },
+        {
+          "species": "Vileplume",
+          "level": 47
+        }
+      ],
+      "listedReward": 5640,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:johto:indigo-plateau:champion-lance-5",
+      "name": "Champion Lance",
+      "team": [
+        {
+          "species": "Dragonite",
+          "level": 51
+        },
+        {
+          "species": "Kingdra",
+          "level": 49
+        },
+        {
+          "species": "Tyranitar",
+          "level": 49
+        },
+        {
+          "species": "Gyarados",
+          "level": 49
+        },
+        {
+          "species": "Ampharos",
+          "level": 49
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 49
+        }
+      ],
+      "listedReward": 30600,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    }
+  ],
+  "navigationNotes": [
+    "Eight Johto badges and Victory Road. Center, Mart and crafting service in front room. Source states separate rematch teams selected independently for each member; no ordinary trainer cooldown assigned. Champion Ribbon is per-Pokémon award, not fixed ground pickup."
+  ],
+  "coverage": {
+    "items": "One hidden pickup; ribbon reference separate",
+    "trainers": "All five first battle rosters and source rewards; moves and alternate rematch teams not yet transcribed"
+  }
+}

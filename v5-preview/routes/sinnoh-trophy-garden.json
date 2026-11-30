@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:trophy-garden",
+  "region": "Sinnoh",
+  "name": "Trophy Garden",
+  "source": {
+    "title": "Trophy Garden — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Trophy_Garden",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Trophy_Garden",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pokémon Mansion",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Permanent and rotating daily encounters distinguished. Source daily pool includes Eevee, Porygon, Castform, Minun, Plusle, Bonsly, Happiny, Marill, Clefairy, Jigglypuff, Meowth, Chansey, Ditto, Cleffa and Mime Jr. No predicted active species or reset time asserted."
+  ],
+  "coverage": {
+    "items": "No fixed pickups confirmed",
+    "trainers": "No cards confirmed"
+  }
+}

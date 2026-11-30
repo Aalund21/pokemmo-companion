@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:four-island",
+  "region": "Kanto",
+  "name": "Four Island",
+  "source": {
+    "title": "Four Island (Town) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Four_Island_(Town)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Four_Island_(Town)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Icefall Cave",
+      "direction": "east entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "star-piece-1",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "West side of town",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "stardust-2",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Behind Lorelei's home",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "great-ball-3",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Beach northwest of dock",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl-4",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Beach east of dock",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-body-slam-5",
+      "name": "TM - Body Slam",
+      "kind": "gift",
+      "location": "Man in northeast house",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Sevii Islands settlement. Rainbow Pass required according to source. Day Care availability and current breeding rules need game verification; no original-game assumptions. Waterfall pickup is in Icefall Cave, not town."
+  ],
+  "coverage": {
+    "items": "Five source-listed pickups/gift",
+    "trainers": "No trainer cards in reviewed section"
+  }
+}

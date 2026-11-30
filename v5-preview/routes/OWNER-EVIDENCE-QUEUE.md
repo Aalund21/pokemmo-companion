@@ -56,3 +56,63 @@ Exact map dimensions and tile passability, doors/warps, directional ledges and c
 - https://pokemmo.shoutwiki.com/wiki/Category:Sevii_locations
 - https://pokemmo.shoutwiki.com/wiki/Victory_Road
 - V5-DEVELOPMENT.md checkpoints 0.251–0.255.
+
+## Checkpoint 0.259 — direct PDF links, consolidated
+44 requested pages below (the first 22 repeat the previous queue; do not count them twice). Earlier notes retained for provenance. Print the full desktop page including trainer/item sections; if there is no table, mark it as source missing rather than repeatedly export the same stub. Some links are reachable only from the owner's browser; access-denied pages were not used as evidence.
+
+### Batch 1: Original incomplete sources
+- [ ] [Ancient Tomb](https://pokemmo.shoutwiki.com/wiki/Ancient_Tomb)
+- [ ] [Whirl Islands](https://pokemmo.shoutwiki.com/wiki/Whirl_Islands)
+- [ ] [Wayward Cave](https://pokemmo.shoutwiki.com/wiki/Wayward_Cave)
+- [ ] [Bellchime Trail](https://pokemmo.shoutwiki.com/wiki/Bellchime_Trail)
+- [ ] [Stark Mountain](https://pokemmo.shoutwiki.com/wiki/Stark_Mountain)
+- [ ] [Mt. Coronet](https://pokemmo.shoutwiki.com/wiki/Mt._Coronet)
+- [ ] [Giant Chasm](https://pokemmo.shoutwiki.com/wiki/Giant_Chasm)
+- [ ] [Mt. Mortar](https://pokemmo.shoutwiki.com/wiki/Mt._Mortar)
+- [ ] [Mt. Pyre](https://pokemmo.shoutwiki.com/wiki/Mt._Pyre)
+- [ ] [Victory Road (Kanto)](https://pokemmo.shoutwiki.com/wiki/Victory_Road_%28Kanto%29)
+
+### Batch 2: Earlier and newly blocked mainland pages
+- [ ] [Victory Road (Sinnoh)](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Victory_Road)
+- [ ] [Pokémon Tower](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon_Tower)
+- [ ] [New Mauville](https://pokemmo.shoutwiki.com/wiki/New_Mauville)
+- [ ] [P2 Laboratory](https://pokemmo.shoutwiki.com/wiki/P2_Laboratory)
+- [ ] [Ever Grande City](https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City)
+- [ ] [Seafloor Cavern](https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern)
+- [ ] [Goldenrod Radio Tower](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower)
+- [ ] [Sky Pillar](https://pokemmo.shoutwiki.com/wiki/Sky_Pillar)
+- [ ] [Sealed Chamber](https://pokemmo.shoutwiki.com/wiki/Sealed_Chamber)
+- [ ] [Artisan Cave](https://pokemmo.shoutwiki.com/wiki/Artisan_Cave)
+
+### Batch 3: Remaining mainland reference details
+- [ ] [Great Marsh](https://pokemmo.shoutwiki.com/wiki/Great_Marsh)
+- [ ] [Lake Verity](https://pokemmo.shoutwiki.com/wiki/Lake_Verity)
+- [ ] [Indigo Plateau (Kanto)](https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_%28Kanto%29)
+- [ ] [Mt. Silver](https://pokemmo.shoutwiki.com/wiki/Mt._Silver)
+- [ ] [Mt. Silver Cave](https://pokemmo.shoutwiki.com/wiki/Mt._Silver_Cave)
+- [ ] [Embedded Tower](https://pokemmo.shoutwiki.com/wiki/Embedded_Tower)
+- [ ] [Safari Zone (Hoenn)](https://pokemmo.shoutwiki.com/wiki/Safari_Zone/Hoenn)
+- [ ] [Underwater](https://pokemmo.shoutwiki.com/wiki/Underwater)
+- [ ] [Poké Transfer Lab](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9_Transfer_Lab)
+- [ ] [N's Castle](https://pokemmo.shoutwiki.com/wiki/N%27s_Castle)
+
+### Batch 4: League and Sinnoh details
+- [ ] [Pokémon League (Sinnoh)](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League)
+- [ ] [Pokémon League (Unova)](https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League)
+- [ ] [Spear Pillar](https://pokemmo.shoutwiki.com/wiki/Spear_Pillar)
+- [ ] [Distortion World](https://pokemmo.shoutwiki.com/wiki/Distortion_World)
+- [ ] [Vista Lighthouse](https://pokemmo.shoutwiki.com/wiki/Vista_Lighthouse)
+- [ ] [Pal Park](https://pokemmo.shoutwiki.com/wiki/Pal_Park)
+- [ ] [Sinnoh Battle Frontier](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier)
+- [ ] [Turnback Cave](https://pokemmo.shoutwiki.com/wiki/Turnback_Cave)
+- [ ] [Sendoff Spring](https://pokemmo.shoutwiki.com/wiki/Sendoff_Spring)
+- [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
+
+### Batch 5: Sevii incomplete detail pages
+- [ ] [Berry Forest](https://pokemmo.shoutwiki.com/wiki/Berry_Forest)
+- [ ] [Rocket Warehouse](https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse)
+- [ ] [Six Island (Town)](https://pokemmo.shoutwiki.com/wiki/Six_Island_%28Town%29)
+- [ ] [Seven Island (Town)](https://pokemmo.shoutwiki.com/wiki/Seven_Island_%28Town%29)
+
+## Coverage audit correction
+333 was a planning denominator, not a verified complete area inventory. [Sevii category](https://pokemmo.shoutwiki.com/wiki/Category:Sevii_locations) lists 39 pages, including island overview/index pages; [Four Island navigation](https://pokemmo.shoutwiki.com/wiki/Four_Island_(Town)) also names One Island (Town), Five Island (Town), Three Isle Port and Three Isle Path. Audit physical locations separately from index pages and event-only or unimplemented locations. Existing count is 326 structured references; remaining exact denominator unknown. Further Sevii pages not yet audited; don't request all before checking availability. In-game evidence still needed for geometry, rotation/reset rules, facility access, first-visit battles and source conflicts. No duplicate Iron Island or Glitter Lighthouse PDF request.

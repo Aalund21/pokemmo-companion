@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:altering-cave",
+  "region": "Kanto",
+  "name": "Altering Cave",
+  "source": {
+    "title": "Altering Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Outcast Island",
+      "direction": "cave entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Sevii variant of shared cave. Source describes daily type-based randomized encounter and Pickup pools, with distinct single and horde categories. No current rotation predicted. Hoenn variant separately represented; local encounter source remains primary."
+  ],
+  "coverage": {
+    "items": "Random Pickup pool not fixed objectives",
+    "trainers": "No confirmed cards"
+  }
+}

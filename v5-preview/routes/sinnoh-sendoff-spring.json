@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:sendoff-spring",
+  "region": "Sinnoh",
+  "name": "Sendoff Spring",
+  "source": {
+    "title": "Sendoff Spring — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sendoff_Spring",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sendoff_Spring",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Spring Path",
+      "direction": "approach",
+      "requires": null
+    },
+    {
+      "name": "Turnback Cave",
+      "direction": "lake shore entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Located east of Route 214 via Spring Path. Source describes Turnback Cave becoming accessible after Hall of Fame; verify PokeMMO-specific story gate. Grass, surf, fishing and horde sectors; official local import primary. Ignore erroneous Pewter City link."
+  ],
+  "coverage": {
+    "items": "Detail follow-up unavailable",
+    "trainers": "Detail follow-up unavailable"
+  }
+}

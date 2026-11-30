@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:altering-cave-hoenn",
+  "region": "Hoenn",
+  "name": "Altering Cave (Hoenn)",
+  "source": {
+    "title": "Altering Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 103",
+      "direction": "cave entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Hoenn variant of shared cave. Source states daily elemental encounter rotation; exact eligibility and reset timing need in-game validation. Do not mix observations across regional cave variants."
+  ],
+  "coverage": {
+    "items": "Random Pickup not fixed objectives",
+    "trainers": "No confirmed cards"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:safari-zone",
+  "region": "Johto",
+  "name": "Safari Zone",
+  "source": {
+    "title": "Safari Zone (Johto) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Johto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Johto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Safari Zone Gate",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Biome-dependent encounter pools. Source reports a random set of special encounters each in-game day; meadow candidates include Riolu, Chansey, Nuzleaf, Seedot, Masquerain and Nosepass. Full candidate list and exact reset not established; do not infer rates."
+  ],
+  "coverage": {
+    "items": "No fixed pickups confirmed",
+    "trainers": "No cards confirmed"
+  }
+}

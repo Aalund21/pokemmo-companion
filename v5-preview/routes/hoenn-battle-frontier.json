@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:battle-frontier",
+  "region": "Hoenn",
+  "name": "Battle Frontier",
+  "source": {
+    "title": "Battle Frontier (Hoenn) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Battle_Frontier_(Hoenn)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Battle_Frontier_(Hoenn)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Artisan Cave",
+      "direction": "cave access",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source lists post-League S.S. Tidal access, Scott and Frontier Pass. Facilities listed: Factory, Arena, Dome, Pike, Palace, Pyramid and Tower; current availability requires game confirmation. Victory and Winning ribbons are challenge awards, not fixed loot. Official encounter import remains primary."
+  ],
+  "coverage": {
+    "items": "Two event ribbon references, not fixed pickups",
+    "trainers": "Facility challenge rosters not verified"
+  }
+}

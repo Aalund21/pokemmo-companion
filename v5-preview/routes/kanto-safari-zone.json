@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:safari-zone",
+  "region": "Kanto",
+  "name": "Safari Zone",
+  "source": {
+    "title": "Safari Zone (Kanto) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Kanto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Kanto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Fuchsia City",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "dragon-scale-1",
+      "name": "Dragon Scale",
+      "kind": "item",
+      "location": "Island in central entrance sector",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "leaf-stone-2",
+      "name": "Leaf Stone",
+      "kind": "item",
+      "location": "East sector, right side",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-nature-power-3",
+      "name": "TM - Nature Power",
+      "kind": "item",
+      "location": "East sector grass beside lake",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-potion-4",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "East sector, left side",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-potion-5",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "East sector near rest house",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "quick-claw-6",
+      "name": "Quick Claw",
+      "kind": "item",
+      "location": "North sector central area",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-egg-bomb-7",
+      "name": "TM - Egg Bomb",
+      "kind": "item",
+      "location": "North sector upper center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "protein-8",
+      "name": "Protein",
+      "kind": "item",
+      "location": "North sector upper edge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-potion-9",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "West sector southern grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "gold-teeth-10",
+      "name": "Gold Teeth",
+      "kind": "item",
+      "location": "West sector left side",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-screech-11",
+      "name": "TM - Screech",
+      "kind": "item",
+      "location": "West sector by lake",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hm-surf-12",
+      "name": "HM - Surf",
+      "kind": "gift",
+      "location": "West sector secret house",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Four sectors: entrance, east, north and west. Source table lists seasonal encounters; local official import stays primary. Verify exact gate/step limits and safari mechanics."
+  ],
+  "coverage": {
+    "items": "12 listed pickups and gift",
+    "trainers": "No trainer cards in reviewed section"
+  }
+}

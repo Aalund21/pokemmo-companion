@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:pokemon-mansion",
+  "region": "Sinnoh",
+  "name": "Pokémon Mansion",
+  "source": {
+    "title": "Pokémon Mansion (Sinnoh) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon_Mansion_(Sinnoh)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon_Mansion_(Sinnoh)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 212",
+      "direction": "north half",
+      "requires": null
+    },
+    {
+      "name": "Trophy Garden",
+      "direction": "rear exit",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Mr. Backlot's mansion provides rear access to Trophy Garden; reviewed page lists no wild Pokémon or item records. Ignore erroneous Pewter City template edges."
+  ],
+  "coverage": {
+    "items": "Source reports none; verify in game",
+    "trainers": "No cards listed"
+  }
+}

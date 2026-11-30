@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:mt-silver",
+  "region": "Johto",
+  "name": "Mt. Silver",
+  "source": {
+    "title": "Mt. Silver — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Silver",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Silver",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 28",
+      "direction": "approach",
+      "requires": null
+    },
+    {
+      "name": "Mt. Silver Cave",
+      "direction": "cave entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source describes an OT Pokédex completion access gate. This area represents the mountain base; cave, exterior cliffs and summit are a separate location. Source encounter table appears to include cave sectors; do not assign those to mountain base without evidence."
+  ],
+  "coverage": {
+    "items": "Detailed section unavailable",
+    "trainers": "Detailed section unavailable"
+  }
+}

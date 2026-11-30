@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:pokemon-league",
+  "region": "Unova",
+  "name": "Pokémon League",
+  "source": {
+    "title": "Unova Pokémon League — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Victory Road",
+      "direction": "entrance",
+      "requires": null
+    },
+    {
+      "name": "N's Castle",
+      "direction": "story access",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:unova:pokemon-league:elite-four-shauntal-1",
+      "name": "Elite Four Shauntal",
+      "team": [
+        {
+          "species": "Cofagrigus",
+          "level": 48
+        },
+        {
+          "species": "Drifblim",
+          "level": 48
+        },
+        {
+          "species": "Golurk",
+          "level": 49
+        },
+        {
+          "species": "Jellicent",
+          "level": 49
+        },
+        {
+          "species": "Chandelure",
+          "level": 50
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:unova:pokemon-league:elite-four-marshal-2",
+      "name": "Elite Four Marshal",
+      "team": [
+        {
+          "species": "Sawk",
+          "level": 48
+        },
+        {
+          "species": "Throh",
+          "level": 48
+        },
+        {
+          "species": "Conkeldurr",
+          "level": 49
+        },
+        {
+          "species": "Lucario",
+          "level": 49
+        },
+        {
+          "species": "Mienshao",
+          "level": 50
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:unova:pokemon-league:elite-four-grimsley-3",
+      "name": "Elite Four Grimsley",
+      "team": [
+        {
+          "species": "Absol",
+          "level": 48
+        },
+        {
+          "species": "Liepard",
+          "level": 48
+        },
+        {
+          "species": "Krookodile",
+          "level": 49
+        },
+        {
+          "species": "Scrafty",
+          "level": 49
+        },
+        {
+          "species": "Bisharp",
+          "level": 50
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    }
+  ],
+  "navigationNotes": [
+    "Eight badges and Route 10 gates precede Victory Road. Four Elite Four doors in order Shauntal, Grimsley, Caitlin, Marshal; first story continues at N's Castle. Caitlin and Alder named in source; incomplete roster details not fabricated. Ribbon per Pokémon, not fixed pickup."
+  ],
+  "coverage": {
+    "items": "No fixed pickup in reviewed table",
+    "trainers": "Three complete named first-battle species/level rosters; Caitlin/Alder, moves and rematches pending"
+  }
+}

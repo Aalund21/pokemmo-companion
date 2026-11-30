@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:rocket-warehouse",
+  "region": "Kanto",
+  "name": "Rocket Warehouse",
+  "source": {
+    "title": "Rocket Warehouse — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Five Isle Meadow",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "pearl-1",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "South central area",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl-2",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "West side",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hyper-potion-3",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "NW area",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "net-ball-4",
+      "name": "Net Ball",
+      "kind": "hidden",
+      "location": "Single box in center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-toxic-spikes-5",
+      "name": "TM - Toxic Spikes",
+      "kind": "item",
+      "location": "North central area",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "net-ball-6",
+      "name": "Net Ball",
+      "kind": "hidden",
+      "location": "NE box near scientist",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "sapphire-7",
+      "name": "Sapphire",
+      "kind": "reward",
+      "location": "After scientist battle",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:rocket-warehouse:team-rocket-grunt-1",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 1568,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:kanto:rocket-warehouse:team-rocket-grunt-2",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:kanto:rocket-warehouse:team-rocket-grunt-3",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 1568,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:kanto:rocket-warehouse:team-rocket-admin-4",
+      "name": "Team Rocket Admin",
+      "team": [
+        {
+          "species": "Muk",
+          "level": 56
+        },
+        {
+          "species": "Vileplume",
+          "level": 56
+        },
+        {
+          "species": "Honchkrow",
+          "level": 58
+        },
+        {
+          "species": "Arbok",
+          "level": 56
+        }
+      ],
+      "listedReward": 1856,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:kanto:rocket-warehouse:team-rocket-admin-5",
+      "name": "Team Rocket Admin",
+      "team": [
+        {
+          "species": "Electrode",
+          "level": 56
+        },
+        {
+          "species": "Magmortar",
+          "level": 56
+        },
+        {
+          "species": "Crobat",
+          "level": 56
+        },
+        {
+          "species": "Weezing",
+          "level": 56
+        },
+        {
+          "species": "Houndoom",
+          "level": 58
+        }
+      ],
+      "listedReward": 1856,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    }
+  ],
+  "navigationNotes": [
+    "Sevii warehouse; distinguish two Pearl and two hidden Net Ball objectives. Gideon card begins with Porygon-Z, Magnezone and Magneton but remaining table unavailable; no incomplete boss objective registered. Exact warehouse puzzle path pending."
+  ],
+  "coverage": {
+    "items": "Seven listed records",
+    "trainers": "Five complete cards; Gideon remainder and full moves pending"
+  }
+}
