@@ -126,3 +126,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.179
 - Bound local test client upload consent to the latest actual review and device credential epoch; invalidated stale, fabricated, cross-client and replayed consent. Snapshot copying and async guards prevent mutation/session changes during review and encryption. Synthetic regression tests added. No deployment.
+
+## Checkpoint 0.180
+- 0.178 CI passed. Added strict portable community callout validation and transactional authenticated report storage, deduplication across same-account devices, anonymous feed, own-report withdrawal, bounded retention/freshness, separate channel grouping and conflicting expiry handling. Tests synthetic; no published real reports or deployed endpoints.
