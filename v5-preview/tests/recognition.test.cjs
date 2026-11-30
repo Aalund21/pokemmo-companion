@@ -185,3 +185,5 @@ test('strict multi-view cleanup discounts repeated origins and preserves uncerta
  const disputed=A.mosaicViewConsensus([...frames,frame(7,1,sprite)]);a.equal(disputed.pixels[6*4+3],0);
  a.equal(A.mosaicViewConsensus(frames.slice(0,3)).retained,0);a.equal(frames[0].data[6*4],230);
 });
+
+test('strict terrain recognition requires agreement of two independent source maps',()=>{const a=require('node:assert/strict'),T=require('../v5-tile-path.js'),sig=v=>Array(432).fill(v),e=(mapId,label,v)=>({mapId,id:mapId+label,label,crop:[0,0,1,1],signature:sig(v)}),templates=[e('a','walk',20),e('a','grass',200),e('b','walk',20),e('b','grass',200)],g=T.create(2,1),rect={left:0,top:0,right:1,bottom:0};const r=A.scanIndependentTerrain(g,x=>x?null:sig(20),rect,templates,{targetMapId:'c'});a.equal(r.candidates[0].independentSources,2);a.equal(r.counts.insufficient,1);a.throws(()=>A.scanIndependentTerrain(g,()=>sig(20),rect,templates,{targetMapId:'a'}));const conflict=[...templates.slice(0,2),e('b','grass',20),e('b','walk',200)];a.equal(A.scanIndependentTerrain(g,()=>sig(20),rect,conflict).counts.ambiguous,2);});
