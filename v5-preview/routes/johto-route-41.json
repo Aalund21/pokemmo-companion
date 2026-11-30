@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-41",
+  "region": "Johto",
+  "name": "Route 41",
+  "source": {
+    "title": "Route 41 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_41",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_41",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 40",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Cianwood City",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Whirl Islands",
+      "direction": "four entrances",
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "ether",
+      "name": "Max Ether",
+      "kind": "hidden",
+      "location": "SE island beach",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ]
+    },
+    {
+      "id": "dust-ne",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "NE island beach",
+      "quantity": 2,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ]
+    },
+    {
+      "id": "dust-nw",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "NW island beach",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ]
+    },
+    {
+      "id": "dust-sw",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "SW island beach",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-41:swimmer-jerome",
+      "name": "Swimmer Jerome",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-charlie",
+      "name": "Swimmer Charlie",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-george",
+      "name": "Swimmer George",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-susie",
+      "name": "Swimmer Susie",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-kaylee",
+      "name": "Swimmer Kaylee",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-matthew",
+      "name": "Swimmer Matthew",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-wendy",
+      "name": "Swimmer Wendy",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-berke",
+      "name": "Swimmer Berke",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 368,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-lori",
+      "name": "Swimmer Lori",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-kara",
+      "name": "Swimmer Kara",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-ronald",
+      "name": "Swimmer Ronald",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-41:swimmer-denise",
+      "name": "Swimmer Denise",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Open sea route to Cianwood; Whirlpool applies to island access, not every sea crossing. Four entrances need separate portal verification. Lugia availability not inferred."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
