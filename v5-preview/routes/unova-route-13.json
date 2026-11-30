@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-13",
+  "region": "Unova",
+  "name": "Route 13",
+  "source": {
+    "title": "Unova Route 13 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_13",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_13",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Lacunosa Town",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Undella Town",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Giant Chasm",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "ether-cut",
+      "name": "Ether",
+      "kind": "item",
+      "location": "South of Lass Fey",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "razor-claw",
+      "name": "Razor Claw",
+      "kind": "item",
+      "location": "Cliff below Artist Zach",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-shore",
+      "name": "Heart Scale",
+      "kind": "item",
+      "location": "Northeastern shore",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "heart-scale-hidden",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "South-facing cliff west of Mick",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "ether-water",
+      "name": "Ether",
+      "kind": "item",
+      "location": "Shallows north of Pete",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "future-sight",
+      "name": "TM - Future Sight",
+      "kind": "item",
+      "location": "Southwest cliff",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Southwest of the twins",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Shore west of Benjamin",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Shore west of Benjamin",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-13:lass-fey",
+      "name": "Lass Fey",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:youngster-astor",
+      "name": "Youngster Astor",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:artist-zach",
+      "name": "Artist Zach",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 2496,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:fisherman-jones",
+      "name": "Fisherman Jones",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:fisherman-mick",
+      "name": "Fisherman Mick",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:parasol-lady-laura",
+      "name": "Parasol Lady Laura",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:fisherman-pete",
+      "name": "Fisherman Pete",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:fisherman-vince",
+      "name": "Fisherman Vince",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:twins-emy-lin",
+      "name": "Twins Emy & Lin",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 752,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:gentleman-yan",
+      "name": "Gentleman Yan",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 5100,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:socialite-marian",
+      "name": "Socialite Marian",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 5100,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-13:black-belt-benjamin",
+      "name": "Black Belt Benjamin",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Western northern branch is southbound only and has Cut trees; eastern grass branch is bidirectional. Strength boulder offers a shortcut near Giant Chasm.",
+    "Source reports daily treasure hunter and tutor house; Veteran plate gifts and beach item respawns mentioned in prose require PokeMMO verification. Do not schedule these as guaranteed pickups."
+  ],
+  "coverage": {
+    "items": "Nine fixed table records; random gift pool stored separately, unverified",
+    "trainers": "Twelve initial cards; species and rematch stages unknown"
+  },
+  "randomRewardPools": [
+    {
+      "id": "treasure-hunter",
+      "kind": "NPC gift",
+      "cadence": "Daily (source-listed; unverified)",
+      "items": [
+        {
+          "name": "Blue Flute",
+          "rate": null
+        },
+        {
+          "name": "Yellow Flute",
+          "rate": null
+        },
+        {
+          "name": "Red Flute",
+          "rate": null
+        },
+        {
+          "name": "Black Flute",
+          "rate": null
+        },
+        {
+          "name": "White Flute",
+          "rate": null
+        },
+        {
+          "name": "Shoal Salt",
+          "rate": null
+        },
+        {
+          "name": "Shoal Shell",
+          "rate": null
+        },
+        {
+          "name": "Big Pearl",
+          "rate": null
+        },
+        {
+          "name": "Heart Scale",
+          "rate": null
+        },
+        {
+          "name": "King's Rock",
+          "rate": null
+        },
+        {
+          "name": "DeepSeaTooth",
+          "rate": null
+        },
+        {
+          "name": "DeepSeaScale",
+          "rate": null
+        },
+        {
+          "name": "Lucky Egg",
+          "rate": null
+        },
+        {
+          "name": "Metal Coat",
+          "rate": null
+        },
+        {
+          "name": "Dragon Scale",
+          "rate": null
+        },
+        {
+          "name": "Up-Grade",
+          "rate": null
+        },
+        {
+          "name": "Lucky Punch",
+          "rate": null
+        },
+        {
+          "name": "Metal Powder",
+          "rate": null
+        },
+        {
+          "name": "Thick Club",
+          "rate": null
+        },
+        {
+          "name": "Stick",
+          "rate": null
+        },
+        {
+          "name": "Protector",
+          "rate": null
+        },
+        {
+          "name": "Electirizer",
+          "rate": null
+        },
+        {
+          "name": "Magmarizer",
+          "rate": null
+        },
+        {
+          "name": "Dubious Disc",
+          "rate": null
+        },
+        {
+          "name": "Reaper Cloth",
+          "rate": null
+        },
+        {
+          "name": "Razor Claw",
+          "rate": null
+        },
+        {
+          "name": "Razor Fang",
+          "rate": null
+        }
+      ],
+      "verified": false
+    }
+  ]
+}
