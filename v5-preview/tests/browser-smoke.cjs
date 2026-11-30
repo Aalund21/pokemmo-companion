@@ -309,6 +309,15 @@ async function pokemonWorkflow(page){
  await page.locator('form[data-personal-event="plant"] button').click();
  assert.ok(await page.evaluate(()=>V().farmCareV5.some(b=>b.location==='Synthetic bed 155'&&b.growth===42)));
  assert.ok(await page.evaluate(()=>schedules41().some(e=>e.name.includes('Synthetic bed 155')&&e.cat==='Harvest')));
+ await page.evaluate(()=>go('Adventure','Rotating encounters'));
+ await page.locator('form[data-rotation-evidence="observe"] [name="area"]').fill('Synthetic Area 1');
+ await page.locator('form[data-rotation-evidence="observe"] [name="label"]').fill('Synthetic species');
+ await page.locator('form[data-rotation-evidence="observe"] [name="confirmed"]').check();
+ await page.locator('form[data-rotation-evidence="observe"] button').click();
+ assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows[0].resetAt),null);
+ await page.reload({waitUntil:'load'});
+ assert.equal(await page.evaluate(()=>sub),'Rotating encounters');
+ assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows.length),1);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');

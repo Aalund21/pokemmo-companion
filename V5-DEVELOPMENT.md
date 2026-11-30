@@ -53,3 +53,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.155
 - 0.154 CI passed (46355993734). Added reviewed personal catches/evolutions/sightings to historical Pokédex flags with explicit OT/shiny/Alpha confirmation. Added reviewed planting, watering, inspection, harvest and loss to existing crop care batches, with historical action timestamps, deduplication, maturity reminders and conservative validation. No inventory changes or moisture inference; separate plot history and legacy crops are not automatically reconciled. Synthetic coverage added; actual log grammar still unknown.
+
+## Checkpoint 0.156
+- Added rotating encounter observations for Great Marsh (separate two-slot identity), Johto Safari, Trophy Garden and Altering Cave, preserving historical observations and optional entered reset reminders. Unknown rotations remain unverified; no prediction of current encounters. Added conditional Legendary Lure probability calculator with explicit base rate and editable relative bonus (community example 30%, not verified). Added unit/browser tests.
