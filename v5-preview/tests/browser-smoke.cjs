@@ -320,6 +320,8 @@ async function pokemonWorkflow(page){
  await page.locator('form[data-personal-event="plant"] button').click();
  assert.ok(await page.evaluate(()=>V().farmCareV5.some(b=>b.location==='Synthetic bed 155'&&b.growth===42)));
  assert.ok(await page.evaluate(()=>schedules41().some(e=>e.name.includes('Synthetic bed 155')&&e.cat==='Harvest')));
+ await page.evaluate(()=>go('Settings','Notification setup'));
+ const reminder=page.locator('#v5-reminder-preview label.check').filter({hasText:'Synthetic bed 155'}).first();await reminder.locator('input').check();await page.locator('#v5-reminder-preview [name="consent"]').check();await page.locator('#v5-reminder-preview button').click();await page.waitForFunction(()=>document.querySelector('#v5-reminder-preview-result')?.textContent.includes('1 selected reminder(s)'));assert.ok(!(await page.locator('#v5-reminder-preview-result').innerText()).includes('Synthetic bed 155'));await page.locator('#v5-reminder-preview-clear').click();assert.ok((await page.locator('#v5-reminder-preview-result').innerText()).includes('No preview generated'));
  await page.evaluate(()=>go('Adventure','Rotating encounters'));
  await page.locator('form[data-rotation-evidence="observe"] [name="area"]').fill('Synthetic Area 1');
  await page.locator('form[data-rotation-evidence="observe"] [name="label"]').fill('Synthetic species');

@@ -159,3 +159,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.190
 - Added isolated push delivery adapter with minimal generic payload, bounded TTL, simulated status handling and generation-guarded expired subscription cleanup. Integration tests exercise notification worker using fake provider. No actual push transport, credentials, deployment or background worker.
+
+## Checkpoint 0.191
+- 0.189 CI passed. Added browser notification capability inspection and explicit local calendar-reminder metadata preview using existing calendar, without permission prompts or network. Added desktop/mobile Chromium workflow for selecting an actual synthetic farming reminder and checking redacted preview. No production or Railway changes.
