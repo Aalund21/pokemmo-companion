@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-118",
+  "region": "Hoenn",
+  "name": "Route 118",
+  "source": {
+    "title": "Hoenn Route 118 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mauville City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 119",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 123",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
