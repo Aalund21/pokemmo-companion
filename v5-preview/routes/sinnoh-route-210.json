@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-210",
+  "region": "Sinnoh",
+  "name": "Route 210",
+  "source": {
+    "title": "Route 210 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_210",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_210",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Solaceon Town",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Route 215",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Celestic Town",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "roost",
+      "name": "TM - Roost",
+      "kind": "gift",
+      "location": "Girl on hill below Honey Tree",
+      "quantity": null,
+      "requires": null,
+      "floor": "South"
+    },
+    {
+      "id": "repel",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "North of Kahlil",
+      "quantity": null,
+      "requires": null,
+      "floor": "South"
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Grass west of Honey Tree",
+      "quantity": null,
+      "requires": null,
+      "floor": "South"
+    },
+    {
+      "id": "charm",
+      "name": "Old Charm",
+      "kind": "gift",
+      "location": "Cynthia after Psyduck medicine",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "max",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "Behind tree west of Psyduck",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "NE of Max Repel",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Tall grass center",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "hyper-hidden",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "SE of visible potion",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "ultra-bruce",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "NE of source-listed Bruce",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "ultra-nw",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "NW of potion",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "nest",
+      "name": "Nest Ball",
+      "kind": "item",
+      "location": "NE grass before fog",
+      "quantity": null,
+      "requires": null,
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "shadow",
+      "name": "TM - Shadow Ball",
+      "kind": "item",
+      "location": "Beyond two logs",
+      "quantity": null,
+      "requires": null,
+      "floor": "Fog"
+    },
+    {
+      "id": "shiny",
+      "name": "Shiny Stone",
+      "kind": "hidden",
+      "location": "South of climbing pit",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "Fog"
+    },
+    {
+      "id": "plate",
+      "name": "Meadow Plate",
+      "kind": "hidden",
+      "location": "Eastern waterfall top",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "floor": "Fog"
+    },
+    {
+      "id": "wave",
+      "name": "Wave Incense",
+      "kind": "item",
+      "location": "Below third bridge",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "floor": "Fog"
+    },
+    {
+      "id": "smoke",
+      "name": "Smoke Ball",
+      "kind": "item",
+      "location": "Under second bridge",
+      "quantity": null,
+      "requires": null,
+      "floor": "Fog"
+    },
+    {
+      "id": "red",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "East of Alyssa",
+      "quantity": null,
+      "requires": null,
+      "floor": "Fog"
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "Ledge south of Patrick",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "Fog"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-210:jogger-wyatt",
+      "name": "Jogger Wyatt",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-210:rancher-marco",
+      "name": "Rancher Marco",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-210:belle-pa-ava-matt",
+      "name": "Belle & Pa Ava & Matt",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 2688,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-210:twins-teri-tia",
+      "name": "Twins Teri & Tia",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-210:pok-mon-breeder-kahlil",
+      "name": "Pokémon Breeder Kahlil",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1104,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-210:pok-mon-breeder-amber",
+      "name": "Pokémon Breeder Amber",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 828,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "South"
+    },
+    {
+      "id": "npc:sinnoh:route-210:ninja-boy-fabian",
+      "name": "Ninja Boy Fabian",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 248,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:ninja-boy-brennan",
+      "name": "Ninja Boy Brennan",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Psyduck to Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:joel-north",
+      "name": "Ninja Boy Joel",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Psyduck to Fog",
+      "note": "Source repeats name; identity unresolved."
+    },
+    {
+      "id": "npc:sinnoh:route-210:joel-fog",
+      "name": "Ninja Boy Joel",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 232,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog",
+      "note": "Source repeats name; identity unresolved."
+    },
+    {
+      "id": "npc:sinnoh:route-210:ace-trainer-alyssa",
+      "name": "Ace Trainer Alyssa",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1980,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:double-team-zac-jen",
+      "name": "Double Team Zac & Jen",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 8640,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:ace-trainer-ernest",
+      "name": "Ace Trainer Ernest",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 2040,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:ninja-boy-davido",
+      "name": "Ninja Boy Davido",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:black-belt-adam",
+      "name": "Black Belt Adam",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:ninja-boy-nathan",
+      "name": "Ninja Boy Nathan",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 248,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:bird-keeper-brianna",
+      "name": "Bird Keeper Brianna",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:veteran-brian",
+      "name": "Veteran Brian",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 2560,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:dragon-tamer-patrick",
+      "name": "Dragon Tamer Patrick",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Fog"
+    }
+  ],
+  "navigationNotes": [
+    "Psyduck gate requires story medicine. Fog visibility can be improved by Defog; source says optional. No bike in deep grass; review log crossings."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
