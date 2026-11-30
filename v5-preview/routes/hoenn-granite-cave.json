@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:granite-cave",
+  "region": "Hoenn",
+  "name": "Granite Cave",
+  "source": {
+    "title": "Hoenn Granite Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Granite_Cave",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Granite_Cave&oldid=66152",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Granite_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 106",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "West of entrance",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "everstone-b1f",
+      "name": "Everstone",
+      "kind": "hidden",
+      "location": "Rock on central raised platform",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "everstone-b2f",
+      "name": "Everstone",
+      "kind": "hidden",
+      "location": "Rock near Rare Candy",
+      "quantity": 1,
+      "requires": [
+        "Mach Bike"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "flash",
+      "name": "HM - Flash",
+      "kind": "gift",
+      "location": "Hiker near entrance",
+      "quantity": 1,
+      "requires": [],
+      "floor": "1F"
+    },
+    {
+      "id": "poke-ball",
+      "name": "Poké Ball",
+      "kind": "item",
+      "location": "Passage south of bicycle slope",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Ladder beyond three cracked-floor sections",
+      "quantity": 1,
+      "requires": [
+        "Mach Bike"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "repel",
+      "name": "Repel",
+      "kind": "item",
+      "location": "First ladder beyond slope",
+      "quantity": 1,
+      "requires": [
+        "Mach Bike"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "steel-wing",
+      "name": "TM - Steel Wing",
+      "kind": "gift",
+      "location": "Deliver letter to Steven",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Steven's Room",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Four named sectors: 1F, B1F, B2F and Steven's Room (Back Room in encounter table). Flash improves underground visibility, not asserted mandatory for movement. Mach Bike needed for specific slopes; cracked floors and ladders need tile review. Source lists three-member hordes; do not assume five."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unverified",
+    "trainers": "No trainer section in reviewed revision; not proof of zero battles"
+  }
+}
