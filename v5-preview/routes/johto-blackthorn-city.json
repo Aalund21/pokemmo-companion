@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:blackthorn-city",
+  "region": "Johto",
+  "name": "Blackthorn City",
+  "source": {
+    "title": "Blackthorn City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Blackthorn_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Blackthorn_City&oldid=66137",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Blackthorn_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ice Path",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 45",
+      "direction": "south; exit only reported",
+      "requires": null
+    },
+    {
+      "name": "Dragon's Den",
+      "direction": "behind gym",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Blackthorn Gym",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "effort-ribbon",
+      "name": "Effort Ribbon",
+      "kind": "gift",
+      "location": "Northeast house; show Pokémon with 510 EVs",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "smoke-ball",
+      "name": "Smoke Ball",
+      "kind": "gift",
+      "location": "Trade a female Dragonair for Dodrio in northeast house",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "snooze-ribbon",
+      "name": "Snooze Ribbon",
+      "kind": "gift",
+      "location": "Saturday weekday NPC after seven gifts",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "soft-sand",
+      "name": "Soft Sand",
+      "kind": "gift",
+      "location": "Saturday weekday NPC",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Prose names Santos; item table names Arthur. Verify NPC and condition."
+    },
+    {
+      "id": "draco-meteor",
+      "name": "TM - Draco Meteor",
+      "kind": "gift",
+      "location": "Tutor house west of Mart",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Gym opens after Rocket storyline according to source; badge reportedly requires Dragon's Den after Clair.",
+    "Route 45 descent reported one-way; reverse access not assumed.",
+    "Tutor availability and fees require PokeMMO confirmation; wiki prose and separate tutor reference may differ."
+  ],
+  "coverage": {
+    "items": "Rendered city item table reviewed; gift conditions unverified",
+    "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed"
+  }
+}
