@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:victory-road",
+  "region": "Hoenn",
+  "name": "Victory Road",
+  "source": {
+    "title": "Victory Road (Hoenn) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Hoenn)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual item and battle data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Hoenn)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ever Grande City",
+      "direction": "south approach",
+      "requires": null
+    },
+    {
+      "name": "Pokémon League",
+      "direction": "north exit",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "elixir-b2f-1",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Small alcove east of eastern waterfall top",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Rock Smash"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "full-heal-b2f-2",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Between waterfalls near Vito",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "full-restore-b1f-3",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Northern area past boulder puzzles or ledge",
+      "quantity": 1,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "max-elixir-1f-4",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "East ledge",
+      "quantity": 1,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-repel-b2f-5",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Alcove by NE ladder toward Psychic TM",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "pp-up-b1f-6",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "SE cliff beyond Shannon and both boulder puzzles",
+      "quantity": 1,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "revive-b1f-7",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "West rim of SE cliff",
+      "quantity": 1,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "B1F"
+    },
+    {
+      "id": "tm-psychic-b2f-8",
+      "name": "TM - Psychic",
+      "kind": "item",
+      "location": "Via NE ladder",
+      "quantity": 1,
+      "requires": [
+        "Strength",
+        "Surf",
+        "Rock Smash"
+      ],
+      "floor": "B2F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-albert",
+      "name": "Cooltrainer Albert",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-hope",
+      "name": "Cooltrainer Hope",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 2160,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-edgar",
+      "name": "Cooltrainer Edgar",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-quincy",
+      "name": "Cooltrainer Quincy",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-katelynn",
+      "name": "Cooltrainer Katelynn",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-shannon",
+      "name": "Cooltrainer Shannon",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 2160,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-samuel",
+      "name": "Cooltrainer Samuel",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-michelle",
+      "name": "Cooltrainer Michelle",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-halle",
+      "name": "Cooltrainer Halle",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-mitchell",
+      "name": "Cooltrainer Mitchell",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-julie",
+      "name": "Cooltrainer Julie",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-owen",
+      "name": "Cooltrainer Owen",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-dianne",
+      "name": "Cooltrainer Dianne",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-felix",
+      "name": "Cooltrainer Felix",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-vito",
+      "name": "Cooltrainer Vito",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2016,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:cooltrainer-caroline",
+      "name": "Cooltrainer Caroline",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2064,
+      "rematchListed": false,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:hoenn:victory-road:wally",
+      "name": "Wally",
+      "team": [
+        {
+          "species": "Magnezone",
+          "level": 43,
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Light Screen",
+            "Reflect"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Light Clay"
+        },
+        {
+          "species": "Azumarill",
+          "level": 43,
+          "moves": [
+            "Aqua Jet",
+            "Double-Edge",
+            "Waterfall",
+            "Brick Break"
+          ],
+          "ability": "Huge Power",
+          "heldItem": "Water Gem"
+        },
+        {
+          "species": "Delcatty",
+          "level": 43,
+          "moves": [
+            "Ice Beam",
+            "Return",
+            "Thunderbolt",
+            "Heal Bell"
+          ],
+          "ability": "Cute Charm",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Altaria",
+          "level": 44,
+          "moves": [
+            "Dragon Claw",
+            "Earthquake",
+            "Flamethrower",
+            "Roost"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Roserade",
+          "level": 44,
+          "moves": [
+            "Giga Drain",
+            "Stun Spore",
+            "Sludge Bomb",
+            "Shadow Ball"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Gallade",
+          "level": 45,
+          "moves": [
+            "Psycho Cut",
+            "Leaf Blade",
+            "Close Combat",
+            "Bulk Up"
+          ],
+          "ability": "Steadfast",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 2700,
+      "rematchListed": false,
+      "teamStatus": "Named story team; game verification pending",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Source also lists a post-Elite Four roster ten levels higher, reward 3300; recurrence unverified and not registered as a timer."
+    }
+  ],
+  "navigationNotes": [
+    "Three floors: 1F, B1F, B2F. Surf, Strength, Rock Smash and Waterfall needed to traverse according to source prose; Flash helpful but optional. Verify puzzle gates, exact floor transitions and Wally postgame repeatability."
+  ],
+  "coverage": {
+    "items": "Eight listed fixed pickups",
+    "trainers": "Sixteen normal trainers and one story rival; post-Elite Four roster noted, ordinary sprite identities pending"
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:victory-road",
+  "region": "Unova",
+  "name": "Victory Road",
+  "source": {
+    "title": "Victory Road (Unova) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual item and battle data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 10",
+      "direction": "south entrance",
+      "requires": null
+    },
+    {
+      "name": "Pokémon League",
+      "direction": "upper exit",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "revive-1f-1",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Northern part of central cave",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "1F"
+    },
+    {
+      "id": "rare-candy-1f-2",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Past northern pond, east cave",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "1F"
+    },
+    {
+      "id": "ultra-ball-1f-3",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Outside on far west edge",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "nugget-1f-4",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Base of slope descending from top",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "ultra-ball-2f-5",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Raised platform in east cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "tm-taunt-2f-6",
+      "name": "TM - Taunt",
+      "kind": "item",
+      "location": "Outer far east edge",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "max-revive-2f-7",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Rock near center of westmost cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "max-potion-2f-8",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Rock on east side of westmost cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "hyper-potion-3f-9",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Rock inside middle cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "tm-dragon-claw-3f-10",
+      "name": "TM - Dragon Claw",
+      "kind": "item",
+      "location": "West chamber via far west cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "hyper-potion-4f-11",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Outside east cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "revive-4f-12",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Rock NW of movable boulder in west cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "calcium-4f-13",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "West cave via outdoor approach",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "full-heal-4f-14",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Wall among rocks in east cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "carbos-4f-15",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "Wall between two rocks, north east cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "tm-wild-charge-5f-16",
+      "name": "TM - Wild Charge",
+      "kind": "item",
+      "location": "Exterior west side",
+      "quantity": null,
+      "requires": null,
+      "floor": "5F"
+    },
+    {
+      "id": "full-heal-6f-17",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Outside west cave",
+      "quantity": null,
+      "requires": null,
+      "floor": "6F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:victory-road:ace-trainer-shanta",
+      "name": "Ace Trainer Shanta",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 2520,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:ace-trainer-dwayne",
+      "name": "Ace Trainer Dwayne",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 2520,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:veteran-tiffany",
+      "name": "Veteran Tiffany",
+      "team": [
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 45
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:ace-trainer-cathy",
+      "name": "Ace Trainer Cathy",
+      "team": [
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        }
+      ],
+      "listedReward": 2464,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:black-belt-tyrone",
+      "name": "Black Belt Tyrone",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 1376,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:doctor-logan",
+      "name": "Doctor Logan",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2408,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:ace-trainer-david",
+      "name": "Ace Trainer David",
+      "team": [
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        }
+      ],
+      "listedReward": 2464,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:victory-road:veteran-martell",
+      "name": "Veteran Martell",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 46
+        }
+      ],
+      "listedReward": 2944,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; sprite identities unresolved",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Six numbered floors with cave and outdoor sectors; slope slides are one-way. Dig and Escape Rope return to the entry side when used in caves per source. Ignore infobox Pewter City link, contradicted by source prose. Cheren postgame battle: after Team Plasma at N's Castle and Route 5 conversation, upper cave near exit; source says once daily, verify before registering timer. Dust cloud gems/stones are random, not fixed completion tasks."
+  ],
+  "coverage": {
+    "items": "Seventeen fixed/hidden item entries; dust cloud pool separate",
+    "trainers": "Eight standard trainers; Cheren reference retained as note until full starter roster and repeat mechanism verified"
+  }
+}

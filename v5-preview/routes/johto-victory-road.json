@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:victory-road",
+  "region": "Johto",
+  "name": "Victory Road",
+  "source": {
+    "title": "Victory Road (Johto) — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Johto)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual item and battle data; independently phrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Johto)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pokémon League Reception Gate",
+      "direction": "entrance",
+      "requires": null
+    },
+    {
+      "name": "Indigo Plateau",
+      "direction": "exit",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "razor-fang-1f-1",
+      "name": "Razor Fang",
+      "kind": "item",
+      "location": "Beyond the first entrance ledge",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "fire-stone-1f-2",
+      "name": "Fire Stone",
+      "kind": "item",
+      "location": "Below bridge",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-revive-1f-3",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Northern rock cluster",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "max-revive-2f-4",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Stalagmite east of first-floor ladder",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "full-restore-2f-5",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Left of second ladder",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "hp-up-2f-6",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "NE of fourth-hole landing",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "hm-rock-climb-3f-7",
+      "name": "HM - Rock Climb",
+      "kind": "item",
+      "location": "Left of second ladder",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "rare-candy-3f-8",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "NE of final hole",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "tm-superpower-3f-9",
+      "name": "TM - Superpower",
+      "kind": "item",
+      "location": "South of exit behind three rocks",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "floor": "3F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:victory-road:rival-silver",
+      "name": "Rival Silver",
+      "team": [
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        },
+        {
+          "species": null,
+          "level": 44
+        }
+      ],
+      "listedReward": 4600,
+      "rematchListed": false,
+      "teamStatus": "Named starter-dependent source rosters",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Chikorita",
+          "species": [
+            "Typhlosion",
+            "Weavile",
+            "Golbat",
+            "Gengar",
+            "Magnezone",
+            "Alakazam"
+          ]
+        },
+        {
+          "starter": "Cyndaquil",
+          "species": [
+            "Meganium",
+            "Weavile",
+            "Golbat",
+            "Gengar",
+            "Magnezone",
+            "Alakazam"
+          ]
+        },
+        {
+          "starter": "Totodile",
+          "species": [
+            "Feraligatr",
+            "Weavile",
+            "Golbat",
+            "Gengar",
+            "Magnezone",
+            "Alakazam"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Eight Johto badges required for entry. Three floors. Do not infer universal HM requirements from wiki template. Exact puzzle sequence and movement geometry pending."
+  ],
+  "coverage": {
+    "items": "Nine listed pickups",
+    "trainers": "One story rival with three alternative rosters; full move/ability transcription pending"
+  }
+}
