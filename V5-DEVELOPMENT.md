@@ -42,3 +42,7 @@ This branch is an isolated development workspace. Do not merge into main or chan
 ## Checkpoint 0.152
 - Added explicit owned-species positive evidence merge into manual Pokédex flags by exact base name, preserving historical and original-trainer flags. Unmatched forms remain unknown. No automatic OT claims.
 - Added manually selected offline text log keyword review, transient candidate lines and deduplicated reviewed event ledger. No actual game log grammar validated; no automatic tracker updates, network transmission or monitoring. Obtain redacted samples and authorization before expanding.
+
+## Checkpoint 0.153
+- Registered offline log review before restored navigation; expanded browser smoke coverage for synthetic log privacy filtering, reviewed event persistence, and raw-preview reset on reload.
+- Added research implementation queue with source leads and explicit uncertainty. Pending actual redacted log samples, further mechanics verification, and approval for live monitoring.

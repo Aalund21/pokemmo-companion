@@ -271,6 +271,18 @@ async function pokemonWorkflow(page){
  await importWorkflow(page);
  await farmingWorkflow(page);
  await pokemonWorkflow(page);
+ await page.evaluate(()=>go('Settings','Offline log review'));
+ await page.locator('#v5-log-file').setInputFiles({name:'synthetic.log',mimeType:'text/plain',buffer:Buffer.from('Trainer defeated\nwhisper: Alpha private\nBerry watered')});
+ await page.waitForFunction(()=>document.querySelector('#v5-log-status')?.textContent.includes('2 keyword candidates'));
+ assert.ok(!(await page.locator('#content').innerText()).includes('Alpha private'));
+ await page.locator('#v5-log-event [name="label"]').fill('Synthetic reviewed event');
+ await page.locator('#v5-log-event [name="at"]').fill('2020-01-01T12:00');
+ await page.locator('#v5-log-event button').click();
+ assert.equal(await page.evaluate(()=>V().drafts.reviewedLogEventsV5.length),1);
+ await page.reload({waitUntil:'load'});
+ assert.equal(await page.evaluate(()=>sub),'Offline log review');
+ assert.equal(await page.evaluate(()=>V().drafts.reviewedLogEventsV5.length),1);
+ assert.ok((await page.locator('#v5-log-status').innerText()).includes('No selected log'));
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
