@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:fuchsia-city",
+  "region": "Kanto",
+  "name": "Fuchsia City",
+  "source": {
+    "title": "Kanto Fuchsia City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 18",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 15",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 19",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Safari Zone",
+      "direction": "north entrance",
+      "requires": null
+    },
+    {
+      "name": "Fuchsia Gym",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "good-rod",
+      "name": "Good Rod",
+      "kind": "gift",
+      "location": "Fisherman in southeast house",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "strength",
+      "name": "HM - Strength",
+      "kind": "gift",
+      "location": "Warden; exchange Gold Teeth",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Warden's backyard",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Beyond boulder inside Warden's house",
+      "quantity": 1,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "substitute",
+      "name": "TM - Substitute",
+      "kind": "gift",
+      "location": "Man near Poké Mart",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "toxic",
+      "name": "TM - Toxic",
+      "kind": "reward",
+      "location": "Defeat gym leader",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Gym reward; do not duplicate when gym interior added."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Safari Zone Secret House provides Surf according to source; separate area. Gym uses invisible walls. Warden exchange and Move Deleter location recorded; game-specific service rules unverified."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles"
+  }
+}
