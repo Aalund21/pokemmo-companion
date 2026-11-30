@@ -1,14 +1,8 @@
 /* Real browser smoke tests. Synthetic local profile only; no game imports or credentials. */
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
-const root=path.resolve(__dirname,'..');
-const server=http.createServer(async(req,res)=>{
- try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
- if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
- const content=await fs.readFile(file);res.writeHead(200,{'Content-Type':file.endsWith('.js')?'text/javascript':file.endsWith('.html')?'text/html':file.endsWith('.png')?'image/png':'application/octet-stream'});res.end(content)
- }catch{res.writeHead(404).end()}
-});
+const {createServer}=require('../beta-server.cjs');
+const server=createServer();
 // All terrain below is invented solely for the test, not a PokeMMO map.
 async function atlasWorkflow(page){
  const form=k=>page.locator('form[data-atlas-form="'+k+'"]');

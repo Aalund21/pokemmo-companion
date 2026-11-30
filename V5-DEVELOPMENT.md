@@ -80,3 +80,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.164
 - Added Map atlas batch comparison of up to eight unreviewed player-neighborhood samples from one recording against the same bounded map rectangle. Shared tile image reads, sorted recording order, independent candidate results, existing exact-position confirmation and stale map/profile checks. No movement interpolation, automatic location or route inference. Added synthetic regression tests.
+
+## Checkpoint 0.165
+- 0.164 CI passed (46427608445). Added a dependency-free static beta server, Dockerfile, health endpoint, optional shared beta gate required for non-loopback binding, explicit static allowlist, CSP and no-store headers. Existing browser smoke tests now use the intended hosting server. Added HTTP security and access-gate tests and deployment/migration instructions. No Railway deployment, account database or synchronization; no game assets uploaded.
