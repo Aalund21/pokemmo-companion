@@ -19,3 +19,15 @@ test('HUD sample grouping preserves unknown gaps and never creates confirmed bou
  a.equal(r.every(x=>!Object.hasOwn(x,'confirmed')),true);
  a.throws(()=>M.hudRuns([{...s,seconds:3},{...s,seconds:1}],2));
 });
+
+test('regional HUD catalog combines official names and route references without crossing regions',()=>{
+ const species=[{locations:[{region_name:'Unova',location_name:'Chargestone Cave',location_name_full:'Chargestone Cave B1F'},{region_name:'Kanto',location_name:'Route 1'},{region_name:'Unova',location_name:'Mistralton City'}]}];
+ const routes=[{region:'Unova',name:'Route 7',connections:[{name:'Mistralton City'},{region:'Kanto',name:'Pallet Town'}]},{region:'Kanto',name:'Route 1',connections:[]}];
+ const rows=M.hudCatalog('Unova',species,routes,'mistralton city\nPrivate Interior');
+ a.deepEqual(rows.find(x=>x.label==='Mistralton City').sources,['Official encounters','Listed destination','Manual label']);
+ a.ok(rows.some(x=>x.label==='Chargestone Cave B1F'));a.ok(rows.some(x=>x.label==='Private Interior'));a.ok(!rows.some(x=>x.label==='Route 1'||x.label==='Pallet Town'));
+ a.equal(M.hudCandidate(['Mistralton City','CITY'],rows.map(x=>x.label)).status,'Candidate');
+ a.throws(()=>M.hudCatalog('Unknown',species,routes));
+ const many=M.hudCatalog('Unova',[{locations:Array.from({length:150},(_,i)=>({region_name:'Unova',location_name:'Synthetic '+i}))}],[]);
+ a.equal(many.length,150);a.equal(M.hudCandidate(['Synthetic 149','OTHER'],many.map(x=>x.label)).label,'Synthetic 149');
+});
