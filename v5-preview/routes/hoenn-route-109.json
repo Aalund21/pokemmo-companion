@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-109",
+  "region": "Hoenn",
+  "name": "Route 109",
+  "source": {
+    "title": "Hoenn Route 109 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_109",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_109",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 108",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Slateport City",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Shore south of southeastern green umbrella",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Lower half of western blue lounger south of Seashore House",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-beach",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Left half of western green umbrella",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "heart-scale-island",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Island with Mel & Paul; one tile south of Mei as source spells name",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "pearl-beach",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Tile north of elderly NPC with Zigzagoon",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "pearl-island",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "Unoccupied easternmost island",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Shoreline bend northwest of Briney",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "soda-pop",
+      "name": "Soda Pop",
+      "kind": "reward",
+      "location": "Defeat all Seashore House trainers",
+      "quantity": 6,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "soft-sand",
+      "name": "Soft Sand",
+      "kind": "gift",
+      "location": "Girl at southeastern beach",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "water-stone",
+      "name": "Water Stone",
+      "kind": "item",
+      "location": "West of elderly NPC with Zigzagoon",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-109:sailor-huey",
+      "name": "Sailor Huey",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 384,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-109:sailor-edmond",
+      "name": "Sailor Edmond",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 416,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-109:tuber-hailey",
+      "name": "Tuber Hailey",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 52,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-109:tuber-ricky",
+      "name": "Tuber Ricky",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 52,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Briney ferry follows Steven letter delivery per source. Beach is walkable from Slateport; offshore islands require Surf. Seashore House reward and later single Soda Pop purchases reported. Additional trainer cards blocked."
+  ],
+  "coverage": {
+    "items": "Ten source item rows reviewed",
+    "trainers": "Partial: four complete cards retrieved; remaining trainer section inaccessible"
+  }
+}
