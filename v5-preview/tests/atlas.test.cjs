@@ -31,3 +31,8 @@ test('atlas acquisition jumps preserve exact species and area; unmatched officia
  m.encounterZones=[a.encounterZone(m,{key:JSON.stringify(['Unova','Route 1','Grass']),label:'Grass',left:0,right:1,top:0,bottom:1,accessCol:0,accessRow:0},idx)];
  eq(a.huntReference(idx,{speciesId:1}).length,2);eq(a.huntReference(idx,{speciesId:1,area:'Route 1'})[0].rows.map(x=>x.speciesId),[1]);eq(a.huntZones([m],idx,{speciesId:1,area:'Route 10'}),[]);eq(a.huntZones([m],idx,{speciesId:10})[0].rows.map(x=>x.speciesId),[10]);eq(a.destinations([m],[],{kind:'Pickups',query:'Potion',exactLabel:true}).map(x=>x.kind),['Item','Hidden item']);eq(a.destinations([m],[],{kind:'Pickups',query:'Potion'}).length,3);
 });
+
+test('aligned section image composite preserves source pixels and transparent conflicts',()=>{
+ const a=require('node:assert/strict'),A=require('../v5-atlas.js'),plan={grid:{cols:3,rows:2},offsets:[{mapId:'a',col:0,row:0},{mapId:'b',col:1,row:0}]},im=(id,color)=>{const pixels=new Uint8ClampedArray(4*4*4);for(let i=0;i<pixels.length;i+=4)pixels.set([...color,255],i);return {mapId:id,cols:2,rows:2,width:4,height:4,pixels}};
+ const first=im('a',[20,40,60]),second=im('b',[20,40,60]);second.pixels.set([220,40,60,255],0);const r=A.sectionImageComposite(plan,[first,second]);a.deepEqual([r.width,r.height,r.conflicting,r.unobserved],[6,4,1,0]);a.equal(r.pixels[2*4+3],0);a.deepEqual(Array.from(r.pixels.slice(0,4)),[20,40,60,255]);a.throws(()=>A.sectionImageComposite(plan,[first,{...second,cols:1}]));
+});
