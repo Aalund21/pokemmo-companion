@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:ecruteak-city",
+  "region": "Johto",
+  "name": "Ecruteak City",
+  "source": {
+    "title": "Ecruteak City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ecruteak_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries and independently worded notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ecruteak_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 37",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Route 38",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 42",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Burned Tower",
+      "direction": "NW entrance",
+      "requires": null
+    },
+    {
+      "name": "Bell Tower",
+      "direction": "NE approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "bell",
+      "name": "Clear Bell",
+      "kind": "gift",
+      "location": "Dance Theater after Kimono Girl battles",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "dowsing",
+      "name": "Dowsing MCHN",
+      "kind": "gift",
+      "location": "House east of gym",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Near Burned Tower entrance",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "surf",
+      "name": "HM - Surf",
+      "kind": "gift",
+      "location": "Dance Theater after Rocket Grunt",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "NW of Pokémon Center",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "NE district",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "shadow",
+      "name": "TM - Shadow Ball",
+      "kind": "gift",
+      "location": "Morty gym reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "NW of gym",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:ecruteak-city:rocket-grunt",
+      "name": "Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:ecruteak-city:kimono-girl-zuki",
+      "name": "Kimono Girl Zuki",
+      "team": [
+        {
+          "species": "Umbreon",
+          "level": 42
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Dance Theater",
+      "note": "Late-story sequence; verify prerequisites."
+    },
+    {
+      "id": "npc:johto:ecruteak-city:kimono-girl-naoko",
+      "name": "Kimono Girl Naoko",
+      "team": [
+        {
+          "species": "Espeon",
+          "level": 42
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Dance Theater",
+      "note": "Late-story sequence; verify prerequisites."
+    },
+    {
+      "id": "npc:johto:ecruteak-city:kimono-girl-miki",
+      "name": "Kimono Girl Miki",
+      "team": [
+        {
+          "species": "Flareon",
+          "level": 42
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Dance Theater",
+      "note": "Late-story sequence; verify prerequisites."
+    },
+    {
+      "id": "npc:johto:ecruteak-city:kimono-girl-sayo",
+      "name": "Kimono Girl Sayo",
+      "team": [
+        {
+          "species": "Jolteon",
+          "level": 42
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Dance Theater",
+      "note": "Late-story sequence; verify prerequisites."
+    },
+    {
+      "id": "npc:johto:ecruteak-city:kimono-girl-kuni",
+      "name": "Kimono Girl Kuni",
+      "team": [
+        {
+          "species": "Vaporeon",
+          "level": 42
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": false,
+      "teamStatus": "Source-listed species and levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Dance Theater",
+      "note": "Late-story sequence; verify prerequisites."
+    }
+  ],
+  "navigationNotes": [
+    "Burned Tower event reported before Morty returns. Gym dark-path puzzle changes when trainers are defeated; capture initial state."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+  }
+}
