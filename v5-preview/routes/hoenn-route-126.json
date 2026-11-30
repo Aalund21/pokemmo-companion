@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "changes": "Expanded from user-supplied desktop PDF; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -227,7 +227,53 @@
       "listedReward": 1320,
       "rematchListed": true,
       "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 1680
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            }
+          ],
+          "listedReward": 2080
+        }
+      ]
     },
     {
       "id": "npc:hoenn:route-126:swimmer-barry",
@@ -282,6 +328,6 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tile coordinates unknown",
-    "trainers": "Partial: eight initial trainers reviewed; later stages not reviewed"
+    "trainers": "Eight initial trainers and Pablo's two rematch stages reviewed from supplied PDF; other rematch teams not listed."
   }
 }
