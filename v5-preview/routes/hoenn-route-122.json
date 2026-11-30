@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-122",
+  "region": "Hoenn",
+  "name": "Route 122",
+  "source": {
+    "title": "Hoenn Route 122 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_122",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_122",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 121",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 123",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Mt. Pyre",
+      "direction": "southern island entrance",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Two water paths around Mt. Pyre connect the north and south piers. Source prose explicitly lists no route items or trainers. Header lists multiple generic HMs; only Surf supported by route description."
+  ],
+  "coverage": {
+    "items": "Source prose explicitly reports none; gameplay verification pending",
+    "trainers": "Source prose explicitly reports none; gameplay verification pending"
+  }
+}
