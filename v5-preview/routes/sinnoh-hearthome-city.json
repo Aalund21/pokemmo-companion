@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:hearthome-city",
+  "region": "Sinnoh",
+  "name": "Hearthome City",
+  "source": {
+    "title": "Hearthome City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hearthome_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Hearthome_City&oldid=65309",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual records; paraphrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hearthome_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 208",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 209",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 212",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Amity Square",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Tree north of Pokémon Center",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "shell",
+      "name": "Shell Bell",
+      "kind": "gift",
+      "location": "Woman upstairs near Fan Club",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "shadow",
+      "name": "TM - Shadow Claw",
+      "kind": "gift",
+      "location": "Fantina reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:hearthome-city:reporter-kinsey",
+      "name": "Reporter Kinsey",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 880,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "note": "Reported Pokémon Center schedule: Tuesday/Friday; verify."
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:cameraman-tevin",
+      "name": "Cameraman Tevin",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "note": "Reported Pokémon Center schedule: Tuesday/Friday; verify."
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:clown-lee",
+      "name": "Clown Lee",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "note": "Reported Pokémon Center schedule: Saturday/Sunday; verify."
+    }
+  ],
+  "navigationNotes": [
+    "Gym lighting and door choices need initial-state footage. Source says Super Contests not implemented; do not infer original-game contest mechanics."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, gameplay verification pending",
+    "trainers": "Source-listed battles, exact tiles and species unverified"
+  }
+}
