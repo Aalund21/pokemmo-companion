@@ -138,3 +138,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.183
 - 0.181 and 0.182 CI passed. Added trusted operator-only moderation methods for reversible timed account posting restrictions and hidden events, private decision audit, filtering suspended reports/flags, and preserved personal sync and own withdrawal. Synthetic tests added; no public moderator endpoint or live moderation.
+
+## Checkpoint 0.184
+- Added conservative, opt-in notification candidate planning with subscription, freshness, corroboration, concern and expiry checks plus event-key deduplication. Added synthetic tests; no background worker, delivery ledger or real notifications. Corrected HTTP status for community posting restrictions.

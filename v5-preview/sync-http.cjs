@@ -53,7 +53,7 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  const b=route.body?await body(req,route.large?LARGE:SMALL,route.body):null;
  if(!route.body&&(req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0))return send(400,{error:'Unexpected request body'});
  const result=route.run(token,b);send(200,{result});
- }catch(e){const codes={INVALID:400,UNAUTHORIZED:401,NOT_FOUND:404,CONFLICT:409,LIMIT:429,TOO_LARGE:413};const status=codes[e.code]||500;send(status,{error:status===500?'Internal error':e.code==='UNAUTHORIZED'?'Unauthorized':e.message})}finally{if(acquired)inflight--}
+ }catch(e){const codes={INVALID:400,UNAUTHORIZED:401,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,LIMIT:429,TOO_LARGE:413};const status=codes[e.code]||500;send(status,{error:status===500?'Internal error':e.code==='UNAUTHORIZED'?'Unauthorized':e.message})}finally{if(acquired)inflight--}
  });
  // Reject Expect: 100-continue rather than invite a body before authentication.
  server.on('checkContinue',(req,res)=>{res.writeHead(417,{...headers,Connection:'close'});res.end(JSON.stringify({error:'Expect not supported'}))});

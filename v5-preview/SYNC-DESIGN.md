@@ -40,3 +40,6 @@ Stable event identifiers derived from the normalized event key; explicit structu
 
 ## 0.183 operator moderation prototype
 Trusted storage-layer methods only: timed account-wide community posting suspension, timed event hiding, explicit reversal, bounded private decision audit with reasons. Suspensions exclude that account's reports/flags from feed counts, but preserve personal encrypted synchronization and own-report withdrawal. Hidden event IDs cannot be republished while restricted. No moderator API or UI is exposed. Audit retention/appeals and identity controls remain production design work. Expiry is administrative, not game state.
+
+## 0.184 notification eligibility prototype
+Pure opt-in community planner, default conservative requirements: subscribed region/type, observation <=5 minutes old, >=2 distinct reporting accounts, no visible concern flags, consistent known estimated expiry >=2 minutes away. These are provisional notification policy choices, not game rules or proof of accuracy. Deduplicates event keys against caller-provided delivery history and candidate batch; no durable delivery ledger, push provider, scheduled worker or actual notifications. Candidates must be rechecked before dispatch. Maps community moderation FORBIDDEN to HTTP 403.
