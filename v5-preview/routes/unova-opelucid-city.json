@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:opelucid-city",
+  "region": "Unova",
+  "name": "Opelucid City",
+  "source": {
+    "title": "Opelucid City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 9",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 10",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 11",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "South of Center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "knot",
+      "name": "Destiny Knot",
+      "kind": "gift",
+      "location": "Building between gym and Battle House",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Road west of Battle House",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "float",
+      "name": "Float Stone",
+      "kind": "gift",
+      "location": "Drayden house upstairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "ring",
+      "name": "Ring Target",
+      "kind": "gift",
+      "location": "Drayden house upstairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "battery",
+      "name": "Cell Battery",
+      "kind": "gift",
+      "location": "Bach in building east of Drayden; show Charge move",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "master",
+      "name": "Master Ball",
+      "kind": "gift",
+      "location": "Juniper after Legend Badge",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:opelucid-city:ace-trainer-lou",
+      "name": "Ace Trainer Lou",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2184,
+      "rematchListed": null,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Battle House 1F",
+      "note": "Prose says daily repeat, table says no rematch; unresolved."
+    },
+    {
+      "id": "npc:unova:opelucid-city:ace-trainer-eileen",
+      "name": "Ace Trainer Eileen",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 2184,
+      "rematchListed": null,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Battle House 2F",
+      "note": "Prose says daily repeat, table says no rematch; unresolved."
+    }
+  ],
+  "navigationNotes": [
+    "Drayden house story dialogue precedes Iris gym. Draco Meteor tutor reportedly postleague and friendship gated. No repeat timer inferred."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
