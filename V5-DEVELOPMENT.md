@@ -198,3 +198,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.203
 - 0.199–0.201 CI passed; preserved existing 0.202 baseline and plot audit work. Added local restore preflight and explicit review/commit separation, targeted invalid crop/dex checks, storage-change guard and actual browser restore/reload regression. No automatic restore, account connection or deployment.
+
+## Checkpoint 0.204
+- 0.203 CI passed. Added private reusable interior layout evidence registry and individual building associations requiring explicit geometry comparison. Separate timestamped NPC, service, trainer, entrance and cannon/puzzle observations by storyline state. No automatic collision copying, route verification or geometry inference. Synthetic tests. No uploaded recordings, raw images, dialogue or private data committed. User's Mistralton footage sampled locally, including berry plots, exterior paths, interiors, services and post-completion gym; pre-completion cannon/trainer evidence still needed.
