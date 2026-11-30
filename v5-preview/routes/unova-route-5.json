@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-5",
+  "region": "Unova",
+  "name": "Route 5",
+  "source": {
+    "title": "Unova Route 5 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Nimbasa City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Driftveil Drawbridge",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "ball",
+      "name": "Poké Ball",
+      "kind": "hidden",
+      "location": "East of Lois",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "Dark grass above bridge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "SW of Michael",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Fence south side near bridge",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-5:preschooler-sarah",
+      "name": "Preschooler Sarah",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 104,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:preschooler-billy",
+      "name": "Preschooler Billy",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 104,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:baker-jenn",
+      "name": "Baker Jenn",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 840,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:harlequin-paul",
+      "name": "Harlequin Paul",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:dancer-brian",
+      "name": "Dancer Brian",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:artist-horton",
+      "name": "Artist Horton",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1104,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:backpacker-lois",
+      "name": "Backpacker Lois",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:backpacker-micheal",
+      "name": "Backpacker Micheal",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-5:rival-cheren",
+      "name": "Rival Cheren",
+      "team": [
+        {
+          "species": "Tranquill",
+          "level": 24
+        },
+        {
+          "species": "Liepard",
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1976,
+      "rematchListed": false,
+      "teamStatus": "Source-listed starter variants",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Tranquill",
+            "Liepard",
+            "Pansage",
+            "Pignite"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Tranquill",
+            "Liepard",
+            "Pansear",
+            "Dewott"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Tranquill",
+            "Liepard",
+            "Panpour",
+            "Servine"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Drawbridge access reported after Elesa and two preschooler battles; confirm story gate. Trailer NPC buys selected ingredients."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact positions unverified"
+  }
+}
