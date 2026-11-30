@@ -83,3 +83,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.165
 - 0.164 CI passed (46427608445). Added a dependency-free static beta server, Dockerfile, health endpoint, optional shared beta gate required for non-loopback binding, explicit static allowlist, CSP and no-store headers. Existing browser smoke tests now use the intended hosting server. Added HTTP security and access-gate tests and deployment/migration instructions. No Railway deployment, account database or synchronization; no game assets uploaded.
+
+## Checkpoint 0.166
+- Added bounded candidate search across reviewed marked portal pairs in two named map sections on the same floor. Ranks matching terrain diversity/coverage, preserves multiple-offset ambiguity, rejects conflicts, and requires the existing explicit shared-tile review before creating a coordinate bridge. Does not merge images, invent coordinates, or automatically create links. Synthetic unit tests added.

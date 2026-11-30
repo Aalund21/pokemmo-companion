@@ -252,6 +252,26 @@ function sectionOverlap(a,b,first,second,T){
  }
  return {dx,dy,overlap:(right-left)*(bottom-top),agree,unknown,conflicts,differences,status:conflicts?'Conflicting terrain':agree<4?'Insufficient reviewed overlap':'Compatible terrain candidate'};
 }
+// Compare only reviewed, marked portal pairs with matching ordinary terrain.
+// Matching terrain is a candidate, never proof of the same physical tile.
+function sectionCandidates(a,b,T){
+ if(!a||!b||a.id===b.id||norm(a.region)!==norm(b.region)||norm(a.title)!==norm(b.title)||norm(a.floor)!==norm(b.floor))throw Error('Choose different sections of the same named area and floor');
+ const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid),p=g.portals||[],q=h.portals||[];
+ if(p.length*q.length>100)throw Error('Too many marked tile pairs; compare a specific shared tile instead');
+ const rows=[],offsets=new Map();
+ for(const first of p)for(const second of q){
+ const x=g.cells[first.row*g.cols+first.col],y=h.cells[second.row*h.cols+second.col];
+ if(x!==y||!['walk','grass'].includes(x))continue;
+ const key=JSON.stringify([first.col-second.col,first.row-second.row]);
+ let r=offsets.get(key);if(!r){r=sectionOverlap(a,b,first,second,T);offsets.set(key,r)}
+ if(r.status!=='Compatible terrain candidate')continue;
+ const kinds=new Set();for(let row=Math.max(0,r.dy);row<Math.min(g.rows,r.dy+h.rows);row++)for(let col=Math.max(0,r.dx);col<Math.min(g.cols,r.dx+h.cols);col++){const t=g.cells[row*g.cols+col];if(t!=='unknown'&&t===h.cells[(row-r.dy)*h.cols+col-r.dx])kinds.add(t)}
+ rows.push({first:{col:first.col,row:first.row},second:{col:second.col,row:second.row},dx:r.dx,dy:r.dy,agree:r.agree,unknown:r.unknown,overlap:r.overlap,distinctTerrain:kinds.size});
+ }
+ rows.sort((a,b)=>b.distinctTerrain-a.distinctTerrain||b.agree-a.agree||a.unknown-b.unknown);
+ const distinctOffsets=new Set(rows.map(r=>JSON.stringify([r.dx,r.dy]))).size;
+ return {pairs:p.length*q.length,distinctOffsets,status:!rows.length?'No compatible marked pairs':distinctOffsets>1?'Multiple possible offsets — manual review':rows[0].distinctTerrain<2?'Repeated terrain — manual review':'Compatible offset candidate — manual review',candidates:rows.slice(0,20),total:rows.length};
+}
 function makeSectionLinks(a,b,first,second,T,links,note,confirmed,reverse=false){
  if(confirmed!==true||typeof note!=='string'||!note.trim()||note.length>500)throw Error('Confirm the same physical tile in both sections and describe evidence');
  const q=sectionOverlap(a,b,first,second,T);if(q.status!=='Compatible terrain candidate')throw Error('Resolve overlapping terrain conflicts and review at least four matching tiles');
@@ -326,6 +346,6 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
