@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:solaceon-town",
+  "region": "Sinnoh",
+  "name": "Solaceon Town",
+  "source": {
+    "title": "Solaceon Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 209",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Route 210",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Solaceon Ruins",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "history",
+      "name": "Pokémon History",
+      "kind": "gift",
+      "location": "Ruin Maniac in town",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pp",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "Second-last eastern ledge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "NE tree",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:solaceon-town:pok-kid-ariel",
+      "name": "Poké Kid Ariel",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 152,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Source lists Tuesday and Friday; verify schedule."
+    }
+  ],
+  "navigationNotes": [
+    "Breeding service and ruin ledges require separate mapping. Original-game daycare costs and seal mechanics not assumed."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
