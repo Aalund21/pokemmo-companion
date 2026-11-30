@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-24",
+  "region": "Kanto",
+  "name": "Route 24",
+  "source": {
+    "title": "Route 24 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_24",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_24",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Cerulean City",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Route 25",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 4",
+      "direction": "water approach",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Cerulean Cave",
+      "direction": "water approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "beat-up",
+      "name": "TM - Beat Up",
+      "kind": "item",
+      "location": "NW plateau, eastern edge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pecha",
+      "name": "Pecha Berry",
+      "kind": "hidden",
+      "location": "NE plateau, approach from Route 25",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "gift",
+      "location": "Bridge reward after five battles",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-24:bug-catcher-cale",
+      "name": "Bug Catcher Cale",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 120,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "6 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 420
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-24:lass-ali",
+      "name": "Lass Ali",
+      "team": [
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 192,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "6 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 37
+            },
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 33
+            }
+          ],
+          "listedReward": 592
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-24:youngster-timmy",
+      "name": "Youngster Timmy",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "6 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 35
+            }
+          ],
+          "listedReward": 224
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-24:lass-reli",
+      "name": "Lass Reli",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "6 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 576
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-24:camper-ethan",
+      "name": "Camper Ethan",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "6 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 35
+            }
+          ],
+          "listedReward": 700
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-24:team-rocket-grunt",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-24:camper-shane",
+      "name": "Camper Shane",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 280,
+      "rematchListed": true,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-24:rival-gary",
+      "name": "Rival Gary",
+      "team": [
+        {
+          "species": "Rattata",
+          "level": 15
+        },
+        {
+          "species": "Abra",
+          "level": 16
+        },
+        {
+          "species": "Pidgey",
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Squirtle",
+          "species": [
+            "Rattata",
+            "Abra",
+            "Pidgey",
+            "Ivysaur"
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
+          "species": [
+            "Rattata",
+            "Abra",
+            "Pidgey",
+            "Charmeleon"
+          ]
+        },
+        {
+          "starter": "Charmander",
+          "species": [
+            "Rattata",
+            "Abra",
+            "Pidgey",
+            "Wartortle"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Bridge battles, one-way eastern return path, and water access require tile review."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, not exhaustive or game-verified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+  }
+}
