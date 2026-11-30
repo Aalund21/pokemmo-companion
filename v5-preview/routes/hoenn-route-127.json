@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-127",
+  "region": "Hoenn",
+  "name": "Route 127",
+  "source": {
+    "title": "Route 127 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_127",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_127",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mossdeep City",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 126",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 128",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Water route with separate underwater mapping required where applicable. Item and trainer tables inaccessible; no invented Dive portals."
+  ],
+  "coverage": {
+    "items": "Partial source review; fixed item table unavailable",
+    "trainers": "Partial source review; trainer roster unavailable"
+  }
+}
