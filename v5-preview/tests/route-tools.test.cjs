@@ -310,3 +310,11 @@ test('connected section groups compose a chain and reject inconsistent coordinat
  a.throws(()=>A.sectionNetwork([x,{...y,tileGrid:{...y.tileGrid,revision:'new'}},z],links,'a',T,true),/Stale/);
  a.throws(()=>A.sectionNetwork([x,y,z],links,'a',T,false));
 });
+
+test('image overlap search finds signed offsets without portals and rejects repetitive or conflicting evidence',()=>{
+ const a=require('node:assert/strict'),T=require('../v5-tile-path.js'),m=id=>({id,region:'Unova',title:'Town',floor:'1F',tileGrid:{...T.create(5,4),cells:Array(20).fill('walk')}}),x=m('a'),y=m('b'),read=(ox,oy)=>(c,r)=>Array.from({length:48},(_,i)=>(((c+ox)*73856093^(r+oy)*19349663^i*83492791)>>>0)%256);
+ const r=A.sectionImageSearch(x,y,read(0,0),read(2,0),T);a.equal(r.status,'Image overlap candidate — manual review');a.deepEqual([r.candidates[0].dx,r.candidates[0].dy],[2,0]);a.equal(r.candidates[0].error,0);
+ a.equal(A.sectionImageSearch(x,y,()=>Array(48).fill(100),()=>Array(48).fill(100),T).status,'No distinctive compatible overlap');
+ a.equal(A.sectionImageSearch(x,y,()=>null,read(2,0),T).total,0);
+ a.equal(A.sectionImageSearch(x,{...y,tileGrid:{...y.tileGrid,cells:Array(20).fill('blocked')}},read(0,0),read(2,0),T).total,0);
+});
