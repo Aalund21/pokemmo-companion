@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:mahogany-town",
+  "region": "Johto",
+  "name": "Mahogany Town",
+  "source": {
+    "title": "Mahogany Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 42",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 43",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 44",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Team Rocket HQ",
+      "direction": "shop stairs",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "candy",
+      "name": "RageCandyBar",
+      "kind": "item",
+      "location": "East exit salesman; purchase 300",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Paid story event, not a free pickup."
+    },
+    {
+      "id": "snow",
+      "name": "TM - Snowscape",
+      "kind": "gift",
+      "location": "Pryce reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "East exit gated until Rocket Radio Tower event. Souvenir shop changes after HQ clearance; gym ice puzzle requires initial-state footage."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
