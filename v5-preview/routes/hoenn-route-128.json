@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-128",
+  "region": "Hoenn",
+  "name": "Route 128",
+  "source": {
+    "title": "Hoenn Route 128 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_128",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data transcribed from user-supplied desktop-view PDF; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_128",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 127",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 129",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Ever Grande City",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Seafloor Cavern",
+      "direction": "underwater near center",
+      "requires": [
+        "Surf",
+        "Dive"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "heart-scale-east",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Island east of shallow-water ring; southwest notch of rock",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "heart-scale-sw",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "South edge of southwest island, eastern of two tiles",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Rock in eastern underwater area",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Eastern Dive area"
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Rock in isolated underwater patch between rock ring and shallows",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "floor": "Isolated Dive area"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Northern bare island, two tiles east of Ruben's default position",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-128:triathlete-isaiah",
+      "name": "Triathlete Isaiah",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 1440
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 42
+            }
+          ],
+          "listedReward": 1760
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            }
+          ],
+          "listedReward": 2080
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-128:cooltrainer-alexa",
+      "name": "Cooltrainer Alexa",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-128:cooltrainer-ruben",
+      "name": "Cooltrainer Ruben",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1632,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-128:fisherman-wayne",
+      "name": "Fisherman Wayne",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-128:triathlete-katelyn",
+      "name": "Triathlete Katelyn",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 34
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 1440
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 43
+            }
+          ],
+          "listedReward": 1720
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            }
+          ],
+          "listedReward": 2080
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-128:swimmer-harrison",
+      "name": "Swimmer Harrison",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 280,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-128:swimmer-carlee",
+      "name": "Swimmer Carlee",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 280,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Surface and underwater sectors are distinct. Ever Grande City has additional inland access conditions not established by this page.",
+    "PDF includes seasonal encounter rates and horde rows; imported official encounter data remains primary. Seasonal icons and ordinary trainer sprites were not transcribed."
+  ],
+  "coverage": {
+    "items": "Five source-listed hidden pickups reviewed from supplied desktop PDF",
+    "trainers": "Seven initial battles and six rematch stages reviewed; trainer species and exact positions unresolved"
+  }
+}
