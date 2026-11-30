@@ -89,3 +89,7 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.167
 - 0.165 and 0.166 CI passed. Owner video reviewed (2026-11-30; 90.5s, mobile, Mistralton City): six 2x6 beds in three west/east pairs, 72 plot identities. Added opt-in preset and pairwise eastbound north rows / westbound south rows ordering, with fixed-order atlas care-route option. Reported accidental extra west step at middle-left excluded from recommended order. Exact tile distances and turn locations remain unverified; graph requires reviewed soil/access coordinates, no automatic movement or interaction. No video, pixels, private trainer data or source filename committed. Synthetic regression added.
+
+## Checkpoint 0.168
+- 0.167 CI failed at the Mistralton route unit test because city normalization preserves spaces. Corrected comparison to normalize the canonical city string consistently.
+- Added per-map movement evidence audit, separating reviewed position observations from classified-but-unvisited and unknown tiles, surfacing observed blocked/unknown conflicts and nearby unknown review leads. Stale grid revisions excluded. No path interpolation, automatic terrain classification or changes to route permissions. Adjacent observations are not claimed to prove uninterrupted movement. Added regression test. Owner recording visually establishes berry-area layout and preferred order, not exact grid coordinates or every collision tile; no private footage committed.

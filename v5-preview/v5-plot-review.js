@@ -142,7 +142,7 @@ function mistraltonOrder(){
 }
 function mistraltonTargets(targets,plots){
  const by=new Map(plots.map(p=>[p.id,p])),rank=new Map(mistraltonOrder().map((p,i)=>[JSON.stringify([norm(p.patch),norm(p.position)]),i]));
- const seen=new Set();return targets.map(t=>{const p=by.get(t.id),key=p&&JSON.stringify([norm(p.patch),norm(p.position)]);if(!p||norm(p.region)!=='unova'||norm(p.location)!=='mistraltoncity'||!rank.has(key)||seen.has(key))throw Error('Use only distinct mapped Mistralton preset plots for the recorded sweep');seen.add(key);return {target:t,rank:rank.get(key)}}).sort((a,b)=>a.rank-b.rank).map(x=>x.target);
+ const seen=new Set();return targets.map(t=>{const p=by.get(t.id),key=p&&JSON.stringify([norm(p.patch),norm(p.position)]);if(!p||norm(p.region)!=='unova'||norm(p.location)!==norm('Mistralton City')||!rank.has(key)||seen.has(key))throw Error('Use only distinct mapped Mistralton preset plots for the recorded sweep');seen.add(key);return {target:t,rank:rank.get(key)}}).sort((a,b)=>a.rank-b.rank).map(x=>x.target);
 }
 function patchRows(plots,region){
  const groups=new Map();
