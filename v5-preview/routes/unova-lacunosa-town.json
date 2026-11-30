@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:lacunosa-town",
+  "region": "Unova",
+  "name": "Lacunosa Town",
+  "source": {
+    "title": "Unova Lacunosa Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lacunosa_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual records from supplied desktop PDF; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lacunosa_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 12",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 13",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Below grate in northwest town",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Wall near northeast corner",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Executive lives in northeast wall house; appears Sunday nights according to source. One of four listed berries per gift, probabilities and clock basis unknown. Giant Chasm lies northeast but no direct town connection is established. Source also lists Poké Mart and vanity shop."
+  ],
+  "coverage": {
+    "items": "Two fixed hidden pickups and four possible gifts (separate pool)",
+    "trainers": "No trainer section on supplied PDF; completeness unverified"
+  },
+  "randomRewardPools": [
+    {
+      "id": "executive-berry",
+      "kind": "Executive souvenir",
+      "cadence": "Sunday nights (source-listed; clock basis unverified)",
+      "verified": false,
+      "items": [
+        {
+          "name": "Pecha Berry",
+          "rate": null
+        },
+        {
+          "name": "Leppa Berry",
+          "rate": null
+        },
+        {
+          "name": "Lum Berry",
+          "rate": null
+        },
+        {
+          "name": "Bluk Berry",
+          "rate": null
+        }
+      ]
+    }
+  ]
+}
