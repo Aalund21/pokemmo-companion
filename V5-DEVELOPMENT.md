@@ -156,3 +156,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.189
 - 0.187 CI passed. Added strict device-scoped push subscription registration/status/removal, provider-host/key validation and generation-safe invalidation; loopback endpoints and tests. No subscription submitted to real provider or production service. Browser support and security review pending.
+
+## Checkpoint 0.190
+- Added isolated push delivery adapter with minimal generic payload, bounded TTL, simulated status handling and generation-guarded expired subscription cleanup. Integration tests exercise notification worker using fake provider. No actual push transport, credentials, deployment or background worker.
