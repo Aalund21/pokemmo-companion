@@ -257,3 +257,15 @@ test('recording evidence attaches only to confirmed matching directed portal pai
  assert.equal(A.portalCoverage(routes,maps,[attached],T).rows[0].confirmed,1);
  assert.equal(A.portalCoverage(routes,[a,{...b,tileGrid:{...b.tileGrid,revision:'2'}}],[attached],T).rows[0].confirmed,0);
 });
+
+test('through-map audit verifies actual directed internal path independently of listed external requirements',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),make=(id,cells)=>({id,title:id,region:'Unova',tileGrid:{...T.create(cells.length,1),revision:'r',cells,portals:[{col:0,row:0,kind:'Entrance',label:'in'},...(cells.length>1?[{col:cells.length-1,row:0,kind:'Exit',label:'out'}]:[])]}}),a=make('a',['walk']),b=make('b',['walk','cut-tree','walk']),c=make('c',['walk']),maps=[a,b,c],incoming={from:T.portalRef(a,{col:0,row:0}),to:T.portalRef(b,{col:0,row:0}),requires:['Surf']},outgoing={from:T.portalRef(b,{col:2,row:0}),to:T.portalRef(c,{col:0,row:0}),requires:[]},links=[incoming,outgoing],run=(access,m=maps)=>A.auditThrough(m,links,'b',A.portalPairKey(incoming),A.portalPairKey(outgoing),T,access);
+ assert.equal(run([]).localReachable,false);assert.equal(run(['Cut']).localReachable,true);assert.deepEqual(run(['Cut']).missingArrival,['Surf']);assert.equal(run(['Cut','Surf']).requirementsMet,true);
+ assert.throws(()=>run(['Cut'],[a,{...b,tileGrid:{...b.tileGrid,revision:'new'}},c]),/unique/);
+ const split={...b,tileGrid:{...b.tileGrid,cells:['walk','unknown','walk']}};assert.equal(run(['Cut','Surf'],[a,split,c]).localReachable,false);
+});
+test('overlapping section comparison reports conflicts and unknown tiles without merging maps',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),m=(id,cells)=>({id,region:'Unova',title:'A',floor:'1F',tileGrid:{...T.create(3,2),cells}}),a=m('a',['walk','walk','grass','walk','walk','walk']),b=m('b',['walk','grass','walk','walk','unknown','walk']),r=A.sectionOverlap(a,b,{col:1,row:0},{col:0,row:0},T);
+ assert.equal(r.overlap,4);assert.equal(r.agree,3);assert.equal(r.unknown,1);assert.equal(r.conflicts,0);assert.equal(r.status,'Insufficient reviewed overlap');
+ const c=m('c',['blocked','grass','walk','walk','walk','walk']);assert.equal(A.sectionOverlap(a,c,{col:1,row:0},{col:0,row:0},T).conflicts,1);assert.throws(()=>A.sectionOverlap(a,{...b,floor:'2F'},{col:0,row:0},{col:0,row:0},T),/same named area/);
+});

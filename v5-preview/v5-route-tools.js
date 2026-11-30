@@ -215,6 +215,42 @@ function portalCoverage(routes,maps,links,T){
  }
  return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),stale};
 }
-return {transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+// Audit the exact incoming and outgoing directed links for a chosen map, not merely its name.
+function throughPortals(maps,links,mapId,T){
+ const by=new Map(maps.map(m=>[m.id,m])),map=by.get(mapId);if(!map)throw Error('Choose a current map');T.validate(map.tileGrid);
+ const same=(a,b)=>['mapId','col','row','kind','label','revision'].every(k=>(a[k]??null)===(b[k]??null));
+ const valid=l=>{try{return same(T.portalRef(by.get(l.from.mapId),l.from),l.from)&&same(T.portalRef(by.get(l.to.mapId),l.to),l.to)&&Array.isArray(l.requires)}catch{return false}};
+ const incoming=[],outgoing=[],local=[],stale=[];
+ for(const [index,l] of links.entries()){
+  if(l.from?.mapId!==mapId&&l.to?.mapId!==mapId)continue;
+  if(!valid(l)){stale.push(index);continue}
+  if(l.from.mapId===mapId&&l.to.mapId===mapId){if(l.kind&&!['Fly','Teleport','Dig'].includes(l.kind))local.push(l);continue}
+  if(l.kind)continue;
+  const row={index,pair:portalPairKey(l),from:l.from,to:l.to,requires:l.requires.slice()};
+  if(l.to.mapId===mapId)incoming.push(row);if(l.from.mapId===mapId)outgoing.push(row);
+ }
+ return {map,incoming,outgoing,local,stale};
+}
+function auditThrough(maps,links,mapId,inPair,outPair,T,access=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
+ const q=throughPortals(maps,links,mapId,T),a=q.incoming.filter(x=>x.pair===inPair),b=q.outgoing.filter(x=>x.pair===outPair);
+ if(a.length!==1||b.length!==1)throw Error('Choose unique current arrival and departure links');
+ const incoming=a[0],outgoing=b[0],by=new Map(maps.map(m=>[m.id,m])),abilities=m=>new Set((Array.isArray(access)?access:access.byRegion?.[m.region]||[]).map(abilityKey)),missing=(l)=>l.requires.filter(x=>!abilities(by.get(l.from.mapId)).has(abilityKey(x)));
+ const missingArrival=missing(incoming),missingDeparture=missing(outgoing),r=T.multiFind([q.map],q.local,incoming.to,outgoing.from,access,avoidTrainers,avoidEncounters,now);
+ return {incoming,outgoing,missingArrival,missingDeparture,stale:q.stale.length,result:r,localReachable:r.status==='Connected',requirementsMet:!missingArrival.length&&!missingDeparture.length};
+}
+// Compare a proposed shared tile coordinate between two reviewed sections without assuming overlap proves identity.
+function sectionOverlap(a,b,first,second,T){
+ if(!a||!b||a.id===b.id||norm(a.region)!==norm(b.region)||norm(a.title)!==norm(b.title)||norm(a.floor)!==norm(b.floor))throw Error('Choose two different sections of the same named area and floor');
+ const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid),inside=(p,m)=>p&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&p.col>=0&&p.row>=0&&p.col<m.cols&&p.row<m.rows;
+ if(!inside(first,g)||!inside(second,h))throw Error('Choose valid corresponding tile coordinates');
+ const dx=first.col-second.col,dy=first.row-second.row,left=Math.max(0,dx),top=Math.max(0,dy),right=Math.min(g.cols,dx+h.cols),bottom=Math.min(g.rows,dy+h.rows);
+ let agree=0,unknown=0,conflicts=0;const differences=[];
+ for(let row=top;row<bottom;row++)for(let col=left;col<right;col++){
+  const x=g.cells[row*g.cols+col],y=h.cells[(row-dy)*h.cols+col-dx];
+  if(x==='unknown'||y==='unknown')unknown++;else if(x===y)agree++;else{conflicts++;if(differences.length<100)differences.push({first:{col,row,terrain:x},second:{col:col-dx,row:row-dy,terrain:y}})}
+ }
+ return {dx,dy,overlap:(right-left)*(bottom-top),agree,unknown,conflicts,differences,status:conflicts?'Conflicting terrain':agree<4?'Insufficient reviewed overlap':'Compatible terrain candidate'};
+}
+return {throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
