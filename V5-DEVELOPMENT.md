@@ -225,3 +225,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.212
 - Added experimental private cropped-interior image descriptors, up to six examples per reviewed layout and 120 total, comparable aspect ratio gate, 16-block similarity with limited outlier tolerance, and distinct-layout ambiguity rejection. Added local screenshot learning/matching UI; reduced descriptors stored in the trainer draft, no raw images committed. Existing building and storyline association remains explicit; no automatic collision, NPC, or entrance copying. Synthetic regression tests added; CI and actual gameplay validation pending. No deployment or private asset publication.
+
+## Checkpoint 0.213
+- Added explicitly confirmed two-section terrain and image composites with signed tile offsets, unknown-gap coverage, identical integer pixels-per-tile requirement, transparent image conflicts and bounded private PNG/JSON export. Source maps unchanged; no NPC, trainer, portal, path or route transfer and no automatic registration. Fixed stale atlas reconstruction validation cap from 24 to the existing 48 frames. Synthetic regressions added; CI and real footage accuracy pending. No deployment or private asset publication.
