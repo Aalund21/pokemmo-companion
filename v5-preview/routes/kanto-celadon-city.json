@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:celadon-city",
+  "region": "Kanto",
+  "name": "Celadon City",
+  "source": {
+    "title": "Kanto Celadon City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 16",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 7",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Celadon Gym",
+      "direction": "interior",
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "name": "Rocket Game Corner",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Celadon Department Store",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "tea",
+      "name": "Tea",
+      "kind": "gift",
+      "location": "Celadon Condominiums NPC",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "eevee",
+      "name": "Eevee",
+      "kind": "gift",
+      "location": "Rooftop room reached by rear entrance",
+      "quantity": 1,
+      "requires": [],
+      "note": "Source lists level 25; one-time gift."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Tea unlocks Saffron guard gates per source. Erika gym access involves Cut and at least one battle. Rocket Hideout stairs are behind poster switch; actual tile geometry pending. Department store has six levels including roof."
+  ],
+  "coverage": {
+    "items": "Partial: two prose-supported gifts; item table inaccessible",
+    "trainers": "Partial: city trainer coverage not established; gym and hideout separate"
+  }
+}
