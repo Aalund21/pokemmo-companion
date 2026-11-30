@@ -1,0 +1,579 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:twist-mountain",
+  "region": "Unova",
+  "name": "Twist Mountain",
+  "source": {
+    "title": "Twist Mountain — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual reference; independently phrased notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 7",
+      "direction": "western entrance",
+      "requires": null
+    },
+    {
+      "name": "Icirrus City",
+      "direction": "eastern exit",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Puddle by entry",
+      "quantity": null,
+      "requires": null,
+      "floor": "Entrance",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "surf",
+      "name": "HM - Surf",
+      "kind": "gift",
+      "location": "Alder after Cheren",
+      "quantity": null,
+      "requires": null,
+      "floor": "Entrance",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Northern main area",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "revive-west",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Rock in western tunnel",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Southern main area",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "Wall NE of Darrell",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Source marks inaccessible"
+    },
+    {
+      "id": "stardust-east",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Second dirt pile in upper eastern tunnel",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "stardust-main",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "North main area",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Winter"
+    },
+    {
+      "id": "moon",
+      "name": "Moon Stone",
+      "kind": "item",
+      "location": "Eastern upper tunnel behind Heath",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "East middle tier",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "West middle tier",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Western tunnel center",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ether-hidden",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "SW western tunnel",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "NW western tunnel",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "NW of Teppei",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Non-winter"
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Dirt pile near Teppei",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Non-winter"
+    },
+    {
+      "id": "flash-cannon",
+      "name": "TM - Flash Cannon",
+      "kind": "item",
+      "location": "East of Ice Rock",
+      "quantity": null,
+      "requires": null,
+      "floor": "Cold Room",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "substitute",
+      "name": "TM - Substitute",
+      "kind": "item",
+      "location": "West of Jordan",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Winter"
+    },
+    {
+      "id": "metal",
+      "name": "Metal Coat",
+      "kind": "item",
+      "location": "Small eastern chamber",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Winter"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "NE main area",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Winter"
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "East main area",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior",
+      "requirementsUnknown": true,
+      "note": "Winter"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:twist-mountain:hiker-terrell",
+      "name": "Hiker Terrell",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Entrance"
+    },
+    {
+      "id": "npc:unova:twist-mountain:hiker-darrell",
+      "name": "Hiker Darrell",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1056,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:ace-trainer-caroll",
+      "name": "Ace Trainer Caroll",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 2100,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:battle-girl-sharon",
+      "name": "Battle Girl Sharon",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:worker-brand",
+      "name": "Worker Brand",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:worker-heath",
+      "name": "Worker Heath",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:worker-rob",
+      "name": "Worker Rob",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:worker-cairn",
+      "name": "Worker Cairn",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:doctor-hank",
+      "name": "Doctor Hank",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 2040,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:unova:twist-mountain:hiker-neil",
+      "name": "Hiker Neil",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior",
+      "note": "Reported Non-winter access; verify seasonal availability"
+    },
+    {
+      "id": "npc:unova:twist-mountain:black-belt-teppei",
+      "name": "Black Belt Teppei",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior",
+      "note": "Reported Non-winter access; verify seasonal availability"
+    },
+    {
+      "id": "npc:unova:twist-mountain:worker-rich",
+      "name": "Worker Rich",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior",
+      "note": "Reported Non-winter access; verify seasonal availability"
+    },
+    {
+      "id": "npc:unova:twist-mountain:ace-trainer-jordan",
+      "name": "Ace Trainer Jordan",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 2100,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "floor": "Interior",
+      "note": "Reported Winter access; verify seasonal availability"
+    },
+    {
+      "id": "npc:unova:twist-mountain:rival-cheren",
+      "name": "Rival Cheren",
+      "team": [
+        {
+          "species": "Unfezant",
+          "level": 34
+        },
+        {
+          "species": "Liepard",
+          "level": 34
+        },
+        {
+          "species": "Boldore",
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 2736,
+      "rematchListed": false,
+      "teamStatus": "Starter-dependent source-listed sixth battle",
+      "rewardStatus": "Source-listed; verify actual payout",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Unfezant",
+            "Liepard",
+            "Boldore",
+            "Simisage",
+            "Emboar"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Unfezant",
+            "Liepard",
+            "Boldore",
+            "Simisear",
+            "Samurott"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Unfezant",
+            "Liepard",
+            "Boldore",
+            "Simipour",
+            "Serperior"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
