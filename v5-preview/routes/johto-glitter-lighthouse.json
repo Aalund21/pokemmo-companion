@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against complete supplied desktop PDF; corrected Lass Connie team size and confirmed all nine visible cards; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -175,15 +175,11 @@
         {
           "species": null,
           "level": 26
-        },
-        {
-          "species": null,
-          "level": 26
         }
       ],
       "listedReward": 496,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
+      "teamStatus": "Two level-26 slots confirmed from supplied PDF; species unresolved",
       "rewardStatus": "Source-listed reward; actual payout unverified",
       "floor": "4F"
     },
@@ -227,10 +223,19 @@
     }
   ],
   "navigationNotes": [
-    "Layout lists 1F–6F and separate 3F balcony. Source cards visible through Sailor Ernest on 5F; rest of page blocked on follow-up. Exact floor paths not inferred."
+    "Six floors and separate third-floor balcony in source layout. Complete PDF ends after Sailor Ernest; no further trainer cards on source page. Actual floor paths, item locations and story interactions require game verification."
   ],
   "coverage": {
-    "items": "Partial: follow-up item section unavailable",
-    "trainers": "Partial: nine visible cards; remaining cards unreviewed"
-  }
+    "items": "No item section on complete supplied wiki page; actual item absence unconfirmed",
+    "trainers": "All nine source-listed cards across 2F–5F confirmed; none marked rematchable"
+  },
+  "layoutReferences": [
+    "1F",
+    "2F",
+    "3F",
+    "3F Balcony",
+    "4F",
+    "5F",
+    "6F"
+  ]
 }
