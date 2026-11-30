@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:tubeline-bridge",
+  "region": "Unova",
+  "name": "Tubeline Bridge",
+  "source": {
+    "title": "Tubeline Bridge — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Tubeline_Bridge",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Tubeline_Bridge&oldid=65067",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Tubeline_Bridge",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 8",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 9",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "flame",
+      "name": "TM - Flame Charge",
+      "kind": "gift",
+      "location": "Running Battle Girl",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:tubeline-bridge:biker-morgann",
+      "name": "Biker Morgann",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1184,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Source reports Friday night after story encounter; verify schedule."
+    },
+    {
+      "id": "npc:unova:tubeline-bridge:biker-jeremy",
+      "name": "Biker Jeremy",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Source reports Friday night after story encounter; verify schedule."
+    }
+  ],
+  "navigationNotes": [
+    "First visit story dialogue reported. Friday night biker event is a candidate, not a scheduled reminder. Unrelated Pewter City infobox link omitted."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
