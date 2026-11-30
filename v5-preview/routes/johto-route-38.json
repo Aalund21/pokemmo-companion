@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-38",
+  "region": "Johto",
+  "name": "Route 38",
+  "source": {
+    "title": "Johto Route 38 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_38",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records, independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_38",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ecruteak City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 39",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "white",
+      "name": "Wht Apricorn",
+      "kind": "item",
+      "location": "Lower middle path beside fence",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "thunder",
+      "name": "Thunder Stone",
+      "kind": "gift",
+      "location": "Reported Lass Dana phone gift",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "May be inherited original-game mechanic."
+    },
+    {
+      "id": "max",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Grass along south path",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "lax",
+      "name": "Lax Incense",
+      "kind": "item",
+      "location": "Enclosed area",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "hp",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "Flowers inside enclosure",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-38:sailor-harry",
+      "name": "Sailor Harry",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:lass-dana",
+      "name": "Lass Dana",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 368,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:bird-keeper-gail",
+      "name": "Bird Keeper Gail",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:bird-keeper-toby",
+      "name": "Bird Keeper Toby",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:school-kid-chad",
+      "name": "School Kid Chad",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:beauty-valerie",
+      "name": "Beauty Valerie",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:gentleman-coses",
+      "name": "Gentleman Coses",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 2500,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-38:picnicker-sharon",
+      "name": "Picnicker Sharon",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 384,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Northern paths permit both directions; lower middle path favors westbound and southern route eastbound. Record ledge landing tiles separately."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact positions unverified"
+  }
+}
