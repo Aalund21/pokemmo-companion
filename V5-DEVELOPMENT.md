@@ -59,3 +59,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.157
 - 0.156 CI passed (46356907168). Added Settings → Import center: classify archives by central-directory paths, route to existing validators/confirmation/storage, recognize redacted log files, reject mixed structured/private archives without writing. Existing separate importers remain available. Added strict private ZIP local-header consistency validation and corrected stale core error. Browser and unit tests added. No raw data uploaded.
+
+## Checkpoint 0.158
+- Added World → Community callouts: filter reviewed local reports, copy single-line standardized callouts, export only allowlisted event fields, distinguish unknown channel and expiry, and prevent formatting ended/expired reports as active. No remote sharing or automatic in-game chat. Added synthetic unit and browser checks.

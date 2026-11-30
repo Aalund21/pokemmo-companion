@@ -326,6 +326,12 @@ async function pokemonWorkflow(page){
  await page.locator('#v5-smart-import').setInputFiles({name:'mixed.zip',mimeType:'application/zip',buffer:fixtureZip([['info/items.json',[]],['dump_BPE_en.xml',{}]])});
  await page.waitForFunction(()=>document.querySelector('#content [role="status"]')?.textContent.includes('Mixed structured'));
  assert.equal(await page.evaluate(()=>v5Data('items')[0].name),'Smart import item');
+ await page.evaluate(()=>go('World','Community callouts'));
+ assert.ok((await page.locator('#content textarea').first().inputValue()).includes('Expiry unknown'));
+ assert.ok((await page.locator('#content textarea').first().inputValue()).includes('Synthetic sighting'));
+ await page.locator('#v5-callout-filter [name="status"]').selectOption('closed');
+ await page.locator('#v5-callout-filter button').click();
+ assert.equal(await page.locator('#content textarea').count(),0);
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
