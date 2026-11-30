@@ -18,5 +18,33 @@ function rectify(data,w,h,cal,outW,outH){const p=calibration(cal);if(!Number.isI
 function packet(p){if(!p||p.format!=='pokemmo-town-evidence-v1'||!Array.isArray(p.observations)||p.observations.length>500||!Array.isArray(p.transitions)||p.transitions.length>100)throw Error('Invalid private town evidence');const area=text(p.area,100),region=text(p.region,30);const observation=p.observations.map(r=>{if(!terrains.includes(r.terrain)||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<r.start||r.end>86400||!['Visible','Traversed','User confirmed'].includes(r.evidence))throw Error('Invalid terrain evidence');return {section:text(r.section,100),terrain:r.terrain,source:text(r.source,150),start:r.start,end:r.end,evidence:r.evidence,note:text(r.note,300)}});const transitions=p.transitions.map(r=>{if(!['HUD observed','User confirmed'].includes(r.evidence)||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<r.start||r.end>86400)throw Error('Invalid transition evidence');return {from:text(r.from,100),to:text(r.to,100),source:text(r.source,150),start:r.start,end:r.end,evidence:r.evidence,note:text(r.note,300)}});return {format:p.format,region,area,observations:observation,transitions}}
 function hudSample(rows,input){if(!Array.isArray(rows)||rows.length>=1000||input.confirmed!==true||!Number.isFinite(input.seconds)||input.seconds<0||!['CITY','INSIDE','CAVE','OTHER','Unknown'].includes(input.environment))throw Error('Confirm an observed HUD label and timestamp');const label=text(input.label,100),instance=input.instance===undefined||input.instance===''?'':text(input.instance,100);return [...rows.filter(x=>x.seconds!==input.seconds),{seconds:input.seconds,label,environment:input.environment,instance}].sort((a,b)=>a.seconds-b.seconds)}
 function hudBoundary(rows,first,last){if(!Array.isArray(rows)||!Number.isFinite(first)||!Number.isFinite(last)||first<0||last<first)throw Error('Invalid HUD review range');const selected=rows.filter(r=>r.seconds>=first&&r.seconds<=last),keys=new Set(selected.filter(r=>r.environment!=='Unknown').map(r=>JSON.stringify([r.label,r.environment,r.instance])));return {blocked:keys.size>1,reviewed:selected.length,meaning:keys.size>1?'Different reviewed area labels or building instances':'No conflicting reviewed labels; unreviewed intervals remain unknown'};}
-return {terrains,calibration,project,groundSize,rectify,packet,hudSample,hudBoundary};
+// OCR is advisory only: exact allowlisted area and explicit environment tokens.
+const hudKey=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+function hudLabels(raw){
+ if(typeof raw!=='string'||raw.length>12000)throw Error('Enter known area labels, one per line');
+ const labels=[...new Set(raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>text(s,100)))];
+ if(!labels.length||labels.length>100||new Set(labels.map(hudKey)).size!==labels.length)throw Error('Enter 1–100 distinct known area labels');
+ return labels;
+}
+function hudCandidate(lines,labels){
+ if(!Array.isArray(lines)||lines.length>200||!Array.isArray(labels)||!labels.length||labels.length>100)throw Error('Invalid HUD candidate input');
+ const normalized=lines.filter(s=>typeof s==='string'&&s.length<=200).flatMap(s=>s.split(/\r?\n/)).map(hudKey).filter(Boolean);
+ const matches=labels.filter(l=>normalized.includes(hudKey(l)));
+ const kinds=['CITY','INSIDE','CAVE','OTHER'].filter(k=>normalized.includes(k.toLowerCase()));
+ if(matches.length!==1||kinds.length!==1)return {status:matches.length>1||kinds.length>1?'Ambiguous':'Unknown'};
+ return {status:'Candidate',label:matches[0],environment:kinds[0]};
+}
+function hudRuns(samples,interval){
+ if(!Array.isArray(samples)||samples.length>40||!Number.isFinite(interval)||interval<.5||interval>60)throw Error('Invalid HUD samples');
+ const runs=[];let current=null,previous=-1;
+ for(const s of samples){
+  if(!Number.isFinite(s.seconds)||s.seconds<0||s.seconds<=previous||!['Candidate','Ambiguous','Unknown'].includes(s.status))throw Error('Invalid ordered HUD samples');
+  const key=s.status==='Candidate'?JSON.stringify([text(s.label,100),s.environment]):s.status;
+  if(s.status==='Candidate'&&!['CITY','INSIDE','CAVE','OTHER'].includes(s.environment))throw Error('Invalid HUD environment');
+  if(!current||current.key!==key||s.seconds-previous>interval+.05){current={key,status:s.status,first:s.seconds,last:s.seconds,count:1,...(s.status==='Candidate'?{label:s.label,environment:s.environment}:{})};runs.push(current)}else{current.last=s.seconds;current.count++}
+  previous=s.seconds;
+ }
+ return runs.map(({key,...r})=>r);
+}
+return {terrains,calibration,project,groundSize,rectify,packet,hudSample,hudBoundary,hudLabels,hudCandidate,hudRuns};
 });
