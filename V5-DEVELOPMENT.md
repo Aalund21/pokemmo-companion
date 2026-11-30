@@ -147,3 +147,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.186
 - Connected reminder schedule storage to isolated HTTP/test client with authenticated metadata retrieval, explicit CAS replacement/cancellation, due list and per-device acknowledgment. Added local network integration test including full schedule capacity and account isolation. No live notifications, Railway or production changes.
+
+## Checkpoint 0.187
+- 0.185 and 0.186 CI passed. Added persistent per-device opt-in and transactional notification dispatch claims, expiry, bounded retries, provider acceptance deduplication and recheck for revoked devices/cancelled schedules. Synthetic tests, no actual push subscriptions or delivery.

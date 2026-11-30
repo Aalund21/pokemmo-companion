@@ -49,3 +49,6 @@ Explicit selected calendar entries (Watering, Harvest, Personal resets, Battles,
 
 ## 0.186 reminder loopback transport
 Local-only authenticated schedule read/replacement, due reminder list and explicit actual-delivery acknowledgment; capped 64 KiB schedule request size and strict schemas. Client-side validation and backend CAS protect against stale cancellation/replacement. Full 200-entry test. This is transport for schedule metadata only, not web push or automatic delivery; no browser permission changes.
+
+## 0.187 durable personal dispatch claims
+Per-device explicit opt-in, transactional short leases, three-attempt cap, exponential minute backoff, expiry, accepted-provider deduplication and immediate pre-send recheck against current version, device authorization, receipt and opt-in. No push endpoint or provider exists yet. Provider acceptance is not proof of device display; pending reminder receipt remains independent. A crash or ambiguous provider response can cause duplicate delivery; this is bounded at-least-once attempt behavior, not exactly-once delivery. Schedule/opt-out races after pre-send recheck remain possible. Trusted worker methods only, no dispatch HTTP route.
