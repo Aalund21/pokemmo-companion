@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:eterna-city",
+  "region": "Sinnoh",
+  "name": "Eterna City",
+  "source": {
+    "title": "Eterna City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Eterna_City&oldid=66147",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 205",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 211",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 206",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "bike",
+      "name": "Bicycle",
+      "kind": "gift",
+      "location": "Cycle shop after owner rescue",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "plate",
+      "name": "Draco Plate",
+      "kind": "hidden",
+      "location": "Statue vicinity",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "cut",
+      "name": "HM - Cut",
+      "kind": "gift",
+      "location": "Cynthia",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "moon",
+      "name": "Moon Stone",
+      "kind": "hidden",
+      "location": "Far NE",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Behind gym",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "grass-knot",
+      "name": "TM - Grass Knot",
+      "kind": "gift",
+      "location": "Gardenia reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "recycle",
+      "name": "TM - Recycle",
+      "kind": "gift",
+      "location": "Condominium resident",
+      "quantity": 1,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "retaliate",
+      "name": "TM - Retaliate",
+      "kind": "item",
+      "location": "NE tree",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "togepi",
+      "name": "Togepi Egg",
+      "kind": "gift",
+      "location": "Cynthia near cycle shop",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:eterna-city:interviewers-roxy-oli",
+      "name": "Interviewers Roxy & Oli",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 3312,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Source lists Mon/Tue/Sat/Sun; verify schedule."
+    }
+  ],
+  "navigationNotes": [
+    "Exp. Share at south gate already recorded under Route 206; retain one checkpoint, not duplicate. Galactic building requires Cut; cycle shop reward follows rescue. Gym and headquarters need separate maps."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact positions unverified"
+  }
+}
