@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-108",
+  "region": "Hoenn",
+  "name": "Route 108",
+  "source": {
+    "title": "Hoenn Route 108 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_108",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_108",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 107",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 109",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Abandoned Ship",
+      "direction": "central entrance",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Lone rock on small land patch southeast of ship near Tara",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Exterior east of ship near Carolina and Cory",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Abandoned Ship is a separate interior; outdoor approaches use Surf. Only two item rows visible before access error."
+  ],
+  "coverage": {
+    "items": "Partial: two visible rows; remainder not reviewed",
+    "trainers": "Partial: trainer table blocked"
+  }
+}
