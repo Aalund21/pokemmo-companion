@@ -142,3 +142,8 @@ test('bed frame crops classify twelve plots independently and abstain without co
  assert.equal(A.bedFrameSuggestions(region,'horizontal',()=>sig(20),templates.slice(0,1))[0].plant.value,'Unknown');
  assert.equal(A.identity('moisture','wet').key,'Wet');assert.throws(()=>A.bedFrameCrops([0,0,.06,.2]),/whole bed/);
 });
+
+test('official berry identities include unpriced items and reject non-berries or ambiguous names',()=>{
+ const assert=require('node:assert/strict'),items=[{id:100,name:'Oran Berry'},{id:101,name:'Rare Berry'},{id:102,name:'Potion'}];
+ assert.equal(A.identity('berry','Rare Berry',[],items).itemId,101);assert.equal(A.identity('berry','100',[],items).label,'Oran Berry');assert.equal(A.identity('berry','Unknown',[],items).key,'Unknown');assert.throws(()=>A.identity('berry','Potion',[],items),/official item/);assert.throws(()=>A.identity('berry','Oran Berry',[],[...items,{id:103,name:'Oran Berry'}]),/official item/);
+});

@@ -35,3 +35,15 @@ test('whole-bed video assignment is atomic, supports flipped numbering and per-p
  assert.throws(()=>P.assignBedFrame(result,reviews,frame,input,R,20000),/already assigned/);
  assert.throws(()=>P.assignBedFrame(data,reviews,frame,{...input,confirmed:false},R,20000),/Confirm/);
 });
+
+test('reviewed berry identity is opt-in and validated against exact current items',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-plot-review.js'),crop=[0,0,.1,.1],stage={identity:{kind:'plant',key:'Growing'},method:'Manual review',sessionId:'s',seconds:2,crop,reviewedAt:10000},berry={...stage,identity:{kind:'berry',key:'7',itemId:7,label:'Oran Berry'}},data={plots:[{id:'p'}],observations:[]},input={reviewKey:P.videoKey(stage),plotId:'p',cycle:'c',berry:'Unknown',recordingStart:1000,session:'s',event:'e',confirmed:true,useBerry:true,items:[{id:7,name:'Oran Berry'}]};
+ const r=P.fromVideo(data,[stage,berry],input,20000).observations[0];assert.equal(r.berry,'Oran Berry');assert.equal(r.video.berry.itemId,7);
+ assert.throws(()=>P.fromVideo(data,[stage,berry],{...input,berry:'Chesto Berry'},20000),/conflicts/);assert.throws(()=>P.fromVideo(data,[stage,berry],{...input,items:[]},20000),/catalog/);
+});
+test('growth history and inspection priorities do not infer actual actions or deadlines',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-plot-review.js'),S=require('../v5-berry-schedule.js'),H=3600000,now=100*H,data={plots:[{id:'a',region:'Unova',location:'A',patch:'B',position:'1'},{id:'b',region:'Unova',location:'A',patch:'B',position:'2'}],observations:[{plotId:'a',cycle:'c',at:now-10*H,stage:'Growing',moisture:'Dry',berry:'Oran Berry'},{plotId:'a',cycle:'c',at:now-H,stage:'Mature',moisture:'Moist',berry:'Oran Berry'}],care:[{plotId:'a',cycle:'c',at:now-20*H,kind:'Plant'}]};
+ const r=P.plotHistory(data,'a','c');assert.equal(r.firstMatureHours,19);assert.equal(r.transitions[0].hours,9);assert.equal(r.care.length,1);
+ assert.equal(P.carePriorities(data,{now})[0].priority,0);assert.match(P.carePriorities(data,{now,staleHours:.5})[0].advice,/stale/);
+ assert.equal(P.nextInspectionWindow(Array(7).fill(''),now,15,S),null);assert.equal(P.nextInspectionWindow(Array(7).fill('00:00-24:00'),now,15,S).start,now);
+});

@@ -73,10 +73,16 @@ function opaqueTerrainSignature(rgba){
 function applyTerrainCandidates(grid,scan,selected,edit){
  if(!Array.isArray(selected)||new Set(selected).size!==selected.length||selected.length>400)throw Error('Invalid reviewed selection');let next=grid;for(const i of selected){if(!Number.isInteger(i)||!scan.candidates[i])throw Error('Unknown candidate');const c=scan.candidates[i];if(next.cells[c.row*next.cols+c.col]!=='unknown')throw Error('Terrain has changed; rescan');next=edit(next,{col:c.col,row:c.row},c.label)}return next;
 }
-function identity(kind,raw,species=[]){
+function identity(kind,raw,species=[],items=[]){
  const norm=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),v=String(raw??'').trim();
  if(!v||v.length>200)throw Error('Enter a valid observation identity');
  if(kind==='label'){if(v.length>100)throw Error('Label is too long');return {kind,key:v,label:v,input:v}}
+ if(kind==='berry'){
+  if(norm(v)==='unknown')return {kind,key:'Unknown',label:'Unknown',input:'Unknown'};
+  const hits=items.filter(x=>Number.isSafeInteger(x.id)&&x.id>=0&&typeof x.name==='string'&&/ Berry$/i.test(x.name)&&(String(x.id)===v||norm(x.name)===norm(v)));
+  if(hits.length!==1)throw Error('Use an exact berry name or ID from the imported official item catalog, or Unknown');
+  const x=hits[0];return {kind,key:String(x.id),label:x.name,input:String(x.id),itemId:x.id};
+ }
  if(kind==='species'){const matches=species.filter(p=>String(p.id)===v||norm(p.name)===norm(v));if(matches.length!==1)throw Error('Use an exact species name or official species ID');const p=matches[0];return {kind,key:String(p.id),label:p.name+' (#'+p.id+')',input:String(p.id),speciesId:p.id}}
  if(kind==='appearance'){const parts=v.split('|').map(x=>x.trim());if(parts.length!==3||!parts[0])throw Error('Use species ID or name | form ID or Unknown | Normal, Shiny or Unknown');const p=identity('species',parts[0],species),s=species.find(x=>x.id===p.speciesId),form=norm(parts[1])==='unknown'?null:Number(parts[1]),variant=['Normal','Shiny','Unknown'].find(x=>norm(x)===norm(parts[2]));if(!parts[1]||form!==null&&(!Number.isInteger(form)||!(s.forms||[]).some(x=>x.form_id===form))||!variant)throw Error('Choose a listed form ID or Unknown and a reviewed variant');const label=p.label+' · '+(form===null?'Unknown form':(s.forms.find(x=>x.form_id===form).name||'Form '+form)+' (#'+form+')')+' · '+variant;return {kind,key:JSON.stringify([p.speciesId,form,variant]),label,input:p.speciesId+' | '+(form===null?'Unknown':form)+' | '+variant,speciesId:p.speciesId,form,variant}}
  if(kind==='location'){const parts=v.split('|').map(x=>x.trim());if(parts.length!==2||parts.some(x=>!x))throw Error('Use Region | exact official area name');const hits=new Map();for(const p of species)for(const l of p.locations||[]){const area=l.location_name_full||l.location_name;if(norm(l.region_name)===norm(parts[0])&&(norm(area)===norm(parts[1])||norm(l.location_name)===norm(parts[1])))hits.set(JSON.stringify([l.region_name,area]),{region:l.region_name,area})}if(hits.size!==1)throw Error('Area missing or ambiguous; use exact full name from encounter catalog');const [key,x]=[...hits][0];return {kind,key,label:x.region+' · '+x.area,input:x.region+' | '+x.area,...x}}
@@ -86,8 +92,8 @@ function identity(kind,raw,species=[]){
 function typedTemplates(templates,kind){
  if(!Array.isArray(templates)||templates.length>30)throw Error('Invalid template list');return templates.filter(t=>(t.identity?.kind||'label')===kind).map(t=>({...t,label:t.identity?.label||t.label}));
 }
-function typedReview(input,species,existing=[]){
- const x=identity(input.kind,input.value,species),r=makeReview({...input,label:x.label.slice(0,100)});if(existing.some(o=>o.sessionId===r.sessionId&&o.seconds===r.seconds&&JSON.stringify(o.crop)===JSON.stringify(r.crop)&&(o.identity?.kind||'label')===x.kind))throw Error('This frame, crop and category already has a confirmed observation');
+function typedReview(input,species,existing=[],items=[]){
+ const x=identity(input.kind,input.value,species,items),r=makeReview({...input,label:x.label.slice(0,100)});if(existing.some(o=>o.sessionId===r.sessionId&&o.seconds===r.seconds&&JSON.stringify(o.crop)===JSON.stringify(r.crop)&&(o.identity?.kind||'label')===x.kind))throw Error('This frame, crop and category already has a confirmed observation');
  return {...r,identity:x};
 }
 function reviewSummary(reviews){
@@ -339,7 +345,7 @@ function bedFrameCrops(region,orientation='horizontal'){
 function bedFrameSuggestions(region,orientation,read,templates){
  const cells=bedFrameCrops(region,orientation),out=[];
  for(const cell of cells){const sig=read(cell.crop),result={...cell};
-  for(const kind of ['plant','moisture']){
+  for(const kind of ['plant','moisture','berry']){
    const compatible=templates.filter(t=>t.identity?.kind===kind&&t.identity.key!=='Unknown'&&Array.isArray(t.crop)&&Math.abs(t.crop[2]-cell.crop[2])<=.002&&Math.abs(t.crop[3]-cell.crop[3])<=.002).map(t=>({...t,label:t.identity.key,crop:cell.crop}));
    const r=sig!==null&&new Set(compatible.map(t=>t.label)).size>=2?classify(sig,compatible,cell.crop,.06,.025):null;
    result[kind]={status:r?.status||'Insufficient compatible examples',value:r?.status==='Candidate'?r.candidates[0].label:'Unknown'};

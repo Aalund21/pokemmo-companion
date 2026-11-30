@@ -214,9 +214,20 @@ function fromVideo(data,reviews,input,now=Date.now()){
   if(matches.length!==1||!Number.isFinite(matches[0].reviewedAt)||matches[0].reviewedAt<at)throw Error('Exactly one confirmed moisture observation of the same frame and crop is required');
   moisture=matches[0].identity.key;moistureEvidence={label:moisture,reviewedAt:matches[0].reviewedAt};
  }
- const row=observation({...input,stage:r.identity.key,moisture,at,session:input.session,event:input.event},data.plots,now);
+ let berry=input.berry,berryEvidence=null;
+ if(input.useBerry===true&&r.identity.key!=='Empty'){
+  const matches=reviews.filter(x=>x.identity?.kind==='berry'&&x.method==='Manual review'&&x.sessionId===r.sessionId&&x.seconds===r.seconds&&JSON.stringify(x.crop)===JSON.stringify(r.crop));
+  if(matches.length>1)throw Error('Ambiguous reviewed berry identity');
+  const z=matches[0];if(z&&z.identity.key!=='Unknown'){
+   const hits=(input.items||[]).filter(x=>x.id===z.identity.itemId&&String(x.id)===z.identity.key&&norm(x.name)===norm(z.identity.label)&&/ Berry$/i.test(x.name));
+   if(hits.length!==1||!Number.isFinite(z.reviewedAt)||z.reviewedAt<at)throw Error('Reviewed berry identity is not current in the official item catalog');
+   if(berry&&norm(berry)!=='unknown'&&norm(berry)!==norm(hits[0].name))throw Error('Entered berry conflicts with reviewed identity');
+   berry=hits[0].name;berryEvidence={itemId:hits[0].id,label:berry,reviewedAt:z.reviewedAt};
+  }
+ }
+ const row=observation({...input,berry,stage:r.identity.key,moisture,at,session:input.session,event:input.event},data.plots,now);
  if(data.observations.some(x=>x.plotId===row.plotId&&x.cycle===row.cycle&&x.at===at))throw Error('Plot already has an observation at this time');
- return {...data,observations:append(data.observations,{...row,method:'Reviewed video frame',video:{key,sessionId:r.sessionId,seconds:r.seconds,crop:r.crop.slice(),reviewedAt:r.reviewedAt,recordingStart:start,...(moistureEvidence?{moisture:moistureEvidence}:{})}})};
+ return {...data,observations:append(data.observations,{...row,method:'Reviewed video frame',video:{key,sessionId:r.sessionId,seconds:r.seconds,crop:r.crop.slice(),reviewedAt:r.reviewedAt,recordingStart:start,...(moistureEvidence?{moisture:moistureEvidence}:{}),...(berryEvidence?{berry:berryEvidence}:{})}})};
 }
 function reviewedBedFrame(reviews,frame,R){
  if(!frame||typeof frame.sessionId!=='string'||!frame.sessionId||!Number.isFinite(frame.seconds)||frame.seconds<0)throw Error('Choose a reviewed bed frame');
@@ -246,6 +257,35 @@ function assignBedFrame(data,reviews,frame,input,R,now=Date.now()){
  }
  return next;
 }
-return {reviewedBedFrame,assignBedFrame,videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+function plotHistory(data,plotId,cycle){
+ const p=data.plots.find(x=>x.id===plotId);if(!p||typeof cycle!=='string'||!cycle.trim())throw Error('Choose an actual plot and cycle');
+ const rows=data.observations.filter(x=>x.plotId===plotId&&x.cycle===cycle&&Number.isFinite(x.at)).slice().sort((a,b)=>a.at-b.at);
+ const care=(data.care||[]).filter(x=>x.plotId===plotId&&x.cycle===cycle).slice().sort((a,b)=>a.at-b.at);
+ const transitions=[];for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i];if(a.stage!==b.stage||a.moisture!==b.moisture)transitions.push({from:a.at,to:b.at,hours:(b.at-a.at)/3600000,stageFrom:a.stage,stageTo:b.stage,moistureFrom:a.moisture,moistureTo:b.moisture})}
+ const plants=care.filter(x=>x.kind==='Plant'),known=[...new Set(rows.filter(x=>x.berry&&norm(x.berry)!=='unknown').map(x=>norm(x.berry)))];
+ const warnings=[];if(known.length>1)warnings.push('Conflicting berry identities within cycle');
+ if(rows.some((x,i)=>i&&x.at===rows[i-1].at))warnings.push('Multiple observations at the same time');
+ if(plants.length!==1)warnings.push('Actual planting time missing or ambiguous');
+ const maturity=rows.find(x=>x.stage==='Mature'),planted=plants.length===1?plants[0].at:null;
+ return {plot:p,cycle,rows,care,transitions,warnings,firstMatureHours:maturity&&planted!==null&&maturity.at>=planted&&!warnings.length?(maturity.at-planted)/3600000:null};
+}
+function carePriorities(data,{now=Date.now(),staleHours=4}={}){
+ if(!Number.isFinite(now)||!Number.isFinite(staleHours)||staleHours<=0||staleHours>168)throw Error('Choose an inspection freshness interval from above zero to 168 hours');
+ const latest=new Map();for(const o of data.observations)if(Number.isFinite(o.at)&&o.at<=now&&(!latest.has(o.plotId)||latest.get(o.plotId).at<=o.at))latest.set(o.plotId,o);
+ const closed=new Set([...(data.links||[]),...(data.losses||[])].map(cycleKey));
+ return data.plots.map(p=>{
+  const o=latest.get(p.id),age=o?(now-o.at)/3600000:null,old=o&&age>=staleHours,done=o&&closed.has(cycleKey(o));let priority=5,advice='Inspect plot; no observation';
+  if(done){priority=6;advice='Recorded closed cycle; inspect before replanting'}
+  else if(o){if(old){priority=1;advice='Recheck stale observation before acting'}else if(o.stage==='Mature'){priority=0;advice='Check maturity and harvest if ready'}else if(o.stage==='Withered'){priority=2;advice='Inspect crop; confirm outcome separately'}else if(o.stage==='Empty'){priority=6;advice='Check empty plot before planting'}else if(o.moisture==='Dry'){priority=0;advice='Inspect dry soil and water if needed'}else if(o.moisture==='Flooded'||o.moisture==='Wet'){priority=3;advice='Inspect moisture; avoid assuming water is needed'}else if(o.moisture==='Unknown'||o.stage==='Unknown'){priority=2;advice='Check unknown growth or moisture'}else{priority=4;advice='Continue scheduled inspections'}}
+  return {plotId:p.id,label:p.region+' · '+p.location+' · '+p.patch+' / '+p.position,cycle:o?.cycle||null,stage:o?.stage||'Unknown',moisture:o?.moisture||'Unknown',berry:o?.berry||'Unknown',at:o?.at??null,age,priority,advice};
+ }).sort((a,b)=>a.priority-b.priority||(b.age??Infinity)-(a.age??Infinity)||a.label.localeCompare(b.label));
+}
+function nextInspectionWindow(week,now,duration,S){
+ if(!Number.isFinite(now)||!Number.isInteger(duration)||duration<1||duration>120)throw Error('Invalid inspection duration');
+ const w=S.availability(week),start=Math.ceil(now/60000)*60000;
+ for(let t=start;t<start+7*86400000;t+=60000){if(!S.active(t,w))continue;let ok=true;for(let m=1;m<duration;m++)if(!S.active(t+m*60000,w)){ok=false;break}if(ok)return {start:t,end:t+duration*60000}}
+ return null;
+}
+return {plotHistory,carePriorities,nextInspectionWindow,reviewedBedFrame,assignBedFrame,videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;
