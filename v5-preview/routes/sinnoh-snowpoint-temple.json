@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:snowpoint-temple",
+  "region": "Sinnoh",
+  "name": "Snowpoint Temple",
+  "source": {
+    "title": "Sinnoh Snowpoint Temple — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Snowpoint_Temple",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Snowpoint_Temple&oldid=65895",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Snowpoint_Temple",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Snowpoint City",
+      "direction": "entrance",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "Near southeast corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Rock between stairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "B3F"
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "South side of chamber",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "B4F"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Six floors: 1F and B1F–B5F. Ice sliding puzzles; exact movement and portal coordinates unknown. Source explicitly notes Regigigas unavailable in PokeMMO while ruins remain explorable; do not schedule legendary encounter."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles"
+  }
+}
