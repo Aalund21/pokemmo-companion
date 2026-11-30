@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:cerulean-city",
+  "region": "Kanto",
+  "name": "Cerulean City",
+  "source": {
+    "title": "Cerulean City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual reference; independently phrased notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 24",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 4",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 9",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 5",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "bicycle",
+      "name": "Bicycle",
+      "kind": "gift",
+      "location": "Bike shop; voucher exchange",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "powder",
+      "name": "Powder Jar",
+      "kind": "gift",
+      "location": "Eastern house",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Back exit of northwest house",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "dig",
+      "name": "TM - Dig",
+      "kind": "item",
+      "location": "Rocket battle behind northern house",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "softboiled",
+      "name": "TM - Softboiled",
+      "kind": "gift",
+      "location": "Across city water",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "water-pulse",
+      "name": "TM - Water Pulse",
+      "kind": "gift",
+      "location": "Misty gym reward",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:cerulean-city:team-rocket-grunt",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed; verify actual payout"
+    }
+  ],
+  "navigationNotes": [
+    "Bike voucher from Vermilion; confirm exchange. Gym pool walkways and crafting service require independent markers."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
