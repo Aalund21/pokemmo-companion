@@ -105,7 +105,7 @@ function sectionImageComposite(plan,images){
 }
 function validateReconstruction(m){
  const q=m.reconstruction;if(q===undefined)return null;
- if(!q||q.method!=='Reviewed gameplay mosaic'||typeof q.revision!=='string'||!q.revision||q.revision.length>120||!Number.isInteger(q.frameCount)||q.frameCount<2||q.frameCount>24||!Array.isArray(q.frameTimes)||q.frameTimes.length!==q.frameCount||q.frameTimes.some(x=>!Number.isFinite(x)||x<0)||new Set(q.frameTimes).size!==q.frameCount)throw Error('Invalid reconstruction provenance');
+ if(!q||q.method!=='Reviewed gameplay mosaic'||typeof q.revision!=='string'||!q.revision||q.revision.length>120||!Number.isInteger(q.frameCount)||q.frameCount<2||q.frameCount>48||!Array.isArray(q.frameTimes)||q.frameTimes.length!==q.frameCount||q.frameTimes.some(x=>!Number.isFinite(x)||x<0)||new Set(q.frameTimes).size!==q.frameCount)throw Error('Invalid reconstruction provenance');
  const c=q.calibration;
  if(!c||![c.tileWidth,c.tileHeight,c.left,c.top,c.cols,c.rows].every(Number.isInteger)||c.tileWidth<3||c.tileHeight<3||c.left<0||c.top<0||c.cols<1||c.rows<1||c.cols>200||c.rows>200||c.cols*c.rows>20000||c.cols*c.tileWidth!==m.width||c.rows*c.tileHeight!==m.height||m.width*m.height>2500000)throw Error('Invalid reconstruction calibration');
  if(!Array.isArray(q.coverage)||q.coverage.length!==c.cols*c.rows||q.coverage.some(x=>!Number.isFinite(x)||x<0||x>1))throw Error('Invalid reconstruction coverage');
