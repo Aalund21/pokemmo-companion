@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:cinnabar-island",
+  "region": "Kanto",
+  "name": "Cinnabar Island",
+  "source": {
+    "title": "Kanto Cinnabar Island — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Island",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Cinnabar_Island&oldid=64422",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Island",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 21",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 20",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Pokémon Mansion",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Cinnabar Gym",
+      "direction": "interior; Secret Key required",
+      "requires": null
+    },
+    {
+      "name": "Pokémon Lab",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "fire-blast",
+      "name": "TM - Fire Blast",
+      "kind": "reward",
+      "location": "Defeat Blaine in gym",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Secret Key and gym victory required; avoid duplicate objective when gym interior is added."
+    },
+    {
+      "id": "metronome",
+      "name": "TM - Metronome",
+      "kind": "gift",
+      "location": "Second room of Pokémon Lab",
+      "quantity": 1,
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Recover Secret Key in Pokémon Mansion before gym entry. Lab offers fossil revival and two NPC trades; exact exchange terms not provided. Poké Mart beside Center."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unverified",
+    "trainers": "No city trainer table; Blaine and Mansion battles separate"
+  }
+}
