@@ -46,3 +46,7 @@ This branch is an isolated development workspace. Do not merge into main or chan
 ## Checkpoint 0.153
 - Registered offline log review before restored navigation; expanded browser smoke coverage for synthetic log privacy filtering, reviewed event persistence, and raw-preview reset on reload.
 - Added research implementation queue with source leads and explicit uncertainty. Pending actual redacted log samples, further mechanics verification, and approval for live monitoring.
+
+## Checkpoint 0.154
+- Added Dashboard → Reviewed events: explicitly confirmed historical victories update individual rematch records only if newer; local reports distinguish observation from spawn and unknown expiry; independent manually verified raid reward/recapture intervals feed calendar reminders. No live game access, automatic callout publishing, or presumed raid cooldowns.
+- 0.153 Actions run 46355514099 passed. Added synthetic unit and browser checks for event integration.

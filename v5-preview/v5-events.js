@@ -1,0 +1,28 @@
+/* Explicitly reviewed events; no game access or remote publishing. */
+(function(root,factory){const a=factory();if(typeof module==='object'&&module.exports)module.exports=a;else root.V5Events=a})(globalThis,function(){
+'use strict';
+const H=3600000,REGIONS=['Kanto','Johto','Hoenn','Sinnoh','Unova'],TYPES=['Alpha','Swarm','Phenomenon','Safari','Seasonal','Other'];
+const text=(v,max)=>{const s=String(v??'').trim();if(!s||s.length>max)throw Error('Enter a valid label');return s};
+function time(v,now){const t=typeof v==='number'?v:Date.parse(v);if(!Number.isFinite(t)||t<=0||t>now)throw Error('Observed time must be in the past or now');return t}
+function optional(v,min,max){if(v===null||v===undefined||String(v).trim()==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid interval');return n}
+function victory(records,activities,events,input,now=Date.now()){
+ if(input.confirmed!==true)throw Error('Confirm your own completed victory');const a=activities.find(x=>x.id===input.id);if(!a||!a.eligible||!(/^(npc:|gym:)/.test(a.id))||a.id==='gym:Unova:0')throw Error('Select a registered individual opponent');
+ const at=time(input.at,now),last=Number(records[a.id]?.last)||0;if(at<=last)return {records,events,applied:false,reason:'Existing victory is at the same or a later time; no timer changed'};
+ if(events.length>=2000)throw Error('Event limit reached');
+ const next={...records,[a.id]:{...records[a.id],last:at}};return {records:next,events:[...events,{kind:'victory',id:a.id,at,source:'reviewed personal event'}],applied:true,reason:'Recorded individual victory'};}
+function report(input,now=Date.now()){
+ if(input.confirmed!==true||!TYPES.includes(input.kind)||!REGIONS.includes(input.region))throw Error('Confirm the sighting type and region');
+ const observedAt=time(input.observedAt,now),spawnAt=input.spawnAt?time(input.spawnAt,now):null;if(spawnAt!==null&&spawnAt>observedAt)throw Error('Spawn cannot be after observation');
+ const durationMinutes=optional(input.durationMinutes,1,1440);if(durationMinutes!==null&&spawnAt===null)throw Error('A duration requires a known spawn time');
+ const channel=optional(input.channel,1,999);if(channel!==null&&!Number.isInteger(channel))throw Error('Channel must be a whole number');
+ const label=text(input.label,100),area=text(input.area,120);const expiresAt=spawnAt!==null&&durationMinutes!==null?spawnAt+durationMinutes*60000:null;
+ if(expiresAt!==null&&expiresAt<observedAt)throw Error('Estimated expiry precedes observation');
+ return {kind:input.kind,region:input.region,label,area,channel,observedAt,spawnAt,durationMinutes,expiresAt,endedAt:null,source:'local player report'};}
+function addReport(rows,input,now=Date.now()){const r=report(input,now);if(rows.some(x=>x.kind===r.kind&&x.region===r.region&&x.area===r.area&&x.label===r.label&&x.channel===r.channel&&x.observedAt===r.observedAt))return rows;if(rows.length>=500)throw Error('Report limit reached');return [...rows,{...r,id:JSON.stringify([r.kind,r.region,r.area,r.label,r.channel,r.observedAt])}]}
+function endReport(rows,id,now=Date.now()){if(!rows.some(r=>r.id===id))throw Error('Unknown report');return rows.map(r=>r.id===id&&!r.endedAt?{...r,endedAt:now}:r)}
+function status(r,now=Date.now()){return r.endedAt?'Reported ended':r.expiresAt===null?'Expiry unknown':r.expiresAt<=now?'Past estimated expiry':'Within estimated window'}
+function raid(input,now=Date.now()){if(input.confirmed!==true||!REGIONS.includes(input.region))throw Error('Confirm the raid outcome');const at=time(input.at,now),rewardHours=optional(input.rewardHours,.25,8760),captureHours=optional(input.captureHours,.25,8760);return {boss:text(input.boss,100),region:input.region,area:text(input.area,120),at,rewardHours,captureHours,rewardAt:rewardHours===null?null:at+rewardHours*H,captureAt:captureHours===null?null:at+captureHours*H,source:'user-entered outcome and intervals'}}
+function addRaid(rows,input,now=Date.now()){const r=raid(input,now);if(rows.some(x=>x.boss===r.boss&&x.region===r.region&&x.area===r.area&&x.at===r.at))throw Error('Raid outcome already recorded');if(rows.length>=500)throw Error('Raid history limit reached');return [...rows,r]}
+function raidReminders(rows){const latest=new Map();for(const r of rows){const k=JSON.stringify([r.boss,r.region,r.area]);if(!latest.has(k)||latest.get(k).at<r.at)latest.set(k,r)}return [...latest.entries()].flatMap(([k,r])=>[['rewardAt','Reward eligibility'],['captureAt','Capture eligibility']].filter(([f])=>Number.isFinite(r[f])).map(([f,label])=>({id:'reviewed-raid:'+k+':'+f+':'+r[f],name:r.boss+' — '+label+' (check in game)',at:r[f],cat:'Raids'})))}
+return {REGIONS,TYPES,victory,report,addReport,endReport,status,raid,addRaid,raidReminders};
+});
