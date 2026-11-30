@@ -86,3 +86,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.166
 - Added bounded candidate search across reviewed marked portal pairs in two named map sections on the same floor. Ranks matching terrain diversity/coverage, preserves multiple-offset ambiguity, rejects conflicts, and requires the existing explicit shared-tile review before creating a coordinate bridge. Does not merge images, invent coordinates, or automatically create links. Synthetic unit tests added.
+
+## Checkpoint 0.167
+- 0.165 and 0.166 CI passed. Owner video reviewed (2026-11-30; 90.5s, mobile, Mistralton City): six 2x6 beds in three west/east pairs, 72 plot identities. Added opt-in preset and pairwise eastbound north rows / westbound south rows ordering, with fixed-order atlas care-route option. Reported accidental extra west step at middle-left excluded from recommended order. Exact tile distances and turn locations remain unverified; graph requires reviewed soil/access coordinates, no automatic movement or interaction. No video, pixels, private trainer data or source filename committed. Synthetic regression added.

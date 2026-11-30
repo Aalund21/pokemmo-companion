@@ -127,6 +127,23 @@ function patchPlots(plots,input,idFactory){
  next=addPlot(next,{id:idFactory(),region,location,patch,position});added++}
  return {plots:next,added,existing:rows*columns-added};
 }
+// Mistralton owner-recorded sweep, 2026-11-30. Relative bed names, not calibrated map coordinates.
+const mistraltonBeds=['Northwest','Northeast','Middle west','Middle east','Southwest','Southeast'];
+function mistraltonPreset(plots,confirmed,idFactory){
+ if(confirmed!==true)throw Error('Confirm the six-bed layout before registering');
+ let next=plots.slice(),added=0;for(const patch of mistraltonBeds){const r=patchPlots(next,{region:'Unova',location:'Mistralton City',patch,rows:2,columns:6,confirmed:true},idFactory);next=r.plots;added+=r.added}return {plots:next,added,existing:72-added};
+}
+function mistraltonOrder(){
+ const result=[];for(let pair=0;pair<3;pair++){
+ const west=mistraltonBeds[pair*2],east=mistraltonBeds[pair*2+1];
+ for(const patch of [west,east])for(let col=1;col<=6;col++)result.push({patch,position:'Row 1 / Plot '+col,row:1,col,travel:'East',face:'South'});
+ for(const patch of [east,west])for(let col=6;col>=1;col--)result.push({patch,position:'Row 2 / Plot '+col,row:2,col,travel:'West',face:'North'});
+ }return result;
+}
+function mistraltonTargets(targets,plots){
+ const by=new Map(plots.map(p=>[p.id,p])),rank=new Map(mistraltonOrder().map((p,i)=>[JSON.stringify([norm(p.patch),norm(p.position)]),i]));
+ const seen=new Set();return targets.map(t=>{const p=by.get(t.id),key=p&&JSON.stringify([norm(p.patch),norm(p.position)]);if(!p||norm(p.region)!=='unova'||norm(p.location)!=='mistraltoncity'||!rank.has(key)||seen.has(key))throw Error('Use only distinct mapped Mistralton preset plots for the recorded sweep');seen.add(key);return {target:t,rank:rank.get(key)}}).sort((a,b)=>a.rank-b.rank).map(x=>x.target);
+}
 function patchRows(plots,region){
  const groups=new Map();
  for(const p of plots){if(p.region!==region)continue;const m=/^Row ([1-9]\d*) \/ Plot ([1-9]\d*)$/.exec(p.position);if(!m)continue;const row=Number(m[1]),column=Number(m[2]),key=JSON.stringify([p.region,p.location,p.patch,row]);const g=groups.get(key)||{key,label:p.location+' · '+p.patch+' · Row '+row,plots:[]};g.plots.push({plotId:p.id,column});groups.set(key,g)}
@@ -287,6 +304,6 @@ function nextInspectionWindow(week,now,duration,S,blocked=[]){
  for(let t=start;t+duration*60000<=start+7*86400000;t+=60000){while(i<reserved.length&&reserved[i][1]<=t)i++;if(i<reserved.length&&reserved[i][0]<t+duration*60000)continue;if(!S.active(t,w))continue;let ok=true;for(let m=1;m<duration;m++)if(!S.active(t+m*60000,w)){ok=false;break}if(ok)return {start:t,end:t+duration*60000}}
  return null;
 }
-return {plotHistory,carePriorities,nextInspectionWindow,reviewedBedFrame,assignBedFrame,videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
+return {mistraltonBeds,mistraltonPreset,mistraltonOrder,mistraltonTargets,plotHistory,carePriorities,nextInspectionWindow,reviewedBedFrame,assignBedFrame,videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PlotReview;

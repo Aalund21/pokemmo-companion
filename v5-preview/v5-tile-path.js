@@ -157,7 +157,7 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
  const segments=routeSegments(steps,crossings);
  return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,crossings,completed:targets.length-omitted.length,total:targets.length,terrain:routeTerrain(maps,steps,now),validUntil};
 }
-function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncounters=false,now=Date.now()){
+function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncounters=false,now=Date.now(),fixedOrder=false){
  if(!Array.isArray(targets)||!targets.length||targets.length>200||new Set(targets.map(t=>t.id)).size!==targets.length||targets.some(t=>!t.id||typeof t.label!=='string'||!t.point))throw Error('Choose 1–200 distinct farming stops');
  if(corridor(maps,links,from,to).maps.reduce((n,m)=>n+m.tileGrid.cells.length,0)*targets.length>8000000)throw Error('Large navigation graph: select fewer plots or maps for this visit');
  const route=(a,b)=>multiFind(maps,links,a,b,unlocked,avoid,avoidEncounters,now),finish=route(from,to);
@@ -170,7 +170,7 @@ function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncou
   append(route(current,to),'Final destination');const segments=routeSegments(steps,crossings);
   return {status:omitted.length?'Partial farm route':'Connected',steps,legs,omitted,crossings,segments,completed:targets.length-omitted.length,total:targets.length,validUntil};
  }
- const a=sweep(targets),b=sweep(targets.slice().reverse()),best=b.completed>a.completed||b.completed===a.completed&&b.steps.length<a.steps.length?b:a;
+ const a=sweep(targets);if(fixedOrder===true)return {...a,terrain:routeTerrain(maps,a.steps,now),strategy:'Reviewed fixed plot order'};const b=sweep(targets.slice().reverse()),best=b.completed>a.completed||b.completed===a.completed&&b.steps.length<a.steps.length?b:a;
  return {...best,terrain:routeTerrain(maps,best.steps,now),strategy:'Ordered bed sweep (forward/reverse comparison)'};
 }
 function rectangle(g,input){
