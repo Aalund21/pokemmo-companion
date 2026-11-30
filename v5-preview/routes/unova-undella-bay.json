@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:undella-bay",
+  "region": "Unova",
+  "name": "Undella Bay",
+  "source": {
+    "title": "Unova Undella Bay — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Undella_Bay",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Bay&oldid=65871",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Undella_Bay",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Undella Town",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Western shore",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Western shore",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Northeast of Swimmer Tyra",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:undella-bay:swimmer-bart",
+      "name": "Swimmer Bart",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:undella-bay:swimmer-tim",
+      "name": "Swimmer Tim",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:undella-bay:swimmer-rebecca",
+      "name": "Swimmer Rebecca",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:undella-bay:swimmer-larissa",
+      "name": "Swimmer Larissa",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:undella-bay:swimmer-matt",
+      "name": "Swimmer Matt",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:undella-bay:swimmer-tyra",
+      "name": "Swimmer Tyra",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved from rendered cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Source lists rock, Surf and fishing encounters, plus special phenomena. Unrelated Pewter City header entry omitted as inconsistent with geography."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unknown",
+    "trainers": "Initial trainer cards reviewed; species and later stages unresolved"
+  }
+}
