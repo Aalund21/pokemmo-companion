@@ -27,7 +27,24 @@ async function atlasWorkflow(page){
  const [map]=await waitRows(ms=>ms.length===1);
  await openForm('tileGrid');await form('tileGrid').locator('[name="cols"]').fill('3');await form('tileGrid').locator('[name="rows"]').fill('1');await submit('tileGrid');
  await waitRows(ms=>ms[0]?.tileGrid?.cols===3);
- await edit('walk',0);await edit('cut-tree',1);await edit('walk',2);await edit('start',0);await edit('end',2);
+ // Review actual synthetic positions before classifying just the selected tile.
+ await openForm('movementReview');
+ await form('movementReview').locator('[name="session"]').fill('Synthetic movement');
+ await form('movementReview').locator('[name="points"]').fill('0, 1, 1\n1, 1, 1');
+ await form('movementReview').locator('[name="confirmed"]').check();
+ await submit('movementReview');
+ await openForm('movementTerrain');
+ await form('movementTerrain').locator('[name="pos0"]').check();
+ await form('movementTerrain').locator('[name="terrain"]').selectOption('walk');
+ await form('movementTerrain').locator('[name="confirmed"]').check();
+ await submit('movementTerrain');
+ await waitRows(ms=>ms[0]?.tileGrid?.cells[0]==='walk');
+ assert.deepEqual((await rows())[0].tileGrid.cells,['walk','unknown','unknown']);
+ await page.waitForFunction(()=>!!document.querySelector('#v5-map-canvas svg title')&&document.querySelector('#v5-map-canvas svg').textContent.includes('Reviewed position'));
+ await form('layers').locator('[name="Movement evidence"]').uncheck();await submit('layers');
+ assert.equal(await page.locator('#v5-map-canvas svg').textContent().then(x=>x.includes('Reviewed position')),false);
+ await form('layers').locator('[name="Movement evidence"]').check();await submit('layers');
+ await edit('cut-tree',1);await edit('walk',2);await edit('start',0);await edit('end',2);
  await openForm('crossFind');await form('crossFind').locator('[name="from"]').selectOption(map.id);await form('crossFind').locator('[name="to"]').selectOption(map.id);await submit('crossFind');
  await page.waitForFunction(()=>document.querySelector('[data-vdetails="v5atlas-cross"]')?.textContent.includes('No confirmed cross-map path'));
  await openForm('crossFind');await form('crossFind').getByLabel('Cut available',{exact:true}).check();await submit('crossFind');

@@ -96,3 +96,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.169
 - 0.168 CI passed (46432573820), confirming Mistralton normalization fix. Added atlas movement evidence overlay (reviewed classified/unknown/blocked positions), and explicit batch classification of up to 100 reviewed currently unknown occupied tiles. Requires actual terrain confirmation, never infers ordinary walking from occupation, never interpolates or overrides existing labels, and rejects stale/duplicate evidence. Tests added. No footage, coordinates or live game data uploaded.
+
+## Checkpoint 0.170
+- Added real browser smoke coverage of movement review → explicit selected unknown tile classification → persisted grid (neighboring tiles unchanged), and movement evidence layer toggle. Fixed layer preference whitelist so the toggle is honored. Existing Cut route regression remains in the same workflow. Synthetic evidence only.
