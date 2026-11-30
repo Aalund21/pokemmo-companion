@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:driftveil-city",
+  "region": "Unova",
+  "name": "Driftveil City",
+  "source": {
+    "title": "Driftveil City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Driftveil_City&oldid=66145",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 6",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Driftveil Drawbridge",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Cold Storage",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "shell",
+      "name": "Shell Bell",
+      "kind": "gift",
+      "location": "House SE of Pokémon Center; more than 50 seen",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "sitrus",
+      "name": "Sitrus Berry",
+      "kind": "gift",
+      "location": "Held by trade Basculin Redeye",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "repeat",
+      "name": "Repeat Ball",
+      "kind": "gift",
+      "location": "Pokémon Center upper floor",
+      "quantity": 3,
+      "requires": null
+    },
+    {
+      "id": "heart-hidden",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "SE of sold-out market stall",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "SW market corner via west gate",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "NW narrow path",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "fly",
+      "name": "HM - Fly",
+      "kind": "gift",
+      "location": "Bianca after battle",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "water",
+      "name": "Water Stone",
+      "kind": "item",
+      "location": "Lighthouse offshore",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "expert",
+      "name": "Expert Belt",
+      "kind": "gift",
+      "location": "Market NPC; level 30 Pokémon",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "heart-daily",
+      "name": "Heart Scale",
+      "kind": "gift",
+      "location": "House north of market; requested TM move",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:driftveil-city:motorcyclist-charles",
+      "name": "Motorcyclist Charles",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:driftveil-city:youngster-kyle",
+      "name": "Youngster Kyle",
+      "team": [
+        {
+          "species": null,
+          "level": 65
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Postgame only"
+    },
+    {
+      "id": "npc:unova:driftveil-city:rival-bianca",
+      "name": "Rival Bianca",
+      "team": [
+        {
+          "species": "Herdier",
+          "level": 27
+        },
+        {
+          "species": "Musharna",
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 2204,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Herdier",
+            "Musharna",
+            "Simisear",
+            "Dewott"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Herdier",
+            "Musharna",
+            "Simipour",
+            "Servine"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Herdier",
+            "Musharna",
+            "Simisage",
+            "Pignite"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Market, move tutor and gym separate; confirm Cold Storage storyline gate."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, not exhaustive or game-verified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+  }
+}
