@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:cherrygrove-city",
+  "region": "Johto",
+  "name": "Cherrygrove City",
+  "source": {
+    "title": "Cherrygrove City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 29",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Route 30",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "shoes",
+      "name": "Running Shoes",
+      "kind": "gift",
+      "location": "Guide Gent after tour",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "map-card",
+      "name": "Map Card",
+      "kind": "gift",
+      "location": "Guide Gent near Route 30",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mystic",
+      "name": "Mystic Water",
+      "kind": "gift",
+      "location": "Island NPC",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "nugget-pond",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "East of Pokémon Center via Route 30 pond",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "nugget-cliff",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Cliff north of island",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Rival first battle source lists three starter-dependent variants; keep battle checkpoint unresolved until its existing Route 29/30 placement is compared.",
+    "Tutorial tour and store access need gameplay review."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
