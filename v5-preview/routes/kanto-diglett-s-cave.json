@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:diglett-s-cave",
+  "region": "Kanto",
+  "name": "Diglett's Cave",
+  "source": {
+    "title": "Diglett's Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Diglett%27s_Cave",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Diglett%27s_Cave&oldid=66144",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Diglett%27s_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 2",
+      "direction": "northwest entrance",
+      "requires": null
+    },
+    {
+      "name": "Route 11",
+      "direction": "southeast entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Two separately mapped surface entrances and a B1F tunnel. No fixed item or trainer table in reviewed source. Exact access requirements and collision remain unverified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
