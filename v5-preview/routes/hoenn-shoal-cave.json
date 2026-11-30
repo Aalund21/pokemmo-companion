@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:shoal-cave",
+  "region": "Hoenn",
+  "name": "Shoal Cave",
+  "source": {
+    "title": "Shoal Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Shoal_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Shoal_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 125",
+      "direction": "sea approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "focus-band",
+      "name": "Focus Band",
+      "kind": "gift",
+      "location": "Black Belt before Strength boulder to Ice Room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Low Tide"
+    },
+    {
+      "id": "never-melt-ice-room",
+      "name": "NeverMeltIce",
+      "kind": "item",
+      "location": "Raised area reached by backtracking from Snowscape",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ice Room",
+      "requirementsUnknown": true,
+      "note": "Low Tide"
+    },
+    {
+      "id": "never-melt-ice-b1f",
+      "name": "NeverMeltIce",
+      "kind": "item",
+      "location": "Down ladder next to Shoal Salt",
+      "quantity": 1,
+      "requires": null,
+      "floor": "B1F",
+      "requirementsUnknown": true,
+      "note": "Low Tide"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Beyond left stair on east side",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "High Tide"
+    },
+    {
+      "id": "shoal-salt",
+      "name": "Shoal Salt",
+      "kind": "item",
+      "location": "Four distinct piles",
+      "quantity": 4,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Low Tide; exact individual positions and reset unverified"
+    },
+    {
+      "id": "shoal-shell",
+      "name": "Shoal Shell",
+      "kind": "item",
+      "location": "Four distinct sites",
+      "quantity": 4,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "High Tide; exact individual positions and reset unverified"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "First room above ledge, via second room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "High Tide"
+    },
+    {
+      "id": "tm-snowscape",
+      "name": "TM - Snowscape",
+      "kind": "item",
+      "location": "Ice Room past Black Belt near ledge",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Ice Room",
+      "requirementsUnknown": true,
+      "note": "Low Tide"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Tide changes accessible layout: high tide entrance and inner room; low tide also stairs, lower room and Ice Room. Source describes low-tide Ice Rock for Glaceon. Old man exchanges four Shoal Salt plus four Shoal Shell for Shell Bell; voluntary exchange kept separate. Exact tide timing and repeatability not confirmed."
+  ],
+  "coverage": {
+    "items": "Eight pickup/gift rows, one voluntary exchange separate",
+    "trainers": "No trainer table in reviewed stub"
+  },
+  "exchangeReferences": [
+    {
+      "id": "shell-bell",
+      "name": "Shell Bell",
+      "npc": "Old man",
+      "location": "Entrance",
+      "input": "4 Shoal Salt + 4 Shoal Shell",
+      "outputMinimumSourceListed": 1,
+      "quantityVaries": false,
+      "verifiedInGame": false,
+      "note": "Low Tide per source table; repeatability not confirmed."
+    }
+  ]
+}

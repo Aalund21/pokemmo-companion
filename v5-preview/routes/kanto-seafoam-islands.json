@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:seafoam-islands",
+  "region": "Kanto",
+  "name": "Seafoam Islands",
+  "source": {
+    "title": "Seafoam Islands — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Seafoam_Islands",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Seafoam_Islands",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 20",
+      "direction": "island entrances",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "NW by ladder",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "water-stone-b1f",
+      "name": "Water Stone",
+      "kind": "item",
+      "location": "South center",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Beside Icy Stone",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "South center",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Uppermost of three rocks leading toward B2F on west side",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "king-s-rock",
+      "name": "King's Rock",
+      "kind": "item",
+      "location": "South end",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    },
+    {
+      "id": "water-stone-b4f",
+      "name": "Water Stone",
+      "kind": "hidden",
+      "location": "Westernmost rock beside west ladder",
+      "quantity": null,
+      "requires": null,
+      "floor": "B4F"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Five floors 1F through B4F. Exact current, boulder and ladder paths not established in reviewed text; do not infer all HM icons are required. Separate encounter tables by floor; official local import primary."
+  ],
+  "coverage": {
+    "items": "Seven listed rows, separate Water Stone IDs",
+    "trainers": "No trainer table in reviewed source"
+  }
+}

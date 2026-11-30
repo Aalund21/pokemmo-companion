@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:lake-acuity",
+  "region": "Sinnoh",
+  "name": "Lake Acuity",
+  "source": {
+    "title": "Lake Acuity — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_Acuity",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_Acuity",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Acuity Lakefront",
+      "direction": "lake approach after Icicle Badge",
+      "requires": [
+        "Rock Climb"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-blizzard",
+      "name": "TM - Blizzard",
+      "kind": "item",
+      "location": "NW corner of grass in NE lake area",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Rock Climb access after Candice and Icicle Badge explicitly described for PokeMMO. Lake center cavern; Uxie reference does not establish available capture. Grass, Surf and 5x hordes in source; ignore unrelated template connection."
+  ],
+  "coverage": {
+    "items": "One listed pickup",
+    "trainers": "No trainer table in reviewed source"
+  }
+}

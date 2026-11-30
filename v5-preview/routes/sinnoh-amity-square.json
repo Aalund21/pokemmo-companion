@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:amity-square",
+  "region": "Sinnoh",
+  "name": "Amity Square",
+  "source": {
+    "title": "Amity Square — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Amity_Square",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Amity_Square",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Hearthome City",
+      "direction": "north park approach",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "amulet-coin",
+      "name": "Amulet Coin",
+      "kind": "item",
+      "location": "Northern step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "spooky-plate",
+      "name": "Spooky Plate",
+      "kind": "item",
+      "location": "Teleport puzzle",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "tm-round",
+      "name": "TM - Round",
+      "kind": "item",
+      "location": "NE step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "tm-tail-slap",
+      "name": "TM - Tail Slap",
+      "kind": "item",
+      "location": "Bridge",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Park north of Hearthome; source describes walking with Pokémon. NPC gift of five random berries listed, identities and cadence not stated; keep out of fixed objectives. Source stub; no wild Pokémon listed. Ignore unrelated Pewter City template."
+  ],
+  "coverage": {
+    "items": "Four fixed rows; one unspecified random gift in notes",
+    "trainers": "No trainer table in reviewed stub"
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:desert-resort",
+  "region": "Unova",
+  "name": "Desert Resort",
+  "source": {
+    "title": "Desert Resort — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Desert_Resort",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Desert_Resort",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 4",
+      "direction": "SE entrance",
+      "requires": []
+    },
+    {
+      "name": "Relic Castle",
+      "direction": "north entrances and exit tower",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "blackglasses",
+      "name": "BlackGlasses",
+      "kind": "item",
+      "location": "West of Liz",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "soft-sand",
+      "name": "Soft Sand",
+      "kind": "gift",
+      "location": "Man dressed in black",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "NE desert corner",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "fresh-water",
+      "name": "Fresh Water",
+      "kind": "item",
+      "location": "North of Cybil",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-potion",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "NW of Elaine",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "NW of Super Potion",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "item",
+      "location": "NW desert corner",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "NW of Mylene",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-sand-tomb",
+      "name": "TM - Sand Tomb",
+      "kind": "item",
+      "location": "South of Jaden",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "item",
+      "location": "NW of Gaven",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ragecandybar",
+      "name": "RageCandyBar",
+      "kind": "gift",
+      "location": "Professor Juniper after Ghetsis defeat",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:desert-resort:doctor-jerry",
+      "name": "Doctor Jerry",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1288,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:backpacker-kelsey",
+      "name": "Backpacker Kelsey",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:backpacker-liz",
+      "name": "Backpacker Liz",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:backpacker-nate",
+      "name": "Backpacker Nate",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:psychic-cybil",
+      "name": "Psychic Cybil",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:backpacker-elaine",
+      "name": "Backpacker Elaine",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 552,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:psychic-low",
+      "name": "Psychic Low",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 704,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:pokemon-ranger-mylene",
+      "name": "Pokémon Ranger Mylene",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:pokemon-ranger-jaden",
+      "name": "Pokémon Ranger Jaden",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1288,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:unova:desert-resort:psychic-gaven",
+      "name": "Psychic Gaven",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 736,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Two sandstorm sectors, deep sand, Relic Castle approaches. Source describes Zen Mode Darmanitan statues and RageCandyBar interaction; PokeMMO event availability not verified. Local encounter export primary; 3x hordes and Larvitar lure listed."
+  ],
+  "coverage": {
+    "items": "11 source rows, one conditional gift",
+    "trainers": "Ten initial cards; later teams unreviewed"
+  }
+}

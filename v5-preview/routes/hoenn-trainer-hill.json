@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:trainer-hill",
+  "region": "Hoenn",
+  "name": "Trainer Hill",
+  "source": {
+    "title": "Trainer Hill — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Trainer_Hill",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from supplied PDF, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Trainer_Hill",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 111",
+      "direction": "opposite Winstrate Estate",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Lobby accessible; healing and PC on left, shop counter on right. Wailmer blocks hallway to challenge area; challenge not implemented per supplied PDF. Shop inventory source-listed: Potion, Super Potion, Antidote, Parlyz Heal, Awakening, X Attack, X Special, Dire Hit, X Defend, X Sp. Def, Guard Spec., X Speed and X Accuracy. Purchases are not fixed pickups."
+  ],
+  "coverage": {
+    "items": "Shop inventory in notes; no fixed pickup table",
+    "trainers": "Challenge explicitly unimplemented in source"
+  }
+}

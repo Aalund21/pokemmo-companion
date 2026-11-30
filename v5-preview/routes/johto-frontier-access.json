@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:frontier-access",
+  "region": "Johto",
+  "name": "Frontier Access",
+  "source": {
+    "title": "Frontier Access — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Frontier_Access",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Frontier_Access&oldid=60752",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Frontier_Access",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 40",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Battle Frontier",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Near Hiker NE of entrance",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Hall of Fame gate per source. Move Tutor house with 51 listed possible moves; Battle Point redemption shops and ordinary Mart. No shop stock treated as pickups. No wild Pokémon listed."
+  ],
+  "coverage": {
+    "items": "One listed hidden pickup",
+    "trainers": "No trainer table in reviewed source"
+  }
+}

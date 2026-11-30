@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Selected factual data from supplied PDF, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -24,13 +24,539 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "life-orb",
+      "name": "Life Orb",
+      "kind": "item",
+      "location": "SW corner",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ],
+      "floor": "Exterior"
+    },
+    {
+      "id": "max-elixir-exterior",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "North of grass patch",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "SW corner",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "Interior 1"
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "SE corner",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "Interior 1"
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "NW corner",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "floor": "Interior 1"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "East of second room entrance",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 1"
+    },
+    {
+      "id": "star-piece-interior-1",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Wall north of Full Restore",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 1"
+    },
+    {
+      "id": "ultra-ball-hill",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Hill NW of Krystal and Ray",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash",
+        "Rock Climb"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "ultra-ball-boulders",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Between boulders west of Keenan and Kassandra",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash",
+        "Rock Climb"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Pit west of Keenan and Kassandra",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "flame-plate",
+      "name": "Flame Plate",
+      "kind": "hidden",
+      "location": "Wall at western dead end",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "tm-heat-crash",
+      "name": "TM - Heat Crash",
+      "kind": "item",
+      "location": "South of Stefan and Jasmin",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "iron-ball",
+      "name": "Iron Ball",
+      "kind": "item",
+      "location": "Pit west of Chelsey and Sterling",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "max-revive-iron-ball",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "West of Iron Ball",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Small boulder NE of Abel and Monique",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "max-elixir-interior-2",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "South end of pit NW of Abel and Monique",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash",
+        "Rock Climb"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "NE raised dead-end path",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash",
+        "Rock Climb"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "max-revive-harlan",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "NW of Harlan",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "star-piece-interior-2",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Small boulder NE of Krystal and Ray",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "Pit north of Krystal and Ray",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    },
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "hidden",
+      "location": "Large boulder in NW corner",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Interior 2"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:stark-mountain:dragon-tamer-darien",
+      "name": "Dragon Tamer Darien",
+      "team": [
+        {
+          "species": null,
+          "level": 60
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Exterior"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-keenan",
+      "name": "Ace Trainer Keenan",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 3776,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-kassandra",
+      "name": "Ace Trainer Kassandra",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 3776,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-stefan",
+      "name": "Ace Trainer Stefan",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 61
+        }
+      ],
+      "listedReward": 3904,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-jasmin",
+      "name": "Ace Trainer Jasmin",
+      "team": [
+        {
+          "species": null,
+          "level": 61
+        }
+      ],
+      "listedReward": 3904,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:bird-keeper-krystal",
+      "name": "Bird Keeper Krystal",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 59
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 1888,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:black-belt-ray",
+      "name": "Black Belt Ray",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-abel",
+      "name": "Ace Trainer Abel",
+      "team": [
+        {
+          "species": null,
+          "level": 59
+        },
+        {
+          "species": null,
+          "level": 60
+        }
+      ],
+      "listedReward": 3840,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-monique",
+      "name": "Ace Trainer Monique",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 3776,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:psychic-chelsey",
+      "name": "Psychic Chelsey",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 1888,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:psychic-sterling",
+      "name": "Psychic Sterling",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 1888,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:veteran-harlan",
+      "name": "Veteran Harlan",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 59
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 4720,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:dragon-tamer-kenny",
+      "name": "Dragon Tamer Kenny",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 2736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2"
+    }
+  ],
   "navigationNotes": [
-    "Volcanic caverns at north end of Route 227. Strength and Rock Smash listed for cavern traversal; exterior and three interior sections shown by source layout labels. Heatran mention not proof of current capture availability. Ignore unrelated Pewter City template links."
+    "Four layout sectors: Exterior and Interior 1–3. Strength required for Interior 1 items; Strength and Rock Smash for Interior 2; Rock Climb for selected pickups. Separate encounter tables: outside 54–58, entrance 55–58, inner 56–59, back room 67–70 (ordinary encounters); Rhyperior lure and 5x hordes. PDF ends at Ace Trainer Skylar heading; missing card and subsequent Mars/Jupiter teams, second/third battles not reconstructed. Heatran availability not confirmed."
   ],
   "coverage": {
-    "items": "Partial: follow-up item table denied",
-    "trainers": "Partial: follow-up battle cards denied"
+    "items": "22 visible rows with cumulative area requirements",
+    "trainers": "Partial: 13 complete cards; PDF clipped at Skylar heading, commander and later battles missing"
   }
 }

@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:lake-valor",
+  "region": "Sinnoh",
+  "name": "Lake Valor",
+  "source": {
+    "title": "Lake Valor — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_Valor",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lake_Valor",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Valor Lakefront",
+      "direction": "entrance; Mine Badge and library storyline",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "Exterior NW step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "tm-thunder",
+      "name": "TM - Thunder",
+      "kind": "item",
+      "location": "SE water approach",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:lake-valor:galactic-grunt-a",
+      "name": "Galactic Grunt A",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:lake-valor:galactic-grunt-b",
+      "name": "Galactic Grunt B",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1480,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:lake-valor:galactic-grunt-c",
+      "name": "Galactic Grunt C",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:lake-valor:commander-saturn",
+      "name": "Commander Saturn",
+      "team": [
+        {
+          "species": "Octillery",
+          "level": 36,
+          "moves": [
+            "Octazooka",
+            "Bullet Seed",
+            "Signal Beam",
+            "Aurora Beam"
+          ],
+          "ability": "Sniper",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Bronzong",
+          "level": 35,
+          "moves": [
+            "Grass Knot",
+            "Future Sight",
+            "Gyro Ball",
+            "Stealth Rock"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Kadabra",
+          "level": 36,
+          "moves": [
+            "Energy Ball",
+            "Psybeam",
+            "Shadow Ball",
+            "Recover"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Wide Lens"
+        },
+        {
+          "species": "Toxicroak",
+          "level": 38,
+          "moves": [
+            "Poison Jab",
+            "Drain Punch",
+            "Sucker Punch",
+            "Pursuit"
+          ],
+          "ability": "Dry Skin",
+          "heldItem": "Fighting Gem"
+        }
+      ],
+      "listedReward": 3040,
+      "rematchListed": false,
+      "teamStatus": "Named source team; game verification pending",
+      "rewardStatus": "Source-listed reward; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Cameramen block entry until Mine Badge and Rowan library discussion per source. Saturn storyline battle; Azelf cavern mentioned, no capture objective assumed. Ignore unrelated template connection."
+  ],
+  "coverage": {
+    "items": "Two listed rows",
+    "trainers": "Three distinguishable grunt cards and one named Saturn team"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:glitter-lighthouse",
+  "region": "Johto",
+  "name": "Glitter Lighthouse",
+  "source": {
+    "title": "Glitter Lighthouse — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Glitter_Lighthouse",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Glitter_Lighthouse",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Olivine City",
+      "direction": "lighthouse entrance",
+      "requires": []
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:johto:glitter-lighthouse:gentleman-alfred",
+      "name": "Gentleman Alfred",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 2700,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:sailor-huey",
+      "name": "Sailor Huey",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:bird-keeper-theo",
+      "name": "Bird Keeper Theo",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:sailor-kent",
+      "name": "Sailor Kent",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:bird-keeper-denis",
+      "name": "Bird Keeper Denis",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:gentleman-preston",
+      "name": "Gentleman Preston",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 3100,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:lass-connie",
+      "name": "Lass Connie",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 496,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:sailor-terrell",
+      "name": "Sailor Terrell",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 896,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "5F"
+    },
+    {
+      "id": "npc:johto:glitter-lighthouse:sailor-ernest",
+      "name": "Sailor Ernest",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "5F"
+    }
+  ],
+  "navigationNotes": [
+    "Layout lists 1F–6F and separate 3F balcony. Source cards visible through Sailor Ernest on 5F; rest of page blocked on follow-up. Exact floor paths not inferred."
+  ],
+  "coverage": {
+    "items": "Partial: follow-up item section unavailable",
+    "trainers": "Partial: nine visible cards; remaining cards unreviewed"
+  }
+}

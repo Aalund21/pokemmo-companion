@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Selected factual data from supplied PDF, independently worded; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -33,13 +33,245 @@
       ]
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "sitrus-berry",
+      "name": "Sitrus Berry",
+      "kind": "item",
+      "location": "Berry patch south of building",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "wepear-berry",
+      "name": "Wepear Berry",
+      "kind": "item",
+      "location": "Berry patch south of building",
+      "quantity": 4,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "kelpsy-berry",
+      "name": "Kelpsy Berry",
+      "kind": "item",
+      "location": "Berry patch south of building",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "NW of Honey Tree",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Gap between east wall and trees",
+      "quantity": null,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "item",
+      "location": "NE corner",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "rock-incense",
+      "name": "Rock Incense",
+      "kind": "item",
+      "location": "SE spin-pad area",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "tm-flamethrower",
+      "name": "TM - Flamethrower",
+      "kind": "item",
+      "location": "Beside boiler",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "star-piece-barrel",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Standalone barrel on east side",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "star-piece-gift",
+      "name": "Star Piece",
+      "kind": "gift",
+      "location": "First conversation with Mr. Fuego",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Interior"
+    },
+    {
+      "id": "green-shard",
+      "name": "Green Shard",
+      "kind": "item",
+      "location": "Narrow winding spin-pad passage",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "red-shard",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "Just north of Mr. Fuego",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "Behind blue crate north of first spin tiles",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "blue-shard",
+      "name": "Blue Shard",
+      "kind": "item",
+      "location": "Dead end east of winding passage",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "East of Dillan behind wall",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Dead end NW of Holden",
+      "quantity": null,
+      "requires": null,
+      "floor": "Interior"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:fuego-ironworks:worker-dillan",
+      "name": "Worker Dillan",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:sinnoh:fuego-ironworks:worker-holden",
+      "name": "Worker Holden",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:sinnoh:fuego-ironworks:worker-conrad",
+      "name": "Worker Conrad",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior"
+    }
+  ],
   "navigationNotes": [
-    "West along Route 205 stream using Surf. Interior spin tiles; exact directions not mapped. Mr. Fuego repeatable exchange described: one Star Piece for one shard of each of four colors; kept as note, not a fixed pickup. Ignore unrelated Pewter City template link."
+    "Surf west along Route 205 stream; cross south to northern Floaroma Meadow. Interior spin pads control travel; precise path not established. Mr. Fuego repeatedly trades one Star Piece for one shard of each of four colors; not a random pool or fixed pickup. Exterior berry rows source-listed; regrowth not inferred."
   ],
   "coverage": {
-    "items": "Partial: follow-up item table denied; repeatable exchange prose only",
-    "trainers": "Partial: battle cards inaccessible"
-  }
+    "items": "16 listed rows, two distinct Star Pieces; repeat exchange separate",
+    "trainers": "Three visible cards, no rematches"
+  },
+  "exchangeReferences": [
+    {
+      "id": "four-shards",
+      "name": "Four colored shards",
+      "npc": "Mr. Fuego",
+      "location": "Interior",
+      "input": "1 Star Piece",
+      "outputs": [
+        {
+          "name": "Red Shard",
+          "quantity": 1
+        },
+        {
+          "name": "Blue Shard",
+          "quantity": 1
+        },
+        {
+          "name": "Yellow Shard",
+          "quantity": 1
+        },
+        {
+          "name": "Green Shard",
+          "quantity": 1
+        }
+      ],
+      "repeatable": true,
+      "verifiedInGame": false
+    }
+  ]
 }
