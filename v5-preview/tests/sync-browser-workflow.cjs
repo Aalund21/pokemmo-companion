@@ -20,6 +20,11 @@ await phone.locator('#upload').click();await wait(phone,'409');
 await phone.locator('#review').click();await wait(phone,'Synthetic snapshot reviewed');a.match(await phone.locator('#review-status').textContent(),/matching/);
 await pc.locator('#devices button').click();await wait(pc,'Test device revoked');
 await phone.locator('#refresh').click();await wait(phone,'401');a.equal(await phone.locator('#devices li').count(),0);
+await pc.locator('#invite').click();await wait(pc,'Test invitation generated');const oldInvite=await pc.locator('#invitation').textContent();
+pc.once('dialog',d=>d.accept());await pc.locator('#rotate').click();await wait(pc,'Test credential rotated');a.throws(()=>db.get(seed.token),{code:'UNAUTHORIZED'});
+await phone.locator('#invite-input').fill(oldInvite);await phone.locator('#link').click();await wait(phone,'401');
+pc.once('dialog',d=>d.accept());await pc.locator('#issue-recovery').click();await wait(pc,'Test recovery code generated');const recovery=await pc.locator('#recovery-code').textContent();await phone.locator('#recovery-input').fill(recovery);phone.once('dialog',d=>d.accept());await phone.locator('#recover').click();await wait(phone,'Test account recovered');a.notEqual(await phone.locator('#recovery-code').textContent(),recovery);a.equal(await phone.locator('#recovery-input').inputValue(),'');a.equal(await phone.locator('#devices li').count(),1);
+await pc.locator('#refresh').click();await wait(pc,'401');await phone.locator('#review').click();await wait(phone,'Synthetic snapshot reviewed');a.match(await phone.locator('#review-status').textContent(),/matching.*version 1/);await phone.locator('#clear-secrets').click();a.equal(await phone.locator('#recovery-code').textContent(),'');
 a.equal(await pc.evaluate(()=>localStorage.length+sessionStorage.length),0);a.equal(await phone.evaluate(()=>localStorage.length+sessionStorage.length),0);a.deepEqual(errors,[]);a.deepEqual(outside,[]);
 console.log('Connected browser harness: real independent device enrollment, encrypted CAS conflict, revocation and memory-only credentials passed');
 }finally{await x?.close();await y?.close();await new Promise(r=>server.close(r));db.close();fs.rmSync(dir,{recursive:true,force:true})}}

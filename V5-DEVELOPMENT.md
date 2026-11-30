@@ -171,3 +171,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.194
 - Added real connected browser controls to isolated synthetic harness and two-context Chromium regression (enroll, encrypted upload, stale write rejection, read, revoke, credential storage/network checks). Existing companion offline host unchanged. Tests pending.
+
+## Checkpoint 0.195
+- 0.193 CI passed. Added connected synthetic browser credential rotation, recovery and secret clearing, with actual two-context regression verifying old credentials/invitations are rejected and encrypted progress survives recovery. 0.194 CI still pending at start. No real accounts or production deployment.
