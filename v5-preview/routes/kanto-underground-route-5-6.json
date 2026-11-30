@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:underground-route-5-6",
+  "region": "Kanto",
+  "name": "Underground Route 5-6",
+  "source": {
+    "title": "Kanto Underground Route 5-6 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Underground_Route_5-6",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Underground_Route_5-6",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 5",
+      "direction": "north",
+      "requires": []
+    },
+    {
+      "name": "Route 6",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "hidden",
+      "location": "From north stair landing: two south, one east",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "super-potion",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "West tile at center of first blue band from north",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "awakening",
+      "name": "Awakening",
+      "kind": "hidden",
+      "location": "West edge of broad northern blue band, six tiles north of first red band",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "hidden",
+      "location": "East tile at center of northernmost red band",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "West tile at center of northern red band, five tiles south of last blue line",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ice-heal",
+      "name": "Ice Heal",
+      "kind": "hidden",
+      "location": "East edge, five tiles south of final red line",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "burn-heal",
+      "name": "Burn Heal",
+      "kind": "hidden",
+      "location": "From south stair landing: three north, one west",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "North-south bypass under Saffron before Tea access. No wild encounters per source. Route 5 gate trade exchanges male Nidoran for female Nidoran holding TinyMushroom; not a guaranteed pickup."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles"
+  }
+}
