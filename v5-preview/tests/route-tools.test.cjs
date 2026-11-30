@@ -278,3 +278,10 @@ test('reviewed overlapping section bridges route between coordinate systems and 
 test('movement trace keeps observed gaps and flags directional inconsistencies',()=>{
  const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),m={id:'a',tileGrid:{...T.create(4,1),revision:'r',cells:['west','walk','unknown','walk']}},points=[{seconds:1,col:0,row:0},{seconds:2,col:1,row:0},{seconds:5,col:3,row:0},{seconds:6,col:3,row:0}],r=A.movementTrace(m,'s',points,T);assert.deepEqual([r.adjacent,r.gaps,r.stationary,r.conflicts],[1,1,1,1]);assert.equal(r.transitions[0].direction,'East');assert.equal(r.transitions[1].direction,null);assert.throws(()=>A.movementTrace(m,'s',[points[1],points[0]],T),/chronological/);
 });
+
+test('position reviews, patrol evidence and historical obstacle evidence never infer action completion',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),R=require('../v5-recognition.js'),m={id:'m',tileGrid:{...T.create(3,1),revision:'r',cells:['walk','cut-tree','walk']}},sample=(id,seconds)=>({id,seconds,sessionId:'s'}),a=A.reviewedPosition(m,sample('a',1),{col:0,row:0},true,T),b=A.reviewedPosition(m,sample('b',3),{col:2,row:0},true,T);
+ assert.equal(A.sampleTrace(m,[a,b],'s',T).gaps,1);assert.throws(()=>A.reviewedPosition(m,sample('a',1),{col:0,row:0},false,T),/Confirm/);
+ const patrol=A.trainerPatrol(m,{name:'Trainer',session:'s',confirmed:true,points:[{seconds:1,col:0,row:0,facing:'east',range:1},{seconds:2,col:2,row:0,facing:'unknown',range:0}]},T);assert.equal(patrol.grid.trainers[0].poses.length,2);assert.equal(patrol.grid.trainers[0].defeated,false);assert.equal(m.tileGrid.trainers,undefined);
+ const review=(state,seconds)=>R.typedReview({kind:'obstacle',value:'Cut tree | '+state,seconds,sessionId:'s',reviewedAt:10000,region:[0,0,1,1],status:'Manual'},[]),x=review('Present',1),y=review('Cleared',2),e=A.obstacleEvidence(m,{col:1,row:0},x,y,R,T,true,'Observed Cut');assert.equal(e.terrain,'cut-tree');assert.equal(m.tileGrid.obstacles,undefined);assert.throws(()=>A.obstacleEvidence(m,{col:1,row:0},y,x,R,T,true,'Wrong sequence'),/present then cleared/);
+});

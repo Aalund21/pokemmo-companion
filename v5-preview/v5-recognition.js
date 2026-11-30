@@ -77,6 +77,11 @@ function identity(kind,raw,species=[],items=[]){
  const norm=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),v=String(raw??'').trim();
  if(!v||v.length>200)throw Error('Enter a valid observation identity');
  if(kind==='label'){if(v.length>100)throw Error('Label is too long');return {kind,key:v,label:v,input:v}}
+ if(kind==='obstacle'){
+  const parts=v.split('|').map(x=>x.trim()),types=['Cut tree','Rock Smash rock','Strength boulder','Other blocked terrain'],states=['Present','Cleared','Unknown'],type=types.find(x=>norm(x)===norm(parts[0])),state=states.find(x=>norm(x)===norm(parts[1]));
+  if(parts.length!==2||!type||!state)throw Error('Use obstacle type | Present, Cleared or Unknown');
+  return {kind,key:JSON.stringify([type,state]),label:type+' · '+state,input:type+' | '+state,obstacleType:type,state};
+ }
  if(kind==='item'){
   if(norm(v)==='unknown')return {kind,key:'Unknown',label:'Unknown',input:'Unknown'};
   const hits=items.filter(x=>Number.isSafeInteger(x.id)&&x.id>=0&&typeof x.name==='string'&&(String(x.id)===v||norm(x.name)===norm(v)));
@@ -364,6 +369,31 @@ function bedFrameSuggestions(region,orientation,read,templates){
   }out.push(result)
  }return out;
 }
-return {bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Compare eight surrounding tiles, never the moving player sprite at the center.
+const neighborhoodOffsets=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+function positionCrops(region){
+ if(!Array.isArray(region)||region.length!==4||!region.every(Number.isFinite))throw Error('Select a complete 3 by 3 tile crop');
+ const [x,y,w,h]=region;if(x<0||y<0||w<.06||h<.06||x+w>1.00000001||y+h>1.00000001)throw Error('Select a complete 3 by 3 tile crop');
+ return neighborhoodOffsets.map(([dx,dy])=>[x+(dx+1)*w/3,y+(dy+1)*h/3,w/3,h/3]);
+}
+function locatePosition(sample,grid,read,rect,{eligible=()=>true,maxDistance=.065,minMargin=.018}={}){
+ const {cols,rows}=grid,{left,top,right,bottom}=rect;
+ if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>1600||!Array.isArray(sample)||sample.length!==8)throw Error('Select up to 1,600 candidate center tiles and eight surroundings');
+ for(const sig of sample)if(sig!==null)distance(sig,sig);
+ if(sample.filter(x=>x!==null).length<6)return {status:'Insufficient visible surroundings',candidates:[]};
+ const cache=new Map(),get=(x,y)=>{const k=y*cols+x;if(!cache.has(k))cache.set(k,eligible(x,y)?read(x,y):null);return cache.get(k)};
+ const ranks=[];let lowTexture=0;
+ for(let row=Math.max(1,top);row<=Math.min(rows-2,bottom);row++)for(let col=Math.max(1,left);col<=Math.min(cols-2,right);col++){
+  let sum=0,n=0;const used=[];
+  for(const [i,[dx,dy]] of neighborhoodOffsets.entries()){const a=sample[i],b=get(col+dx,row+dy);if(a===null||b===null)continue;sum+=distance(a,b);n++;used.push(a)}
+  if(n<6)continue;
+  if(used.every(a=>distance(a,used[0])<.018)){lowTexture++;continue}
+  ranks.push({col,row,distance:sum/n,matched:n});
+ }
+ ranks.sort((a,b)=>a.distance-b.distance||b.matched-a.matched||a.row-b.row||a.col-b.col);
+ const best=ranks[0],second=ranks[1],margin=second?second.distance-best.distance:null;
+ return {status:!best?(lowTexture?'Insufficient distinctive terrain':'Insufficient visible surroundings'):best.distance>maxDistance?'No close match':!second?'Single candidate — review':margin<minMargin?'Ambiguous':'Candidate',candidates:ranks.slice(0,5),margin,compared:ranks.length};
+}
+return {positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

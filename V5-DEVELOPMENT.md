@@ -17,3 +17,9 @@ This branch is an isolated development workspace. Do not merge into main or chan
 - Belue Berry: catalog retains 42 hours; another community guide reports 20 hours. Check actual in-game growing time.
 - Rowap Berry: catalog retains 44 hours; an older community guide reports 42 hours. Check actual in-game growing time.
 - Do not block atlas development on these checks. Retain current references until confirmed; watering windows, growth-stage appearance and moisture recognition still require actual gameplay evidence.
+
+## Gameplay verification queue (not blocking coding)
+- Collect stable player-centered 3 × 3 tile crops at known positions, plus the corresponding private calibrated atlas imagery. Test stationary, scrolling, repeated terrain, weather/animation and camera changes; record uncertainty rather than filling gaps.
+- Record trainer patrol poses, observed facing and actual trigger distances; distinguish battle results from appearances.
+- Record before/after Cut, Rock Smash, Strength and other field-move obstacles; separately verify reset behavior and actual traversability.
+- Verify entrance/exit pairs, floors, one-way paths, HM requirements and coordinates of items/NPCs. Exact name matches are suggestions only.

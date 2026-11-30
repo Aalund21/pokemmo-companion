@@ -151,3 +151,10 @@ test('official berry identities include unpriced items and reject non-berries or
 test('official item and reviewed landmarks can be attached to exact atlas tiles without implying completion',()=>{
  const assert=require('node:assert/strict'),M=require('../v5-atlas.js'),T=require('../v5-tile-path.js'),items=[{id:7,name:'Potion'}],map={id:'m',tileGrid:{...T.create(2,2),revision:'r'},markers:[]},r=A.typedReview({kind:'item',value:'7',seconds:1,sessionId:'s',reviewedAt:10000,region:[0,0,1,1],status:'Manual'},[],[],items),p=M.videoMarker(map,r,{col:1,row:0},items,true,A,T);assert.equal(p.label,'Potion');assert.equal(p.x,.75);assert.equal(p.collected,undefined);assert.equal(p.videoEvidence.revision,'r');assert.equal(A.identity('landmark','Trainer | Test').landmarkType,'Trainer');assert.throws(()=>M.videoMarker(map,r,{col:1,row:0},[],true,A,T),/official item/);assert.throws(()=>M.videoMarker({...map,markers:[p]},r,{col:1,row:0},items,true,A,T),/already linked/);
 });
+
+test('player-centered neighborhood excludes center, finds distinctive position and rejects ambiguous patterns',()=>{
+ const assert=require('node:assert/strict'),g={cols:6,rows:5},sig=v=>Array(432).fill(v),read=(x,y)=>sig((x*17+y*31+x*y*7)%251),offsets=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]],sample=offsets.map(([x,y])=>read(3+x,2+y)),rect={left:0,top:0,right:5,bottom:4};
+ const result=A.locatePosition(sample,g,read,rect);assert.equal(result.candidates[0].col,3);assert.equal(result.candidates[0].row,2);assert.equal(result.candidates[0].distance,0);
+ assert.equal(A.positionCrops([0,0,.3,.3]).length,8);assert.equal(A.locatePosition(Array(8).fill(sig(10)),g,()=>sig(10),rect).status,'Insufficient distinctive terrain');assert.equal(A.locatePosition(sample.map((x,i)=>i<5?x:null),g,read,rect).status,'Insufficient visible surroundings');
+ assert.equal(A.identity('obstacle','Cut tree | Cleared').state,'Cleared');
+});

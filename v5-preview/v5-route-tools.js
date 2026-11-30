@@ -271,6 +271,37 @@ function movementTrace(map,session,points,T){
  }
  return {session,mapId:map.id,revision:g.revision??null,points:rows,transitions,adjacent,gaps,stationary,conflicts};
 }
-return {makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+function reviewedPosition(map,sample,p,confirmed,T){
+ if(confirmed!==true||!sample||typeof sample.id!=='string'||!sample.id||typeof sample.sessionId!=='string'||!sample.sessionId||sample.sessionId.length>120||!Number.isFinite(sample.seconds)||sample.seconds<0)throw Error('Confirm exact recording position');
+ const g=T.validate(map.tileGrid);if(!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=g.cols||p.row>=g.rows)throw Error('Position outside grid');
+ return {sampleId:sample.id,sessionId:sample.sessionId,seconds:sample.seconds,mapId:map.id,revision:g.revision??null,col:p.col,row:p.row};
+}
+function sampleTrace(map,positions,session,T){
+ const g=T.validate(map.tileGrid),points=positions.filter(p=>p.mapId===map.id&&p.sessionId===session&&p.revision===(g.revision??null)).sort((a,b)=>a.seconds-b.seconds);
+ if(new Set(points.map(p=>p.seconds)).size!==points.length)throw Error('Conflicting positions at the same recording time');
+ return movementTrace(map,session,points,T);
+}
+function trainerPatrol(map,input,T){
+ const g=T.validate(map.tileGrid),name=String(input.name||'').trim(),session=String(input.session||'').trim(),points=input.points;
+ if(input.confirmed!==true||!name||name.length>100||!session||session.length>120||!Array.isArray(points)||!points.length||points.length>100)throw Error('Confirm actual trainer poses and measured sight ranges');
+ let next=g;const poses=[];
+ for(const [i,p] of points.entries()){
+  if(!Number.isFinite(p.seconds)||p.seconds<0||i&&p.seconds<=points[i-1].seconds||!Number.isInteger(p.col)||!Number.isInteger(p.row)||!Number.isInteger(p.range)||p.range<0||p.range>20||p.facing==='unknown'&&p.range!==0)throw Error('Use chronological observed trainer poses, unknown facing with zero range');
+  next=T.trainerEdit(next,name,p,p.facing,p.range);poses.push({seconds:p.seconds,col:p.col,row:p.row,facing:p.facing,range:p.range});
+ }
+ return {grid:next,evidence:{mapId:map.id,revision:g.revision??null,name,session,poses}};
+}
+function obstacleEvidence(map,p,before,after,R,T,confirmed,note){
+ const g=T.validate(map.tileGrid),type=g.cells[p.row*g.cols+p.col],labels={'cut-tree':'Cut tree','smash-rock':'Rock Smash rock','strength-boulder':'Strength boulder',blocked:'Other blocked terrain'};
+ if(confirmed!==true||!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=g.cols||p.row>=g.rows||!labels[type]||typeof note!=='string'||!note.trim()||note.length>300)throw Error('Confirm a reviewed obstacle tile and evidence note');
+ const a=R.reviewKey(before),b=R.reviewKey(after),x=before.identity,y=after.identity;
+ if(x.kind!=='obstacle'||y.kind!=='obstacle'||x.obstacleType!==labels[type]||y.obstacleType!==labels[type]||x.state!=='Present'||y.state!=='Cleared'||before.sessionId!==after.sessionId||after.seconds<=before.seconds||after.seconds-before.seconds>600)throw Error('Select same-session present then cleared reviews of the correct obstacle');
+ return {mapId:map.id,revision:g.revision??null,col:p.col,row:p.row,terrain:type,session:before.sessionId,first:before.seconds,last:after.seconds,keys:[a,b],note:note.trim()};
+}
+function exactMarkerCandidates(routes,maps,map,marker){
+ const used=new Set(maps.flatMap(x=>x.markers.map(y=>y.routeCheckpoint).filter(Boolean)));
+ return markerOptions(routes,map,marker).filter(x=>norm(x.route.name)===norm(map.title)&&norm(x.entry.name)===norm(marker.label)&&!used.has(x.key)&&x.entry.identityUnknown!==true);
+}
+return {reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
