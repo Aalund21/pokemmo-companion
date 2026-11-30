@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-121",
+  "region": "Hoenn",
+  "name": "Route 121",
+  "source": {
+    "title": "Hoenn Route 121 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_121",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual records; paraphrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_121",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 120",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Lilycove City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Safari Zone",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 122",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Fence near Walter",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "enigma",
+      "name": "Enigma Berry",
+      "kind": "item",
+      "location": "South of Safari entrance",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "East enclosed grass beyond tree",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hp",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "South of Jessica",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "max",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Grass between Marcel and Cristin",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Flowers north of Vanessa",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Between Pat and Myles",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-121:bug-maniac-cale",
+      "name": "Bug Maniac Cale",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:hex-maniac-tammy",
+      "name": "Hex Maniac Tammy",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:beauty-jessica",
+      "name": "Beauty Jessica",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            }
+          ],
+          "listedReward": 1848
+        },
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 39
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 2296
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 2800
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-121:sr-and-jr-kate-joy",
+      "name": "Sr. and Jr. Kate & Joy",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 512,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:pok-mon-breeder-pat",
+      "name": "Pokémon Breeder Pat",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:pok-mon-breeder-myles",
+      "name": "Pokémon Breeder Myles",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:gentleman-walter",
+      "name": "Gentleman Walter",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 2240
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 2744
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-121:pok-fan-vanessa",
+      "name": "Pokéfan Vanessa",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:cooltrainer-marcel",
+      "name": "Cooltrainer Marcel",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game"
+    },
+    {
+      "id": "npc:hoenn:route-121:cooltrainer-cristin",
+      "name": "Cooltrainer Cristin",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Community-listed payout; verify in game",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 33
+            },
+            {
+              "species": null,
+              "level": 42
+            }
+          ],
+          "listedReward": 2016
+        },
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 2016
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 2304
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Safari entrance and southern shoreline require separate interaction points. Unspecified rematch stage not assigned a badge threshold."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, gameplay verification pending",
+    "trainers": "Source-listed battles, exact tiles and species unverified"
+  }
+}
