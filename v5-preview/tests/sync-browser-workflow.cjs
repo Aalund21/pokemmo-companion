@@ -18,6 +18,12 @@ await phone.locator('#review').click();await wait(phone,'Synthetic snapshot revi
 await pc.locator('#upload').click();await wait(pc,'version 1');
 await phone.locator('#upload').click();await wait(phone,'409');
 await phone.locator('#review').click();await wait(phone,'Synthetic snapshot reviewed');a.match(await phone.locator('#review-status').textContent(),/matching/);
+await pc.locator('#schedule-read').click();await wait(pc,'Shared schedule reviewed');await phone.locator('#schedule-read').click();await wait(phone,'Shared schedule reviewed');
+pc.once('dialog',d=>d.accept());await pc.locator('#schedule-add').click();await wait(pc,'Synthetic watering reminder scheduled');a.match(await pc.locator('#schedule-status').textContent(),/Version 1/);
+phone.once('dialog',d=>d.accept());await phone.locator('#schedule-cancel').click();await wait(phone,'409');await phone.locator('#pending-read').click();await wait(phone,'Due reminders reviewed');a.equal(await phone.locator('#pending-status').textContent(),'1 due reminder(s)');
+pc.once('dialog',d=>d.accept());await pc.locator('#preference-on').click();await wait(pc,'Device preference reviewed');a.equal(await pc.locator('#preference-status').textContent(),'Test preference enabled');
+await phone.locator('#preference-read').click();await wait(phone,'Device preference reviewed');a.equal(await phone.locator('#preference-status').textContent(),'Test preference disabled');
+await phone.locator('#schedule-read').click();await wait(phone,'Shared schedule reviewed');phone.once('dialog',d=>d.accept());await phone.locator('#schedule-cancel').click();await wait(phone,'Shared reminders cancelled');await pc.locator('#pending-read').click();await wait(pc,'Due reminders reviewed');a.equal(await pc.locator('#pending-status').textContent(),'0 due reminder(s)');
 await pc.locator('#devices button').click();await wait(pc,'Test device revoked');
 await phone.locator('#refresh').click();await wait(phone,'401');a.equal(await phone.locator('#devices li').count(),0);
 await pc.locator('#invite').click();await wait(pc,'Test invitation generated');const oldInvite=await pc.locator('#invitation').textContent();

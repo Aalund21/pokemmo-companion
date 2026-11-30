@@ -174,3 +174,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.195
 - 0.193 CI passed. Added connected synthetic browser credential rotation, recovery and secret clearing, with actual two-context regression verifying old credentials/invitations are rejected and encrypted progress survives recovery. 0.194 CI still pending at start. No real accounts or production deployment.
+
+## Checkpoint 0.196
+- 0.194 CI passed, including connected two-context Chromium workflow. Extended connected test harness with synthetic reminder schedule review/replacement/cancellation, due list and per-device dispatch preference. Added stale-write and cross-device regression. No real calendar data or notification delivery. Production offline host unchanged.

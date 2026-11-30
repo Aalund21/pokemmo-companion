@@ -76,3 +76,6 @@ Separate loopback test page now has functional test-credential connection, enrol
 
 ## 0.195 connected recovery rehearsal
 Disposable browser account harness adds credential rotation, explicit recovery-code replacement, all-device recovery, and visible-code clearing. Chromium workflow verifies old invitations/tokens fail, recovery replaces all devices and preserves ciphertext/version, with memory-only credentials. Recovery secrets are intentionally displayed only for the test flow; no real account recovery UI or production transport yet.
+
+## 0.196 connected synthetic reminder controls
+Two browser sessions can review the shared reminder version, explicitly replace/cancel the synthetic schedule, view due reminders, and change independent device dispatch preferences. The Chromium regression exercises stale cancellation rejection, cross-device schedule visibility, preference isolation and cancellation. No actual trainer calendar data, background scheduler, push registration or delivery. Tests remain disposable and isolated.
