@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-11",
+  "region": "Kanto",
+  "name": "Route 11",
+  "source": {
+    "title": "Route 11 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_11",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_11",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Vermilion City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 12",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Diglett's Cave",
+      "direction": "southwest entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "awakening",
+      "name": "Awakening",
+      "kind": "item",
+      "location": "NW area",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "kind": "item",
+      "location": "Grass NE of Jasper",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "NE of Dirk",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rope",
+      "name": "Escape Rope",
+      "kind": "hidden",
+      "location": "Rock north of east gate entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "finder",
+      "name": "Itemfinder",
+      "kind": "gift",
+      "location": "Oak aide in gate; 30 Pokédex entries",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-11:youngster-eddie",
+      "name": "Youngster Eddie",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:gamer-hugo",
+      "name": "Gamer Hugo",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:youngster-dillon",
+      "name": "Youngster Dillon",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:youngster-dave",
+      "name": "Youngster Dave",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:engineer-bernie",
+      "name": "Engineer Bernie",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:gamer-jasper",
+      "name": "Gamer Jasper",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:engineer-braxton",
+      "name": "Engineer Braxton",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:gamer-darian",
+      "name": "Gamer Darian",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:youngster-yasu",
+      "name": "Youngster Yasu",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-11:gamer-dirk",
+      "name": "Gamer Dirk",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Dirt trails provide candidate grass-avoidance paths; confirm actual collision. Gate trade and Itemfinder service separate."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
