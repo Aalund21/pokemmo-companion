@@ -1,0 +1,978 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:mt-coronet",
+  "region": "Sinnoh",
+  "name": "Mt. Coronet",
+  "source": {
+    "title": "Mt. Coronet — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Coronet",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Coronet",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 207",
+      "direction": "southwestern approach",
+      "requires": null
+    },
+    {
+      "name": "Route 208",
+      "direction": "southeastern approach",
+      "requires": null
+    },
+    {
+      "name": "Route 211",
+      "direction": "northern cavern entrances",
+      "requires": null
+    },
+    {
+      "name": "Route 216",
+      "direction": "northern exit",
+      "requires": null
+    },
+    {
+      "name": "Route 217",
+      "direction": "via northern routes",
+      "requires": null
+    },
+    {
+      "name": "Spear Pillar",
+      "direction": "summit approach",
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "1f-1-energypowder-1",
+      "name": "EnergyPowder",
+      "kind": "hidden",
+      "location": "Rock north of Route 207 entrance",
+      "floor": "1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "1f-1-revive-2",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "SW corner",
+      "floor": "1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "1f-1-stardust-3",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "North rock of central hill",
+      "floor": "1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "1f-1-dawn-stone-4",
+      "name": "Dawn Stone",
+      "kind": "item",
+      "location": "SE corner",
+      "floor": "1F 1",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "1f-1-protein-5",
+      "name": "Protein",
+      "kind": "item",
+      "location": "North edge of central hill",
+      "floor": "1F 1",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "1f-2-green-shard-1",
+      "name": "Green Shard",
+      "kind": "hidden",
+      "location": "Boulder on lowest southern ledge",
+      "floor": "1F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "1f-2-rare-candy-2",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Highest eastern ledge",
+      "floor": "1F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "1f-2-green-shard-3",
+      "name": "Green Shard",
+      "kind": "hidden",
+      "location": "Wall behind breakable rock west of northern cavern exit",
+      "floor": "1F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "1f-2-max-potion-4",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "South of northern cavern exit",
+      "floor": "1F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "1f-2-stardust-5",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Corner boulder behind breakable rocks south of exit",
+      "floor": "1F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "1f-2-heal-powder-6",
+      "name": "Heal Powder",
+      "kind": "hidden",
+      "location": "Boulder behind breakable rock in central cluster",
+      "floor": "1F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "2f-max-repel-1",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "Ledge north of stairs from 1F",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "2f-red-shard-2",
+      "name": "Red Shard",
+      "kind": "hidden",
+      "location": "Small rock NW of Max Repel",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "2f-escape-rope-3",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "SE of Route 207 exit",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb",
+        "Strength"
+      ]
+    },
+    {
+      "id": "2f-tm-rock-slide-4",
+      "name": "TM - Rock Slide",
+      "kind": "item",
+      "location": "NE of Route 207 exit",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb",
+        "Strength"
+      ]
+    },
+    {
+      "id": "2f-max-revive-5",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "SW of northern cavern exit",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb",
+        "Strength"
+      ]
+    },
+    {
+      "id": "2f-black-flute-6",
+      "name": "Black Flute",
+      "kind": "gift",
+      "location": "Looker at northern cavern entrance",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Rock Climb",
+        "Strength"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "3f-super-repel-1",
+      "name": "Super Repel",
+      "kind": "hidden",
+      "location": "NW rock",
+      "floor": "3F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "3f-max-repel-2",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Near NW rock",
+      "floor": "3F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "snowy-exterior-star-piece-1",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Boulder above eastern 4F entrance",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "snowy-exterior-star-piece-2",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "West side of breakable rock south of north 4F exit",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "snowy-exterior-max-potion-3",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Grass gap east of 3F exit",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "snowy-exterior-energy-root-4",
+      "name": "Energy Root",
+      "kind": "hidden",
+      "location": "Grass gap above eastern 4F entrance",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "snowy-exterior-energy-root-5",
+      "name": "Energy Root",
+      "kind": "hidden",
+      "location": "Grass corner west of 5F entrance",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "snowy-exterior-blue-shard-6",
+      "name": "Blue Shard",
+      "kind": "hidden",
+      "location": "Boulder behind breakable rock south of west 4F entrance",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "snowy-exterior-revival-herb-7",
+      "name": "Revival Herb",
+      "kind": "hidden",
+      "location": "Grass south of west 4F entrance",
+      "floor": "Snowy exterior",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "4f-1-yellow-shard-1",
+      "name": "Yellow Shard",
+      "kind": "hidden",
+      "location": "Boulder west of east entrance surrounded by breakable rocks",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "4f-1-heal-powder-2",
+      "name": "Heal Powder",
+      "kind": "hidden",
+      "location": "Behind breakable rock NW of east entrance",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "4f-1-stardust-3",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Boulder on ledge north of east entrance",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "4f-1-sun-stone-4",
+      "name": "Sun Stone",
+      "kind": "hidden",
+      "location": "NW boulder behind breakable rock",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "4f-1-full-heal-5",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Above cave entrance over waterfall",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "4f-1-ultra-ball-6",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Ledge NW of snowy summit exit",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "4f-1-max-revive-7",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Ledge east of water above waterfall",
+      "floor": "4F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "4f-2-stone-plate-1",
+      "name": "Stone Plate",
+      "kind": "hidden",
+      "location": "Rock in cave above waterfall",
+      "floor": "4F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "4f-2-adamant-orb-2",
+      "name": "Adamant Orb",
+      "kind": "item",
+      "location": "Cave above waterfall",
+      "floor": "4F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "4f-2-lustrous-orb-3",
+      "name": "Lustrous Orb",
+      "kind": "item",
+      "location": "Cave above waterfall",
+      "floor": "4F 2",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "4f-3-max-elixir-1",
+      "name": "Max Elixir",
+      "kind": "hidden",
+      "location": "Room center",
+      "floor": "4F 3",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "5f-full-restore-1",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Gap behind first Galactic Grunt",
+      "floor": "5F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "5f-rare-candy-2",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "NW of SE boulder",
+      "floor": "5F",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "upper-1f-1-energypowder-1",
+      "name": "EnergyPowder",
+      "kind": "hidden",
+      "location": "Boulder near west entrance",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "upper-1f-1-ice-heal-2",
+      "name": "Ice Heal",
+      "kind": "item",
+      "location": "Middle cavern near Eterna entrance",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": null,
+      "alternativeRequires": [
+        [
+          "Strength"
+        ],
+        [
+          "Rock Smash"
+        ]
+      ]
+    },
+    {
+      "id": "upper-1f-1-stardust-3",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Rock in middle cavern",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": null,
+      "alternativeRequires": [
+        [
+          "Strength"
+        ],
+        [
+          "Rock Smash"
+        ]
+      ]
+    },
+    {
+      "id": "upper-1f-1-star-piece-4",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Boulder west of Celestic entrance",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "upper-1f-1-escape-rope-5",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "South of Celestic entrance",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "upper-1f-1-tm-rock-polish-6",
+      "name": "TM - Rock Polish",
+      "kind": "item",
+      "location": "North of Eterna entrance",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "upper-1f-1-rare-candy-7",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Middle of north cavern",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "upper-1f-1-red-shard-8",
+      "name": "Red Shard",
+      "kind": "hidden",
+      "location": "Boulder near northern stairs",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "upper-1f-1-tm-dragon-claw-9",
+      "name": "TM - Dragon Claw",
+      "kind": "item",
+      "location": "South cavern via summit tunnel",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "upper-1f-1-nugget-10",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Rock north of Dragon Claw",
+      "floor": "Upper 1F 1",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "b1f-ultra-ball-1",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "SW corner",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "b1f-green-shard-2",
+      "name": "Green Shard",
+      "kind": "hidden",
+      "location": "Boulder south of Ultra Ball",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "b1f-soft-sand-3",
+      "name": "Soft Sand",
+      "kind": "item",
+      "location": "NW corner of foggy lake",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "b1f-blue-shard-4",
+      "name": "Blue Shard",
+      "kind": "hidden",
+      "location": "Behind breakable rock west of lake",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "b1f-light-clay-5",
+      "name": "Light Clay",
+      "kind": "item",
+      "location": "Island in foggy lake",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Surf"
+      ]
+    },
+    {
+      "id": "b1f-max-elixir-6",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "NE corner of lake",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "alternativeRequires": [
+        [
+          "Surf"
+        ],
+        [
+          "Rock Smash"
+        ]
+      ]
+    },
+    {
+      "id": "b1f-star-piece-7",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Between boulders north of lake",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "b1f-revive-8",
+      "name": "Revive",
+      "kind": "item",
+      "location": "North of lake NE of Soft Sand",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "b1f-full-restore-9",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "East edge of lake",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "b1f-rare-candy-10",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Left of far NW stairs",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "upper-1f-2-yellow-shard-1",
+      "name": "Yellow Shard",
+      "kind": "hidden",
+      "location": "Left boulder outside Iceberg Ruins",
+      "floor": "Upper 1F 2",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "upper-1f-2-nevermeltice-2",
+      "name": "NeverMeltIce",
+      "kind": "item",
+      "location": "Cave by Route 216 entrance",
+      "floor": "Upper 1F 2",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "upper-1f-2-nugget-3",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "NW of NeverMeltIce in cave",
+      "floor": "Upper 1F 2",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-3f-a",
+      "name": "Galactic Grunt 3F A",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 1720,
+      "rematchListed": false,
+      "floor": "3F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-3f-b",
+      "name": "Galactic Grunt 3F B",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 1720,
+      "rematchListed": false,
+      "floor": "3F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-4f-a",
+      "name": "Galactic Grunt 4F A",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": false,
+      "floor": "4F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-4f-b",
+      "name": "Galactic Grunt 4F B",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1600,
+      "rematchListed": false,
+      "floor": "4F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-a",
+      "name": "Galactic Grunt 1F summit tunnel A",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 1720,
+      "rematchListed": false,
+      "floor": "1F summit tunnel",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-b",
+      "name": "Galactic Grunt 1F summit tunnel B",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "floor": "1F summit tunnel",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-c",
+      "name": "Galactic Grunt 1F summit tunnel C",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "floor": "1F summit tunnel",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-5f-a",
+      "name": "Galactic Grunt 5F A",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "floor": "5F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-5f-b",
+      "name": "Galactic Grunt 5F B",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 1640,
+      "rematchListed": false,
+      "floor": "5F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:sinnoh:mt-coronet:galactic-grunt-6f-a",
+      "name": "Galactic Grunt 6F A",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 1640,
+      "rematchListed": false,
+      "floor": "6F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Mountain connects southern and northern Sinnoh, with snowy exterior and multi-floor caves. Detailed floor tables used instead of overlapping summary table; unmatched summary entries need reconciliation, not automatic duplication. Surf, Strength, Rock Climb, Rock Smash and Waterfall gates retained where explicit; Defog optional for foggy B1F. Some floor-wide requirements and exact summit routing need verification. Generic all-HM template ignored."
+  ],
+  "coverage": {
+    "items": "Selected detailed floor rows; overlapping summary not added; unmatched summary entries and floor gates require reconciliation",
+    "trainers": "Ten visible Galactic Grunt cards, distinguished by floor and letter"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:cerulean-cave",
+  "region": "Kanto",
+  "name": "Cerulean Cave",
+  "source": {
+    "title": "Cerulean Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Cave",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Cerulean City",
+      "direction": "NW cave entrance",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 24",
+      "direction": "river approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "1f-nugget-1",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "NW area",
+      "floor": "1F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "1f-max-elixir-2",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "Central raised area",
+      "floor": "1F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "1f-full-restore-3",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "SW across water",
+      "floor": "1F",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "b1f-max-revive-1",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "NE area via central 1F ladder",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "b1f-ultra-ball-2",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "East of central raised area via central ladder",
+      "floor": "B1F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "2f-full-restore-1",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "East behind breakable rocks via NE ladder",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "2f-ultra-ball-2",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "East behind rock via north central ladder",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "2f-pp-up-3",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "West behind rock via SW ladder",
+      "floor": "2F",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Surf south from Route 24 to cave entrance. Source requires eight Kanto badges, Hall of Fame and Sevii Team Rocket storyline before entry. Different ladders reach 2F and B1F. Mewtwo lore not treated as fixed capture objective."
+  ],
+  "coverage": {
+    "items": "Eight listed rows",
+    "trainers": "No trainer table in reviewed source"
+  }
+}

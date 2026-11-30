@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:giant-chasm",
+  "region": "Unova",
+  "name": "Giant Chasm",
+  "source": {
+    "title": "Giant Chasm — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Giant_Chasm",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Giant_Chasm",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 13",
+      "direction": "cave approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "cave-big-mushroom-1",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Rock NW of entrance",
+      "floor": "Cave",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "cave-star-piece-2",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "NE of SW corner behind boulder",
+      "floor": "Cave",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "cave-star-piece-3",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "East of NW corner behind boulder",
+      "floor": "Cave",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "cave-tinymushroom-4",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Rock east of NW Star Piece",
+      "floor": "Cave",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "cave-star-piece-5",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "Behind boulder east of TinyMushroom",
+      "floor": "Cave",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "forest-elixir-1",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "SW corner",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "forest-max-potion-2",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Trees north of stairs",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "forest-revive-3",
+      "name": "Revive",
+      "kind": "item",
+      "location": "North wall",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "forest-carbos-4",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Between rocks south of Revive",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "forest-tm-cosmic-power-5",
+      "name": "TM - Cosmic Power",
+      "kind": "item",
+      "location": "East of Carbos between rocks and ledge",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "forest-full-heal-6",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Near east dark grass south of stairs to deepest area",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "forest-revive-7",
+      "name": "Revive",
+      "kind": "item",
+      "location": "SE corner",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "forest-tm-psyshock-8",
+      "name": "TM - Psyshock",
+      "kind": "item",
+      "location": "Southern forest near center path",
+      "floor": "Forest",
+      "quantity": null,
+      "requires": []
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Cave, entrance and crater forest have separate encounters. Strength boulders and Rock Smash gate specific pickups. Source states Kyurem is not available here; do not create capture objective. Official local encounter export primary."
+  ],
+  "coverage": {
+    "items": "13 visible rows; 29 Dust Cloud candidates separate",
+    "trainers": "No trainer table in reviewed source"
+  },
+  "randomRewardPools": [
+    {
+      "id": "dust-cloud",
+      "kind": "Dust Cloud",
+      "verified": false,
+      "items": [
+        {
+          "name": "Fire Gem",
+          "rate": null
+        },
+        {
+          "name": "Steel Gem",
+          "rate": null
+        },
+        {
+          "name": "Water Gem",
+          "rate": null
+        },
+        {
+          "name": "Normal Gem",
+          "rate": null
+        },
+        {
+          "name": "Electric Gem",
+          "rate": null
+        },
+        {
+          "name": "Everstone",
+          "rate": null
+        },
+        {
+          "name": "Grass Gem",
+          "rate": null
+        },
+        {
+          "name": "Sun Stone",
+          "rate": null
+        },
+        {
+          "name": "Ice Gem",
+          "rate": null
+        },
+        {
+          "name": "Moon Stone",
+          "rate": null
+        },
+        {
+          "name": "Fighting Gem",
+          "rate": null
+        },
+        {
+          "name": "Fire Stone",
+          "rate": null
+        },
+        {
+          "name": "Poison Gem",
+          "rate": null
+        },
+        {
+          "name": "Water Stone",
+          "rate": null
+        },
+        {
+          "name": "Ground Gem",
+          "rate": null
+        },
+        {
+          "name": "Thunderstone",
+          "rate": null
+        },
+        {
+          "name": "Flying Gem",
+          "rate": null
+        },
+        {
+          "name": "Leaf Stone",
+          "rate": null
+        },
+        {
+          "name": "Psychic Gem",
+          "rate": null
+        },
+        {
+          "name": "Shiny Stone",
+          "rate": null
+        },
+        {
+          "name": "Bug Gem",
+          "rate": null
+        },
+        {
+          "name": "Dusk Stone",
+          "rate": null
+        },
+        {
+          "name": "Rock Gem",
+          "rate": null
+        },
+        {
+          "name": "Dawn Stone",
+          "rate": null
+        },
+        {
+          "name": "Ghost Gem",
+          "rate": null
+        },
+        {
+          "name": "Hard Stone",
+          "rate": null
+        },
+        {
+          "name": "Dragon Gem",
+          "rate": null
+        },
+        {
+          "name": "Oval Stone",
+          "rate": null
+        },
+        {
+          "name": "Dark Gem",
+          "rate": null
+        }
+      ]
+    }
+  ]
+}

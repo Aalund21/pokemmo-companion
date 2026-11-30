@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:spring-path",
+  "region": "Sinnoh",
+  "name": "Spring Path",
+  "source": {
+    "title": "Spring Path — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Spring_Path",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Spring_Path",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 214",
+      "direction": "route entrance",
+      "requires": null
+    },
+    {
+      "name": "Sendoff Spring",
+      "direction": "lake approach",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Connects Route 214 to Sendoff Spring according to source. Exact progression gate and item/trainer coverage not established; ignore unrelated template connection."
+  ],
+  "coverage": {
+    "items": "No item table in retrieved page",
+    "trainers": "No trainer table in retrieved page"
+  }
+}

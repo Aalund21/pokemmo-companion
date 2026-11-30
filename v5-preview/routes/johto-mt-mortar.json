@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:mt-mortar",
+  "region": "Johto",
+  "name": "Mt. Mortar",
+  "source": {
+    "title": "Mt. Mortar — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Mortar",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Mortar",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 42",
+      "direction": "three entrances",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "entrance-hyper-potion-1",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Rightmost rock at left entrance",
+      "floor": "Entrance",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "entrance-moon-stone-2",
+      "name": "Moon Stone",
+      "kind": "item",
+      "location": "Up left stairs from lower cave",
+      "floor": "Entrance",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "entrance-dusk-stone-3",
+      "name": "Dusk Stone",
+      "kind": "item",
+      "location": "Up right stairs from lower cave",
+      "floor": "Entrance",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "entrance-revive-4",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Boulder near right exit",
+      "floor": "Entrance",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lower-cave-south-max-repel-1",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Just beyond Strength barrier",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "lower-cave-south-ultra-ball-2",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Up left stairs after barrier",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "lower-cave-south-max-potion-3",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Right side after barrier",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "lower-cave-south-escape-rope-4",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "Right of Markus",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ]
+    },
+    {
+      "id": "lower-cave-south-magmarizer-5",
+      "name": "Magmarizer",
+      "kind": "item",
+      "location": "Lower Rock Climb path east of Markus",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lower-cave-south-nugget-6",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "South of Magmarizer",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lower-cave-south-ultra-ball-7",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Upper Rock Climb path east of Markus",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lower-cave-south-protector-8",
+      "name": "Protector",
+      "kind": "item",
+      "location": "Beyond upper-path Ultra Ball",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lower-cave-south-rare-candy-9",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Left of Protector",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "lower-cave-south-nugget-10",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Beyond northern Rock Climb path",
+      "floor": "Lower Cave south",
+      "quantity": null,
+      "requires": [
+        "Strength"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "lower-cave-north-ether-1",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Third platform",
+      "floor": "Lower Cave north",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "lower-cave-north-iron-2",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "Source says left of Iron; exact location unclear",
+      "floor": "Lower Cave north",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "lower-cave-north-iron-ball-3",
+      "name": "Iron Ball",
+      "kind": "item",
+      "location": "Right path from entrance",
+      "floor": "Lower Cave north",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "lower-cave-north-max-revive-4",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Before basement stairs",
+      "floor": "Lower Cave north",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "basement-south-pp-up-1",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "Left side near entrance",
+      "floor": "Basement south",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "basement-south-ultra-ball-2",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Platform between four boulders",
+      "floor": "Basement south",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "basement-south-carbos-3",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "End of left water path",
+      "floor": "Basement south",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "basement-south-full-restore-4",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Right side near entrance",
+      "floor": "Basement south",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "basement-south-max-ether-5",
+      "name": "Max Ether",
+      "kind": "item",
+      "location": "North of Full Restore",
+      "floor": "Basement south",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "basement-south-hyper-potion-6",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Center water path",
+      "floor": "Basement south",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "basement-north-max-revive-1",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "First boulder on right",
+      "floor": "Basement north",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-rare-candy-1",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "SW side",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-max-potion-2",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Right of Hugh",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-hyper-potion-3",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Between boulders south of Max Potion",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-full-restore-4",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Right path past three boulders",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-hp-up-5",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "Left path from Full Restore",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-escape-rope-6",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "Beyond HP Up",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-dragon-scale-7",
+      "name": "Dragon Scale",
+      "kind": "item",
+      "location": "Beyond Escape Rope",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-elixir-8",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Left of Dragon Scale",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "upper-cave-full-heal-9",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Northernmost large boulder above Elixir",
+      "floor": "Upper Cave",
+      "quantity": null,
+      "requires": [
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "basement-tyrogue-1",
+      "name": "Tyrogue",
+      "kind": "gift",
+      "location": "Level 10 gift after defeating Kiyo",
+      "floor": "Basement",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Gift Pokémon, not ordinary inventory item."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:mt-mortar:maniac-harrison",
+      "name": "Maniac Harrison",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1763,
+      "rematchListed": true,
+      "floor": "Lower Cave",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:johto:mt-mortar:super-nerd-markus",
+      "name": "Super Nerd Markus",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 755,
+      "rematchListed": true,
+      "floor": "Lower Cave",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:johto:mt-mortar:super-nerd-hugh",
+      "name": "Super Nerd Hugh",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1763,
+      "rematchListed": true,
+      "floor": "Upper Cave",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:johto:mt-mortar:black-belt-kiyo",
+      "name": "Black Belt Kiyo",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 982,
+      "rematchListed": true,
+      "floor": "Basement",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Three Route 42 entrances; separate entrance, lower, upper and basement sectors. Waterfall and Rock Climb unlock different pickups; no exact internal route inferred. Kiyo gift listed after victory, repeatability not assumed. Source has malformed Iron location."
+  ],
+  "coverage": {
+    "items": "34 table pickups plus Tyrogue gift; ambiguous Iron location retained",
+    "trainers": "Four cards; later stages not supplied"
+  }
+}

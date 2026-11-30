@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:bell-tower",
+  "region": "Johto",
+  "name": "Bell Tower",
+  "source": {
+    "title": "Bell Tower — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Bell_Tower",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Bell_Tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Bellchime Trail",
+      "direction": "tower entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Northeast of Ecruteak; ten floors and roof per layout. Access qualification described but exact storyline requirements need review. Source encounter tables by floor; Ho-Oh lore does not establish current capture availability."
+  ],
+  "coverage": {
+    "items": "Partial: follow-up table inaccessible",
+    "trainers": "Partial: full coverage not established"
+  }
+}

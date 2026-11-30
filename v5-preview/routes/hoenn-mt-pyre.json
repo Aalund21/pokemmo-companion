@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:mt-pyre",
+  "region": "Hoenn",
+  "name": "Mt. Pyre",
+  "source": {
+    "title": "Mt. Pyre — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Pyre",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from source tables; independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Pyre",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 122",
+      "direction": "island approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "1f-cleanse-tag-1",
+      "name": "Cleanse Tag",
+      "kind": "gift",
+      "location": "Elderly woman in NE corner",
+      "floor": "1F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "2f-spell-tag-1",
+      "name": "Spell Tag",
+      "kind": "item",
+      "location": "SW corner beyond Dez and Luke",
+      "floor": "2F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "3f-super-repel-1",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "West side",
+      "floor": "3F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "4f-sea-incense-1",
+      "name": "Sea Incense",
+      "kind": "item",
+      "location": "Drop through southern hole on 5F",
+      "floor": "4F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "5f-lax-incense-1",
+      "name": "Lax Incense",
+      "kind": "item",
+      "location": "Drop through hole on 6F",
+      "floor": "5F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "6f-tm-hex-1",
+      "name": "TM - Hex",
+      "kind": "item",
+      "location": "South side",
+      "floor": "6F",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "lower-exterior-approach-hyper-potion-1",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "East stairs on fourth ledge",
+      "floor": "Lower exterior approach",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "lower-exterior-approach-tm-guard-swap-2",
+      "name": "TM - Guard Swap",
+      "kind": "item",
+      "location": "West door",
+      "floor": "Lower exterior approach",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "summit-great-ball-1",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Gravestone NW at end of fourth ledge",
+      "floor": "Summit",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "summit-leppa-berry-2",
+      "name": "Leppa Berry",
+      "kind": "hidden",
+      "location": "SW gravestone past grass on fourth ledge",
+      "floor": "Summit",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "summit-magma-emblem-3",
+      "name": "Magma Emblem",
+      "kind": "reward",
+      "location": "Elderly woman after confronting Aqua",
+      "floor": "Summit",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "summit-rare-candy-4",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Grass at NW cliff edge",
+      "floor": "Summit",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "summit-super-potion-5",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "SW gravestone",
+      "floor": "Summit",
+      "quantity": null,
+      "requires": []
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:mt-pyre:pokemaniac-mark",
+      "name": "PokéManiac Mark",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1736,
+      "rematchListed": false,
+      "floor": "2F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:hex-maniac-leah",
+      "name": "Hex Maniac Leah",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 744,
+      "rematchListed": false,
+      "floor": "2F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:black-belt-zander",
+      "name": "Black Belt Zander",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 992,
+      "rematchListed": false,
+      "floor": "2F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:young-couple-dez-and-luke",
+      "name": "Young Couple Dez and Luke",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 992,
+      "rematchListed": false,
+      "floor": "2F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:psychic-kayla",
+      "name": "Psychic Kayla",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": false,
+      "floor": "3F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:pokemon-breeder-gabrielle",
+      "name": "Pokémon Breeder Gabrielle",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": true,
+      "floor": "3F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 30
+            },
+            {
+              "species": null,
+              "level": 30
+            },
+            {
+              "species": null,
+              "level": 30
+            },
+            {
+              "species": null,
+              "level": 30
+            },
+            {
+              "species": null,
+              "level": 30
+            },
+            {
+              "species": null,
+              "level": 30
+            }
+          ],
+          "listedReward": 1200
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 1960
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:psychic-william",
+      "name": "Psychic William",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": false,
+      "floor": "3F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:hex-maniac-tasha",
+      "name": "Hex Maniac Tasha",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "floor": "4F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:black-belt-atsushi",
+      "name": "Black Belt Atsushi",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1024,
+      "rematchListed": false,
+      "floor": "5F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:hex-maniac-valerie",
+      "name": "Hex Maniac Valerie",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": true,
+      "floor": "6F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 34
+            },
+            {
+              "species": null,
+              "level": 34
+            }
+          ],
+          "listedReward": 816
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 1176
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:psychic-cedric",
+      "name": "Psychic Cedric",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "floor": "6F",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:team-aqua-grunt-a",
+      "name": "Team Aqua Grunt A",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "floor": "Summit",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:team-aqua-grunt-b",
+      "name": "Team Aqua Grunt B",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "floor": "Summit",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:team-aqua-grunt-c",
+      "name": "Team Aqua Grunt C",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": false,
+      "floor": "Summit",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:mt-pyre:team-aqua-grunt-d",
+      "name": "Team Aqua Grunt D",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": false,
+      "floor": "Summit",
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Six interior floors and exterior summit. Floor holes reach incense pickups. Source describes Aqua/Magma orb storyline; exact orb handoff and encounter availability not asserted. Source calls lower approach Interior Lower; exterior/interior boundary needs gameplay review."
+  ],
+  "coverage": {
+    "items": "13 listed rows; lower approach floor label needs review",
+    "trainers": "15 initial cards, four later battle stages"
+  }
+}
