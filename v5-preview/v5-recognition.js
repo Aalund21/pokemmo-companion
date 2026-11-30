@@ -224,6 +224,30 @@ function mosaicConsensus(frames){
  }
  return {...r,pixels,resolved,support,recovered,unresolved};
 }
+// Conservative multi-view candidate: each distinct accepted camera origin gets at most one vote.
+function mosaicViewConsensus(frames){
+ const r=mosaicFrames(frames),pixels=new Uint8ClampedArray(r.pixels.length),support=new Uint8Array(r.coverage.length),views=new Uint8Array(r.coverage.length),resolved=new Uint8Array(r.coverage.length);
+ const groups=new Map();for(const f of frames){const k=f.x+','+f.y;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f)}
+ const close=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]))<=18;
+ let recovered=0,retained=0,insufficient=0,unresolved=0;
+ for(let j=0;j<r.coverage.length;j++){
+  if(!r.coverage[j])continue;
+  if(r.coverage[j]<3){insufficient++;continue}
+  const x=j%r.width+r.left,y=Math.floor(j/r.width)+r.top,colors=[];let count=0;
+  for(const group of groups.values()){
+   const f=group[0],a=x-f.x,b=y-f.y;if(a<0||b<0||a>=f.width||b>=f.height)continue;
+   const i=(b*f.width+a)*4,seen=[];for(const g of group)if(g.data[i+3]===255)seen.push([g.data[i],g.data[i+1],g.data[i+2]]);
+   if(!seen.length)continue;count++;
+   // An internally changing view abstains rather than winning by repeated frames.
+   if(seen.every((color,k)=>seen.slice(k+1).every(other=>close(color,other))))colors.push(seen[0]);
+  }
+  views[j]=count;if(count<3){insufficient++;continue}
+  const ranked=colors.map((color,i)=>({color,i,votes:colors.filter(v=>close(color,v)).length})).sort((a,b)=>b.votes-a.votes||a.i-b.i),best=ranked[0];
+  if(!best||best.votes<3||best.votes*4<count*3||ranked.some(z=>z.votes===best.votes&&!close(z.color,best.color))){unresolved++;continue}
+  pixels.set([...best.color,255],j*4);support[j]=best.votes;if(r.conflict[j]){resolved[j]=1;recovered++}else retained++;
+ }
+ return {...r,pixels,support,views,resolved,recovered,retained,insufficient,unresolved,viewCount:groups.size};
+}
 // Independently check predicted overlap with older frames, without silently correcting coordinates.
 function mosaicDrift(frames,next,dx,dy){
  if(!Array.isArray(frames)||!frames.length||frames.length>48||![dx,dy].every(Number.isInteger))throw Error('Invalid alignment history');
@@ -423,6 +447,6 @@ function locatePositionBatch(samples,grid,read,rect,options={}){
  const cache=new Map(),cached=(x,y)=>{const k=y*grid.cols+x;if(!cache.has(k))cache.set(k,read(x,y));return cache.get(k)};
  return samples.slice().sort((a,b)=>a.seconds-b.seconds).map(sample=>({sample,result:locatePosition(sample.signatures,grid,cached,rect,options)}));
 }
-return {locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+return {locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
