@@ -13272,5 +13272,1144 @@ const V5Routes=[
       "items": "Selected source-listed items; in-game verification pending",
       "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:diglett-s-cave",
+    "region": "Kanto",
+    "name": "Diglett's Cave",
+    "source": {
+      "title": "Diglett's Cave — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Diglett%27s_Cave",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Diglett%27s_Cave&oldid=66144",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Diglett%27s_Cave",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 2",
+        "direction": "northwest entrance",
+        "requires": null
+      },
+      {
+        "name": "Route 11",
+        "direction": "southeast entrance",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Two separately mapped surface entrances and a B1F tunnel. No fixed item or trainer table in reviewed source. Exact access requirements and collision remain unverified."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-22",
+    "region": "Kanto",
+    "name": "Route 22",
+    "source": {
+      "title": "Route 22 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_22",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_22",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Viridian City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 23",
+        "direction": "league reception gate",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-22:gary-early",
+        "name": "Rival Gary (optional)",
+        "team": [
+          {
+            "species": "Pidgey",
+            "level": 9
+          },
+          {
+            "species": null,
+            "level": 9
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Source-listed; confirm in game",
+        "rewardStatus": "Source-listed payout",
+        "teamVariants": [
+          {
+            "starter": "Squirtle",
+            "species": [
+              "Pidgey",
+              "Bulbasaur"
+            ]
+          },
+          {
+            "starter": "Bulbasaur",
+            "species": [
+              "Pidgey",
+              "Charmander"
+            ]
+          },
+          {
+            "starter": "Charmander",
+            "species": [
+              "Pidgey",
+              "Squirtle"
+            ]
+          }
+        ],
+        "note": "Optional after parcel delivery; disappears following Cerulean rival battle."
+      },
+      {
+        "id": "npc:kanto:route-22:gary-late",
+        "name": "Rival Gary (required)",
+        "team": [
+          {
+            "species": "Pidgeot",
+            "level": 49
+          },
+          {
+            "species": "Alakazam",
+            "level": 49
+          },
+          {
+            "species": "Rhydon",
+            "level": 49
+          },
+          {
+            "species": null,
+            "level": 49
+          },
+          {
+            "species": null,
+            "level": 50
+          },
+          {
+            "species": null,
+            "level": 52
+          }
+        ],
+        "listedReward": 2912,
+        "rematchListed": false,
+        "teamStatus": "Source-listed; confirm in game",
+        "rewardStatus": "Source-listed payout",
+        "teamVariants": [
+          {
+            "starter": "Squirtle",
+            "species": [
+              "Pidgeot",
+              "Alakazam",
+              "Rhydon",
+              "Arcanine",
+              "Vaporeon",
+              "Venusaur"
+            ]
+          },
+          {
+            "starter": "Bulbasaur",
+            "species": [
+              "Pidgeot",
+              "Alakazam",
+              "Rhydon",
+              "Gyarados",
+              "Leafeon",
+              "Charizard"
+            ]
+          },
+          {
+            "starter": "Charmander",
+            "species": [
+              "Pidgeot",
+              "Alakazam",
+              "Rhydon",
+              "Exeggutor",
+              "Flareon",
+              "Blastoise"
+            ]
+          }
+        ],
+        "note": "After eight badges; separate story battle, not rematch."
+      }
+    ],
+    "navigationNotes": [
+      "Westbound ledge and eastbound return passage require separate route review.",
+      "Fixed-item coverage not verified."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:twinleaf-town",
+    "region": "Sinnoh",
+    "name": "Twinleaf Town",
+    "source": {
+      "title": "Twinleaf Town — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Twinleaf_Town",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Twinleaf_Town",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 201",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "journal",
+        "name": "Journal",
+        "location": "Mother; subsequent region",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1
+      },
+      {
+        "id": "odd-keystone",
+        "name": "Odd Keystone",
+        "location": "Southern pond",
+        "kind": "hidden",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": 1
+      },
+      {
+        "id": "parcel",
+        "name": "Parcel",
+        "location": "Mother",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1
+      },
+      {
+        "id": "running-shoes",
+        "name": "Running Shoes",
+        "location": "Mother",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Player and rival houses have two floors; healing at home is source-listed, verify PokeMMO behavior.",
+      "Starter selection listed on Route 201, not counted as a town item."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:nuvema-town",
+    "region": "Unova",
+    "name": "Nuvema Town",
+    "source": {
+      "title": "Nuvema Town — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Nuvema_Town&oldid=65402",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 1",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "xtransceiver",
+        "name": "Xtransceiver",
+        "location": "Mother after rival battles",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "dex",
+        "name": "Pokédex",
+        "location": "Professor Juniper after rival battles",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "town-map",
+        "name": "Town Map",
+        "location": "Mother after Pokédex",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "false-swipe",
+        "name": "TM - False Swipe",
+        "location": "Juniper; 25 seen in regional dex",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "protect",
+        "name": "TM - Protect",
+        "location": "Juniper; 60 seen in regional dex",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "hidden-power",
+        "name": "TM - Hidden Power",
+        "location": "Juniper; 115 seen in regional dex",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "super-rod",
+        "name": "Super Rod",
+        "location": "Looker after Ghetsis",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "national-dex",
+        "name": "National Pokédex",
+        "location": "Cedric Juniper after Ghetsis",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:nuvema-town:bianca-first",
+        "name": "Rival Bianca",
+        "team": [
+          {
+            "species": null,
+            "level": 5
+          }
+        ],
+        "listedReward": 380,
+        "rematchListed": false,
+        "teamStatus": "Source-listed; confirm in game",
+        "rewardStatus": "Source-listed payout",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Oshawott"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Snivy"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Tepig"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "npc:unova:nuvema-town:cheren-first",
+        "name": "Rival Cheren",
+        "team": [
+          {
+            "species": null,
+            "level": 5
+          }
+        ],
+        "listedReward": 380,
+        "rematchListed": false,
+        "teamStatus": "Source-listed; confirm in game",
+        "rewardStatus": "Source-listed payout",
+        "teamVariants": [
+          {
+            "starter": "Snivy",
+            "species": [
+              "Tepig"
+            ]
+          },
+          {
+            "starter": "Tepig",
+            "species": [
+              "Oshawott"
+            ]
+          },
+          {
+            "starter": "Oshawott",
+            "species": [
+              "Snivy"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Starter gift alternatives and two initial rival battles occur at home.",
+      "Regional dex thresholds and postgame gifts need PokeMMO-specific review; source may retain original-game details.",
+      "Weekend Bianca rematch mentioned but no verified roster or payout."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-34",
+    "region": "Johto",
+    "name": "Route 34",
+    "source": {
+      "title": "Route 34 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Ilex Forest",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Goldenrod City",
+        "direction": "north",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "taunt",
+        "name": "TM - Taunt",
+        "location": "Ilex gate attendant",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "location": "Tree east of Ian",
+        "kind": "hidden",
+        "requires": null,
+        "quantity": null
+      },
+      {
+        "id": "thunderpunch",
+        "name": "TM - ThunderPunch",
+        "location": "Northern grass",
+        "kind": "item",
+        "requires": null,
+        "quantity": null
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "location": "Fenced ground west of Gina",
+        "kind": "item",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null
+      },
+      {
+        "id": "rare",
+        "name": "Rare Candy",
+        "location": "Tree in same enclosure",
+        "kind": "hidden",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null
+      },
+      {
+        "id": "power",
+        "name": "Power Herb",
+        "location": "After Ace Trainer Kate",
+        "kind": "gift",
+        "requires": [
+          "Surf"
+        ],
+        "quantity": null
+      },
+      {
+        "id": "leaf",
+        "name": "Leaf Stone",
+        "location": "Reported Gina phone gift",
+        "kind": "gift",
+        "requires": null,
+        "quantity": null,
+        "requirementsUnknown": true,
+        "note": "Original-game phone mechanic not verified."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-34:youngster-samuel",
+        "name": "Youngster Samuel",
+        "team": [
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 15
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 256,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 656
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:youngster-owen",
+        "name": "Youngster Owen",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 304,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 656
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:pok-fan-brandon",
+        "name": "Pokéfan Brandon",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 1216,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 42
+              },
+              {
+                "species": null,
+                "level": 42
+              },
+              {
+                "species": null,
+                "level": 41
+              }
+            ],
+            "listedReward": 2688
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:picnicker-gina",
+        "name": "Picnicker Gina",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 272,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 656
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:youngster-ian",
+        "name": "Youngster Ian",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 288,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 656
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:policeman-keith",
+        "name": "Policeman Keith",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 760,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 42
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 42
+              },
+              {
+                "species": null,
+                "level": 41
+              }
+            ],
+            "listedReward": 1680
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:camper-todd",
+        "name": "Camper Todd",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 272,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              }
+            ],
+            "listedReward": 656
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:bird-keeper-hank",
+        "name": "Bird Keeper Hank",
+        "team": [
+          {
+            "species": null,
+            "level": 14
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": true,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 32
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 40
+              },
+              {
+                "species": null,
+                "level": 41
+              },
+              {
+                "species": null,
+                "level": 41
+              }
+            ],
+            "listedReward": 1312
+          }
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:ace-trainer-irene",
+        "name": "Ace Trainer Irene",
+        "team": [
+          {
+            "species": null,
+            "level": 22
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 1440,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:ace-trainer-jenn",
+        "name": "Ace Trainer Jenn",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 26
+          }
+        ],
+        "listedReward": 1560,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "npc:johto:route-34:ace-trainer-kate",
+        "name": "Ace Trainer Kate",
+        "team": [
+          {
+            "species": null,
+            "level": 26
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 1680,
+        "rematchListed": false,
+        "teamStatus": "Species unavailable in rendered source",
+        "rewardStatus": "Source-listed payout",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Day Care/breeding service on route; do not assume original-game pricing or breeding mechanics.",
+      "Surf leads to three Ace Trainers; Irene and Jenn double battle reported."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:mauville-city",
+    "region": "Hoenn",
+    "name": "Mauville City",
+    "source": {
+      "title": "Mauville City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mauville_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Mauville_City&oldid=65225",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual records and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mauville_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 110",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Route 111",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 117",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 118",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "acro",
+        "name": "Acro Bike",
+        "location": "Rydel's Cycles",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "note": "Verify bike exchange/selection mechanics."
+      },
+      {
+        "id": "mach",
+        "name": "Mach Bike",
+        "location": "Rydel's Cycles",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "note": "Verify bike exchange/selection mechanics."
+      },
+      {
+        "id": "basement",
+        "name": "Basement Key",
+        "location": "Wattson, post-gym assistance",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "coin",
+        "name": "Coin Case",
+        "location": "Southern house; exchange Harbor Mail",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "doll",
+        "name": "Doll",
+        "location": "Game Corner NPC; starter-dependent",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "identityUnknown": true,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "rock-smash",
+        "name": "HM - Rock Smash",
+        "location": "House east of Mart",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1
+      },
+      {
+        "id": "super",
+        "name": "Super Potion",
+        "location": "South of Rock Smash house, behind fence",
+        "kind": "item",
+        "requires": null,
+        "quantity": 1
+      },
+      {
+        "id": "rollout",
+        "name": "TM - Rollout",
+        "location": "NPC by gym",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1
+      },
+      {
+        "id": "shock-wave",
+        "name": "TM - Shock Wave",
+        "location": "Defeat Wattson",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "thunderbolt",
+        "name": "TM - Thunderbolt",
+        "location": "Wattson after New Mauville",
+        "kind": "gift",
+        "requires": null,
+        "quantity": 1,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:hoenn:mauville-city:wally-first",
+        "name": "Wally",
+        "team": [
+          {
+            "species": "Ralts",
+            "level": 18
+          },
+          {
+            "species": "Skitty",
+            "level": 16
+          }
+        ],
+        "listedReward": 1080,
+        "rematchListed": false,
+        "teamStatus": "Source-listed; confirm in game",
+        "rewardStatus": "Source-listed payout"
+      }
+    ],
+    "navigationNotes": [
+      "Gym switches change electric dividers; capture pre-completion layout.",
+      "New Mauville approach via Route 110 water, not a direct city entrance.",
+      "Bike shop, Rock Smash house and Mart require separate interaction markers."
+    ],
+    "coverage": {
+      "items": "Selected source-listed items; in-game verification pending",
+      "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    }
   }
 ];
