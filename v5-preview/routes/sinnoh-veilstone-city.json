@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:veilstone-city",
+  "region": "Sinnoh",
+  "name": "Veilstone City",
+  "source": {
+    "title": "Sinnoh Veilstone City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual entries transcribed from supplied desktop PDF; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 215",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 214",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Veilstone Gym",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Team Galactic HQ",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Galactic Warehouse",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Veilstone Department Store",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "hidden",
+      "location": "West of Galactic Warehouse just north of entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "embargo",
+      "name": "TM - Embargo",
+      "kind": "gift",
+      "location": "Roughneck in southwest city",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "coin-case",
+      "name": "Coin Case",
+      "kind": "gift",
+      "location": "Clown in house west of Game Corner",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "full-incense",
+      "name": "Full Incense",
+      "kind": "item",
+      "location": "Platform east of gym",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "West side of Galactic Veilstone Building",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Between trees and department store",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "star-piece-warehouse",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "Left of warehouse far north of entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "star-piece-meteorite",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Largest meteorite pit",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:veilstone-city:galactic-grunt-1",
+      "name": "Team Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending",
+      "note": "Source lists paired story battle after gym; exact opponent identity unverified."
+    },
+    {
+      "id": "npc:sinnoh:veilstone-city:galactic-grunt-2",
+      "name": "Team Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Species not transcribed from sprite cards",
+      "rewardStatus": "Source-listed payout; gameplay verification pending",
+      "note": "Second separately listed grunt; not a repeatable trainer."
+    }
+  ],
+  "navigationNotes": [
+    "After gym, source describes helping Dawn/Lucas recover Pokédex. Warehouse/HQ locked doors require Storage Key/Galactic Key; Fly and Dusk Stone are reported in warehouse, Master Ball from Cyrus in HQ, not duplicated in outdoor items. Daily massage service, Porygon gift, four Deoxys meteorites, Hidden Power type NPC and department store described; actual PokeMMO availability pending."
+  ],
+  "coverage": {
+    "items": "Eight outdoor table rows reviewed; interior items separate",
+    "trainers": "Two separate story grunts; gym and HQ battles separate"
+  }
+}
