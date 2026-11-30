@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-224",
+  "region": "Sinnoh",
+  "name": "Route 224",
+  "source": {
+    "title": "Sinnoh Route 224 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_224",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_224",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Victory Road",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Seabreak Path",
+      "direction": "north; availability unverified",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "SE of Victory Road entrance",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "up-grade",
+      "name": "Up-Grade",
+      "kind": "item",
+      "location": "Grass NW of Ruben",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Narrow grass NW of Armando",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl-sw",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Beach SW of Carl",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pearl-ne",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "NE beach rock",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Beach north of Carl",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "big-pear",
+      "name": "Big Pear",
+      "kind": "hidden",
+      "location": "Beach east of large rock",
+      "quantity": null,
+      "requires": null,
+      "identityUnknown": true,
+      "note": "Source spells Big Pear; item identity needs confirmation."
+    },
+    {
+      "id": "razor-claw",
+      "name": "Razor Claw",
+      "kind": "item",
+      "location": "Land south of beach",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "pp-max",
+      "name": "PP Max",
+      "kind": "item",
+      "location": "SW of berry trees",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "destiny-knot",
+      "name": "Destiny Knot",
+      "kind": "item",
+      "location": "NE of Hayden",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball-island",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "West side of island SE of white rock",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "ultra-ball-berries",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "South of berry trees",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "repeat-ball",
+      "name": "Repeat Ball",
+      "kind": "item",
+      "location": "East side of island SE of white rock",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-224:ace-trainer-ruben",
+      "name": "Ace Trainer Ruben",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 3420,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:psychic-brittney",
+      "name": "Psychic Brittney",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 1824,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:psychic-maxwell",
+      "name": "Psychic Maxwell",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 1728,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:veteran-armando",
+      "name": "Veteran Armando",
+      "team": [
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 53
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 4480,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:black-belt-carl",
+      "name": "Black Belt Carl",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 1416,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:ruin-maniac-larry",
+      "name": "Ruin Maniac Larry",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 2736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:ace-trainer-jamie",
+      "name": "Ace Trainer Jamie",
+      "team": [
+        {
+          "species": null,
+          "level": 60
+        }
+      ],
+      "listedReward": 3600,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-224:dragon-tamer-hayden",
+      "name": "Dragon Tamer Hayden",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 1792,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Peninsula east of Victory Road, with white rock and offshore pickups. Do not assume original-game special event is active. Source has grass and surfing hordes."
+  ],
+  "coverage": {
+    "items": "13 rows; Big Pear source label unresolved",
+    "trainers": "Eight source cards"
+  }
+}

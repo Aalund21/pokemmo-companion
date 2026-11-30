@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:floaroma-meadow",
+  "region": "Sinnoh",
+  "name": "Floaroma Meadow",
+  "source": {
+    "title": "Floaroma Meadow — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Floaroma Town",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Fuego Ironworks",
+      "direction": "north approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Southern flower step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "honey-gift",
+      "name": "Honey",
+      "kind": "gift",
+      "location": "Man after defeating two grunts",
+      "quantity": 10,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "honey-hidden-1",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Flowers: NW step A",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "honey-hidden-2",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Flowers: NW step B",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "honey-hidden-3",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Flowers: NW step C",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "honey-hidden-4",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Flowers: Near house",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "honey-hidden-5",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Flowers: South step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "honey-hidden-6",
+      "name": "Honey",
+      "kind": "hidden",
+      "location": "Flowers: West step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "SE flower step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "leaf-stone",
+      "name": "Leaf Stone",
+      "kind": "item",
+      "location": "SW flower step",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "SW flower step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "miracle-seed",
+      "name": "Miracle Seed",
+      "kind": "item",
+      "location": "West flower step",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "North flower step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Flower field ground",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Flower field ground",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "SE flower step",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "works-key",
+      "name": "Works Key",
+      "kind": "reward",
+      "location": "After both Galactic grunts",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:floaroma-meadow:galactic-grunt-a",
+      "name": "Galactic Grunt A",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 520,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:floaroma-meadow:galactic-grunt-b",
+      "name": "Galactic Grunt B",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Southern entrance opens after defeating Windworks guard. Defeat two grunts for Works Key and Honey; Honey vendor then sells jars for 100 per source. Upper flower sector accessible via Surf from Route 205 near Fuego Ironworks. Duplicate NW Honey rows retained pending individual tile verification; item-specific Surf access inferred from upper-sector description, not explicit per row. Ignore unrelated Pewter City template link."
+  ],
+  "coverage": {
+    "items": "17 source rows; same-location Honey rows retained as distinct pending exact tiles; flower-sector Surf assignments need verification",
+    "trainers": "Two distinct story grunts; suffixes distinguish records"
+  }
+}

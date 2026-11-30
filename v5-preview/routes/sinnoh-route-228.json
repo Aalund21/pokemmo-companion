@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-228",
+  "region": "Sinnoh",
+  "name": "Route 228",
+  "source": {
+    "title": "Sinnoh Route 228 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_228",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_228",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 226",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 229",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Rock Peak Ruins",
+      "direction": "middle",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "SW of Jose",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "SE of Route 226 gate",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "item",
+      "location": "Pit east of Jose",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Grass south of Moira",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "item",
+      "location": "Ledge NW of Move Tutor",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "item",
+      "location": "NE of Move Tutor",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Small rock SW of pond below tutor",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "tm-razor-wind",
+      "name": "TM - Razor Wind",
+      "kind": "item",
+      "location": "SW of Kyler and Krista",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "shiny-stone",
+      "name": "Shiny Stone",
+      "kind": "item",
+      "location": "Narrow bridge south of Kyler and Krista",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "hidden",
+      "location": "Southern hill with large rock",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pp-max",
+      "name": "PP Max",
+      "kind": "hidden",
+      "location": "SW grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "hard-stone",
+      "name": "Hard Stone",
+      "kind": "item",
+      "location": "Inside Rock Peak Ruins",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Inside ruins NE of Hard Stone",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-228:ace-trainer-jose",
+      "name": "Ace Trainer Jose",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 3648,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:black-belt-davon",
+      "name": "Black Belt Davon",
+      "team": [
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 54
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 1368,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:ace-trainer-moira",
+      "name": "Ace Trainer Moira",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 3648,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:dragon-tamer-keegan",
+      "name": "Dragon Tamer Keegan",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 2736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:pokemon-ranger-kyler",
+      "name": "Pokémon Ranger Kyler",
+      "team": [
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 55
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 3480,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:pokemon-ranger-krista",
+      "name": "Pokémon Ranger Krista",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 3420,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:ace-trainer-meagan",
+      "name": "Ace Trainer Meagan",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 3712,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-228:psychic-corbin",
+      "name": "Psychic Corbin",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 1792,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Persistent sandstorm affects battles. Starter ultimate-move tutor and Rock Peak Ruins listed. Verify tutor requirements and legendary availability separately."
+  ],
+  "coverage": {
+    "items": "13 source rows",
+    "trainers": "Eight source cards"
+  }
+}

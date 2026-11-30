@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:celestic-town",
+  "region": "Sinnoh",
+  "name": "Celestic Town",
+  "source": {
+    "title": "Celestic Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Celestic_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Celestic_Town&oldid=66140",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Celestic_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 211",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 210",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "hm-surf",
+      "name": "HM - Surf",
+      "kind": "gift",
+      "location": "Cynthia's grandmother in ruins after Cyrus",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "gift",
+      "location": "Center NPC when lead Pokémon has high friendship",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "choice-specs",
+      "name": "Choice Specs",
+      "kind": "gift",
+      "location": "Shop NPC in morning",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "blackglasses",
+      "name": "BlackGlasses",
+      "kind": "gift",
+      "location": "Shop NPC in daytime",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "wise-glasses",
+      "name": "Wise Glasses",
+      "kind": "gift",
+      "location": "Shop NPC at night",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "analog-watch",
+      "name": "Analog Watch",
+      "kind": "gift",
+      "location": "Black Belt in SW house",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "dragon-fang",
+      "name": "Dragon Fang",
+      "kind": "item",
+      "location": "East ledge south behind Center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "king-s-rock",
+      "name": "King's Rock",
+      "kind": "hidden",
+      "location": "West ledge near ruins",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:celestic-town:galactic-grunt",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1200,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:celestic-town:clown-lee",
+      "name": "Clown Lee",
+      "team": [
+        {
+          "species": null,
+          "level": 6
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "Pokémon Center",
+      "stageUnresolved": true,
+      "note": "Monday, Wednesday, Friday; prose describes scaled rematches but card says No; no generic timer."
+    },
+    {
+      "id": "npc:sinnoh:celestic-town:galactic-boss-cyrus",
+      "name": "Galactic Boss Cyrus",
+      "team": [
+        {
+          "species": "Golbat",
+          "level": 33,
+          "moves": [
+            "Poison Fang",
+            "Brave Bird",
+            "Giga Drain",
+            "Shadow Ball"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Sneasel",
+          "level": 34,
+          "moves": [
+            "Bite",
+            "Ice Punch",
+            "Low Kick",
+            "Hone Claws"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Charti Berry"
+        },
+        {
+          "species": "Houndour",
+          "level": 33,
+          "moves": [
+            "Thunder Fang",
+            "Incinerate",
+            "Destiny Bond",
+            "Snarl"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Salac Berry"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 36,
+          "moves": [
+            "Faint Attack",
+            "Drill Peck",
+            "Steel Wing",
+            "Roost"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 6300,
+      "rematchListed": false,
+      "teamStatus": "Source-listed named team; gameplay unverified",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "Ruins"
+    }
+  ],
+  "navigationNotes": [
+    "Central ruins; source describes optional Cynthia fresco dialogue after Stark Mountain. Time-of-day glasses gifts are listed individually; repeatability not assumed. Dratini lure listed; official encounter import primary."
+  ],
+  "coverage": {
+    "items": "Eight source rows, conditional gifts",
+    "trainers": "Three cards including named Cyrus team; Lee rematch conflict"
+  }
+}

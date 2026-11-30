@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-225",
+  "region": "Sinnoh",
+  "name": "Route 225",
+  "source": {
+    "title": "Sinnoh Route 225 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_225",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_225",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Fight Area",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Survival Area",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Mountain route with elevated bridges in south, house and lake in center, grass and ledge in north. Source describes National Pokédex gate; exact PokeMMO unlock needs confirmation."
+  ],
+  "coverage": {
+    "items": "Partial: full item table unavailable",
+    "trainers": "Partial: battle cards unavailable"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-227",
+  "region": "Sinnoh",
+  "name": "Route 227",
+  "source": {
+    "title": "Sinnoh Route 227 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_227",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_227",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 226",
+      "direction": "south",
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "name": "Stark Mountain",
+      "direction": "north",
+      "requires": [
+        "Bike"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "Grass NW of Buck's initial spot",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Between ponds",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "kind": "item",
+      "location": "East of eastern pond",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "West of Mikayla",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Rock west of large grass patch",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-227:ace-trainer-saul",
+      "name": "Ace Trainer Saul",
+      "team": [
+        {
+          "species": null,
+          "level": 61
+        }
+      ],
+      "listedReward": 3904,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-227:pokemon-ranger-felicia",
+      "name": "Pokémon Ranger Felicia",
+      "team": [
+        {
+          "species": null,
+          "level": 59
+        },
+        {
+          "species": null,
+          "level": 59
+        }
+      ],
+      "listedReward": 3540,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-227:ace-trainer-mikayla",
+      "name": "Ace Trainer Mikayla",
+      "team": [
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 56
+        },
+        {
+          "species": null,
+          "level": 56
+        }
+      ],
+      "listedReward": 3584,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-227:black-belt-griffin",
+      "name": "Black Belt Griffin",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from rendered cards",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Bike required to cross small rocks and planks; Rock Climb accesses valley ponds. Southern healing house. Directional ledges and grass form mountain approach; no exact tiles inferred."
+  ],
+  "coverage": {
+    "items": "Five source rows",
+    "trainers": "Four source cards"
+  }
+}

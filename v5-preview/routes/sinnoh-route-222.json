@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-222",
+  "region": "Sinnoh",
+  "name": "Route 222",
+  "source": {
+    "title": "Sinnoh Route 222 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_222",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_222",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Valor Lakefront",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Sunyshore City",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Middle of three short westward branches off first northern grass patch",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Entry follows Distortion World and conversation with Rowan according to source. Upper route has soil patch and Cut tree; lower beach has breakable rocks and four talk-to-battle trainers among five. Pikachu Fan Club includes disguised trainer; size contest prize identity not reviewed. Honey Tree near east gate."
+  ],
+  "coverage": {
+    "items": "Partial: full item table unavailable",
+    "trainers": "Partial: battle cards unavailable"
+  }
+}
