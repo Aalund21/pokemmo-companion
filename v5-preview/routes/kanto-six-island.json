@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:six-island",
+  "region": "Kanto",
+  "name": "Six Island",
+  "source": {
+    "title": "Six Island — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Six_Island_%28Town%29",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from complete owner-supplied PDF; independently worded location descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Six_Island_%28Town%29",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Water Path",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "leppa-berry",
+      "name": "Leppa Berry",
+      "kind": "hidden",
+      "location": "Behind Pokémon Center",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Town on Six Island; source lists Surf as navigation utility, not necessarily required for east exit. No wild Pokémon in reviewed source. Stub lacks full NPC/service information."
+  ],
+  "coverage": {
+    "items": "One source-listed hidden pickup",
+    "trainers": "No trainer table in complete stub"
+  }
+}

@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Complete owner PDF confirms items and trainer slots; named boss details added.",
     "authority": "community wiki"
   },
   "map": {
@@ -134,15 +134,11 @@
         {
           "species": null,
           "level": 49
-        },
-        {
-          "species": null,
-          "level": 49
         }
       ],
       "listedReward": 1568,
       "rematchListed": false,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "teamStatus": "Replacement PDF shows two level-49 slots, correcting earlier count; species unresolved",
       "rewardStatus": "Source-listed initial payout; not a rematch estimate"
     },
     {
@@ -151,25 +147,58 @@
       "team": [
         {
           "species": "Muk",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Poison Jab",
+            "Brick Break",
+            "Shadow Sneak",
+            "ThunderPunch"
+          ],
+          "ability": "Sticky Hold",
+          "heldItem": "Ghost Gem"
         },
         {
           "species": "Vileplume",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Sleep Powder",
+            "Moonlight"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "Black Sludge"
         },
         {
           "species": "Honchkrow",
-          "level": 58
+          "level": 58,
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Heat Wave",
+            "Superpower"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "Life Orb"
         },
         {
           "species": "Arbok",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Earthquake",
+            "Poison Jab",
+            "Crunch",
+            "Coil"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Poison Barb"
         }
       ],
       "listedReward": 1856,
       "rematchListed": false,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
-      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+      "teamStatus": "Named team, moves, abilities and held items from replacement PDF",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate",
+      "note": "Source lists a Max Potion."
     },
     {
       "id": "npc:kanto:rocket-warehouse:team-rocket-admin-5",
@@ -177,36 +206,150 @@
       "team": [
         {
           "species": "Electrode",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Signal Beam",
+            "Explosion",
+            "Thunderbolt",
+            "Volt Switch"
+          ],
+          "ability": "Soundproof",
+          "heldItem": "Normal Gem"
         },
         {
           "species": "Magmortar",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Focus Blast",
+            "Flamethrower"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Crobat",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Brave Bird",
+            "Giga Drain",
+            "U-Turn",
+            "Heat Wave"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Shell Bell"
         },
         {
           "species": "Weezing",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Flamethrower",
+            "Thunderbolt",
+            "Sludge Bomb",
+            "Explosion"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Black Sludge"
         },
         {
           "species": "Houndoom",
-          "level": 58
+          "level": 58,
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower",
+            "Thunder Fang",
+            "Nasty Plot"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Life Orb"
         }
       ],
       "listedReward": 1856,
       "rematchListed": false,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
+      "teamStatus": "Named team, moves, abilities and held items from replacement PDF",
       "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:kanto:rocket-warehouse:scientist-gideon",
+      "name": "Scientist Gideon",
+      "team": [
+        {
+          "species": "Porygon-Z",
+          "level": 53,
+          "moves": [
+            "Hyper Beam",
+            "Ice Beam",
+            "Tri Attack",
+            "Thunderbolt"
+          ],
+          "ability": "Adaptability",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Magnezone",
+          "level": 51,
+          "moves": [
+            "Thunder",
+            "Flash Cannon",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Zoom Lens"
+        },
+        {
+          "species": "Magneton",
+          "level": 51,
+          "moves": [
+            "Flash Cannon",
+            "Explosion",
+            "Volt Switch",
+            "Tri-Attack"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Electrode",
+          "level": 50,
+          "moves": [
+            "Explosion",
+            "Discharge",
+            "Signal Beam",
+            "Mirror Coat"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Electrode",
+          "level": 50,
+          "moves": [
+            "Signal Beam",
+            "Zap Cannon",
+            "Explosion",
+            "Magnet Rise"
+          ],
+          "ability": "Soundproof",
+          "heldItem": "Wide Lens"
+        }
+      ],
+      "listedReward": 2544,
+      "rematchListed": null,
+      "teamStatus": "Complete named source team; repeated Electrode are distinct slots",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "note": "Notable trainer table does not explicitly list rematch flag; do not infer recurrence."
     }
   ],
   "navigationNotes": [
-    "Sevii warehouse; distinguish two Pearl and two hidden Net Ball objectives. Gideon card begins with Porygon-Z, Magnezone and Magneton but remaining table unavailable; no incomplete boss objective registered. Exact warehouse puzzle path pending."
+    "Sevii warehouse; two Pearl and two hidden Net Ball objectives. Sapphire after Scientist Gideon battle. Warehouse floor layout panel present; exact directional floor puzzle path pending. Replacement confirms third grunt has two slots. Named boss teams have moves, abilities and held items; game verification pending."
   ],
   "coverage": {
-    "items": "Seven listed records",
-    "trainers": "Five complete cards; Gideon remainder and full moves pending"
-  }
+    "items": "All seven existing rows confirmed",
+    "trainers": "Three grunts and three named notable cards; complete source rosters, ordinary sprite species unknown"
+  },
+  "layoutReferences": [
+    "Warehouse Floor"
+  ]
 }

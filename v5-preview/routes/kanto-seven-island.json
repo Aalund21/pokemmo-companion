@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:seven-island",
+  "region": "Kanto",
+  "name": "Seven Island",
+  "source": {
+    "title": "Seven Island — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Seven_Island_%28Town%29",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from complete owner-supplied PDF; independently worded location descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Seven_Island_%28Town%29",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Trainer Tower",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Canyon Entrance",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Town between Trainer Tower and Canyon Entrance. Source reports no wild Pokémon. Complete PDF is a source stub; no item, service or trainer absence inferred."
+  ],
+  "coverage": {
+    "items": "No item table in complete source stub; verify in game",
+    "trainers": "No trainer table in complete source stub"
+  }
+}

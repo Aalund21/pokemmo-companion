@@ -58,7 +58,7 @@ Exact map dimensions and tile passability, doors/warps, directional ledges and c
 - V5-DEVELOPMENT.md checkpoints 0.251–0.255.
 
 ## Checkpoint 0.259 — direct PDF links, consolidated
-44 original requested pages below (43 still open after checkpoint 0.260) (the first 22 repeat the previous queue; do not count them twice). Earlier notes retained for provenance. Print the full desktop page including trainer/item sections; if there is no table, mark it as source missing rather than repeatedly export the same stub. Some links are reachable only from the owner's browser; access-denied pages were not used as evidence.
+44 original requested pages below (39 still open after checkpoint 0.261) (the first 22 repeat the previous queue; do not count them twice). Earlier notes retained for provenance. Print the full desktop page including trainer/item sections; if there is no table, mark it as source missing rather than repeatedly export the same stub. Some links are reachable only from the owner's browser; access-denied pages were not used as evidence.
 
 ### Batch 1: Original incomplete sources
 - [ ] [Ancient Tomb](https://pokemmo.shoutwiki.com/wiki/Ancient_Tomb)
@@ -109,13 +109,16 @@ Exact map dimensions and tile passability, doors/warps, directional ledges and c
 - [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
 
 ### Batch 5: Sevii incomplete detail pages
-- [ ] [Berry Forest](https://pokemmo.shoutwiki.com/wiki/Berry_Forest)
-- [ ] [Rocket Warehouse](https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse)
-- [ ] [Six Island (Town)](https://pokemmo.shoutwiki.com/wiki/Six_Island_%28Town%29)
-- [ ] [Seven Island (Town)](https://pokemmo.shoutwiki.com/wiki/Seven_Island_%28Town%29)
+- [x] [Berry Forest](https://pokemmo.shoutwiki.com/wiki/Berry_Forest)
+- [x] [Rocket Warehouse](https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse)
+- [x] [Six Island (Town)](https://pokemmo.shoutwiki.com/wiki/Six_Island_%28Town%29)
+- [x] [Seven Island (Town)](https://pokemmo.shoutwiki.com/wiki/Seven_Island_%28Town%29)
 
 ## Coverage audit correction
 333 was a planning denominator, not a verified complete area inventory. [Sevii category](https://pokemmo.shoutwiki.com/wiki/Category:Sevii_locations) lists 39 pages, including island overview/index pages; [Four Island navigation](https://pokemmo.shoutwiki.com/wiki/Four_Island_(Town)) also names One Island (Town), Five Island (Town), Three Isle Port and Three Isle Path. Audit physical locations separately from index pages and event-only or unimplemented locations. Existing count is 326 structured references; remaining exact denominator unknown. Further Sevii pages not yet audited; don't request all before checking availability. In-game evidence still needed for geometry, rotation/reset rules, facility access, first-visit battles and source conflicts. No duplicate Iron Island or Glitter Lighthouse PDF request.
 
 ## Checkpoint 0.260 — replacement PDF receipt
 Received ten PDFs: Mirage Tower, Whirl Islands, Giant Chasm, Team Rocket HQ, Mt. Coronet, Bell Tower, Silph Co., Mt. Mortar, Mt. Pyre and Abandoned Ship. All ten correspond to existing records. Mirage Tower, Team Rocket HQ, Bell Tower, Silph Co. and Abandoned Ship do not need repeat uploads. Whirl Islands source is complete but missing item/trainer tables; move to in-game verification. Four still incomplete: Giant Chasm (items and phenomenon), Mt. Coronet (items and trainers), Mt. Mortar (trainers), Mt. Pyre (only final Valerie postgame card). Ask for screenshots or PDFs of missing sections only, not identical whole-page exports. Original 44-link list now has 43 open entries, including these four. No new fixed objectives or battle cards created; source layout labels added to 9 records.
+
+## Checkpoint 0.261 — batch 5 received
+All four requested PDFs received and processed; 39 of original 44 source requests remain (including four clipped sections). Berry Forest: 17 item rows, regeneration interval unverified; Rocket Warehouse: Gideon and both admin details completed, third grunt slot count corrected; Six Island: hidden Leppa Berry and east connection; Seven Island: north/south connections. Both town pages are complete stubs, so don't re-request them: verify NPCs, services, missing pickups and exact geometry in game. Source coverage is not gameplay verification. No raw files committed.

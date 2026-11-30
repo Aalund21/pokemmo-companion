@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:berry-forest",
+  "region": "Kanto",
+  "name": "Berry Forest",
+  "source": {
+    "title": "Berry Forest — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Berry_Forest",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual data from complete owner-supplied PDF; independently worded location descriptions; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Berry_Forest",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Bond Bridge",
+      "direction": "forest entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "razz-berry",
+      "name": "Razz Berry",
+      "kind": "hidden",
+      "location": "NW of first signpost, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "oran-berry",
+      "name": "Oran Berry",
+      "kind": "hidden",
+      "location": "North of first cuttable tree, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "persim-berry",
+      "name": "Persim Berry",
+      "kind": "hidden",
+      "location": "North of entrance ledge, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "pinap-berry",
+      "name": "Pinap Berry",
+      "kind": "hidden",
+      "location": "SE of northernmost pond, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "chesto-berry",
+      "name": "Chesto Berry",
+      "kind": "hidden",
+      "location": "NE corner, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "full-heal",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "North bank of northern pond",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nanab-berry",
+      "name": "Nanab Berry",
+      "kind": "hidden",
+      "location": "East of middle pond, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "cheri-berry",
+      "name": "Cheri Berry",
+      "kind": "hidden",
+      "location": "North of middle pond, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "wepear-berry",
+      "name": "Wepear Berry",
+      "kind": "hidden",
+      "location": "North of middle pond, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "bluk-berry",
+      "name": "Bluk Berry",
+      "kind": "hidden",
+      "location": "West of northernmost pond, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "East of NW corner",
+      "quantity": null,
+      "requires": null,
+      "note": "Source lists Ether; Rawst description separately mentions Max Ether, no additional Max Ether objective inferred"
+    },
+    {
+      "id": "rawst-berry",
+      "name": "Rawst Berry",
+      "kind": "hidden",
+      "location": "NNW, near location described as Max Ether, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "aspear-berry",
+      "name": "Aspear Berry",
+      "kind": "hidden",
+      "location": "North-central marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "silver-powder",
+      "name": "Silver Powder",
+      "kind": "item",
+      "location": "South of southernmost pond",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Cut"
+      ]
+    },
+    {
+      "id": "pecha-berry",
+      "name": "Pecha Berry",
+      "kind": "hidden",
+      "location": "South of second signpost, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "lum-berry",
+      "name": "Lum Berry",
+      "kind": "hidden",
+      "location": "NW corner, NE of Lostelle, marked grass",
+      "quantity": null,
+      "requires": null,
+      "note": "Forest prose describes regenerating hidden berries; exact per-item recurrence and reset unverified"
+    },
+    {
+      "id": "iapapa-berry",
+      "name": "Iapapa Berry",
+      "kind": "hidden",
+      "location": "From Lostelle after rescue",
+      "quantity": null,
+      "requires": null,
+      "note": "Source lists as hidden despite NPC rescue description; repeatability unconfirmed"
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Three Island forest at Bond Bridge terminus. Source general navigation lists Surf and Rock Smash; Silver Powder explicitly requires Surf and Cut. No blanket entrance gate assumed. Fourteen berry rows include Lostelle reward; 13 marked-grass berry spots are distinct. Regeneration mentioned in prose, but exact cooldown and per-item recurrence unknown; no timer or farming plot implied. Tall grass, surfing, fishing, lure and 5x horde tables visible; local official encounter export remains primary."
+  ],
+  "coverage": {
+    "items": "17 listed rows (14 berries, Full Heal, Ether, Silver Powder); recurrence and source-label conflict flagged",
+    "trainers": "No trainer table on complete page"
+  }
+}
