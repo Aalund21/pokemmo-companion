@@ -144,3 +144,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.185
 - 0.183 passed. Added privacy-minimized calendar reminder metadata, explicit versioned account schedule replacement, due/expiry filtering and durable per-device delivery receipt prototype. Synthetic tests include isolated accounts, stale schedule rejection and restart persistence. No actual delivery or uploaded user information.
+
+## Checkpoint 0.186
+- Connected reminder schedule storage to isolated HTTP/test client with authenticated metadata retrieval, explicit CAS replacement/cancellation, due list and per-device acknowledgment. Added local network integration test including full schedule capacity and account isolation. No live notifications, Railway or production changes.

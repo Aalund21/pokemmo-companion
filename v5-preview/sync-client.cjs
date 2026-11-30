@@ -1,6 +1,6 @@
 /* Node-only local test client. No browser integration, credential persistence or automatic writes. */
 'use strict';
-const P=require('./v5-portable.js'),R=require('./v5-sync-review.js'),C=require('./v5-callouts.js');
+const P=require('./v5-portable.js'),R=require('./v5-sync-review.js'),C=require('./v5-callouts.js'),N=require('./v5-reminder-plan.js');
 const secret=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{43}$/.test(x);
 function fail(code,message){throw Object.assign(new Error(message),{code})}
 function localClient(origin,{token=null,fetcher=globalThis.fetch}={}){
@@ -20,6 +20,8 @@ function localClient(origin,{token=null,fetcher=globalThis.fetch}={}){
  function publishCallout(report,confirmed){if(confirmed!==true)fail('INVALID','Explicitly confirm sharing the reviewed report');const safe=C.incoming(report,Date.now());return request('/v1/community/publish','POST',{report:safe,confirmed:true})}
  function withdrawCallout(id,confirmed){if(confirmed!==true)fail('INVALID','Confirm withdrawal');return request('/v1/community/withdraw','POST',{id,confirmed:true})}
  function flagCallout(eventId,reason,confirmed){if(confirmed!==true)fail('INVALID','Confirm concern');return request('/v1/community/flag','POST',{eventId,reason,confirmed:true})}
- return {flagCallout,communityFeed:()=>request('/v1/community/feed'),publishCallout,withdrawCallout,linked:()=>current!==null,disconnect:()=>{current=null;latestReview=null;epoch++;reviewSerial++},devices:()=>request('/v1/devices'),enrollment:()=>request('/v1/enrollment','POST',{}),cancelEnrollments:()=>request('/v1/enrollment/cancel','POST',{}),enroll,rotate,recover,issueRecovery:confirmed=>{if(confirmed!==true)fail('INVALID','Confirm recovery code replacement');return request('/v1/recovery/issue','POST',{})},revoke:(deviceId,confirmed)=>{if(confirmed!==true)fail('INVALID','Confirm device revocation');return request('/v1/devices/revoke','POST',{deviceId})},review,upload};
+ function replaceReminders(version,rows,confirmed){if(confirmed!==true)fail('INVALID','Confirm replacement of shared reminder schedule');const safe=N.validate(rows,Date.now());return request('/v1/reminders/schedule','PUT',{expectedVersion:version,rows:safe,confirmed:true})}
+ function acknowledgeReminder(version,key,confirmed){if(confirmed!==true||!N.keyOk(key))fail('INVALID','Confirm actual delivery');return request('/v1/reminders/acknowledge','POST',{version,key,confirmed:true})}
+ return {reminderSchedule:()=>request('/v1/reminders/schedule'),pendingReminders:()=>request('/v1/reminders/pending'),replaceReminders,acknowledgeReminder,flagCallout,communityFeed:()=>request('/v1/community/feed'),publishCallout,withdrawCallout,linked:()=>current!==null,disconnect:()=>{current=null;latestReview=null;epoch++;reviewSerial++},devices:()=>request('/v1/devices'),enrollment:()=>request('/v1/enrollment','POST',{}),cancelEnrollments:()=>request('/v1/enrollment/cancel','POST',{}),enroll,rotate,recover,issueRecovery:confirmed=>{if(confirmed!==true)fail('INVALID','Confirm recovery code replacement');return request('/v1/recovery/issue','POST',{})},revoke:(deviceId,confirmed)=>{if(confirmed!==true)fail('INVALID','Confirm device revocation');return request('/v1/devices/revoke','POST',{deviceId})},review,upload};
 }
 module.exports={localClient};

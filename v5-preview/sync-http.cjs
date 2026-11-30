@@ -16,6 +16,10 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  'GET /v1/community/feed':{auth:true,run:t=>storage.communityFeed(t)},
  'POST /v1/community/publish':{auth:true,body:['report','confirmed'],community:true,run:(t,b)=>storage.publishCallout(t,b.report,b.confirmed)},
  'POST /v1/community/withdraw':{auth:true,body:['id','confirmed'],community:true,run:(t,b)=>{if(b.confirmed!==true)throw Object.assign(new Error('Confirm withdrawal'),{code:'INVALID'});if(typeof b.id!=='string'||!/^[0-9a-f-]{36}$/.test(b.id))throw Object.assign(new Error('Invalid report identity'),{code:'INVALID'});return storage.withdrawCallout(t,b.id)}},
+ 'GET /v1/reminders/schedule':{auth:true,run:t=>storage.reminderSchedule(t)},
+ 'PUT /v1/reminders/schedule':{auth:true,body:['expectedVersion','rows','confirmed'],limit:65536,run:(t,b)=>storage.replaceReminders(t,b.expectedVersion,b.rows,b.confirmed)},
+ 'GET /v1/reminders/pending':{auth:true,run:t=>storage.pendingReminders(t)},
+ 'POST /v1/reminders/acknowledge':{auth:true,body:['version','key','confirmed'],run:(t,b)=>storage.acknowledgeReminder(t,b.version,b.key,b.confirmed)},
  'GET /v1/snapshot':{auth:true,run:t=>storage.get(t)},
  'PUT /v1/snapshot':{auth:true,body:['expectedVersion','snapshot'],large:true,run:(t,b)=>storage.write(t,b.expectedVersion,b.snapshot)},
  'GET /v1/devices':{auth:true,run:t=>storage.listDevices(t)},
@@ -50,7 +54,7 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  let token=null;
  if(route.auth){const m=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'');if(!m)return send(401,{error:'Unauthorized'});token=m[1];if(!allow('credential:'+digest(token),credentialLimit))return send(429,{error:'Request limit reached'});storage.authorize(token);if(route.community&&!allow('community:'+digest(token),communityLimit))return send(429,{error:'Request limit reached'})}
  if(inflight>=maxInflight)return send(429,{error:'Request limit reached'});inflight++;acquired=true;
- const b=route.body?await body(req,route.large?LARGE:SMALL,route.body):null;
+ const b=route.body?await body(req,route.large?LARGE:route.limit??SMALL,route.body):null;
  if(!route.body&&(req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0))return send(400,{error:'Unexpected request body'});
  const result=route.run(token,b);send(200,{result});
  }catch(e){const codes={INVALID:400,UNAUTHORIZED:401,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,LIMIT:429,TOO_LARGE:413};const status=codes[e.code]||500;send(status,{error:status===500?'Internal error':e.code==='UNAUTHORIZED'?'Unauthorized':e.message})}finally{if(acquired)inflight--}

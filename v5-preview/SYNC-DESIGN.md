@@ -46,3 +46,6 @@ Pure opt-in community planner, default conservative requirements: subscribed reg
 
 ## 0.185 personal reminder scheduling prototype
 Explicit selected calendar entries (Watering, Harvest, Personal resets, Battles, Raids) become generic category/due/expiry metadata with HMAC-derived opaque keys using a private client namespace. No names, locations or original event IDs are included. Reminder schedule replacement uses account-scoped CAS, up to 200 entries/31-day horizon; due reminders exclude expired entries and persisted per-device receipts. Receipt acknowledgment is explicitly after actual delivery, not a push mechanism. Timing/expiry are reminder policies, not verified game state. No HTTP endpoints, UI, persistent client namespace or dispatch worker yet. Generic due times and categories are plaintext metadata and reveal play timing, so opt-in is required.
+
+## 0.186 reminder loopback transport
+Local-only authenticated schedule read/replacement, due reminder list and explicit actual-delivery acknowledgment; capped 64 KiB schedule request size and strict schemas. Client-side validation and backend CAS protect against stale cancellation/replacement. Full 200-entry test. This is transport for schedule metadata only, not web push or automatic delivery; no browser permission changes.
