@@ -153,3 +153,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.188
 - Added single-pass reminder worker with injected mock provider, generic notification text, pre-send checks, bounded timeouts and failure handling; loopback device preference endpoints and tests. No live delivery, scheduler, actual subscriptions or production network changes.
+
+## Checkpoint 0.189
+- 0.187 CI passed. Added strict device-scoped push subscription registration/status/removal, provider-host/key validation and generation-safe invalidation; loopback endpoints and tests. No subscription submitted to real provider or production service. Browser support and security review pending.
