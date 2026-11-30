@@ -207,3 +207,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.206
 - 0.205 CI passed. Connected optional user-reviewed ground-plane rectification directly to single and batch video alignment captures, with fixed calibration per reconstruction. Added manually reviewed upper-left HUD area/environment/instance labels and blocking guard for known boundary changes. Unknown intervals remain unknown; no OCR or automatic route certification. Synthetic tests. Private real-video experiments recovered four provisional outdoor sections; raw footage and map images not committed.
+
+## Checkpoint 0.207
+- Ground-plane screenshot and video correction now require reviewed whole-tile columns and rows, preserving their proportions rather than forcing a screen-shaped rectangle. Added ratio/bounds tests, blank-coordinate rejection and stale screenshot export protection. Existing mosaics remain provisional; no real recording reprocessed in this checkpoint and no verified collision or OCR claimed. CI and physical-device testing pending. No deployment or private asset publication.
