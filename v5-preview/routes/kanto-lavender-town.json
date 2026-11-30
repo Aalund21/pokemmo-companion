@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:lavender-town",
+  "region": "Kanto",
+  "name": "Lavender Town",
+  "source": {
+    "title": "Kanto Lavender Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lavender_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Lavender_Town&oldid=51932",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lavender_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 10",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 8",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 12",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Pokémon Tower",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "poke-flute",
+      "name": "Poké Flute",
+      "kind": "reward",
+      "location": "Mr. Fuji after completing Pokémon Tower",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Pokémon Tower has seven floors; source describes Silph Scope gate for encounters and rescue of Mr. Fuji. Tower battles and pickups belong to separate area. Mart south of tower."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unknown",
+    "trainers": "No town trainer table; tower battles separate"
+  }
+}
