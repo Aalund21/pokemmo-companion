@@ -30614,5 +30614,1423 @@ const V5Routes=[
       "items": "Rendered north and south item tables reviewed; exact tiles unknown",
       "trainers": "Rendered north and south trainer tables reviewed; species, patrol directions and rematch timing unknown"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-45",
+    "region": "Johto",
+    "name": "Route 45",
+    "source": {
+      "title": "Route 45 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_45",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual data; original location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_45",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 46",
+        "direction": "southwest; descent",
+        "requires": null
+      },
+      {
+        "name": "Dark Cave",
+        "direction": "near north entrance",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "elixir",
+        "name": "Elixir",
+        "kind": "item",
+        "location": "Western trail",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "max-potion",
+        "name": "Max Potion",
+        "kind": "item",
+        "location": "Middle trail",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "revive",
+        "name": "Revive",
+        "kind": "item",
+        "location": "Western trail",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "nugget",
+        "name": "Nugget",
+        "kind": "item",
+        "location": "Western trail",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "full-heal",
+        "name": "Full Heal",
+        "kind": "item",
+        "location": "Western trail",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pp-up-hidden",
+        "name": "PP Up",
+        "kind": "hidden",
+        "location": "East of grass below Nugget",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "green-apricorn",
+        "name": "Grn Apricorn",
+        "kind": "item",
+        "location": "Southern pond",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "pp-max",
+        "name": "PP Max",
+        "kind": "hidden",
+        "location": "Southern ledge",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ]
+      },
+      {
+        "id": "pp-up-kenji",
+        "name": "PP Up",
+        "kind": "gift",
+        "location": "Reported Kenji rematch reward",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "iron-parry",
+        "name": "Iron",
+        "kind": "gift",
+        "location": "Reported Parry rematch reward",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-45:hiker-erik",
+        "name": "Hiker Erik",
+        "team": [
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:ace-trainer-ryan",
+        "name": "Ace Trainer Ryan",
+        "team": [
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 38
+          }
+        ],
+        "listedReward": 2280,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:ace-trainer-kelly",
+        "name": "Ace Trainer Kelly",
+        "team": [
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 39
+          }
+        ],
+        "listedReward": 2340,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:hiker-parry",
+        "name": "Hiker Parry",
+        "team": [
+          {
+            "species": null,
+            "level": 38
+          },
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          }
+        ],
+        "listedReward": 1520,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:black-belt-kenji",
+        "name": "Black Belt Kenji",
+        "team": [
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 37
+          }
+        ],
+        "listedReward": 1184,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:hiker-timothy",
+        "name": "Hiker Timothy",
+        "team": [
+          {
+            "species": null,
+            "level": 27
+          },
+          {
+            "species": null,
+            "level": 27
+          }
+        ],
+        "listedReward": 864,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:hiker-michael",
+        "name": "Hiker Michael",
+        "team": [
+          {
+            "species": null,
+            "level": 36
+          },
+          {
+            "species": null,
+            "level": 37
+          },
+          {
+            "species": null,
+            "level": 38
+          }
+        ],
+        "listedReward": 1520,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:ace-trainer-quinn",
+        "name": "Ace Trainer Quinn",
+        "team": [
+          {
+            "species": null,
+            "level": 39
+          },
+          {
+            "species": null,
+            "level": 39
+          }
+        ],
+        "listedReward": 2340,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:johto:route-45:fisherman-kyler",
+        "name": "Fisherman Kyler",
+        "team": [
+          {
+            "species": null,
+            "level": 50
+          },
+          {
+            "species": null,
+            "level": 48
+          },
+          {
+            "species": null,
+            "level": 44
+          },
+          {
+            "species": null,
+            "level": 46
+          },
+          {
+            "species": null,
+            "level": 42
+          },
+          {
+            "species": null,
+            "level": 40
+          }
+        ],
+        "listedReward": 1800,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      }
+    ],
+    "navigationNotes": [
+      "Southbound ledges prevent returning to Blackthorn; no outgoing north connection added.",
+      "Diverging trails merge repeatedly; grass is unavoidable on some stretches. Main mountain river is not surfable per source; pond is distinct.",
+      "Rematch gift mechanics require PokeMMO confirmation."
+    ],
+    "coverage": {
+      "items": "Rendered table reviewed; rematch gift conditions unverified",
+      "trainers": "Rendered table reviewed; species and tiles unresolved"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-16",
+    "region": "Kanto",
+    "name": "Route 16",
+    "source": {
+      "title": "Route 16 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_16",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual data; original location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_16",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Celadon City",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Route 17",
+        "direction": "south",
+        "requires": [
+          "Bike"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "fly",
+        "name": "HM - Fly",
+        "kind": "gift",
+        "location": "House in northwest enclosure",
+        "quantity": null,
+        "requires": [
+          "Cut"
+        ]
+      },
+      {
+        "id": "leftovers",
+        "name": "Leftovers",
+        "kind": "hidden",
+        "location": "Former Snorlax blocking point",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Poké Flute encounter and Itemfinder listed."
+      },
+      {
+        "id": "amulet-coin",
+        "name": "Amulet Coin",
+        "kind": "gift",
+        "location": "Oak aide upstairs at Cycle Road gate",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Source says 40 Pokédex entries and Poké Flute access; verify actual reward and threshold."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:kanto:route-16:young-couple-lea-jed",
+        "name": "Young Couple Lea & Jed",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 812,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 51
+              }
+            ],
+            "listedReward": 1456
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-16:biker-lao",
+        "name": "Biker Lao",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 580,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 51
+              }
+            ],
+            "listedReward": 1040
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-16:cue-ball-koji",
+        "name": "Cue Ball Koji",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 50
+              },
+              {
+                "species": null,
+                "level": 50
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 49
+              },
+              {
+                "species": null,
+                "level": 50
+              },
+              {
+                "species": null,
+                "level": 49
+              }
+            ],
+            "listedReward": 1200
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-16:cue-ball-luke",
+        "name": "Cue Ball Luke",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 696,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              }
+            ],
+            "listedReward": 1248
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-16:biker-hideo",
+        "name": "Biker Hideo",
+        "team": [
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 660,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 52
+              }
+            ],
+            "listedReward": 1949
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-16:biker-ruben",
+        "name": "Biker Ruben",
+        "team": [
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          },
+          {
+            "species": null,
+            "level": 28
+          }
+        ],
+        "listedReward": 560,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 50
+              },
+              {
+                "species": null,
+                "level": 53
+              },
+              {
+                "species": null,
+                "level": 52
+              },
+              {
+                "species": null,
+                "level": 51
+              }
+            ],
+            "listedReward": 1060
+          }
+        ]
+      },
+      {
+        "id": "npc:kanto:route-16:cue-ball-camron",
+        "name": "Cue Ball Camron",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 29
+          }
+        ],
+        "listedReward": 696,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "rematchStages": [
+          {
+            "stage": "Postgame",
+            "team": [
+              {
+                "species": null,
+                "level": 53
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              },
+              {
+                "species": null,
+                "level": 51
+              }
+            ],
+            "listedReward": 1272
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Northern Cut detour leads to Fly gift; bicycle not needed there.",
+      "Snorlax blocks main road until flute event. Cycling Road gate requires a bicycle; story access unverified."
+    ],
+    "coverage": {
+      "items": "Rendered table reviewed; aide reward condition unverified",
+      "trainers": "Initial and post-Elite Four tables reviewed; actual payouts and species unresolved"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-213",
+    "region": "Sinnoh",
+    "name": "Route 213",
+    "source": {
+      "title": "Route 213 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_213",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual data; original location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_213",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Pastoria City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Valor Lakefront",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Hotel Grand Lake",
+        "direction": "interior",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "hyper-potion",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "Beside Honey Tree",
+        "quantity": null,
+        "requires": [
+          "Rock Smash"
+        ]
+      },
+      {
+        "id": "max-revive-islet",
+        "name": "Max Revive",
+        "kind": "item",
+        "location": "Island to west",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "max-revive-pool",
+        "name": "Max Revive",
+        "kind": "hidden",
+        "location": "Pool umbrella near director suite",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pp-up",
+        "name": "PP Up",
+        "kind": "item",
+        "location": "West of hotel",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "protein",
+        "name": "Protein",
+        "kind": "item",
+        "location": "Cliff east of southern hotel door",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ]
+      },
+      {
+        "id": "hp-up",
+        "name": "HP Up",
+        "kind": "hidden",
+        "location": "High cliff above beach",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ]
+      },
+      {
+        "id": "pearl-kenneth",
+        "name": "Pearl",
+        "kind": "hidden",
+        "location": "Near Kenneth",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "pearl-south",
+        "name": "Pearl",
+        "kind": "hidden",
+        "location": "South of reported Aerial Ace landmark",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "pearl-chelsea",
+        "name": "Pearl",
+        "kind": "hidden",
+        "location": "Near Chelsea",
+        "quantity": 2,
+        "requires": null,
+        "note": "Source groups two pearls; separate tile positions unverified."
+      },
+      {
+        "id": "big-pearl-west",
+        "name": "Big Pearl",
+        "kind": "hidden",
+        "location": "Island west of Shelton",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "big-pearl-se",
+        "name": "Big Pearl",
+        "kind": "hidden",
+        "location": "Southeast water sector",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "water-stone",
+        "name": "Water Stone",
+        "kind": "item",
+        "location": "Shallows north of Evan and Mary",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "yellow-shard",
+        "name": "Yellow Shard",
+        "kind": "item",
+        "location": "West of hotel approach",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "suite-key",
+        "name": "Suite Key",
+        "kind": "hidden",
+        "location": "Northwest of reception north door",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "heart-scale-east",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "Eastern beach edge",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "heart-scale-west",
+        "name": "Heart Scale",
+        "kind": "hidden",
+        "location": "Shore south of Footstep house",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "roar",
+        "name": "TM - Roar",
+        "kind": "item",
+        "location": "High seaside cliff",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ]
+      },
+      {
+        "id": "skull-bash",
+        "name": "TM - Skull Bash",
+        "kind": "item",
+        "location": "East of Footstep house",
+        "quantity": null,
+        "requires": [
+          "Rock Smash"
+        ]
+      },
+      {
+        "id": "footprint-ribbon",
+        "name": "Footprint Ribbon",
+        "kind": "gift",
+        "location": "Footstep house; maximum friendship",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "trick-room",
+        "name": "TM - Trick Room",
+        "kind": "gift",
+        "location": "Clown in northwest bungalow",
+        "quantity": null,
+        "requires": null,
+        "floor": "Hotel Grand Lake"
+      },
+      {
+        "id": "max-revive-bin",
+        "name": "Max Revive",
+        "kind": "hidden",
+        "location": "Northeast bungalow bin",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ],
+        "floor": "Hotel Grand Lake"
+      },
+      {
+        "id": "coin-toss",
+        "name": "Coin Toss",
+        "kind": "gift",
+        "location": "Northeast bungalow",
+        "quantity": null,
+        "requires": [
+          "Rock Climb"
+        ],
+        "floor": "Hotel Grand Lake",
+        "requirementsUnknown": true,
+        "note": "Possible original-game Pokétch feature; verify availability."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-213:beauty-cyndy",
+        "name": "Beauty Cyndy",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 1288,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:fisherman-kenneth",
+        "name": "Fisherman Kenneth",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 22
+          }
+        ],
+        "listedReward": 704,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:tuber-chelsea",
+        "name": "Tuber Chelsea",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 92,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:tuber-jared",
+        "name": "Tuber Jared",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 80,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:swimmer-haley",
+        "name": "Swimmer Haley",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 496,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:swimmer-shelton",
+        "name": "Swimmer Shelton",
+        "team": [
+          {
+            "species": null,
+            "level": 29
+          },
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 496,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:sailor-paul",
+        "name": "Sailor Paul",
+        "team": [
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 34
+          },
+          {
+            "species": null,
+            "level": 31
+          }
+        ],
+        "listedReward": 992,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:swimmer-evan",
+        "name": "Swimmer Evan",
+        "team": [
+          {
+            "species": null,
+            "level": 30
+          },
+          {
+            "species": null,
+            "level": 32
+          }
+        ],
+        "listedReward": 512,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      },
+      {
+        "id": "npc:sinnoh:route-213:swimmer-mary",
+        "name": "Swimmer Mary",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 30
+          }
+        ],
+        "listedReward": 480,
+        "rematchListed": false,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending"
+      }
+    ],
+    "navigationNotes": [
+      "Distinguish beach, water, Rock Climb ledges, Rock Smash access, hotel interiors and berry patch near Pastoria.",
+      "Source lists hotel healing service; verify in game."
+    ],
+    "coverage": {
+      "items": "Rendered table reviewed including hotel; individual pearl tiles unknown",
+      "trainers": "Rendered table reviewed; species and patrols unresolved"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:pastoria-city",
+    "region": "Sinnoh",
+    "name": "Pastoria City",
+    "source": {
+      "title": "Pastoria City — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Pastoria_City",
+      "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pastoria_City&oldid=66627",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual data; original location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Pastoria_City",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Route 212",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Route 213",
+        "direction": "east",
+        "requires": null
+      },
+      {
+        "name": "Great Marsh",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Pastoria Gym",
+        "direction": "interior",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "zinc",
+        "name": "Zinc",
+        "kind": "hidden",
+        "location": "Puddle below western entrance",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "mystic-water",
+        "name": "Mystic Water",
+        "kind": "item",
+        "location": "Land north of southeast boats",
+        "quantity": null,
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "id": "macho-brace",
+        "name": "Macho Brace",
+        "kind": "gift",
+        "location": "House north of Mart; show both Combee sexes",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      },
+      {
+        "id": "turtwig-mask",
+        "name": "Turtwig Mask",
+        "kind": "gift",
+        "location": "Parasol Lady near Pokémon Center",
+        "quantity": null,
+        "requires": null,
+        "choiceGroup": "starter-mask",
+        "requirementsUnknown": true,
+        "note": "Source condition: selected starter Piplup."
+      },
+      {
+        "id": "chimchar-mask",
+        "name": "Chimchar Mask",
+        "kind": "gift",
+        "location": "Parasol Lady near Pokémon Center",
+        "quantity": null,
+        "requires": null,
+        "choiceGroup": "starter-mask",
+        "requirementsUnknown": true,
+        "note": "Source condition: selected starter Turtwig."
+      },
+      {
+        "id": "piplup-mask",
+        "name": "Piplup Mask",
+        "kind": "gift",
+        "location": "Parasol Lady near Pokémon Center",
+        "quantity": null,
+        "requires": null,
+        "choiceGroup": "starter-mask",
+        "requirementsUnknown": true,
+        "note": "Source condition: selected starter Chimchar."
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:pastoria-city:guitarist-arturo",
+        "name": "Guitarist Arturo",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 552,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "note": "Source weekday restriction: Wed/Sat/Sun; verify."
+      },
+      {
+        "id": "npc:sinnoh:pastoria-city:idol-grace",
+        "name": "Idol Grace",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 1512,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "note": "Source weekday restriction: Mon/Fri; verify."
+      },
+      {
+        "id": "npc:sinnoh:pastoria-city:clown-lee",
+        "name": "Clown Lee",
+        "team": [
+          {
+            "species": null,
+            "level": 6
+          }
+        ],
+        "listedReward": 144,
+        "rematchListed": true,
+        "teamStatus": "Species unresolved from rendered source",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "note": "Source weekday restriction: Tue/Thu; verify."
+      },
+      {
+        "id": "npc:sinnoh:pastoria-city:rival-barry",
+        "name": "Rival Barry",
+        "team": [
+          {
+            "species": null,
+            "level": 32
+          },
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 31
+          },
+          {
+            "species": null,
+            "level": 33
+          }
+        ],
+        "listedReward": 3300,
+        "rematchListed": false,
+        "teamStatus": "Starter-dependent team",
+        "rewardStatus": "Source-listed reward; gameplay verification pending",
+        "teamVariants": [
+          {
+            "starter": "Piplup",
+            "species": [
+              "Staravia",
+              "Munchlax",
+              "Buizel",
+              "Ponyta",
+              "Grotle"
+            ]
+          },
+          {
+            "starter": "Turtwig",
+            "species": [
+              "Staravia",
+              "Munchlax",
+              "Buizel",
+              "Roselia",
+              "Monferno"
+            ]
+          },
+          {
+            "starter": "Chimchar",
+            "species": [
+              "Staravia",
+              "Munchlax",
+              "Ponyta",
+              "Roselia",
+              "Prinplup"
+            ]
+          }
+        ]
+      }
+    ],
+    "navigationNotes": [
+      "Move reminder, scarf gifts, berry gift NPC, Great Marsh and gym require separate verification; original-game mechanics may differ."
+    ],
+    "coverage": {
+      "items": "Rendered table reviewed; other services not exhaustive",
+      "trainers": "City table and rival battle reviewed; gym is a separate interior"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-11",
+    "region": "Unova",
+    "name": "Route 11",
+    "source": {
+      "title": "Route 11 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_11",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual data; original location summaries; no artwork.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_11",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Opelucid City",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Village Bridge",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "protector",
+        "name": "Protector",
+        "kind": "item",
+        "location": "Lower land near second ranger",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true,
+        "note": "Source prose mentions Surf and Waterfall descent; exact item access unclear."
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Reported Team Plasma clearance gate; verify.",
+      "Main bridge path distinct from optional river, upper waterfall and lower dark grass."
+    ],
+    "coverage": {
+      "items": "Partial: prose only; item table inaccessible",
+      "trainers": "Partial: table inaccessible; no trainer count claimed"
+    }
   }
 ];
