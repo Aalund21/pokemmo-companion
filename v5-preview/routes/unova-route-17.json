@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-17",
+  "region": "Unova",
+  "name": "Route 17",
+  "source": {
+    "title": "Unova Route 17 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_17",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_17",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 1",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 18",
+      "direction": "west; current-dependent",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "P2 Laboratory",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "razor-shell",
+      "name": "TM - Razor Shell",
+      "kind": "item",
+      "location": "Shallows northwest of Lydon",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Shallows northeast of Wright",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "West of Caroline",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Southwest of P2 Laboratory",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-17:fisherman-lydon",
+      "name": "Fisherman Lydon",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-17:swimmer-joyce",
+      "name": "Swimmer Joyce",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-17:swimmer-wright",
+      "name": "Swimmer Wright",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 512,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-17:swimmer-berke",
+      "name": "Swimmer Berke",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-17:swimmer-caroline",
+      "name": "Swimmer Caroline",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from sprite cards",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Currents lead toward Route 18; distinguish landing shallows from forced movement. P2 Laboratory prose lists Dubious Disc inside; not duplicated as outdoor pickup. Exact reverse current route unknown."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unverified",
+    "trainers": "Initial source battle cards reviewed; species and additional stages unresolved"
+  }
+}
