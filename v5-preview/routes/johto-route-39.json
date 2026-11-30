@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-39",
+  "region": "Johto",
+  "name": "Route 39",
+  "source": {
+    "title": "Johto Route 39 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [
+    {
+      "id": "apricorn",
+      "name": "Grn Apricorn",
+      "kind": "item",
+      "location": "Tree by farm",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Daily"
+    },
+    {
+      "id": "natural",
+      "name": "TM - Natural Gift",
+      "kind": "gift",
+      "location": "Farmer's wife after healing Miltank",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "seal",
+      "name": "Seal Case",
+      "kind": "gift",
+      "location": "Farm girl after healing Miltank",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "attack",
+      "name": "X Attack",
+      "kind": "hidden",
+      "location": "NE pasture grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "pp",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Western pasture grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Southern pasture by silo",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "drain",
+      "name": "TM - Drain Punch",
+      "kind": "item",
+      "location": "West of silo",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "nugget-phone",
+      "name": "Nugget",
+      "kind": "gift",
+      "location": "Reported Derek phone gift",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Original-game phone feature may differ."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-39:psychic-nelson",
+      "name": "Psychic Nelson",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-39:sailor-eugene",
+      "name": "Sailor Eugene",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-39:pok-fan-derek",
+      "name": "Pokéfan Derek",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1664,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-39:pok-fan-ruth",
+      "name": "Pokéfan Ruth",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1664,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:route-39:pok-fan-joshua",
+      "name": "Pokéfan Joshua",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 23
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1472,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Farm milk sales and healing prerequisites require review. Cached source table only; no inferred directional connections."
+  ],
+  "coverage": {
+    "items": "Partial source review; additional items unknown",
+    "trainers": "Partial source review; additional trainers unknown"
+  }
+}
