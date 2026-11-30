@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:driftveil-drawbridge",
+  "region": "Unova",
+  "name": "Driftveil Drawbridge",
+  "source": {
+    "title": "Driftveil Drawbridge — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_Drawbridge",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_Drawbridge",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Driftveil City",
+      "direction": "west side",
+      "requires": null
+    },
+    {
+      "name": "Route 5",
+      "direction": "east side",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "shadow-health",
+      "name": "Health Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    },
+    {
+      "id": "shadow-muscle",
+      "name": "Muscle Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    },
+    {
+      "id": "shadow-resist",
+      "name": "Resist Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    },
+    {
+      "id": "shadow-genius",
+      "name": "Genius Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    },
+    {
+      "id": "shadow-clever",
+      "name": "Clever Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    },
+    {
+      "id": "shadow-swift",
+      "name": "Swift Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    },
+    {
+      "id": "shadow-pretty",
+      "name": "Pretty Wing",
+      "kind": "item",
+      "location": "Random flying shadow",
+      "quantity": null,
+      "requires": null,
+      "repeat": "Random shadow",
+      "requirementsUnknown": true,
+      "note": "Random shared drop pool, not a fixed pickup."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Shadows can trigger battles or wing drops. No fixed tile or spawn rate inferred; unrelated Pewter infobox link omitted."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints; in-game verification pending",
+    "trainers": "Source-listed battles, species and exact tiles unverified"
+  }
+}
