@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-16",
+  "region": "Kanto",
+  "name": "Route 16",
+  "source": {
+    "title": "Route 16 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_16",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_16",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Celadon City",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Route 17",
+      "direction": "south",
+      "requires": [
+        "Bike"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "fly",
+      "name": "HM - Fly",
+      "kind": "gift",
+      "location": "House in northwest enclosure",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "leftovers",
+      "name": "Leftovers",
+      "kind": "hidden",
+      "location": "Former Snorlax blocking point",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Poké Flute encounter and Itemfinder listed."
+    },
+    {
+      "id": "amulet-coin",
+      "name": "Amulet Coin",
+      "kind": "gift",
+      "location": "Oak aide upstairs at Cycle Road gate",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Source says 40 Pokédex entries and Poké Flute access; verify actual reward and threshold."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-16:young-couple-lea-jed",
+      "name": "Young Couple Lea & Jed",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 812,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 51
+            }
+          ],
+          "listedReward": 1456
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-16:biker-lao",
+      "name": "Biker Lao",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 51
+            }
+          ],
+          "listedReward": 1040
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-16:cue-ball-koji",
+      "name": "Cue Ball Koji",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 1200
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-16:cue-ball-luke",
+      "name": "Cue Ball Luke",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            }
+          ],
+          "listedReward": 1248
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-16:biker-hideo",
+      "name": "Biker Hideo",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 660,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 52
+            }
+          ],
+          "listedReward": 1949
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-16:biker-ruben",
+      "name": "Biker Ruben",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 53
+            },
+            {
+              "species": null,
+              "level": 52
+            },
+            {
+              "species": null,
+              "level": 51
+            }
+          ],
+          "listedReward": 1060
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:route-16:cue-ball-camron",
+      "name": "Cue Ball Camron",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 53
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            },
+            {
+              "species": null,
+              "level": 51
+            }
+          ],
+          "listedReward": 1272
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Northern Cut detour leads to Fly gift; bicycle not needed there.",
+    "Snorlax blocks main road until flute event. Cycling Road gate requires a bicycle; story access unverified."
+  ],
+  "coverage": {
+    "items": "Rendered table reviewed; aide reward condition unverified",
+    "trainers": "Initial and post-Elite Four tables reviewed; actual payouts and species unresolved"
+  }
+}
