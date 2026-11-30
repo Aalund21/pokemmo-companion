@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:canalave-city",
+  "region": "Sinnoh",
+  "name": "Canalave City",
+  "source": {
+    "title": "Sinnoh Canalave City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Canalave_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Canalave_City&oldid=66044",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records; independently worded locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Canalave_City",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 218",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Iron Island",
+      "direction": "boat; eligibility unverified",
+      "requires": null
+    },
+    {
+      "name": "Canalave Gym",
+      "direction": "interior",
+      "requires": null
+    },
+    {
+      "name": "Canalave Library",
+      "direction": "interior",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "flash-cannon",
+      "name": "TM - Flash Cannon",
+      "kind": "reward",
+      "location": "Defeat Byron in Canalave Gym",
+      "quantity": null,
+      "requires": [],
+      "requirementsUnknown": true,
+      "note": "Prose-listed gym reward; avoid duplicating when gym interior added."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Library meeting with Barry, Dawn and Rowan precedes Lake Valor event. Gym uses four levels of lifts and moving platforms; Mine Badge and field Strength source-listed. Move Deleter on east side; applicability of original-game restrictions unverified. Boat to Fullmoon Island and Lunar Feather story described, but not included as navigable until PokeMMO availability confirmed."
+  ],
+  "coverage": {
+    "items": "One prose-listed gym reward; no dedicated item table in reviewed revision",
+    "trainers": "No battle table in reviewed revision; gym and rival data unverified"
+  }
+}
