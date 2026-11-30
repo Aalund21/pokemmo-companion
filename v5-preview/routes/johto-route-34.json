@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-34",
+  "region": "Johto",
+  "name": "Route 34",
+  "source": {
+    "title": "Route 34 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ilex Forest",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Goldenrod City",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "taunt",
+      "name": "TM - Taunt",
+      "location": "Ilex gate attendant",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "location": "Tree east of Ian",
+      "kind": "hidden",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "thunderpunch",
+      "name": "TM - ThunderPunch",
+      "location": "Northern grass",
+      "kind": "item",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "location": "Fenced ground west of Gina",
+      "kind": "item",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "location": "Tree in same enclosure",
+      "kind": "hidden",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "power",
+      "name": "Power Herb",
+      "location": "After Ace Trainer Kate",
+      "kind": "gift",
+      "requires": [
+        "Surf"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf Stone",
+      "location": "Reported Gina phone gift",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true,
+      "note": "Original-game phone mechanic not verified."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-34:youngster-samuel",
+      "name": "Youngster Samuel",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 256,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:youngster-owen",
+      "name": "Youngster Owen",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:pok-fan-brandon",
+      "name": "Pokéfan Brandon",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 2688
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:picnicker-gina",
+      "name": "Picnicker Gina",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:youngster-ian",
+      "name": "Youngster Ian",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:policeman-keith",
+      "name": "Policeman Keith",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 42
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 1680
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:camper-todd",
+      "name": "Camper Todd",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            }
+          ],
+          "listedReward": 656
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:bird-keeper-hank",
+      "name": "Bird Keeper Hank",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "rematchStages": [
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 32
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 40
+            },
+            {
+              "species": null,
+              "level": 41
+            },
+            {
+              "species": null,
+              "level": 41
+            }
+          ],
+          "listedReward": 1312
+        }
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:ace-trainer-irene",
+      "name": "Ace Trainer Irene",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:ace-trainer-jenn",
+      "name": "Ace Trainer Jenn",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "npc:johto:route-34:ace-trainer-kate",
+      "name": "Ace Trainer Kate",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered source",
+      "rewardStatus": "Source-listed payout",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Day Care/breeding service on route; do not assume original-game pricing or breeding mechanics.",
+    "Surf leads to three Ace Trainers; Irene and Jenn double battle reported."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
