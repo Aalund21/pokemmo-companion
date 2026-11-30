@@ -339,6 +339,15 @@ async function pokemonWorkflow(page){
  await page.locator('form[data-raid-reference="mt"] [name="mtSilver"]').check();
  await page.locator('form[data-raid-reference="mt"] button').click();
  assert.equal(await page.evaluate(()=>V().drafts.raidReferencesV5.mtSilver),true);
+ await page.evaluate(()=>go('Adventure','Regional travel'));
+ await page.locator('#v5-travel-plan [name="firstTravel"]').selectOption('yes');
+ await page.locator('#v5-travel-plan [name="badges"]').fill('3');
+ await page.locator('#v5-travel-plan [name="portAccess"]').selectOption('yes');
+ await page.locator('#v5-travel-plan button').click();
+ assert.ok((await page.locator('#content').innerText()).includes('Four badges'));
+ await page.locator('#v5-travel-plan [name="badges"]').fill('4');
+ await page.locator('#v5-travel-plan button').click();
+ assert.ok((await page.locator('#content').innerText()).includes('Speak to the port Captain'));
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');

@@ -65,3 +65,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.159
 - 0.157 and 0.158 CI passed. Added local artwork coverage audit and indexed bare/numeric-suffix filename candidates without inferring form/shiny identity. Added six permanent raid reference leads, explicit Mt. Silver/access/location/reward/recapture review, and links to source material. No presumed timers or automatic eligibility. Added synthetic tests.
+
+## Checkpoint 0.160
+- Added regional travel prerequisite evaluator based on official support article (checked 2026-11-30), port directory for all five regions, first-change four-badge gate, starter/Mom return to previous region before port access, and Captain route when port access confirmed. Separate from tile-level pathfinding; no unverified arrival tiles or routes. Unit/browser tests added.
