@@ -25,3 +25,6 @@ Settings → Profile transfer now compares a matching encrypted trainer backup w
 
 ## 0.178 local test client
 Node-only client exercises real HTTP transport, one-use enrollment/recovery, credential rotation/revocation, encrypted profile comparison and explicit versioned uploads. Credentials are held in memory, never returned from the device-linking method or persisted. Restricts the origin to explicit IPv4 loopback and rejects redirects. Writes require an explicitly reviewed local digest and expected remote version, no automatic retry or merge. No live browser integration. The reviewed state is a test-client object, not an authorization boundary; production UI must bind consent to the current device/session and review result.
+
+## 0.179 reviewed upload binding
+The local test client accepts only its latest actual review object, binds it to the credential epoch, copies profile contents before asynchronous work, checks that the reviewed digest matches the snapshot, and consumes upload consent before encryption/send. Session rotation, disconnection, new reviews, altered review objects and attempted replay invalidate consent. Backend compare-and-swap remains the real concurrency boundary. No automatic retry or browser network integration.

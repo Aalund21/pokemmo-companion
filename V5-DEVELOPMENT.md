@@ -123,3 +123,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.178
 - 0.176 and 0.177 CI passed, including corrected Host test. Added isolated local HTTP sync client and integration tests for independent devices, encrypted profile review, stale-write conflicts, explicit upload consent, recovery, rotation and revocation. No actual user data or public network access.
+
+## Checkpoint 0.179
+- Bound local test client upload consent to the latest actual review and device credential epoch; invalidated stale, fabricated, cross-client and replayed consent. Snapshot copying and async guards prevent mutation/session changes during review and encryption. Synthetic regression tests added. No deployment.
