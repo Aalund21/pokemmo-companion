@@ -388,6 +388,13 @@ async function pokemonWorkflow(page){
  assert.equal(await page.locator('#v5-align-batch-accept').count(),1);
  assert.equal(await page.locator('#v5-align-audit').count(),1);
  assert.equal(await page.locator('#v5-align-audit-export').count(),1);
+ await page.evaluate(()=>go('Settings','Profile transfer'));
+ const beforeRestore=await page.evaluate(()=>({name:state.current,profiles:Object.keys(state.profiles),checks:JSON.stringify(p().checks)}));
+ const restoreFixture={format:'pokemmo-v5-profile',version:1,trainer:'Synthetic restore source',createdAt:'2026-01-01T00:00:00Z',profile:{checks:{'Kanto:start':true},dex:{1:{seen:true}},custom:[],v4:{tasks:[{id:'restored-task',name:'Synthetic restored task',cat:'Other',at:0,done:false}],crops:[]}},official:{}},restoreEnvelope=await mergeP.encrypt(restoreFixture,mergePass);
+ page.once('dialog',d=>d.accept(mergePass));await page.locator('#v5-portable-import').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(restoreEnvelope))});await page.locator('#v5-restore-confirm').waitFor();assert.equal(await page.evaluate(()=>state.current),beforeRestore.name);assert.equal(await page.evaluate(()=>Object.keys(state.profiles).length),beforeRestore.profiles.length);
+ const restoreDialogs=d=>d.type()==='prompt'?d.accept('Synthetic restored trainer'):d.accept();page.on('dialog',restoreDialogs);await page.locator('#v5-restore-confirm').click();await page.waitForFunction(()=>state.current==='Synthetic restored trainer');await page.waitForFunction(()=>v5Owner==='Synthetic restored trainer');page.off('dialog',restoreDialogs);
+ assert.equal(await page.evaluate(()=>V().tasks[0].name),'Synthetic restored task');assert.equal(await page.evaluate(n=>JSON.stringify(state.profiles[n].checks),beforeRestore.name),beforeRestore.checks);
+ await page.reload({waitUntil:'load'});assert.equal(await page.evaluate(()=>state.current),'Synthetic restored trainer');assert.equal(await page.evaluate(()=>p().checks['Kanto:start']),true);assert.equal(await page.evaluate(()=>V().tasks[0].id),'restored-task');
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');

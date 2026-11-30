@@ -82,6 +82,13 @@ function auditMerge(payload){
  }
  return issues;
 }
-return {fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge};
+function restorePreflight(payload){
+ P.validate(payload);const v=payload.profile.v4||{},issues=auditMerge(payload),add=(code,count)=>{if(count)issues.push({code,count})};
+ add('Invalid Pokédex flag records',Object.values(payload.profile.dex).filter(x=>!x||typeof x!=='object'||Array.isArray(x)).length);
+ add('Legacy crop records missing watering schedule',(v.crops||[]).filter(x=>!x||!Array.isArray(x.water)||x.water.some(h=>!Number.isFinite(h)||h<0)||x.watered!==undefined&&!Array.isArray(x.watered)).length);
+ const counts={storyChecks:Object.values(payload.profile.checks).filter(Boolean).length,dexEntries:Object.keys(payload.profile.dex).length,tasks:(v.tasks||[]).length,legacyCrops:(v.crops||[]).length,careBatches:Array.isArray(v.farmCareV5)?v.farmCareV5.length:0,owned:payload.official.owned?.data.records.length??0,encounterSnapshot:Object.hasOwn(payload.official,'encounters')};
+ return {trainer:payload.trainer,createdAt:payload.createdAt,counts,issues};
+}
+return {fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge,restorePreflight};
 })(typeof module!=='undefined'&&module.exports?require('./v5-portable.js'):V5Portable);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5SyncReview;

@@ -195,3 +195,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.202
 - Added optional common baseline file for explicit merge recommendations and targeted pre-export consistency audit for stable task/crop IDs, plot/cycle references and harvest links/closure conflicts. Browser regression covers record-level merge with baseline and new encrypted file. No live profile replacement, production or Railway changes.
+
+## Checkpoint 0.203
+- 0.199–0.201 CI passed; preserved existing 0.202 baseline and plot audit work. Added local restore preflight and explicit review/commit separation, targeted invalid crop/dex checks, storage-change guard and actual browser restore/reload regression. No automatic restore, account connection or deployment.

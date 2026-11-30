@@ -97,3 +97,6 @@ Optional record review for present task, legacy crop and farm-care batch arrays 
 
 ## 0.202 optional baseline and targeted merge audit
 Offline merge accepts an explicitly selected earlier matching trainer backup to show one-sided-change suggestions, never preselects choices. Before export, targeted audit rejects invalid/duplicate task/crop IDs and orphaned plot observations, harvest links, loss/care/completion cycle references and duplicate closures. Audit does not verify external atlas maps, species/reference imports, or every domain invariant; source backups remain unchanged. Browser regression exercises individual task merge with baseline suggestions and encrypted export. No automatic merging or live restore.
+
+## 0.203 restore preflight and actual offline round trip
+Explicit local restore review before creating a new trainer, targeted reference/shape checks and count-only summary. Block known structural issues, require explicit new-name confirmation, invalidate cleared review and reject observed localStorage changes during asynchronous IndexedDB insertion. Existing cross-store compensation remains best-effort, not atomic across tabs; other writers do not share a lock. Browser regression restores a synthetic encrypted profile, checks original trainer progress and reload persistence. No network or overwrite of existing trainer.
