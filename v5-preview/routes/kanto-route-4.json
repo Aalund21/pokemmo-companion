@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-4",
+  "region": "Kanto",
+  "name": "Route 4",
+  "source": {
+    "title": "Route 4 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_4",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_4&oldid=61222",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_4",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 3",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Mt. Moon",
+      "direction": "two cave mouths",
+      "requires": null
+    },
+    {
+      "name": "Cerulean City",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "persim",
+      "name": "Persim Berry",
+      "kind": "hidden",
+      "location": "Marked ground by western Pokémon Center",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Plateau NW of cave exit",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mega-punch",
+      "name": "TM - Mega Punch",
+      "kind": "gift",
+      "location": "Western fighter at east-side platform",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mega-kick",
+      "name": "TM - Mega Kick",
+      "kind": "gift",
+      "location": "Eastern fighter at east-side platform",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "razz",
+      "name": "Razz Berry",
+      "kind": "hidden",
+      "location": "Marked tile below eastern ledge",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "mega-drain",
+      "name": "TM - Mega Drain",
+      "kind": "item",
+      "location": "Second ledge beyond fighters",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-4:lass-crissy",
+      "name": "Lass Crissy",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 496,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Western and eastern segments are separated by Mt. Moon; map both entrances separately.",
+    "Eastbound ledge prevents ordinary return to cave; reported Surf approach via Route 24 requires review.",
+    "Magikarp purchase at western Pokémon Center reported at 500; not a free gift."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  },
+  "throughReview": [
+    {
+      "from": "Route 3",
+      "to": "Cerulean City",
+      "via": "Mt. Moon",
+      "requires": [],
+      "note": "Cave crossing separates land segments; verify exact portals.",
+      "requirementMode": "unresolved"
+    },
+    {
+      "from": "Cerulean City",
+      "to": "Route 3",
+      "via": "Mt. Moon",
+      "requires": [
+        "Surf"
+      ],
+      "note": "Reverse ledge and water approach require review; no confirmed return path.",
+      "requirementMode": "unresolved"
+    }
+  ]
+}
