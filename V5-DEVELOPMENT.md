@@ -120,3 +120,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.177
 - Added local-only encrypted backup comparison UI with no restore/upload, section status display and explicit clearing. Strengthened baseline integrity and absent-section comparison. Unit tests added. Production synchronization still disabled; no actual data accessed.
+
+## Checkpoint 0.178
+- 0.176 and 0.177 CI passed, including corrected Host test. Added isolated local HTTP sync client and integration tests for independent devices, encrypted profile review, stale-write conflicts, explicit upload consent, recovery, rotation and revocation. No actual user data or public network access.
