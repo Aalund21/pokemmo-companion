@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:valley-windworks",
+  "region": "Sinnoh",
+  "name": "Valley Windworks",
+  "source": {
+    "title": "Valley Windworks — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Valley_Windworks",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Valley_Windworks&oldid=61817",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Valley_Windworks",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 205",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "electirizer",
+      "name": "Electirizer",
+      "kind": "item",
+      "location": "Northern water",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Exterior"
+    },
+    {
+      "id": "max-elixir",
+      "name": "Max Elixir",
+      "kind": "hidden",
+      "location": "Ground outside plant",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "East of plant",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "thunderbolt",
+      "name": "TM - Thunderbolt",
+      "kind": "item",
+      "location": "NE bank",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "floor": "Exterior"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:valley-windworks:grunt-1",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 520,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Exterior"
+    },
+    {
+      "id": "npc:sinnoh:valley-windworks:grunt-2",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 13
+        }
+      ],
+      "listedReward": 520,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:sinnoh:valley-windworks:grunt-3",
+      "name": "Galactic Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 440,
+      "rematchListed": false,
+      "teamStatus": "Species unavailable in rendered trainer table",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Interior"
+    },
+    {
+      "id": "npc:sinnoh:valley-windworks:commander-mars",
+      "name": "Commander Mars",
+      "team": [
+        {
+          "species": "Elekid",
+          "level": 15
+        },
+        {
+          "species": "Purugly",
+          "level": 16
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "Source-listed first battle",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Interior"
+    }
+  ],
+  "navigationNotes": [
+    "Locked power plant story access and Galactic occupation need separate states. Friday Drifloon claim is not assumed because ordinary encounter table also lists it. Incorrect Pewter infobox link omitted."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact positions unverified"
+  }
+}
