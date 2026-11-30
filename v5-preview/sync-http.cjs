@@ -9,9 +9,12 @@ function limiter({clock=Date.now,windowMs=60000,maxKeys=2048}={}){
  const buckets=new Map();
  return (key,limit)=>{const now=clock();for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);let b=buckets.get(key);if(!b){if(buckets.size>=maxKeys)return false;b={count:0,until:now+windowMs};buckets.set(key,b)}if(b.count>=limit)return false;b.count++;return true};
 }
-function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,maxInflight=4}={}){
+function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,communityLimit=15,maxInflight=4}={}){
  const allow=limiter({clock});let inflight=0;
  const routes={
+ 'GET /v1/community/feed':{auth:true,run:t=>storage.communityFeed(t)},
+ 'POST /v1/community/publish':{auth:true,body:['report','confirmed'],community:true,run:(t,b)=>storage.publishCallout(t,b.report,b.confirmed)},
+ 'POST /v1/community/withdraw':{auth:true,body:['id','confirmed'],community:true,run:(t,b)=>{if(b.confirmed!==true)throw Object.assign(new Error('Confirm withdrawal'),{code:'INVALID'});if(typeof b.id!=='string'||!/^[0-9a-f-]{36}$/.test(b.id))throw Object.assign(new Error('Invalid report identity'),{code:'INVALID'});return storage.withdrawCallout(t,b.id)}},
  'GET /v1/snapshot':{auth:true,run:t=>storage.get(t)},
  'PUT /v1/snapshot':{auth:true,body:['expectedVersion','snapshot'],large:true,run:(t,b)=>storage.write(t,b.expectedVersion,b.snapshot)},
  'GET /v1/devices':{auth:true,run:t=>storage.listDevices(t)},
@@ -44,7 +47,7 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  const route=routes[req.method+' '+req.url];if(!route)return send(404,{error:'Not found'});
  if(route.sensitive&&!allow('recovery:'+ip,recoveryLimit))return send(429,{error:'Request limit reached'});
  let token=null;
- if(route.auth){const m=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'');if(!m)return send(401,{error:'Unauthorized'});token=m[1];if(!allow('credential:'+digest(token),credentialLimit))return send(429,{error:'Request limit reached'});storage.authorize(token)}
+ if(route.auth){const m=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'');if(!m)return send(401,{error:'Unauthorized'});token=m[1];if(!allow('credential:'+digest(token),credentialLimit))return send(429,{error:'Request limit reached'});storage.authorize(token);if(route.community&&!allow('community:'+digest(token),communityLimit))return send(429,{error:'Request limit reached'})}
  if(inflight>=maxInflight)return send(429,{error:'Request limit reached'});inflight++;acquired=true;
  const b=route.body?await body(req,route.large?LARGE:SMALL,route.body):null;
  if(!route.body&&(req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0))return send(400,{error:'Unexpected request body'});

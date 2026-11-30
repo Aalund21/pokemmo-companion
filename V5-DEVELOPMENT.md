@@ -129,3 +129,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.180
 - 0.178 CI passed. Added strict portable community callout validation and transactional authenticated report storage, deduplication across same-account devices, anonymous feed, own-report withdrawal, bounded retention/freshness, separate channel grouping and conflicting expiry handling. Tests synthetic; no published real reports or deployed endpoints.
+
+## Checkpoint 0.181
+- 0.180 CI passed. Connected community report storage to loopback HTTP and test client, requiring explicit sharing/withdrawal consent and adding community mutation throttling. Synthetic end-to-end tests cover deduplication, account isolation, private field rejection and withdrawal. No deployed or real reports.
