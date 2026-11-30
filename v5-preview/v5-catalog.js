@@ -27,6 +27,24 @@ function compare(berries,settings,prices,sales,fee=0,overrides={}){
  }
  return out.sort((a,b)=>Number(!!b.best)-Number(!!a.best)||Number(b.scheduleDaily!==null)-Number(a.scheduleDaily!==null)||(a.scheduleDaily!==null&&b.scheduleDaily!==null?b.scheduleDaily-a.scheduleDaily:0)||a.name.localeCompare(b.name));
 }
-return {strategies,presets,page,estimate,compare};
+// Community reference audit performed 2026-11-29 against ShoutWiki revision 69923.
+// Numeric catalog entries are community reference facts, not measured current client behavior.
+const berryAuditSource={url:'https://pokemmo.shoutwiki.com/w/index.php?title=Berry&oldid=69923',checked:'2026-11-29',wiltHours:8,secondary:'https://www.pikammo.fr/Pokemmo/en/money/berries',forum:'https://forums.pokemmo.com/index.php?/topic/62262-the-berry-farming-guide/'};
+function berryAudit(berries,items){
+ if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
+ const norm=x=>String(x??'').trim().toLowerCase().replace(/ berry$/,'');
+ const refs=new Map();for(const i of items||[])if(typeof i.name==='string'&&/ Berry$/i.test(i.name)&&Number.isSafeInteger(i.id)&&i.id>=0){const k=norm(i.name);refs.set(k,[...(refs.get(k)||[]),i])}
+ const names=new Set(berries.map(b=>norm(b.name))),counts={rows:berries.length,invalid:0,missing:0,ambiguous:0,matched:0,conflicts:0};
+ const rows=berries.map(b=>{
+  const matches=refs.get(norm(b.name))||[],valid=Number.isInteger(b.hours)&&b.hours>0&&Number.isInteger(b.min)&&Number.isInteger(b.max)&&b.min>=0&&b.max>=b.min&&Array.isArray(b.degrees)&&b.degrees.length===5&&b.degrees.every(x=>Number.isInteger(x)&&x>=0)&&Array.isArray(b.alternatives)&&b.alternatives.length>0&&b.alternatives.every(a=>{if(!Array.isArray(a)||a.length<2||a.length>3||a.some(i=>!Number.isInteger(i)||i<0||i>9))return false;const d=[0,0,0,0,0];for(const i of a)d[i%5]+=i<5?1:2;return d.every((x,i)=>x===b.degrees[i])});
+  if(!valid)counts.invalid++;if(items!==undefined){if(matches.length===1)counts.matched++;else if(matches.length===0)counts.missing++;else counts.ambiguous++}
+  const conflict=b.name==='Belue'?'Secondary guide reports 20h; wiki and older forum guide report 42h. Keep 42h reference; verify client.':b.name==='Rowap'?'Older forum guide lists 42h; current wiki and secondary table list 44h. Verify client.':null;
+  if(conflict)counts.conflicts++;
+  return {name:b.name,valid,itemId:matches.length===1?matches[0].id:null,itemStatus:items===undefined?'Import official items to reconcile':matches.length===1?'Matched':matches.length?'Ambiguous':'Missing from imported items',conflict,growth:b.hours,min:b.min,max:b.max,recipes:b.alternatives?.length||0,wiltHours:8,timingStatus:'Community estimate; verify actual moisture and harvest timing'};
+ });
+ const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
+ return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
+}
+return {berryAudit,berryAuditSource,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;

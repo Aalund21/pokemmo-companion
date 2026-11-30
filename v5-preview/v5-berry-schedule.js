@@ -52,6 +52,11 @@ function plan({week,start,horizon=7,duration=10,durations=null,buffer=30,growth,
  return {choices,counts,feasible:results.length};
 }
 function compare(settings){return Object.entries(presets).map(([id,p])=>{let r=plan({...settings,...p,limit:1});return {id,name:p.name,growth:p.growth,feasible:r.feasible,best:r.choices[0]||null}}).sort((a,b)=>Number(!!b.best)-Number(!!a.best)||(a.best&&b.best?(a.best.harvestDelayMinutes-b.best.harvestDelayMinutes||a.best.visits-b.best.visits||a.best.plant-b.best.plant||b.best.marginMinutes-a.best.marginMinutes):0));}
-return {availability,active,windows,plan,compare,presets,days,visitDurations,taskMinutes,reservedTasks,visitTasks,planSignature,conflicts};
+function calendarReservations(events,{start,end,fallback=15}){
+ if(!Array.isArray(events)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)throw Error('Invalid calendar window');
+ const rows=events.filter(e=>!e.done&&['Watering','Harvest','Tasks'].includes(e.cat)&&Number.isFinite(e.at)&&e.at>0&&e.at<end).map(e=>({id:e.id,name:e.name,start:e.at,end:e.at+taskMinutes(e,fallback)*MIN})).filter(e=>e.end>start).sort((a,b)=>a.start-b.start||a.end-b.end);
+ if(rows.length>2000)throw Error('Too many scheduled appointments; shorten the search');return rows;
+}
+return {calendarReservations,availability,active,windows,plan,compare,presets,days,visitDurations,taskMinutes,reservedTasks,visitTasks,planSignature,conflicts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BerrySchedule;

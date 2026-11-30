@@ -280,10 +280,11 @@ function carePriorities(data,{now=Date.now(),staleHours=4}={}){
   return {plotId:p.id,label:p.region+' · '+p.location+' · '+p.patch+' / '+p.position,cycle:o?.cycle||null,stage:o?.stage||'Unknown',moisture:o?.moisture||'Unknown',berry:o?.berry||'Unknown',at:o?.at??null,age,priority,advice};
  }).sort((a,b)=>a.priority-b.priority||(b.age??Infinity)-(a.age??Infinity)||a.label.localeCompare(b.label));
 }
-function nextInspectionWindow(week,now,duration,S){
+function nextInspectionWindow(week,now,duration,S,blocked=[]){
  if(!Number.isFinite(now)||!Number.isInteger(duration)||duration<1||duration>120)throw Error('Invalid inspection duration');
- const w=S.availability(week),start=Math.ceil(now/60000)*60000;
- for(let t=start;t<start+7*86400000;t+=60000){if(!S.active(t,w))continue;let ok=true;for(let m=1;m<duration;m++)if(!S.active(t+m*60000,w)){ok=false;break}if(ok)return {start:t,end:t+duration*60000}}
+ if(!Array.isArray(blocked)||blocked.length>2000||blocked.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isFinite)||x[0]>=x[1]))throw Error('Invalid inspection reservations');
+ const w=S.availability(week),start=Math.ceil(now/60000)*60000,reserved=blocked.slice().sort((a,b)=>a[0]-b[0]);let i=0;
+ for(let t=start;t+duration*60000<=start+7*86400000;t+=60000){while(i<reserved.length&&reserved[i][1]<=t)i++;if(i<reserved.length&&reserved[i][0]<t+duration*60000)continue;if(!S.active(t,w))continue;let ok=true;for(let m=1;m<duration;m++)if(!S.active(t+m*60000,w)){ok=false;break}if(ok)return {start:t,end:t+duration*60000}}
  return null;
 }
 return {plotHistory,carePriorities,nextInspectionWindow,reviewedBedFrame,assignBedFrame,videoKey,fromVideo,farmGroups,beds,bulkCare,bulkHarvest,routeBudget,orderedFarmTargets,stages,moistures,addPlot,observation,append,harvestKey,linkHarvest,summary,measured,applyYield,recordLoss,outcomes,careEvent,careAnalysis,mapPlot,mappedPlots,visitEstimate,patchPlots,patchRows,mapPlotRow,compactBeds,mapCompactBed};
