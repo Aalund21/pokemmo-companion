@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-209",
+  "region": "Sinnoh",
+  "name": "Route 209",
+  "source": {
+    "title": "Sinnoh Route 209 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_209",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_209",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Hearthome City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Solaceon Town",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Lost Tower",
+      "direction": "east approach",
+      "requires": null
+    },
+    {
+      "name": "Hallowed Tower",
+      "direction": "stream approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "steel",
+      "name": "TM - Steel Wing",
+      "kind": "item",
+      "location": "Tree below Lost Tower",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "NW bike slope",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Near Pikachu",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Relic Badge gate reported. Berry soil, Honey Tree and Odd Keystone interaction require PokeMMO-specific confirmation; do not assume original-game Underground mechanics. Item table blocked on follow-up."
+  ],
+  "coverage": {
+    "items": "Partial source review; further checkpoints unknown",
+    "trainers": "Partial source review; further battles unknown"
+  }
+}
