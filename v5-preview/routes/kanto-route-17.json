@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-17",
+  "region": "Kanto",
+  "name": "Route 17",
+  "source": {
+    "title": "Route 17 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_17",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_17",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 16",
+      "direction": "north",
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "name": "Route 18",
+      "direction": "south",
+      "requires": [
+        "Bike"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Midway along west bicycle lane",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Middle dirt track, left side",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Midway along east bicycle lane",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "hidden",
+      "location": "Opposite land bridge sign",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ]
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Southern end of east lane, left corner",
+      "quantity": null,
+      "requires": [
+        "Bike"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-17:cue-ball-isaiah",
+      "name": "Cue Ball Isaiah",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:biker-virgil",
+      "name": "Biker Virgil",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:cue-ball-raul",
+      "name": "Cue Ball Raul",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:biker-billy",
+      "name": "Biker Billy",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 660,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:biker-nikolas",
+      "name": "Biker Nikolas",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:cue-ball-jamal",
+      "name": "Cue Ball Jamal",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:cue-ball-zeek",
+      "name": "Cue Ball Zeek",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 792,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:cue-ball-corey",
+      "name": "Cue Ball Corey",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:biker-jaxon",
+      "name": "Biker Jaxon",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-17:biker-william",
+      "name": "Biker William",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 500,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Cycling Road requires bicycle; Surf and fishing are reported prohibited despite adjacent water.",
+    "Grass patch near northern end is separate from cycling lanes."
+  ],
+  "coverage": {
+    "items": "Source table reviewed; exact hidden tiles unknown",
+    "trainers": "Source table reviewed; all marked non-rematch by source"
+  }
+}
