@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Owner PDF received and reviewed; missing source information tracked separately.",
     "authority": "community wiki"
   },
   "map": {
@@ -553,10 +553,17 @@
     }
   ],
   "navigationNotes": [
-    "Four layout sectors: Exterior and Interior 1–3. Strength required for Interior 1 items; Strength and Rock Smash for Interior 2; Rock Climb for selected pickups. Separate encounter tables: outside 54–58, entrance 55–58, inner 56–59, back room 67–70 (ordinary encounters); Rhyperior lure and 5x hordes. PDF ends at Ace Trainer Skylar heading; missing card and subsequent Mars/Jupiter teams, second/third battles not reconstructed. Heatran availability not confirmed."
+    "Four layout sectors: Exterior and Interior 1–3. Strength required for Interior 1 items; Strength and Rock Smash for Interior 2; Rock Climb for selected pickups. Separate encounter tables: outside 54–58, entrance 55–58, inner 56–59, back room 67–70 (ordinary encounters); Rhyperior lure and 5x hordes. PDF ends at Ace Trainer Skylar heading; missing card and subsequent Mars/Jupiter teams, second/third battles not reconstructed. Heatran availability not confirmed.",
+    "Third supplied copy again stops during trainer section at the Skylar heading; no new full card available. Do not request the same page again. Remaining trainer details moved to independent research/game verification."
   ],
   "coverage": {
     "items": "22 visible rows with cumulative area requirements",
-    "trainers": "Partial: both supplied PDFs end at Skylar heading; 13 complete cards, remaining commander/later battles missing"
-  }
+    "trainers": "Three owner PDFs received; all cut off at Skylar heading. 13 prior complete cards retained; remaining cards require independent research/game verification."
+  },
+  "layoutReferences": [
+    "Exterior",
+    "Interior 1",
+    "Interior 2",
+    "Interior 3"
+  ]
 }

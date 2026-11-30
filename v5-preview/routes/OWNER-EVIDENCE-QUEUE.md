@@ -1,3 +1,78 @@
+# Owner PDF collection — checkpoint 0.262
+
+**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 31 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
+
+## Outstanding collection links (only if not previously sent)
+- [ ] [Victory Road (Kanto)](https://pokemmo.shoutwiki.com/wiki/Victory_Road_%28Kanto%29)
+- [ ] [Victory Road (Sinnoh)](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Victory_Road)
+- [ ] [Pokémon Tower](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon_Tower)
+- [ ] [New Mauville](https://pokemmo.shoutwiki.com/wiki/New_Mauville)
+- [ ] [P2 Laboratory](https://pokemmo.shoutwiki.com/wiki/P2_Laboratory)
+- [ ] [Ever Grande City](https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City)
+- [ ] [Seafloor Cavern](https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern)
+- [ ] [Goldenrod Radio Tower](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower)
+- [ ] [Sky Pillar](https://pokemmo.shoutwiki.com/wiki/Sky_Pillar)
+- [ ] [Sealed Chamber](https://pokemmo.shoutwiki.com/wiki/Sealed_Chamber)
+- [ ] [Artisan Cave](https://pokemmo.shoutwiki.com/wiki/Artisan_Cave)
+- [ ] [Great Marsh](https://pokemmo.shoutwiki.com/wiki/Great_Marsh)
+- [ ] [Lake Verity](https://pokemmo.shoutwiki.com/wiki/Lake_Verity)
+- [ ] [Indigo Plateau (Kanto)](https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_%28Kanto%29)
+- [ ] [Mt. Silver](https://pokemmo.shoutwiki.com/wiki/Mt._Silver)
+- [ ] [Mt. Silver Cave](https://pokemmo.shoutwiki.com/wiki/Mt._Silver_Cave)
+- [ ] [Embedded Tower](https://pokemmo.shoutwiki.com/wiki/Embedded_Tower)
+- [ ] [Safari Zone (Hoenn)](https://pokemmo.shoutwiki.com/wiki/Safari_Zone/Hoenn)
+- [ ] [Underwater](https://pokemmo.shoutwiki.com/wiki/Underwater)
+- [ ] [Poké Transfer Lab](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9_Transfer_Lab)
+- [ ] [N's Castle](https://pokemmo.shoutwiki.com/wiki/N%27s_Castle)
+- [ ] [Pokémon League (Sinnoh)](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League)
+- [ ] [Pokémon League (Unova)](https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League)
+- [ ] [Spear Pillar](https://pokemmo.shoutwiki.com/wiki/Spear_Pillar)
+- [ ] [Distortion World](https://pokemmo.shoutwiki.com/wiki/Distortion_World)
+- [ ] [Vista Lighthouse](https://pokemmo.shoutwiki.com/wiki/Vista_Lighthouse)
+- [ ] [Pal Park](https://pokemmo.shoutwiki.com/wiki/Pal_Park)
+- [ ] [Sinnoh Battle Frontier](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier)
+- [ ] [Turnback Cave](https://pokemmo.shoutwiki.com/wiki/Turnback_Cave)
+- [ ] [Sendoff Spring](https://pokemmo.shoutwiki.com/wiki/Sendoff_Spring)
+- [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
+
+## Received — no repeat uploads
+- [x] Ancient Tomb
+- [x] Whirl Islands
+- [x] Wayward Cave
+- [x] Bellchime Trail
+- [x] Stark Mountain
+- [x] Mt. Coronet
+- [x] Giant Chasm
+- [x] Mt. Mortar
+- [x] Mt. Pyre
+- [x] Berry Forest
+- [x] Rocket Warehouse
+- [x] Six Island (Town)
+- [x] Seven Island (Town)
+- [x] Mirage Tower
+- [x] Team Rocket HQ
+- [x] Bell Tower
+- [x] Silph Co.
+- [x] Abandoned Ship
+- [x] Iron Island
+- [x] Glitter Lighthouse
+
+## Independent research / in-game verification (not owner PDF requests)
+- Ancient Tomb: page empty; verify via another source or gameplay.
+- Whirl Islands: complete stub; item/trainer details absent.
+- Bellchime Trail: complete page mentions unnamed hidden items; Morty schedule verify.
+- Wayward Cave: complete page has 15 item rows; exact coordinates and trainer presence unresolved.
+- Stark Mountain: three copies clipped at Skylar; remaining trainer cards including Mars/Jupiter and later battles.
+- Mt. Coronet: item/floor gate reconciliation and later battle details.
+- Giant Chasm: item and phenomenon sections.
+- Mt. Mortar: remaining trainer details.
+- Mt. Pyre: Valerie postgame card.
+- Six/Seven Island, Iron Island, Glitter Lighthouse: source omissions, NPCs/services/item details.
+- All areas: exact tile geometry, paths and gates, first-visit battles, item positions, trainer identities, reset rules, source conflicts. No claim of full game verification.
+
+## Historical notes (superseded for collection status)
+<details><summary>Prior evidence queue and checkpoint notes</summary>
+
 # Running owner evidence queue — 2026-11-30
 Development branch only. Keep developing accessible references instead of pausing for evidence. Owner does not need to collect all of these now. This register is based on checkpoint 0.255 notes and today's source audit; it supersedes no confirmed owner upload. A page may lack a table even in a complete PDF.
 
@@ -122,3 +197,6 @@ Received ten PDFs: Mirage Tower, Whirl Islands, Giant Chasm, Team Rocket HQ, Mt.
 
 ## Checkpoint 0.261 — batch 5 received
 All four requested PDFs received and processed; 39 of original 44 source requests remain (including four clipped sections). Berry Forest: 17 item rows, regeneration interval unverified; Rocket Warehouse: Gideon and both admin details completed, third grunt slot count corrected; Six Island: hidden Leppa Berry and east connection; Seven Island: north/south connections. Both town pages are complete stubs, so don't re-request them: verify NPCs, services, missing pickups and exact geometry in game. Source coverage is not gameplay verification. No raw files committed.
+
+
+</details>
