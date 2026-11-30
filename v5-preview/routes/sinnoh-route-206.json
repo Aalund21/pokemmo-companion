@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-206",
+  "region": "Sinnoh",
+  "name": "Route 206",
+  "source": {
+    "title": "Route 206 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_206",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_206",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Eterna City",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 207",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Wayward Cave",
+      "direction": "under bridge",
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "exp",
+      "name": "Exp. Share",
+      "kind": "gift",
+      "location": "North cycling gate; 35 seen",
+      "quantity": null,
+      "requires": null,
+      "floor": "Cycling Road",
+      "requirementsUnknown": true,
+      "note": "May overlap Eterna City reference; reconcile before counting."
+    },
+    {
+      "id": "flag",
+      "name": "Flag",
+      "kind": "gift",
+      "location": "South gate girl",
+      "quantity": null,
+      "requires": null,
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "pp",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Trees below wooden bridge",
+      "quantity": null,
+      "requires": null,
+      "floor": "Path Underneath"
+    },
+    {
+      "id": "burn",
+      "name": "Burn Heal",
+      "kind": "item",
+      "location": "Under divided road",
+      "quantity": null,
+      "requires": null,
+      "floor": "Path Underneath"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "East of Honey Tree",
+      "quantity": null,
+      "requires": null,
+      "floor": "Path Underneath"
+    },
+    {
+      "id": "repel",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "NE grass beyond Honey Tree",
+      "quantity": null,
+      "requires": null,
+      "floor": "Path Underneath"
+    },
+    {
+      "id": "rawst",
+      "name": "Rawst Berry",
+      "kind": "item",
+      "location": "West berry patch",
+      "quantity": 2,
+      "requires": null,
+      "floor": "Path Underneath"
+    },
+    {
+      "id": "mushroom",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Near west berry patch",
+      "quantity": null,
+      "requires": null,
+      "floor": "Path Underneath"
+    },
+    {
+      "id": "barb",
+      "name": "Poison Barb",
+      "kind": "item",
+      "location": "SW wall beyond berry patch",
+      "quantity": null,
+      "requires": null,
+      "floor": "Path Underneath"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-206:cyclist-axel",
+      "name": "Cyclist Axel",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-megan",
+      "name": "Cyclist Megan",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-james",
+      "name": "Cyclist James",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-nicole",
+      "name": "Cyclist Nicole",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-john",
+      "name": "Cyclist John",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-ryan",
+      "name": "Cyclist Ryan",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-rachel",
+      "name": "Cyclist Rachel",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:cyclist-kayla",
+      "name": "Cyclist Kayla",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered source",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "floor": "Cycling Road"
+    }
+  ],
+  "navigationNotes": [
+    "Cycle road requires bike; underpass and hidden cave entrances separate. Source reports Rock Smash, Strength, Bike and Flash for distinct cave sections."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints; in-game verification pending",
+    "trainers": "Source-listed battles, species and exact tiles unverified"
+  }
+}
