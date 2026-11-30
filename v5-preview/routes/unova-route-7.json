@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:route-7",
+  "region": "Unova",
+  "name": "Route 7",
+  "source": {
+    "title": "Unova Route 7 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_7",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_7",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mistralton City",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Twist Mountain",
+      "direction": "northeast",
+      "requires": null
+    },
+    {
+      "name": "Celestial Tower",
+      "direction": "northwest",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "charge-beam",
+      "name": "TM - Charge Beam",
+      "kind": "gift",
+      "location": "Battle Girl near south approach",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Gap in southern grass",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "Southeast of tower",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "x-scissor",
+      "name": "TM - X-Scissor",
+      "kind": "item",
+      "location": "Beyond east elevated path",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-7:backpacker-terrance",
+      "name": "Backpacker Terrance",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 744,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 1200
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:youngster-mikey",
+      "name": "Youngster Mikey",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 46
+            }
+          ],
+          "listedReward": 736
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:youngster-parker",
+      "name": "Youngster Parker",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 464,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 46
+            }
+          ],
+          "listedReward": 736
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:ace-trainer-elmer",
+      "name": "Ace Trainer Elmer",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1792,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 50
+            },
+            {
+              "species": null,
+              "level": 50
+            }
+          ],
+          "listedReward": 2800
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:backpacker-ruth",
+      "name": "Backpacker Ruth",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 744,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 1176
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:pok-mon-ranger-mary",
+      "name": "Pokémon Ranger Mary",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 2744
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:pok-mon-ranger-pedro",
+      "name": "Pokémon Ranger Pedro",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1736,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            },
+            {
+              "species": null,
+              "level": 49
+            }
+          ],
+          "listedReward": 2744
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:harlequin-pat",
+      "name": "Harlequin Pat",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 1536
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-7:harlequin-ian",
+      "name": "Harlequin Ian",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 928,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "rematchStages": [
+        {
+          "stage": "8 Badges",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 48
+            },
+            {
+              "species": null,
+              "level": 48
+            }
+          ],
+          "listedReward": 1536
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Elevated paths and long grass require collision review; no automatic ledge routing.",
+    "Two houses: reported trade and healing service; confirm mechanics in PokeMMO."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+  }
+}
