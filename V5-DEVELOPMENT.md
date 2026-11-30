@@ -231,3 +231,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.214
 - Added connected section composites for 2–12 maps using existing reviewed shared-tile bridges as undirected spatial constraints, not travel permissions. Reject inconsistent coordinate cycles, stale incident links, terrain conflicts, mismatched integer image scale and oversized local memory usage. Exports private PNG and structured terrain/source-offset coverage metadata without transferring navigation entities or modifying originals. Synthetic regressions added; CI and actual footage verification pending. No deployment or private asset publication.
+
+## Checkpoint 0.215
+- Added bounded local image overlap search for independently reconstructed same-area/floor maps without portal markers. Equal whole-pixel tile scales, fully opaque tile samples, distinctive image patterns, minimum overlap and nonconflicting reviewed terrain required. Ranked offsets remain candidates; explicit coordinate review and existing terrain/link requirements still apply. Synthetic tests added; CI and actual gameplay footage verification pending. No deployment or private asset publication.
