@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:eterna-forest",
+  "region": "Sinnoh",
+  "name": "Eterna Forest",
+  "source": {
+    "title": "Eterna Forest — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_Forest",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_Forest",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 205",
+      "direction": "two forest gates",
+      "requires": null
+    },
+    {
+      "name": "Old Chateau",
+      "direction": "northeast",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "item",
+      "location": "West step",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Main Path"
+    },
+    {
+      "id": "tree",
+      "name": "Big Tree",
+      "kind": "gift",
+      "location": "Girl outside forest",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "egg",
+      "name": "Chansey Egg",
+      "kind": "gift",
+      "location": "Cheryl after escort; free party slot",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Main Path"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "Outside mansion",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Old Chateau"
+    },
+    {
+      "id": "plate",
+      "name": "Insect Plate",
+      "kind": "hidden",
+      "location": "Mansion wall",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Old Chateau"
+    },
+    {
+      "id": "net",
+      "name": "Net Ball",
+      "kind": "item",
+      "location": "South step",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Main Path"
+    },
+    {
+      "id": "parlyz",
+      "name": "Parlyz Heal",
+      "kind": "item",
+      "location": "NE step",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Main Path"
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "kind": "item",
+      "location": "SE step",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Main Path"
+    },
+    {
+      "id": "silver",
+      "name": "SilverPowder",
+      "kind": "item",
+      "location": "South step",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Exterior"
+    },
+    {
+      "id": "soothe",
+      "name": "Soothe Bell",
+      "kind": "item",
+      "location": "Cut-tree area",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "floor": "Main Path"
+    },
+    {
+      "id": "amnesia",
+      "name": "TM - Amnesia",
+      "kind": "item",
+      "location": "East step",
+      "quantity": 1,
+      "requires": null,
+      "floor": "Exterior"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:eterna-forest:bug-catcher-jack",
+      "name": "Bug Catcher Jack",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 208,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:lass-briana",
+      "name": "Lass Briana",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:psychic-lindsey",
+      "name": "Psychic Lindsey",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:psychic-elijah",
+      "name": "Psychic Elijah",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:bug-catcher-phillip",
+      "name": "Bug Catcher Phillip",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 13
+        },
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 240,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:bug-catcher-donald",
+      "name": "Bug Catcher Donald",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:psychic-kody",
+      "name": "Psychic Kody",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:sinnoh:eterna-forest:psychic-rachael",
+      "name": "Psychic Rachael",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Escort state changes battle format and healing. Moss Rock lies in the western forest. Ignore unrelated Pewter infobox entry."
+  ],
+  "coverage": {
+    "items": "Source-listed checkpoints, not exhaustive or game-verified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+  }
+}
