@@ -84,6 +84,23 @@ function encounterCoverage(maps,idx,T){
  }
  return {totals,rows,issues,unmappedPlots:plots.filter(p=>!validPlots.has(p.id)).length,encounterReferencesChecked:!!encounters,encounterCoverage:encounters?encounterCoverage(maps,encounters,T):null};
 }
+// Distinguish source-image gaps from terrain review and prioritize connected capture areas.
+function captureQueue(map,movement,T){
+ const g=T.validate(map.tileGrid),q=validateReconstruction(map),coverage=q&&q.revision===(g.revision??null)?q.coverage:null,seen=new Set((movement?.observed||[]).map(p=>p.row*g.cols+p.col)),portal=new Set(g.portals.map(p=>p.row*g.cols+p.col)),classes=[],counts={};
+ const near=i=>{const x=i%g.cols,y=Math.floor(i/g.cols);return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>a>=0&&b>=0&&a<g.cols&&b<g.rows).map(([a,b])=>b*g.cols+a)};
+ for(let i=0;i<g.cells.length;i++){
+  const t=g.cells[i],image=coverage?.[i],kind=seen.has(i)&&t==='blocked'?'conflict':portal.has(i)&&t==='unknown'?'portal review':seen.has(i)&&t==='unknown'?'observed review':image!==undefined&&image<1?'capture gap':t==='unknown'?'terrain review':'classified';
+  classes.push(kind);counts[kind]=(counts[kind]||0)+1;
+ }
+ const visited=new Set(),tasks=[];
+ for(let i=0;i<classes.length;i++){const kind=classes[i];if(kind==='classified'||visited.has(i))continue;const tiles=[i];visited.add(i);
+  for(let j=0;j<tiles.length;j++)for(const n of near(tiles[j]))if(!visited.has(n)&&classes[n]===kind){visited.add(n);tiles.push(n)}
+  const cols=tiles.map(i=>i%g.cols),rows=tiles.map(i=>Math.floor(i/g.cols)),adjacent=tiles.some(i=>near(i).some(n=>seen.has(n)||portal.has(n)));
+  tasks.push({kind,priority:kind==='conflict'||kind==='portal review'?1:kind==='observed review'||adjacent?2:3,count:tiles.length,left:Math.min(...cols),right:Math.max(...cols),top:Math.min(...rows),bottom:Math.max(...rows),anchor:{col:cols[0],row:rows[0]},adjacent});
+ }
+ tasks.sort((a,b)=>a.priority-b.priority||b.count-a.count||a.top-b.top||a.left-b.left);
+ return {mapId:map.id,revision:g.revision??null,cols:g.cols,rows:g.rows,classes,counts,tasks,imageCoverage:coverage?'Measured calibrated image coverage':'Unknown — no matching calibrated coverage',meaning:'Capture gaps need imagery review; terrain-review tasks may be resolved with existing footage. Bounds are approximate groups, not traversal instructions.'};
+}
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.
 function sectionImageComposite(plan,images){
  const g=plan?.grid;if(!g||!Array.isArray(plan.offsets)||plan.offsets.length<2||plan.offsets.length>12||!Array.isArray(images)||images.length!==plan.offsets.length||new Set(plan.offsets.map(x=>x.mapId)).size!==plan.offsets.length||new Set(images.map(x=>x.mapId)).size!==images.length)throw Error('Choose 2–12 distinct aligned section images');
@@ -126,6 +143,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {captureQueue,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
