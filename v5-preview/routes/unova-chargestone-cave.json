@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:chargestone-cave",
+  "region": "Unova",
+  "name": "Chargestone Cave",
+  "source": {
+    "title": "Chargestone Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Chargestone_Cave",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Chargestone_Cave",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 6",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "Mistralton City",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "lucky-egg",
+      "name": "Lucky Egg",
+      "kind": "gift",
+      "location": "Professor Juniper",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "parlyz-1",
+      "name": "Parlyz Heal",
+      "kind": "item",
+      "location": "Beyond second movable stone",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "revive-1",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Below two movable stones",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "heal-ball",
+      "name": "Heal Ball",
+      "kind": "item",
+      "location": "Northern ledge",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Recess above Jared",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "hyper-1",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Bridge east side",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "item",
+      "location": "Southeast of bridge",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "Stairs west of Nugget Brothers",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "kind": "item",
+      "location": "East of Corky",
+      "quantity": null,
+      "requires": null,
+      "floor": "1F"
+    },
+    {
+      "id": "parlyz-b1",
+      "name": "Parlyz Heal",
+      "kind": "hidden",
+      "location": "Recess west of Nugget Brothers",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "gift",
+      "location": "Nugget Brothers",
+      "quantity": 2,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "revive-b1",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Wall west of Wayne",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "timer",
+      "name": "Timer Ball",
+      "kind": "item",
+      "location": "North of Nugget Brothers",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "thunder",
+      "name": "Thunder Stone",
+      "kind": "item",
+      "location": "West of Plasma group",
+      "quantity": null,
+      "requires": null,
+      "floor": "B1F"
+    },
+    {
+      "id": "parlyz-b2",
+      "name": "Parlyz Heal",
+      "kind": "hidden",
+      "location": "Eastern area",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "bright",
+      "name": "BrightPowder",
+      "kind": "item",
+      "location": "Northeastern area",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Lower western area",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "hyper-b2",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Lower western area",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Lower eastern area",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    },
+    {
+      "id": "rock-polish",
+      "name": "TM - Rock Polish",
+      "kind": "gift",
+      "location": "Bronius after main story",
+      "quantity": null,
+      "requires": null,
+      "floor": "B2F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:chargestone-cave:scientist-ronald",
+      "name": "Scientist Ronald",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:ace-trainer-jared",
+      "name": "Ace Trainer Jared",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1736,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:hiker-hardy",
+      "name": "Hiker Hardy",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:scientist-naoko",
+      "name": "Scientist Naoko",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:scientist-orville",
+      "name": "Scientist Orville",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:ace-trainer-corky",
+      "name": "Ace Trainer Corky",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1800,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:doctor-wayne",
+      "name": "Doctor Wayne",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:ace-trainer-allison",
+      "name": "Ace Trainer Allison",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:ace-trainer-stella",
+      "name": "Ace Trainer Stella",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B2F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-1",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-2",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-3",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-4",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-5",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-6",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-b1f-7",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1080,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "floor": "B1F"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-post-1",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 2040,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Postgame only; exact tile unknown"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:grunt-post-2",
+      "name": "Team Plasma Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 2000,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Postgame only; exact tile unknown"
+    },
+    {
+      "id": "npc:unova:chargestone-cave:n-fourth",
+      "name": "N",
+      "team": [
+        {
+          "species": "Zoroark",
+          "level": 30
+        },
+        {
+          "species": "Ferroseed",
+          "level": 28
+        },
+        {
+          "species": "Boldore",
+          "level": 28
+        },
+        {
+          "species": "Klink",
+          "level": 28
+        }
+      ],
+      "listedReward": 2280,
+      "rematchListed": false,
+      "note": "Fourth story battle; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Three floors; magnetic stone puzzles and initial access gate require gameplay review.",
+    "Source infobox includes an inconsistent Pewter City link; omitted.",
+    "Postgame Grunts kept separate; exact identities and locations unverified."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+  }
+}
