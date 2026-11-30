@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-3",
+  "region": "Kanto",
+  "name": "Route 3",
+  "source": {
+    "title": "Kanto Route 3 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_3",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_3&oldid=61217",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_3",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pewter City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 4",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Mt. Moon",
+      "direction": "east approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "oran",
+      "name": "Oran Berry",
+      "kind": "hidden",
+      "location": "Ledge section near Calvin",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-3:lass-janice",
+      "name": "Lass Janice",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:bug-catcher-colton",
+      "name": "Bug Catcher Colton",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 120,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:youngster-ben",
+      "name": "Youngster Ben",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 176,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:youngster-calvin",
+      "name": "Youngster Calvin",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:bug-catcher-greg",
+      "name": "Bug Catcher Greg",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 108,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:lass-sally",
+      "name": "Lass Sally",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 160,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:bug-catcher-james",
+      "name": "Bug Catcher James",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:kanto:route-3:lass-robin",
+      "name": "Lass Robin",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered source",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Split-level terrain; verify one-way ledges and exact access to Mt. Moon.",
+    "Pokémon Center near cave approach; confirm service tiles."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+  }
+}
