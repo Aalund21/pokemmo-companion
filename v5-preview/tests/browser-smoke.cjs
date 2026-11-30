@@ -244,6 +244,7 @@ async function pokemonWorkflow(page){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true});
+ await require('./sync-browser-workflow.cjs').syncBrowserWorkflow(browser);
  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
  const ctx=await browser.newContext({viewport}),page=await ctx.newPage(),errors=[],external=[];
  page.on('pageerror',err=>errors.push(err.message));

@@ -168,3 +168,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.193
 - 0.191 and 0.192 CI passed. Added separate opt-in same-origin loopback browser test harness and shared test client; ordinary offline companion remains network-disabled. Added transport regression tests. No real user data, public hosting or private server changes.
+
+## Checkpoint 0.194
+- Added real connected browser controls to isolated synthetic harness and two-context Chromium regression (enroll, encrypted upload, stale write rejection, read, revoke, credential storage/network checks). Existing companion offline host unchanged. Tests pending.
