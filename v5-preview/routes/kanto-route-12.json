@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-12",
+  "region": "Kanto",
+  "name": "Route 12",
+  "source": {
+    "title": "Route 12 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_12",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_12",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Lavender Town",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Route 11",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 13",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "return",
+      "name": "TM - Return",
+      "kind": "gift",
+      "location": "Lavender gate upstairs",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "psywave",
+      "name": "TM - Psywave",
+      "kind": "item",
+      "location": "Island SE of north gate",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Land south of Psywave",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "rod",
+      "name": "Super Rod",
+      "kind": "gift",
+      "location": "Fishing brother on island",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "leftovers",
+      "name": "Leftovers",
+      "kind": "hidden",
+      "location": "Former Snorlax tile",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Requires Itemfinder; ordinary interaction is insufficient."
+    },
+    {
+      "id": "sun",
+      "name": "Sun Stone",
+      "kind": "item",
+      "location": "Bush enclosure SW of fishing house",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    },
+    {
+      "id": "rare",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Grass near SW corner",
+      "quantity": null,
+      "requires": [
+        "Cut"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-12:fisherman-ned",
+      "name": "Fisherman Ned",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 792,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:fisherman-chip",
+      "name": "Fisherman Chip",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:fisherman-hank",
+      "name": "Fisherman Hank",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 972,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:fisherman-elliot",
+      "name": "Fisherman Elliot",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 756,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:young-couple-gia-jes",
+      "name": "Young Couple Gia & Jes",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:rocker-luca",
+      "name": "Rocker Luca",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 696,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:camper-justin",
+      "name": "Camper Justin",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 580,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:kanto:route-12:fisherman-andrew",
+      "name": "Fisherman Andrew",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": true,
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
+    }
+  ],
+  "navigationNotes": [
+    "Snorlax story blockade at the junction requires verification. Fishing house service and bridge piers need separate markers."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed area battles; species and exact tiles require review"
+  }
+}
