@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:pacifidlog-town",
+  "region": "Hoenn",
+  "name": "Pacifidlog Town",
+  "source": {
+    "title": "Hoenn Pacifidlog Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pacifidlog_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual entries transcribed from supplied desktop PDF; original location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Pacifidlog_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 131",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 132",
+      "direction": "west; one-way currents",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "explosion",
+      "name": "TM - Explosion",
+      "kind": "gift",
+      "location": "Man at lower-right of Pokémon Center",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "frustration",
+      "name": "TM - Frustration",
+      "kind": "gift",
+      "location": "Fan Club chairman's brother; low lead Pokémon friendship",
+      "quantity": 1,
+      "requires": [],
+      "repeat": "Weekly",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "return",
+      "name": "TM - Return",
+      "kind": "gift",
+      "location": "Fan Club chairman's brother; high lead Pokémon friendship",
+      "quantity": 1,
+      "requires": [],
+      "repeat": "Weekly",
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Floating town connects to eastward sea route and westbound currents. Southern middle house offers Horsea in exchange for Bagon according to source. Weekly gift eligibility and shared cooldown not established."
+  ],
+  "coverage": {
+    "items": "Supplied item table reviewed; exact tiles unverified",
+    "trainers": "No trainer table on supplied page"
+  }
+}
