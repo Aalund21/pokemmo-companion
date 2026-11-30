@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-42",
+  "region": "Johto",
+  "name": "Route 42",
+  "source": {
+    "title": "Johto Route 42 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_42",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_42",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ecruteak City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Mahogany Town",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Mt. Mortar",
+      "direction": "three cave approaches",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "icy",
+      "name": "TM - Icy Wind",
+      "kind": "item",
+      "location": "West cave mouth",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "strength",
+      "name": "HM - Strength",
+      "kind": "gift",
+      "location": "Hiker leaving cave",
+      "quantity": null,
+      "requires": null
+    },
+    {
+      "id": "max-west",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Recess by west cave mouth",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Pickup kind unspecified in source."
+    },
+    {
+      "id": "super",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "NE of central grove",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "apricorn-0",
+      "name": "Pnk Apricorn",
+      "kind": "item",
+      "location": "Central grove tree 1",
+      "quantity": null,
+      "requires": [
+        "Cut",
+        "Surf"
+      ],
+      "repeat": "Daily"
+    },
+    {
+      "id": "apricorn-1",
+      "name": "Grn Apricorn",
+      "kind": "item",
+      "location": "Central grove tree 2",
+      "quantity": null,
+      "requires": [
+        "Cut",
+        "Surf"
+      ],
+      "repeat": "Daily"
+    },
+    {
+      "id": "apricorn-2",
+      "name": "Ylw Apricorn",
+      "kind": "item",
+      "location": "Central grove tree 3",
+      "quantity": null,
+      "requires": [
+        "Cut",
+        "Surf"
+      ],
+      "repeat": "Daily"
+    },
+    {
+      "id": "max-rock",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Rock south of east pond",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water Stone",
+      "kind": "gift",
+      "location": "Reported Tully phone reward",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Original-game phone mechanic requires verification."
+    },
+    {
+      "id": "disc",
+      "name": "Dubious Disc",
+      "kind": "item",
+      "location": "North bank via high cave exit",
+      "quantity": null,
+      "requires": [
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-42:camper-tom",
+      "name": "Camper Tom",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": true,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:johto:route-42:fisherman-tully",
+      "name": "Fisherman Tully",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:johto:route-42:pok-maniac-shane",
+      "name": "Poké Maniac Shane",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:johto:route-42:hiker-benjamin",
+      "name": "Hiker Benjamin",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 15
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species not resolved in rendered table",
+      "rewardStatus": "Source-listed; actual payout unverified"
+    }
+  ],
+  "navigationNotes": [
+    "Two lakes divide surface path. Mt. Mortar provides a reported alternative; identify each entrance separately. Suicune event reported, no capture assumed."
+  ],
+  "coverage": {
+    "items": "Selected source-listed checkpoints; gameplay unverified",
+    "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
+  },
+  "throughReview": [
+    {
+      "from": "Ecruteak City",
+      "to": "Mahogany Town",
+      "via": "Mt. Mortar",
+      "requires": [
+        "Surf"
+      ],
+      "note": "Surf surface path or cave alternative; exact cave passage unverified.",
+      "requirementMode": "alternative"
+    },
+    {
+      "from": "Mahogany Town",
+      "to": "Ecruteak City",
+      "via": "Mt. Mortar",
+      "requires": [
+        "Surf"
+      ],
+      "note": "Reverse passage unverified.",
+      "requirementMode": "alternative"
+    }
+  ]
+}
