@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-35",
+  "region": "Johto",
+  "name": "Route 35",
+  "source": {
+    "title": "Route 35 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_35",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Structured factual reference; independently phrased notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_35",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Goldenrod City",
+      "direction": "south",
+      "requires": null
+    },
+    {
+      "name": "National Park",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Pokéathlon Dome",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 36",
+      "direction": "shortcut",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Gate guard's Spearow mail delivery is source-listed; verify exact quest behavior. Item and trainer tables not reviewed in this batch."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
