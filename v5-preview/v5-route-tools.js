@@ -252,6 +252,17 @@ function sectionOverlap(a,b,first,second,T){
  }
  return {dx,dy,overlap:(right-left)*(bottom-top),agree,unknown,conflicts,differences,status:conflicts?'Conflicting terrain':agree<4?'Insufficient reviewed overlap':'Compatible terrain candidate'};
 }
+// A non-destructive composite of two confirmed coordinate sections. No route entities are transferred.
+function sectionComposite(a,b,first,second,T,confirmed){
+ if(confirmed!==true)throw Error('Confirm corresponding physical tiles before building a composite');
+ const q=sectionOverlap(a,b,first,second,T);if(q.status!=='Compatible terrain candidate')throw Error('Resolve conflicts and review at least four matching tiles first');
+ const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid),left=Math.min(0,q.dx),top=Math.min(0,q.dy),cols=Math.max(g.cols,q.dx+h.cols)-left,rows=Math.max(g.rows,q.dy+h.rows)-top,grid=T.create(cols,rows),coverage=Array(cols*rows).fill(0);
+ for(const [source,ox,oy,bit] of [[g,-left,-top,1],[h,q.dx-left,q.dy-top,2]])for(let y=0;y<source.rows;y++)for(let x=0;x<source.cols;x++){
+  const i=(y+oy)*cols+x+ox,t=source.cells[y*source.cols+x];coverage[i]|=bit;
+  if(t!=='unknown'){if(grid.cells[i]!=='unknown'&&grid.cells[i]!==t)throw Error('Conflicting reviewed terrain');grid.cells[i]=t}
+ }
+ return {grid:T.validate(grid),coverage,origin:{col:left,row:top},offsets:[{mapId:a.id,col:-left,row:-top,revision:g.revision??null},{mapId:b.id,col:q.dx-left,row:q.dy-top,revision:h.revision??null}],classified:grid.cells.filter(x=>x!=='unknown').length,uncovered:coverage.filter(x=>!x).length,unknown:grid.cells.filter(x=>x==='unknown').length};
+}
 // Compare only reviewed, marked portal pairs with matching ordinary terrain.
 // Matching terrain is a candidate, never proof of the same physical tile.
 function sectionCandidates(a,b,T){
@@ -377,6 +388,6 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
