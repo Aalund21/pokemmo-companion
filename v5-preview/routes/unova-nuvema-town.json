@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:nuvema-town",
+  "region": "Unova",
+  "name": "Nuvema Town",
+  "source": {
+    "title": "Nuvema Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Nuvema_Town&oldid=65402",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and independently worded notes; no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 1",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "xtransceiver",
+      "name": "Xtransceiver",
+      "location": "Mother after rival battles",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "dex",
+      "name": "Pokédex",
+      "location": "Professor Juniper after rival battles",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "town-map",
+      "name": "Town Map",
+      "location": "Mother after Pokédex",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "false-swipe",
+      "name": "TM - False Swipe",
+      "location": "Juniper; 25 seen in regional dex",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "protect",
+      "name": "TM - Protect",
+      "location": "Juniper; 60 seen in regional dex",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hidden-power",
+      "name": "TM - Hidden Power",
+      "location": "Juniper; 115 seen in regional dex",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "super-rod",
+      "name": "Super Rod",
+      "location": "Looker after Ghetsis",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "national-dex",
+      "name": "National Pokédex",
+      "location": "Cedric Juniper after Ghetsis",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null,
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:nuvema-town:bianca-first",
+      "name": "Rival Bianca",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 380,
+      "rematchListed": false,
+      "teamStatus": "Source-listed; confirm in game",
+      "rewardStatus": "Source-listed payout",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Oshawott"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Snivy"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Tepig"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:nuvema-town:cheren-first",
+      "name": "Rival Cheren",
+      "team": [
+        {
+          "species": null,
+          "level": 5
+        }
+      ],
+      "listedReward": 380,
+      "rematchListed": false,
+      "teamStatus": "Source-listed; confirm in game",
+      "rewardStatus": "Source-listed payout",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Tepig"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Oshawott"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Snivy"
+          ]
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Starter gift alternatives and two initial rival battles occur at home.",
+    "Regional dex thresholds and postgame gifts need PokeMMO-specific review; source may retain original-game details.",
+    "Weekend Bianca rematch mentioned but no verified roster or payout."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
