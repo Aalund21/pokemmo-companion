@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-7",
+  "region": "Kanto",
+  "name": "Route 7",
+  "source": {
+    "title": "Kanto Route 7 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_7",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_7&oldid=66583",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_7",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Celadon City",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Saffron City",
+      "direction": "east; guard gate",
+      "requires": null
+    },
+    {
+      "name": "Underground Route 7-8",
+      "direction": "southern entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "wepear",
+      "name": "Wepear Berry",
+      "kind": "hidden",
+      "location": "Marked tile in southeast",
+      "quantity": null,
+      "requires": null
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Three terraces with gaps in ledges permit travel both ways. Underground path bypasses the Saffron gate. Grass on northeast middle terrace."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact tiles unverified",
+    "trainers": "No source trainer table"
+  }
+}
