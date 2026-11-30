@@ -213,3 +213,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.208
 - Frame alignment now ignores non-opaque pixels in texture and match scoring, requires minimum visible overlap and sample counts, and rejects inadequate earlier-frame support in drift checks. Added rectangular-frame and transparency regression cases. Existing manual and batch search already bound shifts by both dimensions. Synthetic tests added; CI and actual gameplay accuracy pending. No gameplay data or deployment changes.
+
+## Checkpoint 0.209
+- Added optional browser-local HUD text scanning over up to 40 sampled frames, exact user-provided area allowlist and standalone environment labels, ambiguous/unknown abstention, grouped adjacent samples and frame inspection. Raw recognized text is not retained; only candidates are shown. Manual confirmation remains required for area boundaries and building instances. Requires browser TextDetector support and suitable HUD crop; no external OCR, real-video verification or production changes. Synthetic tests added; CI pending.
