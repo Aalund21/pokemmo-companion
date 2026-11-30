@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:village-bridge",
+  "region": "Unova",
+  "name": "Village Bridge",
+  "source": {
+    "title": "Village Bridge — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Village_Bridge",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Village_Bridge",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 11",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Route 12",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "lum-berry",
+      "name": "Lum Berry",
+      "kind": "gift",
+      "location": "Restaurant minigame after defeating Baker Chris",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "repeat": "Daily",
+      "note": "Source prose only; verify the minigame and daily reset in PokeMMO."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Bridge houses sit above river; restaurant on southeast side. Source header also lists Pewter City in error; omitted unrelated connection."
+  ],
+  "coverage": {
+    "items": "Partial: one prose-listed gift; table inaccessible",
+    "trainers": "Partial: trainer table inaccessible"
+  }
+}
