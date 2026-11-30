@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:route-20",
+  "region": "Kanto",
+  "name": "Route 20",
+  "source": {
+    "title": "Kanto Route 20 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_20",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual checkpoint records, paraphrased locations, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_20",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 19",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Cinnabar Island",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Seafoam Islands",
+      "direction": "central cave entrances",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Large empty island near Cinnabar",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-20:swimmer-barry",
+      "name": "Swimmer Barry",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 124,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "East of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:swimmer-darrin",
+      "name": "Swimmer Darrin",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 112,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "East of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:swimmer-shirley",
+      "name": "Swimmer Shirley",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 120,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "East of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:swimmer-tiffany",
+      "name": "Swimmer Tiffany",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 140,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "East of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:picnicker-irene",
+      "name": "Picnicker Irene",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 600,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "West of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:bird-keeper-roger",
+      "name": "Bird Keeper Roger",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "West of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:swimmer-nora",
+      "name": "Swimmer Nora",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 120,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "West of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:swimmer-dean",
+      "name": "Swimmer Dean",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 140,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "West of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:picnicker-missy",
+      "name": "Picnicker Missy",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 620,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "West of Islands"
+    },
+    {
+      "id": "npc:kanto:route-20:swimmer-melissa",
+      "name": "Swimmer Melissa",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 124,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from rendered source",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "floor": "West of Islands"
+    }
+  ],
+  "navigationNotes": [
+    "Seafoam Islands divide the sea route. Source describes strong currents inside cave and boulder puzzle; exact crossing must be reviewed."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unknown",
+    "trainers": "Source initial battle cards reviewed; species and rematch teams unknown"
+  },
+  "throughReview": [
+    {
+      "from": "Route 19",
+      "to": "Cinnabar Island",
+      "via": "Seafoam Islands",
+      "requires": [
+        "Strength",
+        "Surf"
+      ],
+      "requirementMode": "unresolved",
+      "note": "Separate east/west sectors; exact cave crossing and alternate paths unverified."
+    },
+    {
+      "from": "Cinnabar Island",
+      "to": "Route 19",
+      "via": "Seafoam Islands",
+      "requires": [
+        "Strength",
+        "Surf"
+      ],
+      "requirementMode": "unresolved",
+      "note": "Reverse crossing not verified."
+    }
+  ]
+}
