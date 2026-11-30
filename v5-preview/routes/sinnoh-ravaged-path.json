@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:ravaged-path",
+  "region": "Sinnoh",
+  "name": "Ravaged Path",
+  "source": {
+    "title": "Ravaged Path — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ravaged_Path",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Partial rendered source where noted.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ravaged_Path",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 204",
+      "direction": "south and north cave mouths",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source reports Rock Smash needed for through passage and Surf for northern items.",
+    "Record cave mouths separately; do not infer direct travel across Route 204 without the gate.",
+    "Partial source; item and trainer tables inaccessible."
+  ],
+  "coverage": {
+    "items": "Selected source-listed items; in-game verification pending",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  }
+}
