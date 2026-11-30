@@ -17,7 +17,18 @@
     "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Route 38",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Olivine City",
+      "direction": "south",
+      "requires": null
+    }
+  ],
   "items": [
     {
       "id": "apricorn",
@@ -202,7 +213,8 @@
     }
   ],
   "navigationNotes": [
-    "Farm milk sales and healing prerequisites require review. Cached source table only; no inferred directional connections."
+    "Farm milk sales and healing prerequisites require review. Cached source table only; no inferred directional connections.",
+    "Route connections independently reviewed in full area page; farm remains a separate service/interaction location."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
