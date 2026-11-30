@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-133",
+  "region": "Hoenn",
+  "name": "Route 133",
+  "source": {
+    "title": "Hoenn Route 133 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_133",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual records and paraphrased locations; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_133",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 134",
+      "direction": "west; current-driven exit",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Southern island beyond Debra and Franklin via southern current",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "item",
+      "location": "West edge of shallows via central current",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "North edge of northwest island via northern current",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-133:swimmer-linda",
+      "name": "Swimmer Linda",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-133:bird-keeper-beck",
+      "name": "Bird Keeper Beck",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-133:expert-conor",
+      "name": "Expert Conor",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-133:expert-mollie",
+      "name": "Expert Mollie",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-133:cooltrainer-warren",
+      "name": "Cooltrainer Warren",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 1584,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-133:cooltrainer-debra",
+      "name": "Cooltrainer Debra",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    },
+    {
+      "id": "npc:hoenn:route-133:cooltrainer-franklin",
+      "name": "Cooltrainer Franklin",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source display",
+      "rewardStatus": "Source-listed payout; gameplay verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Westbound one-way current route. Northern, central and southern paths lead to distinct pickups. Source uses Cooltrainer labels for Debra and Franklin in cards, Swimmer in item location prose; identity class unresolved."
+  ],
+  "coverage": {
+    "items": "Source item table reviewed; exact coordinates unverified",
+    "trainers": "Source initial trainer cards reviewed; species and rematch teams unknown"
+  }
+}
