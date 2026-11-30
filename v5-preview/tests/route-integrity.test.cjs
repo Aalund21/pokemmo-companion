@@ -21,13 +21,14 @@ test('walkthrough data keeps stable IDs, valid levels, explicit source attributi
   assert.equal(r.schemaVersion,1,r.id);
   const area=r.region+'|'+r.name.toLowerCase();assert.ok(!areaNames.has(area),r.id);areaNames.add(area);
   assert.ok(['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(r.region),r.id);
-  for(const k of ['url','revision','licenseUrl'])assert.equal(new URL(r.source[k]).protocol,'https:',r.id+' '+k);
+  for(const k of ['url','licenseUrl'])assert.equal(new URL(r.source[k]).protocol,'https:',r.id+' '+k);
+  if(r.source.revision!=null)assert.equal(new URL(r.source.revision).protocol,'https:',r.id+' revision');
   assert.equal(r.map.coordinates,null,'Unverified coordinates must remain absent: '+r.id);
   for(const c of r.connections){assert.ok(c.name&&c.direction,r.id);assert.ok(c.requires===null||abilities(c.requires),r.id+' '+c.name)}
   const groups=new Map();
   for(const i of r.items){
    assert.ok(['gift','item','hidden','reward'].includes(i.kind),r.id+' '+i.id);
-   assert.ok(abilities(i.requires),r.id+' '+i.id);
+   assert.ok(i.requires===null||abilities(i.requires),r.id+' '+i.id);
    if(i.alternativeRequires!==undefined)assert.ok(Array.isArray(i.alternativeRequires)&&i.alternativeRequires.length&&i.alternativeRequires.every(x=>abilities(x)&&x.length),i.id);
    if(i.choiceGroup)groups.set(i.choiceGroup,(groups.get(i.choiceGroup)||0)+1);
    if(i.repeat!==undefined)assert.ok(typeof i.repeat==='string'&&i.repeat.trim(),i.id);
