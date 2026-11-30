@@ -18133,5 +18133,1359 @@ const V5Routes=[
       "items": "Source-listed checkpoints, not exhaustive or game-verified",
       "trainers": "Source-listed battles; exact tiles and unresolved species require review"
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:route-4",
+    "region": "Unova",
+    "name": "Route 4",
+    "source": {
+      "title": "Route 4 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Castelia City",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Nimbasa City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Desert Resort",
+        "direction": "west",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "accuracy",
+        "name": "X Accuracy",
+        "kind": "item",
+        "location": "NW of south entry",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "great",
+        "name": "Great Ball",
+        "kind": "hidden",
+        "location": "NW of rest house",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "ball",
+        "name": "Poké Ball",
+        "kind": "item",
+        "location": "West of April",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "super-april",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "NE of April",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "hyper",
+        "name": "Hyper Potion",
+        "kind": "hidden",
+        "location": "NE of Waylon",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "burn-gus",
+        "name": "Burn Heal",
+        "kind": "hidden",
+        "location": "North of Gus",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "torment",
+        "name": "TM - Torment",
+        "kind": "item",
+        "location": "NW of Shelby",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "super-shelby",
+        "name": "Super Potion",
+        "kind": "hidden",
+        "location": "NW of Shelby",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "item",
+        "location": "West of Anna",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "burn-keane",
+        "name": "Burn Heal",
+        "kind": "item",
+        "location": "Behind Keane",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "potion",
+        "name": "Potion",
+        "kind": "item",
+        "location": "North of Jill",
+        "quantity": null,
+        "requires": null
+      },
+      {
+        "id": "ultra",
+        "name": "Ultra Ball",
+        "kind": "gift",
+        "location": "Juniper at north gate",
+        "quantity": 10,
+        "requires": null
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:route-4:fisherman-hubert",
+        "name": "Fisherman Hubert",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 576,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:fisherman-andrew",
+        "name": "Fisherman Andrew",
+        "team": [
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          },
+          {
+            "species": null,
+            "level": 16
+          }
+        ],
+        "listedReward": 512,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:parasol-lady-april",
+        "name": "Parasol Lady April",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 576,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:worker-gus",
+        "name": "Worker Gus",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 17
+          }
+        ],
+        "listedReward": 680,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:worker-shelby",
+        "name": "Worker Shelby",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 760,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:backpacker-keane",
+        "name": "Backpacker Keane",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 456,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:backpacker-anna",
+        "name": "Backpacker Anna",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 456,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:backpacker-jill",
+        "name": "Backpacker Jill",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 432,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:backpacker-waylon",
+        "name": "Backpacker Waylon",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 456,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:worker-scott",
+        "name": "Worker Scott",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 720,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:worker-zack",
+        "name": "Worker Zack",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 760,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:unova:route-4:backpacker-jerome",
+        "name": "Backpacker Jerome",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 456,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "Deep sand encounter terrain; reported Insect Badge gate blocks northern continuation. Cheren battle table not fully reviewed."
+    ],
+    "coverage": {
+      "items": "Partial source review, additional items unknown",
+      "trainers": "Partial source review, additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:driftveil-drawbridge",
+    "region": "Unova",
+    "name": "Driftveil Drawbridge",
+    "source": {
+      "title": "Driftveil Drawbridge — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_Drawbridge",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Driftveil_Drawbridge",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Driftveil City",
+        "direction": "west side",
+        "requires": null
+      },
+      {
+        "name": "Route 5",
+        "direction": "east side",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "shadow-health",
+        "name": "Health Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      },
+      {
+        "id": "shadow-muscle",
+        "name": "Muscle Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      },
+      {
+        "id": "shadow-resist",
+        "name": "Resist Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      },
+      {
+        "id": "shadow-genius",
+        "name": "Genius Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      },
+      {
+        "id": "shadow-clever",
+        "name": "Clever Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      },
+      {
+        "id": "shadow-swift",
+        "name": "Swift Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      },
+      {
+        "id": "shadow-pretty",
+        "name": "Pretty Wing",
+        "kind": "item",
+        "location": "Random flying shadow",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Random shadow",
+        "requirementsUnknown": true,
+        "note": "Random shared drop pool, not a fixed pickup."
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Shadows can trigger battles or wing drops. No fixed tile or spawn rate inferred; unrelated Pewter infobox link omitted."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints; in-game verification pending",
+      "trainers": "Source-listed battles, species and exact tiles unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "unova:cold-storage",
+    "region": "Unova",
+    "name": "Cold Storage",
+    "source": {
+      "title": "Cold Storage — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Driftveil City",
+        "direction": "north approach",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "super-out",
+        "name": "Super Potion",
+        "kind": "hidden",
+        "location": "NE yard",
+        "quantity": null,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "helmet",
+        "name": "Rocky Helmet",
+        "kind": "gift",
+        "location": "Worker in alley",
+        "quantity": null,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "item",
+        "location": "East shore",
+        "quantity": null,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "dive",
+        "name": "Dive Ball",
+        "kind": "hidden",
+        "location": "SW dark grass",
+        "quantity": null,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "protein",
+        "name": "Protein",
+        "kind": "item",
+        "location": "NE dark grass",
+        "quantity": null,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "heart",
+        "name": "Heart Scale",
+        "kind": "item",
+        "location": "West of warehouse",
+        "quantity": null,
+        "requires": null,
+        "floor": "Exterior"
+      },
+      {
+        "id": "net",
+        "name": "Net Ball",
+        "kind": "item",
+        "location": "Stairs near door",
+        "quantity": null,
+        "requires": null,
+        "floor": "Storage Building"
+      },
+      {
+        "id": "scald",
+        "name": "TM - Scald",
+        "kind": "item",
+        "location": "SE of first ice field",
+        "quantity": null,
+        "requires": null,
+        "floor": "Storage Building"
+      },
+      {
+        "id": "ice",
+        "name": "Ice Heal",
+        "kind": "item",
+        "location": "SE near Patton",
+        "quantity": null,
+        "requires": null,
+        "floor": "Storage Building"
+      },
+      {
+        "id": "super-in",
+        "name": "Super Potion",
+        "kind": "item",
+        "location": "NE near Ryan",
+        "quantity": null,
+        "requires": null,
+        "floor": "Storage Building"
+      },
+      {
+        "id": "never",
+        "name": "NeverMeltIce",
+        "kind": "item",
+        "location": "Plasma container after battles",
+        "quantity": null,
+        "requires": null,
+        "floor": "Storage Container",
+        "requirementsUnknown": true
+      },
+      {
+        "id": "hone",
+        "name": "TM - Hone Claws",
+        "kind": "gift",
+        "location": "Zinzolin, postgame",
+        "quantity": null,
+        "requires": null,
+        "floor": "Storage Container",
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:unova:cold-storage:youngster-kenneth",
+        "name": "Youngster Kenneth",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 384,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Exterior"
+      },
+      {
+        "id": "npc:unova:cold-storage:youngster-albert",
+        "name": "Youngster Albert",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 384,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Exterior"
+      },
+      {
+        "id": "npc:unova:cold-storage:worker-eddie",
+        "name": "Worker Eddie",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Exterior"
+      },
+      {
+        "id": "npc:unova:cold-storage:worker-victor",
+        "name": "Worker Victor",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Building"
+      },
+      {
+        "id": "npc:unova:cold-storage:worker-glenn",
+        "name": "Worker Glenn",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Building"
+      },
+      {
+        "id": "npc:unova:cold-storage:worker-filipe",
+        "name": "Worker Filipe",
+        "team": [
+          {
+            "species": null,
+            "level": 25
+          }
+        ],
+        "listedReward": 1000,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Building"
+      },
+      {
+        "id": "npc:unova:cold-storage:worker-patton",
+        "name": "Worker Patton",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Building"
+      },
+      {
+        "id": "npc:unova:cold-storage:worker-ryan",
+        "name": "Worker Ryan",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          },
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Building"
+      },
+      {
+        "id": "npc:unova:cold-storage:grunt-1",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 23
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 920,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Container"
+      },
+      {
+        "id": "npc:unova:cold-storage:grunt-2",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Container"
+      },
+      {
+        "id": "npc:unova:cold-storage:grunt-3",
+        "name": "Team Plasma Grunt",
+        "team": [
+          {
+            "species": null,
+            "level": 24
+          }
+        ],
+        "listedReward": 960,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Storage Container"
+      }
+    ],
+    "navigationNotes": [
+      "Ice-slide puzzle and container story state require recorded transitions; remaining Plasma roster not fully reviewed."
+    ],
+    "coverage": {
+      "items": "Partial source review, additional items unknown",
+      "trainers": "Partial source review, additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "johto:route-37",
+    "region": "Johto",
+    "name": "Route 37",
+    "source": {
+      "title": "Route 37 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_37",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_37",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Ecruteak City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 36",
+        "direction": "south",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "red",
+        "name": "Red Apricorn",
+        "kind": "item",
+        "location": "NW tree",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "blue",
+        "name": "Blu Apricorn",
+        "kind": "item",
+        "location": "NE tree",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "black",
+        "name": "Blk Apricorn",
+        "kind": "item",
+        "location": "Southern tree",
+        "quantity": null,
+        "requires": null,
+        "repeat": "Daily"
+      },
+      {
+        "id": "magnet",
+        "name": "Magnet",
+        "kind": "gift",
+        "location": "Sunny on Sunday",
+        "quantity": null,
+        "requires": null,
+        "requirementsUnknown": true
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:johto:route-37:bird-keeper-mig",
+        "name": "Bird Keeper Mig",
+        "team": [
+          {
+            "species": null,
+            "level": 19
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-37:twins-tori-til",
+        "name": "Twins Tori & Til",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 252,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-37:beauty-callie",
+        "name": "Beauty Callie",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 1600,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-37:beauty-kassandra",
+        "name": "Beauty Kassandra",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 1600,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      },
+      {
+        "id": "npc:johto:route-37:psychic-greg",
+        "name": "Psychic Greg",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          },
+          {
+            "species": null,
+            "level": 23
+          }
+        ],
+        "listedReward": 736,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game"
+      }
+    ],
+    "navigationNotes": [
+      "West path works both ways; eastern ledges allow north-to-south travel only."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints; in-game verification pending",
+      "trainers": "Source-listed battles, species and exact tiles unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sinnoh:route-206",
+    "region": "Sinnoh",
+    "name": "Route 206",
+    "source": {
+      "title": "Route 206 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_206",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_206",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Eterna City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Route 207",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Wayward Cave",
+        "direction": "under bridge",
+        "requires": [
+          "Cut"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "exp",
+        "name": "Exp. Share",
+        "kind": "gift",
+        "location": "North cycling gate; 35 seen",
+        "quantity": null,
+        "requires": null,
+        "floor": "Cycling Road",
+        "requirementsUnknown": true,
+        "note": "May overlap Eterna City reference; reconcile before counting."
+      },
+      {
+        "id": "flag",
+        "name": "Flag",
+        "kind": "gift",
+        "location": "South gate girl",
+        "quantity": null,
+        "requires": null,
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "pp",
+        "name": "PP Up",
+        "kind": "hidden",
+        "location": "Trees below wooden bridge",
+        "quantity": null,
+        "requires": null,
+        "floor": "Path Underneath"
+      },
+      {
+        "id": "burn",
+        "name": "Burn Heal",
+        "kind": "item",
+        "location": "Under divided road",
+        "quantity": null,
+        "requires": null,
+        "floor": "Path Underneath"
+      },
+      {
+        "id": "ether",
+        "name": "Ether",
+        "kind": "hidden",
+        "location": "East of Honey Tree",
+        "quantity": null,
+        "requires": null,
+        "floor": "Path Underneath"
+      },
+      {
+        "id": "repel",
+        "name": "Super Repel",
+        "kind": "item",
+        "location": "NE grass beyond Honey Tree",
+        "quantity": null,
+        "requires": null,
+        "floor": "Path Underneath"
+      },
+      {
+        "id": "rawst",
+        "name": "Rawst Berry",
+        "kind": "item",
+        "location": "West berry patch",
+        "quantity": 2,
+        "requires": null,
+        "floor": "Path Underneath"
+      },
+      {
+        "id": "mushroom",
+        "name": "TinyMushroom",
+        "kind": "hidden",
+        "location": "Near west berry patch",
+        "quantity": null,
+        "requires": null,
+        "floor": "Path Underneath"
+      },
+      {
+        "id": "barb",
+        "name": "Poison Barb",
+        "kind": "item",
+        "location": "SW wall beyond berry patch",
+        "quantity": null,
+        "requires": null,
+        "floor": "Path Underneath"
+      }
+    ],
+    "trainers": [
+      {
+        "id": "npc:sinnoh:route-206:cyclist-axel",
+        "name": "Cyclist Axel",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-megan",
+        "name": "Cyclist Megan",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-james",
+        "name": "Cyclist James",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-nicole",
+        "name": "Cyclist Nicole",
+        "team": [
+          {
+            "species": null,
+            "level": 17
+          },
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 19
+          }
+        ],
+        "listedReward": 608,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-john",
+        "name": "Cyclist John",
+        "team": [
+          {
+            "species": null,
+            "level": 18
+          },
+          {
+            "species": null,
+            "level": 20
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-ryan",
+        "name": "Cyclist Ryan",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-rachel",
+        "name": "Cyclist Rachel",
+        "team": [
+          {
+            "species": null,
+            "level": 20
+          },
+          {
+            "species": null,
+            "level": 18
+          }
+        ],
+        "listedReward": 640,
+        "rematchListed": false,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      },
+      {
+        "id": "npc:sinnoh:route-206:cyclist-kayla",
+        "name": "Cyclist Kayla",
+        "team": [
+          {
+            "species": null,
+            "level": 21
+          }
+        ],
+        "listedReward": 672,
+        "rematchListed": true,
+        "teamStatus": "Species not visible in rendered source",
+        "rewardStatus": "Source-listed payout; verify in game",
+        "floor": "Cycling Road"
+      }
+    ],
+    "navigationNotes": [
+      "Cycle road requires bike; underpass and hidden cave entrances separate. Source reports Rock Smash, Strength, Bike and Flash for distinct cave sections."
+    ],
+    "coverage": {
+      "items": "Source-listed checkpoints; in-game verification pending",
+      "trainers": "Source-listed battles, species and exact tiles unverified"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hoenn:route-114",
+    "region": "Hoenn",
+    "name": "Route 114",
+    "source": {
+      "title": "Route 114 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Meteor Falls",
+        "direction": "west",
+        "requires": null
+      },
+      {
+        "name": "Fallarbor Town",
+        "direction": "east",
+        "requires": null
+      }
+    ],
+    "items": [
+      {
+        "id": "roar",
+        "name": "TM - Roar",
+        "kind": "gift",
+        "location": "NPC with Poochyena beside rock formation",
+        "quantity": null,
+        "requires": null
+      }
+    ],
+    "trainers": [],
+    "navigationNotes": [
+      "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source item/trainer table inaccessible on follow-up."
+    ],
+    "coverage": {
+      "items": "Partial source review, additional items unknown",
+      "trainers": "Partial source review, additional trainers unknown"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "kanto:route-5",
+    "region": "Kanto",
+    "name": "Route 5",
+    "source": {
+      "title": "Route 5 — PokeMMO Wiki contributors",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_5",
+      "reviewed": "2026-11-30",
+      "license": "CC BY 4.0 (text only, unless otherwise noted)",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected factual checkpoints and independently worded notes; no images.",
+      "authority": "community wiki"
+    },
+    "map": {
+      "status": "external-reference-only",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_5",
+      "coordinates": null
+    },
+    "connections": [
+      {
+        "name": "Cerulean City",
+        "direction": "north",
+        "requires": null
+      },
+      {
+        "name": "Saffron City",
+        "direction": "south",
+        "requires": null
+      },
+      {
+        "name": "Underground Route 5-6",
+        "direction": "SE entrance",
+        "requires": null
+      }
+    ],
+    "items": [],
+    "trainers": [],
+    "navigationNotes": [
+      "Middle ledges one-way south; eastern and western paths two-way. Saffron gate story access requires review; underground route avoids gate. No fixed item or trainer table found in reviewed source."
+    ],
+    "coverage": {
+      "items": "Partial source review, additional items unknown",
+      "trainers": "Partial source review, additional trainers unknown"
+    }
   }
 ];
