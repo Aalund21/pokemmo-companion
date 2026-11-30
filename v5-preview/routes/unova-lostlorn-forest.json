@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:lostlorn-forest",
+  "region": "Unova",
+  "name": "Lostlorn Forest",
+  "source": {
+    "title": "Lostlorn Forest — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lostlorn_Forest",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lostlorn_Forest",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 16",
+      "direction": "south",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "item",
+      "location": "Stump in lower sector",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Upper sector",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Northwest clearing of upper sector",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Backpacker at trailer; source says original Zoroark event absent and north plains immediately accessible. Tall grass, dark grass, water, fishing, 3x/5x hordes; Zorua horde rate unknown. Ignore unrelated Pewter City template connection."
+  ],
+  "coverage": {
+    "items": "Three listed rows",
+    "trainers": "No trainer table"
+  }
+}

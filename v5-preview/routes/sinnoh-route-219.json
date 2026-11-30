@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently worded locations; no artwork.",
+    "changes": "Selected factual data from supplied desktop PDF; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -31,13 +31,69 @@
       ]
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "kind": "item",
+      "location": "West side of main beach",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "Island",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-219:tuber-mariel",
+      "name": "Tuber Mariel",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:sinnoh:route-219:tuber-trenton",
+      "name": "Tuber Trenton",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 132,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    }
+  ],
   "navigationNotes": [
-    "Sandgem Beach extends south to a sandbar. Source prose describes two Tuber battles; item and trainer tables inaccessible on follow-up. Winter Lapras and lure Qwilfish listed; official import primary."
+    "Beach and sandbar lead south to ocean route. Surf, rods and 5x surfing hordes; Lapras and lure Qwilfish listed. Seasonal rates not reconstructed; official local import primary."
   ],
   "coverage": {
-    "items": "Partial: item table not retrieved",
-    "trainers": "Partial: source describes two Tubers; battle cards not retrieved"
+    "items": "Both listed rows",
+    "trainers": "Both listed battle cards; species unresolved"
   }
 }

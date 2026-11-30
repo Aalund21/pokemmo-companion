@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:lavaridge-town",
+  "region": "Hoenn",
+  "name": "Lavaridge Town",
+  "source": {
+    "title": "Lavaridge Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 112",
+      "direction": "east",
+      "requires": []
+    },
+    {
+      "name": "Jagged Pass",
+      "direction": "northeast; downhill arrival",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "kind": "gift",
+      "location": "Man in Herb Shop",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "go-goggles",
+      "name": "Go-Goggles",
+      "kind": "reward",
+      "location": "May after defeating Flannery",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "tm-mimic",
+      "name": "TM - Mimic",
+      "kind": "gift",
+      "location": "Boy east of Herb Shop",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "tm-overheat",
+      "name": "TM - Overheat",
+      "kind": "reward",
+      "location": "Defeat Flannery",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "tamato-berry",
+      "name": "Tamato Berry",
+      "kind": "hidden",
+      "location": "South of left-hand woman in hot springs",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "wobbuffet-egg",
+      "name": "Wobbuffet Egg",
+      "kind": "gift",
+      "location": "Elderly woman south of hot springs; encounter table calls it Wynaut egg",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Fourth gym: holes descend, geysers ascend; exact gym path unverified. Go-Goggles unlock Route 111 desert. Herb Shop sells Lava Cookies."
+  ],
+  "coverage": {
+    "items": "Six listed rows; egg label discrepancy retained",
+    "trainers": "Gym leader in prose, no battle cards"
+  }
+}

@@ -1,0 +1,780 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:route-111",
+  "region": "Hoenn",
+  "name": "Route 111",
+  "source": {
+    "title": "Hoenn Route 111 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data from supplied desktop PDF; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mauville City",
+      "direction": "south",
+      "requires": []
+    },
+    {
+      "name": "Route 112",
+      "direction": "west; two junctions",
+      "requires": null
+    },
+    {
+      "name": "Route 113",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Trainer Hill",
+      "direction": "east of Winstrate home",
+      "requires": []
+    },
+    {
+      "name": "Mirage Tower",
+      "direction": "desert",
+      "requires": [
+        "Go-Goggles"
+      ]
+    },
+    {
+      "name": "Desert Ruins",
+      "direction": "southern desert",
+      "requires": [
+        "Go-Goggles"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "South end",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "West of pond by Winstrate home",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "macho-brace",
+      "name": "Macho Brace",
+      "kind": "gift",
+      "location": "Victoria after four consecutive family battles",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "hidden",
+      "location": "Behind Mirage Tower",
+      "quantity": 1,
+      "requires": [
+        "Go-Goggles"
+      ]
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Rock east of Becky",
+      "quantity": 1,
+      "requires": [
+        "Go-Goggles"
+      ]
+    },
+    {
+      "id": "stardust-overworld",
+      "name": "Stardust",
+      "kind": "item",
+      "location": "Desert north of southern Route 112 junction",
+      "quantity": 1,
+      "requires": [
+        "Go-Goggles"
+      ]
+    },
+    {
+      "id": "stardust-hidden",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Rock circled by Dusty",
+      "quantity": 1,
+      "requires": [
+        "Go-Goggles"
+      ]
+    },
+    {
+      "id": "tm-sandstorm",
+      "name": "TM - Sandstorm",
+      "kind": "item",
+      "location": "South of Desert Ruins",
+      "quantity": 1,
+      "requires": [
+        "Go-Goggles"
+      ]
+    },
+    {
+      "id": "tm-secret-power",
+      "name": "TM - Secret Power",
+      "kind": "gift",
+      "location": "Boy at northern Secret Base tree",
+      "quantity": 1,
+      "requires": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-111:winstrate-victor",
+      "name": "Winstrate Victor",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Winstrate House"
+    },
+    {
+      "id": "npc:hoenn:route-111:winstrate-victoria",
+      "name": "Winstrate Victoria",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Winstrate House"
+    },
+    {
+      "id": "npc:hoenn:route-111:winstrate-vivi",
+      "name": "Winstrate Vivi",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Winstrate House"
+    },
+    {
+      "id": "npc:hoenn:route-111:winstrate-vicky",
+      "name": "Winstrate Vicky",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 840,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Winstrate House"
+    },
+    {
+      "id": "npc:hoenn:route-111:aroma-lady-celina",
+      "name": "Aroma Lady Celina",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:camper-tyron",
+      "name": "Camper Tyron",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:picnicker-bianca",
+      "name": "Picnicker Bianca",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:kindler-hayden",
+      "name": "Kindler Hayden",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:interviewer-gabby-and-ty",
+      "name": "Interviewer Gabby and Ty",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:picnicker-irene",
+      "name": "Picnicker Irene",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:camper-travis",
+      "name": "Camper Travis",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "South"
+    },
+    {
+      "id": "npc:hoenn:route-111:picnicker-heidi",
+      "name": "Picnicker Heidi",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:camper-drew",
+      "name": "Camper Drew",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 368,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:camper-beau",
+      "name": "Camper Beau",
+      "team": [
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 21
+        }
+      ],
+      "listedReward": 336,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:picnicker-becky",
+      "name": "Picnicker Becky",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:ruin-maniac-dusty",
+      "name": "Ruin Maniac Dusty",
+      "team": [
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1288,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 29
+            },
+            {
+              "species": null,
+              "level": 28
+            }
+          ],
+          "listedReward": 1288
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 37
+            },
+            {
+              "species": null,
+              "level": 37
+            },
+            {
+              "species": null,
+              "level": 37
+            },
+            {
+              "species": null,
+              "level": 37
+            }
+          ],
+          "listedReward": 2072
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 47
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 46
+            },
+            {
+              "species": null,
+              "level": 46
+            }
+          ],
+          "listedReward": 2632
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-111:picnicker-celia",
+      "name": "Picnicker Celia",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:ruin-maniac-bryan",
+      "name": "Ruin Maniac Bryan",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 1232,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:camper-branden",
+      "name": "Camper Branden",
+      "team": [
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 22
+        }
+      ],
+      "listedReward": 352,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "Desert"
+    },
+    {
+      "id": "npc:hoenn:route-111:cooltrainer-wilton",
+      "name": "Cooltrainer Wilton",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "North",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 27
+            },
+            {
+              "species": null,
+              "level": 26
+            },
+            {
+              "species": null,
+              "level": 27
+            },
+            {
+              "species": null,
+              "level": 26
+            }
+          ],
+          "listedReward": 1296
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 34
+            },
+            {
+              "species": null,
+              "level": 35
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 35
+            }
+          ],
+          "listedReward": 1728
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            }
+          ],
+          "listedReward": 2112
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-111:cooltrainer-brooke",
+      "name": "Cooltrainer Brooke",
+      "team": [
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 816,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "North",
+      "rematchStages": [
+        {
+          "stage": "After Norman",
+          "team": [
+            {
+              "species": null,
+              "level": 27
+            },
+            {
+              "species": null,
+              "level": 26
+            },
+            {
+              "species": null,
+              "level": 26
+            },
+            {
+              "species": null,
+              "level": 27
+            }
+          ],
+          "listedReward": 1296
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 36
+            },
+            {
+              "species": null,
+              "level": 26
+            },
+            {
+              "species": null,
+              "level": 36
+            }
+          ],
+          "listedReward": 1728
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": null,
+              "level": 43
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 45
+            },
+            {
+              "species": null,
+              "level": 44
+            },
+            {
+              "species": null,
+              "level": 44
+            }
+          ],
+          "listedReward": 2160
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-111:black-belt-daisuke",
+      "name": "Black Belt Daisuke",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 608,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "floor": "North"
+    }
+  ],
+  "navigationNotes": [
+    "Winstrate sequence Victor, Victoria, Vivi, Vicky with no healing break. Trainer Hill offers healing, PC and shop; challenge not implemented per source. Rock Smash barrier north of pond.",
+    "Go-Goggles needed for desert; Mirage Tower fossil choice and later Desert Underpass recovery described in prose, not verified as objectives. North: Old Lady rest stop, Mach Bike ledges, two soft-soil patches; exact plot counts unknown.",
+    "Grass, rocks, surfing, rods and 5x hordes; Natu and Whiscash lure encounters. Local official encounter export primary."
+  ],
+  "coverage": {
+    "items": "Nine table rows; fossil choice prose only",
+    "trainers": "22 visible battle cards; prose counts differ; nine later stages; species unresolved"
+  }
+}

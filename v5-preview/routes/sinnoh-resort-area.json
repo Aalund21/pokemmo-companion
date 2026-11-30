@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:resort-area",
+  "region": "Sinnoh",
+  "name": "Resort Area",
+  "source": {
+    "title": "Resort Area — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Resort_Area",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Resort_Area",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 229",
+      "direction": "north",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Northwest of Villa",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:resort-area:poke-kid-ariel",
+      "name": "Poké Kid Ariel",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 392,
+      "rematchListed": true,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending",
+      "stageUnresolved": true,
+      "note": "Wednesday, Saturday and Sunday per source; generic timer not verified."
+    }
+  ],
+  "navigationNotes": [
+    "No Mart; Ribbon Syndicate requires ten ribbon types in party. Spa friendship boost listed as one-time. Villa blocked. Super Rod Magikarp level 1–100 per source; official encounter import primary."
+  ],
+  "coverage": {
+    "items": "One listed pickup",
+    "trainers": "One weekday-restricted card"
+  }
+}

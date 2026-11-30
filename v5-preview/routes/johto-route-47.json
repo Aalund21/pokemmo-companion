@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:route-47",
+  "region": "Johto",
+  "name": "Route 47",
+  "source": {
+    "title": "Johto Route 47 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_47",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_47",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Cliff Edge Gate",
+      "direction": "east; after giving Jasmine SecretPotion",
+      "requires": null
+    },
+    {
+      "name": "Route 48",
+      "direction": "north via upper cliff",
+      "requires": null
+    },
+    {
+      "name": "Cliff Cave",
+      "direction": "between cliff levels",
+      "requires": []
+    },
+    {
+      "name": "Embedded Tower",
+      "direction": "lower coast",
+      "requires": [
+        "Surf",
+        "Rock Climb"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "Beyond Grant and first waterfall",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Beach between waterfalls",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "thunderstone",
+      "name": "Thunderstone",
+      "kind": "item",
+      "location": "South of Duff & Eda; prose also describes near raid den",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true
+    },
+    {
+      "id": "fire-stone",
+      "name": "Fire Stone",
+      "kind": "item",
+      "location": "West of Duff & Eda",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
+    },
+    {
+      "id": "water-stone",
+      "name": "Water Stone",
+      "kind": "item",
+      "location": "South of Embedded Tower entrance",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Rock Climb"
+      ]
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Rock south of Embedded Tower entrance",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Rock Climb"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:johto:route-47:hiker-devin",
+      "name": "Hiker Devin",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:route-47:camper-grant",
+      "name": "Camper Grant",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 544,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:route-47:bird-keeper-josh",
+      "name": "Bird Keeper Josh",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:route-47:swimmer-esteban",
+      "name": "Swimmer Esteban",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:route-47:double-team-thom-kae",
+      "name": "Double Team Thom & Kae",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 2560,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:route-47:pokefan-trevor",
+      "name": "Pokéfan Trevor",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 2112,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    },
+    {
+      "id": "npc:johto:route-47:young-couple-duff-eda",
+      "name": "Young Couple Duff & Eda",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 1984,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved from source sprite cards",
+      "rewardStatus": "Source-listed; game verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Access after delivering SecretPotion to Jasmine. Cliff Cave upper path to Route 48; lower to sea; Waterfall accesses tall grass. Legendary availability not assumed from original-game-like prose."
+  ],
+  "coverage": {
+    "items": "Six rows; Thunderstone access unresolved",
+    "trainers": "Seven listed cards; no rematches"
+  }
+}

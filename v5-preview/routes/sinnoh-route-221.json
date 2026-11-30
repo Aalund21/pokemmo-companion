@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-221",
+  "region": "Sinnoh",
+  "name": "Route 221",
+  "source": {
+    "title": "Sinnoh Route 221 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_221",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_221",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 220",
+      "direction": "west",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Pal Park",
+      "direction": "east; invitation gate",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Northern path has Honey Tree and Collector; southern grass, trainers and berry patch. Daily old-man gift identities unknown. Source describes at least one required battle and Oak invitation for Pal Park; verify implementation."
+  ],
+  "coverage": {
+    "items": "Partial: item table blocked",
+    "trainers": "Partial: trainer cards blocked"
+  }
+}

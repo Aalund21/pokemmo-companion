@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:route-220",
+  "region": "Sinnoh",
+  "name": "Route 220",
+  "source": {
+    "title": "Sinnoh Route 220 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_220",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_220",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 219",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Route 221",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Three Surf lanes: upper has Katelyn alone per prose, middle most trainers, lower pickups. Sandbars; exact paths not mapped."
+  ],
+  "coverage": {
+    "items": "Partial: item table blocked",
+    "trainers": "Partial: Katelyn named in prose, cards blocked"
+  }
+}

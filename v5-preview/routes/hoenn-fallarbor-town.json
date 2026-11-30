@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:fallarbor-town",
+  "region": "Hoenn",
+  "name": "Fallarbor Town",
+  "source": {
+    "title": "Fallarbor Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fallarbor_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected factual data, independently worded; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fallarbor_Town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 114",
+      "direction": "west",
+      "requires": []
+    },
+    {
+      "name": "Route 113",
+      "direction": "east",
+      "requires": []
+    }
+  ],
+  "items": [
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "reward",
+      "location": "Clear Battle Tent",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Crater west of Cozmo's home",
+      "quantity": 1,
+      "requires": null
+    },
+    {
+      "id": "tm-metronome",
+      "name": "TM - Metronome",
+      "kind": "gift",
+      "location": "Girl beside Mart shelves",
+      "quantity": 1,
+      "requires": []
+    },
+    {
+      "id": "tm-natural-gift",
+      "name": "TM - Natural Gift",
+      "kind": "gift",
+      "location": "Man in west house after Elite Four",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    },
+    {
+      "id": "tm-return",
+      "name": "TM - Return",
+      "kind": "gift",
+      "location": "Give Meteorite to Cozmo at home",
+      "quantity": 1,
+      "requires": [],
+      "requirementsUnknown": true
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Move Relearner on west edge charges Heart Scales. Cozmo returns after Meteor Falls events. Battle Tent availability requires game verification."
+  ],
+  "coverage": {
+    "items": "Both source tables; conditional gifts",
+    "trainers": "No trainer table on source page"
+  }
+}
