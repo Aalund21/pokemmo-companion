@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; original location summaries; no artwork.",
+    "changes": "Updated from user-provided page PDF: factual item and battle data; paraphrased locations; no images.",
     "authority": "community wiki"
   },
   "map": {
@@ -34,20 +34,133 @@
       "id": "protector",
       "name": "Protector",
       "kind": "item",
-      "location": "Lower land near second ranger",
+      "location": "Northeast corner of lower waterfall sector beyond Pokémon Ranger Crofton",
       "quantity": null,
-      "requires": null,
-      "requirementsUnknown": true,
-      "note": "Source prose mentions Surf and Waterfall descent; exact item access unclear."
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": false,
+      "note": "Source prose and item table establish waterfall descent; exact tile unverified."
+    },
+    {
+      "id": "super-potion-nw",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Northwest of Backpacker Talon",
+      "quantity": null,
+      "requires": []
+    },
+    {
+      "id": "super-potion-hidden",
+      "name": "Super Potion",
+      "kind": "hidden",
+      "location": "South of Backpacker Talon",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "id": "overheat",
+      "name": "TM - Overheat",
+      "kind": "item",
+      "location": "East ledge above northern waterfall",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ]
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:route-11:talon",
+      "name": "Backpacker Talon",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-11:thalia",
+      "name": "Pokémon Ranger Thalia",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 2856,
+      "rematchListed": true,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Source lists rematch reward 3024; rematch team and stage not shown.",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [],
+          "listedReward": 3024
+        }
+      ]
+    },
+    {
+      "id": "npc:unova:route-11:corin",
+      "name": "Backpacker Corin",
+      "team": [
+        {
+          "species": null,
+          "level": 52
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:route-11:crofton",
+      "name": "Pokémon Ranger Crofton",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 2856,
+      "rematchListed": false,
+      "teamStatus": "Species not legible as text in source cards",
+      "rewardStatus": "Source-listed reward; verify in game"
+    }
+  ],
   "navigationNotes": [
     "Reported Team Plasma clearance gate; verify.",
     "Main bridge path distinct from optional river, upper waterfall and lower dark grass."
   ],
   "coverage": {
-    "items": "Partial: prose only; item table inaccessible",
-    "trainers": "Partial: table inaccessible; no trainer count claimed"
+    "items": "Four source-listed item rows reviewed; exact tiles unknown",
+    "trainers": "Four source-listed trainer cards reviewed; species and rematch team unknown"
   }
 }
