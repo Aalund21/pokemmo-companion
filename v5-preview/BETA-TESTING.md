@@ -118,3 +118,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Source artwork landmark recovery
 - On a private exact source panel, purple numbered rings identify recorded source-image pixels. They are not ordinary markers or navigation targets. Once the full image grid is calibrated, explicitly confirm a category and reviewed traversable interaction tile at or cardinally adjacent to the source object, with an evidence note. Saved markers retain source and revision identity, but do not automatically link checkpoints, portals or mark progress. Source changes and stale calibration require review; the source image is unchanged. Browser overlays and gameplay interaction verification remain pending.
+
+### Source landmark routing eligibility
+- Source-derived markers retain their original reference and calibration. Changed/missing source, stale grid, changed interaction terrain or incorrect position blocks destination routing, service lookup, objective selection and checkpoint links. Old markers remain visible for correction; unlinking is allowed. Checkpoints must belong to the source route area, and no completion is inferred. Manual markers retain existing behavior. Test browser route selection and stale marker display; actual interactions remain unverified.

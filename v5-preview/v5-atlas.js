@@ -20,11 +20,11 @@ function markerStatus(p,records,now=Date.now()){
  if(Number.isFinite(s.ends)&&s.ends>0)return s.ends<=now?'Expired':'Reported active';
  return 'Expiry unknown';
 }
-function destinations(maps,records,{query='',kind='',region='',activeOnly=false,exactLabel=false,now=Date.now()}={}){
+function destinations(maps,records,{query='',kind='',region='',activeOnly=false,exactLabel=false,now=Date.now(),routes=null,T=null}={}){
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
  const q=norm(query),rows=[];
- for(const m of maps){if(region&&m.region!==region)continue;for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(kind==='Pickups'?!['Item','Hidden item'].includes(p.kind):kind&&p.kind!==kind)continue;const status=markerStatus(p,records,now);if(activeOnly&&status!=='Reported active')continue;if(q&&(exactLabel?norm(p.label)!==q:!norm([p.label,p.kind,m.title,m.floor,m.region].join(' ')).includes(q)))continue;
- const s=p.sightingId?records.find(x=>x.id===p.sightingId):null;rows.push({mapId:m.id,index:i,label:p.label,kind:p.kind,region:m.region,title:m.title,floor:m.floor,x:p.x,y:p.y,status,ends:s?.ends>0?s.ends:null,routeAllowed:!['Caught','Expired','Sighting unavailable','Collected'].includes(status),hasGrid:!!m.tileGrid});
+ for(const m of maps){if(region&&m.region!==region)continue;for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(kind==='Pickups'?!['Item','Hidden item'].includes(p.kind):kind&&p.kind!==kind)continue;const status=visualMarkerEligible(m,p,routes,T)?markerStatus(p,records,now):'Source landmark needs review';if(activeOnly&&status!=='Reported active')continue;if(q&&(exactLabel?norm(p.label)!==q:!norm([p.label,p.kind,m.title,m.floor,m.region].join(' ')).includes(q)))continue;
+ const s=p.sightingId?records.find(x=>x.id===p.sightingId):null;rows.push({mapId:m.id,index:i,label:p.label,kind:p.kind,region:m.region,title:m.title,floor:m.floor,x:p.x,y:p.y,status,ends:s?.ends>0?s.ends:null,routeAllowed:!['Caught','Expired','Sighting unavailable','Collected','Source landmark needs review'].includes(status),hasGrid:!!m.tileGrid});
  }}
  return rows.sort((a,b)=>a.region.localeCompare(b.region)||a.title.localeCompare(b.title)||a.label.localeCompare(b.label)||a.index-b.index);
 }
@@ -55,8 +55,8 @@ function huntReference(idx,filters={}){
  if(rows.length)out.push({...e,rows});}
  return out.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method));
 }
- function services(maps,kind=''){const kinds=['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];return destinations(maps,[],{}).filter(x=>kinds.includes(x.kind)&&(!kind||x.kind===kind)&&x.hasGrid)}
-function nearestService(maps,kind,route){const rows=services(maps,kind);if(rows.length>100)throw Error('Choose a more specific service type or fewer maps (100 candidates maximum)');let best=null,unreachable=0;for(const x of rows){const r=route(x);if(r?.status!=='Connected'){unreachable++;continue}if(!best||r.steps.length<best.result.steps.length)best={destination:x,result:r}}return {best,unreachable,total:rows.length}}
+ function services(maps,kind='',routes=null,T=null){const kinds=['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];return destinations(maps,[],{routes,T}).filter(x=>kinds.includes(x.kind)&&(!kind||x.kind===kind)&&x.hasGrid&&x.routeAllowed)}
+function nearestService(maps,kind,route,routes=null,T=null){const rows=services(maps,kind,routes,T);if(rows.length>100)throw Error('Choose a more specific service type or fewer maps (100 candidates maximum)');let best=null,unreachable=0;for(const x of rows){const r=route(x);if(r?.status!=='Connected'){unreachable++;continue}if(!best||r.steps.length<best.result.steps.length)best={destination:x,result:r}}return {best,unreachable,total:rows.length}}
 function encounterCoverage(maps,idx,T){
  const regions=new Map(),rows=[],zones=new Map(),titles=new Map(),norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' '),areaKey=(r,a)=>JSON.stringify([norm(r),norm(a)]);
  for(const m of maps){const title=areaKey(m.region,m.title),hits=titles.get(title)||[];hits.push({id:m.id,title:m.title,floor:m.floor||''});titles.set(title,hits);
@@ -72,13 +72,13 @@ function encounterCoverage(maps,idx,T){
  rows.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method));
  return {rows,regions:[...regions.values()].map(x=>({...x,areas:x.areas.size})).sort((a,b)=>a.region.localeCompare(b.region))};
 }
- function audit(maps,links,T,{plots=[],sightings=[],encounters=null}={}){
+ function audit(maps,links,T,{plots=[],sightings=[],encounters=null,routes=null}={}){
  const by=new Map(maps.map(m=>[m.id,m])),issues=[],rows=[],plotIds=new Set(plots.map(p=>p.id)),sightingIds=new Set(sightings.map(s=>s.id)),linked=new Set(),validPlots=new Map(),totals={maps:maps.length,grids:0,tiles:0,reviewed:0,unknown:0,markers:0,validConnections:0,staleConnections:0,unlinkedPortals:0,unresolvedPlots:0,unresolvedZones:0,missingSightings:0};
  const key=p=>JSON.stringify([p.mapId,p.col,p.row,p.kind,p.label,p.revision??null]);
  function issue(m,kind,label){issues.push({mapId:m?.id??null,kind,label})}
  for(const l of links){let valid=true;for(const p of [l.from,l.to])try{const q=T.portalRef(by.get(p.mapId),p);if(key(q)!==key(p))valid=false}catch{valid=false}if(valid&&!T.sectionLinkValid(l,by.get(l.from.mapId),by.get(l.to.mapId)))valid=false;if(valid){totals.validConnections++;linked.add(key(l.from));linked.add(key(l.to))}else{totals.staleConnections++;issue(by.get(l.from?.mapId),'Connection','Stale or missing transition: '+String(l.from?.label||'?')+' → '+String(l.to?.label||'?'))}}
  for(const m of maps){const r={id:m.id,region:m.region,title:m.title,tiles:0,reviewed:0,unknown:0,markers:m.markers.length,portals:0};rows.push(r);totals.markers+=r.markers;let g=m.tileGrid;if(!g){issue(m,'Grid','No reviewed tile grid');continue}try{T.validate(g)}catch(e){issue(m,'Grid','Invalid grid: '+e.message);continue}totals.grids++;r.tiles=g.cells.length;r.unknown=g.cells.filter(x=>x==='unknown').length;r.reviewed=r.tiles-r.unknown;totals.tiles+=r.tiles;totals.unknown+=r.unknown;totals.reviewed+=r.reviewed;if(r.unknown)issue(m,'Terrain',r.unknown+' unknown tiles');r.portals=g.portals.length;for(const p of g.portals){if(!linked.has(key(T.portalRef(m,p)))){totals.unlinkedPortals++;issue(m,'Portal','No current connection: '+p.label)}}
- for(const p of m.markers){if(p.sightingId&&!sightingIds.has(p.sightingId)){totals.missingSightings++;issue(m,'Sighting','Missing saved sighting: '+p.label)}if(['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'].includes(p.kind)){const cell=T.cellAt(g,p),terrain=g.cells[cell.row*g.cols+cell.col];if(['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex)issue(m,'Service','Interaction tile needs review: '+p.label)}}
+ for(const p of m.markers){if(!visualMarkerEligible(m,p,routes,T))issue(m,'Source landmark','Source interaction needs review: '+p.label);if(p.sightingId&&!sightingIds.has(p.sightingId)){totals.missingSightings++;issue(m,'Sighting','Missing saved sighting: '+p.label)}if(['Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'].includes(p.kind)){const cell=T.cellAt(g,p),terrain=g.cells[cell.row*g.cols+cell.col];if(['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex)issue(m,'Service','Interaction tile needs review: '+p.label)}}
  for(const z of m.encounterZones||[]){if(z.revision!==(g.revision??null)||encounters&&!encounters.has(z.key)){totals.unresolvedZones++;issue(m,'Encounter','Stale grid or missing encounter reference: '+z.label)}}
  for(const p of m.plotLinks||[]){if(p.revision!==(g.revision??null)||!plotIds.has(p.plotId)){totals.unresolvedPlots++;issue(m,'Plot','Stale grid or missing plot: '+p.plotId);continue}if(validPlots.has(p.plotId)){totals.unresolvedPlots++;issue(m,'Plot','Duplicate mapped plot: '+p.plotId)}else validPlots.set(p.plotId,m.id)}
  }
@@ -1095,6 +1095,21 @@ function applyVisualLandmark(m,routes,input,T){
  return {...m,markers:m.markers.concat(p)};
 }
 
-return {visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Fail closed for source-derived markers when their exact current reference cannot be established.
+function visualMarkerEligible(m,p,routes,T){
+ if(!p?.visualLandmark)return true;
+ if(!Array.isArray(routes)||!T)return false;
+ try{
+  const z=validateVisualLandmark(m,p,T),v=validateVisualReference(m),r=routes.find(r=>r.id===v.routeId);
+  if(!r||r.region!==m.region||r.name!==m.title||r.visualMapEvidence?.file!==v.file)return false;
+  const panels=(r.visualMapEvidence.panelDetails||[]).filter(q=>q.pdfPage===v.page&&q.imageObject===v.object&&q.label===v.label&&q.width===m.width&&q.height===m.height);
+  if(panels.length!==1)return false;
+  const k=JSON.parse(z.key),q=panels[0].landmarks?.[k[1]];
+  if(!q||JSON.stringify([v.key,k[1],q.label,q.kind,q.x,q.y])!==z.key||!visualLandmarkCurrent(m,p,{key:z.key,label:q.label},T))return false;
+  const tile=T.cellAt(m.tileGrid,{x:q.x/m.width,y:q.y/m.height});
+  return Math.abs(z.col-tile.col)+Math.abs(z.row-tile.row)<=1;
+ }catch{return false}
+}
+return {visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

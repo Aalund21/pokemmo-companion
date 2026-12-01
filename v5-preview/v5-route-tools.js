@@ -65,12 +65,20 @@ function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=fal
  return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
 }
 function checkpointLookup(routes){const index=new Map();for(const route of routes){if(index.has(route.id))continue;const kinds={};for(const kind of ['items','trainers']){const entries=new Map();for(const e of route[kind]||[])if(!entries.has(e.id))entries.set(e.id,e);kinds[kind]=entries}index.set(route.id,{route,kinds})}return key=>{let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;const r=index.get(v[0]),entry=r?.kinds[v[1]].get(v[2]);return entry?{route:r.route,kind:v[1],entry,key:JSON.stringify(v)}:null}}
-function compatibleMarker(route,kind,entry,map,marker){return route.region===map.region&&(!map.candidateEvidence||route.id===map.candidateEvidence.routeId)&&entry.identityUnknown!==true&&(kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item')}
+function sourceMarkerCurrent(routes,map,p){
+ if(!p?.visualLandmark)return true;
+ try{
+  const A=typeof module!=='undefined'&&module.exports?require('./v5-atlas.js'):V5Atlas,T=typeof module!=='undefined'&&module.exports?require('./v5-tile-path.js'):V5TilePath;
+  return A.visualMarkerEligible(map,p,routes,T);
+ }catch{return false}
+}
+function compatibleMarker(route,kind,entry,map,marker){return (!marker.visualLandmark||map.visualReference?.routeId===route.id)&&route.region===map.region&&(!map.candidateEvidence||route.id===map.candidateEvidence.routeId)&&entry.identityUnknown!==true&&(kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item')}
 function checkpoint(routes,key){
  let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;
  const route=routes.find(r=>r.id===v[0]),entry=route?.[v[1]]?.find(x=>x.id===v[2]);return entry?{route,kind:v[1],entry,key:JSON.stringify(v)}:null;
 }
 function markerOptions(routes,map,marker){
+ if(!sourceMarkerCurrent(routes,map,marker))return [];
  const result=[];for(const r of routes){if(r.region!==map.region||map.candidateEvidence&&r.id!==map.candidateEvidence.routeId)continue;for(const kind of ['items','trainers'])for(const entry of r[kind]||[]){
  if(compatibleMarker(r,kind,entry,map,marker))result.push({key:JSON.stringify([r.id,kind,entry.id]),route:r,kind,entry});
  }}return result.sort((a,b)=>Number(norm(b.route.name)===norm(map.title))-Number(norm(a.route.name)===norm(map.title))||a.route.name.localeCompare(b.route.name)||a.entry.name.localeCompare(b.entry.name));
@@ -78,6 +86,7 @@ function markerOptions(routes,map,marker){
 function linkMarker(routes,maps,mapId,index,key){
  const m=maps.find(x=>x.id===mapId),p=m?.markers?.[index];if(!p)throw Error('Unknown marker');
  if(!key){const {routeCheckpoint,candidateObjective,...rest}=p;return rest}if(p.candidateObjective&&key!==p.routeCheckpoint)throw Error('Remove the reviewed candidate association before linking a different checkpoint');
+ if(!sourceMarkerCurrent(routes,m,p))throw Error('Source landmark needs review before linking');
  const x=checkpoint(routes,key);if(!x||!compatibleMarker(x.route,x.kind,x.entry,m,p))throw Error('Choose a compatible checkpoint in the map region');
  if(maps.some(z=>z.markers.some((q,i)=>q.routeCheckpoint===x.key&&(z.id!==mapId||i!==index))))throw Error('Checkpoint already linked to another marker');
  return {...p,routeCheckpoint:x.key};
@@ -88,7 +97,7 @@ function candidateObjectiveCurrent(m,p){
  const mark=q.surface.marks[z.markIndex];return !!mark&&mark.kind==='Item object'&&Math.abs(z.col-(mark.col-1))+Math.abs(z.row-(mark.row-1))<=1&&['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water'].includes(z.terrain)&&g.cells[z.row*g.cols+z.col]===z.terrain&&Math.abs(p.x-(z.col+.5)/g.cols)<1e-8&&Math.abs(p.y-(z.row+.5)/g.rows)<1e-8;
 }
 function mappedObjectives(routes,maps,checks){
- const out=[],lookup=checkpointLookup(routes);for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=lookup(p.routeCheckpoint),valid=!!x&&compatibleMarker(x.route,x.kind,x.entry,m,p)&&(!p.candidateObjective||candidateObjectiveCurrent(m,p));
+ const out=[],lookup=checkpointLookup(routes);for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=lookup(p.routeCheckpoint),valid=!!x&&compatibleMarker(x.route,x.kind,x.entry,m,p)&&(!p.candidateObjective||candidateObjectiveCurrent(m,p))&&sourceMarkerCurrent(routes,m,p);
  const z=valid?completion(x.route,x.kind,x.entry,checks):null;out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:z?.done===true,excluded:z?.excluded===true,conflict:z?.conflict===true,repeatable:z?.repeatable===true,routeAllowed:z?.routeAllowed===true,entry:x?.entry,route:x?.route});}
  const counts=new Map();for(const x of out)counts.set(x.key,(counts.get(x.key)||0)+1);
  for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.routeAllowed=false;x.duplicate=true}
