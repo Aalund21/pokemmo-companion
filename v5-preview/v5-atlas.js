@@ -961,6 +961,63 @@ function visualCoverage(routes,maps,T){
  return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),stale,notice:'Route-library visual references only. Exact panel association requires a confirmed private import at original pixel dimensions; title matches are not proof. Terrain counts do not certify alignment, collision, connectivity or complete regional geography.'};
 }
 
-return {visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+function visualPackFail(s){throw Error(s)}
+function safeVisualPath(s){return typeof s==='string'&&s.length<=300&&/\.png$/i.test(s)&&!/[\\:\x00-\x1f]/.test(s)&&s.split('/').every(p=>p&&p!=='.'&&p!=='..')}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let b=0;b<8;b++)c=(c&1)?(0xedb88320^(c>>>1)):c>>>1;return c>>>0;});
+function crc32(a){let c=0xffffffff;for(let b of a)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+async function unzipVisualPack(buffer){const bytes=new Uint8Array(buffer),dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);if(bytes.length>32*1024*1024||bytes.length<22)visualPackFail('Unsupported ZIP size');let end=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50&&i+22+dv.getUint16(i+20,true)===bytes.length){end=i;break;}if(end<0)visualPackFail('Invalid ZIP end record');if(dv.getUint16(end+4,true)||dv.getUint16(end+6,true))visualPackFail('Multi-disk ZIP not supported');const count=dv.getUint16(end+10,true),cdSize=dv.getUint32(end+12,true),start=dv.getUint32(end+16,true);if(count===65535||start+cdSize>end||count>202)visualPackFail('Unsupported ZIP directory');let off=start,output=new Map(),total=0,found=new Set();const dec=new TextDecoder('utf-8',{fatal:true});for(let n=0;n<count;n++){if(off+46>end||dv.getUint32(off,true)!==0x02014b50)visualPackFail('Invalid ZIP directory entry');const flags=dv.getUint16(off+8,true),method=dv.getUint16(off+10,true),crc=dv.getUint32(off+16,true),compressed=dv.getUint32(off+20,true),size=dv.getUint32(off+24,true),nl=dv.getUint16(off+28,true),extra=dv.getUint16(off+30,true),comment=dv.getUint16(off+32,true),local=dv.getUint32(off+42,true);if(off+46+nl+extra+comment>end)visualPackFail('Truncated ZIP directory');const name=dec.decode(bytes.subarray(off+46,off+46+nl));off+=46+nl+extra+comment;if(name==='README.txt'||name.endsWith('/'))continue;if(name!=='manifest.json'&&!safeVisualPath(name))throw Error('Unsupported archive path');if(found.has(name))visualPackFail('Duplicate export path');found.add(name);if(flags&1||![0,8].includes(method)||size>20*1024*1024||(total+=size)>48*1024*1024)visualPackFail('Unsupported or oversized export');if(local+30>start||dv.getUint32(local,true)!==0x04034b50)visualPackFail('Invalid ZIP local header');const localFlags=dv.getUint16(local+6,true),localMethod=dv.getUint16(local+8,true),localNameLength=dv.getUint16(local+26,true),pos=local+30+localNameLength+dv.getUint16(local+28,true);if(pos+compressed>start)visualPackFail('Truncated ZIP contents');if(localFlags!==flags||localMethod!==method||dec.decode(bytes.subarray(local+30,local+30+localNameLength))!==name)visualPackFail('Inconsistent ZIP local header');if(!(flags&8)&&(dv.getUint32(local+14,true)!==crc||dv.getUint32(local+18,true)!==compressed||dv.getUint32(local+22,true)!==size))visualPackFail('Inconsistent ZIP local sizes or checksum');const raw=bytes.subarray(pos,pos+compressed);let decoded;if(method===0)decoded=raw;else{if(typeof DecompressionStream==='undefined')visualPackFail('ZIP decompression unavailable; extract individual images and import them instead.');let reader;try{reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();}catch{visualPackFail('ZIP decompression unavailable; extract individual images and import them instead.');}const chunks=[];let length=0;for(;;){let r=await reader.read();if(r.done)break;length+=r.value.length;if(length>size){await reader.cancel();visualPackFail('ZIP expanded past declared size');}chunks.push(r.value);}decoded=new Uint8Array(length);let pos=0;for(let c of chunks){decoded.set(c,pos);pos+=c.length;}}if(decoded.length!==size||crc32(decoded)!==crc)visualPackFail('ZIP integrity check failed: '+name);output.set(name,decoded);}if(off!==start+cdSize||!output.has('manifest.json'))throw Error('Missing or malformed map manifest');return output;}
+
+function visualPackManifest(manifest){
+ if(!manifest||manifest.schemaVersion!==1||!Array.isArray(manifest.panels)||!manifest.panels.length||manifest.panels.length>100)throw Error('Invalid private map manifest');
+ const seen=new Set(),images=new Set(),txt=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n;
+ return manifest.panels.map(p=>{
+  if(!p||!txt(p.region,80)||!txt(p.area,120)||!txt(p.file,250)||!txt(p.label,120)||!Number.isInteger(p.page)||p.page<1||!Number.isInteger(p.object)||p.object<1||!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<1||p.height<1||p.width*p.height>40000000||!safeVisualPath(p.image)||!/^([a-f0-9]{64})$/.test(p.sha256||''))throw Error('Invalid map manifest panel');
+  const key=JSON.stringify([p.region,p.area,p.file,p.page,p.object,p.width,p.height]);
+  if(seen.has(key)||images.has(p.image))throw Error('Duplicate map manifest panel or image');seen.add(key);images.add(p.image);
+  const {region,area,file,page,object,label,width,height,image,sha256}=p;return {region,area,file,page,object,label,width,height,image,sha256};
+ });
+}
+function visualPackPlan(routes,maps,manifest,owner){
+ const refs=visualPanelReferences(routes),rows=[],seen=new Set();
+ for(const p of visualPackManifest(manifest)){
+  const exact=refs.filter(x=>x.region===p.region&&x.area===p.area&&x.file===p.file&&x.page===p.page&&x.object===p.object&&x.width===p.width&&x.height===p.height);
+  const ref=exact.length===1?exact[0]:null;
+  let status=exact.length>1?'Ambiguous reference':!ref?'No exact reviewed reference':'Ready';
+  if(ref){
+   if(seen.has(ref.key))throw Error('Duplicate matched reference');seen.add(ref.key);
+   const existing=maps.filter(m=>m.owner===owner&&m.visualReference?.key===ref.key);
+   if(existing.length){try{if(existing.length!==1||existing[0].region!==ref.region||existing[0].title!==ref.area||!validateVisualReference(existing[0]))throw Error('Invalid');status='Already imported'}catch{status='Conflicting existing import'}}
+  }
+  rows.push({panel:p,ref,status});
+ }
+ return rows;
+}
+async function readVisualPack(buffer,hash){
+ const entries=await unzipVisualPack(buffer),raw=entries.get('manifest.json');
+ if(raw.length>256*1024)throw Error('Manifest too large');
+ const manifest=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)),panels=visualPackManifest(manifest),images=new Map();
+ if(entries.size!==panels.length+1)throw Error('Missing or unexpected archive images');
+ for(const p of panels){
+  const data=entries.get(p.image);if(!data||data.length<33)throw Error('Missing PNG: '+p.image);
+  const d=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  if(d.getUint32(0)!==0x89504e47||d.getUint32(4)!==0x0d0a1a0a||d.getUint32(8)!==13||d.getUint32(12)!==0x49484452||d.getUint32(16)!==p.width||d.getUint32(20)!==p.height)throw Error('PNG dimensions or signature differ: '+p.image);
+  if(await hash(data)!==p.sha256)throw Error('Image SHA-256 mismatch: '+p.image);
+  images.set(p.image,data);
+ }
+ return {manifest:{schemaVersion:1,panels},images};
+}
+function visualPackRecords(routes,maps,manifest,owner,keys,makeId,confirmed){
+ if(confirmed!==true||!Array.isArray(keys)||!keys.length||new Set(keys).size!==keys.length)throw Error('Confirm exact selected map references');
+ const rows=visualPackPlan(routes,maps,manifest,owner),by=new Map(rows.filter(x=>x.ref).map(x=>[x.ref.key,x])),records=[];
+ for(const key of keys){
+  const row=by.get(key);if(!row||row.status!=='Ready')throw Error('Batch changed or panel no longer eligible');
+  const p=row.panel,ref=row.ref,m=visualPanelRecord(routes,maps.concat(records.map(x=>x.map)),{id:makeId(),owner,key,floor:ref.label,width:p.width,height:p.height,confirmed:true});
+  records.push({map:m,image:p.image});
+ }
+ if(maps.filter(m=>m.owner===owner).length+records.length>100)throw Error('Atlas limit of 100 private maps; import a smaller batch');
+ return records;
+}
+
+return {visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
