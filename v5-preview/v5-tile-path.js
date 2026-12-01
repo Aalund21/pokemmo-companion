@@ -187,8 +187,13 @@ function sectionLinkValid(l,a,b){
 }
 // Private, synchronous route-session state; never retained across plan invocations.
 function routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,shareFrontiers=false){
- const snapshots=new Map(),pairs=new Map(),stats={searches:0,reusedPairs:0,gridPreparations:0,reusedGrids:0,terrainChecks:0,frontiersBuilt:0,frontiersReused:0,expandedTiles:0};let cachedTiles=0,cachedSteps=0,frontierTiles=0;const frontiers=new Map();
- function frontier(key,size,start){if(shareFrontiers&&frontiers.has(key)){stats.frontiersReused++;return frontiers.get(key)}const prev=new Int32Array(size);prev.fill(-2);prev[start]=-1;const x={prev,q:[start],via:new Map(),cursor:0};stats.frontiersBuilt++;if(shareFrontiers&&frontiers.size<8&&frontierTiles+size<=200000){frontiers.set(key,x);frontierTiles+=size}return x}
+ const snapshots=new Map(),pairs=new Map(),stats={searches:0,reusedPairs:0,gridPreparations:0,reusedGrids:0,terrainChecks:0,frontiersBuilt:0,frontiersReused:0,frontiersEvicted:0,peakFrontierTiles:0,expandedTiles:0};let cachedTiles=0,cachedSteps=0,frontierTiles=0;const frontiers=new Map();
+ function frontier(key,size,start){
+  if(shareFrontiers&&frontiers.has(key)){const x=frontiers.get(key);frontiers.delete(key);frontiers.set(key,x);stats.frontiersReused++;return x}
+  const prev=new Int32Array(size);prev.fill(-2);prev[start]=-1;const x={prev,q:[start],via:new Map(),cursor:0};stats.frontiersBuilt++;
+  if(shareFrontiers&&size<=200000){while(frontiers.size&&(frontiers.size>=8||frontierTiles+size>200000)){const k=frontiers.keys().next().value;frontierTiles-=frontiers.get(k).prev.length;frontiers.delete(k);stats.frontiersEvicted++}frontiers.set(key,x);frontierTiles+=size;stats.peakFrontierTiles=Math.max(stats.peakFrontierTiles,frontierTiles)}
+  return x
+ }
  function prepare(m){
   if(snapshots.has(m)){stats.reusedGrids++;return snapshots.get(m)}
   const original=validate(m.tileGrid),obstacles=obstacleState(original,now),g={...original,cells:obstacles.cells},risk=avoidTrainers?trainerRisk(g):new Set(),abilities=abilitySet(Array.isArray(unlocked)?unlocked:unlocked.byRegion?.[m.region||'']||[]),flags=new Int8Array(g.cells.length);
@@ -259,7 +264,7 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
  if(!Array.isArray(targets)||targets.length>12||new Set(targets.map(t=>t.id)).size!==targets.length)throw Error('Select up to 12 distinct objectives');
  if(targets.some(t=>typeof t.id!=='string'||!t.id||typeof t.label!=='string'||!t.point))throw Error('Invalid objective');
  let current=from,pending=targets.slice(),legs=[],steps=[],omitted=[],crossings=[],validUntil=null;
- const session=routeSession(maps,links,unlocked,avoid,avoidEncounters,now),route=session.route;
+ const session=routeSession(maps,links,unlocked,avoid,avoidEncounters,now,true),route=session.route;
  const finish=route(from,to);
  if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length};
  // All chosen objectives have an explicit checked interaction point; no assumption that a nearby tile is valid.
@@ -279,7 +284,7 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
 function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncounters=false,now=Date.now(),fixedOrder=false){
  if(!Array.isArray(targets)||!targets.length||targets.length>200||new Set(targets.map(t=>t.id)).size!==targets.length||targets.some(t=>!t.id||typeof t.label!=='string'||!t.point))throw Error('Choose 1–200 distinct farming stops');
  if(corridor(maps,links,from,to).maps.reduce((n,m)=>n+m.tileGrid.cells.length,0)*targets.length>8000000)throw Error('Large navigation graph: select fewer plots or maps for this visit');
- const session=routeSession(maps,links,unlocked,avoid,avoidEncounters,now),route=session.route,finish=route(from,to);
+ const session=routeSession(maps,links,unlocked,avoid,avoidEncounters,now,true),route=session.route,finish=route(from,to);
  if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length,crossings:[]};
  const canFinish=new Map(targets.map(t=>[t.id,route(t.point,to).status==='Connected']));
  function sweep(order){
