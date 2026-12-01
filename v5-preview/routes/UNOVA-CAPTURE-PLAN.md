@@ -36,3 +36,6 @@ Clips 7 and 8 received. U-009 now partial: 1F–4F and five 4F battles recorded.
 
 ## Checkpoint 0.276
 Transition calibration targets are now generated from existing gameplay evidence with clip intervals and field-access hints. Review these before sending any fresh recording request. No new tile claims.
+
+## Checkpoint 0.278 — footage retention
+Owner reports deleting local phone recordings. Preserve structured evidence immediately; do not assume uploads will remain accessible. Clips 9–10 cover 5F–7F, final story battles and summit scene. U-009 received; exact terrain and 4F→5F crossing still unresolved. No story replay or full-area recapture requested. Next natural storyline destination: Relic Castle via Desert Resort beyond Route 4.

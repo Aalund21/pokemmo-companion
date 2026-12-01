@@ -185,7 +185,7 @@ const ownerReceiptNotes={
  'U-006':'Elevated walkway footage received; exact directional tile connections unresolved.',
  'U-007':'All tower floors and rooftop received; exact stair portal tiles unresolved.',
  'U-008':'Outside/Entry and Surf crossing received; exact tiles unresolved.',
- 'U-009':'1F–4F and five Plasma battles received; exact pillar/jump tiles and 5F onward remain unresolved.'
+ 'U-009':'1F–7F footage and nine Plasma battles received; 4F→5F crossing and exact tile calibration unresolved. No story replay requested.'
 };
 function ownerReceiptNote(route,id){return route?.gameplayEvidence&&Object.prototype.hasOwnProperty.call(ownerReceiptNotes,id)?ownerReceiptNotes[id]:'';}
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.

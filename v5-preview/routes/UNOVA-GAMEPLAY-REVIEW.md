@@ -75,3 +75,21 @@ No raw recording, personal party data or player identity retained. Interior not 
 - U-video-8 437–458s: 4F upper platform — Upper stairs and right-side spur visible; player traverses spur with candidate item object. No reliable pickup text or 5F HUD observed.
 
 Three single-slot grunts preserved as a roster group pending source-ID match. No raw media, player identity or completion flags published.
+
+## Dragonspiral Tower — recordings 9 and 10
+- U-video-9 0–26s: 5F ring entrance and first Stardust — 5F HUD; concentric raised ring paths around a central column, bridges and upright barriers. One Stardust acquisition at 24s. Exact source ring ID not assigned solely from camera projection.
+- U-video-9 44–68s: 5F second Stardust — Player traverses ring platforms and picks up another Stardust at 62–64s. Distinct acquisition; no duplicate objective.
+- U-video-9 80–126s: 5F inner and outer rings — Multiple short radial bridges and barriers; camera view changes. Revive acquired at 126s near outer path. No tile-level movement inferred.
+- U-video-9 140–180s: 5F to 6F — Player reaches staircase at left side of shown camera view; 6F HUD by 176s, golden raised paths with gaps and central pillar.
+- U-video-10 0–14s: 6F Elixir branch — 6F HUD; golden platform path and protruding dead-end platform; one Elixir acquired at 10s.
+- U-video-10 14–39s: 6F story trainer platform — Giallo speaks; four Plasma grunts present near central column. Story-only challenge sequence begins.
+- U-video-10 39–136s: 6F battle 1 — Watchog and Krokorok, both level 33; 1320 victory payout displayed at 133–134s.
+- U-video-10 138–176s: 6F battle 2 — Krokorok level 34; victory shown by 174s; 1360 source-listed, direct payout not transcribed.
+- U-video-10 180–239s: 6F battle 3 — Trubbish and Liepard, both level 33; 1320 victory payout at 237s.
+- U-video-10 245–276s: 6F battle 4 — Watchog level 34; victory and 1360 payout at 272s.
+- U-video-10 276–299s: 6F clearance and 7F arrival — Grunts allow passage; player reaches stairs and 7F HUD by 299s.
+- U-video-10 299–425s: 7F summit encounter — Cinematic and summit dialogue with N and Reshiram; N declares intent to challenge Pokémon League and directs search for Dark Stone. No legendary capture.
+- U-video-10 425–450s: Summit story exit — Brycen and Cheren appear; subsequent story transition returns player to Dragonspiral Tower Outside. Not an ordinary reversible portal.
+- U-video-10 450–579s: Outside story continuation — Alder and others discuss legendary dragon and next destination; final dialogue names Relic Castle in Desert Resort past Route 4.
+
+Owner does not retain phone originals. Structured evidence is committed; original footage not archived. No promise of future upload availability. No source ID guess for the 6F grunts or exact tile calibration.

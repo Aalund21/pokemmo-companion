@@ -112,36 +112,40 @@
       "name": "Stardust",
       "kind": "item",
       "location": "Inner route first ring",
-      "quantity": null,
+      "quantity": 1,
       "requires": null,
-      "floor": "5F"
+      "floor": "5F",
+      "note": "Two distinct 5F Stardust acquisitions observed at U-video-9 24s and 62–64s; one each, individual source-ring identity unverified."
     },
     {
       "id": "revive",
       "name": "Revive",
       "kind": "item",
       "location": "Second ring",
-      "quantity": null,
+      "quantity": 1,
       "requires": null,
-      "floor": "5F"
+      "floor": "5F",
+      "note": "One Revive acquired U-video-9 126s; exact source ring and tile uncalibrated."
     },
     {
       "id": "stardust-5b",
       "name": "Stardust",
       "kind": "item",
       "location": "Third ring",
-      "quantity": null,
+      "quantity": 1,
       "requires": null,
-      "floor": "5F"
+      "floor": "5F",
+      "note": "Two distinct 5F Stardust acquisitions observed at U-video-9 24s and 62–64s; one each, individual source-ring identity unverified."
     },
     {
       "id": "elixir",
       "name": "Elixir",
       "kind": "item",
       "location": "NE corner",
-      "quantity": null,
+      "quantity": 1,
       "requires": null,
-      "floor": "6F"
+      "floor": "6F",
+      "note": "One Elixir acquired U-video-10 10s on protruding 6F platform; source NE corner, exact tile unknown."
     }
   ],
   "trainers": [
@@ -371,7 +375,7 @@
       ],
       "listedReward": 1320,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "6F"
     },
@@ -386,7 +390,7 @@
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "6F"
     },
@@ -405,7 +409,7 @@
       ],
       "listedReward": 1320,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "6F"
     },
@@ -420,7 +424,7 @@
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "6F"
     }
@@ -428,11 +432,12 @@
   "navigationNotes": [
     "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted.",
     "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Tower interior not reached; exact terrain and portals uncalibrated.",
-    "Later gameplay recordings reach 1F–4F and upper platform; 5F and 6F not observed. 2F raised pillars and 3F ledge geometry need calibration. Existing source item records retained without inventing pickups."
+    "Later gameplay recordings reach 1F–4F and upper platform; 5F and 6F not observed. 2F raised pillars and 3F ledge geometry need calibration. Existing source item records retained without inventing pickups.",
+    "Clips 9–10 cover 5F through 7F, four 6F battles, summit story and outside return. 4F→5F crossing not recorded in these clips. Next story destination Relic Castle in Desert Resort beyond Route 4. No legendary capture inferred."
   ],
   "coverage": {
-    "items": "Old Gateau, TM Embargo and Shiny Stone quantities observed; other pickups unverified.",
-    "trainers": "Jesse and Jamie initial rosters observed; five 4F battles observed, two uniquely matched to source roster patterns and three retained as unresolved individual-ID group. 6F and rematch rosters unverified."
+    "items": "Seven source-listed item quantities observed, including two 5F Stardust, Revive and Elixir; remaining pickups unverified.",
+    "trainers": "Jesse, Jamie, five 4F and four 6F battles observed; duplicate source-ID patterns retained as roster groups; rematches unverified."
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",
@@ -448,7 +453,11 @@
       "2F",
       "3F",
       "4F",
-      "4F upper platform"
+      "4F upper platform",
+      "5F",
+      "6F",
+      "7F",
+      "Outside after summit story"
     ],
     "observations": [
       {
@@ -618,6 +627,104 @@
         "end": 458,
         "zone": "4F upper platform",
         "note": "Upper stairs and right-side spur visible; player traverses spur with candidate item object. No reliable pickup text or 5F HUD observed."
+      },
+      {
+        "clip": "U-video-9",
+        "start": 0,
+        "end": 26,
+        "zone": "5F ring entrance and first Stardust",
+        "note": "5F HUD; concentric raised ring paths around a central column, bridges and upright barriers. One Stardust acquisition at 24s. Exact source ring ID not assigned solely from camera projection."
+      },
+      {
+        "clip": "U-video-9",
+        "start": 44,
+        "end": 68,
+        "zone": "5F second Stardust",
+        "note": "Player traverses ring platforms and picks up another Stardust at 62–64s. Distinct acquisition; no duplicate objective."
+      },
+      {
+        "clip": "U-video-9",
+        "start": 80,
+        "end": 126,
+        "zone": "5F inner and outer rings",
+        "note": "Multiple short radial bridges and barriers; camera view changes. Revive acquired at 126s near outer path. No tile-level movement inferred."
+      },
+      {
+        "clip": "U-video-9",
+        "start": 140,
+        "end": 180,
+        "zone": "5F to 6F",
+        "note": "Player reaches staircase at left side of shown camera view; 6F HUD by 176s, golden raised paths with gaps and central pillar."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 0,
+        "end": 14,
+        "zone": "6F Elixir branch",
+        "note": "6F HUD; golden platform path and protruding dead-end platform; one Elixir acquired at 10s."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 14,
+        "end": 39,
+        "zone": "6F story trainer platform",
+        "note": "Giallo speaks; four Plasma grunts present near central column. Story-only challenge sequence begins."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 39,
+        "end": 136,
+        "zone": "6F battle 1",
+        "note": "Watchog and Krokorok, both level 33; 1320 victory payout displayed at 133–134s."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 138,
+        "end": 176,
+        "zone": "6F battle 2",
+        "note": "Krokorok level 34; victory shown by 174s; 1360 source-listed, direct payout not transcribed."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 180,
+        "end": 239,
+        "zone": "6F battle 3",
+        "note": "Trubbish and Liepard, both level 33; 1320 victory payout at 237s."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 245,
+        "end": 276,
+        "zone": "6F battle 4",
+        "note": "Watchog level 34; victory and 1360 payout at 272s."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 276,
+        "end": 299,
+        "zone": "6F clearance and 7F arrival",
+        "note": "Grunts allow passage; player reaches stairs and 7F HUD by 299s."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 299,
+        "end": 425,
+        "zone": "7F summit encounter",
+        "note": "Cinematic and summit dialogue with N and Reshiram; N declares intent to challenge Pokémon League and directs search for Dark Stone. No legendary capture."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 425,
+        "end": 450,
+        "zone": "Summit story exit",
+        "note": "Brycen and Cheren appear; subsequent story transition returns player to Dragonspiral Tower Outside. Not an ordinary reversible portal."
+      },
+      {
+        "clip": "U-video-10",
+        "start": 450,
+        "end": 579,
+        "zone": "Outside story continuation",
+        "note": "Alder and others discuss legendary dragon and next destination; final dialogue names Relic Castle in Desert Resort past Route 4."
       }
     ],
     "transitions": [
@@ -714,6 +821,30 @@
         "start": 435,
         "end": 458,
         "status": "Observed ascent and right spur; exact tiles unknown"
+      },
+      {
+        "from": "5F",
+        "to": "6F",
+        "clip": "U-video-9",
+        "start": 164,
+        "end": 180,
+        "status": "Stair approach and 6F arrival observed; exact portal tile unknown"
+      },
+      {
+        "from": "6F",
+        "to": "7F",
+        "clip": "U-video-10",
+        "start": 276,
+        "end": 299,
+        "status": "After story battles, stairs and arrival observed; story access and tiles uncalibrated"
+      },
+      {
+        "from": "7F",
+        "to": "Outside after summit story",
+        "clip": "U-video-10",
+        "start": 425,
+        "end": 450,
+        "status": "Post-battle/story return observed; not an ordinary stair or reversible link"
       }
     ],
     "battleGroups": [
@@ -770,7 +901,89 @@
             "end": 248
           }
         ]
+      },
+      {
+        "floor": "6F",
+        "label": "Four consecutive story grunts",
+        "sourceIds": [
+          "npc:unova:dragonspiral-tower:grunt-6",
+          "npc:unova:dragonspiral-tower:grunt-7",
+          "npc:unova:dragonspiral-tower:grunt-8",
+          "npc:unova:dragonspiral-tower:grunt-9"
+        ],
+        "identityStatus": "Observed encounter order; duplicate source patterns prevent exact ID assignment. No new completion objectives.",
+        "battles": [
+          {
+            "order": 1,
+            "team": [
+              {
+                "species": "Watchog",
+                "level": 33
+              },
+              {
+                "species": "Krokorok",
+                "level": 33
+              }
+            ],
+            "reward": 1320,
+            "rewardEvidence": "Direct victory payout",
+            "clip": "U-video-10",
+            "start": 39,
+            "end": 136
+          },
+          {
+            "order": 2,
+            "team": [
+              {
+                "species": "Krokorok",
+                "level": 34
+              }
+            ],
+            "reward": 1360,
+            "rewardEvidence": "Source-listed; victory observed, payout not transcribed",
+            "clip": "U-video-10",
+            "start": 138,
+            "end": 176
+          },
+          {
+            "order": 3,
+            "team": [
+              {
+                "species": "Trubbish",
+                "level": 33
+              },
+              {
+                "species": "Liepard",
+                "level": 33
+              }
+            ],
+            "reward": 1320,
+            "rewardEvidence": "Direct victory payout",
+            "clip": "U-video-10",
+            "start": 180,
+            "end": 239
+          },
+          {
+            "order": 4,
+            "team": [
+              {
+                "species": "Watchog",
+                "level": 34
+              }
+            ],
+            "reward": 1360,
+            "rewardEvidence": "Direct victory payout",
+            "clip": "U-video-10",
+            "start": 245,
+            "end": 276
+          }
+        ]
       }
-    ]
+    ],
+    "preservation": {
+      "status": "Structured observations preserved; original footage not archived in repository",
+      "ownerRetention": "Owner reports not retaining phone copies",
+      "limitations": "Clip timestamps reference original uploads, which may not remain available. Review accessible sources before requesting any recapture; do not assume raw footage or calibrated geometry is preserved."
+    }
   }
 }
