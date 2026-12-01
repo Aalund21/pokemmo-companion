@@ -27,3 +27,6 @@ All five recordings reviewed in sampled intervals. U-001 gym route and Brycen ba
 
 ## Checkpoint 0.273
 Existing reviewed footage transitions are now selectable in the Route Library recorded section navigator; these are directional references only. Post-battle transitions require explicit selection. All seven requests have receipt notes, separate from manual local evidence status. Do not request first-visit gym recapture.
+
+## Checkpoint 0.274
+Sixth clip reviewed. U-008 Outside/Entry/bridge/shore evidence received; exact Surf departure/landing tiles unresolved. U-009 interior transitions and story rooms pending natural progression. No requirement to retry Jesse solely for footage. Earlier seven requests retained.

@@ -41,10 +41,11 @@
       "id": "gateau",
       "name": "Old Gateau",
       "kind": "gift",
-      "location": "Cedric Juniper",
-      "quantity": null,
+      "location": "Cedric Juniper on snowy path before northern opening",
+      "quantity": 1,
       "requires": null,
-      "floor": "Entrance"
+      "floor": "Outside",
+      "note": "Observed story gift at U-video-6 188s; original source floor label Entrance. No automatic collection."
     },
     {
       "id": "heart",
@@ -147,18 +148,27 @@
       "name": "Ace Trainer Jesse",
       "team": [
         {
-          "species": null,
-          "level": 36
+          "species": "Vanillish",
+          "level": 36,
+          "moves": [
+            "Water Pulse"
+          ]
         },
         {
-          "species": null,
-          "level": 36
+          "species": "Galvantula",
+          "level": 36,
+          "moves": [
+            "Thunder",
+            "Volt Switch",
+            "Signal Beam",
+            "Giga Drain"
+          ]
         }
       ],
       "listedReward": 2016,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "Two source-listed slots identified in gameplay; moves observed, held items and abilities unknown",
+      "rewardStatus": "Community-listed payout; battle ended in defeat so payout unverified",
       "floor": "Exterior",
       "requires": [
         "Surf"
@@ -194,7 +204,9 @@
           ],
           "listedReward": 2912
         }
-      ]
+      ],
+      "location": "Eastern snowy shore, reached by Surf from entry bridge",
+      "note": "Observed U-video-6; no victory or rematch inferred."
     },
     {
       "id": "npc:unova:dragonspiral-tower:ace-trainer-jamie",
@@ -411,10 +423,117 @@
     }
   ],
   "navigationNotes": [
-    "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted."
+    "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted.",
+    "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Tower interior not reached; exact terrain and portals uncalibrated."
   ],
   "coverage": {
-    "items": "Source-listed checkpoints, gameplay verification pending",
-    "trainers": "Source-listed battles, exact tiles and species unverified"
+    "items": "Old Gateau quantity and gift location observed; remaining source-listed pickups unverified.",
+    "trainers": "Ace Trainer Jesse initial species and levels observed, move evidence recorded; other trainers and rematch rosters unverified."
+  },
+  "gameplayEvidence": {
+    "kind": "Manually sampled gameplay recording",
+    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
+    "sections": [
+      "Icirrus City north approach",
+      "Dragonspiral Tower (Outside)",
+      "Dragonspiral Tower (Entry)",
+      "Entry bridge",
+      "Eastern shore"
+    ],
+    "observations": [
+      {
+        "clip": "U-video-6",
+        "start": 0,
+        "end": 30,
+        "zone": "City and tower approach",
+        "note": "Winter northbound snowy path, adjacent woods, tall grass, cliff and cave-like opening. HUD changes from Icirrus City to Dragonspiral Tower (Outside)."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 30,
+        "end": 110,
+        "zone": "Outside wild encounter",
+        "note": "Mienfoo level 37 observed during a wild encounter in the outside area; U-turn observed. No encounter probability inferred."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 110,
+        "end": 202,
+        "zone": "Cedric Juniper story interaction",
+        "note": "Snowy path at eastern tree boundary beside raised grass. Cedric dialogue and acquisition of one Old Gateau at 188s; player proceeds north through dark opening."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 202,
+        "end": 218,
+        "zone": "Entry bridge approach",
+        "note": "HUD shows Dragonspiral Tower (Entry); snowy approach to bridge surrounded by water and columns. App-switch interval excluded from terrain evidence."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 218,
+        "end": 230,
+        "zone": "Bridge-to-eastern shore Surf",
+        "note": "Surf prompt shown at 220s, Surf activation at 222s, player crosses east over water and lands on snowy shore near Jesse. Exact departure and landing tile uncalibrated."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 230,
+        "end": 270,
+        "zone": "Ace Trainer Jesse first opponent",
+        "note": "Approach to trainer and challenge at 236s. Vanillish level 36; Water Pulse observed at 249–252s."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 270,
+        "end": 440,
+        "zone": "Ace Trainer Jesse second opponent",
+        "note": "Galvantula level 36. Thunder at 276s, Volt Switch at 297/306/333s, Signal Beam at 354/432s and Giga Drain at 375/393s. Encounter ends in player defeat, not a completed battle or confirmed payout."
+      },
+      {
+        "clip": "U-video-6",
+        "start": 440,
+        "end": 443,
+        "zone": "Return after defeat",
+        "note": "Defeat message followed by indoor healing-area appearance; destination HUD not verified."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "Icirrus City north approach",
+        "to": "Dragonspiral Tower (Outside)",
+        "clip": "U-video-6",
+        "start": 20,
+        "end": 30,
+        "status": "Both area labels observed; exact crossing tile unknown"
+      },
+      {
+        "from": "Dragonspiral Tower (Outside)",
+        "to": "Dragonspiral Tower (Entry)",
+        "clip": "U-video-6",
+        "start": 196,
+        "end": 204,
+        "status": "Opening approach and destination HUD observed; exact portal tile unknown"
+      },
+      {
+        "from": "Dragonspiral Tower (Entry)",
+        "to": "Entry bridge",
+        "clip": "U-video-6",
+        "start": 216,
+        "end": 220,
+        "status": "Observed approach; no tile sequence inferred"
+      },
+      {
+        "from": "Entry bridge",
+        "to": "Eastern shore",
+        "clip": "U-video-6",
+        "start": 220,
+        "end": 230,
+        "status": "Surf activation and eastern landing observed; requires Surf, tiles uncalibrated",
+        "requires": [
+          "Surf"
+        ]
+      }
+    ]
   }
 }

@@ -117,6 +117,7 @@ function landmarkRequests(route){
 }
 // Source-relative owner review queue, separate from game completion and verified geometry.
 const ownerRequests=[{"id":"U-001","route":"unova:icirrus-city","zone":"Icirrus Gym / first visit","priority":1,"action":"Before seventh badge if still available: show entrance, each puzzle turn and trainer approach, and path to leader; no full battle needed."},{"id":"U-002","route":"unova:icirrus-city","zone":"West of Pokémon Center","priority":2,"action":"Show ground and approach to source-listed Max Potion and Rare Candy area. No need to reproduce collected items."},{"id":"U-003","route":"unova:icirrus-city","zone":"Eastern cliff by windmill","priority":2,"action":"Show current-season access to cliff and nearby ground; do not assume another season is accessible."},{"id":"U-004","route":"unova:icirrus-city","zone":"Southern windmill / eastern trees","priority":2,"action":"Show terrain, tree boundary and approach to source-listed TinyMushroom area."},{"id":"U-005","route":"unova:twist-mountain","zone":"Icirrus-side entrance","priority":2,"action":"Show both sides of transition and area label; no entire mountain walk."},{"id":"U-006","route":"unova:route-7","zone":"Eastern elevated walkway","priority":3,"action":"Show entry and exit, direction toward Twist Mountain, nearby ground if accessible."},{"id":"U-007","route":"unova:celestial-tower","zone":"1F–4F and rooftop stairs","priority":3,"action":"Show unresolved stair approaches and destination labels; existing footage first, no entire floor walk."}];
+ownerRequests.push({id:"U-008",route:"unova:dragonspiral-tower",zone:"Outside opening, entry bridge and eastern shore",priority:2,action:"Review the received recording for Surf departure and landing tiles; do not repeat unless exact calibration remains unresolved."},{id:"U-009",route:"unova:dragonspiral-tower",zone:"Interior floor transitions and story rooms",priority:2,action:"When naturally reached, show floor labels, stair approach and landing, story-only trainer approaches and branching paths. No need to revisit completed battles."});
 const ownerStatuses=['Review existing evidence','Footage needed','Footage received','Verified manually','Unavailable / deferred'];
 function ownerCaptureRows(routes,states={}){
  return ownerRequests.flatMap(t=>{const r=routes.find(x=>x.id===t.route);if(!r)return [];const raw=Object.prototype.hasOwnProperty.call(states,t.id)?states[t.id]:null;return [{...t,region:r.region,area:r.name,tile:null,receiptNote:ownerReceiptNote(r,t.id),status:ownerStatuses.includes(raw)?raw:ownerStatuses[0]}]});
@@ -136,7 +137,7 @@ function gameplaySections(route){
  for(const t of g.transitions||[]){
   if(typeof t.from!=='string'||!t.from.trim()||typeof t.to!=='string'||!t.to.trim()||t.from===t.to||typeof t.clip!=='string'||!t.clip||!Number.isFinite(t.start)||!Number.isFinite(t.end)||t.start<0||t.end<t.start||typeof t.status!=='string')continue;
   nodes.add(t.from);nodes.add(t.to);
-  edges.push({from:t.from,to:t.to,clip:t.clip,start:t.start,end:t.end,status:t.status,postBattle:/post.battle/i.test(t.status),tileVerified:false});
+  edges.push({from:t.from,to:t.to,clip:t.clip,start:t.start,end:t.end,status:t.status,postBattle:/post.battle/i.test(t.status),requires:Array.isArray(t.requires)?t.requires.filter(x=>typeof x==='string'&&x.trim()):[],tileVerified:false});
  }
  return {nodes:[...nodes],edges};
 }
@@ -157,7 +158,8 @@ const ownerReceiptNotes={
  'U-004':'Winter southern trees and terrain footage received; TinyMushroom not demonstrated.',
  'U-005':'Icirrus-side tunnel transition received; exact portal tile unresolved.',
  'U-006':'Elevated walkway footage received; exact directional tile connections unresolved.',
- 'U-007':'All tower floors and rooftop received; exact stair portal tiles unresolved.'
+ 'U-007':'All tower floors and rooftop received; exact stair portal tiles unresolved.',
+ 'U-008':'Outside/Entry and Surf crossing received; exact tiles unresolved.'
 };
 function ownerReceiptNote(route,id){return route?.gameplayEvidence&&Object.prototype.hasOwnProperty.call(ownerReceiptNotes,id)?ownerReceiptNotes[id]:'';}
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.

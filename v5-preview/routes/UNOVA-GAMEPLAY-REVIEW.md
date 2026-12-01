@@ -36,3 +36,22 @@ Five recordings sampled and targeted intervals reviewed. Sanitized clip aliases 
 - U-video-5 525–600s: Gym exterior story scene — Dialogue directs player to Dragonspiral Tower; no interior footage yet.
 
 Brycen story roster: Walrein 37, Vanilluxe 38, Cryogonal 37, Dewgong 37, Beartic 40. Observed moves partial. Seventh badge and Frost Breath confirmed. Next story prompt: Dragonspiral Tower. No profile progression is changed automatically.
+
+## Dragonspiral Tower — sixth recording
+U-video-6 (443s): 0–30s City and tower approach: Winter northbound snowy path, adjacent woods, tall grass, cliff and cave-like opening. HUD changes from Icirrus City to Dragonspiral Tower (Outside).
+
+30–110s Outside wild encounter: Mienfoo level 37 observed during a wild encounter in the outside area; U-turn observed. No encounter probability inferred.
+
+110–202s Cedric Juniper story interaction: Snowy path at eastern tree boundary beside raised grass. Cedric dialogue and acquisition of one Old Gateau at 188s; player proceeds north through dark opening.
+
+202–218s Entry bridge approach: HUD shows Dragonspiral Tower (Entry); snowy approach to bridge surrounded by water and columns. App-switch interval excluded from terrain evidence.
+
+218–230s Bridge-to-eastern shore Surf: Surf prompt shown at 220s, Surf activation at 222s, player crosses east over water and lands on snowy shore near Jesse. Exact departure and landing tile uncalibrated.
+
+230–270s Ace Trainer Jesse first opponent: Approach to trainer and challenge at 236s. Vanillish level 36; Water Pulse observed at 249–252s.
+
+270–440s Ace Trainer Jesse second opponent: Galvantula level 36. Thunder at 276s, Volt Switch at 297/306/333s, Signal Beam at 354/432s and Giga Drain at 375/393s. Encounter ends in player defeat, not a completed battle or confirmed payout.
+
+440–443s Return after defeat: Defeat message followed by indoor healing-area appearance; destination HUD not verified.
+
+No raw recording, personal party data or player identity retained. Interior not reached.
