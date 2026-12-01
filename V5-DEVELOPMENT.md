@@ -402,3 +402,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.270
 - Owner capture plan scoped to Unova, six badges, Icirrus City. Seven landmark-level candidate requests across Icirrus Gym/city, Twist Mountain, Route 7 and Celestial Tower; later areas deferred for owner footage only. No invented tile coordinates; optional access and seasonal conditions remain unverified. Documentation only; no runtime data or code changes. Checkpoint 0.269 CI: syntax and new capture tests passed; 343 passed, 3 preexisting route assertions failed, browser run skipped. Main unchanged, no deployment.
+
+## Checkpoint 0.271
+- Corrected three stale route test assertions after auditing actual data: alternate Petalburg-to-Rustboro source chain exists while a restricted direct-only graph remains blocked; Wayward Cave later added 15 pickups (172 aggregate); five trainer cards are Lake Verity, not Mt. Silver base. No underlying route records edited. Added seven source-relative owner footage requests in Route Library with manual per-profile evidence status, area shortcuts and readable export. Receipt does not imply verification; no coordinates or game progress altered. Added two focused regression tests. CI/browser results pending. Main unchanged, no deployment.

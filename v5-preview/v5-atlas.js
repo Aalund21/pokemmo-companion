@@ -115,6 +115,19 @@ function captureText(q){
 function landmarkRequests(route){
  return (route.visualMapEvidence?.panelDetails||[]).flatMap(p=>(p.landmarks||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<p.width&&m.y>=0&&m.y<p.height).map((m,i)=>({id:route.id+':'+p.id+':'+(i+1),region:route.region,area:route.name,floor:p.label,label:m.label,kind:m.kind,sourcePixel:{x:m.x,y:m.y,width:p.width,height:p.height},tile:null,instruction:/stairs|exit|door/i.test(m.kind)?'Show the approach, crossing if accessible, and destination area/floor.':/obstacle/i.test(m.kind)?'Show adjacent ground and whether the obstacle blocks movement; do not force access.':'Show the object and nearby ground; interact only if appropriate. Preserve one-time choices.',status:'Review existing footage first; source landmark only, game tile unverified'})));
 }
+// Source-relative owner review queue, separate from game completion and verified geometry.
+const ownerRequests=[{"id":"U-001","route":"unova:icirrus-city","zone":"Icirrus Gym / first visit","priority":1,"action":"Before seventh badge if still available: show entrance, each puzzle turn and trainer approach, and path to leader; no full battle needed."},{"id":"U-002","route":"unova:icirrus-city","zone":"West of Pokémon Center","priority":2,"action":"Show ground and approach to source-listed Max Potion and Rare Candy area. No need to reproduce collected items."},{"id":"U-003","route":"unova:icirrus-city","zone":"Eastern cliff by windmill","priority":2,"action":"Show current-season access to cliff and nearby ground; do not assume another season is accessible."},{"id":"U-004","route":"unova:icirrus-city","zone":"Southern windmill / eastern trees","priority":2,"action":"Show terrain, tree boundary and approach to source-listed TinyMushroom area."},{"id":"U-005","route":"unova:twist-mountain","zone":"Icirrus-side entrance","priority":2,"action":"Show both sides of transition and area label; no entire mountain walk."},{"id":"U-006","route":"unova:route-7","zone":"Eastern elevated walkway","priority":3,"action":"Show entry and exit, direction toward Twist Mountain, nearby ground if accessible."},{"id":"U-007","route":"unova:celestial-tower","zone":"1F–4F and rooftop stairs","priority":3,"action":"Show unresolved stair approaches and destination labels; existing footage first, no entire floor walk."}];
+const ownerStatuses=['Review existing evidence','Footage needed','Footage received','Verified manually','Unavailable / deferred'];
+function ownerCaptureRows(routes,states={}){
+ return ownerRequests.flatMap(t=>{const r=routes.find(x=>x.id===t.route);if(!r)return [];const raw=Object.prototype.hasOwnProperty.call(states,t.id)?states[t.id]:null;return [{...t,region:r.region,area:r.name,tile:null,status:ownerStatuses.includes(raw)?raw:ownerStatuses[0]}]});
+}
+function ownerCaptureStatus(states,id,status){
+ if(!ownerRequests.some(t=>t.id===id)||!ownerStatuses.includes(status))throw Error('Unknown footage request or status');
+ return {...states,[id]:status};
+}
+function ownerCaptureText(rows){
+ return ['PokeMMO targeted owner footage queue','Source-relative landmarks; exact game tiles not established.','Review existing footage before recapture. No game progress is changed.',...rows.map(t=>[t.id+' | '+t.status,t.region+' / '+t.area+' / '+t.zone,t.action].join('\n'))].join('\n\n');
+}
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.
 function sectionImageComposite(plan,images){
  const g=plan?.grid;if(!g||!Array.isArray(plan.offsets)||plan.offsets.length<2||plan.offsets.length>12||!Array.isArray(images)||images.length!==plan.offsets.length||new Set(plan.offsets.map(x=>x.mapId)).size!==plan.offsets.length||new Set(images.map(x=>x.mapId)).size!==images.length)throw Error('Choose 2–12 distinct aligned section images');
@@ -157,6 +170,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
