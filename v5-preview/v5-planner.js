@@ -212,6 +212,49 @@ function buildItemNeeds(goal,mon,spec,moves,items){
  for(const x of r.rows){const id=goal.machineChoices?.[x.id];if(id==null){warnings.push(x.name+': no TM method selected');continue}try{selectBuildMachine(goal,x.id,id,spec,moves,items);needs.push({id,qty:1})}catch(e){warnings.push(x.name+': selected TM no longer matches')}}
  return {needs,warnings};
 }
-return {selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+
+function trainingOptions(rows,{region='',season='',seasonPolicy='known',method='',size='all',hordesOnly=false,maxLevel=null}={}){
+ if(!Array.isArray(rows)||rows.length>100000||!['known','all'].includes(seasonPolicy)||!['all','1','3','5','hordes'].includes(String(size)))throw Error('Invalid encounter filters');
+ const cap=maxLevel==null||maxLevel===''?null:integer(maxLevel,1,100);
+ const excluded={region:0,season:0,method:0,size:0,level:0,invalid:0},eligible=[];
+ for(const x of rows){let reason=null;
+  if(!x||!x.region||!x.place||![1,3,5].includes(x.size)||!Number.isInteger(x.total)||x.total<1||x.total>15)reason='invalid';
+  else if(region&&x.region!==region)reason='region';
+  else if(seasonPolicy==='known'&&x.season&&x.season!==season)reason='season';
+  else if(method&&x.method!==method)reason='method';
+  else if((hordesOnly||size==='hordes')&&x.size===1||['1','3','5'].includes(String(size))&&x.size!==Number(size))reason='size';
+  else if(cap!==null&&(!Array.isArray(x.levels)||!Number.isInteger(x.levels[1])||x.levels[1]<1||x.levels[1]>cap))reason='level';
+  if(reason)excluded[reason]++;else eligible.push(x);
+ }
+ return {rows:eligible,excluded,total:rows.length,seasonPolicy,season,notice:'Listed pure-yield encounters only; horde composition, field access and actual spawn rates require review.'};
+}
+function storylineBuild(spec,moves,{mon=null,level=50,role='Auto',allowConditional=false}={}){
+ const cap=integer(level,1,100),base=build(spec,moves,role);
+ if(mon&&(mon.species_id!==spec.id||mon.form_id!==0))throw Error('Choose an owned Pokémon matching the base species');
+ const currentLevel=mon?integer(mon.level,1,100):null;
+ if(currentLevel!==null&&currentLevel>cap)throw Error('Target level is below the imported Pokémon level');
+ const known=mon&&Array.isArray(mon.moves)&&mon.moves.every(m=>Number.isInteger(m.move_id))?new Set(mon.moves.map(m=>m.move_id)):null;
+ const catalog=new Map(moves.map(m=>[m.id,m])),options=new Map(buildMoveOptions(spec,moves).map(x=>[x.id,x]));
+ for(const id of known||[])if(!options.has(id))options.set(id,{id,name:catalog.get(id)?.name||'#'+id,category:catalog.get(id)?.skill_damage_type??null,methods:[],referenceMissing:!catalog.has(id)});
+ const rows=[...options.values()].map(x=>{
+  const m=catalog.get(x.id),levelMethods=x.methods.filter(y=>y.type==='level'&&Number.isInteger(y.level)&&y.level>=1&&y.level<=100).map(y=>y.level).sort((a,b)=>a-b);
+  const future=levelMethods.find(l=>l<=cap&&(currentLevel===null||l>currentLevel)),past=levelMethods.find(l=>l<=cap),later=levelMethods.find(l=>l>cap);
+  const status=known?.has(x.id)?'Already known in snapshot':future!==undefined?'Listed level-up by target':past!==undefined?'Earlier level-up — verify relearning':x.methods.some(y=>y.type!=='level')?'Other listed method — verify access/cost':later!==undefined?'Above target level':'Learning method unresolved';
+  const immediate=status==='Already known in snapshot'||status==='Listed level-up by target',conditional=['Earlier level-up — verify relearning','Other listed method — verify access/cost'].includes(status);
+  const category=m?.skill_damage_type,eligibleCategory=base.mixed?['Physical','Special'].includes(category):category===(base.physical?'Physical':'Special');
+  const power=m?.base_power,accuracy=m?.base_accuracy,score=eligibleCategory&&Number.isFinite(power)&&power>0?power*(spec.types.includes(m.type)?1.5:1)*(Number.isFinite(accuracy)&&accuracy>0?Math.min(100,accuracy)/100:.75):null;
+  return {...x,type:m?.type??null,power:power??null,accuracy:accuracy??null,status,level:future??past??later??null,immediate,conditional,score};
+ }).sort((a,b)=>Number(b.immediate)-Number(a.immediate)||Number(b.conditional)-Number(a.conditional)||(b.score??-1)-(a.score??-1)||a.name.localeCompare(b.name));
+ const pool=rows.filter(x=>x.score!==null&&(x.immediate||allowConditional&&x.conditional)),selected=[],usedTypes=new Set();
+ const add=x=>{if(x&&selected.length<4&&!selected.some(y=>y.id===x.id)){selected.push(x);usedTypes.add(x.type)}};
+ for(const tier of [pool.filter(x=>x.immediate),pool.filter(x=>!x.immediate)]){
+  for(const x of tier)if(!usedTypes.has(x.type))add(x);
+  for(const x of tier)add(x);
+ }
+ let stats=null;if(mon){const now=calculatedStats(spec,{level:currentLevel,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}),natural=calculatedStats(spec,{level:cap,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}),trained=calculatedStats(spec,{level:cap,iv:mon.iv,ev:base.ev,nature:mon.nature_name});stats={current:now.stats,levelOnly:natural.stats,trained:trained.stats,evChanges:base.ev.map((v,i)=>v-mon.ev[i])};}
+ return {cap,currentLevel,knownMovesAvailable:known!==null,base,selected,rows,stats,notice:'Low-investment storyline preview, not an optimal or verified battle set. Listed level-up timing is not proof of access; evolution, relearning and fees require in-game review. No purchases or breeding are assumed.'};
+}
+
+return {trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
