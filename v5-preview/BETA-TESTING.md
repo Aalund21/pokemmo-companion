@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.296
+# Private beta — checkpoint 0.297
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -19,3 +19,6 @@ No external connection is required for the application. On another desktop OS ru
 - No live GTL, Alpha feeds, cloud sync or push notifications. No Railway deployment.
 - Browser storage is not durable backup. Keep progress, encrypted trainer backup, separate atlas backup and original game exports.
 - No private assets, credentials, gameplay footage or game dumps should be committed. The feedback export contains only explicit checklist answers, build and export time, not trainer details or automatic snapshots.
+
+### Still screenshot review (0.297)
+- Open Settings → Screenshot review. Choose a small batch of PNG/JPEG/WebP images; verify crop overlay, next/previous, and clearing selection. Confirm an identity, then attempt the same file/crop/category again to check duplicate handling. Test optional template creation with exact device/layout/dimensions, matching and mismatched contexts. Export the structured review and inspect it for no raw image or filename. Switch profiles while loading an image and verify no cross-profile save. Actual browser and iOS behavior pending.
