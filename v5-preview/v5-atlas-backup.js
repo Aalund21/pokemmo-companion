@@ -16,7 +16,15 @@ function validate(bundle,T,A){
 function remap(bundle,owner,makeId,T,A){
  validate(bundle,T,A);const ids=new Map(bundle.maps.map(m=>[m.id,id(makeId())]));if(new Set(ids.values()).size!==ids.size)throw Error('Duplicate generated map ID');
  const by=new Map(bundle.maps.map(m=>[m.id,m])),links=[];let skipped=0;for(const l of bundle.links){let valid=true;for(const x of [l.from,l.to]){const m=by.get(x.mapId);try{const p=T.portalRef(m,x);if(p.revision!==x.revision||p.kind!==x.kind||p.label!==x.label)valid=false}catch{valid=false}}if(!valid||!T.sectionLinkValid(l,by.get(l.from.mapId),by.get(l.to.mapId))){skipped++;continue}links.push({...l,from:{...l.from,mapId:ids.get(l.from.mapId)},to:{...l.to,mapId:ids.get(l.to.mapId)}})}
- return {idMap:Object.fromEntries(ids),maps:bundle.maps.map(m=>({...m,id:ids.get(m.id),owner})),links,flyMaps:bundle.flyMaps.filter(x=>ids.has(x)).map(x=>ids.get(x)),skipped};
+ const maps=bundle.maps.map(m=>{
+  const next={...m,id:ids.get(m.id),owner},q=m.reconstruction,e=q?.expansion;if(!e)return next;
+  const expansion={...e};for(const role of ['base','source']){
+   const source=by.get(e[role+'Id']),r=source?.reconstruction,g=source?.tileGrid;
+   if(source&&source.region===m.region&&source.title===m.title&&source.floor===m.floor&&r?.revision===e[role+'Revision']&&g?.revision===r.revision&&g.cols===e[role+'Cols']&&g.rows===e[role+'Rows']&&r.calibration.tileWidth===q.calibration.tileWidth&&r.calibration.tileHeight===q.calibration.tileHeight)expansion[role+'Id']=ids.get(source.id)
+  }
+  next.reconstruction={...q,expansion};A.validateReconstruction(next);return next;
+ });
+ return {idMap:Object.fromEntries(ids),maps,links,flyMaps:bundle.flyMaps.filter(x=>ids.has(x)).map(x=>ids.get(x)),skipped};
 }
 
 const evidenceKeys=['terrainExamplesV5','movementTracesV5','positionReviewsV5','trainerPatrolV5','obstacleEvidenceV5','screenshotMapLinksV5'];
