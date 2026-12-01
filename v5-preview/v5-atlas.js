@@ -388,6 +388,20 @@ function screenshotLinkAudit(links,maps,reviews){
  });
 }
 
-return {screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function terrainOverlayRuns(cells,cols,rows){
+ if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>200||rows>200||!Array.isArray(cells)||cells.length!==cols*rows)throw Error('Invalid overlay geometry');
+ const runs=[],directions=[];
+ for(let row=0;row<rows;row++){
+  let col=0;while(col<cols){
+   const terrain=cells[row*cols+col],start=col;
+   while(col<cols&&cells[row*cols+col]===terrain){if(['north','east','south','west'].includes(terrain))directions.push({col,row,terrain});col++}
+   if(terrain!=='unknown')runs.push({row,col:start,length:col-start,terrain});
+  }
+ }
+ return {runs,directions,gridLines:cols+rows+2};
+}
+
+return {terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
