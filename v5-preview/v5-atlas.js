@@ -443,6 +443,32 @@ function selectedObjectives(candidates,saved){
  return rows.map(x=>x.current);
 }
 
-return {objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function reconstructionReview(map,T){
+ const q=validateReconstruction(map);if(!q)return null;
+ const g=map.tileGrid,cols=q.calibration.cols,rows=q.calibration.rows,total=cols*rows;
+ if(!g||g.revision!==q.revision)return {status:'Grid replaced — recalibration required',total,revision:q.revision,counts:null,windows:[],spans:[]};
+ T.validate(g);
+ const counts={fullyObserved:0,partial:0,missing:0,classified:0,readyForTerrainReview:0,unclassifiedIncomplete:0,classifiedIncomplete:0},states=[],spans=[],windows=[];
+ for(let i=0;i<total;i++){const coverage=q.coverage[i],known=g.cells[i]!=='unknown';if(coverage===1)counts.fullyObserved++;else if(coverage===0)counts.missing++;else counts.partial++;if(known)counts.classified++;
+  const state=coverage===1?(known?'Reviewed terrain':'Terrain review needed'):(known?'Classified with incomplete imagery':coverage===0?'Missing imagery':'Partial imagery');
+  if(state==='Terrain review needed')counts.readyForTerrainReview++;if(coverage<1){if(known)counts.classifiedIncomplete++;else counts.unclassifiedIncomplete++}
+  states.push(state);if(state==='Reviewed terrain')continue;
+  const row=Math.floor(i/cols),col=i%cols,last=spans.at(-1);if(last&&last.row===row&&last.right===col-1&&last.state===state)last.right=col;else spans.push({row,left:col,right:col,state});
+ }
+ // Nonoverlapping windows of at most 400 tiles; never claim missing pixels are walkable.
+ for(let top=0;top<rows;top+=20)for(let left=0;left<cols;left+=20){const right=Math.min(cols-1,left+19),bottom=Math.min(rows-1,top+19);let ready=0,missing=0,partial=0,classifiedIncomplete=0;
+  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){const i=row*cols+col,s=states[i];if(s==='Terrain review needed')ready++;else if(s==='Missing imagery')missing++;else if(s==='Partial imagery')partial++;else if(s==='Classified with incomplete imagery')classifiedIncomplete++}
+  if(ready||missing||partial||classifiedIncomplete)windows.push({left,top,right,bottom,ready,missing,partial,classifiedIncomplete});
+ }
+ windows.sort((a,b)=>b.ready-a.ready||b.missing+b.partial-a.missing-a.partial||a.top-b.top||a.left-b.left);
+ return {status:counts.unclassifiedIncomplete?'Image and terrain review needed':counts.readyForTerrainReview?'Terrain review needed':counts.classifiedIncomplete?'Incomplete imagery on classified tiles':'Image and terrain coverage recorded — verify connectivity',total,revision:q.revision,counts,windows,spans};
+}
+function reconstructionReviewText(map,review){
+ if(!review)throw Error('No reconstruction to review');const title=map.region+' / '+map.title+(map.floor?' / '+map.floor:'');
+ return ['Private reconstruction review',title,review.status,'Coverage describes image evidence, not collision or route connectivity.',...review.windows.map(w=>'R'+(w.top+1)+'–'+(w.bottom+1)+' C'+(w.left+1)+'–'+(w.right+1)+': '+w.ready+' visible unclassified; '+w.missing+' missing; '+w.partial+' partial; '+w.classifiedIncomplete+' classified with incomplete imagery'),...review.spans.map(s=>'R'+(s.row+1)+' C'+(s.left+1)+'–'+(s.right+1)+' '+s.state)].join('\n');
+}
+
+return {reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
