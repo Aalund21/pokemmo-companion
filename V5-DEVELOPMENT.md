@@ -408,3 +408,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.272
 - Reviewed five owner recordings using sampled frames and denser targeted frames; 4 existing Unova areas updated with source-relative gameplay observations and transition evidence. Icirrus Gym three ice puzzle sections and leader platform sequence; Brycen five-slot story roster with partial observed moves; Frost Breath reward and seventh badge confirmed. New totals 348 areas, 2090 items, 1565 trainers; 118 PDF panels unchanged. Added Route Library gameplay evidence display and regression, no tile geometry inferred. No raw footage or personal details committed. Previous checkpoint 0.271 full CI passed; new workflow pending. Main unchanged; no deployment.
+
+## Checkpoint 0.273
+- Added directed recorded-section navigator to Route Library for areas with reviewed gameplay transitions, with clip/time references, explicit no-reverse inference, and opt-in post-battle transition filter. Four new tests cover gym sequence, tower sequence, receipt notes and malformed edges. Added seven source receipt notes to existing Unova capture requests without automatically changing local statuses. No new raw video review or tile geometry inferred. Previous checkpoint 0.272 full CI passed. Current CI pending. Main unchanged, no deployment.

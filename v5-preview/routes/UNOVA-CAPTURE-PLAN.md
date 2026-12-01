@@ -24,3 +24,6 @@ All seven requests are candidates; receipt and verification are separate. Exact 
 
 ## First recording batch received (0.272)
 All five recordings reviewed in sampled intervals. U-001 gym route and Brycen battle captured; seven badges observed. U-005 tunnel transition and U-007 tower floor sequence observed. U-006 elevated path and approaches observed; exact tile geometry pending. U-002–004 winter terrain partially visible; exact pickups not shown. Review these clips before any request for repeat footage. Next story scene directs to Dragonspiral Tower; no additional recording required now. See UNOVA-GAMEPLAY-REVIEW.md.
+
+## Checkpoint 0.273
+Existing reviewed footage transitions are now selectable in the Route Library recorded section navigator; these are directional references only. Post-battle transitions require explicit selection. All seven requests have receipt notes, separate from manual local evidence status. Do not request first-visit gym recapture.
