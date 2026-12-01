@@ -187,7 +187,8 @@ function sectionLinkValid(l,a,b){
 }
 // Private, synchronous route-session state; never retained across plan invocations.
 function routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,shareFrontiers=false){
- const snapshots=new Map(),pairs=new Map(),stats={searches:0,reusedPairs:0,gridPreparations:0,reusedGrids:0,terrainChecks:0,frontiersBuilt:0,frontiersReused:0,frontiersEvicted:0,peakFrontierTiles:0,expandedTiles:0};let cachedTiles=0,cachedSteps=0,frontierTiles=0;const frontiers=new Map();
+ const snapshots=new Map(),pairs=new Map(),stats={searches:0,reusedPairs:0,gridPreparations:0,reusedGrids:0,terrainChecks:0,frontiersBuilt:0,frontiersReused:0,frontiersEvicted:0,peakFrontierTiles:0,expandedTiles:0,graphsBuilt:0,graphsReused:0,peakGraphTiles:0};let cachedTiles=0,cachedSteps=0,frontierTiles=0;const frontiers=new Map(),graphs=new Map();let graphTiles=0;
+ function graph(key,build){if(graphs.has(key)){const x=graphs.get(key);graphs.delete(key);graphs.set(key,x);stats.graphsReused++;return x}const x=build();stats.graphsBuilt++;while(graphs.size&&(graphs.size>=8||graphTiles+x.size>200000)){const k=graphs.keys().next().value;graphTiles-=graphs.get(k).size;graphs.delete(k)}graphs.set(key,x);graphTiles+=x.size;stats.peakGraphTiles=Math.max(stats.peakGraphTiles,graphTiles);return x}
  function frontier(key,size,start){
   if(shareFrontiers&&frontiers.has(key)){const x=frontiers.get(key);frontiers.delete(key);frontiers.set(key,x);stats.frontiersReused++;return x}
   const prev=new Int32Array(size);prev.fill(-2);prev[start]=-1;const x={prev,q:[start],via:new Map(),cursor:0};stats.frontiersBuilt++;
@@ -204,12 +205,12 @@ function routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,shar
   const valid=p=>p&&typeof p.mapId==='string'&&Number.isInteger(p.col)&&Number.isInteger(p.row);
   const key=valid(a)&&valid(b)?JSON.stringify([a.mapId,a.col,a.row,b.mapId,b.col,b.row]):null;
   if(key!==null&&pairs.has(key)){stats.reusedPairs++;return pairs.get(key)}
-  stats.searches++;const result=multiFindInternal(maps,links,a,b,unlocked,avoidTrainers,avoidEncounters,now,{prepare,stats,frontier});
+  stats.searches++;const result=multiFindInternal(maps,links,a,b,unlocked,avoidTrainers,avoidEncounters,now,{prepare,stats,frontier,graph});
   const weight=result.steps.length;
   if(key!==null&&pairs.size<512&&cachedSteps+weight<=100000){pairs.set(key,result);cachedSteps+=weight}
   return result;
  }
- return {route,stats,prepare,frontier};
+ return {route,stats,prepare,frontier,graph};
 }
 function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
  return multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncounters,now,routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now));
@@ -217,18 +218,20 @@ function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncou
 function multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncounters,now,session){
 
  const relevant=corridor(maps,links,from,to);maps=relevant.maps;links=relevant.links;if(maps.length>100||links.length>1000)throw Error('This connected route exceeds 100 relevant grids or 1,000 connections; select a nearer destination');
+ const graphKey=JSON.stringify(maps.map(m=>m.id));const {by,offsets,size,pass,resolve,adj,stale,gated}=session.graph(graphKey,()=>{
  const by=new Map(),offsets=[];let size=0;
  for(const m of maps){if(typeof m.id!=='string'||!m.id||by.has(m.id))throw Error('Duplicate or invalid map identity');const prepared=session.prepare(m),entry={id:m.id,region:m.region||'',...prepared,offset:size};by.set(m.id,entry);offsets.push(entry);size+=entry.g.cells.length;if(size>200000)throw Error('Navigation supports up to 200,000 total tiles')}
  const regional=!Array.isArray(unlocked);
  const pass=(m,i)=>{if(m.flags[i]===0){session.stats.terrainChecks++;m.flags[i]=!m.risk.has(i)&&canTraverse(m.g.cells[i],m.abilities,avoidEncounters)?1:-1}return m.flags[i]===1};
  const resolve=(p,portal=false)=>{const m=by.get(p?.mapId);if(!m)return null;try{const i=index(m.g,p);if(portal&&(p.revision!==(m.g.revision??null)||!m.g.portals.some(x=>x.col===p.col&&x.row===p.row&&x.kind===p.kind&&x.label===p.label)))return null;return {m,i,id:m.offset+i}}catch{return null}};
- const s=resolve(from),t=resolve(to);if(!s||!t)throw Error('Choose existing start and destination tiles');
  const adj=new Map(),mapById=new Map(maps.map(m=>[m.id,m]));let stale=0,gated=0;
  for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id||!sectionLinkValid(l,mapById.get(l.from.mapId),mapById.get(l.to.mapId))){stale++;continue}
  if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid transition requirements');
  const special=l.kind?{...specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter),...(l.trajectory?{trajectory:l.trajectory}: {}),...(l.surfaceCrossing?{surfaceCrossing:l.surfaceCrossing}:{}),...(l.sandDrop?{sandDrop:l.sandDrop}:{})}:null;
  if((special?.requires||l.requires).some(x=>!a.m.abilities.has(x.trim().toLowerCase()))||regional&&special?.kind==='Fly'&&!unlocked.flyMaps?.includes(b.m.id)||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
  if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:l.section?'Section continuation':l.passage?.type||'Map transition',note:l.section?l.section.note:l.passage?l.passage.note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice()}})}
+ return {by,offsets,size,pass,resolve,adj,stale,gated}});
+ const s=resolve(from),t=resolve(to);if(!s||!t)throw Error('Choose existing start and destination tiles');
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
  const frontier=session.frontier(JSON.stringify([maps.map(m=>m.id),s.id]),size,s.id),{prev,q,via}=frontier;
  function locate(id){let lo=0,hi=offsets.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(offsets[mid].offset<=id)lo=mid;else hi=mid}const m=offsets[lo];return {m,i:id-m.offset}}
