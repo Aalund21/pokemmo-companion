@@ -15,3 +15,12 @@ test('conflicting sources, unknown portal terrain and incomplete imagery fail cl
 test('changed source identity, deleted map, duplicate source and unconfirmed batch rejected',()=>{
  const {a,b,d}=fixture();mark(a,0,1,'Mart','Shop');mark(b,1,0,'Mart','Shop');let r=A.expansionAnnotationReview(d,[a,b],T);assert.equal(r.rows.length,2);assert.throws(()=>A.applyExpansionAnnotations(d,[a,b],r.rows.map(x=>x.key),true,T));assert.throws(()=>A.applyExpansionAnnotations(d,[a,b],[r.rows[0].key],false,T));a.markers[0].label='Changed';assert.throws(()=>A.applyExpansionAnnotations(d,[a,b],[r.rows[0].key],true,T));assert.equal(A.expansionAnnotationReview(d,[b],T).sources[0].status,'Original missing or grid changed');b.tileGrid.revision='new';assert.equal(A.expansionAnnotationReview(d,[b],T).rows.length,0);
 });
+
+test('backup restore remaps only current expansion sources; missing and stale provenance stays unresolved',()=>{
+ const B=require('../v5-atlas-backup.js'),{a,b,d}=fixture();mark(a,0,0,'PC','Storage');
+ const make=maps=>({format:'pokemmo-v5-atlas',version:1,createdAt:'2026-01-01T00:00:00Z',maps:maps.map(m=>({...m,source:'Synthetic',mime:'image/png',image:'AAAA'})),links:[],flyMaps:[]});
+ let i=0;const bundle=make([a,b,d]),before=JSON.stringify(bundle),r=B.remap(bundle,'Restored',()=>String(++i),T,A),draft=r.maps[2];
+ assert.equal(draft.reconstruction.expansion.baseId,'1');assert.equal(draft.reconstruction.expansion.sourceId,'2');assert.equal(A.expansionAnnotationReview(draft,r.maps,T).rows[0].status,'Ready for review');assert.equal(JSON.stringify(bundle),before);
+ b.tileGrid.revision='stale';i=0;const stale=B.remap(make([a,b,d]),'Restored',()=>String(++i),T,A);assert.equal(stale.maps[2].reconstruction.expansion.sourceId,'b');assert.equal(A.expansionAnnotationReview(stale.maps[2],stale.maps,T).sources[1].status,'Original missing or grid changed');
+ i=0;const missing=B.remap(make([d]),'Restored',()=>String(++i),T,A);assert.ok(A.expansionAnnotationReview(missing.maps[0],missing.maps,T).sources.every(x=>x.status==='Original missing or grid changed'));
+});
