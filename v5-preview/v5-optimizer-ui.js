@@ -398,7 +398,51 @@ function genderFeePanel(){
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.genderFee)return;e.preventDefault();try{const f=formData(e.target),id=String(f.species),ref=(v5Data('species')||[]).find(x=>String(x.id)===id),male=Number(f.male),female=Number(f.female);if(!ref||!(ref.gender_ratio>0&&ref.gender_ratio<254)||[f.male,f.female].some(x=>x==null||x==='')||[male,female].some(x=>!Number.isSafeInteger(x)||x<0||x>1e9))throw Error('Enter valid observed fees');(V().drafts.speciesGenderFeesV5??={})[id]={male,female};V().drafts.genderFeeEditV5=f;V().ui['detail:v5-gender-fees']=true;rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gender-fee-remove]');if(!b)return;delete (V().drafts.speciesGenderFeesV5??={})[b.dataset.genderFeeRemove];rerender()});
-const old=renderers.Breeding;renderers.Breeding=()=>projectPanel()+marketPanel()+panel()+inheritancePanel()+eggMovePanel()+specialPairPanel()+eggHatchPanel()+genderFeePanel()+breedingBudgetPanel()+profitPanel()+old();
+// PokeMMO Wiki Breeding Items, revision 62622 (June 9, 2026).
+const incenseRules=[
+ {baby:298,normal:183,item:'Sea Incense',parents:[183,184]},
+ {baby:360,normal:202,item:'Lax Incense',parents:[202]},
+ {baby:446,normal:143,item:'Full Incense',parents:[143]},
+ {baby:439,normal:122,item:'Odd Incense',parents:[122]},
+ {baby:438,normal:185,item:'Rock Incense',parents:[185]},
+ {baby:406,normal:315,item:'Rose Incense',parents:[315,407]},
+ {baby:433,normal:358,item:'Pure Incense',parents:[358]},
+ {baby:440,normal:113,item:'Luck Incense',parents:[113,242]},
+ {baby:458,normal:226,item:'Wave Incense',parents:[226],note:'Wiki also lists Remoraid in party; confirm this condition in daycare.'}
+];
+function specialItemPair(reference,a,b,held,prices){
+ const idx=V5Planner.familyIndex(reference),p=[a,b],root=V5Planner.compatible(a,b,idx);
+ if(root==null)throw Error('Selected individuals do not form a supported ordinary pairing.');
+ if(p.some(x=>V5Planner.protectedMon(x)||x.form_id!==0||!Array.isArray(x.iv)||x.iv.length!==6||x.iv.some(v=>!Number.isInteger(v)||v<0||v>31)))throw Error('Protected or invalid parent: do not use this calculator.');
+ if(!Array.isArray(held)||held.length!==2||held.some(x=>!['none','stone','light',...Array.from({length:6},(_,i)=>'iv'+i),...incenseRules.map(r=>r.item)].includes(x)))throw Error('Choose exactly one supported item per parent.');
+ const rule=incenseRules.find(x=>x.baby===root),selected=held.map((x,i)=>({x,i})).filter(v=>incenseRules.some(r=>r.item===v.x));
+ let child=root,move=false,notes=[];
+ if(rule){if(!idx.by.has(rule.normal))throw Error('Missing normal offspring reference');child=rule.normal;}
+ if(selected.length){if(selected.length!==1||!rule||selected[0].x!==rule.item||!rule.parents.includes(p[selected[0].i].species_id))throw Error('Use the matching incense on a parent of the correct family.');child=rule.baby;if(rule.note)notes.push(rule.note)}
+ const light=held.map((x,i)=>x==='light'?i:-1).filter(i=>i>=0);
+ if(light.length){if(light.length!==1||root!==172||p[light[0]].species_id!==25)throw Error('Light Ball review requires Pikachu as the item holder and Pichu offspring.');move=true;}
+ if(held[0]===held[1]&&held[0]!=='none')throw Error('Use different item roles; duplicate held items are not modeled.');
+ const names=['HP','Attack','Defense','Sp. Attack','Sp. Defense','Speed'],perfect=[],forced=[];
+ for(let i=0;i<6;i++){const at=held.indexOf('iv'+i);if(at>=0){forced.push({stat:names[i],value:p[at].iv[i]});if(p[at].iv[i]===31)perfect.push(names[i]);}else if(a.iv[i]===31&&b.iv[i]===31)perfect.push(names[i]);}
+ const stone=held.indexOf('stone'),nature=stone>=0?p[stone].nature_name||'Unknown':null;
+ const cost=held.reduce((sum,x)=>{const n=x==='none'?0:x==='stone'?prices.stone:x==='light'?prices.light:x.startsWith('iv')?prices.brace:prices.incense;if(!Number.isSafeInteger(n)||n<0||n>1e9)throw Error('Enter valid item costs');return sum+n},0);
+ const species=idx.by.get(child);if(!species)throw Error('Offspring species missing from reference');
+ if(species.egg_groups?.includes('cannot breed'))notes.push('Baby cannot be used for another pairing until evolved. Review evolution requirements separately.');
+ return {child:species.name,childId:child,move,perfect,forced,nature,cost,notes,held};
+}
+function specialItemPanel(){
+ const ref=v5Data('species')||[],pool=V5Optimizer.availableParents(v5Data('owned')?.records||[],[],projects()).records.filter(p=>!V5Planner.protectedMon(p,V().protectedV5||[])&&p.form_id===0),f=V().drafts.specialItemPairV5||{};
+ const relevant=pool.filter(p=>incenseRules.some(r=>r.parents.includes(p.species_id))||[25,26].includes(p.species_id)),options=p=>p.map(x=>[x.object_id,(x.species_name||'#'+x.species_id)+' · '+(x.gender===1?'♀':x.gender===0?'♂':'Genderless')+' · '+(x.iv||[]).join('/')+' · '+x.object_id]);
+ const items=[['none','No item'],['stone','Everstone'],...['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'].map((n,i)=>['iv'+i,n]),...incenseRules.map(x=>[x.item,x.item]),['light','Light Ball']];
+ let out='';if(f.a&&f.b)try{
+ const a=pool.find(p=>p.object_id===f.a),b=pool.find(p=>p.object_id===f.b);if(!a||!b)throw Error('Selected parent no longer eligible in current inventory');
+ const q=specialItemPair(ref,a,b,[f.itemA,f.itemB],{brace:Number(f.brace),stone:Number(f.stone),incense:Number(f.incense),light:Number(f.light)});
+ out='<p><b>Expected offspring: '+esc(q.child)+'</b></p><p>Guaranteed perfect IVs: '+esc(q.perfect.join(', ')||'None')+' · Nature: '+esc(q.nature||'Not guaranteed')+'</p>'+q.forced.map(x=>'<p>'+esc(x.stat+' forced IV: '+x.value)+'</p>').join('')+(q.move?'<p>Expected special move: Volt Tackle</p>':'')+'<p>Selected held-item expense: '+money(q.cost)+' (excludes parent value and gender selection)</p>'+q.notes.map(x=>'<p>'+esc(x)+'</p>').join('');
+ }catch(e){out='<p>'+esc(e.message)+'</p>'}
+ return details('Incense and special held-item calculator','<p>One held item per parent. Incense or Light Ball replaces a brace or Everstone. Review expected hatch species with and without incense, then verify daycare preview. These single-pair calculations are not executable saved breeding trees.</p><table class="vtable"><thead><tr><th>Without incense</th><th>With incense</th><th>Required item</th></tr></thead><tbody>'+incenseRules.map(r=>'<tr><td>'+esc(ref.find(x=>x.id===r.normal)?.name||'#'+r.normal)+'</td><td>'+esc(ref.find(x=>x.id===r.baby)?.name||'#'+r.baby)+'</td><td>'+esc(r.item)+'</td></tr>').join('')+'</tbody></table><p>'+L('https://pokemmo.shoutwiki.com/wiki/Breeding_Items','PokeMMO Wiki — Breeding Items')+'</p>'+(relevant.length&&pool.length>=2?'<form data-special-item-pair="1">'+grid(select('a','Family parent',options(relevant),f.a||relevant[0].object_id)+select('b','Other eligible owned parent',options(pool),f.b||'')+select('itemA','Parent A held item',items,f.itemA||'none')+select('itemB','Parent B held item',items,f.itemB||'none')+number('brace','Power item price',f.brace??10000)+number('stone','Everstone price',f.stone??7500)+number('incense','Incense price estimate',f.incense??9600)+number('light','Light Ball cost',f.light??0))+'<button type="submit">Review special pairing</button></form>':'<p>Import eligible owned family parents to calculate an actual pairing.</p>')+out,'v5-special-items');
+}
+document.addEventListener('submit',e=>{if(!e.target.dataset.specialItemPair)return;e.preventDefault();V().drafts.specialItemPairV5=formData(e.target);V().ui['detail:v5-special-items']=true;rerender()});
+const old=renderers.Breeding;renderers.Breeding=()=>projectPanel()+marketPanel()+panel()+inheritancePanel()+eggMovePanel()+specialPairPanel()+specialItemPanel()+eggHatchPanel()+genderFeePanel()+breedingBudgetPanel()+profitPanel()+old();
 document.addEventListener('submit',e=>{if(!e.target.dataset.breedListing)return;e.preventDefault();try{const x=V5Optimizer.listing(formData(e.target),v5Data('species')||[]),next=market().filter(p=>p.id!==x.id);if(next.length>=100)throw Error('Maximum 100 listings');V().drafts.breedingListingsV5=[...next,x];rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-breed-listing-remove]');if(!b)return;V().drafts.breedingListingsV5=market().filter(x=>x.id!==b.dataset.breedListingRemove);rerender()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-breed-project-save],[data-breed-project-remove]');if(!b)return;try{if(b.dataset.breedProjectRemove!==undefined){const saved=projects().find(x=>x.id===b.dataset.breedProjectRemove);if(saved?.completedSteps?.length)throw Error('Keep actual breeding history; remove individual step records only to correct a mistake.');if(confirm('Remove this unstarted saved plan snapshot and its linked supply request?')){const d=V().drafts.supplyV5;if(d&&saved)d.requests=d.requests.filter(x=>x.source!==V5Supply.projectSource(saved));V().drafts.savedBreedingPlansV5=projects().filter(x=>x.id!==b.dataset.breedProjectRemove)}}else{const f=V().drafts.optimizerV5||{},row=search(f).rows[Number(b.dataset.breedProjectSave)];if(!row||JSON.stringify(row.tree)!==b.dataset.planSignature)throw Error('Search result changed; calculate again');if(projects().length>=20)throw Error('Maximum 20 saved breeding plans');if(projects().some(x=>!x.closedForRecoveryV5&&x.targetId===Number(f.target)&&JSON.stringify(x.tree)===JSON.stringify(row.tree)))throw Error('This exact plan is already saved');const target=v5Data('species').find(x=>x.id===Number(f.target));projects().push(V5Optimizer.savePlan(row,{id:uid(),targetId:target.id,targetName:target.name,snapshotAt:v5Loaded.owned?.importedAt??null}));V().ui['detail:v5breed-projects']=true}rerender()}catch(err){alert(err.message)}});
