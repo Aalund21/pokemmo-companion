@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.305
+# Private beta — checkpoint 0.306
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -46,3 +46,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Cross-page walkthrough selection (0.305)
 - In Map atlas → Playthrough objective planner, choose stops across multiple pages and regions, then change name filters. Confirm selection stays visible, maximum 12 across all pages. Change a marker identity or mark an objective complete; verify stale selections block route calculation and old route overlay is removed. Remove/reselect changed entries. Older index-only selections require explicit reselection; no completion records are changed. Browser and device verification pending.
+
+### Same-origin reachability and service search (0.306)
+- From a reviewed start tile, search nearby services and check multiple walkthrough objectives. Confirm distances, special transitions, nearest tie order and invalid candidate warnings. Recheck after a timed obstacle expires, regional access changes or a trainer is defeated. Service search still limits a single query to 100 candidates; walkthrough reachability to 12. Browser and mobile performance remain unmeasured.
