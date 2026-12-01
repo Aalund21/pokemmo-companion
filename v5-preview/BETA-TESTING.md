@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.303
+# Private beta — checkpoint 0.304
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -40,3 +40,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Larger atlas objective and encounter searches (0.303)
 - Test a map with many linked objectives, including incompatible marker types and duplicates. Review coverage and compare completion/choice states. Browse mapped hunting zones and unlinked encounter groups on later pages; change filters and verify pagination resets. Browse the complete regional map inventory. Measure browser performance separately; targeted module checks do not establish device speed.
+
+### Multi-stop route planning (0.304)
+- Compare a 12-objective route and a multi-bed farm sweep with overlapping access tiles. Check required stops, direction, special transitions, omitted stops, final destination, encounter/trainer avoidance and regional field access. Re-run after a timed obstacle expires or terrain changes. Search diagnostics are available in plan results; reuse is limited to one synchronous plan. Measure device performance separately; no actual phone benchmark yet.
