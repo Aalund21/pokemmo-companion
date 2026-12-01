@@ -1,6 +1,6 @@
 // Synthetic map review regression suite. No private maps or game artwork.
 // Run from the repository root: node v5-preview/tests/map-review-regression.cjs
-function run(A,T,R,S){
+function run(A,T,R,S,BK){
  const results=[],test=(name,fn)=>{try{fn();results.push({name,passed:true})}catch(e){results.push({name,passed:false,error:e.message})}},ok=(v,m='Assertion failed')=>{if(!v)throw Error(m)},eq=(a,b)=>ok(JSON.stringify(a)===JSON.stringify(b),JSON.stringify(a)+' != '+JSON.stringify(b)),reject=fn=>{let caught=false;try{fn()}catch{caught=true}ok(caught,'Expected rejection')};
  const route={id:'unova:relic-castle',region:'Unova',name:'Relic Castle',items:[],trainers:[],connections:[]};
  const g={...T.create(3,2),revision:'r1',cells:['unknown','unknown','walk','unknown','walk','unknown']};
@@ -25,7 +25,13 @@ function run(A,T,R,S){
  test('changed timestamp or floor binding and missing endpoint snapshot rejected by router',()=>{for(const bad of [{...link,passage:{...link.passage,last:11}},{...link,recordedWindow:JSON.stringify([route.id,'RC-A',0,10,'B2F','B3F'])},{...link,recordedEndpoints:undefined}])ok(T.multiFind(floors,[bad],from,to).status!=='Connected')});
  test('review queue retires a valid passage and reopens a stale passage',()=>{eq(A.recordedReviewQueue([route],floors,T,R,{},[link]).counts['passage-review'],3);const stale=[{...link,recordedEndpoints:undefined}];eq(A.recordedReviewQueue([route],floors,T,R,{},stale).counts['passage-review'],4)});
  test('recorded sand trap route is gated by encounter avoidance',()=>{const l=A.recordedPassageLink([route],floors,T,R,[],{...passInput,type:'Sand trap drop',trap:{col:2,row:0},direction:'east'});eq(T.multiFind(floors,[l],from,to).status,'Connected');ok(T.multiFind(floors,[l],from,to,[],false,true).status!=='Connected')});
+ test('recording window whitelist matches current observations',()=>{for(const w of A.recordedPassageWindows([route],floors,T))ok(T.recordedWindowShape({...link,recordedWindow:w.key}));const bad={...link,recordedWindow:JSON.stringify([route.id,'RC-A',0,11,'B1F','B2F'])};ok(!T.recordedWindowShape(bad));ok(T.multiFind(floors,[bad],from,to).status!=='Connected')});
+ const atlasBundle=links=>({format:'pokemmo-v5-atlas',version:1,createdAt:'2026-12-01T00:00:00Z',maps:floors.map(m=>({...m,width:144,height:48,source:'Synthetic fixture',mime:'image/png',image:'AAAA',path:[]})),links,flyMaps:[]});
+ const remap=b=>{let n=0;return BK.remap(b,'Fixture',()=> 'new-'+(++n),T,A)};
+ test('atlas restore remaps verified passage endpoints and preserves one-way routing',()=>{const q=remap(atlasBundle([link]));eq(q.skippedRecorded,0);eq(q.links[0].recordedWindow,link.recordedWindow);eq(q.links[0].recordedEndpoints,link.recordedEndpoints);eq(T.multiFind(q.maps,q.links,{...from,mapId:q.idMap.a},{...to,mapId:q.idMap.b}).status,'Connected');ok(T.multiFind(q.maps,q.links,{...to,mapId:q.idMap.b},{...from,mapId:q.idMap.a}).status!=='Connected')});
+ test('legacy and stale recorded passages omitted and counted on restore',()=>{const legacy={...link};delete legacy.recordedEndpoints;const q=remap(atlasBundle([legacy]));eq(q.skippedRecorded,1);eq(q.links,[]);const b=atlasBundle([link]);b.maps[0]={...b.maps[0],tileGrid:{...b.maps[0].tileGrid,cells:['walk','sand','sand-trap']}};eq(remap(b).skippedRecorded,1)});
+ test('malformed recording metadata rejected; sand trap requirements not silently discarded',()=>{reject(()=>BK.validate(atlasBundle([{...link,recordedWindow:'invented'}]),T,A));reject(()=>BK.validate(atlasBundle([{...link,recordedEndpoints:{terrain:['walk']}}]),T,A));reject(()=>A.recordedPassageLink([route],floors,T,R,[],{...passInput,type:'Sand trap drop',trap:{col:2,row:0},direction:'east',requires:['Strength']}))});
  return results;
 }
-if(require.main===module){const results=run(require('../v5-atlas.js'),require('../v5-tile-path.js'),require('../v5-route-tools.js'),require('../v5-sync-review.js'));for(const r of results)console.log((r.passed?'PASS ':'FAIL ')+r.name+(r.error?' — '+r.error:''));if(results.some(r=>!r.passed))process.exitCode=1;}
+if(require.main===module){const results=run(require('../v5-atlas.js'),require('../v5-tile-path.js'),require('../v5-route-tools.js'),require('../v5-sync-review.js'),require('../v5-atlas-backup.js'));for(const r of results)console.log((r.passed?'PASS ':'FAIL ')+r.name+(r.error?' — '+r.error:''));if(results.some(r=>!r.passed))process.exitCode=1;}
 module.exports=run;
