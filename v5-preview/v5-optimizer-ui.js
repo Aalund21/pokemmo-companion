@@ -61,8 +61,43 @@ function visualBreedingTree(root,progress=null){
  }).join('');
  return '<div style="overflow:auto;max-width:100%;border:1px solid #8888;border-radius:8px" tabindex="0" aria-label="Scrollable breeding tree"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Breeding tree: final offspring at top, starting parents below" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="display:block;max-width:none;background:#182333">'+edges.map(([a,b])=>{const x=X(a),y=Y(a)+136,xx=X(b),yy=Y(b);return '<path d="M'+x+' '+y+'V'+(y+12)+'H'+xx+'V'+yy+'" fill="none" stroke="'+heldColor(b.held)+'" stroke-width="2.5"/>'}).join('')+body+'</svg></div>';
 }
+// Compact, one-step-at-a-time view. Artwork stays in the existing private asset store.
+let compactTreeSequence=0;
+function compactPairRows(root,progress=null){
+ const out=[],by=new Map((progress?.rows||[]).map(x=>[x.id,x]));
+ function visit(n,id,depth){if(!n||depth>12||!['breed','owned','market'].includes(n.kind))throw Error('Invalid breeding tree');if(n.kind!=='breed')return;if(n.parents?.length!==2||n.items?.length!==2)throw Error('Invalid pairing');n.parents.forEach((p,i)=>visit(p,id+'.'+i,depth+1));if(out.length>=255)throw Error('Too many steps');const p=by.get(id);out.push({id,node:n,number:out.length+1,status:p?.record?(p.record.matches?'Confirmed match':'Unexpected offspring'):p?(p.ready?'Ready for review':'Waiting on prior steps'):'Planned',ready:p?.ready===true,record:p?.record||null});}
+ visit(root,'root',0);return out;
+}
+function compactArtwork(node,held){
+ if(typeof V5ArtUI==='undefined')return '';
+ const reference=(v5Data('species')||[]).find(x=>x.id===node.speciesId);
+ // Optimizer only plans ordinary base forms. Use confirmed normal mappings, never filename guesses.
+ const pokemon=reference?V5ArtUI.rosterSprite(reference,{form_id:0,shiny:false}):'';
+ const name=nameItem(held),matches=held>=0||held===-2?(v5Data('items')||[]).filter(x=>String(x.name).trim().toLowerCase()===String(name).toLowerCase()):[];
+ const item=matches.length===1?V5ArtUI.item(matches[0]):'';
+ return (pokemon||item)?'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px"><div style="max-width:68px;overflow-wrap:anywhere">'+pokemon+'</div>'+(item?'<div style="max-width:100%;overflow-wrap:anywhere">'+item+'</div>':'')+'</div>':'';
+}
+function compactPairCard(row,artwork=false){
+ const t=row.node;
+ const gender=p=>p.gender===1?'Female':p.gender===0?'Male':p.gender===null?'Any gender':'Genderless';
+ const statCells=p=>breedShort.map((label,i)=>{const v=p.kind==='breed'?(p.guaranteed.includes(i)?31:null):p.ivs?.[i];return '<div style="background:'+(v==null?neutralBreedColor:breedColors[i])+';color:white;border-radius:4px;padding:4px 1px;text-align:center;min-width:0"><span style="display:block;font-size:10px">'+label+'</span><b>'+(v==null?'?':esc(v))+'</b></div>'}).join('');
+ const statGrid=p=>'<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px">'+statCells(p)+'</div>';
+ const parents=t.parents.map((p,i)=>'<div style="border:1px solid #8885;border-radius:8px;padding:8px;min-width:0"><b>'+esc('Parent '+(i?'B':'A')+' · '+(p.kind==='breed'?p.species:p.name))+'</b><small>'+esc(gender(p)+' · '+(p.nature||'Nature not guaranteed')+' · '+(p.kind==='breed'?'Prior offspring':p.kind==='owned'?'Owned':'Market'))+'</small>'+statGrid(p)+'<p>'+heldBadge(t.items[i])+'</p>'+(artwork?compactArtwork(p,t.items[i]):'')+'</div>').join('');
+ return '<p><b>Step '+row.number+' · '+esc(row.status)+'</b></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px">'+parents+'</div><div style="text-align:center;margin:6px">↓</div><div style="border:1px solid #8885;border-radius:8px;padding:8px"><b>'+esc('Planned offspring · '+t.species)+'</b><small>'+esc(gender(t)+' · '+(t.nature||'Nature not guaranteed'))+'</small>'+statGrid(t)+(artwork?compactArtwork(t,null):'')+'<p>'+esc('Branch total '+money(t.cost))+(Number.isFinite(t.itemCost)&&Number.isFinite(t.genderFee)?' · '+esc('This pairing items + gender '+money(t.itemCost+t.genderFee)):'')+'</p></div>'+plannedPairInstructions(t)+(row.record?'<p>Recorded actual offspring: '+esc(row.record.offspring?.iv?.join('/')||'IVs unavailable')+' · '+esc(row.status)+'</p>':'');
+}
+function compactTreePanel(t,p=null){
+ const rows=compactPairRows(t,p?V5Optimizer.stepProgress(p):null);if(!rows.length)return '';
+ const id='v5-compact-breed-'+(++compactTreeSequence),owner=state.current,first=rows.findIndex(x=>x.ready),initial=first<0?0:first;
+ // Keep a single selected pairing mounted. Large saved trees do not load every sprite.
+ queueMicrotask(()=>{const el=document.getElementById(id);if(!el||state.current!==owner)return;const sel=el.querySelector('select'),body=el.querySelector('[data-compact-breed-body]'),art=el.querySelector('[data-compact-breed-art]'),prev=el.querySelector('[data-compact-breed-prev]'),next=el.querySelector('[data-compact-breed-next]');let active=false;
+  const draw=()=>{if(!el.isConnected||state.current!==owner)return;const i=Number(sel.value);if(!rows[i])return;body.innerHTML=compactPairCard(rows[i],art.checked);prev.disabled=i===0;next.disabled=i===rows.length-1;active=true;};
+  const shift=d=>{const i=Number(sel.value)+d;if(rows[i]){sel.value=String(i);draw()}};
+  el.addEventListener('toggle',()=>{if(el.open&&!active)draw()});sel.addEventListener('change',draw);art.addEventListener('change',draw);prev.addEventListener('click',()=>shift(-1));next.addEventListener('click',()=>shift(1));if(el.open)draw();
+ });
+ return '<details id="'+id+'"><summary>Mobile pairing view · '+rows.length+' steps</summary><p>One pairing at a time; no horizontal tree scrolling. Starts at the next reviewable step in a saved plan when available. Read-only: actual breeding is recorded separately.</p><label>Pairing<select>'+rows.map((x,i)=>'<option value="'+i+'" '+(i===initial?'selected':'')+'>'+esc('Step '+x.number+' · '+x.node.species+' · '+x.status)+'</option>').join('')+'</select></label><div style="display:flex;gap:8px"><button type="button" data-compact-breed-prev>Previous</button><button type="button" data-compact-breed-next>Next</button></div><label class="check"><input type="checkbox" data-compact-breed-art>Show private linked Pokémon sprites and exact item icons</label><div data-compact-breed-body></div></details>';
+}
 function visualTreePanel(t,p=null){
- return '<details><summary>Visual breeding tree</summary><p>Scroll horizontally for large plans. Final offspring at the top; starting parents below. Read the step numbers from lowest to highest. Colored IV cells show parent values or guaranteed target values; ? is not guaranteed, not zero. Each held item matches its IV color; cyan is Everstone and gray means no item. Colored connectors identify the held item, not a guaranteed offspring stat. Each held item belongs to the node that will consume it in the next pairing. Branch totals include prior steps, so do not add them together. Progress is based only on manually recorded actual offspring.</p>'+breedingColorLegend()+visualBreedingTree(t,p?V5Optimizer.stepProgress(p):null)+'</details>'+pairingChecklist(t);
+ return '<details><summary>Visual breeding tree</summary><p>Scroll horizontally for large plans. Final offspring at the top; starting parents below. Read the step numbers from lowest to highest. Colored IV cells show parent values or guaranteed target values; ? is not guaranteed, not zero. Each held item matches its IV color; cyan is Everstone and gray means no item. Colored connectors identify the held item, not a guaranteed offspring stat. Each held item belongs to the node that will consume it in the next pairing. Branch totals include prior steps, so do not add them together. Progress is based only on manually recorded actual offspring.</p>'+breedingColorLegend()+visualBreedingTree(t,p?V5Optimizer.stepProgress(p):null)+'</details>'+compactTreePanel(t,p)+pairingChecklist(t);
 }
 const projects=()=>V().drafts.savedBreedingPlansV5??=[];
 function search(f){const list=v5Data('owned')?.records||[],ref=v5Data('species')||[];const pool=V5Optimizer.availableParents(list,f.useMarket===true?market():[],projects());const result=V5Optimizer.optimize({records:pool.records,reference:ref,targetId:Number(f.target),generations:Number(f.generations??2),maxParents:Number(f.maxParents??24),selection:f.selection||'diverse',budget:f.budget==null||f.budget===''?null:f.budget,listings:pool.listings,wanted:stats.map((_,i)=>i).filter(i=>f['iv'+i]===true),nature:f.nature.trim(),costs:{brace:f.brace,stone:f.stone,gender:f.gender,parent:f.parent,finalGender:f.finalFee??f.gender},finalGender:f.finalGender==null||f.finalGender===''?null:Number(f.finalGender),protectedIds:V().protectedV5||[]});return {...result,reserved:pool.reserved,reservedListings:pool.reservedListings}}
