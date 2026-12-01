@@ -35,6 +35,7 @@ function availableStock(stock,requests,excludeSource){
 }
 function projectSource(project){if(typeof project?.id!=='string'||!project.id||project.id.length>80)throw Error('Invalid breeding project ID');return 'breeding-project:'+project.id}
 function remainingBreedingNeeds(project){
+ if(project.closedForRecoveryV5)return [];
  const completed=new Set((project.completedSteps||[]).map(x=>x.stepId)),names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;const steps=new Set();
  function walk(t,id){
   if(++count>63||!t)throw Error('Invalid breeding tree');
@@ -49,7 +50,7 @@ function remainingBreedingNeeds(project){
  return out;
 }
 function remainingEvolutionNeeds(project){
- if(!project.evolutionPath||project.evolutionCompletion)return [];
+ if(project.closedForRecoveryV5||!project.evolutionPath||project.evolutionCompletion)return [];
  const steps=project.evolutionPath.steps;
  if(!Array.isArray(steps)||steps.length>12)throw Error('Invalid evolution route');
  return steps.filter(s=>['ITEM','ITEM_MALE','ITEM_FEMALE','TRADE_WITH_ITEM'].includes(s.record?.type)).map(s=>{
@@ -58,7 +59,7 @@ function remainingEvolutionNeeds(project){
  });
 }
 function syncBreedingRequest(requests,project,items,{enable=false,at=Date.now()}={}){
- const source=projectSource(project),existing=requests.find(x=>x.source===source);
+ const source=projectSource(project),existing=requests.find(x=>x.source===source);if(project.closedForRecoveryV5)return requests.filter(x=>x.source!==source);
  if(!enable&&!existing)return requests;
  const next=snapshot(source,'Remaining breeding: '+project.targetName,[...remainingBreedingNeeds(project),...remainingEvolutionNeeds(project)],items,at);
  const rows=requests.filter(x=>x.source!==source);
