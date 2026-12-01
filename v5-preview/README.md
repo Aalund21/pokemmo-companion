@@ -40,4 +40,4 @@ JavaScript syntax checks passed. Node 22 successfully parsed the user's four str
 8. Accessibility and responsive design, accuracy tests, credits/license review, production migration and a consolidated release after approval. 
 
 ## Current beta
-See [BETA-TESTING.md](BETA-TESTING.md) for the checkpoint 0.290 local launch and feedback checklist. The initial implementation history above is retained for reference; later checkpoints supersede its feature and testing descriptions.
+See [BETA-TESTING.md](BETA-TESTING.md) for the checkpoint 0.291 local launch and feedback checklist. The initial implementation history above is retained for reference; later checkpoints supersede its feature and testing descriptions.
