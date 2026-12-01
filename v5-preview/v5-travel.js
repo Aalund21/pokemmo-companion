@@ -37,5 +37,18 @@ function teamEligibility(records,cap){
  return records.map(p=>({id:p.object_id,name:p.species_name,level:p.level,location:p.location,status:!Number.isInteger(p.level)||p.level<1||p.level>100?'Unknown level':p.level>cap?'Above cap':'Within cap'}));
 }
 
-return {ports,regions,source,plan,caps,levelCap,teamEligibility};
+
+function regionalReadiness(records,progress,{consumed=[],reserved=[],query='',location='all',region='',filter='all'}={}){
+ if(!Array.isArray(records)||records.length>50000||!progress||typeof progress!=='object'||!['all','party','pc'].includes(location)||!['all','within','above','unknown','reserved'].includes(filter)||region&&!valid(region))throw Error('Invalid readiness filters');
+ const used=new Set(consumed),held=new Set(reserved),q=String(query).trim().toLowerCase(),matrix=regions.map(r=>{if(!progress[r])return {region:r,cap:null,source:'Progress not recorded'};try{return levelCap(r,progress[r])}catch(e){return {region:r,cap:null,source:'Progress needs review'}}});
+ const rows=records.filter(p=>!used.has(p.object_id)).map(p=>{
+  const places=Array.isArray(p.locations)?p.locations:[p.location],known=Number.isInteger(p.level)&&p.level>=1&&p.level<=100;
+  return {id:p.object_id,name:p.species_name,level:known?p.level:null,places,reserved:held.has(p.object_id),regions:matrix.map(r=>({region:r.region,cap:r.cap,status:r.cap===null||!known?'unknown':p.level<=r.cap?'within':'above',headroom:r.cap===null||!known?null:r.cap-p.level}))};
+ });
+ const selected=rows.filter(p=>(!q||String(p.name).toLowerCase().includes(q)||String(p.id).toLowerCase().includes(q))&&(location==='all'||p.places.includes(location))&&(filter==='all'||filter==='reserved'&&p.reserved||filter!=='reserved'&&p.regions.some(r=>(!region||r.region===region)&&r.status===filter))).sort((a,b)=>Number(b.places.includes('party'))-Number(a.places.includes('party'))||(b.level??0)-(a.level??0)||String(a.name).localeCompare(String(b.name))||String(a.id).localeCompare(String(b.id)));
+ const summary=matrix.map(r=>({...r,within:rows.filter(p=>p.regions.find(x=>x.region===r.region).status==='within').length,above:rows.filter(p=>p.regions.find(x=>x.region===r.region).status==='above').length,unknown:rows.filter(p=>p.regions.find(x=>x.region===r.region).status==='unknown').length,partyAbove:rows.filter(p=>p.places.includes('party')&&p.regions.find(x=>x.region===r.region).status==='above').length}));
+ return {summary,rows:selected,total:rows.length,consumedExcluded:records.length-rows.length,matched:selected.length};
+}
+
+return {ports,regions,source,plan,caps,levelCap,teamEligibility,regionalReadiness};
 });
