@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.309
+# Private beta — checkpoint 0.310
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -58,3 +58,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Terrain example conflict review (0.309)
 - Scan an area with repeated textures using local and saved regional examples. Verify comparison counts, unchanged candidate scores, and ambiguity for different labels on visually close examples. Review conflict pairs in the regional library. In strict independent mode verify agreeing source maps are vetoed when pooled evidence conflicts, even from a single-class source. No terrain is applied without manual confirmation. Browser/device testing and real-game recognition accuracy pending.
+
+### Player position review (0.310)
+- Compare up to eight samples from one recording against a reviewed map rectangle. Check batch diagnostics and purple unconfirmed outlines; locate a candidate and verify the orange outline. Confirm only against original footage. Delete a sample or edit a map before confirming and verify stale candidates are rejected. Repeated texture remains ambiguous, incomplete imagery remains insufficient. Browser and physical device tests pending.
