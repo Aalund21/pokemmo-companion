@@ -1,7 +1,7 @@
 /* Local beta verification checklist. No access to game data or personal profile identifiers. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5Beta=api})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
-const build='0.228';
+const build='0.289';
 const checks=Object.freeze([
  ['startup','Startup and navigation','Open each main tab, reload and confirm navigation is restored.'],
  ['imports','Official game exports','Import reference, owned Pokémon and encounter exports; check counts and duplicate handling.'],
@@ -46,5 +46,20 @@ function clean(value){const input=value&&typeof value==='object'?value:{};const 
 function change(value,id,status,note){if(!checks.some(x=>x[0]===id)||!statuses.includes(status))throw Error('Invalid test result');const rows=clean(value);rows[id]={status,note:typeof note==='string'?note.slice(0,1000):''};return rows}
 function summary(value){const rows=clean(value),counts={untested:0,pass:0,issue:0,blocked:0};for(const [id] of checks)counts[rows[id]?.status||'untested']++;return counts}
 function report(value,at=new Date().toISOString()){return {format:'pokemmo-v5-beta-feedback-v1',build,at,results:checks.map(([id,label])=>({id,label,status:clean(value)[id]?.status||'untested',note:clean(value)[id]?.note||''}))}}
-return {build,checks,statuses,clean,change,summary,report};
+
+const groups=Object.freeze({
+ 'PC startup and data':['startup','imports','profiles','backup','resource-zip','resource-image','resource-xml','reload','restart','dex-owned','dex-search','dex-encounter'],
+ 'Companion tools':['dex','breeding','builds','farming','activities','atlas','recognition'],
+ 'Mobile and gameplay evidence':['mobile','berry-belue','berry-rowap','berry-water','berry-harvest','berry-bed','battle-log','map-weather','map-hm','map-portals','raid','safari','swarm','alpha','lure','dowsing','recognition-pc','recognition-mobile']
+});
+function current(value){return clean(value&&Object.hasOwn(value,build)?value[build]:null)}
+function update(value,id,status,note){return {...(value&&typeof value==='object'&&!Array.isArray(value)?value:{}),[build]:change(current(value),id,status,note)}}
+function filtered(value,{group='all',status='all',query=''}={}){
+ if(group!=='all'&&!Object.hasOwn(groups,group)||status!=='all'&&!statuses.includes(status))throw Error('Invalid beta filter');
+ const d=clean(value),q=String(query).trim().toLowerCase();
+ return checks.filter(([id,label,description])=>(group==='all'||groups[group].includes(id))&&(status==='all'||(d[id]?.status||'untested')===status)&&(!q||[label,description].join(' ').toLowerCase().includes(q)));
+}
+function groupSummary(value){return Object.entries(groups).map(([group,ids])=>{const d=clean(value),counts={untested:0,pass:0,issue:0,blocked:0};for(const id of ids)counts[d[id]?.status||'untested']++;return {group,total:ids.length,...counts}})}
+
+return {build,checks,statuses,clean,change,summary,report,groups,current,update,filtered,groupSummary};
 });
