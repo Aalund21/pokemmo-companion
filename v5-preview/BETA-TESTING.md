@@ -85,3 +85,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Expanded trainer recovery and coordinate correction
 - Open Expanded draft annotation review, select Trainer positions and facing. Inspect every translated pose and facing range. Only complete matching reviewed terrain along each source sightline is eligible; conflicting identities or missing original sections stay unresolved. Save one confirmed set per trainer; existing records and defeated status are not overwritten, new records begin undefeated. Check trainer avoidance and original maps. Zero offsets are normalized to positive zero. Physical device and real-game verification remain pending.
+
+### Expanded map directed connection review
+- Copy reviewed ordinary and floor passage links only after matching translated portal markers and traversable terrain. Confirm each direction separately. Verify original links remain, field requirements are preserved, stale and duplicate connections are rejected, and no route reference confirmation or special movement is copied. Browser and actual gameplay verification pending.

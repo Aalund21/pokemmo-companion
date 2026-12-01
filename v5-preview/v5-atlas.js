@@ -672,6 +672,51 @@ function applyExpansionAnnotations(draft,maps,keys,confirmed,T){
  return {...draft,markers,tileGrid:T.validate({...g,cells,portals,...(mode==='trainers'?{trainers}:{})})}
 }
 
-return {expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Recover ordinary directed passages only after the translated portal is independently reviewed.
+// Never reassign reference evidence, special movement, same-floor image bridges or original links.
+function expansionConnectionReview(draft,maps,links,T){
+ const q=validateReconstruction(draft),e=q?.expansion;if(!e||draft.tileGrid?.revision!==q.revision)throw Error('Open a current expanded draft');
+ const g=T.validate(draft.tileGrid),by=new Map(maps.map(m=>[m.id,m])),originals=new Set([e.baseId,e.sourceId]),rows=[];
+ const endpoint=p=>{const m=by.get(p.mapId);if(!m||m.owner!==draft.owner)throw Error('Missing or different profile map');const x=T.portalRef(m,p);if(x.revision!==p.revision||x.kind!==p.kind||x.label!==p.label)throw Error('Original portal changed');return m};
+ const pair=l=>JSON.stringify([l.from.mapId,l.from.col,l.from.row,l.to.mapId,l.to.col,l.to.row]);
+ const existingPairs=new Set(links.filter(l=>l?.from&&l?.to).map(pair));
+ const allowed=new Set(['from','to','requires','passage','routeReference']);
+ for(const [i,l] of links.entries()){
+  if(!l?.from||!l?.to)continue;
+  const f=originals.has(l.from.mapId),t=originals.has(l.to.mapId);if(!f&&!t)continue;
+  const original=f?l.from:l.to,external=f?l.to:l.from,role=original.mapId===e.baseId?'base':'source',offset=e[role+'Offset'];
+  const to={col:original.col+offset.col,row:original.row+offset.row};
+  let status='Ready for review',candidate=null,other=by.get(external.mapId);
+  try{
+   if(f&&t||external.mapId===draft.id)throw Error('Internal or original-section connection; review separately');
+   if(Object.keys(l).some(k=>!allowed.has(k)))throw Error('Special movement or section connection; review separately');
+   if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid requirements');
+   const m=endpoint(original),n=endpoint(external),r=validateReconstruction(m);
+   if(!r||r.revision!==e[role+'Revision']||m.tileGrid.revision!==r.revision||m.region!==draft.region||m.title!==draft.title||(m.floor||'')!==(draft.floor||'')||m.tileGrid.cols!==e[role+'Cols']||m.tileGrid.rows!==e[role+'Rows']||r.calibration.tileWidth!==q.calibration.tileWidth||r.calibration.tileHeight!==q.calibration.tileHeight)throw Error('Original reconstruction changed');
+   if(!T.sectionLinkValid(l,f?m:n,f?n:m))throw Error('Original connection no longer valid');
+   const si=original.row*m.tileGrid.cols+original.col,di=to.row*g.cols+to.col,ni=external.row*n.tileGrid.cols+external.col;
+   const type=m.tileGrid.cells[si];
+   if(r.coverage[si]!==1||q.coverage[di]!==1)throw Error('Incomplete image evidence');
+   if(g.cells[di]!==type||!T.canTraverse(type,new Set(T.fieldAbilities.map(x=>x.toLowerCase())))||!T.canTraverse(n.tileGrid.cells[ni],new Set(T.fieldAbilities.map(x=>x.toLowerCase()))))throw Error('Endpoint terrain differs or is not traversable');
+   const p=T.portalRef(draft,to);if(p.kind!==original.kind||p.label!==original.label)throw Error('Translated portal differs');
+   candidate={from:f?p:{...external},to:f?{...external}:p,requires:l.requires.slice(),...(l.passage?{passage:{...l.passage}}:{})};
+   if(!T.sectionLinkValid(candidate,f?draft:n,f?n:draft))throw Error('Translated passage invalid');
+   if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
+  }catch(err){status=err.message}
+  const key=JSON.stringify([i,l,draft.id,g.revision,to,candidate]);
+  rows.push({key,role,direction:f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
+ }
+ const groups=new Map();for(const x of rows)if(x.candidate&&x.status==='Ready for review'){const k=pair(x.candidate);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+ for(const list of groups.values())if(list.length>1)for(const x of list)x.status='Multiple original connections; review manually';
+ return rows;
+}
+function applyExpansionConnections(draft,maps,links,keys,confirmed,T){
+ if(confirmed!==true||!Array.isArray(keys)||!keys.length||keys.length>30||new Set(keys).size!==keys.length||links.length+keys.length>1000)throw Error('Confirm up to 30 reviewed directed connections within atlas limit');
+ const by=new Map(expansionConnectionReview(draft,maps,links,T).map(x=>[x.key,x])),added=[];
+ for(const k of keys){const x=by.get(k);if(!x||x.status!=='Ready for review')throw Error('Connection changed or is no longer eligible');added.push(x.candidate)}
+ return links.concat(added);
+}
+
+return {expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
