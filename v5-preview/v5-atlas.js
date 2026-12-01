@@ -585,7 +585,7 @@ function reconstructionExpansion(base,source,bp,sp,input,T){
 // Only static, independently reviewed annotations are eligible. Completion, live reports,
 // objective identities and cross-map permissions deliberately remain on the original maps.
 const expansionStaticKinds=['NPC','Entrance','HM gate','Other','Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];
-function expansionAnnotationReview(draft,maps,T){
+function expansionAnnotationReview(draft,maps,T,terrainOnly=false){
  const q=validateReconstruction(draft),e=q?.expansion;if(!e||draft.tileGrid?.revision!==q.revision)throw Error('Open a current expanded draft');
  const g=T.validate(draft.tileGrid),rows=[],sources=[];
  for(const role of ['base','source']){
@@ -599,6 +599,10 @@ function expansionAnnotationReview(draft,maps,T){
    const key=JSON.stringify([role,type,index,revision,original]);
    let status='Ready for review';
    if(r.coverage[si]!==1||q.coverage[di]!==1)status='Incomplete image evidence';
+   else if(type==='terrain'){
+    if(g.cells[di]===label)status='Already present';
+    else if(g.cells[di]!=='unknown')status='Conflicting draft terrain';
+   }
    else if(type==='portal'&&(src.cells[si]==='unknown'||g.cells[di]!==src.cells[si]))status='Terrain differs or unknown';
    else if(type==='portal'){
     const existing=g.portals.find(x=>x.col===dest.col&&x.row===dest.row);
@@ -608,6 +612,14 @@ function expansionAnnotationReview(draft,maps,T){
     if(existing.length)status=existing.some(x=>x.label===label)?'Already present':'Conflicting marker';
    }
    rows.push({key,role,type,kind,label,from:p,to:dest,status});
+  }
+  if(terrainOnly){
+   for(let i=0;i<src.cells.length;i++){
+    const label=src.cells[i],p={col:i%cols,row:Math.floor(i/cols)},di=(p.row+offset.row)*g.cols+p.col+offset.col;
+    if(label==='unknown'||g.cells[di]===label)continue;
+    add('terrain',i,'Terrain',label,p,{id:m.id,label,col:p.col,row:p.row});
+   }
+   continue;
   }
   for(const [i,x] of (m.markers||[]).entries()){
    if(!expansionStaticKinds.includes(x.kind)||x.routeCheckpoint||x.candidateObjective||x.videoEvidence||x.sightingId||x.required===true||x.collected===true)continue;
@@ -624,13 +636,13 @@ function expansionAnnotationReview(draft,maps,T){
 }
 function applyExpansionAnnotations(draft,maps,keys,confirmed,T){
  if(confirmed!==true||!Array.isArray(keys)||!keys.length||keys.length>30||new Set(keys).size!==keys.length)throw Error('Confirm up to 30 individually reviewed annotations');
- const review=expansionAnnotationReview(draft,maps,T),by=new Map(review.rows.map(x=>[x.key,x])),g=draft.tileGrid,markers=(draft.markers||[]).slice(),portals=g.portals.slice(),seen=new Set();
+ const terrainOnly=keys.every(k=>{try{return JSON.parse(k)[1]==='terrain'}catch{return false}}),review=expansionAnnotationReview(draft,maps,T,terrainOnly),by=new Map(review.rows.map(x=>[x.key,x])),g=draft.tileGrid,markers=(draft.markers||[]).slice(),portals=g.portals.slice(),cells=g.cells.slice(),seen=new Set();
  for(const key of keys){const x=by.get(key);if(!x||x.status!=='Ready for review')throw Error('Annotation changed or is no longer eligible');
   const dest=JSON.stringify([x.type,x.to.col,x.to.row,x.type==='marker'?x.kind:'']);if(seen.has(dest))throw Error('Choose just one source for a shared annotation');seen.add(dest);
-  if(x.type==='portal')portals.push({...x.to,kind:x.kind,label:x.label});else markers.push(marker(T.center(g,x.to),x.kind,x.label))
+  if(x.type==='terrain')cells[x.to.row*g.cols+x.to.col]=x.label;else if(x.type==='portal')portals.push({...x.to,kind:x.kind,label:x.label});else markers.push(marker(T.center(g,x.to),x.kind,x.label))
  }
  if(markers.length>1000)throw Error('Marker limit reached');
- return {...draft,markers,tileGrid:T.validate({...g,portals})}
+ return {...draft,markers,tileGrid:T.validate({...g,cells,portals})}
 }
 
 return {expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
