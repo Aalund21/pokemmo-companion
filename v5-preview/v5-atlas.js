@@ -261,7 +261,7 @@ function recordedPassageLink(routes,maps,T,R,links,input){
  if(!from||!to||!Number.isFinite(input.first)||!Number.isFinite(input.last)||input.first<w.start||input.last>w.end||input.first>=input.last)throw Error('Choose current marked endpoints and exact times inside the recording window');
  const a=maps.find(m=>m.id===from.mapId),b=maps.find(m=>m.id===to.mapId),e={...input,source:w.clip};
  let l;
- if(input.type==='Sand trap drop')l=T.reviewedSandDrop(a,b,from,to,e);
+ if(input.type==='Sand trap drop'){if(!Array.isArray(input.requires)||input.requires.length)throw Error('Additional field requirements for sand drops are not supported; review separately');l=T.reviewedSandDrop(a,b,from,to,e);}
  else{if(!['Stairs down','Ladder down','Other reviewed floor passage'].includes(input.type))throw Error('Choose an observed downward passage type');l=T.reviewedPassage(a,b,from,to,e)}
  if(links.length>=1000||links.some(x=>R.portalPairKey(x)===R.portalPairKey(l)))throw Error('Connection limit or duplicate directed pair');
  return {...l,recordedWindow:w.key,recordedEndpoints:{terrain:[a.tileGrid.cells[from.row*a.tileGrid.cols+from.col],b.tileGrid.cells[to.row*b.tileGrid.cols+to.col]]}};
