@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.312
+# Private beta — checkpoint 0.313
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -67,3 +67,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Regional reconstruction review (0.312)
 - Import multiple private calibrated reconstructions across regions. Filter the regional reconstruction review queue by area, region and review state, open a map, inspect its coverage layer and export private review coordinates. Replace one grid and confirm stale coverage is excluded from aggregate counts. Browser/device verification remains pending.
+
+### Fill-only reconstruction patches (0.313)
+- Back up the atlas. Import two current calibrated sections of the same exact area/floor and scale, manually verify shared tile coordinates, and calculate a patch. Review matching overlap and added pixel counts before saving. Verify existing pixels, terrain, markers, paths and links remain unchanged, coverage refreshes, and the source map remains intact. Try a wrong floor, insufficient overlap or conflicting colors: nothing should save. Strict RGB matching can reject legitimate sections with lighting/animation differences; use separate maps in that case. Browser decoding, PNG saving, IndexedDB and actual game evidence remain unverified.
