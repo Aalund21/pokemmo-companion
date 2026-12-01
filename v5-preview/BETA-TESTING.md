@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.289
+# Private beta — checkpoint 0.290
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
