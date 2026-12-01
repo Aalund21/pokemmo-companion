@@ -279,7 +279,7 @@ function investmentCompare(reference,targetId,level,role,candidates){
   const current=integer(x.level,1,100),routes=investmentPaths(reference,x.speciesId,targetId,cap),iv=six(x.iv,31),ev=six(x.ev,252);evBudget(ev);natureFactors(x.nature);
   const costs=Object.fromEntries(keys.map(k=>{const v=x.costs?.[k];return [k,k==='purchase'&&x.kind==='owned'?0:v==null||v===''?null:integer(v,0,1e9)]}));
   const missingCosts=keys.filter(k=>costs[k]===null),knownCost=keys.reduce((s,k)=>s+(costs[k]??0),0),total=missingCosts.length?null:knownCost;
-  const gender=x.gender,paths=routes.possible.filter(p=>p.every(s=>!['LEVEL_MALE','ITEM_MALE'].includes(s.type)||gender!==1)&&p.every(s=>!['LEVEL_FEMALE','ITEM_FEMALE'].includes(s.type)||gender!==0));
+  const gender=x.gender,paths=routes.possible.filter(p=>p.every(s=>!['LEVEL_MALE','ITEM_MALE'].includes(s.type)||gender===0)&&p.every(s=>!['LEVEL_FEMALE','ITEM_FEMALE'].includes(s.type)||gender===1));
   const state=current>cap?'Above cap':!routes.known?'No listed evolution route':!paths.length?'No listed compatible route within cap':paths.some(p=>p.length===0)?'Exact target within cap':x.routeConfirmed===true?'Player-reviewed evolution route':'Evolution route needs review';
   const eligible=['Exact target within cap','Player-reviewed evolution route'].includes(state);
   const stats=eligible?calculatedStats(spec,{level:cap,iv,ev:base.ev,nature:x.nature}).stats:null;
