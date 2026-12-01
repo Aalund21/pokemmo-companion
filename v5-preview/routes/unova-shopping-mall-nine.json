@@ -459,5 +459,31 @@
         "Lemonade"
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Shopping Mall Nine - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Interior overview"
+    ],
+    "observations": [
+      "Interior counters, central stair-like structures, furnishings and visible NPC-like objects; floor connections and interactions unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Interior overview",
+        "pdfPage": 1,
+        "imageObject": 66,
+        "width": 324,
+        "height": 467,
+        "observation": "Interior counters, central stair-like structures, furnishings and visible NPC-like objects; floor connections and interactions unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

@@ -88,9 +88,23 @@
       "Town overview"
     ],
     "observations": [
-      "Walled rectangular settlement with perimeter trees, interior streets, central red-roofed building, western and eastern approaches. Exact wall crossings and doors unverified."
+      "Walled settlement, interior streets, building roofs, trees and approaches; exact entrances and wall crossings unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Town overview",
+        "pdfPage": 1,
+        "imageObject": 62,
+        "width": 428,
+        "height": 394,
+        "observation": "Walled settlement, interior streets, building roofs, trees and approaches; exact entrances and wall crossings unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

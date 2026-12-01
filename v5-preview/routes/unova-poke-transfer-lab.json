@@ -32,5 +32,31 @@
   "coverage": {
     "items": "No table in complete source stub",
     "trainers": "No table in complete source stub"
+  },
+  "visualMapEvidence": {
+    "file": "Poké Transfer Lab - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Lab interior"
+    ],
+    "observations": [
+      "Laboratory furnishings and central stairway; illustration alone does not establish access or usable service."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Lab interior",
+        "pdfPage": 1,
+        "imageObject": 51,
+        "width": 215,
+        "height": 417,
+        "observation": "Laboratory furnishings and central stairway; illustration alone does not establish access or usable service.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

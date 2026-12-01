@@ -47,9 +47,23 @@
       "Area overview"
     ],
     "observations": [
-      "Central lake, concentric cliff/grass bands, cave-like opening north of lake, southern approach and stairs at southern lake edge; exact traversability unknown."
+      "Concentric cliff terraces and central lake, north cave-like opening, southern approach and stairs; traversability unverified."
     ],
-    "status": "Visual reference reviewed; tile grid and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Area overview",
+        "pdfPage": 1,
+        "imageObject": 23,
+        "width": 324,
+        "height": 311,
+        "observation": "Concentric cliff terraces and central lake, north cave-like opening, southern approach and stairs; traversability unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

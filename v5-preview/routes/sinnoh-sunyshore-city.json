@@ -79,5 +79,31 @@
   "layoutReferences": [
     "Vista Lighthouse — elevator",
     "Vista Lighthouse — observation deck"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Sunyshore City - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "City overview"
+    ],
+    "observations": [
+      "Coastal city with elevated blue walkways, buildings, cliffs and water; levels, doors and routes unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "City overview",
+        "pdfPage": 1,
+        "imageObject": 66,
+        "width": 324,
+        "height": 262,
+        "observation": "Coastal city with elevated blue walkways, buildings, cliffs and water; levels, doors and routes unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

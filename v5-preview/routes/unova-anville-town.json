@@ -135,5 +135,31 @@
       "verifiedInGame": false,
       "note": "Saturday/Sunday except Hyperspeed Train dialogue days"
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Anville Town - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Town overview"
+    ],
+    "observations": [
+      "Railway turntable, tracks, buildings, paths and trees; rail access and exact collisions unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Town overview",
+        "pdfPage": 1,
+        "imageObject": 74,
+        "width": 339,
+        "height": 344,
+        "observation": "Railway turntable, tracks, buildings, paths and trees; rail access and exact collisions unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

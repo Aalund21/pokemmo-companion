@@ -311,9 +311,23 @@
       "Town overview"
     ],
     "observations": [
-      "Wide coastal settlement strip with buildings and shoreline; too compressed to locate doorways, slopes or walkable cells reliably."
+      "Coastal settlement, villas, Pokémon Center-like building, beach and water; seasonal access and exact doorways unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Town overview",
+        "pdfPage": 1,
+        "imageObject": 78,
+        "width": 436,
+        "height": 218,
+        "observation": "Coastal settlement, villas, Pokémon Center-like building, beach and water; seasonal access and exact doorways unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

@@ -183,5 +183,31 @@
   "coverage": {
     "items": "Two one-unit pickups",
     "trainers": "Four grunts and Commander Mars"
+  },
+  "visualMapEvidence": {
+    "file": "Lake Verity - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Lake overview"
+    ],
+    "observations": [
+      "Lake, central cave-like formation, trees and surrounding shore; exact Surf access and cave transition unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Lake overview",
+        "pdfPage": 1,
+        "imageObject": 110,
+        "width": 600,
+        "height": 450,
+        "observation": "Lake, central cave-like formation, trees and surrounding shore; exact Surf access and cave transition unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

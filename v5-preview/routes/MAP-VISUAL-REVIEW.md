@@ -56,3 +56,6 @@ Next: continue supplied overview reviews and establish reliable tile scale befor
 ## Exact panel catalog expansion
 - Mt. Ember: all 11 original PDF objects now have exact dimensions and independent floor labels.
 - Unova: five source panels across Giant Chasm (exterior overview), Challenger's Cave (three floors) and Desert Resort (exterior overview). N's Castle PDF has a perspective illustration rather than a reliable overhead layout; excluded from grid import batch. Source-only visual positions, not verified geometry. No artwork published.
+
+## Source panel expansion: town, lab and Sinnoh overview batch
+- Nine embedded image objects cataloged from the supplied PDFs: Anville Town, Lacunosa Town, Undella Town, Shopping Mall Nine, Poké Transfer Lab, Lake Verity, Sendoff Spring, Sunyshore City and Turnback Cave. Each preserves source filename, page, object number and dimensions. Unova Pokémon League perspective screenshot excluded. These are original source references only; resized, angled or incomplete images may not support full-image calibration. No claim of implemented access, collision, warp behavior or maze coverage. Private artwork is not in the repository.

@@ -41,9 +41,23 @@
       "Illustrated chamber"
     ],
     "observations": [
-      "Central raised platform, stairs and side openings with story Pokémon illustration. Not a complete maze; door destinations unknown."
+      "Central raised platform, stairs and openings with story Pokémon illustration; not a complete maze, door destinations unknown."
     ],
-    "status": "Visual reference reviewed; tile grid and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Illustrated chamber",
+        "pdfPage": 1,
+        "imageObject": 59,
+        "width": 384,
+        "height": 304,
+        "observation": "Central raised platform, stairs and openings with story Pokémon illustration; not a complete maze, door destinations unknown.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }
