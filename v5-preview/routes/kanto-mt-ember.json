@@ -226,12 +226,153 @@
       "Interior B B5F"
     ],
     "observations": [
-      "Exterior 1F: stepped terraces, stairs, grass patches and winding approach.",
-      "Exterior B1F: enclosed rocky plateau and broad stair approach.",
-      "Interior A: three winding cliff/cave corridors.",
-      "Interior B: six panels with corridors, rocks, ladders, rectangular obstacle groups on B4F and central platform on B5F; passability and warp destinations unverified."
+      "Exterior 1F: Stepped terraces, stairs, grass patches and winding approach.",
+      "Exterior B1F: Enclosed rocky plateau and broad stair approach.",
+      "Interior A 1F: Winding cave corridors.",
+      "Interior A 2F: Winding cave corridors.",
+      "Interior A 3F: Winding cave corridors.",
+      "Interior B 1F: Cave corridor and rocky boundaries.",
+      "Interior B B1F: Narrow cave passage.",
+      "Interior B B2F: Cave floor and rocky boundaries.",
+      "Interior B B3F: Cave corridor and rocks.",
+      "Interior B B4F: Rectangular obstacle groups.",
+      "Interior B B5F: Central platform."
     ],
-    "status": "Visual reference reviewed; tile grid and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Exterior 1F",
+        "pdfPage": 1,
+        "imageObject": 77,
+        "width": 490,
+        "height": 464,
+        "observation": "Stepped terraces, stairs, grass patches and winding approach.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "Exterior B1F",
+        "pdfPage": 1,
+        "imageObject": 78,
+        "width": 304,
+        "height": 352,
+        "observation": "Enclosed rocky plateau and broad stair approach.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "Interior A 1F",
+        "pdfPage": 1,
+        "imageObject": 79,
+        "width": 240,
+        "height": 288,
+        "observation": "Winding cave corridors.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "Interior A 2F",
+        "pdfPage": 1,
+        "imageObject": 80,
+        "width": 380,
+        "height": 364,
+        "observation": "Winding cave corridors.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "Interior A 3F",
+        "pdfPage": 1,
+        "imageObject": 81,
+        "width": 240,
+        "height": 176,
+        "observation": "Winding cave corridors.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "Interior B 1F",
+        "pdfPage": 1,
+        "imageObject": 82,
+        "width": 400,
+        "height": 281,
+        "observation": "Cave corridor and rocky boundaries.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-7",
+        "label": "Interior B B1F",
+        "pdfPage": 1,
+        "imageObject": 83,
+        "width": 176,
+        "height": 368,
+        "observation": "Narrow cave passage.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-8",
+        "label": "Interior B B2F",
+        "pdfPage": 1,
+        "imageObject": 84,
+        "width": 256,
+        "height": 176,
+        "observation": "Cave floor and rocky boundaries.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-9",
+        "label": "Interior B B3F",
+        "pdfPage": 1,
+        "imageObject": 85,
+        "width": 400,
+        "height": 297,
+        "observation": "Cave corridor and rocks.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-10",
+        "label": "Interior B B4F",
+        "pdfPage": 1,
+        "imageObject": 86,
+        "width": 319,
+        "height": 272,
+        "observation": "Rectangular obstacle groups.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-11",
+        "label": "Interior B B5F",
+        "pdfPage": 1,
+        "imageObject": 87,
+        "width": 256,
+        "height": 240,
+        "observation": "Central platform.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

@@ -285,5 +285,31 @@
         }
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Giant Chasm - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "Exterior overview"
+    ],
+    "observations": [
+      "Exterior overview: Tree-lined terraces, grass, stairs and a dark cave entrance; not a complete area map."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Exterior overview",
+        "pdfPage": 1,
+        "imageObject": 30,
+        "width": 556,
+        "height": 340,
+        "observation": "Tree-lined terraces, grass, stairs and a dark cave entrance; not a complete area map.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

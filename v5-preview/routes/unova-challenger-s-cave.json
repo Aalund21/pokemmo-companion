@@ -467,5 +467,59 @@
         }
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Challenger's Cave - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "1F",
+      "B1F",
+      "B2F"
+    ],
+    "observations": [
+      "1F: Small cave room with visible character and opening; perspective or crop may preclude full-grid calibration.",
+      "B1F: Cave passages, central stairs, elevated ledges and visible characters.",
+      "B2F: Stream divides cave floor; bridges, stairs and rocky boundaries."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 124,
+        "width": 275,
+        "height": 192,
+        "observation": "Small cave room with visible character and opening; perspective or crop may preclude full-grid calibration.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "B1F",
+        "pdfPage": 1,
+        "imageObject": 131,
+        "width": 400,
+        "height": 388,
+        "observation": "Cave passages, central stairs, elevated ledges and visible characters.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "B2F",
+        "pdfPage": 1,
+        "imageObject": 132,
+        "width": 400,
+        "height": 292,
+        "observation": "Stream divides cave floor; bridges, stairs and rocky boundaries.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

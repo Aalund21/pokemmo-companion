@@ -285,5 +285,31 @@
   "coverage": {
     "items": "11 rows confirmed by supplied PDF",
     "trainers": "Ten initial cards confirmed; later stages not listed"
+  },
+  "visualMapEvidence": {
+    "file": "Desert Resort - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Exterior overview"
+    ],
+    "observations": [
+      "Exterior overview: Sand field, enclosing cliffs, scattered objects and southeastern approach; collision and sand behavior unknown."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Exterior overview",
+        "pdfPage": 1,
+        "imageObject": 97,
+        "width": 600,
+        "height": 436,
+        "observation": "Sand field, enclosing cliffs, scattered objects and southeastern approach; collision and sand behavior unknown.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

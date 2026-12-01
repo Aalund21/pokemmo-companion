@@ -52,3 +52,7 @@ Ten additional page-1 overviews inspected; no source art published. These page r
 - **hoenn:route-109** — Large northern sandy beach, open water south, smaller offshore sandy islands and scattered rocks at sides. Source distinguishes Seashore House and offshore trainer sectors; trainer and landing cells unverified.
 
 Next: continue supplied overview reviews and establish reliable tile scale before collision and portal reconstruction.
+
+## Exact panel catalog expansion
+- Mt. Ember: all 11 original PDF objects now have exact dimensions and independent floor labels.
+- Unova: five source panels across Giant Chasm (exterior overview), Challenger's Cave (three floors) and Desert Resort (exterior overview). N's Castle PDF has a perspective illustration rather than a reliable overhead layout; excluded from grid import batch. Source-only visual positions, not verified geometry. No artwork published.
