@@ -94,3 +94,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Expanded automatic sand-trap drops
 - In Expanded map connection review, recover an already reviewed one-way drop to the immediately lower floor. Verify translated departure and trigger when expanding the upper floor, or translated landing when expanding the lower floor. A trigger is not normal walkable terrain; encounter avoidance still excludes the drop. Incomplete trigger imagery, changed endpoints, wrong floor and unknown terrain block recovery. Existing connections remain; physical gameplay and browser verification pending.
+
+### Expanded walking guide recovery
+- Use Expanded walking path review to recover one source path or two forward paths joined at a shared tile. Every tile must have complete matching imagery, ordinary walking terrain and adjacent movement consistent with directional cells. Existing draft paths are never overwritten. Copying changes only the visual Path overlay; navigation still uses the tile graph and reviewed directed crossings. Test with real map imagery and actual gameplay before relying on directions.

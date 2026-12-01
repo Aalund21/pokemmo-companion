@@ -747,6 +747,61 @@ function applyExpansionConnections(draft,maps,links,keys,confirmed,T){
  return links.concat(added);
 }
 
-return {expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Manual paths remain an independent visual guide, never a new routing edge.
+// Only transfer adjacent tile sequences with complete matching image and ordinary walking terrain.
+function expansionPathReview(draft,maps,T){
+ const q=validateReconstruction(draft),e=q?.expansion;if(!e||draft.tileGrid?.revision!==q.revision)throw Error('Open a current expanded draft');
+ const g=T.validate(draft.tileGrid),rows=[],safe=new Set(['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','north','east','south','west']),dirs={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
+ path(draft.path||[]);
+ const signature=p=>JSON.stringify(p.map(x=>[x.col,x.row]));
+ const existing=(draft.path||[]).map(p=>T.cellAt(g,p));
+ function finish(row){
+  if(row.tiles.length>500){row.status='Combined path exceeds 500 tiles';return row}
+  if(existing.length)row.status=signature(existing)===signature(row.tiles)?'Already present':'Existing draft path; not overwritten';
+  return row;
+ }
+ for(const role of ['base','source']){
+  const id=e[role+'Id'],m=maps.find(x=>x.id===id),offset=e[role+'Offset'],row={role,label:role==='base'?'Original base path':'Additional section path',tiles:[],status:'Ready for review'};
+  try{
+   const r=m&&validateReconstruction(m),src=m?.tileGrid;
+   if(!r||m.owner!==draft.owner||m.id===draft.id||m.region!==draft.region||m.title!==draft.title||(m.floor||'')!==(draft.floor||'')||r.revision!==e[role+'Revision']||src?.revision!==r.revision||src.cols!==e[role+'Cols']||src.rows!==e[role+'Rows']||r.calibration.tileWidth!==q.calibration.tileWidth||r.calibration.tileHeight!==q.calibration.tileHeight)throw Error('Original missing or grid changed');
+   T.validate(src);path(m.path||[]);
+   for(const p of m.path||[]){
+    const x=T.cellAt(src,p),si=x.row*src.cols+x.col,dest={col:x.col+offset.col,row:x.row+offset.row},di=dest.row*g.cols+dest.col,type=src.cells[si];
+    if(r.coverage[si]!==1||q.coverage[di]!==1)throw Error('Incomplete path image evidence');
+    if(!safe.has(type)||g.cells[di]!==type)throw Error('Path terrain differs or is not ordinary walking terrain');
+    const prev=row.tiles.at(-1);
+    if(prev&&prev.col===dest.col&&prev.row===dest.row)continue;
+    if(prev){
+     const dx=dest.col-prev.col,dy=dest.row-prev.row,d=dirs[prev.terrain];
+     if(Math.abs(dx)+Math.abs(dy)!==1)throw Error('Nonadjacent waypoints; intermediate tiles need review');
+     if(d&&(d[0]!==dx||d[1]!==dy))throw Error('Path violates directional terrain');
+    }
+    row.tiles.push({...dest,terrain:type});
+   }
+   if(row.tiles.length<2)throw Error('No continuous source path');
+   row.key=JSON.stringify([draft.id,g.revision,role,id,r.revision,m.path,row.tiles]);
+   finish(row);
+  }catch(err){row.status=err.message;row.tiles=[]}
+  rows.push(row);
+ }
+ // Join only in the recorded forward order at an identical shared physical tile.
+ const originals=rows.filter(x=>x.key);
+ if(originals.length===2)for(const [a,b] of [[originals[0],originals[1]],[originals[1],originals[0]]]){
+  const end=a.tiles.at(-1),start=b.tiles[0];if(end.col!==start.col||end.row!==start.row)continue;
+  const tiles=a.tiles.concat(b.tiles.slice(1)),row={role:a.role+' → '+b.role,label:'Joined source paths',tiles,status:'Ready for review',key:JSON.stringify([draft.id,g.revision,'joined',a.key,b.key])};
+  finish(row);rows.push(row);
+ }
+ return rows;
+}
+function applyExpansionPath(draft,maps,key,confirmed,T){
+ if(confirmed!==true||typeof key!=='string')throw Error('Confirm the exact walking path');
+ const row=expansionPathReview(draft,maps,T).find(x=>x.key===key);
+ if(!row||row.status!=='Ready for review')throw Error('Path changed or is no longer eligible');
+ const points=row.tiles.map(p=>T.center(draft.tileGrid,p));path(points);
+ return {...draft,path:points};
+}
+
+return {expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
