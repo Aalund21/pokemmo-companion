@@ -7,8 +7,36 @@ const nonneg=v=>{if(v===''||v==null||!Number.isFinite(+v)||+v<0)throw Error('Ent
 const six=(a,max)=>{if(!Array.isArray(a)||a.length!==6)throw Error('Six stats required');return a.map(x=>integer(x,0,max))};
 function familyIndex(ref){const by=new Map(ref.map(x=>[x.id,x])),parents=new Map();for(const x of ref)for(const e of x.evolutions||[]){if(!by.has(e.id))continue;const a=parents.get(e.id)||[];a.push(x.id);parents.set(e.id,a)}function roots(id,seen=new Set()){if(seen.has(id))return [];const p=parents.get(id);return p?.length?[...new Set(p.flatMap(x=>roots(x,new Set([...seen,id]))))]:[id]}return {by,roots}}
 function compatible(a,b,idx){const x=idx.by.get(a.species_id),y=idx.by.get(b.species_id);if(!x||!y||a.object_id===b.object_id||a.form_id>0||b.form_id>0)return null;const g=x.egg_groups||[],h=y.egg_groups||[];if(!g.length||!h.length||g.includes('cannot breed')||h.includes('cannot breed'))return null;let mother;if(g.includes('ditto')||h.includes('ditto')){if(g.includes('ditto')&&h.includes('ditto'))return null;mother=g.includes('ditto')?b:a;}else if(a.gender===-1||b.gender===-1){if(a.gender!==-1||b.gender!==-1||x.gender_ratio!==255||y.gender_ratio!==255)return null;const xr=idx.roots(a.species_id),yr=idx.roots(b.species_id);if(xr.length!==1||yr.length!==1||xr[0]!==yr[0])return null;mother=a;}else{if(![0,1].includes(a.gender)||![0,1].includes(b.gender)||a.gender===b.gender||!g.some(k=>h.includes(k)))return null;mother=a.gender===1?a:b;}const r=idx.roots(mother.species_id);return r.length===1?r[0]:null}
+const incenseRules=[
+ {baby:298,normal:183,item:'Sea Incense',parents:[183,184]},
+ {baby:360,normal:202,item:'Lax Incense',parents:[202]},
+ {baby:446,normal:143,item:'Full Incense',parents:[143]},
+ {baby:439,normal:122,item:'Odd Incense',parents:[122]},
+ {baby:438,normal:185,item:'Rock Incense',parents:[185]},
+ {baby:406,normal:315,item:'Rose Incense',parents:[315,407]},
+ {baby:433,normal:358,item:'Pure Incense',parents:[358]},
+ {baby:440,normal:113,item:'Luck Incense',parents:[113,242]},
+ {baby:458,normal:226,item:'Wave Incense',parents:[226],note:'Wiki also lists Remoraid in party; confirm this condition in daycare.'}
+];
+// Evolutionary root and default egg species differ for incense families.
+function defaultHatchRoot(root,idx){
+ if(!idx.by.has(root))return null;
+ const rule=incenseRules.find(r=>r.baby===root);
+ if(!rule)return root;
+ const roots=idx.roots(rule.normal);
+ return idx.by.has(rule.normal)&&roots.length===1&&roots[0]===root?rule.normal:null;
+}
+function breedingTarget(id,idx){
+ if(!idx.by.has(id))return null;
+ const roots=idx.roots(id);if(roots.length!==1)return null;
+ const hatch=defaultHatchRoot(roots[0],idx);
+ // Explicit baby target must use the special item calculator, never silently hatch the adult.
+ if(hatch!==roots[0]&&id===roots[0])return null;
+ return hatch;
+}
+function compatibleHatch(a,b,idx){const root=compatible(a,b,idx);return root===null?null:defaultHatchRoot(root,idx);}
 function protectedMon(p,ids=[]){return ids.includes(p.object_id)||p.location==='party'||p.locations?.includes('party')||p.shiny||p.secret_shiny||p.alpha||p.hidden_ability||p.capture_data?.fateful_encounter||p.ribbons?.length>0||p.particles?.length>0||![-1,0,1].includes(p.gender)}
-function breeding(records,ref,targetId,wanted,nature,prices,protectedIds=[]){const idx=familyIndex(ref),r=idx.roots(targetId);if(!idx.by.has(targetId)||r.length!==1)throw Error('Target family is ambiguous or unavailable');const target=r[0];if(!idx.by.get(target)?.egg_groups?.some(g=>g!=='cannot breed'&&g!=='ditto'))throw Error('Target not supported for breeding');const desired=[...new Set(wanted.map(i=>integer(i,0,5)))];if(!desired.length&& !nature)throw Error('Choose target IVs or a nature');const brace=nonneg(prices.brace),stone=nonneg(prices.stone),gender=nonneg(prices.gender),pool=records.filter(x=>!protectedMon(x,protectedIds)&&Array.isArray(x.iv)&&x.iv.length===6);if(pool.length>500)throw Error('Narrow inventory to 500 eligible Pokémon or fewer');const results=[];let pairs=0,completeCount=0;for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){let a=pool[i],b=pool[j];if(compatible(a,b,idx)!==target)continue;pairs++;let best=null;const opts=p=>[-1,...desired.filter(k=>p.iv[k]===31),...(nature&&p.nature_name===nature?[-2]:[])];for(const x of opts(a))for(const y of opts(b)){if(x>=0&&x===y)continue;const guaranteed=desired.filter(k=>a.iv[k]===31&&b.iv[k]===31||x===k||y===k),nat=!nature||x===-2||y===-2,complete=guaranteed.length===desired.length&&nat,cost=(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0)+gender,score=guaranteed.length+(nature&&nat?1:0);let v={a,b,items:[x,y],guaranteed,natureGuaranteed:nat,complete,cost,score};if(!best||v.score>best.score||v.score===best.score&&v.cost<best.cost)best=v;}if(best){if(best.complete)completeCount++;results.push(best)}}results.sort((a,b)=>b.score-a.score||a.cost-b.cost);return {target:idx.by.get(target).name,pairs,completeCount,protectedCount:records.length-pool.length,rows:results.slice(0,30)}}
+function breeding(records,ref,targetId,wanted,nature,prices,protectedIds=[]){const idx=familyIndex(ref),r=idx.roots(targetId);if(!idx.by.has(targetId)||r.length!==1)throw Error('Target family is ambiguous or unavailable');const target=breedingTarget(targetId,idx);if(!idx.by.get(target)?.egg_groups?.some(g=>g!=='cannot breed'&&g!=='ditto'))throw Error('Target not supported for breeding');const desired=[...new Set(wanted.map(i=>integer(i,0,5)))];if(!desired.length&& !nature)throw Error('Choose target IVs or a nature');const brace=nonneg(prices.brace),stone=nonneg(prices.stone),gender=nonneg(prices.gender),pool=records.filter(x=>!protectedMon(x,protectedIds)&&Array.isArray(x.iv)&&x.iv.length===6);if(pool.length>500)throw Error('Narrow inventory to 500 eligible Pokémon or fewer');const results=[];let pairs=0,completeCount=0;for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){let a=pool[i],b=pool[j];if(compatibleHatch(a,b,idx)!==target)continue;pairs++;let best=null;const opts=p=>[-1,...desired.filter(k=>p.iv[k]===31),...(nature&&p.nature_name===nature?[-2]:[])];for(const x of opts(a))for(const y of opts(b)){if(x>=0&&x===y)continue;const guaranteed=desired.filter(k=>a.iv[k]===31&&b.iv[k]===31||x===k||y===k),nat=!nature||x===-2||y===-2,complete=guaranteed.length===desired.length&&nat,cost=(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0)+gender,score=guaranteed.length+(nature&&nat?1:0);let v={a,b,items:[x,y],guaranteed,natureGuaranteed:nat,complete,cost,score};if(!best||v.score>best.score||v.score===best.score&&v.cost<best.cost)best=v;}if(best){if(best.complete)completeCount++;results.push(best)}}results.sort((a,b)=>b.score-a.score||a.cost-b.cost);return {target:idx.by.get(target).name,pairs,completeCount,protectedCount:records.length-pool.length,rows:results.slice(0,30)}}
 function evPlan(current,target,perBattle,mult=1){current=six(current,252);target=six(target,252);if(current.reduce((a,b)=>a+b,0)>510||target.reduce((a,b)=>a+b,0)>510)throw Error('EV budget exceeds 510');mult=integer(mult,1,2);perBattle=six(perBattle,15);return S.map((stat,i)=>{let remove=Math.max(0,current[i]-target[i]),berries=Math.ceil(remove/10),afterReduction=Math.max(0,current[i]-berries*10),add=Math.max(0,target[i]-afterReduction),yieldEV=perBattle[i]*mult;return {stat,remove,berries,afterReduction,add,yieldEV,battles:yieldEV?Math.ceil(add/yieldEV):null,lastBattleLimit:yieldEV&&add?add%yieldEV||yieldEV:0}})}
 function evBudget(values){
  const a=six(values,252),total=a.reduce((s,v)=>s+v,0);
@@ -290,6 +318,6 @@ function investmentCompare(reference,targetId,level,role,candidates){
  return {target:spec.name,cap,role,ev:base.ev,rows,lowestEnteredCost:ranked[0]?.id??null,notice:'Compare entered remaining costs and projected stats at a shared target level. A cheaper candidate is not necessarily a better build. Evolution access, abilities, moves, IV/nature changes and market availability require player review; no live prices or automatic purchases.'};
 }
 
-return {investmentPaths,investmentCompare,trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+return {investmentPaths,investmentCompare,trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,defaultHatchRoot,breedingTarget,compatibleHatch,incenseRules,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
