@@ -124,7 +124,7 @@ function objectiveReachability(routes,maps,links,checks,keys,from,access,T,avoid
  if(!Number.isFinite(now))throw Error('Invalid review time');
  if(!Array.isArray(keys)||!keys.length||keys.length>12||new Set(keys).size!==keys.length)throw Error('Select 1–12 distinct walkthrough objectives');
  const by=new Map(maps.map(m=>[m.id,m])),start=by.get(from?.mapId);if(!start?.tileGrid)throw Error('Choose a reviewed start tile');
- const linked=mappedObjectives(routes,maps,checks),out=[];
+ const linked=mappedObjectives(routes,maps,checks),out=[],targets=[];
  for(const key of keys){const x=checkpoint(routes,key);if(!x)throw Error('Unknown objective');
   const base={key,name:x.entry.name,area:x.route.name,region:x.route.region},hits=linked.filter(l=>l.key===key),gate=objectiveAccess({valid:true,entry:x.entry,route:x.route,kind:x.kind},access);
   const stop=(status)=>out.push({...base,status,steps:null,validUntil:null});
@@ -132,11 +132,11 @@ function objectiveReachability(routes,maps,links,checks,keys,from,access,T,avoid
   const l=hits[0],m=by.get(l.mapId);if(!l.routeAllowed){stop(l.done?'Already completed':'Objective unavailable');continue}
   if(!gate.allowed){stop(gate.status);continue}
   if(!m?.tileGrid){stop('No reviewed grid');continue}
-  let dest,r;
-  try{dest={mapId:m.id,...T.cellAt(m.tileGrid,m.markers[l.index])};r=T.multiFind(maps.filter(m=>m.tileGrid),links,from,dest,access,avoidTrainers,avoidEncounters,now)}catch(e){stop('Route review needed: '+e.message);continue}
-  out.push({...base,status:r.status==='Connected'?'Mapped path available — verify story state':r.status,steps:r.status==='Connected'?r.steps.length-1:null,mapId:m.id,validUntil:r.status==='Connected'?r.validUntil??null:null});
+  try{targets.push({id:key,point:{mapId:m.id,...T.cellAt(m.tileGrid,m.markers[l.index])}});out.push({...base,mapId:m.id,pending:true})}catch(e){stop('Route review needed: '+e.message)}
  }
- return out;
+ if(!targets.length)return out;
+ const batch=T.multiFindBatch(maps.filter(m=>m.tileGrid),links,from,targets,access,avoidTrainers,avoidEncounters,now),results=new Map(batch.rows.map(x=>[x.id,x]));
+ return out.map(x=>{if(!x.pending)return x;const {pending,...base}=x,r=results.get(x.key);if(r.error){const {mapId,...rest}=base;return {...rest,status:'Route review needed: '+r.error,steps:null,validUntil:null}}return {...base,status:r.status==='Connected'?'Mapped path available — verify story state':r.status,steps:r.steps,validUntil:r.validUntil}});
 }
 function objectiveCoverage(routes,maps,checks,T){
  const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map(),gridChecks=new Map();
