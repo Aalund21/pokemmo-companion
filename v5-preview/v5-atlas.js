@@ -913,6 +913,54 @@ function applyExpansionPlots(draft,maps,plots,keys,confirmed,T,P){
  return [...changed,dest];
 }
 
-return {expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Exact source panel identity, independent of title-only matches and local tile calibration.
+function visualPanelReferences(routes){
+ if(!Array.isArray(routes)||routes.length>2000)throw Error('Invalid visual reference collection');
+ const out=[],seen=new Set(),txt=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n;
+ for(const r of routes){
+  const v=r.visualMapEvidence;if(!v||!txt(r.id,160)||!txt(r.name,120)||!txt(r.region,80)||!txt(v.file,250)||!Array.isArray(v.panelDetails))continue;
+  for(const p of v.panelDetails){
+   if(!txt(p.label,120)||!Number.isInteger(p.pdfPage)||p.pdfPage<1||!Number.isInteger(p.imageObject)||p.imageObject<1||!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<1||p.height<1||p.width*p.height>40000000)continue;
+   const identity=[r.id,v.file,p.pdfPage,p.imageObject,p.label,p.width,p.height],key=JSON.stringify(identity);
+   if(seen.has(key))continue;seen.add(key);
+   out.push({key,routeId:r.id,region:r.region,area:r.name,file:v.file,page:p.pdfPage,object:p.imageObject,label:p.label,width:p.width,height:p.height,observation:typeof p.observation==='string'?p.observation.slice(0,1000):'',sourceUrl:typeof r.source?.url==='string'&&/^https?:\/\//i.test(r.source.url)?r.source.url:''});
+  }
+ }
+ return out;
+}
+function validateVisualReference(m){
+ const v=m.visualReference;if(v===undefined)return null;
+ if(!v||typeof v.routeId!=='string'||!v.routeId.trim()||v.routeId.length>160||typeof v.file!=='string'||!v.file.trim()||v.file.length>250||!Number.isInteger(v.page)||v.page<1||!Number.isInteger(v.object)||v.object<1||typeof v.label!=='string'||!v.label.trim()||v.label.length>120||v.width!==m.width||v.height!==m.height||!Number.isInteger(v.width)||!Number.isInteger(v.height)||v.width<1||v.height<1||v.width*v.height>40000000||v.key!==JSON.stringify([v.routeId,v.file,v.page,v.object,v.label,v.width,v.height])||v.confirmed!==true)throw Error('Invalid visual source panel association');
+ return v;
+}
+function visualPanelRecord(routes,maps,input){
+ if(input.confirmed!==true||typeof input.id!=='string'||!input.id||input.id.length>120||maps.some(m=>m.id===input.id)||typeof input.owner!=='string'||!input.owner.trim()||typeof input.floor!=='string'||input.floor.length>120)throw Error('Confirm exact privately imported source panel');
+ const p=visualPanelReferences(routes).find(x=>x.key===input.key);
+ if(!p||p.width!==input.width||p.height!==input.height)throw Error('Image dimensions do not match the reviewed source panel');
+ if(maps.some(m=>m.owner===input.owner&&m.visualReference?.key===p.key))throw Error('Source panel already imported; open the existing map');
+ const {key,routeId,file,page,object,label,width,height}=p;
+ const m={id:input.id,owner:input.owner,title:p.area,region:p.region,floor:input.floor.trim(),source:'Private reviewed reference: '+file+' / page '+page+' / image '+object,width,height,markers:[],path:[],visualReference:{key,routeId,file,page,object,label,width,height,confirmed:true}};
+ validateVisualReference(m);return m;
+}
+function visualCoverage(routes,maps,T){
+ const refs=visualPanelReferences(routes),byRoute=new Map(),byPanel=new Map(),known=new Set(refs.map(p=>p.key)),stale=[];
+ for(const m of maps)if(m.visualReference!==undefined){try{const v=validateVisualReference(m);if(!known.has(v.key))throw Error('Source panel changed or missing');const list=byPanel.get(v.key)||[];list.push(m);byPanel.set(v.key,list)}catch(e){stale.push({mapId:m.id,title:m.title,region:m.region,status:e.message})}}
+ for(const p of refs){const list=byRoute.get(p.routeId)||[];list.push(p);byRoute.set(p.routeId,list)}
+ const norm=x=>String(x??'').trim().toLowerCase(),rows=[],regions=new Map();
+ for(const r of routes){
+  const panels=(byRoute.get(r.id)||[]).map(p=>{
+   const matches=(byPanel.get(p.key)||[]).filter(m=>m.region===r.region&&m.title===r.name),local=matches.map(m=>{let total=0,classified=0;try{const g=T.validate(m.tileGrid);total=g.cells.length;classified=g.cells.filter(x=>x!=='unknown').length}catch{}return {id:m.id,floor:m.floor||'',total,classified}}),status=local.length>1?'Duplicate panel imports':local.length===0?'Private image not imported':local[0].total===0?'Image imported; grid needed':local[0].classified<local[0].total?'Terrain review needed':'Terrain recorded; verify alignment and movement';
+   return {...p,status,local};
+  });
+  const candidates=maps.filter(m=>m.region===r.region&&norm(m.title)===norm(r.name)).map(m=>({id:m.id,floor:m.floor||'',width:m.width,height:m.height}));
+  const v=r.visualMapEvidence,reviewed=Array.isArray(v?.observations)&&v.observations.some(x=>typeof x==='string'&&x.trim()),labels=(Array.isArray(v?.panels)&&v.panels.length)||(Array.isArray(r.layoutReferences)&&r.layoutReferences.length)||0,imported=panels.filter(p=>p.local.length===1).length,terrain=panels.filter(p=>p.local.length===1&&p.local[0].total>0&&p.local[0].classified===p.local[0].total).length;
+  const status=panels.length?(imported<panels.length?'Reviewed panels need private imports':terrain<panels.length?'Imported panels need grid or terrain review':'Panel terrain recorded; verify alignment and movement'):reviewed?'Visual overview reviewed; exact panel identity unavailable':labels?'Layout labels only':'No reviewed visual panel record';
+  const row={routeId:r.id,region:r.region,area:r.name,status,panels,imported,terrain,candidates};rows.push(row);
+  const s=regions.get(r.region)||{region:r.region,areas:0,exactPanels:0,importedPanels:0,terrainPanels:0,areasWithoutExactPanels:0,localAreaCandidates:0};s.areas++;s.exactPanels+=panels.length;s.importedPanels+=imported;s.terrainPanels+=terrain;s.areasWithoutExactPanels+=Number(!panels.length);s.localAreaCandidates+=Number(candidates.length>0);regions.set(r.region,s);
+ }
+ return {rows,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),stale,notice:'Route-library visual references only. Exact panel association requires a confirmed private import at original pixel dimensions; title matches are not proof. Terrain counts do not certify alignment, collision, connectivity or complete regional geography.'};
+}
+
+return {visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
