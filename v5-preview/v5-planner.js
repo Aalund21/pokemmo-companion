@@ -255,6 +255,41 @@ function storylineBuild(spec,moves,{mon=null,level=50,role='Auto',allowCondition
  return {cap,currentLevel,knownMovesAvailable:known!==null,base,selected,rows,stats,notice:'Low-investment storyline preview, not an optimal or verified battle set. Listed level-up timing is not proof of access; evolution, relearning and fees require in-game review. No purchases or breeding are assumed.'};
 }
 
-return {trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+
+function investmentPaths(reference,from,target,cap){
+ const by=new Map(reference.map(p=>[p.id,p]));
+ if(!by.has(from)||!by.has(target))throw Error('Species reference unavailable');
+ const queue=[{id:from,seen:[from],steps:[]}],paths=[];let examined=0;
+ while(queue.length&&examined++<2000&&paths.length<20){
+  const x=queue.shift();if(x.id===target){paths.push(x.steps);continue}if(x.steps.length>=8)continue;
+  for(const e of by.get(x.id).evolutions||[]){
+   if(!by.has(e.id)||x.seen.includes(e.id))continue;
+   const threshold=['LEVEL','LEVEL_MALE','LEVEL_FEMALE'].includes(e.type)&&Number.isInteger(e.val)&&e.val>=1&&e.val<=100?e.val:null;
+   queue.push({id:e.id,seen:[...x.seen,e.id],steps:[...x.steps,{from:x.id,to:e.id,type:e.type??'Unknown',value:e.val??null,minimumLevel:threshold,aboveCap:threshold!==null&&threshold>cap,conditional:e.type!=='LEVEL'||threshold===null}]});
+  }
+ }
+ return {paths,limited:queue.length>0,known:paths.length>0,possible:paths.filter(p=>!p.some(s=>s.aboveCap))};
+}
+function investmentCompare(reference,targetId,level,role,candidates){
+ const cap=integer(level,1,100),spec=reference.find(x=>x.id===targetId);
+ if(!spec||!Array.isArray(candidates)||!candidates.length||candidates.length>12||new Set(candidates.map(x=>x.id)).size!==candidates.length)throw Error('Choose target and distinct candidates');
+ const base=build(spec,[],role),keys=['purchase','leveling','training','evolution','moves','other'];
+ const rows=candidates.map(x=>{
+  if(typeof x.id!=='string'||!x.id||!['owned','market'].includes(x.kind))throw Error('Invalid candidate identity');
+  const current=integer(x.level,1,100),routes=investmentPaths(reference,x.speciesId,targetId,cap),iv=six(x.iv,31),ev=six(x.ev,252);evBudget(ev);natureFactors(x.nature);
+  const costs=Object.fromEntries(keys.map(k=>{const v=x.costs?.[k];return [k,k==='purchase'&&x.kind==='owned'?0:v==null||v===''?null:integer(v,0,1e9)]}));
+  const missingCosts=keys.filter(k=>costs[k]===null),knownCost=keys.reduce((s,k)=>s+(costs[k]??0),0),total=missingCosts.length?null:knownCost;
+  const gender=x.gender,paths=routes.possible.filter(p=>p.every(s=>!['LEVEL_MALE','ITEM_MALE'].includes(s.type)||gender!==1)&&p.every(s=>!['LEVEL_FEMALE','ITEM_FEMALE'].includes(s.type)||gender!==0));
+  const state=current>cap?'Above cap':!routes.known?'No listed evolution route':!paths.length?'No listed compatible route within cap':paths.some(p=>p.length===0)?'Exact target within cap':x.routeConfirmed===true?'Player-reviewed evolution route':'Evolution route needs review';
+  const eligible=['Exact target within cap','Player-reviewed evolution route'].includes(state);
+  const stats=eligible?calculatedStats(spec,{level:cap,iv,ev:base.ev,nature:x.nature}).stats:null;
+  const levelOnly=eligible?calculatedStats(spec,{level:cap,iv,ev,nature:x.nature}).stats:null;
+  return {id:x.id,kind:x.kind,speciesId:x.speciesId,name:reference.find(p=>p.id===x.speciesId)?.name||String(x.speciesId),level:current,nature:x.nature,iv,ev,paths:routes.paths,limited:routes.limited,state,eligible,stats,levelOnly,evChanges:base.ev.map((v,i)=>v-ev[i]),costs,missingCosts,knownCost,total};
+ });
+ const ranked=rows.filter(r=>r.eligible&&r.total!==null).sort((a,b)=>a.total-b.total||a.id.localeCompare(b.id));
+ return {target:spec.name,cap,role,ev:base.ev,rows,lowestEnteredCost:ranked[0]?.id??null,notice:'Compare entered remaining costs and projected stats at a shared target level. A cheaper candidate is not necessarily a better build. Evolution access, abilities, moves, IV/nature changes and market availability require player review; no live prices or automatic purchases.'};
+}
+
+return {investmentPaths,investmentCompare,trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
