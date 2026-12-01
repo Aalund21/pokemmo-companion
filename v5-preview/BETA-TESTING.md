@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.297
+# Private beta — checkpoint 0.298
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -22,3 +22,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Still screenshot review (0.297)
 - Open Settings → Screenshot review. Choose a small batch of PNG/JPEG/WebP images; verify crop overlay, next/previous, and clearing selection. Confirm an identity, then attempt the same file/crop/category again to check duplicate handling. Test optional template creation with exact device/layout/dimensions, matching and mismatched contexts. Export the structured review and inspect it for no raw image or filename. Switch profiles while loading an image and verify no cross-profile save. Actual browser and iOS behavior pending.
+
+### Alpha preparation (0.298)
+- Workshop → Hunting resources: add distinct owned team members, review roles, enter supplies and timing; select a reviewed Alpha report with unknown expiry, then one with explicit spawn and duration. Confirm unknown remains unknown, expired/ended reports stay distinct, and a changed imported move/ability/level/item invalidates prior role review. Verify shared supply list quantities. No automated gameplay or live availability implied.
