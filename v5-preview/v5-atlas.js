@@ -518,6 +518,38 @@ function reconstructionPatch(base,source,basePixels,sourcePixels,input,T){
  return {map:next,pixels,patch}
 }
 
-return {reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function reconstructionAlignments(base,source,bp,sp,T){
+ const a=validateReconstruction(base),b=validateReconstruction(source);
+ if(!a||!b||base.id===source.id||base.owner!==source.owner||base.region!==source.region||base.title!==source.title||(base.floor||'')!==(source.floor||'')||base.tileGrid?.revision!==a.revision||source.tileGrid?.revision!==b.revision)throw Error('Choose current reconstructed sections of the same area and floor');
+ T.validate(base.tileGrid);T.validate(source.tileGrid);
+ const g=a.calibration,h=b.calibration,tw=g.tileWidth,th=g.tileHeight;
+ if(tw!==h.tileWidth||th!==h.tileHeight)throw Error('Reconstruction tile scales differ');
+ // Hashes propose offsets only; all opaque overlap is checked exactly before returning a candidate.
+ function index(m,q,p){if(!(p instanceof Uint8ClampedArray)||p.length!==m.width*m.height*4)throw Error('Invalid decoded image');const out=new Map();
+  for(let row=0;row<q.calibration.rows;row++)for(let col=0;col<q.calibration.cols;col++){let opaque=0,hash=2166136261;for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const k=((row*th+y)*m.width+col*tw+x)*4;if(p[k+3]!==255)continue;opaque++;for(let j=0;j<3;j++)hash=Math.imul(hash^p[k+j],16777619)>>>0}
+   if(opaque/(tw*th)!==q.coverage[row*q.calibration.cols+col])throw Error('Image coverage differs from recorded metadata');if(opaque!==tw*th)continue;
+   if(!out.has(hash))out.set(hash,[]);out.get(hash).push({col,row})}
+  return out
+ }
+ const ai=index(base,a,bp),bi=index(source,b,sp),offsets=new Map();let pairCount=0;
+ for(const [key,first] of ai){const second=bi.get(key);if(!second)continue;pairCount+=first.length*second.length;if(pairCount>200000)return {status:'Repetitive imagery — use manual alignment',candidates:[],pairCount,checked:0};
+  for(const x of first)for(const y of second){const dx=x.col-y.col,dy=x.row-y.row,key=dx+':'+dy,old=offsets.get(key);if(old)old.votes++;else offsets.set(key,{dx,dy,votes:1,baseCol:x.col,baseRow:x.row,sourceCol:y.col,sourceRow:y.row})}
+ }
+ const proposed=[...offsets.values()].filter(x=>x.votes>=2);let work=0;
+ for(const o of proposed){const w=Math.min(g.cols,o.dx+h.cols)-Math.max(0,o.dx),r=Math.min(g.rows,o.dy+h.rows)-Math.max(0,o.dy);work+=w*r*tw*th;if(work>20000000||proposed.length>256)return {status:'Too many plausible offsets — use manual alignment',candidates:[],pairCount,checked:0}}
+ const valid=[];
+ for(const o of proposed){const dx=o.dx*tw,dy=o.dy*th,left=Math.max(0,dx),right=Math.min(base.width,dx+source.width),top=Math.max(0,dy),bottom=Math.min(base.height,dy+source.height),colors=new Set();let overlap=0,added=0,complete=0,conflict=false;
+  for(let row=top/th;row<bottom/th&&!conflict;row++)for(let col=left/tw;col<right/tw&&!conflict;col++){let shared=0;
+   for(let y=0;y<th&&!conflict;y++)for(let x=0;x<tw;x++){const px=col*tw+x,py=row*th+y,k=(py*base.width+px)*4,s=((py-dy)*source.width+px-dx)*4;if(sp[s+3]!==255)continue;if(bp[k+3]!==255){added++;continue}if(bp[k]!==sp[s]||bp[k+1]!==sp[s+1]||bp[k+2]!==sp[s+2]){conflict=true;break}shared++;overlap++;if(colors.size<3)colors.add(bp[k]*65536+bp[k+1]*256+bp[k+2])}
+   if(shared===tw*th)complete++;
+  }
+  if(!conflict&&complete>=2&&colors.size>=3)valid.push({...o,overlap,added,sharedComplete:complete})
+ }
+ valid.sort((a,b)=>b.sharedComplete-a.sharedComplete||b.overlap-a.overlap||b.added-a.added||a.dy-b.dy||a.dx-b.dx);
+ return {status:!valid.length?'No exact distinctive overlap':valid.length>1?'Ambiguous overlap — manual review required':valid[0].added?'Exact overlap candidate — manual review required':'Exact overlap but no new imagery',candidates:valid.slice(0,5),total:valid.length,pairCount,checked:proposed.length};
+}
+
+return {reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
