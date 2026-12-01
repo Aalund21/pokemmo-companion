@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.298
+# Private beta — checkpoint 0.299
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -25,3 +25,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Alpha preparation (0.298)
 - Workshop → Hunting resources: add distinct owned team members, review roles, enter supplies and timing; select a reviewed Alpha report with unknown expiry, then one with explicit spawn and duration. Confirm unknown remains unknown, expired/ended reports stay distinct, and a changed imported move/ability/level/item invalidates prior role review. Verify shared supply list quantities. No automated gameplay or live availability implied.
+
+### Screenshot-to-map evidence (0.299)
+- Review a screenshot item, landmark or obstacle in Settings → Screenshot review; choose its exact map/floor in Map atlas and manually confirm the grid cell under Still screenshot map evidence. Verify blue diamond appears, terrain and markers do not change, and duplicate linking is rejected. Remove the source observation or replace the grid and verify the unresolved association disappears from the overlay. Unlink from the unresolved queue. Export private evidence JSON if needed. Actual browser/device testing pending.
