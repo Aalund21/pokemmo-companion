@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.313
+# Private beta — checkpoint 0.314
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -70,3 +70,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Fill-only reconstruction patches (0.313)
 - Back up the atlas. Import two current calibrated sections of the same exact area/floor and scale, manually verify shared tile coordinates, and calculate a patch. Review matching overlap and added pixel counts before saving. Verify existing pixels, terrain, markers, paths and links remain unchanged, coverage refreshes, and the source map remains intact. Try a wrong floor, insufficient overlap or conflicting colors: nothing should save. Strict RGB matching can reject legitimate sections with lighting/animation differences; use separate maps in that case. Browser decoding, PNG saving, IndexedDB and actual game evidence remain unverified.
+
+### Exact reconstruction alignment suggestions (0.314)
+- Choose two calibrated sections of the same floor, use Find exact overlap candidates, review the suggested shared coordinates and prepare a manual patch. Check positive and negative offsets, repeated texture ambiguity, conflicting colors, no-new-imagery status, and fallback on large repetitive maps. Verify neither search nor candidate selection changes map imagery or terrain; confirm and save separately. Real gameplay, browser storage, and mobile performance pending.
