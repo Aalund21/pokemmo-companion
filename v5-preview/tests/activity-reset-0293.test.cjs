@@ -31,3 +31,8 @@ test('calendar conversion splits long appointments, preserves completion state a
  assert.deepEqual(x.created.map(t=>t.minutes),[120,30,30]);assert.deepEqual(x.skipped,{past:1,duplicate:0,conflict:1});assert.ok(x.created.every(t=>t.done===false));assert.equal(JSON.stringify(tasks),original);
  const y=A.calendarTasks({rows},x.tasks.map(t=>t.id==='1'?{...t,done:true}:t),{now:start,idFactory});assert.equal(y.created.length,0);assert.equal(y.skipped.duplicate,2);
 });
+
+test('explicit priority objectives can cost money but still require confirmed eligibility',()=>{
+ const common={minutes:15,manual:true,readyAt:start,maxRuns:1},candidates=[{...common,id:'income',name:'Income',reward:1000,cost:0},{...common,id:'raid',name:'Raid',reward:0,cost:50,priority:true},{...common,id:'locked',name:'Unconfirmed',reward:0,cost:0,priority:true,manual:false},{...common,id:'ordinary',name:'Not profitable',reward:0,cost:0}];
+ const r=A.plan({...base,hours:1,candidates},R,S);assert.deepEqual(r.rows.map(x=>x.id),['raid','income']);assert.equal(r.net,950);assert.equal(r.rows[0].priority,true);assert.equal(r.omitted.find(x=>x.id==='ordinary').reason,'Nonpositive estimated net');
+});
