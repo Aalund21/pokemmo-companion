@@ -1,0 +1,23 @@
+# Owner footage plan — Unova, six badges, Icirrus City
+
+Owner-reported progress: November 30, 2026. Current region Unova, six badges, currently in Icirrus City. This is a planning snapshot, not automatic gameplay access or a change to any trainer save. Do not assume earlier optional areas or HM gates are unlocked.
+
+## Capture priority
+- U-001 — Icirrus Gym, first visit before seventh badge (if not already completed): entrance tile and first room, puzzle/slide turns and trainer approaches, each transition to next puzzle section, path to leader. Show tile movement and orientation, not full battles. First-visit evidence is time-sensitive; do not replay/reset for this request.
+- U-002 — Icirrus City, west of Pokémon Center: nearby ground and approaches to source-listed Max Potion/Rare Candy positions; show any visible item or available hidden-item interaction. Already collected items need not be reproduced.
+- U-003 — Icirrus City, eastern cliff by windmill: walkable approaches and current-season access to source-listed Great Ball/Timer Ball area. Do not assume winter route is available.
+- U-004 — Icirrus City, southern windmill/east tree edge: nearby terrain, tree boundary, approach to listed TinyMushroom area; current puddle/snow layout only. No repeat seasons requested.
+- U-005 — Twist Mountain, Icirrus-side entrance: both sides of transition, HUD and floor change; only the connecting passage, not the entire mountain. Later review current-season main pit and western/eastern tunnels against existing footage.
+- U-006 — Route 7, eastern elevated walkway: entry and exit, walking direction, connection toward Twist Mountain, and ground immediately below/alongside where accessible. Separately show tower entrance only if needed.
+- U-007 — Celestial Tower, stair portals: current accessible floors 1F–4F and rooftop, show approach and destination for each unresolved stair connection. Existing footage first; no full floor walks required.
+
+All targets are source-relative landmarks, not calibrated game tile coordinates. Source route files: unova-icirrus-city.json, unova-twist-mountain.json, unova-route-7.json, unova-celestial-tower.json. Icirrus Gym is a first-visit capture opportunity, not a verified puzzle layout. Do not require item collection, trainer rematches, or one-time dialogue to be repeated. For each clip, retain HUD area label and fixed landmark, and include transition destination when relevant. Review previously provided video before asking for repeats; current turn did not recover exact prior video files via library search.
+
+## Earlier areas
+Prioritize already accessible Unova towns/routes and optional side areas, subject to actual HM/story access. Build specific landmark/tile requests after reviewing source maps and existing footage; no bulk town footage requests.
+
+## Deferred
+Route 8 onward, later storyline and postgame, other regions, unavailable seasonal layouts, and previously completed first-visit states (unless owner later volunteers another character). Dragonspiral Tower interior depends on progression; do not request it now. Continue independent map research and development for deferred areas without blocking on owner footage.
+
+## Evidence status
+All seven requests are candidates; receipt and verification are separate. Exact tile coordinates remain unknown until source-to-game grid calibration. No raw video, personal identifiers, or copyrighted map art are included.

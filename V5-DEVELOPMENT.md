@@ -399,3 +399,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.269
 - Targeted owner footage queue: exact 1-based row/column spans for each connected atlas review group (rather than rectangles containing unrelated tiles), map identity and grid revision, readable TXT and JSON export, evidence-first instructions by gap type. Route Library adds source landmark requests and TXT export for the ten previously recorded candidate landmarks on Silph Co. 1F and Mirage Tower 4F; pixel positions never treated as game tiles. Added regression for irregular tile groups and invalid landmark bounds. No area/objective counts changed, no raw footage or artwork, main unchanged, no deployment. Full Node/browser/game testing pending.
+
+## Checkpoint 0.270
+- Owner capture plan scoped to Unova, six badges, Icirrus City. Seven landmark-level candidate requests across Icirrus Gym/city, Twist Mountain, Route 7 and Celestial Tower; later areas deferred for owner footage only. No invented tile coordinates; optional access and seasonal conditions remain unverified. Documentation only; no runtime data or code changes. Checkpoint 0.269 CI: syntax and new capture tests passed; 343 passed, 3 preexisting route assertions failed, browser run skipped. Main unchanged, no deployment.
