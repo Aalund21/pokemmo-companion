@@ -22,5 +22,20 @@ function plan(f){
  }
  return {state:f.portAccess==='no'?'locked':'unknown',method:null,steps:['Confirm storyline access to '+port+' and the Captain. No interregional route assumed.']};
 }
-return {ports,regions,source,plan};
+
+const caps=Object.freeze({Kanto:[20,26,32,37,46,47,50,55,62],Johto:[20,24,29,32,37,39,41,46,48],Hoenn:[20,24,28,33,35,38,44,48,58],Unova:[20,24,27,31,35,38,43,46,56],Sinnoh:[20,27,29,34,37,43,46,52,60]});
+function levelCap(region,{badges,eliteFour=false,hoOh=false,observedCap=null}={}){
+ if(!valid(region)||badges===''||badges==null||!Number.isInteger(Number(badges))||Number(badges)<0||Number(badges)>8)throw Error('Choose a region and badge count');
+ const n=Number(badges);if((eliteFour||hoOh)&&n!==8||hoOh&&region!=='Johto')throw Error('Story milestone does not match region or badge count');
+ const reference=eliteFour?100:region==='Johto'&&hoOh?55:caps[region][n];
+ if(observedCap!==null&&observedCap!==''&&(!Number.isInteger(Number(observedCap))||Number(observedCap)<1||Number(observedCap)>100))throw Error('Enter an observed level cap from 1 to 100');
+ const observed=observedCap===null||observedCap===''?null:Number(observedCap);
+ return {region,badges:n,reference,cap:observed??reference,observed,discrepancy:observed!==null&&observed!==reference,source:observed===null?'Reference estimate':'Player-entered observed cap'};
+}
+function teamEligibility(records,cap){
+ if(!Array.isArray(records)||!Number.isInteger(cap)||cap<1||cap>100)throw Error('Invalid cap or owned snapshot');
+ return records.map(p=>({id:p.object_id,name:p.species_name,level:p.level,location:p.location,status:!Number.isInteger(p.level)||p.level<1||p.level>100?'Unknown level':p.level>cap?'Above cap':'Within cap'}));
+}
+
+return {ports,regions,source,plan,caps,levelCap,teamEligibility};
 });
