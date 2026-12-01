@@ -92,6 +92,7 @@ function auditBreeding(d,O){
 }
 function auditMerge(payload){
  P.validate(payload);const issues=[],add=(code,count)=>{if(count)issues.push({code,count})},v=payload.profile.v4||{},d=v.drafts||{},plot=d.plotReviewV5;
+ if(d.recordedMapReviewsV5!==undefined){try{(typeof module!=='undefined'&&module.exports?require('./v5-atlas.js'):V5Atlas).validateReviewDecisions(d.recordedMapReviewsV5)}catch{add('Invalid or duplicate recorded map review decisions',1)}}
  issues.push(...auditBreeding(d,typeof module!=='undefined'&&module.exports?require('./v5-optimizer.js'):V5Optimizer));
  for(const k of ['tasks','crops','farmCareV5'])if(v[k]!==undefined&&recordMap(v[k])===null)add('Invalid or duplicate '+k+' record IDs',1);
  if(plot!==undefined){
@@ -140,7 +141,9 @@ function restorePreflight(payload){
  if(activeEggs)advisories.push({code:'Running incubation estimates will pause at backup time; reconcile in-game remaining time before manually resuming',count:activeEggs});
  const approvals=Array.isArray(v.drafts?.rareParentApprovalsV5)?v.drafts.rareParentApprovalsV5.length:0;
  if(approvals)advisories.push({code:'Rare parent approvals retained for review, not active permission on the restored device',count:approvals});
- const counts={breedingProjects:Array.isArray(v.drafts?.savedBreedingPlansV5)?v.drafts.savedBreedingPlansV5.length:0,eggTrackers:Array.isArray(v.drafts?.eggHatchesV5)?v.drafts.eggHatchesV5.length:0,rareApprovals:Array.isArray(v.drafts?.rareParentApprovalsV5)?v.drafts.rareParentApprovalsV5.length:0,screenshots:shots.length,screenshotMapLinks:links.length,storyChecks:Object.values(payload.profile.checks).filter(Boolean).length,dexEntries:Object.keys(payload.profile.dex).length,tasks:(v.tasks||[]).length,legacyCrops:(v.crops||[]).length,careBatches:Array.isArray(v.farmCareV5)?v.farmCareV5.length:0,owned:payload.official.owned?.data.records.length??0,encounterSnapshot:Object.hasOwn(payload.official,'encounters')};
+ const mapReviews=Array.isArray(v.drafts?.recordedMapReviewsV5)?v.drafts.recordedMapReviewsV5.length:0;
+ if(mapReviews)advisories.push({code:'Map review notes are retained; matching private atlas imagery must be restored separately before map-specific evidence can be evaluated',count:mapReviews});
+ const counts={mapReviews,breedingProjects:Array.isArray(v.drafts?.savedBreedingPlansV5)?v.drafts.savedBreedingPlansV5.length:0,eggTrackers:Array.isArray(v.drafts?.eggHatchesV5)?v.drafts.eggHatchesV5.length:0,rareApprovals:Array.isArray(v.drafts?.rareParentApprovalsV5)?v.drafts.rareParentApprovalsV5.length:0,screenshots:shots.length,screenshotMapLinks:links.length,storyChecks:Object.values(payload.profile.checks).filter(Boolean).length,dexEntries:Object.keys(payload.profile.dex).length,tasks:(v.tasks||[]).length,legacyCrops:(v.crops||[]).length,careBatches:Array.isArray(v.farmCareV5)?v.farmCareV5.length:0,owned:payload.official.owned?.data.records.length??0,encounterSnapshot:Object.hasOwn(payload.official,'encounters')};
  return {trainer:payload.trainer,createdAt:payload.createdAt,counts,issues,advisories};
 }
 return {prepareBreedingRestore,auditBreeding,fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge,restorePreflight};
