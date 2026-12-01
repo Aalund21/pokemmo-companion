@@ -3,12 +3,26 @@ const V5Optimizer=(function optimizer(P){
 const checked=(v)=>{if(v===''||v==null||!Number.isFinite(+v)||+v<0)throw Error('Enter nonnegative costs');return +v};
 function treeMoves(t){return Array.isArray(t?.requiredMoves)?t.requiredMoves:t?.requiredMove!=null?[t.requiredMove]:[]}
 function hasTreeMoves(p,t){return treeMoves(t).every(id=>Array.isArray(p?.moves)&&p.moves.some(m=>m.move_id===id))}
+// Historical community schedules disagree on the 7:1 minority price (21k vs 25k).
+// Use conservative editable estimates, not a live verified daycare price.
+function genderFeeReference(ratio){
+ const groups=[[[31,32],12.5,5000,25000],[[63,64],25,5000,9000],[[127,128],50,5000,5000],[[191,192],75,9000,5000],[[223,224],87.5,25000,5000]];
+ const row=groups.find(x=>x[0].includes(ratio));
+ return row?{femalePercent:row[1],male:row[2],female:row[3],source:'Community ratio estimate — verify daycare'}:null;
+}
+function speciesGenderFee(species,g,costs,fallback){
+ if(![0,1].includes(g))throw Error('Invalid selected gender');
+ const entry=costs.speciesGenderFees?.[String(species.id)],key=g===0?'male':'female';
+ if(entry&&entry[key]!=null)return {fee:checked(entry[key]),source:'Manual species-specific entry'};
+ const row=costs.useRatioFees===true?genderFeeReference(species.gender_ratio):null;
+ return row?{fee:row[key],source:row.source}:{fee:checked(fallback),source:'Manual fallback estimate'};
+}
 function optimize({records,reference,targetId,wanted,nature='',requiredMove=null,requiredMoves=null,crossFamily=false,costs,protectedIds=[],maxParents=24,finalGender=null,generations=2,listings=[],budget=null,selection='diverse'}){
  if(![2,3,4,5].includes(generations))throw Error('Choose two to five generations');if(!['diverse','ranked'].includes(selection))throw Error('Invalid candidate strategy');const cap=budget===null?Infinity:checked(budget);
  const idx=P.familyIndex(reference),roots=idx.roots(targetId);if(!idx.by.has(targetId)||roots.length!==1)throw Error('Ambiguous target family');const target=roots[0],targetRef=idx.by.get(target);if(!targetRef.egg_groups?.some(g=>!['cannot breed','ditto','genderless'].includes(g))||!(targetRef.gender_ratio>0&&targetRef.gender_ratio<254))throw Error('This optimizer handles ordinary mixed-gender families only');
  if(!Array.isArray(wanted)||wanted.some(i=>!Number.isInteger(i)||i<0||i>5))throw Error('Invalid target IVs');const mask=wanted.reduce((m,i)=>m|(1<<i),0);const goals=requiredMoves??(requiredMove===null?[]:[requiredMove]);if(!Array.isArray(goals)||goals.length>4||new Set(goals).size!==goals.length||goals.some(id=>!Number.isInteger(id)||!targetRef.moves?.some(m=>m.id===id&&m.type==='EGG')))throw Error('Choose up to four distinct explicit base-species EGG moves');const fullMoves=(1<<goals.length)-1;if(!mask&&!nature&&!fullMoves)throw Error('Choose IVs, nature or egg moves');const knows=p=>goals.reduce((m,id,i)=>m|(Array.isArray(p.moves)&&p.moves.some(x=>x.move_id===id)?1<<i:0),0),moveList=m=>goals.filter((_,i)=>m&(1<<i)),count=m=>m.toString(2).replace(/0/g,'').length;
  if(finalGender!==null&&![0,1].includes(finalGender))throw Error('Invalid final gender');
- const brace=checked(costs.brace),stone=checked(costs.stone),gender=checked(costs.gender),opportunity=checked(costs.parent),genderFees=[checked(costs.maleGender??gender),checked(costs.femaleGender??gender)],finalFee=finalGender===null?0:checked(costs.finalGender??genderFees[finalGender]);
+ const brace=checked(costs.brace),stone=checked(costs.stone),gender=checked(costs.gender),opportunity=checked(costs.parent),genderFees=[checked(costs.maleGender??gender),checked(costs.femaleGender??gender)],finalChoice=finalGender===null?{fee:0,source:'No selected gender'}:costs.finalGender!=null?{fee:checked(costs.finalGender),source:'Final fee override'}:speciesGenderFee(targetRef,finalGender,costs,genderFees[finalGender]),finalFee=finalChoice.fee;
  const validIV=p=>Array.isArray(p.iv)&&p.iv.length===6&&p.iv.every(x=>Number.isInteger(x)&&x>=0&&x<=31);
  // Only ordinary base families with an explicit requested EGG move can be intermediate offspring.
  const ordinary=s=>s?.gender_ratio>0&&s.gender_ratio<254&&s.egg_groups?.some(g=>!['cannot breed','ditto','genderless'].includes(g))&&!s.egg_groups.includes('cannot breed');
@@ -28,9 +42,9 @@ function optimize({records,reference,targetId,wanted,nature='',requiredMove=null
  let best=new Map();const complete=new Map();let evaluated=0,limited=false;
  function choices(a){return [-1,...[0,1,2,3,4,5].filter(i=>a.mask&(1<<i)),...(a.nat?[-2]:[])]}
  function pair(a,b,intermediate){if(a.used&b.used)return;if(evaluated>=300000){limited=true;return}evaluated++;const child=P.compatible(a.p,b.p,idx);if(!bridgeMasks.has(child))return;const childRef=idx.by.get(child);for(const x of choices(a))for(const y of choices(b)){if(x>=0&&x===y)continue;const inherited=(a.mask&b.mask)|(x>=0?1<<x:0)|(y>=0?1<<y:0),nat=x===-2||y===-2,move=(a.move|b.move)&bridgeMasks.get(child);if(child!==target&&!move)continue;if(!inherited&&!nat&&!move)continue;const cost=a.cost+b.cost+(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0);
- const done=child===target&&(inherited&mask)===mask&&(!nature||nat)&&(move===fullMoves),make=(g,fee)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+child+':'+g,species_id:child,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,move,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:childRef.name,speciesId:child,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,...(move?{requiredMoves:moveList(move)}:{}),items:[x,y],genderFee:fee,itemCost:(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0),cost:cost+fee,parents:[a.tree,b.tree]}});
- if(done&&cost+finalFee<=cap){const z=make(finalGender,finalFee),k=z.used;const old=complete.get(k);if(!old||z.cost<old.cost||z.cost===old.cost&&z.steps<old.steps)complete.set(k,z)}
- if(intermediate&&!done)for(const g of [0,1]){const fee=child===target?genderFees[g]:bridgeFee;if(cost+fee>cap)continue;const z=make(g,fee),k=[z.used,child,g,z.mask,z.nat,z.move].join(':');const old=best.get(k);if(!old||z.cost<old.cost)best.set(k,z)}
+ const done=child===target&&(inherited&mask)===mask&&(!nature||nat)&&(move===fullMoves),make=(g,fee,feeSource)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+child+':'+g,species_id:child,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,move,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:childRef.name,speciesId:child,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,...(move?{requiredMoves:moveList(move)}:{}),items:[x,y],genderFee:fee,genderFeeSource:feeSource,itemCost:(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0),cost:cost+fee,parents:[a.tree,b.tree]}});
+ if(done&&cost+finalFee<=cap){const z=make(finalGender,finalFee,finalChoice.source),k=z.used;const old=complete.get(k);if(!old||z.cost<old.cost||z.cost===old.cost&&z.steps<old.steps)complete.set(k,z)}
+ if(intermediate&&!done)for(const g of [0,1]){const quote=speciesGenderFee(childRef,g,costs,child===target?genderFees[g]:bridgeFee),fee=quote.fee;if(cost+fee>cap)continue;const z=make(g,fee,quote.source),k=[z.used,child,g,z.mask,z.nat,z.move].join(':');const old=best.get(k);if(!old||z.cost<old.cost)best.set(k,z)}
  }}
  for(let i=0;i<leaf.length;i++)for(let j=i+1;j<leaf.length;j++)pair(leaf[i],leaf[j],true);
  const rank=(a,b)=>b.mask.toString(2).replace(/0/g,'').length-a.mask.toString(2).replace(/0/g,'').length||Number(b.nat)-Number(a.nat)||count(b.move)-count(a.move)||a.cost-b.cost||a.used-b.used;
@@ -272,6 +286,6 @@ function setEvolutionEstimate(project,value){
  const cash=checked(value);if(!Number.isSafeInteger(cash)||cash>1e9)throw Error('Enter a whole Pokéyen estimate');
  return {...project,evolutionCashEstimate:cash};
 }
-return {treeMoves,closeBlockedProject,recoveryGoal,projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
+return {genderFeeReference,speciesGenderFee,treeMoves,closeBlockedProject,recoveryGoal,projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
