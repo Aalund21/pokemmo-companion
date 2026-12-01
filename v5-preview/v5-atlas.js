@@ -1018,6 +1018,41 @@ function visualPackRecords(routes,maps,manifest,owner,keys,makeId,confirmed){
  return records;
 }
 
-return {visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// A square-pixel candidate is a dimension-based hint, not verified scale or geometry.
+function visualGridCandidates(m,T){
+ const v=validateVisualReference(m);if(!v)throw Error('Choose a privately imported original source panel');
+ const out=[];
+ for(let pixels=4;pixels<=64;pixels++){
+  if(m.width%pixels||m.height%pixels)continue;
+  const cols=m.width/pixels,rows=m.height/pixels;
+  try{T.create(cols,rows)}catch{continue}
+  out.push({pixels,cols,rows,tiles:cols*rows,preferred:pixels===16});
+ }
+ return out.sort((a,b)=>Number(b.preferred)-Number(a.preferred)||Math.abs(a.pixels-16)-Math.abs(b.pixels-16)||a.pixels-b.pixels);
+}
+function visualGridPreview(m,input,T){
+ const v=validateVisualReference(m);if(!v||m.reconstruction||m.candidateEvidence)throw Error('Choose an unmodified private visual panel');
+ const cols=Number(input.cols),rows=Number(input.rows);
+ T.create(cols,rows);
+ const tileWidth=m.width/cols,tileHeight=m.height/rows;
+ if(tileWidth<2||tileHeight<2||tileWidth>128||tileHeight>128||Math.abs(tileWidth/tileHeight-1)>.025)throw Error('Grid must represent approximately square tiles across the entire source image');
+ return {key:JSON.stringify([m.id,v.key,m.width,m.height,m.tileGrid?.revision??null,cols,rows]),cols,rows,tileWidth,tileHeight,exactPixels:Number.isInteger(tileWidth)&&tileWidth===tileHeight};
+}
+function applyVisualGrid(m,preview,input,T){
+ if(input.confirmed!==true||typeof input.revision!=='string'||!input.revision||input.revision.length>120||typeof input.note!=='string'||!input.note.trim()||input.note.length>300)throw Error('Confirm full-image grid alignment and record evidence');
+ if(m.tileGrid)throw Error('Existing tile grid will not be overwritten');
+ const p=visualGridPreview(m,preview,T);
+ if(p.key!==preview.key)throw Error('Grid preview changed');
+ return {...m,tileGrid:{...T.create(p.cols,p.rows),revision:input.revision},visualCalibration:{referenceKey:m.visualReference.key,revision:input.revision,cols:p.cols,rows:p.rows,note:input.note.trim()}};
+}
+function validateVisualCalibration(m,T){
+ const c=m.visualCalibration;if(c===undefined)return null;
+ const v=validateVisualReference(m);
+ if(!v||!c||c.referenceKey!==v.key||typeof c.revision!=='string'||!c.revision||c.revision.length>120||typeof c.note!=='string'||!c.note.trim()||c.note.length>300)throw Error('Invalid visual calibration record');
+ visualGridPreview({...m,tileGrid:undefined},{cols:c.cols,rows:c.rows},T);
+ return {...c,current:m.tileGrid?.revision===c.revision&&m.tileGrid.cols===c.cols&&m.tileGrid.rows===c.rows};
+}
+
+return {visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
