@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:safari-zone",
+  "region": "Hoenn",
+  "name": "Safari Zone",
+  "source": {
+    "title": "Safari Zone — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Hoenn)",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data from owner PDF; independently phrased notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Hoenn)",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 121",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source describes 500 Pokeyen admission, 30 Safari Balls, 600 steps and Pokéblock Case requirement; confirm in PokeMMO before applying limits. Six encounter sectors: North, Northeast, Northwest, South, Southeast, Southwest. Surf listed as navigation utility, not a universal entry requirement. Official local encounter export primary."
+  ],
+  "coverage": {
+    "items": "No item table in complete source",
+    "trainers": "No trainer table in complete source",
+    "encounters": "Six named source tables"
+  },
+  "layoutReferences": [
+    "North Area",
+    "Northeast Area",
+    "Northwest Area",
+    "South Area",
+    "Southeast Area",
+    "Southwest Area"
+  ]
+}

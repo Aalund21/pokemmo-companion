@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Selected factual data, independently worded; no artwork. Owner PDF cross-reference reviewed; existing objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -69,10 +69,15 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Elevated solar-panel roads; Volkner at Vista Lighthouse before gym. Eighth gym Electric type, Beacon Badge. Market vendor awards Effort Ribbon to max-EV Pokémon; gym battle data not on this page."
+    "Elevated solar-panel roads; Volkner at Vista Lighthouse before gym. Eighth gym Electric type, Beacon Badge. Market vendor awards Effort Ribbon to max-EV Pokémon; gym battle data not on this page.",
+    "Owner PDF from Vista Lighthouse redirects here and confirms all four existing pickups. Elevator and observation deck in far SE; Volkner first visit prerequisite. No separate duplicate item objectives."
   ],
   "coverage": {
     "items": "Four listed rows",
     "trainers": "No battle table; gym leader reference only"
-  }
+  },
+  "layoutReferences": [
+    "Vista Lighthouse — elevator",
+    "Vista Lighthouse — observation deck"
+  ]
 }

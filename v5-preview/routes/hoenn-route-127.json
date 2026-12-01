@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "changes": "Selected factual entries; independent location summaries; no artwork. Owner PDF cross-reference reviewed; existing objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -40,13 +40,26 @@
       ]
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "heart-scale-underwater",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Rock near first dive point",
+      "quantity": null,
+      "requires": [
+        "Dive"
+      ],
+      "floor": "Underwater"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
-    "Water route with separate underwater mapping required where applicable. Item and trainer tables inaccessible; no invented Dive portals."
+    "Water route with separate underwater mapping required where applicable. Item and trainer tables inaccessible; no invented Dive portals.",
+    "Underwater cross-source confirms first dive-point Heart Scale; exact tile not established."
   ],
   "coverage": {
-    "items": "Partial source review; fixed item table unavailable",
+    "items": "Partial: one hidden pickup confirmed from Underwater PDF; remaining route-specific table pending",
     "trainers": "Partial source review; trainer roster unavailable"
   }
 }

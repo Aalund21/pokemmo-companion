@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:spear-pillar",
+  "region": "Sinnoh",
+  "name": "Spear Pillar",
+  "source": {
+    "title": "Spear Pillar — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Spear_Pillar",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data from owner PDF; independently phrased notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Spear_Pillar",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mt. Coronet",
+      "direction": "summit approach",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:spear-pillar:galactic-grunt-1",
+      "name": "Galactic Grunt 1",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 1720,
+      "rematchListed": false,
+      "teamStatus": "Sprite species unresolved",
+      "rewardStatus": "Source-listed initial payout"
+    },
+    {
+      "id": "npc:sinnoh:spear-pillar:galactic-grunt-2",
+      "name": "Galactic Grunt 2",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 1640,
+      "rematchListed": false,
+      "teamStatus": "Sprite species unresolved",
+      "rewardStatus": "Source-listed initial payout"
+    },
+    {
+      "id": "npc:sinnoh:spear-pillar:commander-mars",
+      "name": "Commander Mars",
+      "team": [
+        {
+          "species": "Yanmega",
+          "level": 42,
+          "moves": [
+            "Bug Buzz",
+            "Aerial Ace",
+            "Giga Drain",
+            "AncientPower"
+          ],
+          "ability": "Speed Boost",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Porygon2",
+          "level": 43,
+          "moves": [
+            "Ice Beam",
+            "Recover",
+            "Thunderbolt",
+            "Hyper Beam"
+          ],
+          "ability": "Trace",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Purugly",
+          "level": 45,
+          "moves": [
+            "Fake Out",
+            "U-turn",
+            "Water Pulse",
+            "Body Slam"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 3600,
+      "rematchListed": false,
+      "teamStatus": "Named species and levels from owner PDF; gameplay verification pending",
+      "rewardStatus": "Source-listed initial payout",
+      "note": "Multi battle with Jupiter; Barry partners player",
+      "battleGroup": "mars-jupiter"
+    },
+    {
+      "id": "npc:sinnoh:spear-pillar:commander-jupiter",
+      "name": "Commander Jupiter",
+      "team": [
+        {
+          "species": "Gastrodon",
+          "level": 43,
+          "moves": [
+            "Muddy Water",
+            "Ice Beam",
+            "Recover",
+            "Earth Power"
+          ],
+          "ability": "Storm Drain",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Golbat",
+          "level": 42,
+          "moves": [
+            "Acrobatics",
+            "U-turn",
+            "Shadow Ball",
+            "Giga Drain"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Flying Gem"
+        },
+        {
+          "species": "Skuntank",
+          "level": 45,
+          "moves": [
+            "Night Slash",
+            "Poison Jab",
+            "Dig",
+            "Flamethrower"
+          ],
+          "ability": "Aftermath",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 3600,
+      "rematchListed": false,
+      "teamStatus": "Named species and levels from owner PDF; gameplay verification pending",
+      "rewardStatus": "Source-listed initial payout",
+      "note": "Same multi battle as Mars; reward behavior unverified",
+      "battleGroup": "mars-jupiter"
+    }
+  ],
+  "navigationNotes": [
+    "Two grunt cards and one multi battle with two named commander roster records. Do not assume separate completion events or additive payout for commanders. Jupiter's third battle heading refers to Stark Mountain, not a third Spear Pillar battle."
+  ],
+  "coverage": {
+    "items": "No item table",
+    "trainers": "Four trainer roster records representing three encounters; combined battle integration pending"
+  }
+}

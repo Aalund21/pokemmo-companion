@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Owner PDF cross-reference reviewed; existing objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -34,12 +34,316 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:pokemon-league:rival-barry",
+      "name": "Rival Barry",
+      "team": [
+        {
+          "species": "Staraptor",
+          "level": 49
+        },
+        {
+          "species": "Heracross",
+          "level": 48
+        },
+        {
+          "species": "Floatzel",
+          "level": 47
+        },
+        {
+          "species": "Rapidash",
+          "level": 47
+        },
+        {
+          "species": "Snorlax",
+          "level": 49
+        },
+        {
+          "species": "Torterra",
+          "level": 50
+        }
+      ],
+      "listedReward": 5000,
+      "rematchListed": false,
+      "teamStatus": "Three first-visit species/level variants; source moves remain to transcribe",
+      "rewardStatus": "Source-listed initial payout",
+      "teamVariants": [
+        {
+          "starter": "Piplup",
+          "species": [
+            "Staraptor",
+            "Heracross",
+            "Floatzel",
+            "Rapidash",
+            "Snorlax",
+            "Torterra"
+          ],
+          "team": [
+            {
+              "species": "Staraptor",
+              "level": 49
+            },
+            {
+              "species": "Heracross",
+              "level": 48
+            },
+            {
+              "species": "Floatzel",
+              "level": 47
+            },
+            {
+              "species": "Rapidash",
+              "level": 47
+            },
+            {
+              "species": "Snorlax",
+              "level": 49
+            },
+            {
+              "species": "Torterra",
+              "level": 50
+            }
+          ]
+        },
+        {
+          "starter": "Turtwig",
+          "species": [
+            "Staraptor",
+            "Heracross",
+            "Floatzel",
+            "Roserade",
+            "Snorlax",
+            "Infernape"
+          ],
+          "team": [
+            {
+              "species": "Staraptor",
+              "level": 49
+            },
+            {
+              "species": "Heracross",
+              "level": 48
+            },
+            {
+              "species": "Floatzel",
+              "level": 47
+            },
+            {
+              "species": "Roserade",
+              "level": 47
+            },
+            {
+              "species": "Snorlax",
+              "level": 49
+            },
+            {
+              "species": "Infernape",
+              "level": 50
+            }
+          ]
+        },
+        {
+          "starter": "Chimchar",
+          "species": [
+            "Staraptor",
+            "Heracross",
+            "Rapidash",
+            "Roserade",
+            "Snorlax",
+            "Empoleon"
+          ],
+          "team": [
+            {
+              "species": "Staraptor",
+              "level": 49
+            },
+            {
+              "species": "Heracross",
+              "level": 48
+            },
+            {
+              "species": "Rapidash",
+              "level": 47
+            },
+            {
+              "species": "Roserade",
+              "level": 47
+            },
+            {
+              "species": "Snorlax",
+              "level": 49
+            },
+            {
+              "species": "Empoleon",
+              "level": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc:sinnoh:pokemon-league:elite-four-aaron",
+      "name": "Elite Four Aaron",
+      "team": [
+        {
+          "species": "Vespiquen",
+          "level": 53
+        },
+        {
+          "species": "Heracross",
+          "level": 53
+        },
+        {
+          "species": "Scizor",
+          "level": 52
+        },
+        {
+          "species": "Drapion",
+          "level": 54
+        },
+        {
+          "species": "Yanmega",
+          "level": 52
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
+      "rewardStatus": "Source-listed initial payout"
+    },
+    {
+      "id": "npc:sinnoh:pokemon-league:elite-four-bertha",
+      "name": "Elite Four Bertha",
+      "team": [
+        {
+          "species": "Hippowdon",
+          "level": 53
+        },
+        {
+          "species": "Golem",
+          "level": 52
+        },
+        {
+          "species": "Gliscor",
+          "level": 53
+        },
+        {
+          "species": "Rhyperior",
+          "level": 54
+        },
+        {
+          "species": "Whiscash",
+          "level": 52
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
+      "rewardStatus": "Source-listed initial payout"
+    },
+    {
+      "id": "npc:sinnoh:pokemon-league:elite-four-flint",
+      "name": "Elite Four Flint",
+      "team": [
+        {
+          "species": "Infernape",
+          "level": 53
+        },
+        {
+          "species": "Houndoom",
+          "level": 52
+        },
+        {
+          "species": "Magmortar",
+          "level": 54
+        },
+        {
+          "species": "Rapidash",
+          "level": 52
+        },
+        {
+          "species": "Flareon",
+          "level": 53
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
+      "rewardStatus": "Source-listed initial payout"
+    },
+    {
+      "id": "npc:sinnoh:pokemon-league:elite-four-lucian",
+      "name": "Elite Four Lucian",
+      "team": [
+        {
+          "species": "Gallade",
+          "level": 54
+        },
+        {
+          "species": "Bronzong",
+          "level": 52
+        },
+        {
+          "species": "Alakazam",
+          "level": 53
+        },
+        {
+          "species": "Mr. Mime",
+          "level": 52
+        },
+        {
+          "species": "Espeon",
+          "level": 53
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
+      "rewardStatus": "Source-listed initial payout"
+    },
+    {
+      "id": "npc:sinnoh:pokemon-league:champion-cynthia",
+      "name": "Champion Cynthia",
+      "team": [
+        {
+          "species": "Spiritomb",
+          "level": 54
+        },
+        {
+          "species": "Roserade",
+          "level": 54
+        },
+        {
+          "species": "Milotic",
+          "level": 54
+        },
+        {
+          "species": "Togekiss",
+          "level": 55
+        },
+        {
+          "species": "Lucario",
+          "level": 55
+        },
+        {
+          "species": "Garchomp",
+          "level": 56
+        }
+      ],
+      "listedReward": 36960,
+      "rematchListed": true,
+      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
+      "rewardStatus": "Source-listed initial payout",
+      "note": "Source also lists 3500 Battle Points"
+    }
+  ],
   "navigationNotes": [
-    "First approach to Elite Four door triggers Barry battle. Source shows starter-specific rosters; only Piplup branch fully visible in current excerpt; await remaining branches rather than create incomplete rival objective. Eight badges required. Ribbon per Pokémon separate."
+    "First approach to Elite Four door triggers Barry battle; three starter-specific variants. Eight Sinnoh badges required; Elite Four challenged in order then Cynthia. Champion Ribbon per Hall of Fame Pokémon separate from fixed loot. Rematch rosters linked, not included; do not infer reset or team selection beyond source."
   ],
   "coverage": {
-    "items": "One hidden pickup",
-    "trainers": "Barry and Elite Four full tables pending"
+    "items": "Existing Sky Plate confirmed; ribbon is event award",
+    "trainers": "Barry and five League roster records; full species and levels, moves/items pending",
+    "encounters": "Source surfing and fishing; official export primary"
   }
 }

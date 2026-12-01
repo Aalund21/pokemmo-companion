@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Owner PDF cross-reference reviewed; existing objective IDs preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -120,13 +120,43 @@
       "rematchListed": true,
       "teamStatus": "Source-listed species and levels where visible; game verification pending",
       "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+    },
+    {
+      "id": "npc:unova:pokemon-league:elite-four-caitlin",
+      "name": "Elite Four Caitlin",
+      "team": [
+        {
+          "species": "Sigilyph",
+          "level": 48
+        },
+        {
+          "species": "Musharna",
+          "level": 48
+        },
+        {
+          "species": "Metagross",
+          "level": 49
+        },
+        {
+          "species": "Reuniclus",
+          "level": 49
+        },
+        {
+          "species": "Gothitelle",
+          "level": 50
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": true,
+      "teamStatus": "First-battle species/levels; moves and held items pending",
+      "rewardStatus": "Source-listed initial payout"
     }
   ],
   "navigationNotes": [
-    "Eight badges and Route 10 gates precede Victory Road. Four Elite Four doors in order Shauntal, Grimsley, Caitlin, Marshal; first story continues at N's Castle. Caitlin and Alder named in source; incomplete roster details not fabricated. Ribbon per Pokémon, not fixed pickup."
+    "Eight badges and Route 10 gates precede Victory Road. Four Elite Four doors in order Shauntal, Grimsley, Caitlin, Marshal; first story continues at N's Castle. Source states Alder only battleable after the story; his team is linked separately, not in PDF. Rematch teams selected independently per member. Champion Ribbon per Pokémon separate."
   ],
   "coverage": {
     "items": "No fixed pickup in reviewed table",
-    "trainers": "Three complete named first-battle species/level rosters; Caitlin/Alder, moves and rematches pending"
+    "trainers": "All four initial Elite Four species/level rosters; Alder rematch link only; detailed moves/held items pending"
   }
 }

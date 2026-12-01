@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:distortion-world",
+  "region": "Sinnoh",
+  "name": "Distortion World",
+  "source": {
+    "title": "Distortion World — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Distortion_World",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data from owner PDF; independently phrased notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Distortion_World",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Complete source stub describes Giratina's home; no sourced entrance, route graph, capture availability or trainer table. Story implementation and exact entry/exit need gameplay evidence."
+  ],
+  "coverage": {
+    "items": "No table in complete source stub",
+    "trainers": "No table in complete source stub"
+  }
+}

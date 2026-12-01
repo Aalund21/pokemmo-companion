@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:underwater",
+  "region": "Hoenn",
+  "name": "Underwater",
+  "source": {
+    "title": "Underwater — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Underwater",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data from owner PDF; independently phrased notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Underwater",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 105",
+      "direction": "Dive sector",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Route 124",
+      "direction": "Dive sector",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Route 125",
+      "direction": "Dive sector",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Route 126",
+      "direction": "Dive sector",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Route 127",
+      "direction": "Dive sector",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Route 128",
+      "direction": "Dive sector",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Sootopolis City",
+      "direction": "underwater approach",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Seafloor Cavern",
+      "direction": "underwater approach",
+      "requires": [
+        "Dive"
+      ]
+    },
+    {
+      "name": "Abandoned Ship",
+      "direction": "submerged section",
+      "requires": [
+        "Dive"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Source lists dive patches on six routes and separate encounter tables for Routes 124 and 126. Underwater item descriptions substantially overlap existing route objectives; retain cross-references rather than duplicate objectives. Source Green Shard directions are self-referential; do not invent coordinates. Route 127 Heart Scale added to existing Route 127 record. Remaining ambiguous source rows need tile-level reconciliation."
+  ],
+  "coverage": {
+    "items": "Nine described pickups; Route 127 Heart Scale added separately; other rows cross-referenced or pending identity reconciliation",
+    "trainers": "No independent trainer table",
+    "encounters": "Route 124 and Route 126 tables; local official import primary"
+  },
+  "sourceItemReferences": [
+    {
+      "name": "Heart Scale",
+      "route": "127",
+      "location": "Rock near first dive point",
+      "status": "tracked in route-127"
+    },
+    {
+      "name": "Heart Scale",
+      "route": "126",
+      "location": "NW around city rock, dead-end dark spot",
+      "status": "likely existing route pickup"
+    },
+    {
+      "name": "Big Pearl",
+      "route": "126",
+      "location": "East of city exit, barren rock dark center",
+      "status": "likely existing route pickup"
+    },
+    {
+      "name": "Stardust",
+      "route": "126",
+      "location": "North of Big Pearl, clearing behind rock",
+      "status": "likely existing route pickup"
+    },
+    {
+      "name": "Green Shard",
+      "route": "126",
+      "location": "North of city entrance, underwater alcove",
+      "status": "ambiguous source directions"
+    },
+    {
+      "name": "Yellow Shard",
+      "route": "126",
+      "location": "Resurface then SW dive clearing",
+      "status": "likely existing route pickup"
+    },
+    {
+      "name": "Pearl",
+      "route": "126",
+      "location": "Same dive clearing",
+      "status": "likely existing route pickup"
+    },
+    {
+      "name": "Iron",
+      "route": "126",
+      "location": "Same dive clearing",
+      "status": "likely existing route pickup"
+    },
+    {
+      "name": "Blue Shard",
+      "route": null,
+      "location": "West from city entrance after resurfacing; beyond two trainers",
+      "status": "reconcile with existing Route 124/126 rows"
+    }
+  ]
+}

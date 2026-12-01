@@ -1,18 +1,8 @@
-# Owner PDF collection — checkpoint 0.264
+# Owner PDF collection — checkpoint 0.265
 
-**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 15 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
+**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 5 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
 
 ## Outstanding collection links (only if not previously sent)
-- [ ] [Embedded Tower](https://pokemmo.shoutwiki.com/wiki/Embedded_Tower)
-- [ ] [Safari Zone (Hoenn)](https://pokemmo.shoutwiki.com/wiki/Safari_Zone/Hoenn)
-- [ ] [Underwater](https://pokemmo.shoutwiki.com/wiki/Underwater)
-- [ ] [Poké Transfer Lab](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9_Transfer_Lab)
-- [ ] [N's Castle](https://pokemmo.shoutwiki.com/wiki/N%27s_Castle)
-- [ ] [Pokémon League (Sinnoh)](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League)
-- [ ] [Pokémon League (Unova)](https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League)
-- [ ] [Spear Pillar](https://pokemmo.shoutwiki.com/wiki/Spear_Pillar)
-- [ ] [Distortion World](https://pokemmo.shoutwiki.com/wiki/Distortion_World)
-- [ ] [Vista Lighthouse](https://pokemmo.shoutwiki.com/wiki/Vista_Lighthouse)
 - [ ] [Pal Park](https://pokemmo.shoutwiki.com/wiki/Pal_Park)
 - [ ] [Sinnoh Battle Frontier](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier)
 - [ ] [Turnback Cave](https://pokemmo.shoutwiki.com/wiki/Turnback_Cave)
@@ -20,6 +10,16 @@
 - [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
 
 ## Received — no repeat uploads
+- [x] Embedded Tower
+- [x] Safari Zone (Hoenn)
+- [x] Underwater
+- [x] Poké Transfer Lab
+- [x] N's Castle
+- [x] Pokémon League (Sinnoh)
+- [x] Pokémon League (Unova)
+- [x] Spear Pillar
+- [x] Distortion World
+- [x] Vista Lighthouse (redirected to Sunyshore City PDF)
 - [x] Victory Road (Kanto)
 - [x] Goldenrod Radio Tower
 - [x] Sky Pillar
@@ -58,6 +58,10 @@
 - [x] Glitter Lighthouse
 
 ## Independent research / in-game verification (not owner PDF requests)
+- Embedded Tower, Distortion World, Poké Transfer Lab: complete stubs; transfer function source says unusable. Verify implementation rather than request duplicates.
+- Hoenn Safari Zone: six sector headings and source-stated game rules; verify limits. Underwater: reconcile overlapping pickup identities, exact Dive links and source ambiguity.
+- Sinnoh and Unova Leagues: all initial species/levels and Barry variants recorded; moves/held items and separate rematch pools remain to transcribe; Alder roster not in supplied page.
+- Spear Pillar: commander pair is one multi battle; app grouping and payout handling require testing. N's Castle: story capture and one-time item access rules need verification. Vista Lighthouse is part of Sunyshore City.
 - Mt. Silver / Mt. Silver Cave: both supplied PDFs stop before items; overlapping encounter tables, exact base/cave separation, Red roster and weekly return unverified.
 - Great Marsh: six headings, Area 6 clipped, malformed special encounter placeholders; source omissions remain.
 - Sky Pillar / Sealed Chamber: complete stubs, missing item and trainer details; no duplicate request.

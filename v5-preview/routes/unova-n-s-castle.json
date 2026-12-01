@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "id": "unova:n-s-castle",
+  "region": "Unova",
+  "name": "N's Castle",
+  "source": {
+    "title": "N's Castle — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Factual reference data from owner PDF; independently phrased notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Pokémon League",
+      "direction": "story transfer",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hyper-potion-2f",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Right room",
+      "quantity": null,
+      "requires": null,
+      "floor": "2F"
+    },
+    {
+      "id": "max-revive-3f",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Center room",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F"
+    },
+    {
+      "id": "ultra-ball-3f",
+      "name": "Ultra Ball",
+      "kind": "gift",
+      "location": "Gift from grunt in left room",
+      "quantity": null,
+      "requires": null,
+      "floor": "3F",
+      "note": "Source says repeatable only when no Poké Balls in bag; not a timer"
+    },
+    {
+      "id": "rare-candy-4f",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "N's room",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    },
+    {
+      "id": "hyper-potion-4f",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Center room",
+      "quantity": null,
+      "requires": null,
+      "floor": "4F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:n-s-castle:n",
+      "name": "N",
+      "team": [
+        {
+          "species": "Reshiram",
+          "level": 52,
+          "moves": [
+            "Fusion Fire",
+            "Dragon Pulse",
+            "Roost",
+            "Psychic"
+          ],
+          "ability": "Turboblaze",
+          "heldItem": null
+        },
+        {
+          "species": "Zoroark",
+          "level": 51,
+          "moves": [
+            "Night Daze",
+            "Flamethrower",
+            "Focus Blast",
+            "U-turn"
+          ],
+          "ability": "Illusion",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Klinklang",
+          "level": 51,
+          "moves": [
+            "Gear Grind",
+            "Thunderbolt",
+            "Shift Gear",
+            "Magnet Rise"
+          ],
+          "ability": "Plus",
+          "heldItem": "Metal Coat"
+        },
+        {
+          "species": "Archeops",
+          "level": 50,
+          "moves": [
+            "Stone Edge",
+            "Acrobatics",
+            "Earthquake",
+            "U-turn"
+          ],
+          "ability": "Defeatist",
+          "heldItem": "Flying Gem"
+        },
+        {
+          "species": "Carracosta",
+          "level": 50,
+          "moves": [
+            "Stone Edge",
+            "Aqua Jet",
+            "Waterfall",
+            "Earthquake"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Vanilluxe",
+          "level": 50,
+          "moves": [
+            "Blizzard",
+            "Flash Cannon",
+            "Water Pulse",
+            "Ice Shard"
+          ],
+          "ability": "Snow Warning",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 0,
+      "rematchListed": false,
+      "teamStatus": "Named roster with moves, abilities and held items",
+      "rewardStatus": "Source-listed initial payout",
+      "note": "Zoroark disguised as Archeops in source"
+    },
+    {
+      "id": "npc:unova:n-s-castle:team-plasma-leader-ghetsis",
+      "name": "Team Plasma Leader Ghetsis",
+      "team": [
+        {
+          "species": "Eelektross",
+          "level": 51,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Flamethrower",
+            "Acrobatics"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Life Orb"
+        },
+        {
+          "species": "Hydreigon",
+          "level": 52,
+          "moves": [
+            "Dragon Pulse",
+            "Surf",
+            "Fire Blast",
+            "Focus Blast"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Lum Berry"
+        },
+        {
+          "species": "Bisharp",
+          "level": 51,
+          "moves": [
+            "Sucker Punch",
+            "Stone Edge",
+            "Iron Head",
+            "Brick Break"
+          ],
+          "ability": "Defiant",
+          "heldItem": "Muscle Band"
+        },
+        {
+          "species": "Cofagrigus",
+          "level": 51,
+          "moves": [
+            "Hex",
+            "Psychic",
+            "Rest",
+            "Will-O-Wisp"
+          ],
+          "ability": "Mummy",
+          "heldItem": "Chesto Berry"
+        },
+        {
+          "species": "Seismitoad",
+          "level": 51,
+          "moves": [
+            "Muddy Water",
+            "Earthquake",
+            "Power Whip",
+            "Sludge Wave"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Rindo Berry"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 51,
+          "moves": [
+            "Head Charge",
+            "Wild Charge",
+            "Earthquake",
+            "Swords Dance"
+          ],
+          "ability": "Sap Sipper",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 31200,
+      "rematchListed": false,
+      "teamStatus": "Named roster with moves, abilities and held items",
+      "rewardStatus": "Source-listed initial payout",
+      "note": "Source also lists 3500 Battle Points"
+    }
+  ],
+  "navigationNotes": [
+    "Source warns castle becomes inaccessible after Ghetsis; collect items before final battle. Anthea healing on 2F; PC on 3F; grunt return shuttle during story. Source describes mandatory temporary Zekrom capture, level 52, before N; does not persist as ordinary ownership. Capture is separate from trainer battle count."
+  ],
+  "coverage": {
+    "items": "Five source-listed pickups/gift; missability and conditional gift flagged",
+    "trainers": "Two named trainer cards; separate story encounter reference"
+  },
+  "storyEncounters": [
+    {
+      "species": "Zekrom",
+      "level": 52,
+      "moves": [
+        "Fusion Bolt",
+        "Dragon Claw",
+        "Crunch",
+        "Volt Switch"
+      ],
+      "ability": "Teravolt",
+      "heldItem": null,
+      "note": "Story encounter, retry after faint per source; not a persistent capture objective"
+    }
+  ]
+}
