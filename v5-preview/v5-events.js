@@ -24,5 +24,16 @@ function status(r,now=Date.now()){return r.endedAt?'Reported ended':r.expiresAt=
 function raid(input,now=Date.now()){if(input.confirmed!==true||!REGIONS.includes(input.region))throw Error('Confirm the raid outcome');const at=time(input.at,now),rewardHours=optional(input.rewardHours,.25,8760),captureHours=optional(input.captureHours,.25,8760);return {boss:text(input.boss,100),region:input.region,area:text(input.area,120),at,rewardHours,captureHours,rewardAt:rewardHours===null?null:at+rewardHours*H,captureAt:captureHours===null?null:at+captureHours*H,source:'user-entered outcome and intervals'}}
 function addRaid(rows,input,now=Date.now()){const r=raid(input,now);if(rows.some(x=>x.boss===r.boss&&x.region===r.region&&x.area===r.area&&x.at===r.at))throw Error('Raid outcome already recorded');if(rows.length>=500)throw Error('Raid history limit reached');return [...rows,r]}
 function raidReminders(rows){const latest=new Map();for(const r of rows){const k=JSON.stringify([r.boss,r.region,r.area]);if(!latest.has(k)||latest.get(k).at<r.at)latest.set(k,r)}return [...latest.entries()].flatMap(([k,r])=>[['rewardAt','Reward eligibility'],['captureAt','Capture eligibility']].filter(([f])=>Number.isFinite(r[f])).map(([f,label])=>({id:'reviewed-raid:'+k+':'+f+':'+r[f],name:r.boss+' — '+label+' (check in game)',at:r[f],cat:'Raids'})))}
-return {REGIONS,TYPES,victory,report,addReport,endReport,status,raid,addRaid,raidReminders};
+
+function alphaCycle(reports,now=Date.now()){
+ if(!Number.isFinite(now)||now<=0||!Array.isArray(reports)||reports.length>500)throw Error('Invalid Alpha cycle input');
+ const span=6*H,duration=75*60000,start=Math.floor(now/span)*span,end=start+span,latestStart=end-duration;
+ const recent=reports.filter(r=>r.kind==='Alpha'&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&r.observedAt>=start).sort((a,b)=>b.observedAt-a.observedAt);
+ const known=reports.filter(r=>r.kind==='Alpha'&&Number.isFinite(r.spawnAt)&&r.spawnAt>=start&&r.spawnAt<=now&&r.spawnAt<end);
+ const identities=new Map();for(const r of known){const key=JSON.stringify([r.region,r.area,r.label,r.spawnAt]);if(!identities.has(key))identities.set(key,r)}
+ const conflict=identities.size>1;
+ return {start,end,latestStart,nextCycle:end,phase:now<=latestStart?'Historical possible spawn-start interval':'Historical late-cycle interval',observations:recent.length,knownSpawnReports:known.length,distinctKnownSpawns:identities.size,conflict,latest:recent[0]||null,source:'Historical six-hour UTC cycle and 75-minute duration; not verified live',notice:'A possible start window is not a scheduled spawn. Local observations may be delayed, inaccurate or incomplete; absence of a report never proves no Alpha has spawned. No alerts are generated from this model.'};
+}
+
+return {alphaCycle,REGIONS,TYPES,victory,report,addReport,endReport,status,raid,addRaid,raidReminders};
 });
