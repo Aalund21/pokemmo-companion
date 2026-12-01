@@ -88,3 +88,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Expanded map directed connection review
 - Copy reviewed ordinary and floor passage links only after matching translated portal markers and traversable terrain. Confirm each direction separately. Verify original links remain, field requirements are preserved, stale and duplicate connections are rejected, and no route reference confirmation or special movement is copied. Browser and actual gameplay verification pending.
+
+### Expanded straight special movement recovery
+- In Expanded map connection review, review the full translated tile list of straight, state-independent ice slides and ledge jumps. Both portals, all classified intermediate tiles and complete source and draft imagery must match. Confirm the recorded direction; no reverse link or other puzzle behavior is assumed. Original links remain. Verify route behavior and original artwork with gameplay on the actual device.

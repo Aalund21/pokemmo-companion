@@ -688,6 +688,23 @@ function expansionConnectionReview(draft,maps,links,T){
   const to={col:original.col+offset.col,row:original.row+offset.row};
   let status='Ready for review',candidate=null,other=by.get(external.mapId);
   try{
+   if(f&&t&&l.from.mapId===l.to.mapId&&l.trajectory){
+    if(Object.keys(l).some(k=>!['from','to','requires','kind','note','encounter','trajectory'].includes(k)))throw Error('Unsupported trajectory metadata');
+    const m=endpoint(l.from);endpoint(l.to);const r=validateReconstruction(m);
+    if(!r||r.revision!==e[role+'Revision']||m.tileGrid.revision!==r.revision||m.region!==draft.region||m.title!==draft.title||(m.floor||'')!==(draft.floor||'')||m.tileGrid.cols!==e[role+'Cols']||m.tileGrid.rows!==e[role+'Rows']||r.calibration.tileWidth!==q.calibration.tileWidth||r.calibration.tileHeight!==q.calibration.tileHeight)throw Error('Original reconstruction changed');
+    if(!T.trajectoryValid(l,m,m)||!Array.isArray(l.requires)||l.requires.length!==0)throw Error('Original trajectory invalid');
+    const translate=p=>({col:p.col+offset.col,row:p.row+offset.row}),tiles=l.trajectory.tiles.map(p=>{
+     const dest=translate(p),si=p.row*m.tileGrid.cols+p.col,di=dest.row*g.cols+dest.col;
+     if(r.coverage[si]!==1||q.coverage[di]!==1)throw Error('Incomplete trajectory image evidence');
+     if(g.cells[di]!==p.terrain)throw Error('Trajectory terrain differs or unknown');
+     return {...dest,terrain:p.terrain};
+    });
+    const start=T.portalRef(draft,translate(l.from)),end=T.portalRef(draft,translate(l.to));
+    if(start.kind!==l.from.kind||start.label!==l.from.label||end.kind!==l.to.kind||end.label!==l.to.label)throw Error('Translated trajectory portal differs');
+    candidate={...T.specialLink(start,end,l.kind,[],l.note,l.encounter),trajectory:{...l.trajectory,revision:g.revision,tiles}};
+    if(!T.trajectoryValid(candidate,draft,draft))throw Error('Translated trajectory invalid');
+    if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
+   }else{
    if(f&&t||external.mapId===draft.id)throw Error('Internal or original-section connection; review separately');
    if(Object.keys(l).some(k=>!allowed.has(k)))throw Error('Special movement or section connection; review separately');
    if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid requirements');
@@ -702,9 +719,10 @@ function expansionConnectionReview(draft,maps,links,T){
    candidate={from:f?p:{...external},to:f?{...external}:p,requires:l.requires.slice(),...(l.passage?{passage:{...l.passage}}:{})};
    if(!T.sectionLinkValid(candidate,f?draft:n,f?n:draft))throw Error('Translated passage invalid');
    if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
+   }
   }catch(err){status=err.message}
   const key=JSON.stringify([i,l,draft.id,g.revision,to,candidate]);
-  rows.push({key,role,direction:f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
+  rows.push({key,role,direction:f&&t&&l.trajectory?'Local '+l.kind:f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
  }
  const groups=new Map();for(const x of rows)if(x.candidate&&x.status==='Ready for review'){const k=pair(x.candidate);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
  for(const list of groups.values())if(list.length>1)for(const x of list)x.status='Multiple original connections; review manually';
