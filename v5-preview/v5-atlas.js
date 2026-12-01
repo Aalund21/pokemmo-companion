@@ -420,6 +420,29 @@ function riskOverlayRuns(indices,cols,rows){
  return runs;
 }
 
-return {atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function objectiveSelection(candidates,saved=[]){
+ if(!Array.isArray(candidates)||!Array.isArray(saved)||saved.length>12||new Set(saved.map(x=>x?.id)).size!==saved.length)throw Error('Invalid objective selection');
+ const by=new Map(candidates.map(x=>[x.id,x]));
+ return saved.map(x=>{
+  if(!x||typeof x.id!=='string'||typeof x.fingerprint!=='string'||typeof x.label!=='string')throw Error('Invalid saved objective');
+  const current=by.get(x.id);
+  return {saved:x,current:current||null,status:!current?'No longer eligible':current.fingerprint!==x.fingerprint?'Changed — review again':'Ready'};
+ });
+}
+function toggleObjective(candidates,saved,id){
+ const rows=objectiveSelection(candidates,saved);
+ if(rows.some(x=>x.saved.id===id))return saved.filter(x=>x.id!==id);
+ const x=candidates.find(x=>x.id===id);if(!x||typeof x.fingerprint!=='string')throw Error('Choose a current objective');
+ if(saved.length>=12)throw Error('Select at most 12 objectives');
+ return [...saved,{id:x.id,fingerprint:x.fingerprint,label:x.label}];
+}
+function selectedObjectives(candidates,saved){
+ const rows=objectiveSelection(candidates,saved);
+ if(rows.some(x=>x.status!=='Ready'))throw Error('Remove or reselect changed or unavailable objectives before planning');
+ return rows.map(x=>x.current);
+}
+
+return {objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
