@@ -62,12 +62,13 @@
       "id": "embargo",
       "name": "TM - Embargo",
       "kind": "item",
-      "location": "East shore",
-      "quantity": null,
+      "location": "Eastern snowy shore grass, Entry area",
+      "quantity": 1,
       "requires": [
         "Surf"
       ],
-      "floor": "Entrance"
+      "floor": "Entrance",
+      "note": "Observed acquisition U-video-7 10s; exact tile uncalibrated."
     },
     {
       "id": "super",
@@ -91,10 +92,11 @@
       "id": "shiny",
       "name": "Shiny Stone",
       "kind": "item",
-      "location": "NE corner",
-      "quantity": null,
+      "location": "Raised platform on 3F ledge route",
+      "quantity": 1,
       "requires": null,
-      "floor": "3F"
+      "floor": "3F",
+      "note": "Observed acquisition U-video-8 38–43s; original source NE corner; exact tile uncalibrated."
     },
     {
       "id": "fang",
@@ -213,22 +215,22 @@
       "name": "Ace Trainer Jamie",
       "team": [
         {
-          "species": null,
+          "species": "Leavanny",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Darmanitan",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Cubchoo",
           "level": 35
         }
       ],
       "listedReward": 1960,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "All three initial species and levels observed in U-video-7; moves not transcribed",
+      "rewardStatus": "Source-listed payout consistent with observed HUD balance increase; direct payout message not transcribed",
       "floor": "Exterior",
       "requires": [
         "Surf"
@@ -264,7 +266,8 @@
           ],
           "listedReward": 2912
         }
-      ]
+      ],
+      "location": "Eastern snowy grass path in Entry area"
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-1",
@@ -277,7 +280,7 @@
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Three matching single-slot source records; observed roster group available below, individual identity mapping unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "4F"
     },
@@ -292,7 +295,7 @@
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Three matching single-slot source records; observed roster group available below, individual identity mapping unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "4F"
     },
@@ -307,7 +310,7 @@
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
+      "teamStatus": "Three matching single-slot source records; observed roster group available below, individual identity mapping unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
       "floor": "4F"
     },
@@ -316,18 +319,18 @@
       "name": "Team Plasma Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Liepard",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Liepard",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "Observed two level-33 Liepard; matched uniquely by source floor and roster size/levels; exact source position unverified",
+      "rewardStatus": "Source payout consistent with HUD balance increase",
       "floor": "4F"
     },
     {
@@ -335,22 +338,22 @@
       "name": "Team Plasma Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Scraggy",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Watchog",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Krokorok",
           "level": 32
         }
       ],
       "listedReward": 1280,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "Observed three level-32 opponents; matched uniquely by source floor and roster size/levels; exact source position unverified",
+      "rewardStatus": "1280 victory payout observed U-video-8",
       "floor": "4F"
     },
     {
@@ -424,11 +427,12 @@
   ],
   "navigationNotes": [
     "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted.",
-    "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Tower interior not reached; exact terrain and portals uncalibrated."
+    "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Tower interior not reached; exact terrain and portals uncalibrated.",
+    "Later gameplay recordings reach 1F–4F and upper platform; 5F and 6F not observed. 2F raised pillars and 3F ledge geometry need calibration. Existing source item records retained without inventing pickups."
   ],
   "coverage": {
-    "items": "Old Gateau quantity and gift location observed; remaining source-listed pickups unverified.",
-    "trainers": "Ace Trainer Jesse initial species and levels observed, move evidence recorded; other trainers and rematch rosters unverified."
+    "items": "Old Gateau, TM Embargo and Shiny Stone quantities observed; other pickups unverified.",
+    "trainers": "Jesse and Jamie initial rosters observed; five 4F battles observed, two uniquely matched to source roster patterns and three retained as unresolved individual-ID group. 6F and rematch rosters unverified."
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",
@@ -438,7 +442,13 @@
       "Dragonspiral Tower (Outside)",
       "Dragonspiral Tower (Entry)",
       "Entry bridge",
-      "Eastern shore"
+      "Eastern shore",
+      "Eastern grass path",
+      "1F",
+      "2F",
+      "3F",
+      "4F",
+      "4F upper platform"
     ],
     "observations": [
       {
@@ -496,6 +506,118 @@
         "end": 443,
         "zone": "Return after defeat",
         "note": "Defeat message followed by indoor healing-area appearance; destination HUD not verified."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 0,
+        "end": 12,
+        "zone": "Entry eastern shore",
+        "note": "Player reaches snowy grass and receives one TM Embargo; HUD Entry. Exact pickup tile not calibrated."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 30,
+        "end": 50,
+        "zone": "Eastern grass path",
+        "note": "Raised snowy shore and grass corridor, trainer approach and Ace Trainer Jamie challenge."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 50,
+        "end": 180,
+        "zone": "Ace Trainer Jamie",
+        "note": "Three level-35 opponents: Leavanny, Darmanitan, Cubchoo. All defeated; player returns to eastern shore. HUD money increases by 1960; direct payout line not transcribed."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 180,
+        "end": 305,
+        "zone": "Return Surf crossing",
+        "note": "Surf prompt and activation on eastern shore; Seel level 35 and Basculin level 36 and 34 observed in wild water encounters. No encounter probability inferred."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 305,
+        "end": 315,
+        "zone": "Tower entrance and 1F",
+        "note": "Exterior bridge and then 1F HUD; narrow green tiled paths bordered by water, staircase access."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 377,
+        "end": 390,
+        "zone": "1F to 2F",
+        "note": "1F staircase and 2F HUD observed. Second floor green tiled ground, raised sections, fallen columns, rubble and stairs."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 390,
+        "end": 520,
+        "zone": "2F pillar paths",
+        "note": "Ground and raised pillar paths traversed; Poké Ball object visible on a pillar near stairs, another upper region visible. Exact pickup identities and collision unverified. Golett observed."
+      },
+      {
+        "clip": "U-video-7",
+        "start": 515,
+        "end": 523,
+        "zone": "3F arrival",
+        "note": "3F HUD and yellow elevated platforms, broad staircase and gaps observed."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 10,
+        "end": 62,
+        "zone": "3F ledge puzzle",
+        "note": "Yellow patterned platforms on tall columns, narrow gaps and lower landings. Player crosses several elevated segments and obtains one Shiny Stone around 38–43s. Exact directed jumps not yet calibrated."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 75,
+        "end": 120,
+        "zone": "4F approach",
+        "note": "4F HUD, stair entry, elevated platforms, story figures and multiple grunts. Guide-app switches excluded from gameplay evidence."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 120,
+        "end": 165,
+        "zone": "First observed 4F battle",
+        "note": "Team Plasma Grunt with Watchog level 34; victory payout 1360 observed."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 165,
+        "end": 205,
+        "zone": "Second observed 4F battle",
+        "note": "Team Plasma Grunt with Liepard level 34; victory payout 1360 observed."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 208,
+        "end": 248,
+        "zone": "Third observed 4F battle",
+        "note": "Team Plasma Grunt with Scraggy level 34; victory followed by next approach. HUD balance consistent with 1360."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 249,
+        "end": 333,
+        "zone": "Fourth observed 4F battle",
+        "note": "Team Plasma Grunt with two Liepard level 33; HUD balance increase consistent with 1320."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 337,
+        "end": 435,
+        "zone": "Fifth observed 4F battle",
+        "note": "Team Plasma Grunt with Scraggy, Watchog and Krokorok level 32; victory payout 1280 observed."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 437,
+        "end": 458,
+        "zone": "4F upper platform",
+        "note": "Upper stairs and right-side spur visible; player traverses spur with candidate item object. No reliable pickup text or 5F HUD observed."
       }
     ],
     "transitions": [
@@ -532,6 +654,121 @@
         "status": "Surf activation and eastern landing observed; requires Surf, tiles uncalibrated",
         "requires": [
           "Surf"
+        ]
+      },
+      {
+        "from": "Eastern shore",
+        "to": "Eastern grass path",
+        "clip": "U-video-7",
+        "start": 30,
+        "end": 50,
+        "status": "Observed trainer approach; exact tiles unknown"
+      },
+      {
+        "from": "Eastern grass path",
+        "to": "Entry bridge",
+        "clip": "U-video-7",
+        "start": 188,
+        "end": 310,
+        "status": "Return Surf traversal and bridge approach observed across encounter intervals; exact tiles unknown",
+        "requires": [
+          "Surf"
+        ]
+      },
+      {
+        "from": "Entry bridge",
+        "to": "1F",
+        "clip": "U-video-7",
+        "start": 305,
+        "end": 315,
+        "status": "Exterior and interior HUD observed; exact entry tile unknown"
+      },
+      {
+        "from": "1F",
+        "to": "2F",
+        "clip": "U-video-7",
+        "start": 377,
+        "end": 390,
+        "status": "Stair approach and 2F HUD observed; exact portal tile unknown"
+      },
+      {
+        "from": "2F",
+        "to": "3F",
+        "clip": "U-video-7",
+        "start": 510,
+        "end": 523,
+        "status": "Floor labels and approach observed; exact portal tile unknown"
+      },
+      {
+        "from": "3F",
+        "to": "4F",
+        "clip": "U-video-8",
+        "start": 60,
+        "end": 83,
+        "status": "3F ledge route and 4F arrival observed across app-switch interval; exact portal tile unknown"
+      },
+      {
+        "from": "4F",
+        "to": "4F upper platform",
+        "clip": "U-video-8",
+        "start": 435,
+        "end": 458,
+        "status": "Observed ascent and right spur; exact tiles unknown"
+      }
+    ],
+    "battleGroups": [
+      {
+        "floor": "4F",
+        "label": "Three single-opponent Plasma grunts",
+        "sourceIds": [
+          "npc:unova:dragonspiral-tower:grunt-1",
+          "npc:unova:dragonspiral-tower:grunt-2",
+          "npc:unova:dragonspiral-tower:grunt-3"
+        ],
+        "identityStatus": "Observed battle order, individual source-ID matching unresolved; no additional completion objectives",
+        "battles": [
+          {
+            "order": 1,
+            "team": [
+              {
+                "species": "Watchog",
+                "level": 34
+              }
+            ],
+            "reward": 1360,
+            "rewardEvidence": "Direct victory message",
+            "clip": "U-video-8",
+            "start": 120,
+            "end": 165
+          },
+          {
+            "order": 2,
+            "team": [
+              {
+                "species": "Liepard",
+                "level": 34
+              }
+            ],
+            "reward": 1360,
+            "rewardEvidence": "Direct victory message",
+            "clip": "U-video-8",
+            "start": 165,
+            "end": 205
+          },
+          {
+            "order": 3,
+            "team": [
+              {
+                "species": "Scraggy",
+                "level": 34
+              }
+            ],
+            "reward": 1360,
+            "rewardEvidence": "Source-listed; consistent with HUD increase",
+            "clip": "U-video-8",
+            "start": 208,
+            "end": 248
+          }
         ]
       }
     ]

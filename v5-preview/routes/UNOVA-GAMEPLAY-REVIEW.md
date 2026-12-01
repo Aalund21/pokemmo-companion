@@ -55,3 +55,23 @@ U-video-6 (443s): 0–30s City and tower approach: Winter northbound snowy path,
 440–443s Return after defeat: Defeat message followed by indoor healing-area appearance; destination HUD not verified.
 
 No raw recording, personal party data or player identity retained. Interior not reached.
+
+## Dragonspiral Tower — recordings 7 and 8
+- U-video-7 0–12s: Entry eastern shore — Player reaches snowy grass and receives one TM Embargo; HUD Entry. Exact pickup tile not calibrated.
+- U-video-7 30–50s: Eastern grass path — Raised snowy shore and grass corridor, trainer approach and Ace Trainer Jamie challenge.
+- U-video-7 50–180s: Ace Trainer Jamie — Three level-35 opponents: Leavanny, Darmanitan, Cubchoo. All defeated; player returns to eastern shore. HUD money increases by 1960; direct payout line not transcribed.
+- U-video-7 180–305s: Return Surf crossing — Surf prompt and activation on eastern shore; Seel level 35 and Basculin level 36 and 34 observed in wild water encounters. No encounter probability inferred.
+- U-video-7 305–315s: Tower entrance and 1F — Exterior bridge and then 1F HUD; narrow green tiled paths bordered by water, staircase access.
+- U-video-7 377–390s: 1F to 2F — 1F staircase and 2F HUD observed. Second floor green tiled ground, raised sections, fallen columns, rubble and stairs.
+- U-video-7 390–520s: 2F pillar paths — Ground and raised pillar paths traversed; Poké Ball object visible on a pillar near stairs, another upper region visible. Exact pickup identities and collision unverified. Golett observed.
+- U-video-7 515–523s: 3F arrival — 3F HUD and yellow elevated platforms, broad staircase and gaps observed.
+- U-video-8 10–62s: 3F ledge puzzle — Yellow patterned platforms on tall columns, narrow gaps and lower landings. Player crosses several elevated segments and obtains one Shiny Stone around 38–43s. Exact directed jumps not yet calibrated.
+- U-video-8 75–120s: 4F approach — 4F HUD, stair entry, elevated platforms, story figures and multiple grunts. Guide-app switches excluded from gameplay evidence.
+- U-video-8 120–165s: First observed 4F battle — Team Plasma Grunt with Watchog level 34; victory payout 1360 observed.
+- U-video-8 165–205s: Second observed 4F battle — Team Plasma Grunt with Liepard level 34; victory payout 1360 observed.
+- U-video-8 208–248s: Third observed 4F battle — Team Plasma Grunt with Scraggy level 34; victory followed by next approach. HUD balance consistent with 1360.
+- U-video-8 249–333s: Fourth observed 4F battle — Team Plasma Grunt with two Liepard level 33; HUD balance increase consistent with 1320.
+- U-video-8 337–435s: Fifth observed 4F battle — Team Plasma Grunt with Scraggy, Watchog and Krokorok level 32; victory payout 1280 observed.
+- U-video-8 437–458s: 4F upper platform — Upper stairs and right-side spur visible; player traverses spur with candidate item object. No reliable pickup text or 5F HUD observed.
+
+Three single-slot grunts preserved as a roster group pending source-ID match. No raw media, player identity or completion flags published.
