@@ -91,3 +91,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Expanded straight special movement recovery
 - In Expanded map connection review, review the full translated tile list of straight, state-independent ice slides and ledge jumps. Both portals, all classified intermediate tiles and complete source and draft imagery must match. Confirm the recorded direction; no reverse link or other puzzle behavior is assumed. Original links remain. Verify route behavior and original artwork with gameplay on the actual device.
+
+### Expanded automatic sand-trap drops
+- In Expanded map connection review, recover an already reviewed one-way drop to the immediately lower floor. Verify translated departure and trigger when expanding the upper floor, or translated landing when expanding the lower floor. A trigger is not normal walkable terrain; encounter avoidance still excludes the drop. Incomplete trigger imagery, changed endpoints, wrong floor and unknown terrain block recovery. Existing connections remain; physical gameplay and browser verification pending.

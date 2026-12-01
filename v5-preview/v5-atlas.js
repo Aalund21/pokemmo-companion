@@ -706,7 +706,9 @@ function expansionConnectionReview(draft,maps,links,T){
     if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
    }else{
    if(f&&t||external.mapId===draft.id)throw Error('Internal or original-section connection; review separately');
-   if(Object.keys(l).some(k=>!allowed.has(k)))throw Error('Special movement or section connection; review separately');
+   const sand=l.kind==='Sand trap drop'&&l.sandDrop;
+   if(Object.keys(l).some(k=>!(sand?['from','to','requires','kind','note','encounter','sandDrop'].includes(k):allowed.has(k))))throw Error('Special movement or section connection; review separately');
+   if(sand&&(!Array.isArray(l.requires)||l.requires.length!==0))throw Error('Invalid sand trap requirements');
    if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid requirements');
    const m=endpoint(original),n=endpoint(external),r=validateReconstruction(m);
    if(!r||r.revision!==e[role+'Revision']||m.tileGrid.revision!==r.revision||m.region!==draft.region||m.title!==draft.title||(m.floor||'')!==(draft.floor||'')||m.tileGrid.cols!==e[role+'Cols']||m.tileGrid.rows!==e[role+'Rows']||r.calibration.tileWidth!==q.calibration.tileWidth||r.calibration.tileHeight!==q.calibration.tileHeight)throw Error('Original reconstruction changed');
@@ -716,13 +718,23 @@ function expansionConnectionReview(draft,maps,links,T){
    if(r.coverage[si]!==1||q.coverage[di]!==1)throw Error('Incomplete image evidence');
    if(g.cells[di]!==type||!T.canTraverse(type,new Set(T.fieldAbilities.map(x=>x.toLowerCase())))||!T.canTraverse(n.tileGrid.cells[ni],new Set(T.fieldAbilities.map(x=>x.toLowerCase()))))throw Error('Endpoint terrain differs or is not traversable');
    const p=T.portalRef(draft,to);if(p.kind!==original.kind||p.label!==original.label)throw Error('Translated portal differs');
-   candidate={from:f?p:{...external},to:f?{...external}:p,requires:l.requires.slice(),...(l.passage?{passage:{...l.passage}}:{})};
+   if(sand){
+    const trap=l.sandDrop.trap;
+    let mappedTrap={...trap};
+    if(f){
+     mappedTrap={col:trap.col+offset.col,row:trap.row+offset.row};
+     const ti=trap.row*m.tileGrid.cols+trap.col,di=mappedTrap.row*g.cols+mappedTrap.col;
+     if(r.coverage[ti]!==1||q.coverage[di]!==1)throw Error('Incomplete trap image evidence');
+     if(g.cells[di]!=='sand-trap')throw Error('Translated trap terrain differs or unknown');
+    }
+    candidate={...T.specialLink(f?p:{...external},f?{...external}:p,'Sand trap drop',[],l.note,true),sandDrop:{...l.sandDrop,trap:mappedTrap,fromRevision:f?g.revision:n.tileGrid.revision,toRevision:f?n.tileGrid.revision:g.revision}};
+   }else candidate={from:f?p:{...external},to:f?{...external}:p,requires:l.requires.slice(),...(l.passage?{passage:{...l.passage}}:{})};
    if(!T.sectionLinkValid(candidate,f?draft:n,f?n:draft))throw Error('Translated passage invalid');
    if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
    }
   }catch(err){status=err.message}
   const key=JSON.stringify([i,l,draft.id,g.revision,to,candidate]);
-  rows.push({key,role,direction:f&&t&&l.trajectory?'Local '+l.kind:f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
+  rows.push({key,role,direction:f&&t&&l.trajectory?'Local '+l.kind:l.sandDrop?(f?'Outgoing':'Incoming')+' sand trap drop':f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
  }
  const groups=new Map();for(const x of rows)if(x.candidate&&x.status==='Ready for review'){const k=pair(x.candidate);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
  for(const list of groups.values())if(list.length>1)for(const x of list)x.status='Multiple original connections; review manually';
