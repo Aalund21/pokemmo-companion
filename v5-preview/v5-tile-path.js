@@ -174,8 +174,18 @@ function reviewedSandDrop(a,b,from,to,input){
  if(!sandDropValid(l,a,b))throw Error('Review adjacent trap, safe endpoints, lower floor, direction, recording and grid revisions');
  return l;
 }
+// Recording-bound links must remain tied to the exact floor labels, timestamp window and endpoint terrain.
+function recordedWindowValid(l,a,b){
+ if(l.recordedWindow===undefined)return l.recordedEndpoints===undefined;
+ try{
+  const k=JSON.parse(l.recordedWindow),e=l.recordedEndpoints,src=l.passage||l.sandDrop;
+  if(!Array.isArray(k)||k.length!==6||k[0]!=='unova:relic-castle'||!['RC-A','RC-B'].includes(k[1])||!Number.isFinite(k[2])||!Number.isFinite(k[3])||k[3]<=k[2]||!a||!b||a.region!=='Unova'||b.region!=='Unova'||a.title!=='Relic Castle'||b.title!==a.title||a.floor!==k[4]||b.floor!==k[5]||!/^B[1-4]F$/.test(k[4])||k[5]!=='B'+(Number(k[4][1])+1)+'F'||!src||src.source!==k[1]||src.first<k[2]||src.last>k[3]||src.stateIndependent!==true||!e||!Array.isArray(e.terrain)||e.terrain.length!==2)return false;
+  const actual=[[a,l.from],[b,l.to]].map(([m,p])=>{const g=validate(m.tileGrid),q=portalRef(m,p);if(q.revision!==p.revision||q.kind!==p.kind||q.label!==p.label)throw Error('Stale endpoint');return g.cells[index(g,p)]});
+  return actual.every((x,i)=>x===e.terrain[i]&&canTraverse(x,abilitySet(fieldAbilities)));
+ }catch{return false}
+}
 function sectionLinkValid(l,a,b){
- if(!passageValid(l,a,b)||!trajectoryValid(l,a,b)||!surfaceCrossingValid(l,a,b)||!sandDropValid(l,a,b))return false;
+ if(!recordedWindowValid(l,a,b)||!passageValid(l,a,b)||!trajectoryValid(l,a,b)||!surfaceCrossingValid(l,a,b)||!sandDropValid(l,a,b))return false;
  if(!l?.section)return true;
  const s=l.section,g=a?.tileGrid,h=b?.tileGrid;
  if(!g||!h||a.id===b.id||a.region!==b.region||a.title!==b.title||(a.floor||'')!==(b.floor||'')||l.kind||l.routeReference||!Array.isArray(l.requires)||l.requires.length||!Number.isInteger(s.dx)||!Number.isInteger(s.dy)||s.dx!==l.from.col-l.to.col||s.dy!==l.from.row-l.to.row||typeof s.note!=='string'||!s.note.trim()||s.note.length>500)return false;
@@ -227,9 +237,9 @@ function multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncoun
  const adj=new Map(),mapById=new Map(maps.map(m=>[m.id,m]));let stale=0,gated=0;
  for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id||!sectionLinkValid(l,mapById.get(l.from.mapId),mapById.get(l.to.mapId))){stale++;continue}
  if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid transition requirements');
- const special=l.kind?{...specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter),...(l.trajectory?{trajectory:l.trajectory}: {}),...(l.surfaceCrossing?{surfaceCrossing:l.surfaceCrossing}:{}),...(l.sandDrop?{sandDrop:l.sandDrop}:{})}:null;
+ const special=l.kind?{...specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter),...(l.trajectory?{trajectory:l.trajectory}: {}),...(l.surfaceCrossing?{surfaceCrossing:l.surfaceCrossing}:{}),...(l.sandDrop?{sandDrop:l.sandDrop}:{}),...(l.recordedWindow?{recordedWindow:l.recordedWindow}:{})}:null;
  if((special?.requires||l.requires).some(x=>!a.m.abilities.has(x.trim().toLowerCase()))||regional&&special?.kind==='Fly'&&!unlocked.flyMaps?.includes(b.m.id)||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
- if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:l.section?'Section continuation':l.passage?.type||'Map transition',note:l.section?l.section.note:l.passage?l.passage.note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice()}})}
+ if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:l.section?'Section continuation':l.passage?.type||'Map transition',note:l.section?l.section.note:l.passage?l.passage.note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice(),...(l.passage?{passage:l.passage}:{}),...(l.recordedWindow?{recordedWindow:l.recordedWindow}:{})}})}
  return {by,offsets,size,pass,resolve,adj,stale,gated}});
  const s=resolve(from),t=resolve(to);if(!s||!t)throw Error('Choose existing start and destination tiles');
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
@@ -241,7 +251,7 @@ function multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncoun
  for(const [dx,dy,d] of dirs){if(dirs.some(x=>x[2]===type)&&type!==d)continue;const col=p.col+dx,row=p.row+dy;if(col>=0&&row>=0&&col<m.g.cols&&row<m.g.rows)visit(m,row*m.g.cols+col)}
  for(const edge of adj.get(id)||[]){const a=locate(edge.dest);visit(a.m,a.i,edge.special)}
  }
- if(prev[t.id]!==-2){const steps=[];for(let i=t.id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i],...(edge.trajectory?{trajectory:edge.trajectory}: {}),...(edge.surfaceCrossing?{surfaceCrossing:edge.surfaceCrossing}:{}),...(edge.sandDrop?{sandDrop:edge.sandDrop}:{})})}const segments=routeSegments(steps,crossings);return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps,now),validUntil:[...new Set(segments.map(s=>s.mapId))].reduce((v,id)=>earliestExpiry(v,by.get(id).expires),null)}}
+ if(prev[t.id]!==-2){const steps=[];for(let i=t.id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i],...(edge.trajectory?{trajectory:edge.trajectory}: {}),...(edge.surfaceCrossing?{surfaceCrossing:edge.surfaceCrossing}:{}),...(edge.sandDrop?{sandDrop:edge.sandDrop}:{}),...(edge.passage?{passage:edge.passage}:{}),...(edge.recordedWindow?{recordedWindow:edge.recordedWindow}:{})})}const segments=routeSegments(steps,crossings);return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps,now),validUntil:[...new Set(segments.map(s=>s.mapId))].reduce((v,id)=>earliestExpiry(v,by.get(id).expires),null)}}
  return {status:'No confirmed cross-map path',steps:[],segments:[],stale,gated};
 }
 function multiFindBatch(maps,links,from,targets,unlocked=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
