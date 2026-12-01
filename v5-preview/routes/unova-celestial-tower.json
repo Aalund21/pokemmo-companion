@@ -34,5 +34,80 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+  },
+  "gameplayEvidence": {
+    "kind": "Manually sampled gameplay recording",
+    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
+    "observations": [
+      {
+        "clip": "U-video-2",
+        "start": 0,
+        "end": 30,
+        "zone": "Entrance and 1F–2F",
+        "note": "Tower exterior, 1F circular staircase, 2F tombstones and figures."
+      },
+      {
+        "clip": "U-video-2",
+        "start": 30,
+        "end": 50,
+        "zone": "2F–3F",
+        "note": "Third floor has tombstone rows and several figures; staircase and ground route observed."
+      },
+      {
+        "clip": "U-video-2",
+        "start": 95,
+        "end": 125,
+        "zone": "4F",
+        "note": "Fourth floor staircase, tombstones and figures visible; precise collision and NPC identities unresolved."
+      },
+      {
+        "clip": "U-video-2",
+        "start": 125,
+        "end": 150,
+        "zone": "Rooftop bell",
+        "note": "Rooftop reached, bell interaction prompt visible at 135 seconds."
+      }
+    ],
+    "sections": [
+      "1F",
+      "2F",
+      "3F",
+      "4F",
+      "Rooftop"
+    ],
+    "transitions": [
+      {
+        "from": "1F",
+        "to": "2F",
+        "clip": "U-video-2",
+        "start": 15,
+        "end": 30,
+        "status": "Sequential HUD observations; portal tiles unknown"
+      },
+      {
+        "from": "2F",
+        "to": "3F",
+        "clip": "U-video-2",
+        "start": 30,
+        "end": 45,
+        "status": "Sequential HUD observations; portal tiles unknown"
+      },
+      {
+        "from": "3F",
+        "to": "4F",
+        "clip": "U-video-2",
+        "start": 45,
+        "end": 105,
+        "status": "Sequential HUD observations with battle interval; portal tiles unknown"
+      },
+      {
+        "from": "4F",
+        "to": "Rooftop",
+        "clip": "U-video-2",
+        "start": 120,
+        "end": 135,
+        "status": "Sequential HUD observations; portal tiles unknown"
+      }
+    ]
   }
 }

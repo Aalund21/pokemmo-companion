@@ -21,3 +21,6 @@ Route 8 onward, later storyline and postgame, other regions, unavailable seasona
 
 ## Evidence status
 All seven requests are candidates; receipt and verification are separate. Exact tile coordinates remain unknown until source-to-game grid calibration. No raw video, personal identifiers, or copyrighted map art are included.
+
+## First recording batch received (0.272)
+All five recordings reviewed in sampled intervals. U-001 gym route and Brycen battle captured; seven badges observed. U-005 tunnel transition and U-007 tower floor sequence observed. U-006 elevated path and approaches observed; exact tile geometry pending. U-002–004 winter terrain partially visible; exact pickups not shown. Review these clips before any request for repeat footage. Next story scene directs to Dragonspiral Tower; no additional recording required now. See UNOVA-GAMEPLAY-REVIEW.md.

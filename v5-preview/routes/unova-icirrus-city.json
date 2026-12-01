@@ -126,14 +126,225 @@
       "requires": null,
       "requirementsUnknown": true,
       "note": "Winter source listing."
+    },
+    {
+      "id": "gym-frost-breath",
+      "name": "TM - Frost Breath",
+      "kind": "gift",
+      "floor": "Gym",
+      "location": "Leader Brycen after story victory",
+      "quantity": 1,
+      "requires": null,
+      "note": "Gameplay footage U-video-5 confirms acquisition; no automatic completion."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:icirrus-city:leader-brycen",
+      "name": "Leader Brycen",
+      "floor": "Gym",
+      "location": "Northern leader platform after three ice puzzle sections",
+      "team": [
+        {
+          "species": "Walrein",
+          "level": 37,
+          "moves": [
+            "Rest"
+          ]
+        },
+        {
+          "species": "Vanilluxe",
+          "level": 38,
+          "moves": [
+            "Frost Breath",
+            "Water Pulse"
+          ]
+        },
+        {
+          "species": "Cryogonal",
+          "level": 37,
+          "moves": [
+            "Frost Breath"
+          ]
+        },
+        {
+          "species": "Dewgong",
+          "level": 37,
+          "moves": [
+            "Surf"
+          ]
+        },
+        {
+          "species": "Beartic",
+          "level": 40
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Five opponent species and levels observed in a story battle; moves partial, abilities and held items not established",
+      "rewardStatus": "Cash reward not transcribed",
+      "note": "Gameplay evidence U-video-5; one observed storyline roster, not a verified rematch roster."
+    }
+  ],
   "navigationNotes": [
-    "Source explicitly requests verification of seasonal items. Snow and puddle traversal are separate layouts."
+    "Source explicitly requests verification of seasonal items. Snow and puddle traversal are separate layouts.",
+    "Gameplay evidence: three ice puzzle sections and leader platform traversed; red switches and rotating guides visible. Exact slide directions and tile grid pending. Winter city layout observed; other seasons unverified. Story scene outside gym directs player to Dragonspiral Tower after seventh badge."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    "trainers": "Brycen story roster observed; ordinary gym trainers visible but identities and rosters not established."
+  },
+  "gameplayEvidence": {
+    "kind": "Manually sampled gameplay recording",
+    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
+    "observations": [
+      {
+        "clip": "U-video-3",
+        "start": 4,
+        "end": 16,
+        "zone": "Western cave mouth",
+        "note": "City-to-Twist Mountain tunnel and return observed."
+      },
+      {
+        "clip": "U-video-3",
+        "start": 20,
+        "end": 35,
+        "zone": "Puddles and southern tree edge",
+        "note": "Winter snowy ground, pools, raised edges and tree line visible. Hidden item identity not established."
+      },
+      {
+        "clip": "U-video-3",
+        "start": 40,
+        "end": 55,
+        "zone": "House interior",
+        "note": "Indoor room observed; no service or item identity assigned."
+      },
+      {
+        "clip": "U-video-3",
+        "start": 55,
+        "end": 75,
+        "zone": "Windmill and eastern cliff",
+        "note": "Player near house, snowy raised strips, tree boundary, windmill and bridge. Hidden pickups not demonstrated."
+      },
+      {
+        "clip": "U-video-3",
+        "start": 80,
+        "end": 120,
+        "zone": "Elevated bridge and Pokémon Center",
+        "note": "Route 8 boundary observed near 80s; city bridge and Center-side approaches later. Specific western pickups unverified."
+      },
+      {
+        "clip": "U-video-3",
+        "start": 120,
+        "end": 165,
+        "zone": "House and gym exterior",
+        "note": "Second interior view and approach to ice-decorated gym exterior."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 0,
+        "end": 24,
+        "zone": "Gym section A",
+        "note": "Entry stairs and welcome figure, ice surface, rocks, rotating curved guide and red switch; player crosses toward next section."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 24,
+        "end": 64,
+        "zone": "Gym section B",
+        "note": "Second ice room with figures on dry pads, red switch, rotating guide and staircase connection; character reaches onward stair."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 64,
+        "end": 112,
+        "zone": "Gym section C",
+        "note": "Third ice room with red switch, curved guide, rock barriers and trainer figures; north passage reached."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 112,
+        "end": 121,
+        "zone": "Leader platform",
+        "note": "Character reaches northern stairs and leader platform."
+      },
+      {
+        "clip": "U-video-5",
+        "start": 0,
+        "end": 455,
+        "zone": "Brycen battle",
+        "note": "Five opponent identities/levels visible; partial move evidence only."
+      },
+      {
+        "clip": "U-video-5",
+        "start": 455,
+        "end": 480,
+        "zone": "Badge and TM reward",
+        "note": "Seventh badge dialogue and TM Frost Breath acquisition visible."
+      },
+      {
+        "clip": "U-video-5",
+        "start": 490,
+        "end": 525,
+        "zone": "Post-battle return",
+        "note": "Blue circular exit marker visible, curved side passage and entrance area followed by exterior."
+      },
+      {
+        "clip": "U-video-5",
+        "start": 525,
+        "end": 600,
+        "zone": "Gym exterior story scene",
+        "note": "Dialogue directs player to Dragonspiral Tower; no interior footage yet."
+      }
+    ],
+    "sections": [
+      "Gym entrance",
+      "Ice section A",
+      "Ice section B",
+      "Ice section C",
+      "Brycen platform"
+    ],
+    "transitions": [
+      {
+        "from": "Gym entrance",
+        "to": "Ice section A",
+        "clip": "U-video-4",
+        "start": 0,
+        "end": 8,
+        "status": "Observed approach; exact tile sequence not calibrated"
+      },
+      {
+        "from": "Ice section A",
+        "to": "Ice section B",
+        "clip": "U-video-4",
+        "start": 20,
+        "end": 28,
+        "status": "Observed connecting passage; not a tile route"
+      },
+      {
+        "from": "Ice section B",
+        "to": "Ice section C",
+        "clip": "U-video-4",
+        "start": 60,
+        "end": 68,
+        "status": "Observed connecting stair; not a tile route"
+      },
+      {
+        "from": "Ice section C",
+        "to": "Brycen platform",
+        "clip": "U-video-4",
+        "start": 108,
+        "end": 121,
+        "status": "Observed stairs and arrival; not a tile route"
+      },
+      {
+        "from": "Brycen platform",
+        "to": "Gym entrance and exterior",
+        "clip": "U-video-5",
+        "start": 490,
+        "end": 525,
+        "status": "Post-battle return observed; exact state/tiles unknown"
+      }
+    ]
   }
 }
