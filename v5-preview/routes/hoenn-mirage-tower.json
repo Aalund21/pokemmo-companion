@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -68,5 +68,105 @@
     "2F",
     "3F",
     "4F"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Mirage Tower - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "1F",
+      "2F",
+      "3F",
+      "4F"
+    ],
+    "observations": [
+      "1F: Outer sand corridor around elevated rectangular center; openings at lower edge.",
+      "2F: Sand corridor with disturbed/cracked-looking patches and obstacles.",
+      "3F: Ring corridor with rocks, cracked-looking patches and dark opening.",
+      "4F: Raised central platform, two fossil-like sprites, central stairs, dark west opening and rock south of stairs."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 81,
+        "width": 336,
+        "height": 272,
+        "observation": "Outer sand corridor around elevated rectangular center; openings at lower edge.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "2F",
+        "pdfPage": 1,
+        "imageObject": 82,
+        "width": 336,
+        "height": 272,
+        "observation": "Sand corridor with disturbed/cracked-looking patches and obstacles.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "3F",
+        "pdfPage": 1,
+        "imageObject": 83,
+        "width": 336,
+        "height": 272,
+        "observation": "Ring corridor with rocks, cracked-looking patches and dark opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "4F",
+        "pdfPage": 1,
+        "imageObject": 84,
+        "width": 208,
+        "height": 160,
+        "observation": "Raised central platform, two fossil-like sprites, central stairs, dark west opening and rock south of stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified",
+        "landmarks": [
+          {
+            "label": "Left fossil-like object",
+            "x": 88,
+            "y": 72,
+            "kind": "item candidate"
+          },
+          {
+            "label": "Right fossil-like object",
+            "x": 120,
+            "y": 72,
+            "kind": "item candidate"
+          },
+          {
+            "label": "Central stair",
+            "x": 104,
+            "y": 103,
+            "kind": "stairs"
+          },
+          {
+            "label": "Dark western opening",
+            "x": 24,
+            "y": 72,
+            "kind": "exit candidate"
+          },
+          {
+            "label": "Rock below stair",
+            "x": 104,
+            "y": 121,
+            "kind": "obstacle candidate"
+          }
+        ]
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

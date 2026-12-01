@@ -387,3 +387,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.266
 - Final five PDFs received, all 44 original requests cleared. Four new references, six pickups and five trainer records; totals 348 areas, 2089 items/gifts, 1564 trainer records. Pal Park unavailable per source; Frontier empty stub. Four PDFs visually reviewed, 14 panels/overviews (11 Mt. Ember) with independent visual evidence and UI display. No reconstructed tile grid or raw artwork published. Added detailed trainer roster cards with local confirmed sprite, imported types, moves, abilities and held items where known. Variants/stages expandable. JS parse and structural serialization checks passed; full Node/browser/game tests pending. Main unchanged, no deployment.
+
+## Checkpoint 0.267
+- Reviewed 94 embedded visual panels across 13 existing locations; per-panel source image bounds and independent observations, plus ten image-space candidate landmarks for Mirage Tower 4F and Silph Co. 1F. No source pixels committed or game coordinates inferred. Route Library per-panel expansion and candidate diagram; trainer move cards with local imported type details. Data bundle consistency and JS syntax checks passed; browser/game tests pending. All area, item and trainer counts unchanged. Main untouched, no deployment.

@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -455,5 +455,59 @@
     "1F",
     "2F",
     "3F"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Victory Road (Kanto) - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "1F",
+      "2F",
+      "3F"
+    ],
+    "observations": [
+      "1F: Rocky ring corridor, ledges, stairs and visible NPC/item-like symbols.",
+      "2F: Long rocky passages, stepped ledges, scattered sprites and sandy areas.",
+      "3F: Long corridor around central ledge with scattered rocks, NPC/item-like symbols."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 91,
+        "width": 383,
+        "height": 352,
+        "observation": "Rocky ring corridor, ledges, stairs and visible NPC/item-like symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "2F",
+        "pdfPage": 1,
+        "imageObject": 92,
+        "width": 800,
+        "height": 335,
+        "observation": "Long rocky passages, stepped ledges, scattered sprites and sandy areas.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "3F",
+        "pdfPage": 1,
+        "imageObject": 93,
+        "width": 700,
+        "height": 340,
+        "observation": "Long corridor around central ledge with scattered rocks, NPC/item-like symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

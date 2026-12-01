@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -992,5 +992,213 @@
     "4F 3",
     "5F",
     "6F"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Mt. Coronet - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "Upper 1F 1",
+      "B1F",
+      "Upper 1F 2",
+      "Upper 1F 3",
+      "1F 1",
+      "2F",
+      "3F",
+      "Summit",
+      "1F 2",
+      "4F 1",
+      "4F 2",
+      "4F 3",
+      "5F",
+      "6F"
+    ],
+    "observations": [
+      "Upper 1F 1: Winding narrow cave passages, stairs and openings.",
+      "B1F: Large underground lake, islands and elevated rim.",
+      "Upper 1F 2: Small L-shaped cave corridor with rocks and bright opening.",
+      "Upper 1F 3: Enclosed rectangular chamber with central open floor.",
+      "1F 1: Multiple pools, winding cliffs and narrow land passages.",
+      "2F: Long cave split into alcoves, corridors and raised walkways.",
+      "3F: Looped cliffs, stairs and scattered rocks.",
+      "Summit: Outdoor stepped slopes, grass patches and paths.",
+      "1F 2: Narrow vertical cave path with layered walls and rocks.",
+      "4F 1: Large pool with waterfall, split banks and ledges.",
+      "4F 2: Small chamber with item-like sprites.",
+      "4F 3: Long horizontal corridor, scattered rocks and bright opening.",
+      "5F: Stepped cave walls and winding ascending route.",
+      "6F: Narrow ascending route with multiple stairs."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Upper 1F 1",
+        "pdfPage": 1,
+        "imageObject": 57,
+        "width": 400,
+        "height": 556,
+        "observation": "Winding narrow cave passages, stairs and openings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "B1F",
+        "pdfPage": 1,
+        "imageObject": 58,
+        "width": 400,
+        "height": 618,
+        "observation": "Large underground lake, islands and elevated rim.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "Upper 1F 2",
+        "pdfPage": 1,
+        "imageObject": 59,
+        "width": 254,
+        "height": 169,
+        "observation": "Small L-shaped cave corridor with rocks and bright opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "Upper 1F 3",
+        "pdfPage": 1,
+        "imageObject": 60,
+        "width": 288,
+        "height": 288,
+        "observation": "Enclosed rectangular chamber with central open floor.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "1F 1",
+        "pdfPage": 1,
+        "imageObject": 61,
+        "width": 400,
+        "height": 311,
+        "observation": "Multiple pools, winding cliffs and narrow land passages.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "2F",
+        "pdfPage": 1,
+        "imageObject": 62,
+        "width": 400,
+        "height": 590,
+        "observation": "Long cave split into alcoves, corridors and raised walkways.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-7",
+        "label": "3F",
+        "pdfPage": 1,
+        "imageObject": 63,
+        "width": 346,
+        "height": 225,
+        "observation": "Looped cliffs, stairs and scattered rocks.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-8",
+        "label": "Summit",
+        "pdfPage": 1,
+        "imageObject": 64,
+        "width": 400,
+        "height": 475,
+        "observation": "Outdoor stepped slopes, grass patches and paths.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-9",
+        "label": "1F 2",
+        "pdfPage": 1,
+        "imageObject": 65,
+        "width": 400,
+        "height": 615,
+        "observation": "Narrow vertical cave path with layered walls and rocks.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-10",
+        "label": "4F 1",
+        "pdfPage": 1,
+        "imageObject": 66,
+        "width": 400,
+        "height": 254,
+        "observation": "Large pool with waterfall, split banks and ledges.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-11",
+        "label": "4F 2",
+        "pdfPage": 1,
+        "imageObject": 67,
+        "width": 121,
+        "height": 93,
+        "observation": "Small chamber with item-like sprites.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-12",
+        "label": "4F 3",
+        "pdfPage": 1,
+        "imageObject": 68,
+        "width": 340,
+        "height": 151,
+        "observation": "Long horizontal corridor, scattered rocks and bright opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-13",
+        "label": "5F",
+        "pdfPage": 1,
+        "imageObject": 69,
+        "width": 343,
+        "height": 352,
+        "observation": "Stepped cave walls and winding ascending route.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-14",
+        "label": "6F",
+        "pdfPage": 1,
+        "imageObject": 70,
+        "width": 306,
+        "height": 348,
+        "observation": "Narrow ascending route with multiple stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

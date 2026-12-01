@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -1360,5 +1360,203 @@
     "Silph Co 9F",
     "Silph Co 10F",
     "Silph Co 11F"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Silph Co. - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "Silph Co 1F",
+      "Silph Co 2F",
+      "Silph Co 3F",
+      "Silph Co 4F",
+      "Silph Co 5F",
+      "Silph Co 6F",
+      "Silph Co 7F",
+      "Silph Co 8F",
+      "Silph Co 9F",
+      "Silph Co 10F",
+      "Silph Co 11F"
+    ],
+    "observations": [
+      "Silph Co 1F: Lobby with central double fountain, counter, seating, elevator-like door and NE stairs.",
+      "Silph Co 2F: Long corridor, partitioned offices, stairs and circular pad symbols.",
+      "Silph Co 3F: Partitioned rooms and corridor, pad symbols.",
+      "Silph Co 4F: Storage crates, office partitions and corridor.",
+      "Silph Co 5F: Interior ring corridor, plants and storage.",
+      "Silph Co 6F: Central office, peripheral corridor, plants and pad symbols.",
+      "Silph Co 7F: Multiple isolated offices, narrow corridors, stairs.",
+      "Silph Co 8F: Partitioned office wings and long right corridor.",
+      "Silph Co 9F: Divided offices, stairs, pad symbols and lower storage.",
+      "Silph Co 10F: Narrow vertical floor with storage and partitioned rooms.",
+      "Silph Co 11F: Upper corridor and central executive room."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Silph Co 1F",
+        "pdfPage": 1,
+        "imageObject": 127,
+        "width": 400,
+        "height": 242,
+        "observation": "Lobby with central double fountain, counter, seating, elevator-like door and NE stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified",
+        "landmarks": [
+          {
+            "label": "South entrance",
+            "x": 100,
+            "y": 233,
+            "kind": "exit candidate"
+          },
+          {
+            "label": "NE stairs",
+            "x": 358,
+            "y": 43,
+            "kind": "stairs"
+          },
+          {
+            "label": "North door",
+            "x": 247,
+            "y": 49,
+            "kind": "door candidate"
+          },
+          {
+            "label": "Central fountain west",
+            "x": 163,
+            "y": 134,
+            "kind": "obstacle candidate"
+          },
+          {
+            "label": "Central fountain east",
+            "x": 236,
+            "y": 134,
+            "kind": "obstacle candidate"
+          }
+        ]
+      },
+      {
+        "id": "panel-2",
+        "label": "Silph Co 2F",
+        "pdfPage": 1,
+        "imageObject": 128,
+        "width": 400,
+        "height": 242,
+        "observation": "Long corridor, partitioned offices, stairs and circular pad symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "Silph Co 3F",
+        "pdfPage": 1,
+        "imageObject": 129,
+        "width": 400,
+        "height": 242,
+        "observation": "Partitioned rooms and corridor, pad symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "Silph Co 4F",
+        "pdfPage": 1,
+        "imageObject": 130,
+        "width": 400,
+        "height": 242,
+        "observation": "Storage crates, office partitions and corridor.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "Silph Co 5F",
+        "pdfPage": 1,
+        "imageObject": 131,
+        "width": 400,
+        "height": 242,
+        "observation": "Interior ring corridor, plants and storage.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "Silph Co 6F",
+        "pdfPage": 1,
+        "imageObject": 132,
+        "width": 400,
+        "height": 242,
+        "observation": "Central office, peripheral corridor, plants and pad symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-7",
+        "label": "Silph Co 7F",
+        "pdfPage": 1,
+        "imageObject": 133,
+        "width": 400,
+        "height": 242,
+        "observation": "Multiple isolated offices, narrow corridors, stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-8",
+        "label": "Silph Co 8F",
+        "pdfPage": 1,
+        "imageObject": 134,
+        "width": 400,
+        "height": 242,
+        "observation": "Partitioned office wings and long right corridor.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-9",
+        "label": "Silph Co 9F",
+        "pdfPage": 1,
+        "imageObject": 135,
+        "width": 400,
+        "height": 242,
+        "observation": "Divided offices, stairs, pad symbols and lower storage.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-10",
+        "label": "Silph Co 10F",
+        "pdfPage": 1,
+        "imageObject": 136,
+        "width": 304,
+        "height": 320,
+        "observation": "Narrow vertical floor with storage and partitioned rooms.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-11",
+        "label": "Silph Co 11F",
+        "pdfPage": 1,
+        "imageObject": 137,
+        "width": 304,
+        "height": 343,
+        "observation": "Upper corridor and central executive room.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

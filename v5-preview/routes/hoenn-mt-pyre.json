@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -540,5 +540,101 @@
     "F4",
     "F5",
     "F6"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Mt. Pyre - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6"
+    ],
+    "observations": [
+      "F1: Asymmetric floor with gravestones, stairs and two visible openings.",
+      "F2: Gravestone rows and stairs.",
+      "F3: Dense rows of gravestones, openings and dark floor symbols.",
+      "F4: Raised walls, stairs and dark openings in floor.",
+      "F5: Split elevation with stairs and gravestones.",
+      "F6: Upper corridor, dividing wall, stairs and dark floor symbols."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "F1",
+        "pdfPage": 1,
+        "imageObject": 140,
+        "width": 304,
+        "height": 304,
+        "observation": "Asymmetric floor with gravestones, stairs and two visible openings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "F2",
+        "pdfPage": 1,
+        "imageObject": 141,
+        "width": 208,
+        "height": 208,
+        "observation": "Gravestone rows and stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "F3",
+        "pdfPage": 1,
+        "imageObject": 142,
+        "width": 208,
+        "height": 208,
+        "observation": "Dense rows of gravestones, openings and dark floor symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "F4",
+        "pdfPage": 1,
+        "imageObject": 143,
+        "width": 208,
+        "height": 208,
+        "observation": "Raised walls, stairs and dark openings in floor.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "F5",
+        "pdfPage": 1,
+        "imageObject": 144,
+        "width": 208,
+        "height": 208,
+        "observation": "Split elevation with stairs and gravestones.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "F6",
+        "pdfPage": 1,
+        "imageObject": 145,
+        "width": 208,
+        "height": 208,
+        "observation": "Upper corridor, dividing wall, stairs and dark floor symbols.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

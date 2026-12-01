@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -633,5 +633,87 @@
     "B1",
     "B2",
     "B3"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Team Rocket HQ - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "1F before Team Rocket",
+      "1F after Team Rocket",
+      "B1",
+      "B2",
+      "B3"
+    ],
+    "observations": [
+      "1F before Team Rocket: Shop before takeover resolution, NPC sprites and counter.",
+      "1F after Team Rocket: Shop after story, furniture and counter; separate state.",
+      "B1: Long corridors, columns and orange patterned floor.",
+      "B2: Central generator room, perimeter corridor and equipment.",
+      "B3: Partitioned offices, central room and multiple stairs."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F before Team Rocket",
+        "pdfPage": 1,
+        "imageObject": 111,
+        "width": 160,
+        "height": 128,
+        "observation": "Shop before takeover resolution, NPC sprites and counter.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "1F after Team Rocket",
+        "pdfPage": 1,
+        "imageObject": 106,
+        "width": 176,
+        "height": 144,
+        "observation": "Shop after story, furniture and counter; separate state.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "B1",
+        "pdfPage": 1,
+        "imageObject": 112,
+        "width": 500,
+        "height": 277,
+        "observation": "Long corridors, columns and orange patterned floor.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "B2",
+        "pdfPage": 1,
+        "imageObject": 113,
+        "width": 500,
+        "height": 265,
+        "observation": "Central generator room, perimeter corridor and equipment.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "B3",
+        "pdfPage": 1,
+        "imageObject": 114,
+        "width": 500,
+        "height": 265,
+        "observation": "Partitioned offices, central room and multiple stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

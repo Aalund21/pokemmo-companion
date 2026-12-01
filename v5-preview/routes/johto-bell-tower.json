@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -270,5 +270,171 @@
     "9F",
     "10F",
     "Roof"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Bell Tower - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "1F",
+      "2F",
+      "3F",
+      "4F",
+      "5F",
+      "6F",
+      "7F",
+      "8F",
+      "9F",
+      "10F",
+      "Roof"
+    ],
+    "observations": [
+      "1F: Open wooden floor, central square shaft, stairs and columns.",
+      "2F: Central walkway with dark lattice areas on both sides.",
+      "3F: Separated raised platforms and narrow wooden crossings.",
+      "4F: Staggered platforms, short bridges and central opening.",
+      "5F: Dense wooden platform maze around shaft.",
+      "6F: Long horizontal platforms joined by narrow crossings.",
+      "7F: Several square yellow pad symbols and discontinuous platforms.",
+      "8F: Yellow pad symbols, platforms and narrow bridges.",
+      "9F: Multiple yellow pads and dense crossing network.",
+      "10F: Central narrow walkway, surrounding dark lattice and top corridor.",
+      "Roof: Roof, central ladder and raised shrine."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 129,
+        "width": 384,
+        "height": 352,
+        "observation": "Open wooden floor, central square shaft, stairs and columns.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "2F",
+        "pdfPage": 1,
+        "imageObject": 130,
+        "width": 384,
+        "height": 352,
+        "observation": "Central walkway with dark lattice areas on both sides.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "3F",
+        "pdfPage": 1,
+        "imageObject": 131,
+        "width": 384,
+        "height": 352,
+        "observation": "Separated raised platforms and narrow wooden crossings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "4F",
+        "pdfPage": 1,
+        "imageObject": 132,
+        "width": 384,
+        "height": 352,
+        "observation": "Staggered platforms, short bridges and central opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "5F",
+        "pdfPage": 1,
+        "imageObject": 133,
+        "width": 384,
+        "height": 352,
+        "observation": "Dense wooden platform maze around shaft.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "6F",
+        "pdfPage": 1,
+        "imageObject": 134,
+        "width": 384,
+        "height": 352,
+        "observation": "Long horizontal platforms joined by narrow crossings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-7",
+        "label": "7F",
+        "pdfPage": 1,
+        "imageObject": 135,
+        "width": 384,
+        "height": 352,
+        "observation": "Several square yellow pad symbols and discontinuous platforms.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-8",
+        "label": "8F",
+        "pdfPage": 1,
+        "imageObject": 136,
+        "width": 384,
+        "height": 384,
+        "observation": "Yellow pad symbols, platforms and narrow bridges.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-9",
+        "label": "9F",
+        "pdfPage": 1,
+        "imageObject": 137,
+        "width": 384,
+        "height": 384,
+        "observation": "Multiple yellow pads and dense crossing network.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-10",
+        "label": "10F",
+        "pdfPage": 1,
+        "imageObject": 138,
+        "width": 384,
+        "height": 384,
+        "observation": "Central narrow walkway, surrounding dark lattice and top corridor.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-11",
+        "label": "Roof",
+        "pdfPage": 1,
+        "imageObject": 139,
+        "width": 448,
+        "height": 574,
+        "observation": "Roof, central ladder and raised shrine.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

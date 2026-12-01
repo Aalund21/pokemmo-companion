@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -438,5 +438,87 @@
     "Captain's Office",
     "B1F East Side",
     "Underwater"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Abandoned Ship - PokeMMO Wiki(1).pdf",
+    "page": 1,
+    "panels": [
+      "1F",
+      "B1F West Side",
+      "Captain's Office",
+      "B1F East Side",
+      "Underwater"
+    ],
+    "observations": [
+      "1F: Composite cabin rooms, beds, tables, visible doors and corridors.",
+      "B1F West Side: Separate cabins and central corridor; water-filled lower room.",
+      "Captain's Office: Small office with desk, equipment and doorway.",
+      "B1F East Side: Composite cabins, furniture and visible water section.",
+      "Underwater: Two submerged chamber views; not a continuous coordinate grid."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 83,
+        "width": 431,
+        "height": 504,
+        "observation": "Composite cabin rooms, beds, tables, visible doors and corridors.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "B1F West Side",
+        "pdfPage": 1,
+        "imageObject": 84,
+        "width": 432,
+        "height": 464,
+        "observation": "Separate cabins and central corridor; water-filled lower room.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "Captain's Office",
+        "pdfPage": 1,
+        "imageObject": 85,
+        "width": 144,
+        "height": 112,
+        "observation": "Small office with desk, equipment and doorway.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "B1F East Side",
+        "pdfPage": 1,
+        "imageObject": 86,
+        "width": 704,
+        "height": 470,
+        "observation": "Composite cabins, furniture and visible water section.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "Underwater",
+        "pdfPage": 1,
+        "imageObject": 87,
+        "width": 352,
+        "height": 240,
+        "observation": "Two submerged chamber views; not a continuous coordinate grid.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

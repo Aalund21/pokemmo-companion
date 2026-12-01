@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
     "authority": "community wiki"
   },
   "map": {
@@ -270,5 +270,171 @@
     "Room 7",
     "Room 8",
     "Deepest Room"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Seafloor Cavern - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Underwater",
+      "Entrance",
+      "Room 1",
+      "Room 2",
+      "Room 3",
+      "Room 4",
+      "Room 5",
+      "Room 6",
+      "Room 7",
+      "Room 8",
+      "Deepest Room"
+    ],
+    "observations": [
+      "Underwater: Submerged rocky chamber, submarine and entrance.",
+      "Entrance: Sandy chamber with pool and cave opening.",
+      "Room 1: Winding rock corridors and narrow turns.",
+      "Room 2: Split rocky passages and several water pools.",
+      "Room 3: Central opening, rock ridges and narrow lanes.",
+      "Room 4: Three central rock formations and multiple openings.",
+      "Room 5: Water current markings and central rocky island.",
+      "Room 6: Water maze with directional current markings.",
+      "Room 7: Rock corridor surrounding central obstruction.",
+      "Room 8: Narrow chamber, central floor marking and top opening.",
+      "Deepest Room: Long stepped passage ending in broad chamber with pool."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Underwater",
+        "pdfPage": 1,
+        "imageObject": 106,
+        "width": 224,
+        "height": 144,
+        "observation": "Submerged rocky chamber, submarine and entrance.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "Entrance",
+        "pdfPage": 1,
+        "imageObject": 107,
+        "width": 320,
+        "height": 320,
+        "observation": "Sandy chamber with pool and cave opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "Room 1",
+        "pdfPage": 1,
+        "imageObject": 108,
+        "width": 320,
+        "height": 336,
+        "observation": "Winding rock corridors and narrow turns.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "Room 2",
+        "pdfPage": 1,
+        "imageObject": 109,
+        "width": 320,
+        "height": 320,
+        "observation": "Split rocky passages and several water pools.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "Room 3",
+        "pdfPage": 1,
+        "imageObject": 110,
+        "width": 288,
+        "height": 304,
+        "observation": "Central opening, rock ridges and narrow lanes.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "Room 4",
+        "pdfPage": 1,
+        "imageObject": 111,
+        "width": 288,
+        "height": 192,
+        "observation": "Three central rock formations and multiple openings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-7",
+        "label": "Room 5",
+        "pdfPage": 1,
+        "imageObject": 112,
+        "width": 384,
+        "height": 368,
+        "observation": "Water current markings and central rocky island.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-8",
+        "label": "Room 6",
+        "pdfPage": 1,
+        "imageObject": 113,
+        "width": 368,
+        "height": 400,
+        "observation": "Water maze with directional current markings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-9",
+        "label": "Room 7",
+        "pdfPage": 1,
+        "imageObject": 114,
+        "width": 256,
+        "height": 272,
+        "observation": "Rock corridor surrounding central obstruction.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-10",
+        "label": "Room 8",
+        "pdfPage": 1,
+        "imageObject": 115,
+        "width": 176,
+        "height": 224,
+        "observation": "Narrow chamber, central floor marking and top opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-11",
+        "label": "Deepest Room",
+        "pdfPage": 1,
+        "imageObject": 116,
+        "width": 432,
+        "height": 736,
+        "observation": "Long stepped passage ending in broad chamber with pool.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

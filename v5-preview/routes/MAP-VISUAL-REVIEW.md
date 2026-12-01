@@ -17,3 +17,22 @@ Checkpoint 0.266. Original 44 PDF requests complete. Earlier checkpoints mainly 
 
 ## Trainer display
 Route Library now has expandable roster cards for species, level, types from local official data, moves, ability, held item and manually linked local sprite. Source variants and stages separate. Missing fields explicit. No claim all teams complete; no automatic battle or timer changes. Browser testing pending.
+
+## Checkpoint 0.267: previous PDFs, visual batch 1
+Reviewed 94 embedded map panels in 13 areas. Every panel records source PDF, page, embedded-image object, dimensions, visible terrain/objects and unknown geometry/portals. Ten candidate landmark positions on two panels use source-image pixel coordinates only. The Route Library now expands each panel individually and displays candidate landmark diagrams without publishing map art. Move cards use exact locally imported move type where available. No automatic collision/warp inference. Earlier labels reconciled against source; Team Rocket HQ pre/post-story image order distinguished.
+
+- Hoenn / Abandoned Ship: 5 panels.
+- Johto / Bell Tower: 11 panels.
+- Johto / Goldenrod Radio Tower: 6 panels.
+- Hoenn / Mirage Tower: 4 panels.
+- Sinnoh / Mt. Coronet: 14 panels.
+- Johto / Mt. Mortar: 4 panels.
+- Hoenn / Mt. Pyre: 6 panels.
+- Hoenn / Seafloor Cavern: 11 panels.
+- Kanto / Silph Co.: 11 panels.
+- Johto / Team Rocket HQ: 5 panels.
+- Kanto / Victory Road: 3 panels.
+- Sinnoh / Victory Road: 6 panels.
+- Johto / Whirl Islands: 8 panels.
+
+Next: remaining supplied overview maps and explicit tile-grid reconstruction, validate known scale and map transitions. No repeat uploads requested.
