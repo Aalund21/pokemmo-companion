@@ -116,7 +116,7 @@ function gameplayEvidence(r){const g=r.gameplayEvidence;if(!g)return '';const ti
 function floorEvidenceOverview(r){
  const g=r.gameplayEvidence||{},v=r.visualMapEvidence||{},grids=V5Atlas.gameplayLocalGrids(r),groups=g.battleGroups||[],panels=v.panelDetails||[];
  const label=x=>typeof x==='string'&&x.trim()?x.trim():'Floor not assigned';
- const names=[...new Set([...r.items.map(x=>label(x.floor)),...r.trainers.map(x=>label(x.floor)),...grids.map(x=>label(x.floor)),...groups.map(x=>label(x.floor)),...panels.map(x=>label(x.label)),...(g.sections||[]).filter(x=>/^(?:B?\d+F|Outside|Exterior|Entrance|Entry|Roof|Rooftop)$/i.test(x))])];
+ const names=[...new Set([...r.items.map(x=>label(x.floor)),...r.trainers.map(x=>label(x.floor)),...grids.map(x=>label(x.floor)),...groups.map(x=>label(x.floor)),...panels.map(x=>label(x.label)),...(g.sections||[]).filter(x=>/^(?:B?\d+F|Outside|Exterior|Entrance|Entry|Roof|Rooftop)$/i.test(x)),...(V5Atlas.recordingFloorReview(r.id)?.coverage||[]).filter(x=>/^(?:B?\d+F)$/i.test(x.zone)).map(x=>x.zone)])];
  if(!names.length)return '';
  names.sort((a,b)=>a==='Floor not assigned'?1:b==='Floor not assigned'?-1:a.localeCompare(b,undefined,{numeric:true}));
  const list=(title,rows)=>'<h4>'+title+' ('+rows.length+')</h4>'+(rows.length?rows.map(x=>'<p>'+x+'</p>').join(''):'<small>No records assigned to this exact label; not proof of absence.</small>');
