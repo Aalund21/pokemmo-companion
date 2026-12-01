@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.310
+# Private beta — checkpoint 0.311
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -61,3 +61,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Player position review (0.310)
 - Compare up to eight samples from one recording against a reviewed map rectangle. Check batch diagnostics and purple unconfirmed outlines; locate a candidate and verify the orange outline. Confirm only against original footage. Delete a sample or edit a map before confirming and verify stale candidates are rejected. Repeated texture remains ambiguous, incomplete imagery remains insufficient. Browser and physical device tests pending.
+
+### Reconstruction coverage review (0.311)
+- Open a calibrated private reconstructed map containing fully observed, partial and missing imagery. Verify independent terrain counts, coverage layer toggle, 20×20 maximum review windows, locate/prepare scan and TXT export. Review a window and confirm no terrain changes until explicitly saved. Replace the grid and ensure stale image coverage coordinates are no longer available. Test layer preferences after navigating away. Browser/device interactions pending.
