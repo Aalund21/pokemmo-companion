@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.300
+# Private beta — checkpoint 0.301
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -31,3 +31,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Paired encrypted profile and atlas restore (0.300)
 - Export both files from one trainer while no edits are in progress. Restore the profile as a new trainer first; review screenshot counts and atlas dependency warnings. Restore matching atlas into that trainer's empty atlas. Confirm evidence remap preview, then verify item/landmark/obstacle associations and versioned movement evidence. Stale grids, absent sources, unversioned evidence and missing maps must remain unresolved. Confirm existing profiles remain untouched. Browser encryption, IndexedDB transactions and physical device transfer require testing.
+
+### Mobile atlas focus (0.301)
+- Open a map with mixed terrain and arrows. Verify grid overlay, portals, trainer paths, obstacle indicators and annotations, including after a timed obstacle expires. Toggle focused map view, verify image and normal annotation controls remain, then return to full tools. From Linked reference, jump to a species or item map search and verify advanced tools reopen. Compare response time on iPhone/iPad and PC; no measured device speedup claimed yet.
