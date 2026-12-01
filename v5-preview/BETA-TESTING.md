@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.304
+# Private beta — checkpoint 0.305
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -43,3 +43,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Multi-stop route planning (0.304)
 - Compare a 12-objective route and a multi-bed farm sweep with overlapping access tiles. Check required stops, direction, special transitions, omitted stops, final destination, encounter/trainer avoidance and regional field access. Re-run after a timed obstacle expires or terrain changes. Search diagnostics are available in plan results; reuse is limited to one synchronous plan. Measure device performance separately; no actual phone benchmark yet.
+
+### Cross-page walkthrough selection (0.305)
+- In Map atlas → Playthrough objective planner, choose stops across multiple pages and regions, then change name filters. Confirm selection stays visible, maximum 12 across all pages. Change a marker identity or mark an objective complete; verify stale selections block route calculation and old route overlay is removed. Remove/reselect changed entries. Older index-only selections require explicit reselection; no completion records are changed. Browser and device verification pending.
