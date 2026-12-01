@@ -390,3 +390,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.267
 - Reviewed 94 embedded visual panels across 13 existing locations; per-panel source image bounds and independent observations, plus ten image-space candidate landmarks for Mirage Tower 4F and Silph Co. 1F. No source pixels committed or game coordinates inferred. Route Library per-panel expansion and candidate diagram; trainer move cards with local imported type details. Data bundle consistency and JS syntax checks passed; browser/game tests pending. All area, item and trainer counts unchanged. Main untouched, no deployment.
+
+### Checkpoint 0.267a
+- Corrected an initial move-card insertion that did not take effect. Replaced the renderer directly; syntax and isolated rendering assertions passed for imported move types, missing types, missing species, held items and abilities. Full browser testing remains pending.
