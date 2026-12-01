@@ -24,8 +24,9 @@ function shopping(stock,requests,items){
  let knownCost=0,unpriced=0;const rows=[...total.values()].map(v=>{const h=have.get(v.id),owned=h?.qty??0,price=h?.price??null,buy=Math.max(0,v.required-owned),cost=buy===0?0:price===null?null:whole(buy*price,0,Number.MAX_SAFE_INTEGER);if(cost===null)unpriced++;else knownCost=whole(knownCost+cost,0,Number.MAX_SAFE_INTEGER);return {...v,name:known.get(v.id)||'#'+v.id,owned,stockKnown:!!h,price,buy,cost}});
  return {rows:rows.sort((a,b)=>a.name.localeCompare(b.name)),knownCost,unpriced,total:unpriced?null:knownCost};
 }
+function incenseNeed(t){const allowed=['Sea Incense','Lax Incense','Full Incense','Odd Incense','Rock Incense','Rose Incense','Pure Incense','Luck Incense','Wave Incense'];if(!allowed.includes(t.incenseItem)||t.items.filter(i=>i===-3).length!==1)throw Error('Invalid incense requirement');return t.incenseItem}
 function breedingNeeds(tree){
- const names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;function walk(t){if(++count>63||!t)throw Error('Invalid breeding tree');if(t.kind==='owned'||t.kind==='market')return;if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');for(const i of t.items){if(i===-2)out.push({name:'Everstone',qty:1});else if(i>=0&&i<6&&Number.isInteger(i))out.push({name:names[i],qty:1});else if(i!==-1)throw Error('Unknown breeding item')}t.parents.forEach(walk)}walk(tree);return out;
+ const names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;function walk(t){if(++count>63||!t)throw Error('Invalid breeding tree');if(t.kind==='owned'||t.kind==='market')return;if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');for(const i of t.items){if(i===-3)out.push({name:incenseNeed(t),qty:1});else if(i===-2)out.push({name:'Everstone',qty:1});else if(i>=0&&i<6&&Number.isInteger(i))out.push({name:names[i],qty:1});else if(i!==-1)throw Error('Unknown breeding item')}t.parents.forEach(walk)}walk(tree);return out;
 }
 function availableStock(stock,requests,excludeSource){
  if(!Array.isArray(stock)||!Array.isArray(requests))throw Error('Invalid shared inventory');
@@ -42,7 +43,7 @@ function remainingBreedingNeeds(project){
   if(t.kind==='owned'||t.kind==='market')return;
   if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');
   steps.add(id);
-  for(const i of t.items){if(i!==-2&&i!==-1&&(!Number.isInteger(i)||i<0||i>5))throw Error('Unknown breeding item');if(!completed.has(id)&&i!==-1)out.push({name:i===-2?'Everstone':names[i],qty:1})}
+  for(const i of t.items){if(i===-3){const name=incenseNeed(t);if(!completed.has(id))out.push({name,qty:1});continue}if(i!==-2&&i!==-1&&(!Number.isInteger(i)||i<0||i>5))throw Error('Unknown breeding item');if(!completed.has(id)&&i!==-1)out.push({name:i===-2?'Everstone':names[i],qty:1})}
   t.parents.forEach((p,i)=>walk(p,id+'.'+i));
  }
  walk(project.tree,'root');
