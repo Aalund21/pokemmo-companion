@@ -45,5 +45,31 @@
     "items": "No item table on complete supplied page; actual pickups and gifts not established",
     "trainers": "Grunts mentioned in prose but no trainer cards; battle count unknown",
     "encounters": "Seven source sections summarized; official imported encounter data remains primary"
+  },
+  "visualMapEvidence": {
+    "file": "Iron Island - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Outside"
+    ],
+    "observations": [
+      "Rocky terraces, stairs, waterside boat and entrance-like structures. Interior floors not pictured; transitions unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Outside",
+        "pdfPage": 1,
+        "imageObject": 87,
+        "width": 324,
+        "height": 252,
+        "observation": "Rocky terraces, stairs, waterside boat and entrance-like structures. Interior floors not pictured; transitions unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

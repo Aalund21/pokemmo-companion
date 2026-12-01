@@ -41,5 +41,31 @@
     "South Area",
     "Southeast Area",
     "Southwest Area"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Safari Zone (Hoenn) - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Safari Zone overview"
+    ],
+    "observations": [
+      "Small composite overview with vegetation, ponds, cliffs and paths. Individual encounter-area boundaries and exact movement unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Safari Zone overview",
+        "pdfPage": 1,
+        "imageObject": 82,
+        "width": 324,
+        "height": 216,
+        "observation": "Small composite overview with vegetation, ponds, cliffs and paths. Individual encounter-area boundaries and exact movement unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

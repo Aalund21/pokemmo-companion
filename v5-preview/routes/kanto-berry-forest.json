@@ -187,5 +187,31 @@
   "coverage": {
     "items": "17 listed rows (14 berries, Full Heal, Ether, Silver Powder); recurrence and source-label conflict flagged",
     "trainers": "No trainer table on complete page"
+  },
+  "visualMapEvidence": {
+    "file": "Berry Forest - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Forest overview"
+    ],
+    "observations": [
+      "Forest paths, pools, grass and dense tree boundaries. Hidden berries are not visible; interaction coordinates and Surf/Rock Smash access unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Forest overview",
+        "pdfPage": 1,
+        "imageObject": 64,
+        "width": 600,
+        "height": 495,
+        "observation": "Forest paths, pools, grass and dense tree boundaries. Hidden berries are not visible; interaction coordinates and Surf/Rock Smash access unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

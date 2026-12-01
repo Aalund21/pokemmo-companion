@@ -62,3 +62,6 @@ Next: continue supplied overview reviews and establish reliable tile scale befor
 
 ## Coastal route and settlement embedded image review
 - Eight exact panel references added: Hoenn Routes 105–109, Dewford Town, Celadon City and Saffron City. Source image bounds, page and object numbers match the private extraction batch. Route 106 is only 324 × 81 pixels; no confirmed movement geometry. Celadon Tea Giver screenshot and regional locator images are not floor maps and excluded. Source artwork stays private; no gameplay access, collision or warp claims.
+
+## Safari, island, forest and tower source panels
+- Eight exact embedded source references: Berry Forest, Embedded Tower, Great Marsh, Iron Island exterior, Mt. Silver exterior, Rocket Warehouse floor, Hoenn Safari Zone overview and Sky Pillar exterior. Source filenames, page, image object and dimensions recorded. Underwater PDF has no usable overhead map; Mt. Silver Cave shows an entrance illustration rather than interior geometry. Embedded Tower chamber is angled artwork for reference only. No inferred area boundaries, hidden berry coordinates, floor connections or movement mechanics. Raw artwork remains private.

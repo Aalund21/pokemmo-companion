@@ -351,5 +351,31 @@
   },
   "layoutReferences": [
     "Warehouse Floor"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Rocket Warehouse - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Warehouse Floor"
+    ],
+    "observations": [
+      "Maze-like interior with crates and direction-marked floor features; item identities, direction mechanics, trainer state and exact collisions unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Warehouse Floor",
+        "pdfPage": 1,
+        "imageObject": 98,
+        "width": 464,
+        "height": 432,
+        "observation": "Maze-like interior with crates and direction-marked floor features; item identities, direction mechanics, trainer state and exact collisions unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

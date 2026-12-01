@@ -32,5 +32,31 @@
   "coverage": {
     "items": "Complete source lacks item table",
     "trainers": "Complete source lacks trainer table"
+  },
+  "visualMapEvidence": {
+    "file": "Embedded Tower - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Chamber illustration"
+    ],
+    "observations": [
+      "Circular decorated platform, curved wall and southern approach; angled artwork is reference-only, not a verified tile grid."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Chamber illustration",
+        "pdfPage": 1,
+        "imageObject": 52,
+        "width": 304,
+        "height": 504,
+        "observation": "Circular decorated platform, curved wall and southern approach; angled artwork is reference-only, not a verified tile grid.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

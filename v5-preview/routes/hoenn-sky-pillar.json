@@ -33,5 +33,31 @@
     "items": "No table in complete source stub",
     "trainers": "No table in complete source stub",
     "encounters": "1F–5F source tables; official local import primary"
+  },
+  "visualMapEvidence": {
+    "file": "Sky Pillar - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Exterior overview"
+    ],
+    "observations": [
+      "Rocky island approach and tower entrance illustration. No interior floor geometry; bike and cracked-floor mechanics unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Exterior overview",
+        "pdfPage": 1,
+        "imageObject": 80,
+        "width": 324,
+        "height": 266,
+        "observation": "Rocky island approach and tower entrance illustration. No interior floor geometry; bike and cracked-floor mechanics unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

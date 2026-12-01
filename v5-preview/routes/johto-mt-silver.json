@@ -39,5 +39,31 @@
     "items": "Owner PDF ends before item section",
     "trainers": "No card table visible",
     "encounters": "Source repeats cave-sector headings; keep base and cave encounter identities separate"
+  },
+  "visualMapEvidence": {
+    "file": "Mt. Silver - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Exterior overview"
+    ],
+    "observations": [
+      "Cliff-bordered approach, buildings, grass, trees, water and stairs. Exterior only; separate cave entrance illustration not a floor map."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Exterior overview",
+        "pdfPage": 1,
+        "imageObject": 41,
+        "width": 512,
+        "height": 448,
+        "observation": "Cliff-bordered approach, buildings, grass, trees, water and stairs. Exterior only; separate cave entrance illustration not a floor map.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

@@ -34,5 +34,31 @@
     "items": "Owner PDF ends during Area 6 encounters; no item table visible",
     "trainers": "No table visible",
     "encounters": "Areas 1–5 visible; Area 6 partial"
+  },
+  "visualMapEvidence": {
+    "file": "Great Marsh - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Marsh overview"
+    ],
+    "observations": [
+      "Central rail-like corridor, pools, grass, wooded boundaries and paths. Area boundaries, rail access and mud mechanics unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Marsh overview",
+        "pdfPage": 1,
+        "imageObject": 49,
+        "width": 600,
+        "height": 662,
+        "observation": "Central rail-like corridor, pools, grass, wooded boundaries and paths. Area boundaries, rail access and mud mechanics unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }
