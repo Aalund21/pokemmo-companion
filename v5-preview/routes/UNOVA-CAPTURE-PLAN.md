@@ -42,3 +42,6 @@ Owner reports deleting local phone recordings. Preserve structured evidence imme
 
 ## Checkpoint 0.279
 Route Library now exports compact structured evidence for all reviewed areas or one area, plus flags missing consecutive floor connections. This is not a raw video archive or verified tile grid. Original clip retention remains uncertain; no full-area recapture requested.
+
+## Checkpoint 0.283
+Recovered 4F→5F forward passage and Dragon Fang from existing clip 8. U-009 section-level forward sequence complete; no repeat recording requested. Local surface readiness queue gives 1-based row/column spans for unknown candidate terrain, not global floor coordinates.

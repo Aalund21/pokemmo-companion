@@ -99,3 +99,6 @@ Reviewed existing U-video-8 20–62s, U-video-9 0–176s, and U-video-4 4–116s
 
 ## Checkpoint 0.281 — actual surface review
 Reopened U-video-8 24s and 36s retained frames (1112×512). Perspective-corrected and visually checked five independent surfaces. At 24s: upper central 3×1, middle central 3×1, lower central 3×1 (approximate player C1 near boundary), lower west 4×2. At 36s: Shiny Stone platform 6×2. Local image grids total 29 candidates. Distinct heights and gaps remain unresolved, no global floor origin, collision or jump links established. Exact pixel quadrilaterals recorded in the route JSON; raw media not published.
+
+## Checkpoint 0.283 — corrected final clip 8 review
+Reopened original recording 8 (458.633s), denser review at 438.6, 443.6, 448.6, 453.6 and 456.6s. Direct Dragon Fang pickup message at 448.6s on right spur. Central stair ascent 453.6s, 5F HUD and concentric ring entrance 456.6s, phone overlay excluded. Supersedes previous missed pickup/4F→5F gap. No precise tile or reverse link inferred; no recapture required.

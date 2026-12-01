@@ -103,9 +103,10 @@
       "name": "Dragon Fang",
       "kind": "item",
       "location": "NE platform",
-      "quantity": null,
+      "quantity": 1,
       "requires": null,
-      "floor": "4F"
+      "floor": "4F",
+      "note": "One Dragon Fang acquired on right-side upper platform; direct pickup message at U-video-8 448.6s. Exact tile remains uncalibrated."
     },
     {
       "id": "stardust-5a",
@@ -431,13 +432,14 @@
   ],
   "navigationNotes": [
     "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted.",
-    "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Tower interior not reached; exact terrain and portals uncalibrated.",
-    "Later gameplay recordings reach 1F–4F and upper platform; 5F and 6F not observed. 2F raised pillars and 3F ledge geometry need calibration. Existing source item records retained without inventing pickups.",
-    "Clips 9–10 cover 5F through 7F, four 6F battles, summit story and outside return. 4F→5F crossing not recorded in these clips. Next story destination Relic Castle in Desert Resort beyond Route 4. No legendary capture inferred.",
-    "3F: five distinct local surface candidates (29 tiles) rectified from 24s and 36s frames. Three separate 3×1 central strips, 4×2 lower west platform, 6×2 Shiny Stone platform. Do not flatten heights or infer jumps between surfaces."
+    "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Interior coverage is documented in subsequent recordings; exact terrain and portals uncalibrated.",
+    "Later gameplay recordings reach 1F–4F and upper platform; Subsequent recordings extend this coverage. 2F raised pillars and 3F ledge geometry need calibration. Existing source item records retained without inventing pickups.",
+    "Clips 9–10 cover 5F through 7F, four 6F battles, summit story and outside return. 4F→5F crossing recovered by denser review of clip 8 ending. Next story destination Relic Castle in Desert Resort beyond Route 4. No legendary capture inferred.",
+    "3F: five distinct local surface candidates (29 tiles) rectified from 24s and 36s frames. Three separate 3×1 central strips, 4×2 lower west platform, 6×2 Shiny Stone platform. Do not flatten heights or infer jumps between surfaces.",
+    "Denser review of clip 8 confirms Dragon Fang at 448.6s and central stairs to 5F at 453.6–456.6s. Full directed floor sequence 1F–7F now supported at section level; no exact portal tiles inferred."
   ],
   "coverage": {
-    "items": "Seven source-listed item quantities observed, including two 5F Stardust, Revive and Elixir; remaining pickups unverified.",
+    "items": "Eight source-listed item quantities observed, including Dragon Fang, two 5F Stardust, Revive and Elixir; remaining pickups unverified.",
     "trainers": "Jesse, Jamie, five 4F and four 6F battles observed; duplicate source-ID patterns retained as roster groups; rematches unverified."
   },
   "gameplayEvidence": {
@@ -625,9 +627,9 @@
       {
         "clip": "U-video-8",
         "start": 437,
-        "end": 458,
+        "end": 450,
         "zone": "4F upper platform",
-        "note": "Upper stairs and right-side spur visible; player traverses spur with candidate item object. No reliable pickup text or 5F HUD observed."
+        "note": "Upper stairs and right-side spur visible; player traverses sloping connecting path to right platform. Direct 1× Dragon Fang pickup message at 448.6s."
       },
       {
         "clip": "U-video-9",
@@ -726,6 +728,13 @@
         "end": 579,
         "zone": "Outside story continuation",
         "note": "Alder and others discuss legendary dragon and next destination; final dialogue names Relic Castle in Desert Resort past Route 4."
+      },
+      {
+        "clip": "U-video-8",
+        "start": 450,
+        "end": 457,
+        "zone": "4F to 5F staircase",
+        "note": "Player returns from right platform and climbs central staircase at 453.6s; 5F HUD and concentric ring entrance observed at 456.6s. Phone overlay begins near clip end; excluded."
       }
     ],
     "transitions": [
@@ -820,7 +829,7 @@
         "to": "4F upper platform",
         "clip": "U-video-8",
         "start": 435,
-        "end": 458,
+        "end": 450,
         "status": "Observed ascent and right spur; exact tiles unknown"
       },
       {
@@ -846,6 +855,14 @@
         "start": 425,
         "end": 450,
         "status": "Post-battle/story return observed; not an ordinary stair or reversible link"
+      },
+      {
+        "from": "4F upper platform",
+        "to": "5F",
+        "clip": "U-video-8",
+        "start": 450,
+        "end": 457,
+        "status": "Central stair ascent and 5F arrival HUD observed; exact departure and arrival tiles uncalibrated"
       }
     ],
     "battleGroups": [

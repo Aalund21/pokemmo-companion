@@ -241,6 +241,31 @@ function candidateSurfaces(routes){
  if(!Array.isArray(routes))throw Error('Invalid route collection');
  return routes.flatMap(r=>gameplayLocalGrids(r).flatMap(p=>{try{return [{routeId:r.id,region:r.region,area:r.name,...candidateRecipe(r,p.id).surface}]}catch{return []}}));
 }
+// A candidate review queue uses local coordinates only, and never marks game progress.
+function candidateReadiness(routes,maps,links,T){
+ if(!Array.isArray(maps)||!Array.isArray(links)||maps.length>2000||links.length>10000)throw Error('Invalid atlas review collection');
+ const surfaces=candidateSurfaces(routes),rows=[];
+ for(const s of surfaces){
+  const matching=maps.filter(m=>m.candidateEvidence?.routeId===s.routeId&&m.candidateEvidence?.surface?.id===s.id);
+  const row={routeId:s.routeId,surfaceId:s.id,area:s.area,floor:s.floor,label:s.label,clip:s.clip,seconds:s.seconds,cols:s.cols,rows:s.rows,tiles:s.cols*s.rows,unknown:s.cols*s.rows,classified:0,validCrossings:0,staleCrossings:0,reviewedItems:0,staleItems:0,itemCandidates:s.marks.filter(m=>m.kind==='Item object').length,status:'Not imported',mapId:null,tileSpans:[]};
+  if(!matching.length){row.tileSpans=Array.from({length:s.rows},(_,i)=>({row:i+1,from:1,to:s.cols}));rows.push(row);continue}
+  if(matching.length!==1){row.status='Duplicate drafts — review';rows.push(row);continue}
+  const m=matching[0];row.mapId=m.id;
+  try{const q=validateCandidateMap(m),g=T.validate(m.tileGrid);
+   if(g.revision!==q.revision){row.status='Grid revision changed';rows.push(row);continue}
+   const current=candidateSurface(q.surface),source=candidateSurface(s);
+   if(JSON.stringify(current)!==JSON.stringify(source)){row.status='Source recipe changed';rows.push(row);continue}
+   row.unknown=g.cells.filter(t=>t==='unknown').length;row.classified=g.cells.length-row.unknown;
+   for(let i=0;i<g.cells.length;i++){if(g.cells[i]!=='unknown')continue;const r=Math.floor(i/g.cols)+1,c=i%g.cols+1,last=row.tileSpans.at(-1);if(last&&last.row===r&&last.to===c-1)last.to=c;else row.tileSpans.push({row:r,from:c,to:c});}
+   for(const l of links){if(!l.surfaceCrossing||l.from.mapId!==m.id&&l.to.mapId!==m.id)continue;const a=maps.find(x=>x.id===l.from.mapId),b=maps.find(x=>x.id===l.to.mapId);let valid=false;try{valid=T.sectionLinkValid(l,a,b)&&[l.from,l.to].every((p,i)=>{const x=T.portalRef(i?b:a,p);return x.kind===p.kind&&x.label===p.label&&x.revision===p.revision})}catch{}if(valid)row.validCrossings++;else row.staleCrossings++}
+   for(const x of m.markers||[]){if(!x.candidateObjective)continue;if(candidateObjectiveValid(m,x))row.reviewedItems++;else row.staleItems++}
+   row.status=row.staleCrossings||row.staleItems?'Stale evidence — review':row.unknown?'Terrain review needed':row.reviewedItems<row.itemCandidates?'Item interaction review needed':!row.validCrossings?'Crossing review needed':'Classified; connectivity still requires route check';
+  }catch{row.status='Invalid draft — review';}
+  rows.push(row);
+ }
+ return {rows,summary:{surfaces:rows.length,tiles:rows.reduce((n,r)=>n+r.tiles,0),classified:rows.reduce((n,r)=>n+r.classified,0),unknown:rows.reduce((n,r)=>n+r.unknown,0),imported:rows.filter(r=>r.mapId!==null).length},notice:'Local surface coordinates only. Classified does not prove movement, and no recapture is implied.'};
+}
+function candidateReadinessText(q){return ['PokeMMO local surface review',q.notice,...q.rows.map(r=>[r.area+' / '+r.floor+' / '+r.label,r.clip+' @ '+r.seconds+'s',r.status,'Local grid '+r.cols+' × '+r.rows,r.tileSpans.map(s=>'Row '+s.row+': columns '+s.from+'–'+s.to).join('; ')||'No unknown tile spans in the current reviewed grid',r.reviewedItems+'/'+r.itemCandidates+' item associations; '+r.validCrossings+' valid / '+r.staleCrossings+' stale crossing records','Review accessible frames first; do not replay one-time events.'].join('\n'))].join('\n\n');}
 function gameplayLandmarkSequences(route){
  return (route?.gameplayEvidence?.landmarkSequences||[]).filter(q=>q&&typeof q.label==='string'&&typeof q.clip==='string'&&typeof q.note==='string'&&Array.isArray(q.steps)&&q.steps.length>1&&q.steps.every((s,i)=>Number.isFinite(s.seconds)&&s.seconds>=0&&typeof s.label==='string'&&(!i||s.seconds>q.steps[i-1].seconds))).map(q=>({...q,tileVerified:false}));
 }
@@ -264,7 +289,7 @@ const ownerReceiptNotes={
  'U-006':'Elevated walkway footage received; exact directional tile connections unresolved.',
  'U-007':'All tower floors and rooftop received; exact stair portal tiles unresolved.',
  'U-008':'Outside/Entry and Surf crossing received; exact tiles unresolved.',
- 'U-009':'1F–7F footage and nine Plasma battles received; 4F→5F crossing and exact tile calibration unresolved. No story replay requested.'
+ 'U-009':'1F–7F and nine Plasma battles recorded; all forward floor connections now observed. Exact tile calibration unresolved. No story replay requested.'
 };
 function ownerReceiptNote(route,id){return route?.gameplayEvidence&&Object.prototype.hasOwnProperty.call(ownerReceiptNotes,id)?ownerReceiptNotes[id]:'';}
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.
@@ -309,6 +334,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
