@@ -1,8 +1,8 @@
-# Mobile verification and next PC beta — checkpoint 0.300
+# Mobile verification and next PC beta — checkpoint 0.301
 Updated 2026-12-01. This is an owner checklist, not a claim of verified mechanics or a request to replay story content. No live deployment is authorized.
 
 ## Next local beta
-The current development branch can be run on PC now; complete gameplay coverage is not a prerequisite. At the time of this review the connector returned no combined status or PR-triggered workflow runs for 0.288, so check the actual push workflow in GitHub Actions before claiming CI passed. The guide and embedded beta build label have been updated to 0.300. Earlier results are retained separately. Check the latest branch commit and its push workflow before starting the next beta. Owner expects PC access Thursday December 3 or possibly Monday December 7; no PC task or additional evidence is required before then.
+The current development branch can be run on PC now; complete gameplay coverage is not a prerequisite. At the time of this review the connector returned no combined status or PR-triggered workflow runs for 0.288, so check the actual push workflow in GitHub Actions before claiming CI passed. The guide and embedded beta build label have been updated to 0.301. Earlier results are retained separately. Check the latest branch commit and its push workflow before starting the next beta. Owner expects PC access Thursday December 3 or possibly Monday December 7; no PC task or additional evidence is required before then.
 1. Backup live and preview character progress, private atlas, and original game export/resource files separately; use a disposable trainer for restoration tests.
 2. Extract branch ZIP into a new folder and start the existing loopback-only Windows launcher. Use the same browser and http://127.0.0.1:8765/index.html origin. Do not clear site storage.
 3. Check startup, persisted data, character separation, official Pokédex (previously empty), owned Pokémon/encounter records, all three sprite categories and story strings.
