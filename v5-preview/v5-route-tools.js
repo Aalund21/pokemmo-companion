@@ -64,21 +64,21 @@ function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=fal
  }
  return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
 }
+function checkpointLookup(routes){const index=new Map();for(const route of routes){if(index.has(route.id))continue;const kinds={};for(const kind of ['items','trainers']){const entries=new Map();for(const e of route[kind]||[])if(!entries.has(e.id))entries.set(e.id,e);kinds[kind]=entries}index.set(route.id,{route,kinds})}return key=>{let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;const r=index.get(v[0]),entry=r?.kinds[v[1]].get(v[2]);return entry?{route:r.route,kind:v[1],entry,key:JSON.stringify(v)}:null}}
+function compatibleMarker(route,kind,entry,map,marker){return route.region===map.region&&(!map.candidateEvidence||route.id===map.candidateEvidence.routeId)&&entry.identityUnknown!==true&&(kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item')}
 function checkpoint(routes,key){
  let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;
  const route=routes.find(r=>r.id===v[0]),entry=route?.[v[1]]?.find(x=>x.id===v[2]);return entry?{route,kind:v[1],entry,key:JSON.stringify(v)}:null;
 }
 function markerOptions(routes,map,marker){
  const result=[];for(const r of routes){if(r.region!==map.region||map.candidateEvidence&&r.id!==map.candidateEvidence.routeId)continue;for(const kind of ['items','trainers'])for(const entry of r[kind]||[]){
- if(entry.identityUnknown===true)continue;
- const allowed=kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item';
- if(allowed)result.push({key:JSON.stringify([r.id,kind,entry.id]),route:r,kind,entry});
+ if(compatibleMarker(r,kind,entry,map,marker))result.push({key:JSON.stringify([r.id,kind,entry.id]),route:r,kind,entry});
  }}return result.sort((a,b)=>Number(norm(b.route.name)===norm(map.title))-Number(norm(a.route.name)===norm(map.title))||a.route.name.localeCompare(b.route.name)||a.entry.name.localeCompare(b.entry.name));
 }
 function linkMarker(routes,maps,mapId,index,key){
  const m=maps.find(x=>x.id===mapId),p=m?.markers?.[index];if(!p)throw Error('Unknown marker');
  if(!key){const {routeCheckpoint,candidateObjective,...rest}=p;return rest}if(p.candidateObjective&&key!==p.routeCheckpoint)throw Error('Remove the reviewed candidate association before linking a different checkpoint');
- const x=checkpoint(routes,key);if(!x||!markerOptions(routes,m,p).some(y=>y.key===x.key))throw Error('Choose a compatible checkpoint in the map region');
+ const x=checkpoint(routes,key);if(!x||!compatibleMarker(x.route,x.kind,x.entry,m,p))throw Error('Choose a compatible checkpoint in the map region');
  if(maps.some(z=>z.markers.some((q,i)=>q.routeCheckpoint===x.key&&(z.id!==mapId||i!==index))))throw Error('Checkpoint already linked to another marker');
  return {...p,routeCheckpoint:x.key};
 }
@@ -88,7 +88,7 @@ function candidateObjectiveCurrent(m,p){
  const mark=q.surface.marks[z.markIndex];return !!mark&&mark.kind==='Item object'&&Math.abs(z.col-(mark.col-1))+Math.abs(z.row-(mark.row-1))<=1&&['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water'].includes(z.terrain)&&g.cells[z.row*g.cols+z.col]===z.terrain&&Math.abs(p.x-(z.col+.5)/g.cols)<1e-8&&Math.abs(p.y-(z.row+.5)/g.rows)<1e-8;
 }
 function mappedObjectives(routes,maps,checks){
- const out=[];for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=checkpoint(routes,p.routeCheckpoint),valid=!!x&&markerOptions([x.route],m,p).some(y=>y.key===x.key)&&(!p.candidateObjective||candidateObjectiveCurrent(m,p));
+ const out=[],lookup=checkpointLookup(routes);for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=lookup(p.routeCheckpoint),valid=!!x&&compatibleMarker(x.route,x.kind,x.entry,m,p)&&(!p.candidateObjective||candidateObjectiveCurrent(m,p));
  const z=valid?completion(x.route,x.kind,x.entry,checks):null;out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:z?.done===true,excluded:z?.excluded===true,conflict:z?.conflict===true,repeatable:z?.repeatable===true,routeAllowed:z?.routeAllowed===true,entry:x?.entry,route:x?.route});}
  const counts=new Map();for(const x of out)counts.set(x.key,(counts.get(x.key)||0)+1);
  for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.routeAllowed=false;x.duplicate=true}
@@ -139,11 +139,12 @@ function objectiveReachability(routes,maps,links,checks,keys,from,access,T,avoid
  return out;
 }
 function objectiveCoverage(routes,maps,checks,T){
- const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map();
+ const linked=mappedObjectives(routes,maps,checks),byKey=new Map(),byMap=new Map(maps.map(m=>[m.id,m])),rows=[],regions=new Map(),gridChecks=new Map();
+ const validGrid=m=>{if(!gridChecks.has(m.id)){try{T.validate(m.tileGrid);gridChecks.set(m.id,true)}catch{gridChecks.set(m.id,false)}}return gridChecks.get(m.id)};
  for(const l of linked){const list=byKey.get(l.key)||[];list.push(l);byKey.set(l.key,list)}
  for(const route of routes)for(const kind of ['items','trainers'])for(const entry of route[kind]||[]){
   const key=JSON.stringify([route.id,kind,entry.id]),links=byKey.get(key)||[],z=completion(route,kind,entry,checks),done=z.done;let status='Not mapped',mapId=null;
-  if(links.length){if(links.length!==1||!links[0].valid)status='Conflicting or invalid link';else{const l=links[0],m=byMap.get(l.mapId),p=m.markers[l.index];mapId=m.id;status='Marker only';if(m.tileGrid){try{T.validate(m.tileGrid);const pos=T.cellAt(m.tileGrid,p),terrain=m.tileGrid.cells[pos.row*m.tileGrid.cols+pos.col];status=['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex?'Interaction tile needs review':'Reviewed interaction tile'}catch{status='Interaction tile needs review'}}}}
+  if(links.length){if(links.length!==1||!links[0].valid)status='Conflicting or invalid link';else{const l=links[0],m=byMap.get(l.mapId),p=m.markers[l.index];mapId=m.id;status='Marker only';if(m.tileGrid){try{if(!validGrid(m))throw Error('Invalid grid');const pos=T.cellAt(m.tileGrid,p),terrain=m.tileGrid.cells[pos.row*m.tileGrid.cols+pos.col];status=['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex?'Interaction tile needs review':'Reviewed interaction tile'}catch{status='Interaction tile needs review'}}}}
   rows.push({key,region:route.region,area:route.name,name:entry.name,kind,status,mapId,done,excluded:z.excluded,conflict:z.conflict,repeatable:z.repeatable});
   const r=regions.get(route.region)||{region:route.region,total:0,completed:0,reviewed:0,unmapped:0,needsReview:0};r.total++;if(done)r.completed++;if(status==='Reviewed interaction tile')r.reviewed++;else if(status==='Not mapped')r.unmapped++;else r.needsReview++;regions.set(route.region,r);
  }
