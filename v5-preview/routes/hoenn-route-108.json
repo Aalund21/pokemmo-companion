@@ -275,5 +275,17 @@
         26
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Hoenn Route 108 - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Route overview"
+    ],
+    "observations": [
+      "Long east-west water corridor with scattered rocks and central ship-like structure. Source identifies Abandoned Ship in center, Route 107 west and Route 109 east; embarkation tile and water collision unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

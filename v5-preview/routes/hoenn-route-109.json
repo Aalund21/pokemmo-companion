@@ -562,5 +562,17 @@
         26
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Hoenn Route 109 - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Route overview"
+    ],
+    "observations": [
+      "Large northern sandy beach, open water south, smaller offshore sandy islands and scattered rocks at sides. Source distinguishes Seashore House and offshore trainer sectors; trainer and landing cells unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

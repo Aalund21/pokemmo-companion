@@ -303,5 +303,17 @@
   "coverage": {
     "items": "Two supplied table pickups reviewed",
     "trainers": "Six Riches story trainers and one named Cynthia roster; stage and daily eligibility unverified"
+  },
+  "visualMapEvidence": {
+    "file": "Undella Town - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Town overview"
+    ],
+    "observations": [
+      "Wide coastal settlement strip with buildings and shoreline; too compressed to locate doorways, slopes or walkable cells reliably."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
   }
 }

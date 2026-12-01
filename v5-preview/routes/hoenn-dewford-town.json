@@ -100,5 +100,17 @@
         26
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Dewford Town - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Town overview"
+    ],
+    "observations": [
+      "Sandy coastal settlement with buildings, tree clusters, eastern water and a pier-like projection. Source prose places Hall north of Center and Gym south of pier; doors and boat landing tiles unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

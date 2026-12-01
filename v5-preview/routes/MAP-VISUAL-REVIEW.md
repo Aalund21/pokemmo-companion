@@ -36,3 +36,19 @@ Reviewed 94 embedded map panels in 13 areas. Every panel records source PDF, pag
 - Johto / Whirl Islands: 8 panels.
 
 Next: remaining supplied overview maps and explicit tile-grid reconstruction, validate known scale and map transitions. No repeat uploads requested.
+
+## Checkpoint 0.268: town and coastal overview batch
+Ten additional page-1 overviews inspected; no source art published. These page renderings are compressed, so no embedded-image dimensions, tile scale or coordinates are asserted. Regional locator illustrations excluded. Existing route checklist data unchanged.
+
+- **unova:undella-town** — Wide coastal settlement strip with buildings and shoreline; too compressed to locate doorways, slopes or walkable cells reliably.
+- **unova:lacunosa-town** — Walled rectangular settlement with perimeter trees, interior streets, central red-roofed building, western and eastern approaches. Exact wall crossings and doors unverified.
+- **kanto:celadon-city** — Wide gridded settlement with wooded perimeter, building blocks and horizontal streets. Separate small interior illustration is not a full floor map. Exact doors, Cut obstacles and interior connections unverified.
+- **kanto:saffron-city** — Rectangular city blocks bounded by trees, roads approaching the middle from surrounding edges and a central large building block. Road collision and building entrances unverified.
+- **hoenn:dewford-town** — Sandy coastal settlement with buildings, tree clusters, eastern water and a pier-like projection. Source prose places Hall north of Center and Gym south of pier; doors and boat landing tiles unverified.
+- **hoenn:route-105** — North-south water route with scattered rocks, multiple sandy islands, trees and rocky formations along the eastern side. Surf boundaries, landing cells and cave access coordinates unverified.
+- **hoenn:route-106** — Narrow east-west coastal overview with water, scattered rocks and southern land strip. Source places Granite Cave west and Dewford south; cave mouth and beach transitions unverified.
+- **hoenn:route-107** — Long east-west water corridor bordered by scattered rocks, green and sandy land at western end. Source lists Dewford west and Route 108 east; navigable gaps and swimmer positions unverified.
+- **hoenn:route-108** — Long east-west water corridor with scattered rocks and central ship-like structure. Source identifies Abandoned Ship in center, Route 107 west and Route 109 east; embarkation tile and water collision unverified.
+- **hoenn:route-109** — Large northern sandy beach, open water south, smaller offshore sandy islands and scattered rocks at sides. Source distinguishes Seashore House and offshore trainer sectors; trainer and landing cells unverified.
+
+Next: continue supplied overview reviews and establish reliable tile scale before collision and portal reconstruction.

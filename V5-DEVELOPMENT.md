@@ -393,3 +393,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ### Checkpoint 0.267a
 - Corrected an initial move-card insertion that did not take effect. Replaced the renderer directly; syntax and isolated rendering assertions passed for imported move types, missing types, missing species, held items and abilities. Full browser testing remains pending.
+
+## Checkpoint 0.268
+- Visually reviewed 10 additional supplied PDF overviews (Undella, Lacunosa, Celadon, Saffron, Dewford and Hoenn Routes 105–109). Added terrain and directional observations without inventing scale, collision or portal coordinates; 118 total reviewed panels/overviews. All 348 area records and their existing item/trainer objectives retained. Bundle structure and replacement parity checked; regression added. Full Node/browser/game testing pending. No raw PDFs, map artwork, main change or deployment.

@@ -226,5 +226,17 @@
         26
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Hoenn Route 107 - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Route overview"
+    ],
+    "observations": [
+      "Long east-west water corridor bordered by scattered rocks, green and sandy land at western end. Source lists Dewford west and Route 108 east; navigable gaps and swimmer positions unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

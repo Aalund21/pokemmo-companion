@@ -80,5 +80,17 @@
         }
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Lacunosa Town - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Town overview"
+    ],
+    "observations": [
+      "Walled rectangular settlement with perimeter trees, interior streets, central red-roofed building, western and eastern approaches. Exact wall crossings and doors unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

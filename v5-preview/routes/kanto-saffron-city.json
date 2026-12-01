@@ -98,5 +98,17 @@
   "coverage": {
     "items": "Four supplied item entries reviewed; dojo choice and Silph reward recorded as interior references",
     "trainers": "No city trainer table; interiors separate"
+  },
+  "visualMapEvidence": {
+    "file": "Saffron City - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "City overview"
+    ],
+    "observations": [
+      "Rectangular city blocks bounded by trees, roads approaching the middle from surrounding edges and a central large building block. Road collision and building entrances unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
   }
 }

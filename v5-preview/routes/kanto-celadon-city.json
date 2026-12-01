@@ -187,5 +187,17 @@
         33
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Celadon City - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "City overview"
+    ],
+    "observations": [
+      "Wide gridded settlement with wooded perimeter, building blocks and horizontal streets. Separate small interior illustration is not a full floor map. Exact doors, Cut obstacles and interior connections unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

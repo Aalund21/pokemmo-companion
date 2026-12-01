@@ -248,5 +248,17 @@
         26
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Hoenn Route 106 - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Route overview"
+    ],
+    "observations": [
+      "Narrow east-west coastal overview with water, scattered rocks and southern land strip. Source places Granite Cave west and Dewford south; cave mouth and beach transitions unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }

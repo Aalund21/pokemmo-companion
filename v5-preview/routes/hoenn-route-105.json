@@ -290,5 +290,17 @@
         26
       ]
     }
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Hoenn Route 105 - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Route overview"
+    ],
+    "observations": [
+      "North-south water route with scattered rocks, multiple sandy islands, trees and rocky formations along the eastern side. Surf boundaries, landing cells and cave access coordinates unverified."
+    ],
+    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
+    "artworkPublished": false
+  }
 }
