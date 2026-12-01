@@ -141,15 +141,40 @@ function gameplaySections(route){
  }
  return {nodes:[...nodes],edges};
 }
-function gameplaySectionPath(route,from,to,{includePostBattle=false}={}){
+const fieldKey=x=>String(x).trim().toLowerCase();
+function gameplayFieldRequirements(route){
+ const {edges}=gameplaySections(route);
+ return [...new Map(edges.flatMap(e=>e.requires).map(x=>[fieldKey(x),x.trim()])).values()].sort();
+}
+function gameplaySectionPath(route,from,to,{includePostBattle=false,available=null}={}){
  const {nodes,edges}=gameplaySections(route);
  if(!nodes.includes(from)||!nodes.includes(to))throw Error('Choose recorded section endpoints');
- const q=[{node:from,steps:[]}],seen=new Set([from]);
- for(let i=0;i<q.length;i++){
-  const x=q[i];if(x.node===to)return {status:'Observed section sequence',steps:x.steps,tileVerified:false};
-  for(const e of edges){if(e.from!==x.node||seen.has(e.to)||e.postBattle&&!includePostBattle)continue;seen.add(e.to);q.push({node:e.to,steps:[...x.steps,e]});}
- }
- return {status:'No recorded directional sequence',steps:[],tileVerified:false};
+ if(available!==null&&(!Array.isArray(available)||available.some(x=>typeof x!=='string'||!x.trim())))throw Error('Choose available field moves');
+ const access=available===null?null:new Set(available.map(fieldKey));
+ const missing=steps=>[...new Map(steps.flatMap(e=>e.requires).filter(x=>access&&!access.has(fieldKey(x))).map(x=>[fieldKey(x),x.trim()])).values()].sort();
+ const search=(filter,allowPost)=>{
+  const q=[{node:from,steps:[]}],seen=new Set([from]);
+  for(let i=0;i<q.length;i++){
+   const x=q[i];if(x.node===to)return x.steps;
+   for(const e of edges){if(e.from!==x.node||seen.has(e.to)||e.postBattle&&!allowPost||filter&&missing([e]).length)continue;seen.add(e.to);q.push({node:e.to,steps:[...x.steps,e]});}
+  }
+  return null;
+ };
+ const path=search(true,includePostBattle);
+ if(path!==null)return {status:'Observed section sequence',steps:path,required:[...new Map(path.flatMap(e=>e.requires).map(x=>[fieldKey(x),x.trim()])).values()].sort(),missing:[],fieldAccessChecked:access!==null,tileVerified:false};
+ const blocked=search(false,includePostBattle);
+ if(blocked!==null&&missing(blocked).length)return {status:'Recorded sequence requires unavailable field access',steps:[],missing:missing(blocked),fieldAccessChecked:access!==null,tileVerified:false};
+ const later=includePostBattle?null:search(false,true);
+ return {status:'No recorded directional sequence',steps:[],missing:[],postBattleAlternative:later!==null&&later.some(e=>e.postBattle),fieldAccessChecked:access!==null,tileVerified:false};
+}
+// Existing recording intervals are review targets; they never imply a new capture or verified tile.
+function gameplayReviewTargets(route){
+ const {edges}=gameplaySections(route);
+ return edges.map((e,i)=>({id:route.id+':transition:'+i,region:route.region,area:route.name,from:e.from,to:e.to,clip:e.clip,start:e.start,end:e.end,requires:e.requires,postBattle:e.postBattle,tileVerified:false,action:e.requires.length?'Calibrate departure and landing tiles; confirm the field-move action.':e.postBattle?'Review exit approach, activation and destination in the recorded post-battle state.':'Calibrate approach, transition and destination tiles; retain floor/area labels.',status:'Review existing footage first'}));
+}
+function gameplayReviewText(route){
+ const rows=gameplayReviewTargets(route),time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ return ['PokeMMO transition calibration targets',route.region+' / '+route.name,'Review existing footage before any recapture. No tile coordinates established.',...rows.map(t=>[t.id,t.from+' → '+t.to,t.clip+' '+time(t.start)+'–'+time(t.end),t.requires.length?'Field access: '+t.requires.join(', '):'No field move recorded; other access unknown',t.action].join('\n'))].join('\n\n');
 }
 const ownerReceiptNotes={
  'U-001':'Gym puzzle and leader battle received; reconstruct from existing footage, no first-visit repeat.',
@@ -205,6 +230,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {gameplaySections,gameplaySectionPath,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

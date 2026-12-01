@@ -33,3 +33,6 @@ Sixth clip reviewed. U-008 Outside/Entry/bridge/shore evidence received; exact S
 
 ## Checkpoint 0.275
 Clips 7 and 8 received. U-009 now partial: 1F–4F and five 4F battles recorded. No repeat required for those sections unless specific calibration gaps remain after review. 5F onward still pending natural progression. Exact pillar and ledge tiles unresolved.
+
+## Checkpoint 0.276
+Transition calibration targets are now generated from existing gameplay evidence with clip intervals and field-access hints. Review these before sending any fresh recording request. No new tile claims.
