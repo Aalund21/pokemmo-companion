@@ -852,6 +852,67 @@ function applyExpansionZones(draft,maps,idx,keys,confirmed,T){
  return {...draft,encounterZones:zones};
 }
 
-return {expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Plot identity remains global to the trainer. Relocate links rather than cloning them.
+function expansionPlotReview(draft,maps,plots,T,P){
+ const q=validateReconstruction(draft),e=q?.expansion;if(!e||draft.tileGrid?.revision!==q.revision)throw Error('Open a current expanded draft');
+ const g=T.validate(draft.tileGrid),rows=[],sources=[],by=new Map(maps.map(m=>[m.id,m])),registered=new Map(plots.map(p=>[p.id,p])),abilities=new Set(T.fieldAbilities.map(x=>x.toLowerCase()));
+ const same=(a,b)=>a.col===b.col&&a.row===b.row,soil=z=>({col:z.col,row:z.row}),access=z=>({col:z.accessCol,row:z.accessRow});
+ const conflict=(a,b)=>same(soil(a),soil(b))||same(soil(a),access(b))||same(access(a),soil(b));
+ const active=new Map();
+ for(const m of maps)if(m.owner===draft.owner&&m.tileGrid)for(const z of m.plotLinks||[])if(z.revision===(m.tileGrid.revision??null)){const list=active.get(z.plotId)||[];list.push(m.id);active.set(z.plotId,list)}
+ for(const role of ['base','source']){
+  const id=e[role+'Id'],m=by.get(id),offset=e[role+'Offset'];let r,src;
+  try{
+   r=m&&validateReconstruction(m);src=m?.tileGrid;
+   if(!r||m.owner!==draft.owner||m.id===draft.id||m.region!==draft.region||m.title!==draft.title||(m.floor||'')!==(draft.floor||'')||r.revision!==e[role+'Revision']||src?.revision!==r.revision||src.cols!==e[role+'Cols']||src.rows!==e[role+'Rows']||r.calibration.tileWidth!==q.calibration.tileWidth||r.calibration.tileHeight!==q.calibration.tileHeight)throw Error('Original missing or grid changed');
+   T.validate(src);
+  }catch(err){sources.push({role,status:err.message});continue}
+  sources.push({role,status:'Current source'});
+  for(const [i,z] of (m.plotLinks||[]).entries()){
+   let status='Ready for review',candidate=null;const plot=registered.get(z.plotId);
+   try{
+    if(!plot||plot.region!==draft.region)throw Error('Registered plot missing or wrong region');
+    if(z.revision!==src.revision)throw Error('Original plot revision changed');
+    if((active.get(z.plotId)||[]).length!==1)throw Error('Duplicate active plot identity');
+    const coords=[z.col,z.row,z.accessCol,z.accessRow];
+    if(coords.some((v,i)=>!Number.isInteger(v)||v<0||v>=(i%2?src.rows:src.cols))||Math.abs(z.col-z.accessCol)+Math.abs(z.row-z.accessRow)!==1)throw Error('Original plot or interaction geometry invalid');
+    for(const [col,row] of [[z.col,z.row],[z.accessCol,z.accessRow]]){
+     const si=row*src.cols+col,di=(row+offset.row)*g.cols+col+offset.col;
+     if(r.coverage[si]!==1||q.coverage[di]!==1)throw Error('Incomplete plot imagery');
+     if(src.cells[si]==='unknown'||src.cells[si]!==g.cells[di])throw Error('Plot terrain differs or unknown');
+    }
+    if(!T.canTraverse(src.cells[z.accessRow*src.cols+z.accessCol],abilities))throw Error('Interaction tile not traversable');
+    const proposed={plotId:z.plotId,col:z.col+offset.col,row:z.row+offset.row,accessCol:z.accessCol+offset.col,accessRow:z.accessRow+offset.row,revision:g.revision};
+    // Reuse the farming module's geometry/identity checks on the destination.
+    const otherMaps=maps.filter(x=>x.owner===draft.owner&&x.id!==m.id);
+    candidate=P.mapPlot(draft,{...proposed,confirmed:true},plots,otherMaps).at(-1);
+   }catch(err){status=err.message;candidate=null}
+   rows.push({key:JSON.stringify([draft.id,g.revision,role,id,i,z,candidate,plot]),sourceId:id,index:i,role,plotId:z.plotId,label:plot?[plot.location,plot.patch,plot.position].join(' · '):z.plotId,candidate,status});
+  }
+ }
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+  const a=rows[i],b=rows[j];if(a.candidate&&b.candidate&&conflict(a.candidate,b.candidate))for(const x of [a,b])if(x.status==='Ready for review')x.status='Conflicting source plot geometry';
+ }
+ const beds=P.compactBeds(plots,draft.region).map(b=>{
+  const ids=b.rows.flatMap(r=>r.plots.map(p=>p.plotId)),hits=ids.map(id=>rows.filter(r=>r.plotId===id&&r.status==='Ready for review'));
+  return {label:b.label,ready:hits.filter(h=>h.length===1).length,keys:hits.every(h=>h.length===1)?hits.map(h=>h[0].key):[]};
+ }).filter(b=>b.ready>0);
+ return {rows,sources,beds};
+}
+function applyExpansionPlots(draft,maps,plots,keys,confirmed,T,P){
+ if(confirmed!==true||!Array.isArray(keys)||!keys.length||keys.length>30||new Set(keys).size!==keys.length)throw Error('Confirm up to 30 plot relocations');
+ const review=new Map(expansionPlotReview(draft,maps,plots,T,P).rows.map(x=>[x.key,x])),chosen=keys.map(k=>review.get(k));
+ if(chosen.some(x=>!x||x.status!=='Ready for review')||new Set(chosen.map(x=>x.plotId)).size!==chosen.length)throw Error('Plot changed or is no longer eligible');
+ const selected=new Map(chosen.map(x=>[x.plotId,x])),changed=maps.filter(m=>chosen.some(x=>x.sourceId===m.id)).map(m=>({...m,plotLinks:(m.plotLinks||[]).filter((z,i)=>{const x=selected.get(z.plotId);return !x||x.sourceId!==m.id||x.index!==i})}));
+ const updates=new Map(changed.map(m=>[m.id,m]));let dest={...draft,plotLinks:(draft.plotLinks||[]).slice()};
+ for(const x of chosen){
+  const current=maps.filter(m=>m.owner===draft.owner).map(m=>updates.get(m.id)||m);
+  dest={...dest,plotLinks:P.mapPlot(dest,{...x.candidate,confirmed:true},plots,current)};
+ }
+ if(dest.plotLinks.length>1000)throw Error('Plot link limit reached');
+ return [...changed,dest];
+}
+
+return {expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

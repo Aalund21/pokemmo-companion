@@ -100,3 +100,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Expanded encounter zone recovery
 - In Expanded encounter zone review, verify the original area/method, translated rectangular boundaries and access tile. Every tile needs complete matching imagery and reviewed terrain; missing official references, stale zones, invalid access and overlapping conflicting zones remain blocked. Search the copied zone in Pokémon hunting destinations, including horde filters. Original maps remain unchanged. Actual encounter availability and real-game navigation are not certified. Berry plot links remain unique and are not copied.
+
+### Expanded berry plot relocation
+- In Expanded berry plot relocation, review every soil and interaction tile. Relocate individual plots or a complete registered 2 × 6 bed. One IndexedDB transaction reads the current profile's maps, revalidates selections and writes all changed links together. Source images and all other annotations remain; old active plot links move, rather than duplicate. Plot IDs, planting cycles and observation history are not changed. Verify the transaction in actual browsers, including reload, abort and route recalculation; device and gameplay testing remain pending.
