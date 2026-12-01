@@ -1,6 +1,53 @@
 (function(){
 'use strict';
 const A=V5Recognition,local=()=>V().recognitionV5??={templates:[],reviews:[]},video=()=>document.getElementById('v5-video');let running=false,reviewing=false,cancel=false,results=[],resultOwner='',resultVideo=null,resultCrop=null,resultInterval=2,resultKind='label',resultTemplates=[];let textResults=[],textOwner='',textVideo=null,textCrop=null,textInterval=2;
+
+const screenshotQueues=new WeakMap();
+const screenshotRows=()=>local().screenshots??=[];
+function screenshotHistory(){
+ const rows=screenshotRows(),s=A.screenshotSummary(rows);
+ return '<p>'+s.images+' distinct images · '+s.observations+' reviewed observations.</p>'+s.groups.map(x=>'<p>'+esc(x.kind+' · '+x.label)+' · '+x.images+' images</p>').join('')+rows.slice(-30).reverse().map(x=>'<div class="vrow"><span>'+esc(x.identity.label)+' · '+esc(timeText(x.reviewedAt))+'</span><button type="button" data-shot-remove="'+esc(x.key)+'">Remove record</button></div>').join('');
+}
+function screenshotPanel(){
+ const p=contextPrefs();return section('Screenshot review','Private still-image evidence, separate from timed video observations.')+card('Review mobile or PC screenshots','<p>Select up to 20 PNG, JPEG or WebP images (20 MB each, 80 MB per selection). Originals remain in memory only; local review stores a SHA-256 file fingerprint, crop, dimensions, confirmed identity and review time, not the original image or filename. Optional templates store only a small 12×12 RGB descriptor. No upload, automatic encounter counting or capture-time inference.</p><form id="v5-shot-form"><label class="vfield">Choose screenshots<input type="file" id="v5-shot-files" multiple accept="image/png,image/jpeg,image/webp"></label><div class="flex"><button type="button" id="v5-shot-prev">Previous</button><button type="button" id="v5-shot-next">Next</button><button type="button" id="v5-shot-clear">Clear selection</button></div><p id="v5-shot-status" role="status">No image selected.</p><canvas id="v5-shot-preview" style="max-width:100%;height:auto;display:block" width="1" height="1"></canvas>'+grid(select('device','Device',C.devices.filter(x=>x!=='legacy'),p.device==='legacy'?'iPhone':p.device)+field('layout','Exact layout / zoom (for templates)',p.layout,'text','maxlength="60"')+select('weather','Observed weather',C.weather,p.weather)+select('season','Observed season',C.seasons,p.season)+fieldN('x','Left fraction',0)+fieldN('y','Top fraction',0)+fieldN('w','Width fraction',1)+fieldN('h','Height fraction',1)+select('kind','Category',[['label','General screen'],['species','Pokémon species'],['appearance','Pokémon appearance'],['location','Official encounter area'],['plant','Berry growth'],['moisture','Soil moisture'],['berry','Berry identity'],['item','Item identity'],['landmark','NPC / building / entrance'],['obstacle','Obstacle state'],['battle','Battle state']],'label')+field('value','Exact identity (same format as video review)','','text','maxlength="200"'))+'<button type="button" id="v5-shot-suggest">Find matching templates</button><p id="v5-shot-candidates"></p><label class="check"><input type="checkbox" name="confirmed">I visually checked this exact crop and identity</label><label class="check"><input type="checkbox" name="learn">Also save a compatible labeled template</label><button type="button" id="v5-shot-save">Save observation</button></form><p>Use a tight crop around a single feature. Avoid private chat, account details, or identifying text. Matching requires the same dimensions, crop and explicit context as video templates. Similarity is not identity confidence.</p>')+card('Reviewed screenshot history','<div id="v5-shot-history">'+screenshotHistory()+'</div><button type="button" id="v5-shot-export">Export structured review JSON</button>');
+}
+function shotForm(){return document.getElementById('v5-shot-form')}
+function shotStatus(s){const el=document.getElementById('v5-shot-status');if(el)el.textContent=s}
+function shotCurrent(form,q,serial){return form===shotForm()&&form.isConnected&&q.owner===state.current&&screenshotQueues.get(form)===q&&q.serial===serial}
+function shotCrop(f){return A.crop(f)}
+function drawShot(form,q){const canvas=document.getElementById('v5-shot-preview'),img=q.image;if(!canvas||!img)return;const scale=Math.min(1,850/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);try{const [x,y,w,h]=shotCrop(formData(form));ctx.strokeStyle='#ffda46';ctx.lineWidth=2;ctx.strokeRect(x*canvas.width,y*canvas.height,w*canvas.width,h*canvas.height)}catch{}}
+async function loadShot(form,q){
+ const serial=++q.serial;q.image=null;q.digest=null;const cv=document.getElementById('v5-shot-preview');if(cv)cv.width=cv.height=1;document.getElementById('v5-shot-candidates').textContent='';form.elements.confirmed.checked=false;
+ if(!q.files.length){shotStatus('No image selected.');return}
+ const file=q.files[q.index];shotStatus('Reading screenshot '+(q.index+1)+' / '+q.files.length+' locally…');
+ try{if(!globalThis.crypto?.subtle)throw Error('Local fingerprinting requires a secure browser context (HTTPS or localhost)');
+ const bytes=await file.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(!shotCurrent(form,q,serial))return;
+ const url=URL.createObjectURL(file),img=new Image();try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Browser could not decode this image'));img.src=url})}finally{URL.revokeObjectURL(url)}
+ if(!shotCurrent(form,q,serial))return;
+ if(img.naturalWidth<16||img.naturalHeight<16||img.naturalWidth>16384||img.naturalHeight>16384||img.naturalWidth*img.naturalHeight>40000000)throw Error('Screenshot dimensions exceed review limits');
+ q.image=img;q.digest=digest;drawShot(form,q);shotStatus('Screenshot '+(q.index+1)+' / '+q.files.length+' · '+img.naturalWidth+'×'+img.naturalHeight+' · '+screenshotRows().filter(x=>x.digest===digest).length+' prior observations');
+ }catch(e){if(shotCurrent(form,q,serial))shotStatus(e.message)}
+}
+function shotSignature(img,c){const canvas=document.createElement('canvas');canvas.width=canvas.height=A.size;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#000';ctx.fillRect(0,0,A.size,A.size);ctx.drawImage(img,c[0]*img.naturalWidth,c[1]*img.naturalHeight,c[2]*img.naturalWidth,c[3]*img.naturalHeight,0,0,A.size,A.size);return A.signature(ctx.getImageData(0,0,A.size,A.size).data)}
+document.addEventListener('change',e=>{const form=shotForm();if(!form||!form.contains(e.target))return;if(e.target.id==='v5-shot-files'){const files=Array.from(e.target.files||[]);e.target.value='';if(files.length>20||files.some(f=>!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>20*1024*1024)||files.reduce((n,f)=>n+f.size,0)>80*1024*1024){shotStatus('Select at most 20 supported images within size limits.');return}const q={owner:state.current,files,index:0,serial:0,image:null,digest:null};screenshotQueues.set(form,q);loadShot(form,q)}else if(['x','y','w','h','kind','value','device','layout','weather','season'].includes(e.target.name)){form.elements.confirmed.checked=false;document.getElementById('v5-shot-candidates').textContent='';const q=screenshotQueues.get(form);if(q?.image)drawShot(form,q)}});
+document.addEventListener('submit',e=>{if(e.target.id==='v5-shot-form')e.preventDefault()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#v5-shot-prev,#v5-shot-next,#v5-shot-clear,#v5-shot-suggest,#v5-shot-save,#v5-shot-export,[data-shot-remove]');if(!b)return;const form=shotForm();if(!form)return;
+ try{if(b.id==='v5-shot-export'){if(confirm('Export local screenshot fingerprints and reviewed identities? Review before sharing.'))downloadText('reviewed-screenshots.json',JSON.stringify({schemaVersion:1,observations:screenshotRows()},null,2),'application/json');return}
+ if(b.dataset.shotRemove!==undefined){if(confirm('Remove this observation? Existing learned templates are separate.')){local().screenshots=screenshotRows().filter(x=>x.key!==b.dataset.shotRemove);save();document.getElementById('v5-shot-history').innerHTML=screenshotHistory()}return}
+ const q=screenshotQueues.get(form);if(!q||q.owner!==state.current)throw Error('Select screenshots first');
+ if(b.id==='v5-shot-clear'){q.files=[];q.index=0;loadShot(form,q);return}
+ if(b.id==='v5-shot-prev'||b.id==='v5-shot-next'){q.index=Math.max(0,Math.min(q.files.length-1,q.index+(b.id==='v5-shot-next'?1:-1)));loadShot(form,q);return}
+ if(!q.image||!q.digest)throw Error('Wait for the decoded screenshot');
+ const f=formData(form),crop=shotCrop(f),img=q.image;
+ if(b.id==='v5-shot-suggest'){const context=C.context(f,img.naturalWidth,img.naturalHeight),templates=A.typedTemplates(C.filter(local().templates,context),f.kind),r=A.classify(shotSignature(img,crop),templates,crop);document.getElementById('v5-shot-candidates').textContent=r.status+' · '+r.candidates.map(x=>x.label+' (distance '+x.distance.toFixed(3)+')').join(' / ');return}
+ const review=A.screenshotReview({confirmed:f.confirmed,digest:q.digest,width:img.naturalWidth,height:img.naturalHeight,crop:f,kind:f.kind,value:f.value},reference(),v5Data('items')||[],screenshotRows());
+ const template=f.learn?A.screenshotTemplate(review,shotSignature(img,crop),C.context(f,img.naturalWidth,img.naturalHeight),local().templates,uid()):null;
+ screenshotRows().push(review);if(template)local().templates.push(template);save();form.elements.confirmed.checked=false;document.getElementById('v5-shot-history').innerHTML=screenshotHistory();shotStatus('Saved reviewed observation'+(template?' and compatible template':'')+'. Original image not saved.');
+ }catch(err){shotStatus(err.message)}
+});
+moduleTabs.Settings.push('Screenshot review');renderers['Screenshot review']=screenshotPanel;
+
 const sessions=new WeakMap();function session(v){if(!sessions.has(v))sessions.set(v,uid());return sessions.get(v)}
 const C=V5RecordingContext,contextPrefs=()=>V().ui.recordingContextV5??={device:'legacy',weather:'unknown',season:'unknown',layout:''},contextOf=(v,f)=>C.context(f,v.videoWidth,v.videoHeight);
 const fieldN=(k,l,v)=>field(k,l,v,'number','min="0" max="1" step="0.01" required');
