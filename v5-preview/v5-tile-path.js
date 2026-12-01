@@ -186,8 +186,9 @@ function sectionLinkValid(l,a,b){
  return agree>=4;
 }
 // Private, synchronous route-session state; never retained across plan invocations.
-function routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now){
- const snapshots=new Map(),pairs=new Map(),stats={searches:0,reusedPairs:0,gridPreparations:0,reusedGrids:0,terrainChecks:0};let cachedTiles=0,cachedSteps=0;
+function routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,shareFrontiers=false){
+ const snapshots=new Map(),pairs=new Map(),stats={searches:0,reusedPairs:0,gridPreparations:0,reusedGrids:0,terrainChecks:0,frontiersBuilt:0,frontiersReused:0,expandedTiles:0};let cachedTiles=0,cachedSteps=0,frontierTiles=0;const frontiers=new Map();
+ function frontier(key,size,start){if(shareFrontiers&&frontiers.has(key)){stats.frontiersReused++;return frontiers.get(key)}const prev=new Int32Array(size);prev.fill(-2);prev[start]=-1;const x={prev,q:[start],via:new Map(),cursor:0};stats.frontiersBuilt++;if(shareFrontiers&&frontiers.size<8&&frontierTiles+size<=200000){frontiers.set(key,x);frontierTiles+=size}return x}
  function prepare(m){
   if(snapshots.has(m)){stats.reusedGrids++;return snapshots.get(m)}
   const original=validate(m.tileGrid),obstacles=obstacleState(original,now),g={...original,cells:obstacles.cells},risk=avoidTrainers?trainerRisk(g):new Set(),abilities=abilitySet(Array.isArray(unlocked)?unlocked:unlocked.byRegion?.[m.region||'']||[]),flags=new Int8Array(g.cells.length);
@@ -198,12 +199,12 @@ function routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now){
   const valid=p=>p&&typeof p.mapId==='string'&&Number.isInteger(p.col)&&Number.isInteger(p.row);
   const key=valid(a)&&valid(b)?JSON.stringify([a.mapId,a.col,a.row,b.mapId,b.col,b.row]):null;
   if(key!==null&&pairs.has(key)){stats.reusedPairs++;return pairs.get(key)}
-  stats.searches++;const result=multiFindInternal(maps,links,a,b,unlocked,avoidTrainers,avoidEncounters,now,{prepare,stats});
+  stats.searches++;const result=multiFindInternal(maps,links,a,b,unlocked,avoidTrainers,avoidEncounters,now,{prepare,stats,frontier});
   const weight=result.steps.length;
   if(key!==null&&pairs.size<512&&cachedSteps+weight<=100000){pairs.set(key,result);cachedSteps+=weight}
   return result;
  }
- return {route,stats,prepare};
+ return {route,stats,prepare,frontier};
 }
 function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
  return multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncounters,now,routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now));
@@ -224,15 +225,24 @@ function multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncoun
  if((special?.requires||l.requires).some(x=>!a.m.abilities.has(x.trim().toLowerCase()))||regional&&special?.kind==='Fly'&&!unlocked.flyMaps?.includes(b.m.id)||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
  if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:l.section?'Section continuation':l.passage?.type||'Map transition',note:l.section?l.section.note:l.passage?l.passage.note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice()}})}
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
- const prev=new Int32Array(size);prev.fill(-2);prev[s.id]=-1;const q=[s.id],via=new Map();
+ const frontier=session.frontier(JSON.stringify([maps.map(m=>m.id),s.id]),size,s.id),{prev,q,via}=frontier;
  function locate(id){let lo=0,hi=offsets.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(offsets[mid].offset<=id)lo=mid;else hi=mid}const m=offsets[lo];return {m,i:id-m.offset}}
- for(let n=0;n<q.length;n++){const id=q[n];if(id===t.id){const steps=[];for(let i=id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i],...(edge.trajectory?{trajectory:edge.trajectory}: {}),...(edge.surfaceCrossing?{surfaceCrossing:edge.surfaceCrossing}:{}),...(edge.sandDrop?{sandDrop:edge.sandDrop}:{})})}const segments=routeSegments(steps,crossings);return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps,now),validUntil:[...new Set(segments.map(s=>s.mapId))].reduce((v,id)=>earliestExpiry(v,by.get(id).expires),null)}}
+ while(prev[t.id]===-2&&frontier.cursor<q.length){
+ const id=q[frontier.cursor++];session.stats.expandedTiles++;
  const {m,i}=locate(id),p=point(m.g,i),type=m.g.cells[i];const visit=(entry,j,special=null)=>{const dest=entry.offset+j;if(prev[dest]===-2&&pass(entry,j)){prev[dest]=id;if(special)via.set(dest,special);q.push(dest)}};
  for(const [dx,dy,d] of dirs){if(dirs.some(x=>x[2]===type)&&type!==d)continue;const col=p.col+dx,row=p.row+dy;if(col>=0&&row>=0&&col<m.g.cols&&row<m.g.rows)visit(m,row*m.g.cols+col)}
  for(const edge of adj.get(id)||[]){const a=locate(edge.dest);visit(a.m,a.i,edge.special)}
  }
+ if(prev[t.id]!==-2){const steps=[];for(let i=t.id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i],...(edge.trajectory?{trajectory:edge.trajectory}: {}),...(edge.surfaceCrossing?{surfaceCrossing:edge.surfaceCrossing}:{}),...(edge.sandDrop?{sandDrop:edge.sandDrop}:{})})}const segments=routeSegments(steps,crossings);return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps,now),validUntil:[...new Set(segments.map(s=>s.mapId))].reduce((v,id)=>earliestExpiry(v,by.get(id).expires),null)}}
  return {status:'No confirmed cross-map path',steps:[],segments:[],stale,gated};
 }
+function multiFindBatch(maps,links,from,targets,unlocked=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
+ if(!Array.isArray(targets)||targets.length>100||new Set(targets.map(t=>t?.id)).size!==targets.length||targets.some(t=>typeof t?.id!=='string'||!t.id||!t.point)||!Number.isFinite(now))throw Error('Choose up to 100 distinct route targets and a valid review time');
+ const session=routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,true),rows=[];
+ for(const t of targets){try{rows.push({id:t.id,result:session.route(from,t.point),error:null})}catch(e){rows.push({id:t.id,result:null,error:e.message})}}
+ return {rows,searchStats:{...session.stats},reviewedAt:now};
+}
+
 function trainerEdit(g,name,p,facing,range,mode='append'){
  validate(g);index(g,p);name=String(name||'').trim();range=Number(range);if(!name||name.length>100||!['unknown','north','east','south','west'].includes(facing)||!Number.isInteger(range)||range<0||range>20)throw Error('Invalid trainer observation');
  const trainers=(g.trainers||[]).map(t=>({...t,poses:t.poses.slice()}));let t=trainers.find(t=>t.name===name);
@@ -290,6 +300,6 @@ function rectangle(g,input){
 }
 function makePattern(g,input){validate(g);const {left,top,right,bottom}=input;index(g,{col:left,row:top});index(g,{col:right,row:bottom});const name=String(input.name||'').trim(),cols=right-left+1,rows=bottom-top+1;if(!name||name.length>80||cols<1||rows<1||cols*rows>400||input.confirmed!==true)throw Error('Confirm a named reviewed terrain pattern of up to 400 tiles');const cells=[];for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++)cells.push(g.cells[r*g.cols+c]);return {name,cols,rows,cells}}
 function stampPattern(g,pattern,input){validate(g);const {col,row}=input;if(input.confirmed!==true||!pattern||!Number.isInteger(pattern.cols)||!Number.isInteger(pattern.rows)||pattern.cols<1||pattern.rows<1||pattern.cols*pattern.rows>400||!Array.isArray(pattern.cells)||pattern.cells.length!==pattern.cols*pattern.rows||pattern.cells.some(x=>!types.includes(x)))throw Error('Confirm a valid reviewed terrain pattern');index(g,{col,row});index(g,{col:col+pattern.cols-1,row:row+pattern.rows-1});const cells=g.cells.slice(),changed=new Set();for(let r=0;r<pattern.rows;r++)for(let c=0;c<pattern.cols;c++){const v=pattern.cells[r*pattern.cols+c],i=(row+r)*g.cols+col+c;if(v==='unknown'||input.overwrite!==true&&cells[i]!=='unknown'||cells[i]===v)continue;cells[i]=v;changed.add(i)}const next={...g,cells};if(g.obstacles)next.obstacles=g.obstacles.filter(o=>!changed.has(index(g,o)));return {grid:validate(next),changed:changed.size}}
-return {reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+return {reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
