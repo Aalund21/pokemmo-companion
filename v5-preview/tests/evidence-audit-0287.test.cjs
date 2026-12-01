@@ -29,3 +29,9 @@ test('plain text export is source-first and does not include personal progress o
  const r=sample();r[0].privateProgress='private-secret';r[1].gameplayEvidence.rawVideo='private-video';
  const a=A.evidenceAudit(r,{category:'items'}),s=A.evidenceAuditText(a);assert.match(s,/Review existing sources first/);assert.match(s,/Potion/);assert.doesNotMatch(s,/private-secret|private-video|Trainer —/);assert.ok(!JSON.stringify(a).includes('private-secret'));assert.match(A.evidenceAuditText(A.evidenceAudit(r,{query:'absent'})),/No matching structured gaps/);
 });
+
+test('empty source lists are separately searchable and do not increase actual gap counts',()=>{
+ const a=A.evidenceAudit(sample(),{category:'coverage'});assert.equal(a.rows.length,1);assert.equal(a.rows[0].total,0);assert.equal(a.rows[0].coverageFlags.length,2);assert.equal(a.regions[0].emptyItemLists,1);assert.equal(a.regions[0].emptyTrainerLists,1);
+ assert.match(A.evidenceAuditText(a),/not proof of missing content/);assert.equal(A.evidenceAudit(sample(),{category:'coverage',query:'missing'}).rows.length,0);
+ const whirl=A.evidenceAudit(rs,{region:'Johto',category:'coverage',query:'Whirl Islands'});assert.ok(whirl.rows.some(r=>r.id==='johto:whirl-islands'));
+});
