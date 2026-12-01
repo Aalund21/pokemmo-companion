@@ -129,6 +129,28 @@ const relicCaptureTargets=[
 ];
 // Owner recordings reviewed on 2026-12-01. Text-only landmarks; no game imagery or personal identifiers.
 const decemberRecordingEvidence=[{"clip":"RC-A","duration":69.766667,"area":"Relic Castle","observations":[{"at":0,"zone":"B1F","note":"Floor HUD, square stairwell opening with low surround, adjacent stair flight and sandy chamber."},{"at":10,"zone":"B2F","note":"Floor HUD, stair landing, central sand pit and two visible trainer figures."},{"at":20,"zone":"B3F","note":"Floor HUD, sand pit west of chamber, trainer near wall and visible item-like marker behind wall; exact identity unverified."},{"at":40,"zone":"B3F","note":"Additional lower sand pit and chamber boundaries visible."},{"at":50,"zone":"Battle","note":"Krokorok Lv. 37 visible; trainer identity and full roster not established by this frame."}]},{"clip":"RC-B","duration":677.666667,"area":"Relic Castle / Desert Resort","observations":[{"at":0,"zone":"B3F","note":"Sandy room, two sand-pit surfaces and trainer visible."},{"at":60,"zone":"B3F","note":"Same floor after battle; multiple sand passages and trainer positions visible."},{"at":120,"zone":"B3F","note":"Trainer dialogue before battle."},{"at":300,"zone":"B3F","note":"Floor HUD after battle; trainer near west sand pit."},{"at":310,"zone":"B4F","note":"Floor HUD establishes next basement floor."},{"at":340,"zone":"B4F","note":"Floor HUD before further story battles."},{"at":485,"zone":"B4F","note":"Floor HUD after battles."},{"at":490,"zone":"B5F","note":"Floor HUD establishes a fifth basement floor, not just four."},{"at":495,"zone":"B5F","note":"Alder dialogue in chamber with large staircase."},{"at":630,"zone":"B5F","note":"Final chamber and staircase still visible."},{"at":635,"zone":"Desert Resort (Inner)","note":"Destination HUD and Alder dialogue after story sequence; not proof of a reusable exit path."},{"at":655,"zone":"Story call","note":"Professor directs player to museum in Nacrene City."},{"at":675,"zone":"Desert Resort (Inner)","note":"Destination HUD confirms inner resort and sandstorm."}]},{"clip":"DC-A","duration":62.4,"area":"Unova Route 3 daycare","observations":[{"at":0,"zone":"Egg Incubators","note":"Three columns by four rows, five visible incubator icons, separate upper-left slot, Remove All and Fill All."},{"at":2,"zone":"Egg Incubators","note":"Fill All reports no egg in PC; no active egg, duration or pause behavior observed."},{"at":20,"zone":"PC","note":"PC storage interface visible."},{"at":30,"zone":"Route 3","note":"Daycare NPC outside building explains that two Pokémon are kept in exchange for an egg."},{"at":56,"zone":"Breeding","note":"Breeding interface opened; no completed pairing or confirmed fee."}]}];
+// Sampled floor chronology is evidence for review, NOT a directional passage or collision graph.
+function recordingFloorReview(routeId,clips=decemberRecordingEvidence){
+ const spec={'unova:relic-castle':{ids:['RC-A','RC-B'],expected:['1F','B1F','B2F','B3F','B4F','B5F'],accept:z=>/^B[1-9][0-9]*F$|^1F$/.test(z)},'unova:desert-resort':{ids:['RC-B'],expected:['Desert Resort (Inner)'],accept:z=>z==='Desert Resort (Inner)'},'unova:route-3':{ids:['DC-A'],expected:['Route 3','Egg Incubators','PC','Breeding'],accept:z=>['Route 3','Egg Incubators','PC','Breeding'].includes(z)}}[routeId];
+ if(!spec)return null;
+ const rows=[],windows=[],seen=new Set();
+ for(const c of clips.filter(c=>spec.ids.includes(c.clip))){
+  if(seen.has(c.clip)||!Number.isFinite(c.duration)||c.duration<=0||!Array.isArray(c.observations))throw Error('Invalid recording reference');
+  seen.add(c.clip);let previous=null,last=-1;
+  for(const x of c.observations){
+   if(!Number.isFinite(x.at)||x.at<0||x.at>c.duration||x.at<last||typeof x.zone!=='string'||typeof x.note!=='string')throw Error('Invalid recording observation');
+   last=x.at;
+   if(!spec.accept(x.zone))continue;
+   const row={clip:c.clip,at:x.at,zone:x.zone,note:x.note,tile:null};
+   rows.push(row);
+   if(previous&&previous.zone!==row.zone)windows.push({clip:c.clip,from:previous.zone,to:row.zone,start:previous.at,end:row.at,kind:'Sampled change of observed zone',passageVerified:false,reverseVerified:false,tile:null});
+   previous=row;
+  }
+ }
+ const zones=[...new Set(rows.map(x=>x.zone))],coverage=[...new Set([...spec.expected,...zones])].map(zone=>{const references=rows.filter(x=>x.zone===zone);return {zone,observed:references.length>0,references,tile:null}});
+ return {routeId,coverage,windows,rows,notice:'Sampled chronology only; intervening movement, battles or menus are not resolved. No passage, reverse route or exact coordinates inferred.'};
+}
+function floorNumber(s){const m=/^(B)?([1-9][0-9]*)F$/.exec(s);return m?(m[1]?-1:1)*Number(m[2]):null}
 function nextStoryCaptureRows(routes){
  return relicCaptureTargets.flatMap(t=>{const r=routes.find(x=>x.id===t.route);return r?[{...t,area:r.name,region:r.region,source:r.source?.url||null,status:t.id==='U-015'?'Deferred — postgame':t.id==='U-014'?'Footage received — B1F through B5F observed':'Candidate — review existing evidence first',tile:null}]:[]});
 }
@@ -193,10 +215,10 @@ function gameplayReviewText(route){
 }
 // Data-only archive of already reviewed references. No local profile, media or completion data.
 function gameplayFloorGaps(route){
- const g=gameplaySections(route),floors=g.nodes.filter(n=>/^\d+F$/.test(n)).sort((a,b)=>parseInt(a)-parseInt(b)),gaps=[];
- for(let i=1;i<floors.length;i++){
-  const from=floors[i-1],to=floors[i];
-  if(parseInt(to)!==parseInt(from)+1)continue;
+ const g=gameplaySections(route),floors=g.nodes.filter(n=>floorNumber(n)!==null).sort((a,b)=>Math.abs(floorNumber(a))-Math.abs(floorNumber(b))||floorNumber(b)-floorNumber(a)),gaps=[];
+ for(const from of floors){
+  const n=floorNumber(from),to=floors.find(z=>floorNumber(z)===(n<0?n-1:n+1));
+  if(!to)continue;
   if(gameplaySectionPath(route,from,to).steps.length===0)gaps.push({from,to,status:'No recorded directional sequence',action:'Check existing reference or footage before requesting a targeted passage recording.'});
  }
  return gaps;
@@ -1129,6 +1151,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
