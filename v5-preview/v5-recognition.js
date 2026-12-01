@@ -524,6 +524,37 @@ function screenshotSummary(rows){
  return {images:new Set(rows.map(r=>r.digest)).size,observations:rows.length,groups:[...by.values()].map(x=>({kind:x.kind,label:x.label,observations:x.observations,images:x.images.size})).sort((a,b)=>a.kind.localeCompare(b.kind)||b.images-a.images||a.label.localeCompare(b.label))};
 }
 
-return {positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Native-pixel equality is an evidence shortcut, not a collision classifier.
+function exactTerrainScan(grid,read,rect,seed,pixels){
+ const {cols,rows,cells}=grid,{left,top,right,bottom}=rect;
+ const allowed=['walk','blocked','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','surf'];
+ if(![left,top,right,bottom,seed?.col,seed?.row,pixels].every(Number.isInteger)||pixels<2||pixels>64||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||seed.col<0||seed.row<0||seed.col>=cols||seed.row>=rows||typeof read!=='function')throw Error('Choose a reviewed seed and rectangle of up to 400 tiles');
+ const label=cells[seed.row*cols+seed.col];
+ if(!allowed.includes(label))throw Error('Choose reviewed ordinary terrain, not unknown, directional or special movement terrain');
+ function native(col,row){
+  const b=read(col,row);if(b===null)return null;
+  if(!(b instanceof Uint8Array||b instanceof Uint8ClampedArray)||b.length!==pixels*pixels*4)throw Error('Invalid native tile pixels');
+  for(let i=3;i<b.length;i+=4)if(b[i]!==255)return null;
+  return b;
+ }
+ const seedBytes=native(seed.col,seed.row);if(!seedBytes)throw Error('Seed must be fully opaque');
+ const source=new Uint8Array(seedBytes),same=b=>b!==null&&source.every((v,i)=>v===b[i]);
+ const candidates=[],conflicts=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0,insufficient:0};
+ let reviewed=0;
+ for(let i=0;i<cells.length;i++)if(cells[i]!=='unknown'&&cells[i]!==label){
+  if(++reviewed*pixels*pixels>8000000)throw Error('Too many reviewed tiles for exact conflict scan; use the ordinary terrain review');
+  const col=i%cols,row=Math.floor(i/cols);if(same(native(col,row)))conflicts.push({col,row,label:cells[i]});
+ }
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+  if(cells[row*cols+col]!=='unknown'){counts.known++;continue}
+  const b=native(col,row);if(!b){counts.insufficient++;continue}
+  if(!same(b)){counts.noMatch++;continue}
+  if(conflicts.length){counts.ambiguous++;continue}
+  candidates.push({col,row,label,distance:0});counts.candidate++;
+ }
+ return {candidates,counts,classes:[label],templates:1,skippedExamples:0,conflicts:[],exactConflicts:conflicts,exact:true,seed:{...seed,label},pixels};
+}
+
+return {exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
