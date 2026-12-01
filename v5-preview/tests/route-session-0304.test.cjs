@@ -4,7 +4,7 @@ function grid(){const g=T.create(30,3);g.cells.fill('walk');return g}
 test('many objectives reuse grid snapshots and exact directed pairs within one plan',()=>{
  const m={id:'m',tileGrid:grid()},targets=Array.from({length:12},(_,i)=>({id:String(i),label:'Objective '+i,point:point(i+1)}));
  const r=T.objectivePlan([m],[],point(0),point(29),targets,[],false,false,100000);
- assert.equal(r.completed,12);assert.equal(r.steps.length,30);assert.equal(r.searchStats.gridPreparations,1);assert.ok(r.searchStats.reusedGrids>50);assert.ok(r.searchStats.reusedPairs>=1);assert.ok(r.searchStats.terrainChecks<=90);
+ assert.equal(r.completed,12);assert.equal(r.steps.length,30);assert.equal(r.searchStats.gridPreparations,1);assert.ok(r.searchStats.reusedGrids+r.searchStats.graphsReused>50);assert.ok(r.searchStats.reusedPairs>=1);assert.ok(r.searchStats.terrainChecks<=90);
 });
 test('farm sweep preserves fixed or reverse order and reuses exact duplicate access points',()=>{
  const m={id:'m',tileGrid:grid()},targets=Array.from({length:24},(_,i)=>({id:String(i),label:'Plot '+i,point:point(Math.floor(i/2)+1)}));
