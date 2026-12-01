@@ -60,9 +60,9 @@ function savePlan(row,{id,targetId,targetName,at=Date.now(),snapshotAt=null}){
 }
 function reviewPlan(project,{records=null,listings=[],protectedIds=[],projects=[]}={}){
  const parents=leaves(project.tree),other=new Set(),consumed=consumedParents([project]),allConsumed=consumedParents([project,...projects.filter(p=>p.id!==project.id)]);
- for(const p of projects)if(p.id!==project.id)for(const q of leaves(p.tree))if(q.kind==='owned')other.add(q.id);
+ for(const p of projects)if(p.id!==project.id)for(const q of projectClaims(p))other.add(JSON.stringify([q.kind,q.id]));
  const rows=parents.map(p=>{
-  const overlap=p.kind==='owned'&&other.has(p.id);
+  const overlap=!consumed[p.kind].has(p.id)&&other.has(JSON.stringify([p.kind,p.id]));
   const current=p.kind==='owned'?records?.find(x=>x.object_id===p.id):listings.find(x=>x.id===p.id);
   const same=(id,gender,iv,nature)=>id===p.speciesId&&gender===p.gender&&JSON.stringify(iv)===JSON.stringify(p.ivs)&&(nature??'')===(p.nature??'');
   let status;
@@ -100,6 +100,9 @@ function recordStep(project,input,{records,reference,projects=[],now=Date.now()}
  const marketIds=Array.isArray(input.marketIds)?input.marketIds:[];
  const parentIds=s.parents.map((p,i)=>p.kind==='step'?known.get(p.id).offspring.id:p.kind==='owned'?p.id:String(marketIds[i]||'').trim());
  if(parentIds.some(id=>!id||id.length>150)||new Set(parentIds).size!==2||parentIds.includes(actual.object_id)||leaves(project.tree).some(p=>p.kind==='owned'&&p.id===actual.object_id))throw Error('Confirm two distinct actual parent IDs and a new offspring ID');
+ const others=reservationIndex(projects,project.id),used=consumedParents([project,...projects.filter(p=>p.id!==project.id)]);
+ if(parentIds.some(id=>others.owned.has(id))||s.parents.some(p=>p.kind==='market'&&others.market.has(p.id)))throw Error('Parent reserved by another plan; release that reservation before recording');
+ if(s.parents.some(p=>p.kind==='market'&&used.market.has(p.id)))throw Error('Market listing already recorded as consumed; review actual parent identity');
  const all=[...(project.completedSteps||[]),...projects.filter(p=>p.id!==project.id).flatMap(p=>p.completedSteps||[])];
  if(all.some(x=>x.offspring.id===actual.object_id||x.parentIds.includes(actual.object_id)||x.parentIds.some(id=>parentIds.includes(id))))throw Error('Offspring or consumed parent already recorded in a completed step');
  for(const p of s.parents)if(p.kind==='step'&&known.get(p.id).at>at)throw Error('Completion precedes a prerequisite step');
@@ -131,9 +134,36 @@ function consumedParents(projects){
  return {owned,market};
 }
 function availableParents(records,listings,projects){
- const used=consumedParents(projects);
- return {records:records.filter(p=>!used.owned.has(p.object_id)),listings:listings.filter(p=>!used.market.has(p.id)),excluded:records.filter(p=>used.owned.has(p.object_id)).length,excludedListings:listings.filter(p=>used.market.has(p.id)).length};
+ const used=consumedParents(projects),reserved=reservationIndex(projects);
+ return {records:records.filter(p=>!used.owned.has(p.object_id)&&!reserved.owned.has(p.object_id)),listings:listings.filter(p=>!used.market.has(p.id)&&!reserved.market.has(p.id)),excluded:records.filter(p=>used.owned.has(p.object_id)).length,excludedListings:listings.filter(p=>used.market.has(p.id)).length,reserved:records.filter(p=>!used.owned.has(p.object_id)&&reserved.owned.has(p.object_id)).length,reservedListings:listings.filter(p=>!used.market.has(p.id)&&reserved.market.has(p.id)).length};
 }
+
+// Reservations are local planning intentions, never proof of actual ownership or consumption.
+function projectClaims(project){
+ const progress=stepProgress(project),by=new Map(progress.rows.map(x=>[x.id,x])),claims=[];
+ for(const s of progress.rows){if(s.record)continue;
+  for(const p of s.parents){if(p.kind==='step'){const log=by.get(p.id)?.record;if(log?.matches===true)claims.push({kind:'owned',id:log.offspring.id,stepId:s.id,intermediate:true});}
+   else claims.push({kind:p.kind,id:p.id,stepId:s.id,intermediate:false});}
+ }
+ const seen=new Set();for(const x of claims){const k=JSON.stringify([x.kind,x.id]);if(seen.has(k))throw Error('Duplicate outstanding breeding parent');seen.add(k)}
+ return claims;
+}
+function reservationIndex(projects,excludeId=null){
+ const owned=new Map(),market=new Map();
+ for(const p of projects||[]){if(p.id===excludeId||p.reservationV5!==true)continue;for(const x of projectClaims(p)){const m=x.kind==='owned'?owned:market,a=m.get(x.id)||[];a.push({projectId:p.id,targetName:p.targetName,stepId:x.stepId});m.set(x.id,a)}}
+ return {owned,market};
+}
+function reservationReview(project,projects=[]){
+ const claims=projectClaims(project),other=reservationIndex(projects,project.id),used=consumedParents([project,...projects.filter(p=>p.id!==project.id)]);
+ const rows=claims.map(x=>({...x,conflicts:other[x.kind].get(x.id)||[],consumed:used[x.kind].has(x.id)}));
+ return {active:project.reservationV5===true,rows,conflicts:rows.filter(x=>x.conflicts.length||x.consumed).length};
+}
+function reserveProject(project,enabled,projects=[]){
+ if(typeof enabled!=='boolean')throw Error('Choose a reservation state');
+ if(enabled){const r=reservationReview(project,projects);if(!r.rows.length)throw Error('No outstanding parents to reserve');if(r.conflicts)throw Error('Parent already reserved or consumed in a project; review conflicts before reserving');}
+ return {...project,reservationV5:enabled};
+}
+
 // Evolution routes are directed export relationships, not verified in-game access.
 function evolutionRoutes(project,reference){
  const index=new Map(reference.map(p=>[p.id,p])),root=project.tree;
@@ -220,6 +250,6 @@ function setEvolutionEstimate(project,value){
  const cash=checked(value);if(!Number.isSafeInteger(cash)||cash>1e9)throw Error('Enter a whole Pokéyen estimate');
  return {...project,evolutionCashEstimate:cash};
 }
-return {optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
+return {projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
