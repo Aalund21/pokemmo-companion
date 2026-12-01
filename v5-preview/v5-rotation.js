@@ -6,7 +6,7 @@ const V5Rotation=(function farmRotation(){
  const vector=(v,check)=>{if(!Array.isArray(v)||v.length!==n)throw Error('Ten seed types required');return v.map(check)};
 function calendarAvailability(rotation,saved,events,S,resolveConflicts=rotation.resolveConflicts!==false){
  const startAt=Date.parse(rotation.startAt),end=startAt+Number(rotation.horizonHours)*3600000;
- const blocked=Number.isFinite(startAt)&&Number.isFinite(end)&&end>startAt?events.filter(e=>['Watering','Harvest','Tasks'].includes(e.cat)&&Number.isFinite(e.at)&&e.at>0&&e.at<end).map(e=>[e.at,e.at+S.taskMinutes(e,15)*60000]).filter(x=>x[1]>startAt).sort((a,b)=>a[0]-b[0]||a[1]-b[1]):[];
+ const blocked=Number.isFinite(startAt)&&Number.isFinite(end)&&end>startAt?S.calendarReservations(events,{start:startAt,end}).map(e=>[e.start,e.end]):[];
  return {week:saved.week||Array(7).fill(''),duration:saved.duration??10,durations:saved.durations,buffer:saved.buffer??30,startAt,resolveConflicts,blocked};
 }
 function scheduledCycles(rows,horizon,settings,S){
@@ -105,6 +105,38 @@ function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchase
  const reason=!schedule?'Availability-based schedule required':schedule.overlap?'Overlapping visits: resolve conflicts first':!result.completed?'No completed batches':!active?'No active time recorded':null;
  return {cash,stockChange,net,activeMinutes:active,extraMinutes:minutes,extraCost:cost,horizonHours:horizon,cashPerElapsedHour:cash/horizon,netPerElapsedHour:net/horizon,cashPerActiveHour:reason?null:cash*60/active,netPerActiveHour:reason?null:net*60/active,reason};
 }
- return {simulate,compareAllocations,efficiency,calendarAvailability};
+ 
+function cashFunding(result,{startingCash=0,saleDelayHours=0,extraCost=0,reserve=0,horizonHours}={}){
+ const initial=int(startingCash,0,1e12),delay=num(saleDelayHours,0,720),extra=num(extraCost,0,1e12),floor=int(reserve,0,1e12),horizon=num(horizonHours,1,720);
+ if(!Array.isArray(result?.cashFlows)||result.cashFlows.length>20000)throw Error('Invalid rotation cash flow');
+ const events=[];if(extra)events.push({hour:0,kind:'Expense',amount:-extra,crop:'Other costs'});
+ for(const f of result.cashFlows){
+  const hour=num(f.hour,0,horizon),sales=num(f.sales,0,1e15),seed=num(f.seedCost,0,1e15),extract=num(f.extractionCost,0,1e15);
+  if(seed)events.push({hour,kind:'Seed purchase',amount:-seed,crop:f.crop});
+  if(extract)events.push({hour,kind:'Extraction cost',amount:-extract,crop:f.crop});
+  if(sales)events.push({hour:hour+delay,kind:'Sale proceeds',amount:sales,crop:f.crop});
+ }
+ // Conservative cash timing: extraction and seed expenses are paid before sales at the same timestamp.
+ events.sort((a,b)=>a.hour-b.hour||a.amount-b.amount);
+ let balance=initial,min=balance,firstShortfall=null,pendingSales=0,receivedSales=0;
+ const timeline=[];
+ for(const e of events){if(e.hour>horizon){pendingSales+=e.amount;continue}balance+=e.amount;if(e.kind==='Sale proceeds')receivedSales+=e.amount;min=Math.min(min,balance);if(balance<floor&&firstShortfall===null)firstShortfall={hour:e.hour,crop:e.crop,kind:e.kind,balance};if(timeline.length<200)timeline.push({...e,balance})}
+ const fundingGap=Math.max(0,floor-min),requiredStartingCash=Math.max(0,initial+floor-min);
+ if(initial<floor)firstShortfall={hour:0,crop:'Starting balance',kind:'Reserve',balance:initial};
+ return {startingCash:initial,reserve:floor,minimumBalance:min,endingCash:balance,receivedSales,pendingSales,fundingGap,requiredStartingCash,firstShortfall,feasible:fundingGap===0,timeline,truncated:events.filter(e=>e.hour<=horizon).length>timeline.length};
+}
+function stressRotation(input,scheduler=null,{yieldReduction=20,seedReduction=20,priceReduction=15,seedPriceIncrease=15,startingCash=0,saleDelayHours=0,reserve=0,extraCost=0}={}){
+ const y=num(yieldReduction,0,100),s=num(seedReduction,0,100),p=num(priceReduction,0,100),c=num(seedPriceIncrease,0,200);
+ const scenarios=[{id:'base',label:'Entered assumptions',yield:1,seed:1,price:1,cost:1},{id:'yield',label:'Lower berry and seed yields',yield:1-y/100,seed:1-s/100,price:1,cost:1},{id:'market',label:'Lower sale prices, higher seed prices',yield:1,seed:1,price:1-p/100,cost:1+c/100},{id:'combined',label:'Combined stress',yield:1-y/100,seed:1-s/100,price:1-p/100,cost:1+c/100}];
+ const rows=scenarios.map(z=>{
+  const crops=input.crops.map(x=>{const berryYield=Number(x.berryYield)*z.yield;return {...x,berryYield,extract:Math.min(Number(x.extract),Math.floor(Number(x.plots)*berryYield)),seedYield:x.seedYield.map(v=>Number(v)*z.seed),berryPrice:Number(x.berryPrice)*z.price}});
+  const prices=input.prices.map(v=>Number(v)*z.cost),r=simulate({...input,crops,prices},scheduler);
+  const funding=cashFunding(r,{startingCash,saleDelayHours,reserve,extraCost,horizonHours:input.horizonHours});
+  return {id:z.id,label:z.label,completed:r.completed,cash:r.cash-extraCost,netSeedValue:r.netSeedValue,purchased:r.purchased,externalRequired:r.externalRequired,stockEnd:r.stockEnd,shortage:r.firstShortage,overlap:r.schedule?.overlap??0,funding};
+ });
+ return {rows,assumptions:{yieldReduction:y,seedReduction:s,priceReduction:p,seedPriceIncrease:c,saleDelayHours,reserve},notice:'Stress scenarios are user-selected what-if assumptions, not predicted losses or live GTL prices. Delayed sales affect available cash only; planned cycles are not automatically cancelled.'};
+}
+
+return {simulate,compareAllocations,efficiency,calendarAvailability,cashFunding,stressRotation};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Rotation;
