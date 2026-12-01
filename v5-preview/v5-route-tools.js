@@ -69,7 +69,7 @@ function checkpoint(routes,key){
  const route=routes.find(r=>r.id===v[0]),entry=route?.[v[1]]?.find(x=>x.id===v[2]);return entry?{route,kind:v[1],entry,key:JSON.stringify(v)}:null;
 }
 function markerOptions(routes,map,marker){
- const result=[];for(const r of routes){if(r.region!==map.region)continue;for(const kind of ['items','trainers'])for(const entry of r[kind]||[]){
+ const result=[];for(const r of routes){if(r.region!==map.region||map.candidateEvidence&&r.id!==map.candidateEvidence.routeId)continue;for(const kind of ['items','trainers'])for(const entry of r[kind]||[]){
  if(entry.identityUnknown===true)continue;
  const allowed=kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item';
  if(allowed)result.push({key:JSON.stringify([r.id,kind,entry.id]),route:r,kind,entry});
@@ -77,13 +77,18 @@ function markerOptions(routes,map,marker){
 }
 function linkMarker(routes,maps,mapId,index,key){
  const m=maps.find(x=>x.id===mapId),p=m?.markers?.[index];if(!p)throw Error('Unknown marker');
- if(!key){const {routeCheckpoint,...rest}=p;return rest}
+ if(!key){const {routeCheckpoint,candidateObjective,...rest}=p;return rest}if(p.candidateObjective&&key!==p.routeCheckpoint)throw Error('Remove the reviewed candidate association before linking a different checkpoint');
  const x=checkpoint(routes,key);if(!x||!markerOptions(routes,m,p).some(y=>y.key===x.key))throw Error('Choose a compatible checkpoint in the map region');
  if(maps.some(z=>z.markers.some((q,i)=>q.routeCheckpoint===x.key&&(z.id!==mapId||i!==index))))throw Error('Checkpoint already linked to another marker');
  return {...p,routeCheckpoint:x.key};
 }
+function candidateObjectiveCurrent(m,p){
+ const z=p.candidateObjective,q=m.candidateEvidence,g=m.tileGrid;
+ if(!z||!q||!g||z.revision!==q.revision||z.revision!==g.revision||z.surfaceId!==q.surface.id||z.key!==p.routeCheckpoint||p.kind!=='Item'||!Number.isInteger(z.markIndex)||!Number.isInteger(z.col)||!Number.isInteger(z.row)||z.col<0||z.row<0||z.col>=g.cols||z.row>=g.rows)return false;
+ const mark=q.surface.marks[z.markIndex];return !!mark&&mark.kind==='Item object'&&Math.abs(z.col-(mark.col-1))+Math.abs(z.row-(mark.row-1))<=1&&['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water'].includes(z.terrain)&&g.cells[z.row*g.cols+z.col]===z.terrain&&Math.abs(p.x-(z.col+.5)/g.cols)<1e-8&&Math.abs(p.y-(z.row+.5)/g.rows)<1e-8;
+}
 function mappedObjectives(routes,maps,checks){
- const out=[];for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=checkpoint(routes,p.routeCheckpoint),valid=!!x&&markerOptions([x.route],m,p).some(y=>y.key===x.key);
+ const out=[];for(const m of maps)for(let i=0;i<m.markers.length;i++){const p=m.markers[i];if(!p.routeCheckpoint)continue;const x=checkpoint(routes,p.routeCheckpoint),valid=!!x&&markerOptions([x.route],m,p).some(y=>y.key===x.key)&&(!p.candidateObjective||candidateObjectiveCurrent(m,p));
  const z=valid?completion(x.route,x.kind,x.entry,checks):null;out.push({mapId:m.id,index:i,key:p.routeCheckpoint,valid,done:z?.done===true,excluded:z?.excluded===true,conflict:z?.conflict===true,repeatable:z?.repeatable===true,routeAllowed:z?.routeAllowed===true,entry:x?.entry,route:x?.route});}
  const counts=new Map();for(const x of out)counts.set(x.key,(counts.get(x.key)||0)+1);
  for(const x of out)if(counts.get(x.key)>1){x.valid=false;x.done=false;x.routeAllowed=false;x.duplicate=true}

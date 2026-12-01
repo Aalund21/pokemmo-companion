@@ -143,8 +143,24 @@ function reviewedTrajectory(map,from,to,input){
  if(!trajectoryValid(link,map,map))throw Error('Review straight adjacent tiles, ice/ledge terrain, safe endpoints, timestamps and grid revision');
  return link;
 }
+// Explicit directed crossing between separately calibrated surfaces; never infer from image overlap.
+function surfaceCrossingValid(l,a,b){
+ const s=l?.surfaceCrossing;if(s===undefined)return true;
+ const qa=a?.candidateEvidence,qb=b?.candidateEvidence,g=a?.tileGrid,h=b?.tileGrid;
+ if(!s||!qa||!qb||!g||!h||a.id===b.id||a.region!==b.region||a.floor!==b.floor||qa.routeId!==qb.routeId||qa.surface.id===qb.surface.id||l.from?.mapId!==a.id||l.to?.mapId!==b.id||l.kind!=='Ledge jump'||l.trajectory||l.passage||l.section||l.routeReference||s.stateIndependent!==true||typeof s.source!=='string'||!s.source.trim()||s.source.length>150||!Number.isFinite(s.first)||!Number.isFinite(s.last)||s.first<0||s.last<=s.first||s.last>86400||s.last-s.first>300||!dirs.some(d=>d[2]===s.direction))return false;
+ if(s.fromSurface!==qa.surface.id||s.toSurface!==qb.surface.id||s.fromRevision!==qa.revision||s.toRevision!==qb.revision||g.revision!==qa.revision||h.revision!==qb.revision||l.from.revision!==g.revision||l.to.revision!==h.revision)return false;
+ try{const x=g.cells[index(g,l.from)],y=h.cells[index(h,l.to)],safe=['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water'];return x===s.fromTerrain&&y===s.toTerrain&&safe.includes(x)&&safe.includes(y)&&(!(terrain[x]?.encounter||terrain[y]?.encounter)||l.encounter===true)}catch{return false}
+}
+function reviewedSurfaceCrossing(a,b,from,to,input){
+ if(input.confirmed!==true||input.stateIndependent!==true)throw Error('Confirm actual directed departure, landing and state-independent jump');
+ const f=portalRef(a,from),t=portalRef(b,to),x=a.tileGrid.cells[index(a.tileGrid,f)],y=b.tileGrid.cells[index(b.tileGrid,t)];
+ const l=specialLink(f,t,'Ledge jump',[],input.note,!!(terrain[x]?.encounter||terrain[y]?.encounter));
+ l.surfaceCrossing={stateIndependent:true,source:String(input.source||'').trim(),first:input.first,last:input.last,direction:input.direction,fromSurface:a.candidateEvidence?.surface?.id,toSurface:b.candidateEvidence?.surface?.id,fromRevision:a.tileGrid.revision,toRevision:b.tileGrid.revision,fromTerrain:x,toTerrain:y};
+ if(!surfaceCrossingValid(l,a,b))throw Error('Review different surfaces on the same floor, confirmed endpoint terrain, direction, revisions and recording interval');
+ return l;
+}
 function sectionLinkValid(l,a,b){
- if(!passageValid(l,a,b)||!trajectoryValid(l,a,b))return false;
+ if(!passageValid(l,a,b)||!trajectoryValid(l,a,b)||!surfaceCrossingValid(l,a,b))return false;
  if(!l?.section)return true;
  const s=l.section,g=a?.tileGrid,h=b?.tileGrid;
  if(!g||!h||a.id===b.id||a.region!==b.region||a.title!==b.title||(a.floor||'')!==(b.floor||'')||l.kind||l.routeReference||!Array.isArray(l.requires)||l.requires.length||!Number.isInteger(s.dx)||!Number.isInteger(s.dy)||s.dx!==l.from.col-l.to.col||s.dy!==l.from.row-l.to.row||typeof s.note!=='string'||!s.note.trim()||s.note.length>500)return false;
@@ -165,13 +181,13 @@ function multiFind(maps,links,from,to,unlocked=[],avoidTrainers=false,avoidEncou
  const adj=new Map(),mapById=new Map(maps.map(m=>[m.id,m]));let stale=0,gated=0;
  for(const l of links){const a=resolve(l.from,true),b=resolve(l.to,true);if(!a||!b||a.id===b.id||!sectionLinkValid(l,mapById.get(l.from.mapId),mapById.get(l.to.mapId))){stale++;continue}
  if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid transition requirements');
- const special=l.kind?{...specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter),...(l.trajectory?{trajectory:l.trajectory}: {})}:null;
+ const special=l.kind?{...specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter),...(l.trajectory?{trajectory:l.trajectory}: {}),...(l.surfaceCrossing?{surfaceCrossing:l.surfaceCrossing}:{})}:null;
  if((special?.requires||l.requires).some(x=>!a.m.abilities.has(x.trim().toLowerCase()))||regional&&special?.kind==='Fly'&&!unlocked.flyMaps?.includes(b.m.id)||special&&(avoidEncounters&&special.encounter||avoidTrainers)){gated++;continue}
  if(!adj.has(a.id))adj.set(a.id,[]);adj.get(a.id).push({dest:b.id,special:special||{kind:l.section?'Section continuation':l.passage?.type||'Map transition',note:l.section?l.section.note:l.passage?l.passage.note:l.from.kind+' '+l.from.label+' → '+l.to.kind+' '+l.to.label,requires:l.requires.slice()}})}
  if(!pass(s.m,s.i)||!pass(t.m,t.i))return {status:'Start or destination not traversable',steps:[],segments:[],stale,gated};
  const prev=new Int32Array(size);prev.fill(-2);prev[s.id]=-1;const q=[s.id],via=new Map();
  function locate(id){let lo=0,hi=offsets.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(offsets[mid].offset<=id)lo=mid;else hi=mid}const m=offsets[lo];return {m,i:id-m.offset}}
- for(let n=0;n<q.length;n++){const id=q[n];if(id===t.id){const steps=[];for(let i=id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i],...(edge.trajectory?{trajectory:edge.trajectory}: {})})}const segments=routeSegments(steps,crossings);return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps,now),validUntil:maps.filter(m=>segments.some(s=>s.mapId===m.id)).reduce((v,m)=>earliestExpiry(v,obstacleState(m.tileGrid,now).expires),null)}}
+ for(let n=0;n<q.length;n++){const id=q[n];if(id===t.id){const steps=[];for(let i=id;i>=0;i=prev[i]){const a=locate(i);steps.push({mapId:a.m.id,...point(a.m.g,a.i)})}steps.reverse();const crossings=[];for(let i=1;i<steps.length;i++){const edge=via.get(resolve(steps[i]).id);if(edge)crossings.push({step:i,kind:edge.kind,note:edge.note,requires:edge.requires,from:steps[i-1],to:steps[i],...(edge.trajectory?{trajectory:edge.trajectory}: {}),...(edge.surfaceCrossing?{surfaceCrossing:edge.surfaceCrossing}:{})})}const segments=routeSegments(steps,crossings);return {status:'Connected',steps,segments,stale,gated,crossings,terrain:routeTerrain(maps,steps,now),validUntil:maps.filter(m=>segments.some(s=>s.mapId===m.id)).reduce((v,m)=>earliestExpiry(v,obstacleState(m.tileGrid,now).expires),null)}}
  const {m,i}=locate(id),p=point(m.g,i),type=m.g.cells[i];const visit=(entry,j,special=null)=>{const dest=entry.offset+j;if(prev[dest]===-2&&pass(entry,j)){prev[dest]=id;if(special)via.set(dest,special);q.push(dest)}};
  for(const [dx,dy,d] of dirs){if(dirs.some(x=>x[2]===type)&&type!==d)continue;const col=p.col+dx,row=p.row+dy;if(col>=0&&row>=0&&col<m.g.cols&&row<m.g.rows)visit(m,row*m.g.cols+col)}
  for(const edge of adj.get(id)||[]){const a=locate(edge.dest);visit(a.m,a.i,edge.special)}
@@ -235,6 +251,6 @@ function rectangle(g,input){
 }
 function makePattern(g,input){validate(g);const {left,top,right,bottom}=input;index(g,{col:left,row:top});index(g,{col:right,row:bottom});const name=String(input.name||'').trim(),cols=right-left+1,rows=bottom-top+1;if(!name||name.length>80||cols<1||rows<1||cols*rows>400||input.confirmed!==true)throw Error('Confirm a named reviewed terrain pattern of up to 400 tiles');const cells=[];for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++)cells.push(g.cells[r*g.cols+c]);return {name,cols,rows,cells}}
 function stampPattern(g,pattern,input){validate(g);const {col,row}=input;if(input.confirmed!==true||!pattern||!Number.isInteger(pattern.cols)||!Number.isInteger(pattern.rows)||pattern.cols<1||pattern.rows<1||pattern.cols*pattern.rows>400||!Array.isArray(pattern.cells)||pattern.cells.length!==pattern.cols*pattern.rows||pattern.cells.some(x=>!types.includes(x)))throw Error('Confirm a valid reviewed terrain pattern');index(g,{col,row});index(g,{col:col+pattern.cols-1,row:row+pattern.rows-1});const cells=g.cells.slice(),changed=new Set();for(let r=0;r<pattern.rows;r++)for(let c=0;c<pattern.cols;c++){const v=pattern.cells[r*pattern.cols+c],i=(row+r)*g.cols+col+c;if(v==='unknown'||input.overwrite!==true&&cells[i]!=='unknown'||cells[i]===v)continue;cells[i]=v;changed.add(i)}const next={...g,cells};if(g.obstacles)next.obstacles=g.obstacles.filter(o=>!changed.has(index(g,o)));return {grid:validate(next),changed:changed.size}}
-return {reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+return {reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;

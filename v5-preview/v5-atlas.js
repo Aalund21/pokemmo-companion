@@ -215,6 +215,28 @@ function validateCandidateMap(m){
  if(m.width!==p.cols*48||m.height!==p.rows*48||m.floor!==p.floor||m.tileGrid?.revision===q.revision&&(m.tileGrid.cols!==p.cols||m.tileGrid.rows!==p.rows))throw Error('Candidate dimensions differ from source recipe');
  return q;
 }
+// Promote only a manually checked interaction tile; visible object positions are not paths.
+function candidateObjective(map,routes,maps,input,T,R){
+ const q=validateCandidateMap(map);
+ if(!q||map.tileGrid?.revision!==q.revision||input.confirmed!==true)throw Error('Review the original candidate grid and confirm the interaction tile');
+ const mark=q.surface.marks[input.markIndex],ref=R.checkpoint(routes,input.key),g=T.validate(map.tileGrid);
+ if(!mark||mark.kind!=='Item object'||!ref||ref.route.id!==q.routeId||ref.kind!=='items'||ref.entry.identityUnknown===true||ref.entry.floor!==q.surface.floor||ref.entry.kind!=='item')throw Error('Choose the matching visible item and source checkpoint on this floor');
+ const col=input.col,row=input.row;
+ if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>=g.cols||row>=g.rows||Math.abs(col-(mark.col-1))+Math.abs(row-(mark.row-1))>1)throw Error('Choose the reviewed item tile or adjacent interaction tile');
+ const terrain=g.cells[row*g.cols+col];
+ if(!['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water'].includes(terrain))throw Error('Confirm the traversable interaction tile first');
+ if(map.markers.length>=1000||maps.some(m=>m.markers.some(x=>x.routeCheckpoint===ref.key)))throw Error('Checkpoint already mapped or marker limit reached');
+ const point=T.center(g,{col,row});
+ const m={...marker(point,'Item',ref.entry.name),routeCheckpoint:ref.key,candidateObjective:{revision:q.revision,surfaceId:q.surface.id,markIndex:input.markIndex,col,row,terrain,key:ref.key}};
+ return {...map,markers:[...map.markers,m]};
+}
+function candidateObjectiveValid(map,m){
+ const z=m?.candidateObjective;if(z===undefined)return true;
+ const q=map?.candidateEvidence,g=map?.tileGrid;
+ if(!z||!q||!g||z.revision!==q.revision||z.revision!==g.revision||z.surfaceId!==q.surface.id||z.key!==m.routeCheckpoint||m.kind!=='Item'||!Number.isInteger(z.markIndex)||!Number.isInteger(z.col)||!Number.isInteger(z.row)||z.col<0||z.row<0||z.col>=g.cols||z.row>=g.rows)return false;
+ const mark=q.surface.marks[z.markIndex];
+ return !!mark&&mark.kind==='Item object'&&Math.abs(z.col-(mark.col-1))+Math.abs(z.row-(mark.row-1))<=1&&['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water'].includes(z.terrain)&&g.cells[z.row*g.cols+z.col]===z.terrain&&Math.abs(m.x-(z.col+.5)/g.cols)<1e-8&&Math.abs(m.y-(z.row+.5)/g.rows)<1e-8;
+}
 function candidateSurfaces(routes){
  if(!Array.isArray(routes))throw Error('Invalid route collection');
  return routes.flatMap(r=>gameplayLocalGrids(r).flatMap(p=>{try{return [{routeId:r.id,region:r.region,area:r.name,...candidateRecipe(r,p.id).surface}]}catch{return []}}));
@@ -287,6 +309,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
