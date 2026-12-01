@@ -62,8 +62,37 @@ function buildRecordMerge(local,remote,choices,{baseline=null,confirmed=false,no
  P.validate(result);if(new TextEncoder().encode(JSON.stringify(result)).length>P.maxBytes)throw Error('Merged backup exceeds limit');return result;
 }
 
+// Breeding is a connected local ledger: never restore duplicate consumption or conflicting active reservations.
+function auditBreeding(d,O){
+ const issues=[],add=(code,count)=>{if(count)issues.push({code,count})},projects=d.savedBreedingPlansV5??[],eggs=d.eggHatchesV5??[],approvals=d.rareParentApprovalsV5??[];
+ if(!Array.isArray(projects)||projects.length>20){add('Invalid breeding project collection',1);return issues}
+ const map=recordMap(projects);if(!map){add('Invalid or duplicate breeding project IDs',1);return issues}
+ let invalid=0,duplicateConsumption=0,duplicateOffspring=0,conflicts=0;const used=new Set(),offspring=new Set(),market=new Set(),valid=[];
+ for(const p of projects){try{
+  const progress=O.stepProgress(p),by=new Map(progress.rows.map(x=>[x.id,x])),ev=p.intermediateEvolutionsV5??[];
+  if(!Number.isFinite(p.at)||p.at<=0||!Number.isFinite(p.cost)||p.cost<0||!Array.isArray(ev)||ev.length>p.steps||new Set(ev.map(e=>e.stepId)).size!==ev.length)throw Error('Invalid project');
+  for(const e of ev){const r=by.get(e.stepId),log=r?.record;if(!r?.node.beforeReuseEvolution||!log?.matches||e.offspringId!==log.offspring.id||e.speciesId!==r.node.beforeReuseEvolution.to||!Number.isFinite(e.at)||e.at<log.at||!Number.isSafeInteger(e.cash)||e.cash<0)throw Error('Invalid evolution checkpoint')}
+  for(const r of progress.rows){const l=r.record;if(!l)continue;
+   if(typeof l.matches!=='boolean'||!Number.isFinite(l.at)||l.at<p.at||!Number.isSafeInteger(l.cash)||l.cash<0||!Array.isArray(l.parentIds)||l.parentIds.length!==2||new Set(l.parentIds).size!==2||l.parentIds.some(id=>typeof id!=='string'||!id)||typeof l.offspring?.id!=='string'||!l.offspring.id||l.parentIds.includes(l.offspring.id))throw Error('Invalid breeding history');
+   r.parents.forEach((parent,i)=>{if(parent.kind==='owned'&&parent.id!==l.parentIds[i])throw Error('Changed owned parent identity');if(parent.kind==='step'){const dep=by.get(parent.id),e=ev.find(x=>x.stepId===parent.id);if(!dep?.record?.matches||dep.record.offspring.id!==l.parentIds[i]||dep.record.at>l.at||dep.node.beforeReuseEvolution&&(!e||e.at>l.at))throw Error('Invalid prerequisite history')}});
+  }
+  valid.push(p);
+  for(const r of progress.rows){const l=r.record;if(!l)continue;if(offspring.has(l.offspring.id))duplicateOffspring++;offspring.add(l.offspring.id);for(const id of l.parentIds){if(used.has(id))duplicateConsumption++;used.add(id)}for(const parent of r.parents)if(parent.kind==='market'){if(market.has(parent.id))duplicateConsumption++;market.add(parent.id)}}
+ }catch{invalid++}}
+ const reserved=O.reservationIndex(valid);for(const [id,rows] of reserved.owned)if(rows.length>1||used.has(id))conflicts++;for(const [id,rows] of reserved.market)if(rows.length>1||market.has(id))conflicts++;
+ add('Invalid breeding project history or evolution checkpoints',invalid);add('Duplicate recorded parent consumption',duplicateConsumption);add('Duplicate recorded offspring identities',duplicateOffspring);add('Conflicting breeding reservations',conflicts);
+ if(!Array.isArray(eggs)||eggs.length>50||!recordMap(eggs))add('Invalid or duplicate egg tracker identities',1);
+ else {const slots=new Set(),links=new Set();let bad=0,dups=0,missing=0;
+ for(const e of eggs){if(!Number.isFinite(e.start)||e.start<=0||!Number.isFinite(e.minutes)||e.minutes<=0||e.minutes>10080||e.slot!==undefined&&(!Number.isInteger(e.slot)||e.slot<1||e.slot>58)||e.collectedAt&&!e.hatchedAt){bad++;continue}
+ if(e.slot&&!e.collectedAt){if(slots.has(e.slot))dups++;slots.add(e.slot)}
+ if(e.projectId&&!e.hatchedAt){const p=map.get(e.projectId),key=JSON.stringify([e.projectId,e.stepId]);if(links.has(key))dups++;links.add(key);try{if(!p||!O.projectSteps(p).some(x=>x.id===e.stepId))missing++}catch{missing++}}
+ }add('Invalid egg tracker timing or slot',bad);add('Duplicate occupied incubator or active egg link',dups);add('Active egg links without matching breeding step',missing)}
+ if(!Array.isArray(approvals)||approvals.length>100||!recordMap(approvals)||approvals.some(a=>!['alpha','shiny','combined'].includes(a.mode)||typeof a.fingerprint!=='string'||typeof a.ot!=='boolean'))add('Invalid rare parent approval records',1);
+ return issues;
+}
 function auditMerge(payload){
  P.validate(payload);const issues=[],add=(code,count)=>{if(count)issues.push({code,count})},v=payload.profile.v4||{},d=v.drafts||{},plot=d.plotReviewV5;
+ issues.push(...auditBreeding(d,typeof module!=='undefined'&&module.exports?require('./v5-optimizer.js'):V5Optimizer));
  for(const k of ['tasks','crops','farmCareV5'])if(v[k]!==undefined&&recordMap(v[k])===null)add('Invalid or duplicate '+k+' record IDs',1);
  if(plot!==undefined){
  if(!plot||typeof plot!=='object'||Array.isArray(plot)||!Array.isArray(plot.plots)||!Array.isArray(plot.observations)){add('Invalid plot review collections',1);return issues}
@@ -88,9 +117,9 @@ function restorePreflight(payload){
  add('Legacy crop records missing watering schedule',(v.crops||[]).filter(x=>!x||!Array.isArray(x.water)||x.water.some(h=>!Number.isFinite(h)||h<0)||x.watered!==undefined&&!Array.isArray(x.watered)).length);
  const shotRows=v.recognitionV5?.screenshots,shotLinks=v.drafts?.screenshotMapLinksV5,advisories=[];if(shotRows!==undefined&&!Array.isArray(shotRows))add('Invalid screenshot review collection',1);if(shotLinks!==undefined&&!Array.isArray(shotLinks))add('Invalid screenshot map link collection',1);
  const shots=Array.isArray(shotRows)?shotRows:[],links=Array.isArray(shotLinks)?shotLinks:[],shotKeys=new Set();let invalid=0;for(const x of shots){if(!x||typeof x.key!=='string'||!x.key||shotKeys.has(x.key)||x.method!=='Manually reviewed still screenshot')invalid++;else shotKeys.add(x.key)}add('Invalid or duplicate screenshot review identities',invalid);const linkKeys=new Set();invalid=0;for(const x of links){if(!x||typeof x.reviewKey!=='string'||!x.reviewKey||typeof x.mapId!=='string'||!x.mapId||linkKeys.has(x.reviewKey))invalid++;else linkKeys.add(x.reviewKey)}add('Invalid or duplicate screenshot map link identities',invalid);if(links.length)advisories.push({code:'Screenshot map links require matching atlas restore after profile restore',count:links.length});const missing=links.filter(x=>x&&!shotKeys.has(x.reviewKey)).length;if(missing)advisories.push({code:'Screenshot links missing source review; retained for resolution',count:missing});
- const counts={screenshots:shots.length,screenshotMapLinks:links.length,storyChecks:Object.values(payload.profile.checks).filter(Boolean).length,dexEntries:Object.keys(payload.profile.dex).length,tasks:(v.tasks||[]).length,legacyCrops:(v.crops||[]).length,careBatches:Array.isArray(v.farmCareV5)?v.farmCareV5.length:0,owned:payload.official.owned?.data.records.length??0,encounterSnapshot:Object.hasOwn(payload.official,'encounters')};
+ const counts={breedingProjects:Array.isArray(v.drafts?.savedBreedingPlansV5)?v.drafts.savedBreedingPlansV5.length:0,eggTrackers:Array.isArray(v.drafts?.eggHatchesV5)?v.drafts.eggHatchesV5.length:0,rareApprovals:Array.isArray(v.drafts?.rareParentApprovalsV5)?v.drafts.rareParentApprovalsV5.length:0,screenshots:shots.length,screenshotMapLinks:links.length,storyChecks:Object.values(payload.profile.checks).filter(Boolean).length,dexEntries:Object.keys(payload.profile.dex).length,tasks:(v.tasks||[]).length,legacyCrops:(v.crops||[]).length,careBatches:Array.isArray(v.farmCareV5)?v.farmCareV5.length:0,owned:payload.official.owned?.data.records.length??0,encounterSnapshot:Object.hasOwn(payload.official,'encounters')};
  return {trainer:payload.trainer,createdAt:payload.createdAt,counts,issues,advisories};
 }
-return {fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge,restorePreflight};
+return {auditBreeding,fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge,restorePreflight};
 })(typeof module!=='undefined'&&module.exports?require('./v5-portable.js'):V5Portable);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5SyncReview;
