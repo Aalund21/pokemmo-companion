@@ -1053,6 +1053,48 @@ function validateVisualCalibration(m,T){
  return {...c,current:m.tileGrid?.revision===c.revision&&m.tileGrid.cols===c.cols&&m.tileGrid.rows===c.rows};
 }
 
-return {visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Source-image pins are not active map markers. Explicit interaction tiles remain separate.
+function visualLandmarks(m,routes,T){
+ const v=validateVisualReference(m);if(!v)return [];
+ const route=routes.find(r=>r.id===v.routeId),panels=(route?.visualMapEvidence?.panelDetails||[]).filter(p=>route.region===m.region&&route.name===m.title&&route.visualMapEvidence.file===v.file&&p.pdfPage===v.page&&p.imageObject===v.object&&p.label===v.label&&p.width===m.width&&p.height===m.height);
+ if(panels.length!==1)return [];
+ const c=validateVisualCalibration(m,T),g=c?.current?T.validate(m.tileGrid):null,rows=[];
+ for(const [index,p] of (panels[0].landmarks||[]).entries()){
+  if(index>=1000||!p||typeof p.label!=='string'||!p.label.trim()||p.label.length>100||typeof p.kind!=='string'||!p.kind.trim()||p.kind.length>80||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>=m.width||p.y>=m.height)continue;
+  const key=JSON.stringify([v.key,index,p.label,p.kind,p.x,p.y]),point={x:p.x/m.width,y:p.y/m.height},tile=g?T.cellAt(g,point):null;
+  const saved=(m.markers||[]).filter(x=>x.visualLandmark?.key===key);
+  const valid=saved.length===1&&visualLandmarkCurrent(m,saved[0],{key,label:p.label},T);
+  rows.push({key,label:p.label,sourceKind:p.kind,point,tile,terrain:tile?g.cells[tile.row*g.cols+tile.col]:null,status:saved.length?(valid?'Interaction reviewed':'Existing marker needs review'):g?'Review actual interaction tile':'Image position only; calibrate grid',markerIndex:valid?m.markers.indexOf(saved[0]):null});
+ }
+ return rows;
+}
+function validateVisualLandmark(m,p,T){
+ const z=p.visualLandmark;if(z===undefined)return null;
+ const v=validateVisualReference(m);if(!v||!z||typeof z.key!=='string'||z.key.length>1600||typeof z.revision!=='string'||!z.revision||z.revision.length>120||typeof z.note!=='string'||!z.note.trim()||z.note.length>300||!['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','surf'].includes(z.terrain))throw Error('Invalid source landmark evidence');
+ let k;try{k=JSON.parse(z.key)}catch{throw Error('Invalid source landmark key')}
+ if(!Array.isArray(k)||k.length!==6||k[0]!==v.key||!Number.isInteger(k[1])||k[1]<0||k[1]>=1000||typeof k[2]!=='string'||!k[2].trim()||k[2].length>100||typeof k[3]!=='string'||!k[3].trim()||k[3].length>80||!Number.isFinite(k[4])||k[4]<0||k[4]>=m.width||!Number.isFinite(k[5])||k[5]<0||k[5]>=m.height||!Number.isInteger(z.col)||z.col<0||z.col>=200||!Number.isInteger(z.row)||z.row<0||z.row>=200)throw Error('Invalid source landmark position');
+ return z;
+}
+function visualLandmarkCurrent(m,p,ref,T){
+ try{const z=validateVisualLandmark(m,p,T),c=validateVisualCalibration(m,T),g=T.validate(m.tileGrid);if(!z||!c?.current||z.key!==ref.key||p.label!==ref.label||z.revision!==g.revision||z.col>=g.cols||z.row>=g.rows||g.cells[z.row*g.cols+z.col]!==z.terrain)return false;const q=T.center(g,z);return Math.abs(p.x-q.x)<1e-8&&Math.abs(p.y-q.y)<1e-8}catch{return false}
+}
+function applyVisualLandmark(m,routes,input,T){
+ if(input.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>300)throw Error('Confirm the actual interaction tile and record evidence');
+ const c=validateVisualCalibration(m,T);if(!c?.current||input.revision!==m.tileGrid.revision)throw Error('Current source calibration required');
+ const r=visualLandmarks(m,routes,T).find(x=>x.key===input.key);if(!r||!r.tile||r.status!=='Review actual interaction tile')throw Error('Source landmark changed, missing or already mapped');
+ const g=T.validate(m.tileGrid),col=Number(input.col),row=Number(input.row);
+ if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>=g.cols||row>=g.rows||Math.abs(col-r.tile.col)+Math.abs(row-r.tile.row)>1)throw Error('Confirm the actual source tile or its cardinally adjacent interaction tile');
+ const terrain=g.cells[row*g.cols+col];
+ if(!['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','surf'].includes(terrain))throw Error('Interaction tile needs reviewed traversable terrain');
+ if(!['Item','Hidden item','Trainer','NPC','Entrance','HM gate','Other','Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'].includes(input.kind))throw Error('Choose a static reviewed landmark category');
+ const point=T.center(g,{col,row});
+ if(m.markers.some(p=>p.label===r.label&&p.kind===input.kind&&T.cellAt(g,p).col===col&&T.cellAt(g,p).row===row))throw Error('Matching marker already exists; review that marker separately');
+ if(m.markers.length>=1000)throw Error('Marker limit reached');
+ const p={...marker(point,input.kind,r.label),visualLandmark:{key:r.key,revision:g.revision,col,row,terrain,note:input.note.trim()}};
+ validateVisualLandmark(m,p,T);
+ return {...m,markers:m.markers.concat(p)};
+}
+
+return {visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
