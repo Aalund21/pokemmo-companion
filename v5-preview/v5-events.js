@@ -6,7 +6,7 @@ const text=(v,max)=>{const s=String(v??'').trim();if(!s||s.length>max)throw Erro
 function time(v,now){const t=typeof v==='number'?v:Date.parse(v);if(!Number.isFinite(t)||t<=0||t>now)throw Error('Observed time must be in the past or now');return t}
 function optional(v,min,max){if(v===null||v===undefined||String(v).trim()==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid interval');return n}
 function victory(records,activities,events,input,now=Date.now()){
- if(input.confirmed!==true)throw Error('Confirm your own completed victory');const a=activities.find(x=>x.id===input.id);if(!a||!a.eligible||!(/^(npc:|gym:)/.test(a.id))||a.id==='gym:Unova:0')throw Error('Select a registered individual opponent');
+ if(input.confirmed!==true)throw Error('Confirm your own completed victory');const a=activities.find(x=>x.id===input.id);if(!a||!a.eligible||!(/^(npc:|gym:)/.test(a.id))||['gym:Unova:0','gym:Kanto:7'].includes(a.id))throw Error('Select a registered individual opponent');
  const at=time(input.at,now),last=Number(records[a.id]?.last)||0;if(at<=last)return {records,events,applied:false,reason:'Existing victory is at the same or a later time; no timer changed'};
  if(events.length>=2000)throw Error('Event limit reached');
  const next={...records,[a.id]:{...records[a.id],last:at}};return {records:next,events:[...events,{kind:'victory',id:a.id,at,source:'reviewed personal event'}],applied:true,reason:'Recorded individual victory'};}
