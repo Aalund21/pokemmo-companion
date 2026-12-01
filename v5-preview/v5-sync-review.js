@@ -111,15 +111,38 @@ function auditMerge(payload){
  }
  return issues;
 }
+// Backup age is not evidence of eligible game time. Freeze running estimates at the backup boundary.
+function prepareBreedingRestore(payload,now=Date.now()){
+ P.validate(payload);if(!Number.isFinite(now)||now<=0)throw Error('Invalid restore time');
+ const next=clone(payload),d=next.profile.v4?.drafts;if(!d)return next;
+ const exported=Date.parse(next.createdAt);
+ if(!Number.isFinite(exported)||exported>now)throw Error('Backup timestamp is in the future; check device clocks');
+ if(Array.isArray(d.eggHatchesV5)){
+  d.eggHatchesV5=d.eggHatchesV5.map(e=>{
+   if(e.hatchedAt||e.pausedAt)return e;
+   const freeze=Math.max(e.start,e.observationV5?.at??e.start,exported);
+   if(freeze>now)throw Error('Egg timer checkpoint is in the future; review backup');
+   return {...e,pausedAt:freeze,pauseReason:'restore-review',restoredAtV5:now};
+  });
+ }
+ if(d.incubationSettingsV5||d.eggHatchesV5?.length)d.incubationSettingsV5={...(d.incubationSettingsV5||{}),state:'uncertain'};
+ if(Array.isArray(d.rareParentApprovalsV5))d.rareParentApprovalsV5=d.rareParentApprovalsV5.map(a=>({...a,restoreReviewRequired:true}));
+ if(d.optimizerV5)d.optimizerV5={...d.optimizerV5,recoveryPendingV5:true};
+ return next;
+}
 function restorePreflight(payload){
  P.validate(payload);const v=payload.profile.v4||{},issues=auditMerge(payload),add=(code,count)=>{if(count)issues.push({code,count})};
  add('Invalid Pokédex flag records',Object.values(payload.profile.dex).filter(x=>!x||typeof x!=='object'||Array.isArray(x)).length);
  add('Legacy crop records missing watering schedule',(v.crops||[]).filter(x=>!x||!Array.isArray(x.water)||x.water.some(h=>!Number.isFinite(h)||h<0)||x.watered!==undefined&&!Array.isArray(x.watered)).length);
  const shotRows=v.recognitionV5?.screenshots,shotLinks=v.drafts?.screenshotMapLinksV5,advisories=[];if(shotRows!==undefined&&!Array.isArray(shotRows))add('Invalid screenshot review collection',1);if(shotLinks!==undefined&&!Array.isArray(shotLinks))add('Invalid screenshot map link collection',1);
  const shots=Array.isArray(shotRows)?shotRows:[],links=Array.isArray(shotLinks)?shotLinks:[],shotKeys=new Set();let invalid=0;for(const x of shots){if(!x||typeof x.key!=='string'||!x.key||shotKeys.has(x.key)||x.method!=='Manually reviewed still screenshot')invalid++;else shotKeys.add(x.key)}add('Invalid or duplicate screenshot review identities',invalid);const linkKeys=new Set();invalid=0;for(const x of links){if(!x||typeof x.reviewKey!=='string'||!x.reviewKey||typeof x.mapId!=='string'||!x.mapId||linkKeys.has(x.reviewKey))invalid++;else linkKeys.add(x.reviewKey)}add('Invalid or duplicate screenshot map link identities',invalid);if(links.length)advisories.push({code:'Screenshot map links require matching atlas restore after profile restore',count:links.length});const missing=links.filter(x=>x&&!shotKeys.has(x.reviewKey)).length;if(missing)advisories.push({code:'Screenshot links missing source review; retained for resolution',count:missing});
+ const activeEggs=(Array.isArray(v.drafts?.eggHatchesV5)?v.drafts.eggHatchesV5:[]).filter(e=>e&&!e.hatchedAt&&!e.pausedAt).length;
+ if(activeEggs)advisories.push({code:'Running incubation estimates will pause at backup time; reconcile in-game remaining time before manually resuming',count:activeEggs});
+ const approvals=Array.isArray(v.drafts?.rareParentApprovalsV5)?v.drafts.rareParentApprovalsV5.length:0;
+ if(approvals)advisories.push({code:'Rare parent approvals retained for review, not active permission on the restored device',count:approvals});
  const counts={breedingProjects:Array.isArray(v.drafts?.savedBreedingPlansV5)?v.drafts.savedBreedingPlansV5.length:0,eggTrackers:Array.isArray(v.drafts?.eggHatchesV5)?v.drafts.eggHatchesV5.length:0,rareApprovals:Array.isArray(v.drafts?.rareParentApprovalsV5)?v.drafts.rareParentApprovalsV5.length:0,screenshots:shots.length,screenshotMapLinks:links.length,storyChecks:Object.values(payload.profile.checks).filter(Boolean).length,dexEntries:Object.keys(payload.profile.dex).length,tasks:(v.tasks||[]).length,legacyCrops:(v.crops||[]).length,careBatches:Array.isArray(v.farmCareV5)?v.farmCareV5.length:0,owned:payload.official.owned?.data.records.length??0,encounterSnapshot:Object.hasOwn(payload.official,'encounters')};
  return {trainer:payload.trainer,createdAt:payload.createdAt,counts,issues,advisories};
 }
-return {auditBreeding,fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge,restorePreflight};
+return {prepareBreedingRestore,auditBreeding,fingerprint,compare,plan,mergeSections,buildMerge,recordMergeSections,buildRecordMerge,auditMerge,restorePreflight};
 })(typeof module!=='undefined'&&module.exports?require('./v5-portable.js'):V5Portable);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5SyncReview;
