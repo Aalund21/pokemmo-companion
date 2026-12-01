@@ -498,6 +498,62 @@ function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;
 }
-return {objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+function evidenceAudit(routes,{region='',category='all',query=''}={}){
+ const categories={items:'Item details',trainers:'Trainer details',connections:'Connection details',visual:'Map evidence',source:'Source metadata'};
+ if(category!=='all'&&!Object.hasOwn(categories,category))throw Error('Unknown evidence category');
+ const arr=x=>Array.isArray(x)?x:[],nonempty=x=>typeof x==='string'&&x.trim().length>0,norm=x=>String(x??'').trim().toLowerCase(),q=norm(query);
+ const rows=[],regions=new Map(),areaNames=new Map();
+ for(const r of routes){const k=JSON.stringify([r.region,norm(r.name)]);areaNames.set(k,(areaNames.get(k)||0)+1)}
+ for(const r of routes){
+  const issues=[],add=(category,kind,label,id,detail)=>issues.push({category,kind,label,id,detail});
+  const items=arr(r.items),trainers=arr(r.trainers),connections=arr(r.connections),g=r.gameplayEvidence,v=r.visualMapEvidence;
+  if(!r.source?.revision)add('source','revision',r.name,null,'Source revision not recorded; review reference metadata.');
+  for(const x of items){
+   const missing=[];
+   if(x.identityUnknown===true)missing.push('identity');
+   if(!Number.isInteger(x.quantity)||x.quantity<1)missing.push('quantity');
+   if(x.requirementsUnknown===true||!Array.isArray(x.requires)||x.requires.some(y=>!nonempty(y))||x.alternativeRequires!==undefined&&(!Array.isArray(x.alternativeRequires)||!x.alternativeRequires.length||x.alternativeRequires.some(y=>!Array.isArray(y)||!y.length||y.some(z=>!nonempty(z)))))missing.push('field access');
+   if(missing.length)add('items','item',x.name,x.id,missing.join(', ')+' unresolved');
+  }
+  for(const t of trainers){
+   const gaps=[];
+   if(t.rematchListed!==true&&t.rematchListed!==false)gaps.push('rematch eligibility');
+   if(t.stageUnresolved===true)gaps.push('battle stage identity');
+   const stages=[{stage:'Initial',team:t.team,teamVariants:t.teamVariants,listedReward:t.listedReward},...arr(t.rematchStages)];
+   for(const s of stages){
+    const teams=arr(s.teamVariants).length?arr(s.teamVariants).map(v=>({label:v.starter||'variant',team:Array.isArray(v.team)&&v.team.length?v.team:arr(v.species).map(species=>({species,level:null}))})):[{label:'',team:arr(s.team)}];
+    for(const v of teams){
+     const team=arr(v.team),name=[s.stage||'Unknown stage',v.label].filter(Boolean).join(' / ');
+     const missingSpecies=team.filter(p=>!nonempty(p?.species)).length,missingLevels=team.filter(p=>!Number.isInteger(p?.level)||p.level<1).length;
+     if(!team.length)gaps.push(name+': roster absent');
+     else if(missingSpecies||missingLevels)gaps.push(name+': '+[missingSpecies?missingSpecies+' species unknown':'',missingLevels?missingLevels+' levels unknown':''].filter(Boolean).join(', '));
+    }
+    if(!Number.isInteger(s.listedReward)||s.listedReward<0)gaps.push((s.stage||'Unknown stage')+': listed reward unknown');
+   }
+   if(gaps.length)add('trainers','trainer',t.name,t.id,gaps.join('; '));
+  }
+  for(const [i,c] of connections.entries()){
+   const gaps=[],matches=areaNames.get(JSON.stringify([c.region||r.region,norm(c.name)]))||0;
+   if(!Array.isArray(c.requires)||c.requires.some(x=>!nonempty(x)))gaps.push('field access unknown');
+   if(!nonempty(c.direction)||norm(c.direction)==='unknown')gaps.push('direction unknown');
+   if(matches!==1)gaps.push(matches?'ambiguous destination':'destination not in library');
+   if(gaps.length)add('connections','connection',c.name,String(i),gaps.join('; '));
+  }
+  const visual=arr(v?.panelDetails).length>0||arr(v?.observations).some(nonempty),gameplay=arr(g?.observations).length>0||arr(g?.transitions).length>0;
+  const layout=arr(r.layoutReferences).length>0||arr(v?.panels).length>0;
+  const evidence=gameplay?'Gameplay observations':visual?'Visual reference reviewed':layout?'Layout labels only':'No reviewed visual record';
+  if(!gameplay&&!visual)add('visual','review',r.name,null,layout?'Layout labels only; check source images first.':'No reviewed visual record; check existing references first.');
+  const counts=Object.fromEntries(Object.keys(categories).map(k=>[k,issues.filter(x=>x.category===k).length]));
+  const total=issues.length,summary=regions.get(r.region)||{region:r.region,areas:0,areasWithGaps:0,gameplay:0,visual:0,layoutOnly:0,noVisual:0,items:0,trainers:0,connections:0,source:0,visualIssues:0};
+  summary.areas++;summary.areasWithGaps+=total?1:0;summary.gameplay+=gameplay?1:0;summary.visual+=!gameplay&&visual?1:0;summary.layoutOnly+=!gameplay&&!visual&&layout?1:0;summary.noVisual+=!gameplay&&!visual&&!layout?1:0;
+  for(const k of ['items','trainers','connections','source'])summary[k]+=counts[k];summary.visualIssues+=counts.visual;regions.set(r.region,summary);
+  if(region&&r.region!==region)continue;
+  const selected=issues.filter(x=>(category==='all'||x.category===category)&&(!q||norm(r.name+' '+x.label+' '+x.detail).includes(q)));
+  if(selected.length||category==='all'&&!q)rows.push({id:r.id,region:r.region,name:r.name,source:r.source?.revision||r.source?.url||null,evidence,coverage:{items:r.coverage?.items||'Not stated',trainers:r.coverage?.trainers||'Not stated'},listed:{items:items.length,trainers:trainers.length,connections:connections.length},counts,total,issues:selected});
+ }
+ rows.sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name));
+ return {schemaVersion:1,notice:'Source-record gaps only; counts are not game completion or requests for new footage. Empty lists are not proof that an area has no content. Reviewed visual or gameplay evidence does not establish exact tile geometry.',filters:{region,category,query},categories,regions:[...regions.values()].sort((a,b)=>a.region.localeCompare(b.region)),rows};
+}
+return {evidenceAudit,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
