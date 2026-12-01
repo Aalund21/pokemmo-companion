@@ -37,6 +37,37 @@ function catchBudget(input,items){
  return {name:String(x.name),chance,success,expectedCaught:targets*success,allCaughtProbability:Math.pow(success,targets),expectedBalls:expected,expectedConsumedValue:expected*price,expectedPlanningPurchase:Math.max(0,expectedBalls-stock)*price,maxBalls,buy,maxPurchase:buy*price,costPerExpectedCatch:price/chance};});
  return {targets,throws,rows:rows.sort((a,b)=>b.success-a.success||a.expectedConsumedValue-b.expectedConsumedValue)};
 }
-return {repels,scent,huntOdds,fishing,catchBudget};
+
+// Historical community observations are reference hints, never automatically applied modifiers.
+const fieldAbilities=[
+ [['Arena Trap','Illuminate','No Guard','Swarm'],'Encounter frequency','2023 report: increase by 10%; verify meaning and current tooltip.'],
+ [['Cute Charm'],'Gender targeting','2023 report: greater opposite-gender encounter chance (25% reported).'],
+ [['Flame Body','Magma Armor'],'Egg hatching','2023 report: 25% faster hatching rate; Donator interaction reported. Do not assume elapsed time reduction.'],
+ [['Honey Gather'],'Item collection','Occasional Honey reported; rate unknown.'],
+ [['Hustle','Pressure','Vital Spirit'],'Encounter level','Reported preference for higher-level encounters.'],
+ [['Intimidate','Keen Eye'],'Encounter level','Reported suppression of some lower-level encounters.'],
+ [['Pickup'],'Item collection','Lead Pokémon may collect area-dependent loot after wild battles; historical Sinnoh limitation unverified.'],
+ [['Sand Veil'],'Weather encounters','2023 report: 25% reduction in sandstorm; verify current value.'],
+ [['Snow Cloak'],'Weather encounters','2023 report: 25% reduction in snowstorm. October 30, 2026 update extends effect to all snow; verify percentage.'],
+ [['Stench','Quick Feet','White Smoke'],'Encounter frequency','2023 report: 10% reduction; verify current tooltip.'],
+ [['Sticky Hold','Suction Cups'],'Fishing','2023 report: 25% increase in fishing encounters; verify current effect.'],
+ [['Synchronize'],'Nature targeting','2023 report: 20% matching nature chance. 2025 community tooltip project also reports 20%; verify in game.']
+].flatMap(([names,purpose,note])=>names.map(name=>({name,purpose,note,source:'Community report, 2023-08-01',status:'Review current effect'})));
+const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+function abilityCandidates(species,owned,query=''){
+ const q=norm(query),rows=fieldAbilities.filter(x=>!q||norm(x.name).includes(q)||norm(x.purpose).includes(q));
+ return rows.map(x=>({...x,species:species.filter(p=>p.abilities?.some(a=>norm(a.name)===norm(x.name))).map(p=>({id:p.id,name:p.name,obtainable:p.obtainable===true})),owned:owned.filter(p=>norm(p.ability_name)===norm(x.name)).map(p=>({id:p.object_id,name:p.species_name,level:p.level,location:p.location}))}));
+}
+const gemRecipes={Flying:'Sharp Beak',Fire:'Charcoal',Ice:'NeverMeltIce',Normal:'Silk Scarf',Poison:'Poison Barb',Electric:'Magnet',Water:'Mystic Water',Fighting:'Black Belt',Dark:'Black Glasses',Grass:'Miracle Seed',Ground:'Soft Sand',Ghost:'Spell Tag',Psychic:'Twisted Spoon',Steel:'Metal Coat'};
+function gemPlan(input,items){
+ const type=input.type,goal=whole(input.goal,1,100000,'gem target'),stock=whole(input.stock,0,100000,'owned gems');
+ if(!Object.hasOwn(gemRecipes,type))throw Error('Choose a documented historical recipe');
+ const shortage=Math.max(0,goal-stock),batches=Math.ceil(shortage/10),resolve=name=>{const a=items.filter(i=>norm(i.name)===norm(name));return a.length===1?{id:a[0].id,name:a[0].name}:null};
+ const gem=resolve(type+' Gem'),cluster=resolve('Mysterious Gem Cluster'),ingredient=resolve(gemRecipes[type]);
+ const needs=batches&&cluster&&ingredient?[{id:cluster.id,qty:batches},{id:ingredient.id,qty:batches}]:[];
+ return {type,goal,stock,shortage,batches,output:batches*10,leftover:stock+batches*10-goal,gem,cluster,ingredient,needs,canLink:!!gem&&!!cluster&&!!ingredient&&batches>0&&input.confirmed===true,hiddenPowerEligible:type!=='Normal',notice:'Historical 2023 recipe: ten gems per batch; forty matching gems reported for Hidden Power changes. Confirm current crafting recipe and eligible type before purchase. Missing recipe types are not inferred.'};
+}
+
+return {repels,scent,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HuntResources;
