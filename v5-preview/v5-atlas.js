@@ -469,6 +469,25 @@ function reconstructionReviewText(map,review){
  return ['Private reconstruction review',title,review.status,'Coverage describes image evidence, not collision or route connectivity.',...review.windows.map(w=>'R'+(w.top+1)+'–'+(w.bottom+1)+' C'+(w.left+1)+'–'+(w.right+1)+': '+w.ready+' visible unclassified; '+w.missing+' missing; '+w.partial+' partial; '+w.classifiedIncomplete+' classified with incomplete imagery'),...review.spans.map(s=>'R'+(s.row+1)+' C'+(s.left+1)+'–'+(s.right+1)+' '+s.state)].join('\n');
 }
 
-return {reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function reconstructionInventory(maps,T){
+ if(!Array.isArray(maps)||maps.length>2000)throw Error('Invalid atlas collection');
+ const rows=[],regions=new Map();
+ for(const m of maps){if(!m.reconstruction)continue;const row={mapId:m.id,region:m.region,title:m.title,floor:m.floor||'',status:'',total:null,counts:null,windows:0};
+  try{const r=reconstructionReview(m,T);row.status=r.status;row.total=r.total;row.counts=r.counts;row.windows=r.windows.length}catch(e){row.status='Invalid reconstruction — review';row.error=String(e.message)}
+  const s=regions.get(m.region)||{region:m.region,maps:0,current:0,unresolved:0,stale:0,invalid:0,tiles:0,fullyObserved:0,classified:0,ready:0,missing:0,partial:0,classifiedIncomplete:0};
+  s.maps++;
+  if(row.counts){s.current++;if(row.windows)s.unresolved++;s.tiles+=row.total;s.fullyObserved+=row.counts.fullyObserved;s.classified+=row.counts.classified;s.ready+=row.counts.readyForTerrainReview;s.missing+=row.counts.missing;s.partial+=row.counts.partial;s.classifiedIncomplete+=row.counts.classifiedIncomplete}
+  else if(row.error)s.invalid++;else s.stale++;
+  regions.set(m.region,s);rows.push(row)
+ }
+ rows.sort((a,b)=>Number(!b.counts)-Number(!a.counts)||(b.counts?.readyForTerrainReview||0)-(a.counts?.readyForTerrainReview||0)||(b.counts?.unclassifiedIncomplete||0)-(a.counts?.unclassifiedIncomplete||0)||String(a.region).localeCompare(String(b.region))||String(a.title).localeCompare(String(b.title))||String(a.floor).localeCompare(String(b.floor)));
+ return {rows,regions:[...regions.values()].sort((a,b)=>String(a.region).localeCompare(String(b.region))),notice:'Local reconstructed maps only. Stale and invalid maps are excluded from tile totals; counts do not establish map completeness or connectivity.'}
+}
+function reconstructionInventoryText(inventory,maps,T){
+ const by=new Map(maps.map(m=>[m.id,m]));return ['Private reconstruction inventory',inventory.notice,...inventory.rows.map(row=>{const m=by.get(row.mapId);return row.counts&&m?reconstructionReviewText(m,reconstructionReview(m,T)):[row.region,row.title,row.floor,row.status].filter(Boolean).join(' / ')})].join('\n\n')
+}
+
+return {reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
