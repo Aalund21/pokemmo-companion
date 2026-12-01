@@ -93,5 +93,21 @@ function liveBuildRequests(requests,goals,review,items,consumed=new Set()){
  }
  return {requests:rows,warnings};
 }
-return {resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests,buildGoalSource,liveBuildRequests};
+
+function liveBreedingRequests(requests,projects,items,review){
+ const by=new Map(projects.map(p=>[projectSource(p),p])),warnings=[],claimed=new Set(),resolved=new Map();
+ const links=requests.filter(r=>r.source.startsWith('breeding-project:')).map((r,i)=>({r,i,p:by.get(r.source)})).sort((a,b)=>Number(b.p?.reservationV5===true)-Number(a.p?.reservationV5===true)||Number(!!b.p?.completedSteps?.length)-Number(!!a.p?.completedSteps?.length)||a.i-b.i);
+ for(const {r,p} of links){
+  if(!p){warnings.push(r.label+': saved breeding project missing; excluded');continue}
+  try{
+   const q=review(p),keys=q.rows.map(x=>JSON.stringify([x.kind,x.id]));
+   if(q.conflicts||keys.some(k=>claimed.has(k))){warnings.push(r.label+': overlapping or consumed parent; alternate request excluded');continue}
+   const s=snapshot(r.source,r.label,[...remainingBreedingNeeds(p),...remainingEvolutionNeeds(p)],items,r.at);
+   keys.forEach(k=>claimed.add(k));resolved.set(r.source,s);
+  }catch(e){warnings.push(r.label+': '+e.message+'; excluded pending review')}
+ }
+ return {requests:requests.flatMap(r=>r.source.startsWith('breeding-project:')?(resolved.has(r.source)?[resolved.get(r.source)]:[]):[r]),warnings};
+}
+
+return {liveBreedingRequests,resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests,buildGoalSource,liveBuildRequests};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;
