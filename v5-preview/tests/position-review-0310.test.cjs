@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../v5-recognition.js');
 const sig=v=>Array(432).fill(v),rect={left:0,top:0,right:39,bottom:39},g={cols:40,rows:40};
 test('eight samples share descriptor calculations on repeated textures, retaining ambiguous locations',()=>{
- const sample={id:'a',sessionId:'s',seconds:1,signatures:[20,100,20,100,20,100,20,100].map(sig)},samples=Array.from({length:8},(_,i)=>({...sample,id:String(i),seconds:i+1})),read=(x,y)=>sig((x+y)%2?20:100);
+ const sample={id:'a',sessionId:'s',seconds:1,signatures:[100,20,100,20,20,100,20,100].map(sig)},samples=Array.from({length:8},(_,i)=>({...sample,id:String(i),seconds:i+1})),read=(x,y)=>sig((x+y)%2?20:100);
  const r=R.positionBatchReview(samples,g,read,rect);
  assert.equal(r.rows.length,8);assert.ok(r.rows.every(x=>x.result.status==='Ambiguous'));assert.equal(r.stats.tileReads,1600);assert.equal(r.stats.uniqueDescriptors,2);assert.equal(r.stats.comparisons,3);assert.ok(r.stats.reusedComparisons>90000);assert.ok(r.stats.peakCachedDistances<=65536);
  assert.deepEqual(r.rows,R.locatePositionBatch(samples,g,read,rect));
