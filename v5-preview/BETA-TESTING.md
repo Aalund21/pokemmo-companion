@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.314
+# Private beta — checkpoint 0.315
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -73,3 +73,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Exact reconstruction alignment suggestions (0.314)
 - Choose two calibrated sections of the same floor, use Find exact overlap candidates, review the suggested shared coordinates and prepare a manual patch. Check positive and negative offsets, repeated texture ambiguity, conflicting colors, no-new-imagery status, and fallback on large repetitive maps. Verify neither search nor candidate selection changes map imagery or terrain; confirm and save separately. Real gameplay, browser storage, and mobile performance pending.
+
+### Separate expanded reconstruction draft (0.315)
+- Back up private atlas. Align two current same-floor calibrated sections whose union extends beyond the original bounds. Choose expansion and review the new size, original map offsets, and copied base terrain count. Save separately; verify both source maps, their annotations, links and original coordinates remain unchanged. Confirm unknown new terrain, absent active links/markers/trainers, and transparent gaps in the draft. Test negative and positive offsets, exact-overlap rejection, duplicate identity, and storage limits. Review new terrain and entities before navigation. Real browser/device, PNG, IndexedDB and backup round-trip verification pending.
