@@ -55,5 +55,77 @@ function remapProfileEvidence(drafts,recognition,restored,A){
  return {drafts:next,counts,sections,unresolved:counts.missingMap+counts.staleGrid+counts.missingSource+counts.unversioned};
 }
 
-return {validate,remap,remapProfileEvidence,evidenceKeys};
+// Version 2 is a bounded binary container. Each frame has its own GCM nonce,
+// and the file header plus sequence index are authenticated with every frame.
+const largeMagic='PMATLAS2',largeFileLimit=192*1024*1024,largeMetaLimit=8*1024*1024,largeChunk=4*1024*1024;
+const utf8=s=>new TextEncoder().encode(s);
+function largeU32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n);return b}
+function largeConcat(a,b){const r=new Uint8Array(a.length+b.length);r.set(a);r.set(b,a.length);return r}
+function largeHeader(c){
+ const h=new Uint8Array(32);h.set(utf8(largeMagic));h.set(c.getRandomValues(new Uint8Array(24)),8);return h
+}
+function largeHeaderValid(h){return h.length===32&&new TextDecoder().decode(h.subarray(0,8))===largeMagic}
+function largeFrameContext(h,i){
+ if(!largeHeaderValid(h)||!Number.isInteger(i)||i<0||i>=4096)throw Error('Invalid atlas frame sequence');
+ const counter=largeU32(i);return {name:'AES-GCM',iv:largeConcat(h.subarray(24,32),counter),additionalData:largeConcat(h,counter),tagLength:128}
+}
+async function largeKey(c,phrase,h){
+ if(!c?.subtle||typeof phrase!=='string'||phrase.length<12||phrase.length>1024||!largeHeaderValid(h))throw Error('Encrypted atlas requires a secure browser and 12–1024 character passphrase');
+ const k=await c.subtle.importKey('raw',utf8(phrase),'PBKDF2',false,['deriveKey']);
+ return c.subtle.deriveKey({name:'PBKDF2',salt:h.subarray(8,24),iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function largeMetadata(rows,links,flyMaps,createdAt,A,T,P){
+ if(!Array.isArray(rows)||!rows.length||rows.length>A.atlasLimits.maps)throw Error('Invalid atlas map count');
+ const owner=rows[0].owner;if(rows.some(m=>m.owner!==owner))throw Error('Mixed atlas profiles');
+ const usage=A.atlasUsage(rows,owner);if(usage.imageBytes>A.atlasLimits.imageBytes||usage.tiles>A.atlasLimits.tiles)throw Error('Atlas exceeds large transfer budget');
+ const records=rows.map(m=>{const {blob,owner,...rest}=m;if(!(blob instanceof Blob)||!types.includes(blob.type)||!blob.size||blob.size>20*1024*1024)throw Error('Invalid atlas source image');return {...rest,mime:blob.type,image:'AAAA',imageBytes:blob.size}});
+ const bundle={format:'pokemmo-v5-atlas',version:1,createdAt,maps:records,links,flyMaps};
+ validate(bundle,T,A);
+ for(const m of records)P.guard(m);
+ return bundle;
+}
+async function sealLarge(rows,links,flyMaps,phrase,T,A,P,c=globalThis.crypto){
+ if(!c?.subtle)throw Error('Encryption needs a secure browser context');
+ const bundle=largeMetadata(rows,links,flyMaps,new Date().toISOString(),A,T,P),h=largeHeader(c),key=await largeKey(c,phrase,h),parts=[h];let sequence=0,total=h.length;
+ async function frame(bytes){
+  if(bytes.length>largeMetaLimit||!bytes.length)throw Error('Atlas frame exceeds size limit');
+  const ct=new Uint8Array(await c.subtle.encrypt(largeFrameContext(h,sequence++),key,bytes));
+  total+=4+ct.length;if(total>largeFileLimit)throw Error('Atlas transfer exceeds 192 MiB; reduce atlas size');
+  parts.push(largeU32(ct.length),ct);
+ }
+ async function json(value){P.guard(value);await frame(utf8(JSON.stringify(value)))}
+ await json({format:'pokemmo-v5-large-atlas',version:2,createdAt:bundle.createdAt,count:bundle.maps.length,links:bundle.links,flyMaps:bundle.flyMaps});
+ for(let i=0;i<bundle.maps.length;i++){
+  const {image,...meta}=bundle.maps[i];await json(meta);
+  const blob=rows[i].blob;for(let offset=0;offset<blob.size;offset+=largeChunk)await frame(new Uint8Array(await blob.slice(offset,offset+largeChunk).arrayBuffer()));
+ }
+ return new Blob(parts,{type:'application/octet-stream'});
+}
+async function openLarge(file,phrase,T,A,P,c=globalThis.crypto){
+ if(!(file instanceof Blob)||file.size<52||file.size>largeFileLimit)throw Error('Invalid large atlas file size');
+ const h=new Uint8Array(await file.slice(0,32).arrayBuffer());if(!largeHeaderValid(h))throw Error('Unsupported large atlas file');
+ const key=await largeKey(c,phrase,h);let offset=32,sequence=0,imageBytes=0;
+ async function frame(max=largeMetaLimit){
+  if(offset+4>file.size)throw Error('Truncated atlas frame');
+  const n=new DataView(await file.slice(offset,offset+4).arrayBuffer()).getUint32(0);offset+=4;
+  if(n<17||n>max+16||offset+n>file.size)throw Error('Invalid atlas frame length');
+  const ct=await file.slice(offset,offset+n).arrayBuffer();offset+=n;
+  try{return new Uint8Array(await c.subtle.decrypt(largeFrameContext(h,sequence++),key,ct))}catch{throw Error('Wrong passphrase, reordered or damaged atlas frame')}
+ }
+ const json=async()=>P.guard(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await frame())));
+ const m=await json();
+ if(m?.format!=='pokemmo-v5-large-atlas'||m.version!==2||!Number.isInteger(m.count)||m.count<1||m.count>A.atlasLimits.maps||!Array.isArray(m.links)||m.links.length>1000||!Array.isArray(m.flyMaps)||m.flyMaps.length>1000)throw Error('Invalid large atlas manifest');
+ const records=[],blobs=new Map();
+ for(let i=0;i<m.count;i++){
+  const r=await json();
+  if(!r||typeof r.id!=='string'||blobs.has(r.id)||!types.includes(r.mime)||!Number.isInteger(r.imageBytes)||r.imageBytes<1||r.imageBytes>20*1024*1024||(imageBytes+=r.imageBytes)>A.atlasLimits.imageBytes)throw Error('Invalid atlas image record');
+  const parts=[];for(let remaining=r.imageBytes;remaining>0;){const length=Math.min(largeChunk,remaining),b=await frame(length);if(b.length!==length)throw Error('Atlas image chunk length differs');parts.push(b);remaining-=length}
+  const {imageBytes:unused,...meta}=r;records.push({...meta,image:'AAAA'});blobs.set(r.id,new Blob(parts,{type:r.mime}));
+ }
+ if(offset!==file.size)throw Error('Unexpected extra atlas data');
+ const bundle={format:'pokemmo-v5-atlas',version:1,createdAt:m.createdAt,maps:records,links:m.links,flyMaps:m.flyMaps};
+ validate(bundle,T,A);return {bundle,blobs};
+}
+
+return {validate,remap,remapProfileEvidence,evidenceKeys,sealLarge,openLarge,largeHeaderValid,largeFileLimit,largeFrameContext};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5AtlasBackup;
