@@ -351,6 +351,7 @@ function validateReconstruction(m){
  const c=q.calibration;
  if(!c||![c.tileWidth,c.tileHeight,c.left,c.top,c.cols,c.rows].every(Number.isInteger)||c.tileWidth<3||c.tileHeight<3||c.left<0||c.top<0||c.cols<1||c.rows<1||c.cols>200||c.rows>200||c.cols*c.rows>20000||c.cols*c.tileWidth!==m.width||c.rows*c.tileHeight!==m.height||m.width*m.height>2500000)throw Error('Invalid reconstruction calibration');
  if(!Array.isArray(q.coverage)||q.coverage.length!==c.cols*c.rows||q.coverage.some(x=>!Number.isFinite(x)||x<0||x>1))throw Error('Invalid reconstruction coverage');
+ if(q.patches!==undefined&&(!Array.isArray(q.patches)||q.patches.length>24||q.patches.some(p=>!p||typeof p.sourceId!=='string'||!p.sourceId||p.sourceId.length>120||typeof p.sourceRevision!=='string'||!p.sourceRevision||p.sourceRevision.length>120||![p.baseCol,p.baseRow,p.sourceCol,p.sourceRow,p.added,p.overlap,p.sharedComplete,p.completed,p.changedTiles].every(x=>Number.isSafeInteger(x)&&x>=0)||p.baseCol>=c.cols||p.baseRow>=c.rows||p.sourceCol>=200||p.sourceRow>=200||p.added<1||p.added>m.width*m.height||p.overlap>m.width*m.height||p.sharedComplete<2||p.completed>p.changedTiles||p.changedTiles>c.cols*c.rows||typeof p.note!=='string'||!p.note.trim()||p.note.length>300||!Number.isFinite(p.at)||p.at<=0)))throw Error('Invalid reconstruction patch history');
  if(m.tileGrid?.revision===q.revision&&(m.tileGrid.cols!==c.cols||m.tileGrid.rows!==c.rows))throw Error('Reconstruction grid dimensions changed');
  return q;
 }
@@ -488,6 +489,35 @@ function reconstructionInventoryText(inventory,maps,T){
  const by=new Map(maps.map(m=>[m.id,m]));return ['Private reconstruction inventory',inventory.notice,...inventory.rows.map(row=>{const m=by.get(row.mapId);return row.counts&&m?reconstructionReviewText(m,reconstructionReview(m,T)):[row.region,row.title,row.floor,row.status].filter(Boolean).join(' / ')})].join('\n\n')
 }
 
-return {reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function reconstructionPatch(base,source,basePixels,sourcePixels,input,T){
+ const a=validateReconstruction(base),b=validateReconstruction(source);
+ if(!a||!b||base.id===source.id||base.owner!==source.owner||base.region!==source.region||base.title!==source.title||(base.floor||'')!==(source.floor||'')||base.tileGrid?.revision!==a.revision||source.tileGrid?.revision!==b.revision)throw Error('Choose two current reconstructed sections of the same area and floor');
+ T.validate(base.tileGrid);T.validate(source.tileGrid);
+ if(input.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>300||!Number.isFinite(input.now)||input.now<=0)throw Error('Confirm exact shared physical tile and record alignment evidence');
+ const ac=a.calibration,bc=b.calibration,tw=ac.tileWidth,th=ac.tileHeight;
+ if(tw!==bc.tileWidth||th!==bc.tileHeight)throw Error('Reconstruction tile scales differ');
+ const {baseCol,baseRow,sourceCol,sourceRow}=input;
+ if(![baseCol,baseRow,sourceCol,sourceRow].every(Number.isInteger)||baseCol<0||baseRow<0||baseCol>=ac.cols||baseRow>=ac.rows||sourceCol<0||sourceRow<0||sourceCol>=bc.cols||sourceRow>=bc.rows)throw Error('Shared tile outside calibrated grid');
+ if((a.patches||[]).length>=24)throw Error('Patch history limit reached');
+ const verify=(m,q,pixels)=>{if(!(pixels instanceof Uint8ClampedArray)||pixels.length!==m.width*m.height*4)throw Error('Invalid decoded image');for(let row=0;row<q.calibration.rows;row++)for(let col=0;col<q.calibration.cols;col++){let n=0;for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(pixels[((row*th+y)*m.width+col*tw+x)*4+3]===255)n++;if(n/(tw*th)!==q.coverage[row*q.calibration.cols+col])throw Error('Image coverage differs from recorded metadata')}};
+ verify(base,a,basePixels);verify(source,b,sourcePixels);
+ const dx=(baseCol-sourceCol)*tw,dy=(baseRow-sourceRow)*th,pixels=new Uint8ClampedArray(basePixels),coverage=a.coverage.slice(),addedByTile=new Uint32Array(coverage.length),overlapByTile=new Uint32Array(coverage.length);
+ let overlap=0,added=0,conflicts=0;const colors=new Set();
+ for(let y=0;y<source.height;y++)for(let x=0;x<source.width;x++){const bx=x+dx,by=y+dy;if(bx<0||by<0||bx>=base.width||by>=base.height)continue;const s=(y*source.width+x)*4,k=(by*base.width+bx)*4;if(sourcePixels[s+3]!==255)continue;const tile=Math.floor(by/th)*ac.cols+Math.floor(bx/tw);
+  if(basePixels[k+3]===255){overlap++;overlapByTile[tile]++;if([0,1,2].some(i=>basePixels[k+i]!==sourcePixels[s+i]))conflicts++;if(colors.size<16)colors.add(basePixels[k]*65536+basePixels[k+1]*256+basePixels[k+2]);continue}
+  pixels.set(sourcePixels.subarray(s,s+4),k);added++;addedByTile[tile]++;
+ }
+ const sharedComplete=Array.from(overlapByTile).filter(n=>n===tw*th).length;
+ if(conflicts)throw Error('Overlapping imagery disagrees; no patch applied');
+ if(sharedComplete<2||colors.size<3)throw Error('Need two completely matching overlap tiles with distinctive colors');
+ if(!added)throw Error('No new opaque pixels inside existing map bounds');
+ let completed=0,changedTiles=0;for(let i=0;i<coverage.length;i++)if(addedByTile[i]){const before=coverage[i],after=(Math.round(before*tw*th)+addedByTile[i])/(tw*th);coverage[i]=after;changedTiles++;if(before<1&&after===1)completed++}
+ const patch={sourceId:source.id,sourceRevision:b.revision,baseCol,baseRow,sourceCol,sourceRow,added,overlap,sharedComplete,completed,changedTiles,note:input.note.trim(),at:input.now};
+ const next={...base,reconstruction:{...a,coverage,patches:[...(a.patches||[]),patch]}};validateReconstruction(next);
+ return {map:next,pixels,patch}
+}
+
+return {reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
