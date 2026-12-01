@@ -253,6 +253,46 @@ function recordedGeometrySvg(f){
  f.marks.map((m,i)=>'<g><circle cx="'+m.x+'" cy="'+m.y+'" r="12" fill="'+geometryKinds[m.kind]+'" stroke="#fff" stroke-width="2"/><text x="'+m.x+'" y="'+(m.y+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">'+(i+1)+'</text></g>').join('');
  return '<svg viewBox="0 0 1112 512" role="img" aria-label="Approximate perspective frame trace; not a tile map" style="width:100%;height:auto;background:#181818;border-radius:6px">'+svg+'</svg>';
 }
+// Ground-plane quadrilaterals read from wall/floor intersections in the original trap frames.
+// These are approximate rectangular patches, not full floors or verified tile extents.
+const relicGroundPatches=[
+ {id:'rc-b2-drop-ground',frame:'rc-b2-drop',at:14,corners:[[347,146],[769,146],[802,280],[307,280]],note:'Between the near wall edge and rear interior wall base; western boundary follows wall/floor seam.'},
+ {id:'rc-b3-drop-ground',frame:'rc-b3-drop',at:304,corners:[[300,145],[676,145],[669,278],[264,278]],note:'Western trap chamber only; the separate eastern corridor is excluded.'},
+ {id:'rc-b4-drop-ground',frame:'rc-b4-drop',at:488,corners:[[459,145],[889,145],[950,280],[441,280]],note:'Trap and paired trainer chamber; eastern corridor and raised walls excluded.'}
+];
+// Solve eight homography coefficients by pivoted Gaussian elimination.
+function planeTransform(corners){
+ if(!Array.isArray(corners)||corners.length!==4||corners.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)))throw Error('Invalid ground-plane corners');
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+ if(corners.some((p,i)=>cross(p,corners[(i+1)%4],corners[(i+2)%4])<=1e-6))throw Error('Corners must form a convex clockwise ground patch');
+ const targets=[[0,0],[1,0],[1,1],[0,1]],m=[];
+ for(let i=0;i<4;i++){const [x,y]=corners[i],[u,v]=targets[i];m.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
+ for(let c=0;c<8;c++){let k=c;for(let i=c+1;i<8;i++)if(Math.abs(m[i][c])>Math.abs(m[k][c]))k=i;if(Math.abs(m[k][c])<1e-10)throw Error('Degenerate perspective patch');[m[c],m[k]]=[m[k],m[c]];const d=m[c][c];m[c]=m[c].map(v=>v/d);for(let i=0;i<8;i++)if(i!==c){const f=m[i][c];m[i]=m[i].map((v,j)=>v-f*m[c][j])}}
+ const h=m.map(x=>x[8]);return ([x,y])=>{const d=h[6]*x+h[7]*y+1;if(Math.abs(d)<1e-10)throw Error('Point outside projection domain');return [(h[0]*x+h[1]*y+h[2])/d,(h[3]*x+h[4]*y+h[5])/d]};
+}
+function clipGroundPolygon(points,corners){
+ let out=points.map(p=>p.slice());
+ for(let i=0;i<4;i++){
+  const a=corners[i],b=corners[(i+1)%4],side=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]),prev=out;out=[];
+  for(let j=0;j<prev.length;j++){const p=prev[(j+prev.length-1)%prev.length],q=prev[j],sp=side(p),sq=side(q);if((sp>=-1e-8)!==(sq>=-1e-8)){const t=sp/(sp-sq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}if(sq>=-1e-8)out.push(q)}
+ }
+ return out;
+}
+function recordedGroundGeometry(routeId){
+ const frames=recordedGeometry(routeId);if(!frames.length)return [];
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ return relicGroundPatches.map(p=>{
+  const f=frames.find(f=>f.id===p.frame),project=planeTransform(p.corners);
+  const regions=f.regions.filter(r=>['sand','trap','landing','stone'].includes(r.kind)).flatMap(r=>{const poly=clipGroundPolygon(r.points,p.corners);return poly.length>=3?[{...r,points:poly.map(q=>project(q).map(clamp))}]:[]});
+  const marks=f.marks.filter(m=>['player','trainer','npc','item','rock'].includes(m.kind)).flatMap(m=>{const [x,y]=project([m.x,m.y]);return x>=0&&x<=1&&y>=0&&y<=1?[{...m,x,y,positionStatus:'Approximate projected foot / ground position'}]:[]});
+  return {...p,floor:f.floor,clip:f.clip,regions,marks,coordinateSpace:'normalized local ground plane',aspectRatioVerified:false,tileScale:null,globalCoordinates:null,tileVerified:false,walkable:false};
+ });
+}
+function recordedGroundSvg(f){
+ const regions=f.regions.map(p=>'<polygon points="'+p.points.map(([x,y])=>[x*600,y*300].join(',')).join(' ')+'" fill="'+geometryKinds[p.kind]+'" stroke="#282828" stroke-width="2" opacity=".85"/>').join('');
+ const marks=f.marks.map((m,i)=>'<g><circle cx="'+m.x*600+'" cy="'+m.y*300+'" r="10" fill="'+geometryKinds[m.kind]+'" stroke="#fff" stroke-width="2"/><text x="'+m.x*600+'" y="'+(m.y*300+4)+'" text-anchor="middle" font-size="12" fill="#111">'+(i+1)+'</text></g>').join('');
+ return '<svg viewBox="0 0 600 300" role="img" aria-label="Normalized local ground plane, illustrative aspect ratio, not a tile map" style="width:100%;height:auto;background:#181818;border-radius:6px">'+regions+marks+'</svg>';
+}
 function recordedPassageDetail(w){
  const x=relicPassageDetails.find(x=>x.clip===w.clip&&x.from===w.from&&x.to===w.to);
  if(!x||x.first<w.start||x.last>w.end)return null;
@@ -1303,6 +1343,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
