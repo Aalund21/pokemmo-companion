@@ -567,7 +567,7 @@ function reconstructionExpansion(base,source,bp,sp,input,T){
  if(width*height>2500000)throw Error('Expanded image exceeds 2.5 million pixels');
  function verify(m,q,p){if(!(p instanceof Uint8ClampedArray)||p.length!==m.width*m.height*4)throw Error('Invalid decoded image');for(let row=0;row<q.calibration.rows;row++)for(let col=0;col<q.calibration.cols;col++){let n=0;for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(p[((row*th+y)*m.width+col*tw+x)*4+3]===255)n++;if(n/(tw*th)!==q.coverage[row*q.calibration.cols+col])throw Error('Image coverage differs from recorded metadata')}}
  verify(base,a,bp);verify(source,b,sp);
- const pixels=new Uint8ClampedArray(width*height*4),coverage=Array(cols*rows).fill(0),overlapByTile=new Uint32Array(cols*rows),pixelCounts=new Uint32Array(cols*rows),colors=new Set(),ox=-left,oy=-top,sx=dx-left,sy=dy-top;let added=0,outsideAdded=0,overlap=0;
+ const pixels=new Uint8ClampedArray(width*height*4),coverage=Array(cols*rows).fill(0),overlapByTile=new Uint32Array(cols*rows),pixelCounts=new Uint32Array(cols*rows),colors=new Set(),ox=0-left,oy=0-top,sx=dx-left,sy=dy-top;let added=0,outsideAdded=0,overlap=0;
  for(let row=0;row<g.rows;row++)for(let col=0;col<g.cols;col++)grid.cells[(row+oy)*cols+col+ox]=g.cells[row*g.cols+col];
  for(let y=0;y<base.height;y++)for(let x=0;x<base.width;x++){const i=(y*base.width+x)*4;if(bp[i+3]!==255)continue;const xx=x+ox*tw,yy=y+oy*th,k=(yy*width+xx)*4;pixels.set(bp.subarray(i,i+4),k);pixelCounts[Math.floor(yy/th)*cols+Math.floor(xx/tw)]++}
  for(let y=0;y<source.height;y++)for(let x=0;x<source.width;x++){const i=(y*source.width+x)*4;if(sp[i+3]!==255)continue;const xx=x+sx*tw,yy=y+sy*th,k=(yy*width+xx)*4,tile=Math.floor(yy/th)*cols+Math.floor(xx/tw);
@@ -587,7 +587,7 @@ function reconstructionExpansion(base,source,bp,sp,input,T){
 const expansionStaticKinds=['NPC','Entrance','HM gate','Other','Pokémon Center','Healing station','PC','Mart','Transport','Fishing access'];
 function expansionAnnotationReview(draft,maps,T,terrainOnly=false){
  const q=validateReconstruction(draft),e=q?.expansion;if(!e||draft.tileGrid?.revision!==q.revision)throw Error('Open a current expanded draft');
- const g=T.validate(draft.tileGrid),rows=[],sources=[];
+ const g=T.validate(draft.tileGrid),rows=[],sources=[],trainerOnly=terrainOnly==='trainers';
  for(const role of ['base','source']){
   const id=e[role+'Id'],revision=e[role+'Revision'],offset=e[role+'Offset'],cols=e[role+'Cols'],height=e[role+'Rows'],m=maps.find(x=>x.id===id);
   let current=false;try{const r=m&&validateReconstruction(m);current=!!r&&m.id!==draft.id&&m.owner===draft.owner&&m.region===draft.region&&m.title===draft.title&&(m.floor||'')===(draft.floor||'')&&r.revision===revision&&m.tileGrid?.revision===revision&&m.tileGrid.cols===cols&&m.tileGrid.rows===height&&r.calibration.tileWidth===q.calibration.tileWidth&&r.calibration.tileHeight===q.calibration.tileHeight; if(current)T.validate(m.tileGrid)}catch{current=false}
@@ -613,6 +613,33 @@ function expansionAnnotationReview(draft,maps,T,terrainOnly=false){
    }
    rows.push({key,role,type,kind,label,from:p,to:dest,status});
   }
+  if(trainerOnly){
+   for(const [i,trainer] of (src.trainers||[]).entries()){
+    if(!trainer.poses.length)continue;
+    const poses=trainer.poses.map(p=>({...p,col:p.col+offset.col,row:p.row+offset.row}));
+    const canonical=ps=>JSON.stringify(ps.map(p=>[p.col,p.row,p.facing,p.range]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
+    let status='Ready for review';
+    const directions={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
+    for(const p of trainer.poses){
+     const d=directions[p.facing]||[0,0],range=p.facing==='unknown'?0:p.range;
+     for(let n=0;n<=range;n++){
+      const col=p.col+d[0]*n,row=p.row+d[1]*n;
+      if(col<0||row<0||col>=src.cols||row>=src.rows){status='Sightline extends beyond original section';break}
+      const si=row*cols+col,di=(row+offset.row)*g.cols+col+offset.col;
+      if(r.coverage[si]!==1||q.coverage[di]!==1){status='Incomplete image evidence';break}
+      if(src.cells[si]==='unknown'||g.cells[di]!==src.cells[si]){status='Terrain differs or unknown';break}
+      if(n>0&&src.cells[si]==='blocked')break;
+     }
+     if(status!=='Ready for review')break;
+    }
+    if(status==='Ready for review'){
+     const existing=(g.trainers||[]).filter(t=>t.name.trim().toLowerCase()===trainer.name.trim().toLowerCase());
+     if(existing.length)status=existing.length===1&&canonical(existing[0].poses)===canonical(poses)?'Already present':'Conflicting trainer';
+    }
+    rows.push({key:JSON.stringify([role,'trainer',i,revision,{id:m.id,name:trainer.name,poses:trainer.poses}]),role,type:'trainer',kind:'Trainer',label:trainer.name,from:{col:trainer.poses[0].col,row:trainer.poses[0].row},to:{col:poses[0].col,row:poses[0].row},poses,status,signature:canonical(poses)});
+   }
+   continue;
+  }
   if(terrainOnly){
    for(let i=0;i<src.cells.length;i++){
     const label=src.cells[i],p={col:i%cols,row:Math.floor(i/cols)},di=(p.row+offset.row)*g.cols+p.col+offset.col;
@@ -630,19 +657,19 @@ function expansionAnnotationReview(draft,maps,T,terrainOnly=false){
  // Two sources may propose the same location. Conflicting labels or portal types
  // must be resolved manually, even if neither has been copied yet.
  const groups=new Map();
- for(const x of rows){const key=JSON.stringify([x.type,x.to.col,x.to.row,x.type==='marker'?x.kind:'']);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}
- for(const list of groups.values())if(new Set(list.map(x=>JSON.stringify([x.kind,x.label]))).size>1)for(const x of list)if(x.status==='Ready for review')x.status='Conflicting source annotations';
+ for(const x of rows){const key=x.type==='trainer'?JSON.stringify(['trainer',x.label.trim().toLowerCase()]):JSON.stringify([x.type,x.to.col,x.to.row,x.type==='marker'?x.kind:'']);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}
+ for(const list of groups.values())if(new Set(list.map(x=>x.type==='trainer'?x.signature:JSON.stringify([x.kind,x.label]))).size>1)for(const x of list)if(x.status==='Ready for review')x.status='Conflicting source annotations';
  return {rows,sources};
 }
 function applyExpansionAnnotations(draft,maps,keys,confirmed,T){
  if(confirmed!==true||!Array.isArray(keys)||!keys.length||keys.length>30||new Set(keys).size!==keys.length)throw Error('Confirm up to 30 individually reviewed annotations');
- const terrainOnly=keys.every(k=>{try{return JSON.parse(k)[1]==='terrain'}catch{return false}}),review=expansionAnnotationReview(draft,maps,T,terrainOnly),by=new Map(review.rows.map(x=>[x.key,x])),g=draft.tileGrid,markers=(draft.markers||[]).slice(),portals=g.portals.slice(),cells=g.cells.slice(),seen=new Set();
+ const keyType=k=>{try{return JSON.parse(k)[1]}catch{return null}},mode=keys.every(k=>keyType(k)==='terrain')?true:keys.every(k=>keyType(k)==='trainer')?'trainers':false,review=expansionAnnotationReview(draft,maps,T,mode),by=new Map(review.rows.map(x=>[x.key,x])),g=draft.tileGrid,markers=(draft.markers||[]).slice(),portals=g.portals.slice(),cells=g.cells.slice(),trainers=(g.trainers||[]).slice(),seen=new Set();
  for(const key of keys){const x=by.get(key);if(!x||x.status!=='Ready for review')throw Error('Annotation changed or is no longer eligible');
-  const dest=JSON.stringify([x.type,x.to.col,x.to.row,x.type==='marker'?x.kind:'']);if(seen.has(dest))throw Error('Choose just one source for a shared annotation');seen.add(dest);
-  if(x.type==='terrain')cells[x.to.row*g.cols+x.to.col]=x.label;else if(x.type==='portal')portals.push({...x.to,kind:x.kind,label:x.label});else markers.push(marker(T.center(g,x.to),x.kind,x.label))
+  const dest=x.type==='trainer'?JSON.stringify(['trainer',x.label.trim().toLowerCase()]):JSON.stringify([x.type,x.to.col,x.to.row,x.type==='marker'?x.kind:'']);if(seen.has(dest))throw Error('Choose just one source for a shared annotation');seen.add(dest);
+  if(x.type==='trainer')trainers.push({name:x.label,poses:x.poses.map(p=>({...p})),defeated:false});else if(x.type==='terrain')cells[x.to.row*g.cols+x.to.col]=x.label;else if(x.type==='portal')portals.push({...x.to,kind:x.kind,label:x.label});else markers.push(marker(T.center(g,x.to),x.kind,x.label))
  }
  if(markers.length>1000)throw Error('Marker limit reached');
- return {...draft,markers,tileGrid:T.validate({...g,cells,portals})}
+ return {...draft,markers,tileGrid:T.validate({...g,cells,portals,...(mode==='trainers'?{trainers}:{})})}
 }
 
 return {expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};

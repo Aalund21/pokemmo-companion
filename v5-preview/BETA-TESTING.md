@@ -82,3 +82,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Source terrain recovery for expanded drafts (next development batch)
 - Open Expanded draft annotation review, choose Source terrain and filter the rows. Review translated coordinates, select up to 30 unknown tiles and explicitly confirm. Verify incomplete images, conflicting source labels, existing draft classifications and stale originals block transfer; matching duplicates require one choice. Base terrain may be copied, but cleared obstacle records, active trainer state and crossings are not transferred. Existing annotations and original maps remain unchanged. Real browser and device testing pending.
+
+### Expanded trainer recovery and coordinate correction
+- Open Expanded draft annotation review, select Trainer positions and facing. Inspect every translated pose and facing range. Only complete matching reviewed terrain along each source sightline is eligible; conflicting identities or missing original sections stay unresolved. Save one confirmed set per trainer; existing records and defeated status are not overwritten, new records begin undefeated. Check trainer avoidance and original maps. Zero offsets are normalized to positive zero. Physical device and real-game verification remain pending.
