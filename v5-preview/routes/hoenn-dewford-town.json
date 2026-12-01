@@ -108,9 +108,23 @@
       "Town overview"
     ],
     "observations": [
-      "Sandy coastal settlement with buildings, tree clusters, eastern water and a pier-like projection. Source prose places Hall north of Center and Gym south of pier; doors and boat landing tiles unverified."
+      "Sandy settlement, buildings, eastern water and pier-like structure. Boat landing and indoor transitions unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Town overview",
+        "pdfPage": 1,
+        "imageObject": 65,
+        "width": 216,
+        "height": 216,
+        "observation": "Sandy settlement, buildings, eastern water and pier-like structure. Boat landing and indoor transitions unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

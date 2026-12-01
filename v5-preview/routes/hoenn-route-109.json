@@ -570,9 +570,23 @@
       "Route overview"
     ],
     "observations": [
-      "Large northern sandy beach, open water south, smaller offshore sandy islands and scattered rocks at sides. Source distinguishes Seashore House and offshore trainer sectors; trainer and landing cells unverified."
+      "Beach, water, sand islands and rocky boundaries. Exact transitions, landing and NPC interactions unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Route overview",
+        "pdfPage": 1,
+        "imageObject": 67,
+        "width": 324,
+        "height": 510,
+        "observation": "Beach, water, sand islands and rocky boundaries. Exact transitions, landing and NPC interactions unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

@@ -298,9 +298,23 @@
       "Route overview"
     ],
     "observations": [
-      "North-south water route with scattered rocks, multiple sandy islands, trees and rocky formations along the eastern side. Surf boundaries, landing cells and cave access coordinates unverified."
+      "Long north–south water route, rocky eastern shore, sandy islands and scattered rocks. Surf and landing boundaries unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Route overview",
+        "pdfPage": 1,
+        "imageObject": 92,
+        "width": 600,
+        "height": 1200,
+        "observation": "Long north–south water route, rocky eastern shore, sandy islands and scattered rocks. Surf and landing boundaries unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

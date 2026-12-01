@@ -256,9 +256,23 @@
       "Route overview"
     ],
     "observations": [
-      "Narrow east-west coastal overview with water, scattered rocks and southern land strip. Source places Granite Cave west and Dewford south; cave mouth and beach transitions unverified."
+      "Small east–west coastal image, water, rocky boundaries, sand and cliff approach. Resized artwork limits precise tile identification."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Route overview",
+        "pdfPage": 1,
+        "imageObject": 92,
+        "width": 324,
+        "height": 81,
+        "observation": "Small east–west coastal image, water, rocky boundaries, sand and cliff approach. Resized artwork limits precise tile identification.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

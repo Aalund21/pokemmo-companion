@@ -106,9 +106,23 @@
       "City overview"
     ],
     "observations": [
-      "Rectangular city blocks bounded by trees, roads approaching the middle from surrounding edges and a central large building block. Road collision and building entrances unverified."
+      "Central large building, four approaches, surrounding tree boundaries and urban blocks. Exact doors and collision unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "City overview",
+        "pdfPage": 1,
+        "imageObject": 66,
+        "width": 297,
+        "height": 247,
+        "observation": "Central large building, four approaches, surrounding tree boundaries and urban blocks. Exact doors and collision unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

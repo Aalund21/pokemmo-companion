@@ -283,9 +283,23 @@
       "Route overview"
     ],
     "observations": [
-      "Long east-west water corridor with scattered rocks and central ship-like structure. Source identifies Abandoned Ship in center, Route 107 west and Route 109 east; embarkation tile and water collision unverified."
+      "Water route with ship-like central feature and scattered rocks; ship entry and Surf movement unverified."
     ],
-    "status": "PDF overview visually reviewed; source image scale, exact tile grid, collisions and portals unverified",
-    "artworkPublished": false
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false,
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Route overview",
+        "pdfPage": 1,
+        "imageObject": 89,
+        "width": 324,
+        "height": 108,
+        "observation": "Water route with ship-like central feature and scattered rocks; ship entry and Surf movement unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ]
   }
 }

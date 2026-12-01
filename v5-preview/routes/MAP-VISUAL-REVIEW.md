@@ -59,3 +59,6 @@ Next: continue supplied overview reviews and establish reliable tile scale befor
 
 ## Source panel expansion: town, lab and Sinnoh overview batch
 - Nine embedded image objects cataloged from the supplied PDFs: Anville Town, Lacunosa Town, Undella Town, Shopping Mall Nine, Poké Transfer Lab, Lake Verity, Sendoff Spring, Sunyshore City and Turnback Cave. Each preserves source filename, page, object number and dimensions. Unova Pokémon League perspective screenshot excluded. These are original source references only; resized, angled or incomplete images may not support full-image calibration. No claim of implemented access, collision, warp behavior or maze coverage. Private artwork is not in the repository.
+
+## Coastal route and settlement embedded image review
+- Eight exact panel references added: Hoenn Routes 105–109, Dewford Town, Celadon City and Saffron City. Source image bounds, page and object numbers match the private extraction batch. Route 106 is only 324 × 81 pixels; no confirmed movement geometry. Celadon Tea Giver screenshot and regional locator images are not floor maps and excluded. Source artwork stays private; no gameplay access, collision or warp claims.
