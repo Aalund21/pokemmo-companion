@@ -565,5 +565,73 @@
     "Interior 1",
     "Interior 2",
     "Interior 3"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Stark Mountain - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Exterior",
+      "Interior 1",
+      "Interior 2",
+      "Interior 3"
+    ],
+    "observations": [
+      "Exterior: Volcanic terraces, lava, grass, steps and cave approach.",
+      "Interior 1: Winding rocky corridors and openings.",
+      "Interior 2: Extensive winding rocky corridors and obstacles.",
+      "Interior 3: Small chamber with central character-like sprites and rocks."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Exterior",
+        "pdfPage": 1,
+        "imageObject": 175,
+        "width": 512,
+        "height": 418,
+        "observation": "Volcanic terraces, lava, grass, steps and cave approach.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "Interior 1",
+        "pdfPage": 1,
+        "imageObject": 184,
+        "width": 640,
+        "height": 385,
+        "observation": "Winding rocky corridors and openings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "Interior 2",
+        "pdfPage": 1,
+        "imageObject": 185,
+        "width": 600,
+        "height": 430,
+        "observation": "Extensive winding rocky corridors and obstacles.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "Interior 3",
+        "pdfPage": 1,
+        "imageObject": 186,
+        "width": 240,
+        "height": 271,
+        "observation": "Small chamber with central character-like sprites and rocks.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

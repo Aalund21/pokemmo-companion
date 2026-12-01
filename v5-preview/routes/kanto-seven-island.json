@@ -37,5 +37,31 @@
   "coverage": {
     "items": "No item table in complete source stub; verify in game",
     "trainers": "No trainer table in complete source stub"
+  },
+  "visualMapEvidence": {
+    "file": "Seven Island (Town) - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Town overview"
+    ],
+    "observations": [
+      "Town overview: Small coastal settlement, buildings, cliffs and pier; doors and boat connections unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Town overview",
+        "pdfPage": 1,
+        "imageObject": 55,
+        "width": 384,
+        "height": 320,
+        "observation": "Small coastal settlement, buildings, cliffs and pier; doors and boat connections unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

@@ -237,5 +237,115 @@
     "4F",
     "5F",
     "6F"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Glitter Lighthouse - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "1F",
+      "2F",
+      "3F",
+      "3F Balcony",
+      "4F",
+      "5F",
+      "6F"
+    ],
+    "observations": [
+      "1F: Interior room, furniture, stairs and visible characters.",
+      "2F: L-shaped corridor, stairs, ladder and characters.",
+      "3F: Circular interior, ladders and characters.",
+      "3F Balcony: Exterior balcony and tower wall; angled view, exact alignment unverified.",
+      "4F: Circular interior and ladder openings.",
+      "5F: Circular interior and ladder openings with visible characters.",
+      "6F: Circular upper room, central enclosure and stairs."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 58,
+        "width": 240,
+        "height": 224,
+        "observation": "Interior room, furniture, stairs and visible characters.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "2F",
+        "pdfPage": 1,
+        "imageObject": 59,
+        "width": 240,
+        "height": 222,
+        "observation": "L-shaped corridor, stairs, ladder and characters.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "3F",
+        "pdfPage": 1,
+        "imageObject": 60,
+        "width": 263,
+        "height": 238,
+        "observation": "Circular interior, ladders and characters.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-4",
+        "label": "3F Balcony",
+        "pdfPage": 1,
+        "imageObject": 61,
+        "width": 314,
+        "height": 274,
+        "observation": "Exterior balcony and tower wall; angled view, exact alignment unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-5",
+        "label": "4F",
+        "pdfPage": 1,
+        "imageObject": 62,
+        "width": 263,
+        "height": 235,
+        "observation": "Circular interior and ladder openings.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-6",
+        "label": "5F",
+        "pdfPage": 1,
+        "imageObject": 63,
+        "width": 263,
+        "height": 235,
+        "observation": "Circular interior and ladder openings with visible characters.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-7",
+        "label": "6F",
+        "pdfPage": 1,
+        "imageObject": 64,
+        "width": 309,
+        "height": 272,
+        "observation": "Circular upper room, central enclosure and stairs.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

@@ -33,5 +33,59 @@
     "items": "Source stub has no item table; not confirmed absent",
     "trainers": "Source stub has no trainer table; not confirmed absent",
     "layout": "Three floor labels and connections described; no tile geometry"
+  },
+  "visualMapEvidence": {
+    "file": "Cliff Cave - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "B1F",
+      "1F",
+      "2F"
+    ],
+    "observations": [
+      "B1F: Narrow cave chamber with ladder, rocks and lower opening.",
+      "1F: Cave chamber with ladders, visible character and lower opening.",
+      "2F: Cave chamber with ladder, rock and lower opening."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "B1F",
+        "pdfPage": 1,
+        "imageObject": 68,
+        "width": 190,
+        "height": 220,
+        "observation": "Narrow cave chamber with ladder, rocks and lower opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-2",
+        "label": "1F",
+        "pdfPage": 1,
+        "imageObject": 59,
+        "width": 238,
+        "height": 147,
+        "observation": "Cave chamber with ladders, visible character and lower opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      },
+      {
+        "id": "panel-3",
+        "label": "2F",
+        "pdfPage": 1,
+        "imageObject": 69,
+        "width": 222,
+        "height": 196,
+        "observation": "Cave chamber with ladder, rock and lower opening.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

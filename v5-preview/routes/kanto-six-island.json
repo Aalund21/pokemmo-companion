@@ -41,5 +41,31 @@
   "coverage": {
     "items": "One source-listed hidden pickup",
     "trainers": "No trainer table in complete stub"
+  },
+  "visualMapEvidence": {
+    "file": "Six Island (Town) - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Town overview"
+    ],
+    "observations": [
+      "Town overview: Coastal settlement, tree rows, buildings, pier and paths; doors and boat connections unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Town overview",
+        "pdfPage": 1,
+        "imageObject": 59,
+        "width": 384,
+        "height": 480,
+        "observation": "Coastal settlement, tree rows, buildings, pier and paths; doors and boat connections unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

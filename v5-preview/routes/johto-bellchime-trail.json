@@ -38,5 +38,31 @@
   "coverage": {
     "items": "Complete source mentions hidden items but gives no item table; in-game evidence needed",
     "trainers": "No trainer table; Morty schedule source note only"
+  },
+  "visualMapEvidence": {
+    "file": "Bellchime Trail - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Trail overview"
+    ],
+    "observations": [
+      "Trail overview: Autumn tree-lined path and building edges; partial view, exact access unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Trail overview",
+        "pdfPage": 1,
+        "imageObject": 52,
+        "width": 324,
+        "height": 162,
+        "observation": "Autumn tree-lined path and building edges; partial view, exact access unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
   }
 }

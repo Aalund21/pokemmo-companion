@@ -186,5 +186,31 @@
   "layoutReferences": [
     "Main Cave (1F)",
     "Secret Cave (B1F)"
-  ]
+  ],
+  "visualMapEvidence": {
+    "file": "Wayward Cave - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Cave overview"
+    ],
+    "observations": [
+      "Cave overview: Maze-like passages in a cropped overview; specific floor identity and full layout unverified."
+    ],
+    "panelDetails": [
+      {
+        "id": "panel-1",
+        "label": "Cave overview",
+        "pdfPage": 1,
+        "imageObject": 69,
+        "width": 324,
+        "height": 153,
+        "observation": "Maze-like passages in a cropped overview; specific floor identity and full layout unverified.",
+        "coordinateSystem": "source-image pixels only",
+        "tileGridStatus": "unverified",
+        "portalsStatus": "unverified"
+      }
+    ],
+    "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
+    "artworkPublished": false
+  }
 }

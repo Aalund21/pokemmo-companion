@@ -65,3 +65,6 @@ Next: continue supplied overview reviews and establish reliable tile scale befor
 
 ## Safari, island, forest and tower source panels
 - Eight exact embedded source references: Berry Forest, Embedded Tower, Great Marsh, Iron Island exterior, Mt. Silver exterior, Rocket Warehouse floor, Hoenn Safari Zone overview and Sky Pillar exterior. Source filenames, page, image object and dimensions recorded. Underwater PDF has no usable overhead map; Mt. Silver Cave shows an entrance illustration rather than interior geometry. Embedded Tower chamber is angled artwork for reference only. No inferred area boundaries, hidden berry coordinates, floor connections or movement mechanics. Raw artwork remains private.
+
+## Additional island and multi-floor layout panels
+- 19 exact embedded references across eight areas: Six Island town, Seven Island town, Bellchime Trail, Cliff Cave (B1F/1F/2F), Glitter Lighthouse (six floors and 3F balcony), Mt. Chimney, Stark Mountain (exterior and three interiors), Wayward Cave overview. Floor labels for Cliff Cave, Lighthouse and Stark Mountain follow the PDF layout tables. Wayward Cave's overview is not assigned a floor without evidence. Tohjo Falls illustration and Amity Square regional locator excluded. Source artwork stays private; tile alignment, traversal, stairs, NPC interactions, and warp links remain unverified.
