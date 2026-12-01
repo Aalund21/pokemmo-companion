@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.315
+# Private beta — checkpoint 0.316
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -76,3 +76,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Separate expanded reconstruction draft (0.315)
 - Back up private atlas. Align two current same-floor calibrated sections whose union extends beyond the original bounds. Choose expansion and review the new size, original map offsets, and copied base terrain count. Save separately; verify both source maps, their annotations, links and original coordinates remain unchanged. Confirm unknown new terrain, absent active links/markers/trainers, and transparent gaps in the draft. Test negative and positive offsets, exact-overlap rejection, duplicate identity, and storage limits. Review new terrain and entities before navigation. Real browser/device, PNG, IndexedDB and backup round-trip verification pending.
+
+### Expanded draft annotation review (0.316)
+- Open an expanded draft and review source annotations. Select static NPC/service/landmark markers and local transitions on the current page; check translated tile centers and explicit confirmation. Verify conflicting source annotations, incomplete imagery and unmatched portal terrain block copying, and existing markers/portals are not duplicated. Item, trainer, story, completion and live event records remain on original maps, with no active crossing copied. Restore a matching atlas into an empty profile and verify source IDs remap only for matching revisions and geometry. Browser, physical device and encrypted round-trip verification pending.
