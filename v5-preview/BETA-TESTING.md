@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.299
+# Private beta — checkpoint 0.300
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -28,3 +28,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Screenshot-to-map evidence (0.299)
 - Review a screenshot item, landmark or obstacle in Settings → Screenshot review; choose its exact map/floor in Map atlas and manually confirm the grid cell under Still screenshot map evidence. Verify blue diamond appears, terrain and markers do not change, and duplicate linking is rejected. Remove the source observation or replace the grid and verify the unresolved association disappears from the overlay. Unlink from the unresolved queue. Export private evidence JSON if needed. Actual browser/device testing pending.
+
+### Paired encrypted profile and atlas restore (0.300)
+- Export both files from one trainer while no edits are in progress. Restore the profile as a new trainer first; review screenshot counts and atlas dependency warnings. Restore matching atlas into that trainer's empty atlas. Confirm evidence remap preview, then verify item/landmark/obstacle associations and versioned movement evidence. Stale grids, absent sources, unversioned evidence and missing maps must remain unresolved. Confirm existing profiles remain untouched. Browser encryption, IndexedDB transactions and physical device transfer require testing.
