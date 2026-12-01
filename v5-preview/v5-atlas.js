@@ -150,6 +150,28 @@ function recordingFloorReview(routeId,clips=decemberRecordingEvidence){
  const zones=[...new Set(rows.map(x=>x.zone))],coverage=[...new Set([...spec.expected,...zones])].map(zone=>{const references=rows.filter(x=>x.zone===zone);return {zone,observed:references.length>0,references,tile:null}});
  return {routeId,coverage,windows,rows,notice:'Sampled chronology only; intervening movement, battles or menus are not resolved. No passage, reverse route or exact coordinates inferred.'};
 }
+// Readiness for recorded zones is independent of source-list completion and routing.
+function recordedZoneReadiness(routes,maps,T){
+ if(!Array.isArray(routes)||!Array.isArray(maps)||!T?.validate)throw Error('Invalid readiness inputs');
+ const rows=[];
+ for(const r of routes){
+  const review=recordingFloorReview(r.id);if(!review)continue;
+  // PC, incubators, and battle interfaces are workflow evidence, not map floors.
+  const zones=review.coverage.filter(z=>!['Egg Incubators','PC','Breeding'].includes(z.zone));
+  for(const z of zones){
+   const exact=maps.filter(m=>m.region===r.region&&m.title===r.name&&(m.floor||'')===z.zone);
+   const local=exact.map(m=>{
+    let tiles=0,classified=0,invalid=false;
+    if(m.tileGrid)try{const g=T.validate(m.tileGrid);tiles=g.cells.length;classified=g.cells.filter(c=>c!=='unknown').length}catch{invalid=true}
+    return {id:m.id,tiles,classified,invalid,localCandidate:!!m.candidateEvidence};
+   });
+   const status=local.length>1?'Multiple exact-label maps — review':local.length===0?(z.observed?'Recording evidence only':'Check earlier source evidence'):local[0].invalid?'Invalid grid — review':local[0].tiles===0?'Image imported — grid needed':local[0].classified<local[0].tiles?'Terrain classification pending':local[0].localCandidate?'Local surface classified — floor alignment pending':'Grid classified — verify alignment and traversal';
+   const next=local.length===0?(z.observed?'Use retained source image or existing footage before requesting another recording.':'Review earlier sources before requesting a targeted capture.'):local.length>1?'Resolve map variants manually.':local[0].invalid?'Repair grid before using it.':local[0].tiles===0?'Calibrate the image grid.':local[0].classified<local[0].tiles?'Review unknown terrain cells.':'Verify collision, interaction positions and directed connections independently.';
+   rows.push({routeId:r.id,area:r.name,region:r.region,zone:z.zone,observed:z.observed,samples:z.references.length,local,status,next,routeVerified:false});
+  }
+ }
+ return {rows,summary:{zones:rows.length,observed:rows.filter(x=>x.observed).length,withMaps:rows.filter(x=>x.local.length).length,withClassifiedGrid:rows.filter(x=>x.local.length===1&&x.local[0].tiles>0&&x.local[0].classified===x.local[0].tiles).length},notice:'Exact area and zone labels only. Recorded footage, a classified grid and a verified route are different evidence levels. No automatic map association, completion, or walking link.'};
+}
 function floorNumber(s){const m=/^(B)?([1-9][0-9]*)F$/.exec(s);return m?(m[1]?-1:1)*Number(m[2]):null}
 function nextStoryCaptureRows(routes){
  return relicCaptureTargets.flatMap(t=>{const r=routes.find(x=>x.id===t.route);return r?[{...t,area:r.name,region:r.region,source:r.source?.url||null,status:t.id==='U-015'?'Deferred — postgame':t.id==='U-014'?'Footage received — B1F through B5F observed':'Candidate — review existing evidence first',tile:null}]:[]});
@@ -1151,6 +1173,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
