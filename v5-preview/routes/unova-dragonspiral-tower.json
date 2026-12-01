@@ -433,7 +433,8 @@
     "Reported Freeze Badge prerequisite for trainer access; floor and story gates need review. No permanent legendary acquisition inferred. Incorrect Pewter link omitted.",
     "Winter recording confirms outside path, Cedric Juniper gift, opening to Entry, bridge and Surf access to eastern shore. Tower interior not reached; exact terrain and portals uncalibrated.",
     "Later gameplay recordings reach 1F–4F and upper platform; 5F and 6F not observed. 2F raised pillars and 3F ledge geometry need calibration. Existing source item records retained without inventing pickups.",
-    "Clips 9–10 cover 5F through 7F, four 6F battles, summit story and outside return. 4F→5F crossing not recorded in these clips. Next story destination Relic Castle in Desert Resort beyond Route 4. No legendary capture inferred."
+    "Clips 9–10 cover 5F through 7F, four 6F battles, summit story and outside return. 4F→5F crossing not recorded in these clips. Next story destination Relic Castle in Desert Resort beyond Route 4. No legendary capture inferred.",
+    "3F: five distinct local surface candidates (29 tiles) rectified from 24s and 36s frames. Three separate 3×1 central strips, 4×2 lower west platform, 6×2 Shiny Stone platform. Do not flatten heights or infer jumps between surfaces."
   ],
   "coverage": {
     "items": "Seven source-listed item quantities observed, including two 5F Stardust, Revive and Elixir; remaining pickups unverified.",
@@ -1014,13 +1015,13 @@
         ],
         "cols": 6,
         "rows": 2,
-        "coordinateStatus": "Local visible surface candidate only; not a global floor origin or collision grid",
+        "coordinateStatus": "Perspective-corrected local surface candidate; not a global floor origin or collision grid",
         "marks": [
           {
             "col": 4,
             "row": 1,
             "kind": "Player position",
-            "note": "Approximate foot position at 36 seconds"
+            "note": "Approximate visible foot position at 36s; same candidate surface as the item."
           },
           {
             "col": 5,
@@ -1029,6 +1030,137 @@
             "note": "Visible Poké Ball immediately east; Shiny Stone pickup message at 38 seconds"
           }
         ]
+      },
+      {
+        "id": "3f-upper-central-strip",
+        "label": "Upper central strip",
+        "floor": "3F",
+        "clip": "U-video-8",
+        "seconds": 24,
+        "frameWidth": 1112,
+        "frameHeight": 512,
+        "corners": [
+          [
+            512,
+            166
+          ],
+          [
+            618,
+            163
+          ],
+          [
+            622,
+            183
+          ],
+          [
+            515,
+            187
+          ]
+        ],
+        "cols": 3,
+        "rows": 1,
+        "marks": [],
+        "coordinateStatus": "Perspective-corrected local surface candidate; no global floor origin, collision or jump links established"
+      },
+      {
+        "id": "3f-middle-central-strip",
+        "label": "Middle central strip",
+        "floor": "3F",
+        "clip": "U-video-8",
+        "seconds": 24,
+        "frameWidth": 1112,
+        "frameHeight": 512,
+        "corners": [
+          [
+            516,
+            207
+          ],
+          [
+            629,
+            204
+          ],
+          [
+            632,
+            225
+          ],
+          [
+            519,
+            230
+          ]
+        ],
+        "cols": 3,
+        "rows": 1,
+        "marks": [],
+        "coordinateStatus": "Perspective-corrected local surface candidate; no global floor origin, collision or jump links established"
+      },
+      {
+        "id": "3f-lower-central-strip",
+        "label": "Lower central strip",
+        "floor": "3F",
+        "clip": "U-video-8",
+        "seconds": 24,
+        "frameWidth": 1112,
+        "frameHeight": 512,
+        "corners": [
+          [
+            520,
+            256
+          ],
+          [
+            640,
+            250
+          ],
+          [
+            646,
+            278
+          ],
+          [
+            522,
+            285
+          ]
+        ],
+        "cols": 3,
+        "rows": 1,
+        "marks": [
+          {
+            "col": 1,
+            "row": 1,
+            "kind": "Player position",
+            "note": "Approximate visible foot position; near C1/C2 boundary during movement."
+          }
+        ],
+        "coordinateStatus": "Perspective-corrected local surface candidate; no global floor origin, collision or jump links established"
+      },
+      {
+        "id": "3f-lower-west-platform",
+        "label": "Lower west platform",
+        "floor": "3F",
+        "clip": "U-video-8",
+        "seconds": 24,
+        "frameWidth": 1112,
+        "frameHeight": 512,
+        "corners": [
+          [
+            312,
+            267
+          ],
+          [
+            475,
+            258
+          ],
+          [
+            478,
+            314
+          ],
+          [
+            296,
+            325
+          ]
+        ],
+        "cols": 4,
+        "rows": 2,
+        "marks": [],
+        "coordinateStatus": "Perspective-corrected local surface candidate; no global floor origin, collision or jump links established"
       }
     ],
     "landmarkSequences": [

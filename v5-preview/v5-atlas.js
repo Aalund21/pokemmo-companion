@@ -190,6 +190,35 @@ function gameplayLocalGrids(route){
  const g=route?.gameplayEvidence,rows=g?.localGrids||[];
  return rows.filter(p=>p&&typeof p.id==='string'&&typeof p.label==='string'&&typeof p.clip==='string'&&Number.isFinite(p.seconds)&&p.seconds>=0&&Number.isInteger(p.cols)&&Number.isInteger(p.rows)&&p.cols>0&&p.rows>0&&p.cols*p.rows<=400&&Number.isInteger(p.frameWidth)&&Number.isInteger(p.frameHeight)&&p.frameWidth>0&&p.frameHeight>0&&Array.isArray(p.corners)&&p.corners.length===4&&p.corners.every(c=>Array.isArray(c)&&c.length===2&&Number.isFinite(c[0])&&Number.isFinite(c[1])&&c[0]>=0&&c[0]<p.frameWidth&&c[1]>=0&&c[1]<p.frameHeight)&&Array.isArray(p.marks)&&p.marks.every(m=>Number.isInteger(m.col)&&m.col>=1&&m.col<=p.cols&&Number.isInteger(m.row)&&m.row>=1&&m.row<=p.rows&&typeof m.kind==='string'&&typeof m.note==='string')).map(p=>({...p,tileVerified:false,globalCoordinates:null}));
 }
+// Reviewed image geometry is a draft, not a routable map. Preserve separate elevations.
+function candidateSurface(p){
+ if(!p||typeof p.id!=='string'||!p.id.trim()||p.id.length>120||typeof p.label!=='string'||!p.label.trim()||p.label.length>120||typeof p.floor!=='string'||p.floor.length>120||typeof p.clip!=='string'||!p.clip.trim()||p.clip.length>150||!Number.isFinite(p.seconds)||p.seconds<0||p.seconds>86400||!Number.isInteger(p.frameWidth)||!Number.isInteger(p.frameHeight)||p.frameWidth<2||p.frameHeight<2||p.frameWidth*p.frameHeight>16777216||!Number.isInteger(p.cols)||!Number.isInteger(p.rows)||p.cols<1||p.rows<1||p.cols*p.rows>400||!Array.isArray(p.corners)||p.corners.length!==4||p.corners.some(c=>!Array.isArray(c)||c.length!==2||!c.every(Number.isFinite)||c[0]<0||c[0]>=p.frameWidth||c[1]<0||c[1]>=p.frameHeight)||!Array.isArray(p.marks)||p.marks.length>400||p.marks.some(m=>!Number.isInteger(m.col)||m.col<1||m.col>p.cols||!Number.isInteger(m.row)||m.row<1||m.row>p.rows||typeof m.kind!=='string'||m.kind.length>80||typeof m.note!=='string'||m.note.length>300))throw Error('Invalid local surface evidence');
+ const corners=p.corners.map(c=>c.slice()),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+ if(!corners.every((a,i)=>cross(a,corners[(i+1)%4],corners[(i+2)%4])>1)||corners[0][1]>=corners[3][1]||corners[1][1]>=corners[2][1])throw Error('Use four clockwise corners on one visible surface');
+ return {id:p.id,label:p.label,floor:p.floor,clip:p.clip,seconds:p.seconds,frameWidth:p.frameWidth,frameHeight:p.frameHeight,corners,cols:p.cols,rows:p.rows,marks:p.marks.map(m=>({col:m.col,row:m.row,kind:m.kind,note:m.note}))};
+}
+function candidateRecipe(route,gridId){
+ const p=candidateSurface((route?.gameplayEvidence?.localGrids||[]).find(x=>x.id===gridId));
+ return {surface:p,normalized:p.corners.map(([x,y])=>[x/(p.frameWidth-1),y/(p.frameHeight-1)]),width:p.cols*48,height:p.rows*48};
+}
+function candidateRecord({id,owner,revision,route,gridId,confirmed},T){
+ if(confirmed!==true||![id,owner,revision,route?.id,route?.name].every(x=>typeof x==='string'&&x.trim())||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(route.region))throw Error('Confirm the exact source frame and local map identity');
+ const q=candidateRecipe(route,gridId),p=q.surface,title=route.name+' — '+p.label;
+ if(title.length>120)throw Error('Local surface title too long');
+ const m={id,owner,title,region:route.region,floor:p.floor,source:p.clip+' @ '+p.seconds+'s — local candidate',width:q.width,height:q.height,markers:[],path:[],tileGrid:{...T.create(p.cols,p.rows),revision},candidateEvidence:{method:'Local surface candidate',routeId:route.id,revision,surface:p}};
+ validateCandidateMap(m);return m;
+}
+function validateCandidateMap(m){
+ const q=m.candidateEvidence;if(q===undefined)return null;
+ if(!q||q.method!=='Local surface candidate'||typeof q.routeId!=='string'||!q.routeId.trim()||q.routeId.length>160||typeof q.revision!=='string'||!q.revision.trim()||q.revision.length>160)throw Error('Invalid local candidate provenance');
+ const p=candidateSurface(q.surface);
+ if(m.width!==p.cols*48||m.height!==p.rows*48||m.floor!==p.floor||m.tileGrid?.revision===q.revision&&(m.tileGrid.cols!==p.cols||m.tileGrid.rows!==p.rows))throw Error('Candidate dimensions differ from source recipe');
+ return q;
+}
+function candidateSurfaces(routes){
+ if(!Array.isArray(routes))throw Error('Invalid route collection');
+ return routes.flatMap(r=>gameplayLocalGrids(r).flatMap(p=>{try{return [{routeId:r.id,region:r.region,area:r.name,...candidateRecipe(r,p.id).surface}]}catch{return []}}));
+}
 function gameplayLandmarkSequences(route){
  return (route?.gameplayEvidence?.landmarkSequences||[]).filter(q=>q&&typeof q.label==='string'&&typeof q.clip==='string'&&typeof q.note==='string'&&Array.isArray(q.steps)&&q.steps.length>1&&q.steps.every((s,i)=>Number.isFinite(s.seconds)&&s.seconds>=0&&typeof s.label==='string'&&(!i||s.seconds>q.steps[i-1].seconds))).map(q=>({...q,tileVerified:false}));
 }
@@ -258,6 +287,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

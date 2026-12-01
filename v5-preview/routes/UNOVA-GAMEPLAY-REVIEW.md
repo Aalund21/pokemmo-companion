@@ -96,3 +96,6 @@ Owner does not retain phone originals. Structured evidence is committed; origina
 
 ## Checkpoint 0.280 — denser frame review
 Reviewed existing U-video-8 20–62s, U-video-9 0–176s, and U-video-4 4–116s samples. Excluded companion-guide screenshots. Dragonspiral 3F Shiny Stone platform: visible 6×2 candidate surface, approximate source frame 1112×512 at 36s, player near local C4 R1, object near C5 R1, pickup at 38s. These are local image-based candidates, not globally calibrated floor tiles. Added three ordered snapshot series (13 + 10 + 17 observations) with no inference of unobserved actions. Icirrus guide orientations observed at different times; no validated switch configuration transitions. No further footage requested.
+
+## Checkpoint 0.281 — actual surface review
+Reopened U-video-8 24s and 36s retained frames (1112×512). Perspective-corrected and visually checked five independent surfaces. At 24s: upper central 3×1, middle central 3×1, lower central 3×1 (approximate player C1 near boundary), lower west 4×2. At 36s: Shiny Stone platform 6×2. Local image grids total 29 candidates. Distinct heights and gaps remain unresolved, no global floor origin, collision or jump links established. Exact pixel quadrilaterals recorded in the route JSON; raw media not published.
