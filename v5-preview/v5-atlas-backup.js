@@ -18,5 +18,34 @@ function remap(bundle,owner,makeId,T,A){
  const by=new Map(bundle.maps.map(m=>[m.id,m])),links=[];let skipped=0;for(const l of bundle.links){let valid=true;for(const x of [l.from,l.to]){const m=by.get(x.mapId);try{const p=T.portalRef(m,x);if(p.revision!==x.revision||p.kind!==x.kind||p.label!==x.label)valid=false}catch{valid=false}}if(!valid||!T.sectionLinkValid(l,by.get(l.from.mapId),by.get(l.to.mapId))){skipped++;continue}links.push({...l,from:{...l.from,mapId:ids.get(l.from.mapId)},to:{...l.to,mapId:ids.get(l.to.mapId)}})}
  return {idMap:Object.fromEntries(ids),maps:bundle.maps.map(m=>({...m,id:ids.get(m.id),owner})),links,flyMaps:bundle.flyMaps.filter(x=>ids.has(x)).map(x=>ids.get(x)),skipped};
 }
-return {validate,remap};
+
+const evidenceKeys=['terrainExamplesV5','movementTracesV5','positionReviewsV5','trainerPatrolV5','obstacleEvidenceV5','screenshotMapLinksV5'];
+function remapProfileEvidence(drafts,recognition,restored,A){
+ if(!drafts||typeof drafts!=='object'||!restored||!Array.isArray(restored.maps)||!restored.idMap)throw Error('Invalid atlas evidence restore');
+ const next={...drafts},by=new Map(restored.maps.map(m=>[m.id,m])),reviews=Array.isArray(recognition?.screenshots)?recognition.screenshots:[],counts={remapped:0,missingMap:0,staleGrid:0,missingSource:0,unversioned:0},sections=[];
+ for(const k of evidenceKeys){
+  if(!Object.hasOwn(drafts,k))continue;
+  if(!Array.isArray(drafts[k])||drafts[k].length>5000)throw Error('Invalid profile map evidence collection: '+k);
+  let mapped=0,unresolved=0;
+  next[k]=drafts[k].map(x=>{
+   if(!x||typeof x.mapId!=='string'||!x.mapId)throw Error('Invalid map evidence identity: '+k);
+   const target=Object.hasOwn(restored.idMap,x.mapId)?restored.idMap[x.mapId]:null,m=target===null?null:by.get(target),g=m?.tileGrid;
+   let reason=null;
+   if(!m)reason='missingMap';
+   else if(x.revision==null||g?.revision==null)reason='unversioned';
+   else if(!g||x.revision!==g.revision)reason='staleGrid';
+   else if(k==='screenshotMapLinksV5'){
+    const audit=A.screenshotLinkAudit([{...x,mapId:target}],[m],reviews)[0];
+    if(audit.status==='Source missing or changed')reason='missingSource';
+    else if(audit.status!=='Reviewed association')reason='staleGrid';
+   }
+   if(reason){counts[reason]++;unresolved++;return {...x}}
+   counts.remapped++;mapped++;return {...x,mapId:target};
+  });
+  sections.push({key:k,remapped:mapped,unresolved});
+ }
+ return {drafts:next,counts,sections,unresolved:counts.missingMap+counts.staleGrid+counts.missingSource+counts.unversioned};
+}
+
+return {validate,remap,remapProfileEvidence,evidenceKeys};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5AtlasBackup;
