@@ -216,3 +216,6 @@ All four requested PDFs received and processed; 39 of original 44 source request
 
 
 </details>
+
+## Targeted footage protocol (0.269)
+Supersedes broad area recording requests wherever a calibrated grid or identifiable landmark is available. Review existing PDFs and video first. In Adventure > Map atlas > Visual capture and terrain review queue, export readable TXT or JSON; includes area, floor, revision and exact 1-based row spans. Capture gap means imagery missing; terrain/observed review does not automatically require new footage. In Adventure > Route library, use targeted landmark verification where present: Silph Co. 1F and Mirage Tower 4F currently have five candidates each. Source pixels are not game tiles. For transitions show approach and destination HUD; for obstacle show adjacent terrain and result of attempted movement; for NPC or item show interaction if available. Never repeat a full town, every house, or a completed one-time event solely to satisfy a source request. Record only remaining gaps after existing evidence review. Short clips grouped by area/floor, with overlapping fixed landmarks and area label, preferred. No automatic verification from recording receipt.

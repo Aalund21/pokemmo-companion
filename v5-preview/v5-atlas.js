@@ -96,10 +96,24 @@ function captureQueue(map,movement,T){
  for(let i=0;i<classes.length;i++){const kind=classes[i];if(kind==='classified'||visited.has(i))continue;const tiles=[i];visited.add(i);
   for(let j=0;j<tiles.length;j++)for(const n of near(tiles[j]))if(!visited.has(n)&&classes[n]===kind){visited.add(n);tiles.push(n)}
   const cols=tiles.map(i=>i%g.cols),rows=tiles.map(i=>Math.floor(i/g.cols)),adjacent=tiles.some(i=>near(i).some(n=>seen.has(n)||portal.has(n)));
-  tasks.push({kind,priority:kind==='conflict'||kind==='portal review'?1:kind==='observed review'||adjacent?2:3,count:tiles.length,left:Math.min(...cols),right:Math.max(...cols),top:Math.min(...rows),bottom:Math.max(...rows),anchor:{col:cols[0],row:rows[0]},adjacent});
+  const sorted=tiles.slice().sort((a,b)=>a-b),spans=[];
+  for(const i of sorted){const row=Math.floor(i/g.cols)+1,col=i%g.cols+1,last=spans.at(-1);if(last&&last.row===row&&last.to===col-1)last.to=col;else spans.push({row,from:col,to:col});}
+  tasks.push({tileSpans:spans,kind,priority:kind==='conflict'||kind==='portal review'?1:kind==='observed review'||adjacent?2:3,count:tiles.length,left:Math.min(...cols),right:Math.max(...cols),top:Math.min(...rows),bottom:Math.max(...rows),anchor:{col:cols[0],row:rows[0]},adjacent});
  }
  tasks.sort((a,b)=>a.priority-b.priority||b.count-a.count||a.top-b.top||a.left-b.left);
- return {mapId:map.id,revision:g.revision??null,cols:g.cols,rows:g.rows,classes,counts,tasks,imageCoverage:coverage?'Measured calibrated image coverage':'Unknown — no matching calibrated coverage',meaning:'Capture gaps need imagery review; terrain-review tasks may be resolved with existing footage. Bounds are approximate groups, not traversal instructions.'};
+ return {mapId:map.id,region:map.region||'',area:map.title||'',floor:map.floor||'',revision:g.revision??null,coordinateConvention:'tileSpans are 1-based rows and inclusive columns, origin upper-left; bounds and anchor are legacy 0-based',cols:g.cols,rows:g.rows,classes,counts,tasks,imageCoverage:coverage?'Measured calibrated image coverage':'Unknown — no matching calibrated coverage',meaning:'Capture gaps need imagery review; terrain-review tasks may be resolved with existing footage. Bounds are approximate groups, not traversal instructions.'};
+}
+// Human-readable targeted capture requests; never interpret candidate pixels as tiles.
+function captureInstructions(kind){
+ return {'conflict':'Show the existing movement conflict; walk up to the disputed tile and show whether entry succeeds.','portal review':'Show the approach, transition and destination area/floor label.','capture gap':'Show the listed missing tiles from a reachable nearby position; no need to step on every tile.','observed review':'Review existing movement footage first; only recapture if the terrain or position remains unclear.','terrain review':'Review existing imagery first; only record if terrain, access or passability remains unclear.'}[kind]||'Review existing evidence first.';
+}
+function captureText(q){
+ const out=['PokeMMO targeted map review', [q.region,q.area,q.floor].filter(Boolean).join(' / '),'Map revision: '+(q.revision??'not recorded'),'Grid: '+q.cols+' columns × '+q.rows+' rows. Coordinates are 1-based from the upper-left.','Review existing footage first; these are review targets, not safe walking instructions.'];
+ for(const t of q.tasks){out.push('', 'Priority '+t.priority+' | '+t.kind+' | '+t.count+' tiles',t.tileSpans.map(s=>'Row '+s.row+': column '+s.from+(s.to===s.from?'':'–'+s.to)).join('; '),captureInstructions(t.kind));}
+ return out.join('\n');
+}
+function landmarkRequests(route){
+ return (route.visualMapEvidence?.panelDetails||[]).flatMap(p=>(p.landmarks||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<p.width&&m.y>=0&&m.y<p.height).map((m,i)=>({id:route.id+':'+p.id+':'+(i+1),region:route.region,area:route.name,floor:p.label,label:m.label,kind:m.kind,sourcePixel:{x:m.x,y:m.y,width:p.width,height:p.height},tile:null,instruction:/stairs|exit|door/i.test(m.kind)?'Show the approach, crossing if accessible, and destination area/floor.':/obstacle/i.test(m.kind)?'Show adjacent ground and whether the obstacle blocks movement; do not force access.':'Show the object and nearby ground; interact only if appropriate. Preserve one-time choices.',status:'Review existing footage first; source landmark only, game tile unverified'})));
 }
 // Image composite uses equal integer pixels per tile. Conflicts remain transparent.
 function sectionImageComposite(plan,images){
@@ -143,6 +157,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {captureQueue,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

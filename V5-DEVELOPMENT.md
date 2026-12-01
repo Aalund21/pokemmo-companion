@@ -396,3 +396,6 @@ This branch is an isolated development workspace. Do not merge into main or chan
 
 ## Checkpoint 0.268
 - Visually reviewed 10 additional supplied PDF overviews (Undella, Lacunosa, Celadon, Saffron, Dewford and Hoenn Routes 105–109). Added terrain and directional observations without inventing scale, collision or portal coordinates; 118 total reviewed panels/overviews. All 348 area records and their existing item/trainer objectives retained. Bundle structure and replacement parity checked; regression added. Full Node/browser/game testing pending. No raw PDFs, map artwork, main change or deployment.
+
+## Checkpoint 0.269
+- Targeted owner footage queue: exact 1-based row/column spans for each connected atlas review group (rather than rectangles containing unrelated tiles), map identity and grid revision, readable TXT and JSON export, evidence-first instructions by gap type. Route Library adds source landmark requests and TXT export for the ten previously recorded candidate landmarks on Silph Co. 1F and Mirage Tower 4F; pixel positions never treated as game tiles. Added regression for irregular tile groups and invalid landmark bounds. No area/objective counts changed, no raw footage or artwork, main unchanged, no deployment. Full Node/browser/game testing pending.
