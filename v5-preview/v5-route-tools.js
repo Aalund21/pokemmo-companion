@@ -120,20 +120,21 @@ function validateObjectiveSelection(links,selected){
  return true;
 }
 // Audits actual local graph reachability independently of story completion.
-function objectiveReachability(routes,maps,links,checks,keys,from,access,T,avoidTrainers=false,avoidEncounters=false){
+function objectiveReachability(routes,maps,links,checks,keys,from,access,T,avoidTrainers=false,avoidEncounters=false,now=Date.now()){
+ if(!Number.isFinite(now))throw Error('Invalid review time');
  if(!Array.isArray(keys)||!keys.length||keys.length>12||new Set(keys).size!==keys.length)throw Error('Select 1–12 distinct walkthrough objectives');
  const by=new Map(maps.map(m=>[m.id,m])),start=by.get(from?.mapId);if(!start?.tileGrid)throw Error('Choose a reviewed start tile');
  const linked=mappedObjectives(routes,maps,checks),out=[];
  for(const key of keys){const x=checkpoint(routes,key);if(!x)throw Error('Unknown objective');
   const base={key,name:x.entry.name,area:x.route.name,region:x.route.region},hits=linked.filter(l=>l.key===key),gate=objectiveAccess({valid:true,entry:x.entry,route:x.route,kind:x.kind},access);
-  const stop=(status)=>out.push({...base,status,steps:null});
+  const stop=(status)=>out.push({...base,status,steps:null,validUntil:null});
   if(hits.length!==1||!hits[0].valid){stop(hits.length?'Invalid or duplicate marker':'No linked interaction marker');continue}
   const l=hits[0],m=by.get(l.mapId);if(!l.routeAllowed){stop(l.done?'Already completed':'Objective unavailable');continue}
   if(!gate.allowed){stop(gate.status);continue}
   if(!m?.tileGrid){stop('No reviewed grid');continue}
-  const dest={mapId:m.id,...T.cellAt(m.tileGrid,m.markers[l.index])};let r;
-  try{r=T.multiFind(maps.filter(m=>m.tileGrid),links,from,dest,access,avoidTrainers,avoidEncounters)}catch(e){stop('Route review needed: '+e.message);continue}
-  out.push({...base,status:r.status==='Connected'?'Mapped path available — verify story state':r.status,steps:r.status==='Connected'?r.steps.length-1:null,mapId:m.id});
+  let dest,r;
+  try{dest={mapId:m.id,...T.cellAt(m.tileGrid,m.markers[l.index])};r=T.multiFind(maps.filter(m=>m.tileGrid),links,from,dest,access,avoidTrainers,avoidEncounters,now)}catch(e){stop('Route review needed: '+e.message);continue}
+  out.push({...base,status:r.status==='Connected'?'Mapped path available — verify story state':r.status,steps:r.status==='Connected'?r.steps.length-1:null,mapId:m.id,validUntil:r.status==='Connected'?r.validUntil??null:null});
  }
  return out;
 }
@@ -562,6 +563,29 @@ function evidenceAuditText(a){
  if(a.filters.category==='coverage'?!a.rows.length:!a.rows.some(r=>r.issues.length))lines.push(a.filters.category==='coverage'?'No matching empty source lists.':'No matching structured gaps.');
  return lines.join('\n');
 }
-return {evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',status='all',completionFilter='all'}={}){
+ if(!['all','items','trainers'].includes(kind)||!['all','gaps','reviewed','unmapped','invalid'].includes(status)||!['all','open','done','excluded','conflict'].includes(completionFilter))throw Error('Invalid objective review filter');
+ const coverage=objectiveCoverage(routes,maps,checks,T),by=new Map(routes.map(r=>[r.id,r])),refs=new Map(),mapIndex=new Map();
+ for(const r of routes)for(const k of ['items','trainers'])for(const e of r[k])refs.set(JSON.stringify([r.id,k,e.id]),{route:r,entry:e});
+ for(const m of maps){
+  const k=JSON.stringify([m.region,norm(m.title)]),p=m.candidateEvidence?.routeId;
+  for(const key of [k,...(p?['candidate:'+p]:[])]){const a=mapIndex.get(key)||[];a.push(m);mapIndex.set(key,a)}
+ }
+ const rows=coverage.rows.flatMap(x=>{
+  if(region&&x.region!==region||kind!=='all'&&x.kind!==kind||status==='gaps'&&x.status==='Reviewed interaction tile'||status==='reviewed'&&x.status!=='Reviewed interaction tile'||status==='unmapped'&&x.status!=='Not mapped'||status==='invalid'&&x.status!=='Conflicting or invalid link'||completionFilter==='open'&&(x.done||x.excluded||x.conflict)||completionFilter==='done'&&!x.done||completionFilter==='excluded'&&!x.excluded||completionFilter==='conflict'&&!x.conflict)return [];
+  const ref=refs.get(x.key);if(!ref)return [];
+  const {route:r,entry:e}=ref;
+  if(query&&!norm([x.name,x.area,e.floor,e.location].filter(Boolean).join(' ')).includes(norm(query)))return [];
+  const candidates=[...new Map([...(mapIndex.get(JSON.stringify([r.region,norm(r.name)]))||[]),...(mapIndex.get('candidate:'+r.id)||[])].filter(m=>m.region===r.region&&(!m.candidateEvidence||m.candidateEvidence.routeId===r.id)).map(m=>[m.id,m])).values()];
+  const floor=typeof e.floor==='string'?e.floor.trim():'',mapsForReview=candidates.map(m=>({id:m.id,title:m.title,floor:m.floor||'',floorStatus:!floor||!m.floor?'Floor not established':norm(floor)===norm(m.floor)?'Exact floor label':'Different floor label',grid:!!m.tileGrid})).sort((a,b)=>Number(b.floorStatus==='Exact floor label')-Number(a.floorStatus==='Exact floor label')||a.title.localeCompare(b.title));
+  return [{...x,floor,location:e.location||'',source:r.source?.revision||r.source?.url||null,identityUnknown:e.identityUnknown===true,mapsForReview}];
+ });
+ rows.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.name.localeCompare(b.name)||a.key.localeCompare(b.key));
+ return {...coverage,rows,notice:'Source checkpoints and private map candidates only. Exact area/floor labels are not proof of a matching interaction tile. No new recording is implied.'};
+}
+function objectiveReviewText(q){
+ return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
+}
+return {objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
