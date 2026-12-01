@@ -1014,7 +1014,7 @@ function visualPackRecords(routes,maps,manifest,owner,keys,makeId,confirmed){
   const p=row.panel,ref=row.ref,m=visualPanelRecord(routes,maps.concat(records.map(x=>x.map)),{id:makeId(),owner,key,floor:ref.label,width:p.width,height:p.height,confirmed:true});
   records.push({map:m,image:p.image});
  }
- if(maps.filter(m=>m.owner===owner).length+records.length>100)throw Error('Atlas limit of 100 private maps; import a smaller batch');
+ atlasCapacity(maps,records.map(x=>x.map),owner);
  return records;
 }
 
@@ -1110,6 +1110,23 @@ function visualMarkerEligible(m,p,routes,T){
   return Math.abs(z.col-tile.col)+Math.abs(z.row-tile.row)<=1;
  }catch{return false}
 }
-return {visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+const atlasLimits=Object.freeze({maps:500,tiles:1000000,imageBytes:128*1024*1024});
+function atlasUsage(maps,owner){
+ const rows=maps.filter(m=>m.owner===owner);
+ return {maps:rows.length,tiles:rows.reduce((n,m)=>n+(m.tileGrid?.cells?.length||0),0),imageBytes:rows.reduce((n,m)=>n+(m.blob?.size||0),0)};
+}
+function atlasCapacity(maps,updates,owner){
+ if(typeof owner!=='string'||!owner||!Array.isArray(maps)||!Array.isArray(updates))throw Error('Invalid atlas capacity check');
+ const before=atlasUsage(maps,owner),by=new Map(maps.map(m=>[m.id,m])),seen=new Set();
+ for(const m of updates){
+  if(!m?.id||m.owner!==owner||seen.has(m.id)||by.has(m.id)&&by.get(m.id).owner!==owner)throw Error('Duplicate map or profile mismatch');
+  seen.add(m.id);by.set(m.id,m);
+ }
+ const after=atlasUsage([...by.values()],owner);
+ for(const k of Object.keys(atlasLimits))if(after[k]>atlasLimits[k]&&after[k]>before[k])throw Error('Atlas storage '+k+' limit reached; remove unused maps or grids before adding more');
+ return after;
+}
+
+return {atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
