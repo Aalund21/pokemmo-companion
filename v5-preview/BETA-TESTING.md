@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.311
+# Private beta — checkpoint 0.312
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -64,3 +64,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Reconstruction coverage review (0.311)
 - Open a calibrated private reconstructed map containing fully observed, partial and missing imagery. Verify independent terrain counts, coverage layer toggle, 20×20 maximum review windows, locate/prepare scan and TXT export. Review a window and confirm no terrain changes until explicitly saved. Replace the grid and ensure stale image coverage coordinates are no longer available. Test layer preferences after navigating away. Browser/device interactions pending.
+
+### Regional reconstruction review (0.312)
+- Import multiple private calibrated reconstructions across regions. Filter the regional reconstruction review queue by area, region and review state, open a map, inspect its coverage layer and export private review coordinates. Replace one grid and confirm stale coverage is excluded from aggregate counts. Browser/device verification remains pending.
