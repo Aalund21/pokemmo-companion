@@ -984,6 +984,160 @@
       "status": "Structured observations preserved; original footage not archived in repository",
       "ownerRetention": "Owner reports not retaining phone copies",
       "limitations": "Clip timestamps reference original uploads, which may not remain available. Review accessible sources before requesting any recapture; do not assume raw footage or calibrated geometry is preserved."
-    }
+    },
+    "localGrids": [
+      {
+        "id": "3f-shiny-platform",
+        "floor": "3F",
+        "label": "Shiny Stone platform",
+        "clip": "U-video-8",
+        "seconds": 36,
+        "frameWidth": 1112,
+        "frameHeight": 512,
+        "corners": [
+          [
+            420,
+            260
+          ],
+          [
+            667,
+            250
+          ],
+          [
+            679,
+            309
+          ],
+          [
+            413,
+            320
+          ]
+        ],
+        "cols": 6,
+        "rows": 2,
+        "coordinateStatus": "Local visible surface candidate only; not a global floor origin or collision grid",
+        "marks": [
+          {
+            "col": 4,
+            "row": 1,
+            "kind": "Player position",
+            "note": "Approximate foot position at 36 seconds"
+          },
+          {
+            "col": 5,
+            "row": 1,
+            "kind": "Item object",
+            "note": "Visible Poké Ball immediately east; Shiny Stone pickup message at 38 seconds"
+          }
+        ]
+      }
+    ],
+    "landmarkSequences": [
+      {
+        "label": "3F elevated platform sequence",
+        "clip": "U-video-8",
+        "note": "Camera moves between samples; no inferred intervening jump count or direction. Guide-app frames excluded.",
+        "steps": [
+          {
+            "seconds": 20,
+            "label": "Eastern raised platform"
+          },
+          {
+            "seconds": 22,
+            "label": "Eastern descending strip"
+          },
+          {
+            "seconds": 24,
+            "label": "Central lower platform"
+          },
+          {
+            "seconds": 26,
+            "label": "Western narrow strip"
+          },
+          {
+            "seconds": 28,
+            "label": "Western raised landing"
+          },
+          {
+            "seconds": 32,
+            "label": "Northern-left raised platform"
+          },
+          {
+            "seconds": 36,
+            "label": "Northern-right platform beside item"
+          },
+          {
+            "seconds": 38,
+            "label": "Shiny Stone pickup"
+          },
+          {
+            "seconds": 46,
+            "label": "Central stepped narrow strip"
+          },
+          {
+            "seconds": 52,
+            "label": "Eastern raised platform"
+          },
+          {
+            "seconds": 54,
+            "label": "Eastern descending strip"
+          },
+          {
+            "seconds": 58,
+            "label": "Western narrow strip"
+          },
+          {
+            "seconds": 62,
+            "label": "Western broad landing"
+          }
+        ]
+      },
+      {
+        "label": "5F ring path landmarks",
+        "clip": "U-video-9",
+        "note": "Observed distinct positions; ring IDs and movement between sampled frames are not globally calibrated. Guide-app frames excluded.",
+        "steps": [
+          {
+            "seconds": 0,
+            "label": "Entrance platform and surrounding ring paths"
+          },
+          {
+            "seconds": 8,
+            "label": "Radial bridge with visible item to right"
+          },
+          {
+            "seconds": 24,
+            "label": "First Stardust acquisition"
+          },
+          {
+            "seconds": 48,
+            "label": "Bridge and second visible item to left"
+          },
+          {
+            "seconds": 64,
+            "label": "Second Stardust acquisition"
+          },
+          {
+            "seconds": 96,
+            "label": "Inner ring beside radial bridge"
+          },
+          {
+            "seconds": 112,
+            "label": "Ring alongside central column"
+          },
+          {
+            "seconds": 128,
+            "label": "Revive acquisition message"
+          },
+          {
+            "seconds": 168,
+            "label": "Outer ring, near staircase side"
+          },
+          {
+            "seconds": 176,
+            "label": "6F arrival"
+          }
+        ]
+      }
+    ]
   }
 }

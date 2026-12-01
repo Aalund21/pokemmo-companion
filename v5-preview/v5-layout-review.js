@@ -7,6 +7,31 @@ function addLayout(rows,input,id){if(!Array.isArray(rows)||rows.length>=500||inp
 function addPlace(rows,layouts,input,id){if(!Array.isArray(rows)||rows.length>=2000||input.confirmed!==true||!id||rows.some(x=>x.id===id))throw Error('Confirm a distinct reviewed place');const region=str(input.region,30),name=str(input.name,120),location=str(input.location,120),layout=layouts.find(x=>x.id===input.layoutId);if(!layout||input.geometryConfirmed!==true)throw Error('Verify the matching floor, walls, obstacles and entrances before associating a template');if(rows.some(x=>x.region===region&&x.location===location&&x.name===name))throw Error('Place already registered');return [...rows,{id,region,location,name,layoutId:layout.id,source:str(input.source,150),geometry:'Manually reviewed match; collision unverified'}]}
 function addEvidence(rows,places,input,id){if(!Array.isArray(rows)||rows.length>=5000||input.confirmed!==true||!id||rows.some(x=>x.id===id)||!places.some(p=>p.id===input.placeId)||!states.includes(input.state)||!kinds.includes(input.kind))throw Error('Confirm evidence for a registered place and explicit storyline state');const seconds=Number(input.seconds);if(!Number.isFinite(seconds)||seconds<0||seconds>86400)throw Error('Invalid recording timestamp');return [...rows,{id,placeId:input.placeId,state:input.state,kind:input.kind,label:str(input.label,120),source:str(input.source,150),seconds,note:str(input.note,300)}]}
 function view(place,rows,state){if(!states.includes(state))throw Error('Choose storyline state');return {matching:rows.filter(x=>x.placeId===place.id&&x.state===state),other:rows.filter(x=>x.placeId===place.id&&x.state!==state),routeVerified:false}}
+// A state graph is a reviewed local reference, not a simulator or automatic game reader.
+function puzzleNode(rows,places,input,id){
+ if(!Array.isArray(rows)||rows.length>=1000||input.confirmed!==true||!id||rows.some(x=>x.id===id)||!places.some(p=>p.id===input.placeId)||!states.includes(input.story)||input.story==='Unknown')throw Error('Confirm a distinct place, position and explicit storyline state');
+ const position=str(input.position,100),configuration=str(input.configuration,150),source=str(input.source,150),seconds=Number(input.seconds);
+ if(!Number.isFinite(seconds)||seconds<0||seconds>86400||rows.some(x=>x.placeId===input.placeId&&x.story===input.story&&x.position===position&&x.configuration===configuration))throw Error('Use a unique position/configuration and valid timestamp');
+ return [...rows,{id,placeId:input.placeId,story:input.story,position,configuration,source,seconds}];
+}
+function puzzleEdge(rows,nodes,input,id){
+ if(!Array.isArray(rows)||rows.length>=2000||input.confirmed!==true||!id||rows.some(x=>x.id===id))throw Error('Confirm one directed observed puzzle action');
+ const a=nodes.find(x=>x.id===input.from),b=nodes.find(x=>x.id===input.to);
+ if(!a||!b||a.id===b.id||a.placeId!==b.placeId||a.story!==b.story)throw Error('Choose distinct states within the same place and storyline state');
+ const action=str(input.action,200),source=str(input.source,150),first=Number(input.first),last=Number(input.last);
+ if(!Number.isFinite(first)||!Number.isFinite(last)||first<0||last<=first||last>86400||last-first>300||rows.some(x=>x.from===a.id&&x.to===b.id&&x.action===action))throw Error('Use a distinct observed action and a valid clip interval');
+ return [...rows,{id,from:a.id,to:b.id,action,source,first,last}];
+}
+function puzzlePath(nodes,edges,from,to){
+ if(!Array.isArray(nodes)||nodes.length>1000||!Array.isArray(edges)||edges.length>2000)throw Error('Invalid puzzle graph');
+ const a=nodes.find(x=>x.id===from),b=nodes.find(x=>x.id===to);
+ if(!a||!b||a.placeId!==b.placeId||a.story!==b.story||a.story==='Unknown')throw Error('Choose states from the same place and storyline phase');
+ const eligible=new Map(nodes.filter(x=>x.placeId===a.placeId&&x.story===a.story).map(x=>[x.id,x])),adj=new Map();
+ for(const e of edges){if(!eligible.has(e.from)||!eligible.has(e.to)||typeof e.action!=='string'||!e.action.trim()||typeof e.source!=='string'||!e.source.trim()||!Number.isFinite(e.first)||!Number.isFinite(e.last)||e.first<0||e.last<=e.first||e.last>86400||e.last-e.first>300)continue;if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(e);}
+ const q=[from],prev=new Map([[from,null]]);
+ for(let i=0;i<q.length;i++){let at=q[i];if(at===to){const steps=[];while(prev.get(at)){const e=prev.get(at);steps.unshift({...e,departure:eligible.get(e.from),arrival:eligible.get(e.to)});at=e.from;}return {status:'Recorded puzzle-state sequence',steps,tileVerified:false};}for(const e of adj.get(at)||[]){if(prev.has(e.to))continue;prev.set(e.to,e);q.push(e.to);}}
+ return {status:'No recorded sequence for these configurations',steps:[],tileVerified:false};
+}
 // Reduced private screenshot descriptors; orientation and crop must be comparable.
 const size=24,channels=size*size*3;
 function signature(rgba,width,height){
@@ -42,5 +67,5 @@ function suggest(signature,examples,layouts){
  const status=!first?'No compatible example':first.distance>.075||first.matching<14||first.mean>.15?'No close match':second&&second.distance-first.distance<.025?'Ambiguous':'Candidate — manual review';
  return {status,candidates:ranked.slice(0,5)};
 }
-return {states,types,kinds,addLayout,addPlace,addEvidence,view,size,signature,addExample,suggest};
+return {puzzleNode,puzzleEdge,puzzlePath,states,types,kinds,addLayout,addPlace,addEvidence,view,size,signature,addExample,suggest};
 });

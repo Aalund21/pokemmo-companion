@@ -93,3 +93,6 @@ Three single-slot grunts preserved as a roster group pending source-ID match. No
 - U-video-10 450–579s: Outside story continuation — Alder and others discuss legendary dragon and next destination; final dialogue names Relic Castle in Desert Resort past Route 4.
 
 Owner does not retain phone originals. Structured evidence is committed; original footage not archived. No promise of future upload availability. No source ID guess for the 6F grunts or exact tile calibration.
+
+## Checkpoint 0.280 — denser frame review
+Reviewed existing U-video-8 20–62s, U-video-9 0–176s, and U-video-4 4–116s samples. Excluded companion-guide screenshots. Dragonspiral 3F Shiny Stone platform: visible 6×2 candidate surface, approximate source frame 1112×512 at 36s, player near local C4 R1, object near C5 R1, pickup at 38s. These are local image-based candidates, not globally calibrated floor tiles. Added three ordered snapshot series (13 + 10 + 17 observations) with no inference of unobserved actions. Icirrus guide orientations observed at different times; no validated switch configuration transitions. No further footage requested.

@@ -186,13 +186,20 @@ function gameplayFloorGaps(route){
  }
  return gaps;
 }
+function gameplayLocalGrids(route){
+ const g=route?.gameplayEvidence,rows=g?.localGrids||[];
+ return rows.filter(p=>p&&typeof p.id==='string'&&typeof p.label==='string'&&typeof p.clip==='string'&&Number.isFinite(p.seconds)&&p.seconds>=0&&Number.isInteger(p.cols)&&Number.isInteger(p.rows)&&p.cols>0&&p.rows>0&&p.cols*p.rows<=400&&Number.isInteger(p.frameWidth)&&Number.isInteger(p.frameHeight)&&p.frameWidth>0&&p.frameHeight>0&&Array.isArray(p.corners)&&p.corners.length===4&&p.corners.every(c=>Array.isArray(c)&&c.length===2&&Number.isFinite(c[0])&&Number.isFinite(c[1])&&c[0]>=0&&c[0]<p.frameWidth&&c[1]>=0&&c[1]<p.frameHeight)&&Array.isArray(p.marks)&&p.marks.every(m=>Number.isInteger(m.col)&&m.col>=1&&m.col<=p.cols&&Number.isInteger(m.row)&&m.row>=1&&m.row<=p.rows&&typeof m.kind==='string'&&typeof m.note==='string')).map(p=>({...p,tileVerified:false,globalCoordinates:null}));
+}
+function gameplayLandmarkSequences(route){
+ return (route?.gameplayEvidence?.landmarkSequences||[]).filter(q=>q&&typeof q.label==='string'&&typeof q.clip==='string'&&typeof q.note==='string'&&Array.isArray(q.steps)&&q.steps.length>1&&q.steps.every((s,i)=>Number.isFinite(s.seconds)&&s.seconds>=0&&typeof s.label==='string'&&(!i||s.seconds>q.steps[i-1].seconds))).map(q=>({...q,tileVerified:false}));
+}
 function gameplayEvidenceArchive(routes,{region='',areaId=''}={}){
  if(!Array.isArray(routes)||routes.length>2000)throw Error('Invalid evidence collection');
  const areas=routes.filter(r=>r.gameplayEvidence&&(!region||r.region===region)&&(!areaId||r.id===areaId)).map(r=>{
   const g=r.gameplayEvidence,graph=gameplaySections(r);
   const observations=(g.observations||[]).filter(o=>typeof o.clip==='string'&&typeof o.zone==='string'&&typeof o.note==='string'&&Number.isFinite(o.start)&&Number.isFinite(o.end)&&o.start>=0&&o.end>=o.start).map(o=>({clip:o.clip,start:o.start,end:o.end,zone:o.zone,note:o.note}));
   // Preserve source records as labeled references, never imply every record was gameplay verified.
-  return {id:r.id,region:r.region,name:r.name,coordinateStatus:g.coordinateStatus,source:{title:r.source?.title,url:r.source?.url,revision:r.source?.revision,licenseUrl:r.source?.licenseUrl},sections:graph.nodes,transitions:graph.edges,observations,floorGaps:gameplayFloorGaps(r),battleGroups:JSON.parse(JSON.stringify(g.battleGroups||[])),referenceItems:JSON.parse(JSON.stringify(r.items||[])),referenceTrainers:JSON.parse(JSON.stringify(r.trainers||[])),coverage:JSON.parse(JSON.stringify(r.coverage||{})),reviewTargets:gameplayReviewTargets(r)};
+  return {id:r.id,region:r.region,name:r.name,coordinateStatus:g.coordinateStatus,source:{title:r.source?.title,url:r.source?.url,revision:r.source?.revision,licenseUrl:r.source?.licenseUrl},sections:graph.nodes,transitions:graph.edges,observations,floorGaps:gameplayFloorGaps(r),localGrids:gameplayLocalGrids(r),landmarkSequences:gameplayLandmarkSequences(r),battleGroups:JSON.parse(JSON.stringify(g.battleGroups||[])),referenceItems:JSON.parse(JSON.stringify(r.items||[])),referenceTrainers:JSON.parse(JSON.stringify(r.trainers||[])),coverage:JSON.parse(JSON.stringify(r.coverage||{})),reviewTargets:gameplayReviewTargets(r)};
  });
  const clips=[...new Set(areas.flatMap(a=>[...a.observations.map(o=>o.clip),...a.transitions.map(t=>t.clip)]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  return {format:'pokemmo-reviewed-gameplay-evidence',version:1,notice:'Structured reference evidence only; no raw media, local profile or completion state. Source records may be unverified; no calibrated tile grid included. Original clips may become unavailable.',summary:{areas:areas.length,clips:clips.length,observations:areas.reduce((n,a)=>n+a.observations.length,0),transitions:areas.reduce((n,a)=>n+a.transitions.length,0),floorGaps:areas.reduce((n,a)=>n+a.floorGaps.length,0)},clips,areas};
@@ -251,6 +258,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

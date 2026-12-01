@@ -345,6 +345,83 @@
         "end": 525,
         "status": "Post-battle return observed; exact state/tiles unknown"
       }
+    ],
+    "landmarkSequences": [
+      {
+        "label": "Icirrus Gym first-visit guide observations",
+        "clip": "U-video-4",
+        "note": "Visible guide orientations and player positions only. Exact switch effects, initial configuration and movement between samples remain unresolved. Do not register automatic puzzle actions from these snapshots.",
+        "steps": [
+          {
+            "seconds": 4,
+            "label": "Entry dry pad, ice and guide visible"
+          },
+          {
+            "seconds": 10,
+            "label": "Eastern dry pad beside red switch"
+          },
+          {
+            "seconds": 20,
+            "label": "Northern-right pad near exit stairs"
+          },
+          {
+            "seconds": 24,
+            "label": "Between sections A and B"
+          },
+          {
+            "seconds": 30,
+            "label": "Section B entrance-side path"
+          },
+          {
+            "seconds": 40,
+            "label": "Northern trainer pad and guide"
+          },
+          {
+            "seconds": 44,
+            "label": "Eastern red switch and guide in different visible orientation"
+          },
+          {
+            "seconds": 50,
+            "label": "Southeastern dry pad"
+          },
+          {
+            "seconds": 60,
+            "label": "Central guide; exit approach"
+          },
+          {
+            "seconds": 66,
+            "label": "Between sections B and C"
+          },
+          {
+            "seconds": 70,
+            "label": "Section C eastern dry pad"
+          },
+          {
+            "seconds": 80,
+            "label": "Western ice approach beside guide"
+          },
+          {
+            "seconds": 94,
+            "label": "Northern-left trainer and switch pad"
+          },
+          {
+            "seconds": 100,
+            "label": "Central guide crossing"
+          },
+          {
+            "seconds": 104,
+            "label": "Northeastern ice area"
+          },
+          {
+            "seconds": 110,
+            "label": "Northern-right ice approach to leader passage"
+          },
+          {
+            "seconds": 116,
+            "label": "Leader platform reached"
+          }
+        ]
+      }
     ]
   }
 }
