@@ -86,7 +86,7 @@ function stepProgress(project){
  const steps=projectSteps(project),logs=project.completedSteps??[];
  if(!Array.isArray(logs)||logs.length>steps.length||new Set(logs.map(x=>x.stepId)).size!==logs.length||logs.some(x=>!steps.some(s=>s.id===x.stepId)))throw Error('Invalid breeding step history');
  const by=new Map(logs.map(x=>[x.stepId,x]));
- const rows=steps.map(s=>({...s,record:by.get(s.id)||null,ready:!by.has(s.id)&&s.parents.every(p=>p.kind!=='step'||by.get(p.id)?.matches===true)}));
+ const rows=steps.map(s=>({...s,record:by.get(s.id)||null,ready:!project.closedForRecoveryV5&&!by.has(s.id)&&s.parents.every(p=>p.kind!=='step'||by.get(p.id)?.matches===true)}));
  return {rows,completed:logs.length,matched:logs.filter(x=>x.matches===true).length,actualCash:logs.reduce((n,x)=>n+x.cash,0),complete:logs.length===steps.length&&logs.every(x=>x.matches===true)};
 }
 function recordStep(project,input,{records,reference,projects=[],now=Date.now()}){
@@ -139,7 +139,19 @@ function availableParents(records,listings,projects){
 }
 
 // Reservations are local planning intentions, never proof of actual ownership or consumption.
+// Close only a blocked plan; keep actual consumption and cash history intact.
+function closeBlockedProject(project,now=Date.now()){
+ const q=stepProgress(project);
+ if(project.closedForRecoveryV5||!q.rows.some(x=>x.record&&x.record.matches===false)||!Number.isFinite(now)||now<project.at)throw Error('Only a blocked project can be closed for recovery');
+ return {...project,closedForRecoveryV5:now,reservationV5:false};
+}
+function recoveryGoal(project){
+ const t=project.tree;
+ if(!project.closedForRecoveryV5||t?.kind!=='breed'||!Number.isInteger(project.targetId)||!Array.isArray(t.guaranteed)||t.guaranteed.some(i=>!Number.isInteger(i)||i<0||i>5)||!(t.gender===null||[0,1].includes(t.gender)))throw Error('Close the blocked project and review its original goal');
+ return {target:String(project.targetId),wanted:t.guaranteed.slice(),nature:t.nature||'',finalGender:t.gender===null?'':String(t.gender),actualCash:stepProgress(project).actualCash};
+}
 function projectClaims(project){
+ if(project.closedForRecoveryV5)return [];
  const progress=stepProgress(project),by=new Map(progress.rows.map(x=>[x.id,x])),claims=[];
  for(const s of progress.rows){if(s.record)continue;
   for(const p of s.parents){if(p.kind==='step'){const log=by.get(p.id)?.record;if(log?.matches===true)claims.push({kind:'owned',id:log.offspring.id,stepId:s.id,intermediate:true});}
@@ -160,7 +172,7 @@ function reservationReview(project,projects=[]){
  return {active:project.reservationV5===true,rows,conflicts:rows.filter(x=>x.conflicts.length||x.consumed).length};
 }
 function reserveProject(project,enabled,projects=[]){
- if(typeof enabled!=='boolean')throw Error('Choose a reservation state');
+ if(typeof enabled!=='boolean')throw Error('Choose a reservation state');if(enabled&&project.closedForRecoveryV5)throw Error('Closed recovery project cannot reserve parents');
  if(enabled){const r=reservationReview(project,projects);if(!r.rows.length)throw Error('No outstanding parents to reserve');if(r.conflicts)throw Error('Parent already reserved or consumed in a project; review conflicts before reserving');}
  return {...project,reservationV5:enabled};
 }
@@ -206,7 +218,7 @@ function selectEvolution(project,key,reference){
  const same=project.evolutionPath&&evolutionKey(project.evolutionPath)===key;const next={...project,evolutionPath:JSON.parse(JSON.stringify(path))};if(!same)delete next.evolutionCashEstimate;return next;
 }
 function recordEvolution(project,input,{records,reference,projects=[],now=Date.now()}){
- if(project.evolutionCompletion||input.confirmed!==true)throw Error('Confirm the actual evolution only once');
+ if(project.closedForRecoveryV5||project.evolutionCompletion||input.confirmed!==true)throw Error('Confirm the actual evolution only once');
  if(!stepProgress(project).complete)throw Error('Complete the matching breeding steps first');
  const root=project.completedSteps.find(x=>x.stepId==='root'),selected=selectedEvolution(project,reference);
  if(!selected.path?.steps.length||!selected.path.genders.includes(root.offspring.gender))throw Error('Select a compatible evolution path for the confirmed offspring');
@@ -241,7 +253,7 @@ function projectCosts(project){
  const quote=project.evolutionCashEstimate;
  total.remainingEvolutionCash=project.evolutionCompletion||evolutionNeeded===false?0:project.evolutionPath&&Number.isFinite(quote)&&quote>=0?quote:null;
  // A mismatched child invalidates the remaining forecast, but preserves actual spending.
- total.blocked=progress.rows.some(s=>s.record&&!s.record.matches);
+ total.blocked=!!project.closedForRecoveryV5||progress.rows.some(s=>s.record&&!s.record.matches);
  if(!total.blocked&&total.remainingBreedingCash!==null&&total.remainingEvolutionCash!==null)total.projectedCash=total.actualCash+total.remainingBreedingCash+total.remainingEvolutionCash;
  return total;
 }
@@ -251,6 +263,6 @@ function setEvolutionEstimate(project,value){
  const cash=checked(value);if(!Number.isSafeInteger(cash)||cash>1e9)throw Error('Enter a whole Pokéyen estimate');
  return {...project,evolutionCashEstimate:cash};
 }
-return {projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
+return {closeBlockedProject,recoveryGoal,projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
