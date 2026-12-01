@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.306
+# Private beta — checkpoint 0.307
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -49,3 +49,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Same-origin reachability and service search (0.306)
 - From a reviewed start tile, search nearby services and check multiple walkthrough objectives. Confirm distances, special transitions, nearest tie order and invalid candidate warnings. Recheck after a timed obstacle expires, regional access changes or a trainer is defeated. Service search still limits a single query to 100 candidates; walkthrough reachability to 12. Browser and mobile performance remain unmeasured.
+
+### Compiled corridor reuse (0.307)
+- Compare multi-stop walkthrough and farm routes with and without field access, trainer avoidance and timed cleared obstacles. Verify directed crossings, required priorities, omitted objectives and final destination. Exercise more than eight origins and different corridors. Search diagnostics report graph builds, frontier reuse/evictions and expanded tiles; real browser and physical device latency still needs measurement.
