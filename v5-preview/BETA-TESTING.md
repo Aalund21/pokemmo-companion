@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.302
+# Private beta — checkpoint 0.303
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -37,3 +37,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Mobile annotation navigation (0.302)
 - Open a map with >30 markers. Search by name, type and recorded status, browse later pages, locate a marker and update its original completion flag. Verify all regional search results remain accessible after 100 matches. Filter walkthrough links and confirm the correct original marker is updated. In focused mode check destination search, route directions, and image/layers. Switch profiles rapidly and confirm old maps never replace the current loaded profile. Compare full-mode performance and verify route/terrain expiry behavior. Actual browser and mobile validation pending.
+
+### Larger atlas objective and encounter searches (0.303)
+- Test a map with many linked objectives, including incompatible marker types and duplicates. Review coverage and compare completion/choice states. Browse mapped hunting zones and unlinked encounter groups on later pages; change filters and verify pagination resets. Browse the complete regional map inventory. Measure browser performance separately; targeted module checks do not establish device speed.
