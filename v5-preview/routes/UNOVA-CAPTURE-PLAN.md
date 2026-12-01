@@ -39,3 +39,6 @@ Transition calibration targets are now generated from existing gameplay evidence
 
 ## Checkpoint 0.278 — footage retention
 Owner reports deleting local phone recordings. Preserve structured evidence immediately; do not assume uploads will remain accessible. Clips 9–10 cover 5F–7F, final story battles and summit scene. U-009 received; exact terrain and 4F→5F crossing still unresolved. No story replay or full-area recapture requested. Next natural storyline destination: Relic Castle via Desert Resort beyond Route 4.
+
+## Checkpoint 0.279
+Route Library now exports compact structured evidence for all reviewed areas or one area, plus flags missing consecutive floor connections. This is not a raw video archive or verified tile grid. Original clip retention remains uncertain; no full-area recapture requested.

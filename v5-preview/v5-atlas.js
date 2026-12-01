@@ -176,6 +176,27 @@ function gameplayReviewText(route){
  const rows=gameplayReviewTargets(route),time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  return ['PokeMMO transition calibration targets',route.region+' / '+route.name,'Review existing footage before any recapture. No tile coordinates established.',...rows.map(t=>[t.id,t.from+' → '+t.to,t.clip+' '+time(t.start)+'–'+time(t.end),t.requires.length?'Field access: '+t.requires.join(', '):'No field move recorded; other access unknown',t.action].join('\n'))].join('\n\n');
 }
+// Data-only archive of already reviewed references. No local profile, media or completion data.
+function gameplayFloorGaps(route){
+ const g=gameplaySections(route),floors=g.nodes.filter(n=>/^\d+F$/.test(n)).sort((a,b)=>parseInt(a)-parseInt(b)),gaps=[];
+ for(let i=1;i<floors.length;i++){
+  const from=floors[i-1],to=floors[i];
+  if(parseInt(to)!==parseInt(from)+1)continue;
+  if(gameplaySectionPath(route,from,to).steps.length===0)gaps.push({from,to,status:'No recorded directional sequence',action:'Check existing reference or footage before requesting a targeted passage recording.'});
+ }
+ return gaps;
+}
+function gameplayEvidenceArchive(routes,{region='',areaId=''}={}){
+ if(!Array.isArray(routes)||routes.length>2000)throw Error('Invalid evidence collection');
+ const areas=routes.filter(r=>r.gameplayEvidence&&(!region||r.region===region)&&(!areaId||r.id===areaId)).map(r=>{
+  const g=r.gameplayEvidence,graph=gameplaySections(r);
+  const observations=(g.observations||[]).filter(o=>typeof o.clip==='string'&&typeof o.zone==='string'&&typeof o.note==='string'&&Number.isFinite(o.start)&&Number.isFinite(o.end)&&o.start>=0&&o.end>=o.start).map(o=>({clip:o.clip,start:o.start,end:o.end,zone:o.zone,note:o.note}));
+  // Preserve source records as labeled references, never imply every record was gameplay verified.
+  return {id:r.id,region:r.region,name:r.name,coordinateStatus:g.coordinateStatus,source:{title:r.source?.title,url:r.source?.url,revision:r.source?.revision,licenseUrl:r.source?.licenseUrl},sections:graph.nodes,transitions:graph.edges,observations,floorGaps:gameplayFloorGaps(r),battleGroups:JSON.parse(JSON.stringify(g.battleGroups||[])),referenceItems:JSON.parse(JSON.stringify(r.items||[])),referenceTrainers:JSON.parse(JSON.stringify(r.trainers||[])),coverage:JSON.parse(JSON.stringify(r.coverage||{})),reviewTargets:gameplayReviewTargets(r)};
+ });
+ const clips=[...new Set(areas.flatMap(a=>[...a.observations.map(o=>o.clip),...a.transitions.map(t=>t.clip)]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ return {format:'pokemmo-reviewed-gameplay-evidence',version:1,notice:'Structured reference evidence only; no raw media, local profile or completion state. Source records may be unverified; no calibrated tile grid included. Original clips may become unavailable.',summary:{areas:areas.length,clips:clips.length,observations:areas.reduce((n,a)=>n+a.observations.length,0),transitions:areas.reduce((n,a)=>n+a.transitions.length,0),floorGaps:areas.reduce((n,a)=>n+a.floorGaps.length,0)},clips,areas};
+}
 const ownerReceiptNotes={
  'U-001':'Gym puzzle and leader battle received; reconstruct from existing footage, no first-visit repeat.',
  'U-002':'Winter city footage received; specific western pickups not demonstrated.',
@@ -230,6 +251,6 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
