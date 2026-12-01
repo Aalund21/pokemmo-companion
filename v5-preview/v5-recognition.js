@@ -463,6 +463,27 @@ function locatePositionBatch(samples,grid,read,rect,options={}){
  const cache=new Map(),cached=(x,y)=>{const k=y*grid.cols+x;if(!cache.has(k))cache.set(k,read(x,y));return cache.get(k)};
  return samples.slice().sort((a,b)=>a.seconds-b.seconds).map(sample=>({sample,result:locatePosition(sample.signatures,grid,cached,rect,options)}));
 }
-return {locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+
+function screenshotReview(input,species,items,existing=[],now=Date.now()){
+ if(input.confirmed!==true||typeof input.digest!=='string'||!/^[a-f0-9]{64}$/.test(input.digest)||!Number.isInteger(input.width)||!Number.isInteger(input.height)||input.width<16||input.height<16||input.width>16384||input.height>16384||input.width*input.height>40000000||!Number.isFinite(now)||now<=0)throw Error('Confirm a decoded screenshot and exact identity');
+ if(!Array.isArray(existing)||existing.length>=1000)throw Error('Screenshot review limit reached; export or remove reviewed records');
+ const region=crop(input.crop),x=identity(input.kind,input.value,species,items),key=JSON.stringify([input.digest,region,x.kind]);
+ if(existing.some(r=>r.key===key))throw Error('This screenshot, crop and category was already reviewed; remove the earlier record to correct it');
+ return {key,digest:input.digest,width:input.width,height:input.height,crop:region,identity:x,reviewedAt:now,method:'Manually reviewed still screenshot'};
+}
+function screenshotTemplate(review,sig,context,templates,id){
+ if(!review||review.method!=='Manually reviewed still screenshot'||!context||context.width!==review.width||context.height!==review.height||!Array.isArray(templates)||templates.length>=240||typeof id!=='string'||!id||templates.some(t=>t.id===id))throw Error('Choose an explicit matching recording context and available template slot');
+ distance(sig,sig);
+ const matching=templates.filter(t=>JSON.stringify(t.crop)===JSON.stringify(review.crop)&&['device','weather','season','layout','width','height'].every(k=>t.context?.[k]===context[k])&&(t.identity?.kind||'label')===review.identity.kind&&distance(t.signature,sig)===0);
+ if(matching.length)throw Error(matching.some(t=>t.identity?.key!==review.identity.key)?'Identical signature has conflicting label; review existing templates':'Identical labeled template already exists');
+ return {id,label:review.identity.label,identity:review.identity,crop:review.crop.slice(),signature:sig.slice(),context:{...context},source:'Reviewed still screenshot'};
+}
+function screenshotSummary(rows){
+ if(!Array.isArray(rows)||rows.length>1000)throw Error('Invalid screenshot history');
+ const by=new Map();for(const r of rows){const k=JSON.stringify([r.identity.kind,r.identity.key]),v=by.get(k)||{kind:r.identity.kind,label:r.identity.label,observations:0,images:new Set()};v.observations++;v.images.add(r.digest);by.set(k,v)}
+ return {images:new Set(rows.map(r=>r.digest)).size,observations:rows.length,groups:[...by.values()].map(x=>({kind:x.kind,label:x.label,observations:x.observations,images:x.images.size})).sort((a,b)=>a.kind.localeCompare(b.kind)||b.images-a.images||a.label.localeCompare(b.label))};
+}
+
+return {screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
