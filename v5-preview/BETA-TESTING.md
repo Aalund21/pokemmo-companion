@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.308
+# Private beta — checkpoint 0.309
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -55,3 +55,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Visual terrain review (0.308)
 - Scan a reviewed map rectangle, compare yellow candidate outlines to actual terrain, filter by class, locate a candidate and select individual tiles across pages. Confirm blue selected outlines and orange located outline. Verify routing is unchanged until explicit save. Try changing the target map or removing/correcting a regional source example before saving; stale candidates must disappear. Confirm unknown/unselected tiles remain unchanged and a reviewed batch matches individual edits. Actual screenshot recognition accuracy and browser/device interactions remain pending.
+
+### Terrain example conflict review (0.309)
+- Scan an area with repeated textures using local and saved regional examples. Verify comparison counts, unchanged candidate scores, and ambiguity for different labels on visually close examples. Review conflict pairs in the regional library. In strict independent mode verify agreeing source maps are vetoed when pooled evidence conflicts, even from a single-class source. No terrain is applied without manual confirmation. Browser/device testing and real-game recognition accuracy pending.
