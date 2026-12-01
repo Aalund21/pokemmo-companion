@@ -402,6 +402,24 @@ function terrainOverlayRuns(cells,cols,rows){
  return {runs,directions,gridLines:cols+rows+2};
 }
 
-return {terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function atlasPage(rows,page=0,size=30){
+ if(!Array.isArray(rows)||!Number.isInteger(size)||size<1||size>100)throw Error('Invalid atlas page');
+ const pages=Math.max(1,Math.ceil(rows.length/size)),index=Math.min(pages-1,Math.max(0,Number.isFinite(Number(page))?Math.floor(Number(page)):0));
+ return {index,pages,total:rows.length,rows:rows.slice(index*size,(index+1)*size)};
+}
+function markerPage(markers,{query='',kind='',status='all',page=0}={}){
+ if(!Array.isArray(markers)||!['all','collected','open','required'].includes(status))throw Error('Invalid marker list');
+ const q=String(query).trim().toLowerCase();
+ return atlasPage(markers.map((marker,index)=>({marker,index})).filter(({marker:m})=>(!q||String(m.label).toLowerCase().includes(q))&&(!kind||m.kind===kind)&&(status==='all'||status==='collected'&&m.collected===true||status==='open'&&m.collected!==true||status==='required'&&m.required===true)),page,30);
+}
+function riskOverlayRuns(indices,cols,rows){
+ if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>200||rows>200)throw Error('Invalid risk geometry');
+ const sorted=[...new Set(indices)].sort((a,b)=>a-b),runs=[];
+ for(const i of sorted){if(!Number.isInteger(i)||i<0||i>=cols*rows)throw Error('Invalid risk cell');const row=Math.floor(i/cols),col=i%cols,last=runs.at(-1);if(last&&last.row===row&&last.col+last.length===col)last.length++;else runs.push({row,col,length:1})}
+ return runs;
+}
+
+return {atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
