@@ -330,17 +330,42 @@ function eggHatchEstimate(start,minutes){
  if(!Number.isFinite(start)||start<=0||!Number.isFinite(minutes)||minutes<=0||minutes>10080)throw Error('Enter a valid start and expected in-game hatch duration, up to seven days.');
  return start+Math.round(minutes*60000);
 }
+function eggHatchMetrics(x,now){
+ const total=eggHatchEstimate(x.start,x.minutes)-x.start;
+ const paused=Number.isFinite(x.pausedAt)&&x.pausedAt>0,finished=Number.isFinite(x.hatchedAt)&&x.hatchedAt>0;
+ const stopped=finished?x.hatchedAt:paused?x.pausedAt:now,offset=Number.isFinite(x.pausedMs)&&x.pausedMs>=0?x.pausedMs:0;
+ const elapsed=Math.max(0,Math.min(total,stopped-x.start-offset)),remaining=finished?0:total-elapsed;
+ return {total,elapsed:finished?total:elapsed,remaining,paused,finished,readyAt:x.start+offset+total,percent:finished?100:Math.floor(100*elapsed/total)};
+}
 function eggHatchState(x,now){
- if(x.hatchedAt)return 'Hatched — manually confirmed';
- if(x.readyAt<=now)return 'Estimated time reached — verify in game';
- return Math.ceil((x.readyAt-now)/60000)+' min estimated remaining';
+ const m=eggHatchMetrics(x,now),seconds=Math.ceil(m.remaining/1000),clock=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ return m.finished?'Hatched — manually confirmed':m.paused?'Paused · '+clock+' estimated remaining':m.remaining===0?'Estimate reached — verify in game':clock+' estimated remaining';
+}
+function eggHatchAction(x,action,now){
+ const m=eggHatchMetrics(x,now);if(m.finished)throw Error('Egg already confirmed hatched');
+ if(action==='pause'){if(m.paused)throw Error('Already paused');return {...x,pausedAt:now}}
+ if(action==='resume'){if(!m.paused||now<x.pausedAt)throw Error('Invalid resume time');return {...x,pausedAt:null,pausedMs:(x.pausedMs||0)+now-x.pausedAt,readyAt:m.readyAt+now-x.pausedAt}}
+ if(action==='hatched')return {...x,hatchedAt:now};
+ throw Error('Unknown egg tracker action');
+}
+function eggHatchEvents(list,now){
+ return list.flatMap(x=>{try{const m=eggHatchMetrics(x,now);return m.finished||m.paused?[]:[{name:'Check hatch: '+x.name+' (estimate)',at:m.readyAt,kind:'Breeding estimate'}]}catch{return []}});
 }
 function eggHatchPanel(){
- const list=V().drafts.eggHatchesV5??=[],now=Date.now();
- return details('Egg hatching tracker','<p>Eggs hatch by elapsed in-game hatch time rather than walking steps. Flame Body or Magma Armor in the first party slot reduces hatch time; Donator Status also reduces it by 10% according to the supplied guide. Enter the expected total duration after any active bonuses; no unverified multiplier or stacking formula is applied. This wall-clock estimate assumes continued eligible hatch progress, not offline progress or a guaranteed hatch.</p><form data-egg-hatch="1">'+grid(field('name','Egg / species label','','text','required maxlength="100"')+field('start','Start time',dt(now),'datetime-local','required')+field('minutes','Expected minutes after bonuses','','number','min="1" max="10080" step="any" required'))+'<button type="submit">Track egg</button></form>'+list.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc(eggHatchState(x,now))+'</small><small>Estimate: '+esc(timeText(x.readyAt))+'</small></div><div>'+(!x.hatchedAt?'<button type="button" data-egg-hatched="'+esc(x.id)+'">Confirm hatched</button>':'')+'<button type="button" data-egg-remove="'+esc(x.id)+'">Remove</button></div></div>').join('')+'<p>Estimates refresh when this page is rendered; no background alarm or game connection. Mark actual hatch only after checking the game.</p>','v5egg-hatch');
+ const list=V().drafts.eggHatchesV5??=[],now=Date.now(),links=projects().flatMap(p=>p.closedForRecoveryV5?[]:V5Optimizer.stepProgress(p).rows.filter(r=>!r.record).map(r=>[JSON.stringify([p.id,r.id]),p.targetName+' · '+r.node.species+' · '+r.id]));
+ return details('Egg hatching tracker','<p>Enter the expected total eligible in-game hatch duration after any bonuses. Pause when hatch progress stops (for example when offline) and resume manually. The timer cannot read game state. Existing timers continue as wall-clock estimates unless paused.</p><form data-egg-hatch="1">'+grid(field('name','Egg / species label','','text','required maxlength="100"')+field('start','Start time',dt(now),'datetime-local','required')+field('minutes','Expected minutes after bonuses','','number','min="0.1" max="10080" step="any" required')+select('projectStep','Optional saved breeding step',[['','Unlinked egg'],...links],''))+'<button type="submit">Track egg</button></form>'+list.map(x=>{try{const m=eggHatchMetrics(x,now),p=projects().find(p=>p.id===x.projectId);return '<div style="border:1px solid #8885;border-radius:8px;padding:10px;margin:8px 0"><b>'+esc(x.name)+'</b>'+(x.projectId?'<p><small>'+esc(p?p.targetName+' · '+x.stepId:'Linked project no longer available')+'</small></p>':'')+'<p data-egg-clock="'+esc(x.id)+'">'+esc(eggHatchState(x,now))+'</p><progress data-egg-progress="'+esc(x.id)+'" aria-label="Estimated eligible hatch progress" max="100" value="'+m.percent+'" style="width:100%"></progress><small data-egg-estimate="'+esc(x.id)+'">'+esc(m.paused?'No active estimate while paused':m.finished?'Actual hatch: '+timeText(x.hatchedAt):'Estimate: '+timeText(m.readyAt))+'</small><div class="flex">'+(!m.finished?'<button type="button" data-egg-toggle="'+esc(x.id)+'">'+(m.paused?'Resume':'Pause')+'</button><button type="button" data-egg-hatched="'+esc(x.id)+'">Confirm hatched</button>':'')+'<button type="button" data-egg-remove="'+esc(x.id)+'">Remove</button></div></div>'}catch{return '<p>Invalid saved timer — remove and recreate.</p>'}}).join('')+'<p>Running hatch estimates appear in the local calendar and dashboard. Paused or confirmed eggs are removed from upcoming estimates. Linking an egg does not record parent consumption, offspring stats or completion of a breeding step. No background alarm or automatic in-game detection.</p>','v5egg-hatch');
 }
-document.addEventListener('submit',e=>{if(!e.target.dataset.eggHatch)return;e.preventDefault();try{const f=formData(e.target),name=String(f.name||'').trim(),start=Date.parse(f.start),minutes=Number(f.minutes),list=V().drafts.eggHatchesV5??=[];if(!name||name.length>100||list.length>=50||start>Date.now())throw Error('Enter an egg name and a start time not in the future; maximum 50 eggs.');list.push({id:uid(),name,start,minutes,readyAt:eggHatchEstimate(start,minutes)});V().ui['detail:v5egg-hatch']=true;rerender()}catch(err){alert(err.message)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-egg-hatched],[data-egg-remove]');if(!b)return;const list=V().drafts.eggHatchesV5??=[],id=b.dataset.eggHatched??b.dataset.eggRemove,x=list.find(z=>z.id===id);if(!x)return;if(b.dataset.eggHatched!==undefined){if(!confirm('Confirm this egg actually hatched in game?'))return;x.hatchedAt=Date.now()}else{if(!confirm('Remove this local egg tracker?'))return;V().drafts.eggHatchesV5=list.filter(z=>z.id!==id)}rerender()});
+function refreshEggClocks(){
+ if(document.hidden)return;
+ const list=V().drafts.eggHatchesV5||[],now=Date.now(),by=new Map(list.map(x=>[x.id,x]));
+ document.querySelectorAll('[data-egg-clock]').forEach(el=>{const x=by.get(el.dataset.eggClock);if(x)try{el.textContent=eggHatchState(x,now)}catch{}});
+ document.querySelectorAll('[data-egg-progress]').forEach(el=>{const x=by.get(el.dataset.eggProgress);if(x)try{el.value=eggHatchMetrics(x,now).percent}catch{}});
+}
+setInterval(refreshEggClocks,1000);document.addEventListener('visibilitychange',refreshEggClocks);
+// Local schedule only; do not route these estimates into remote reminder synchronization.
+if(typeof upcoming==='function'){const priorUpcoming=upcoming;upcoming=function(){return [...priorUpcoming(),...eggHatchEvents(V().drafts.eggHatchesV5||[],Date.now())].sort((a,b)=>a.at-b.at)}}
+document.addEventListener('submit',e=>{if(!e.target.dataset.eggHatch)return;e.preventDefault();try{const f=formData(e.target),name=String(f.name||'').trim(),start=Date.parse(f.start),minutes=Number(f.minutes),list=V().drafts.eggHatchesV5??=[];if(!name||name.length>100||list.length>=50||start>Date.now()||f.minutes==='')throw Error('Enter an egg name, valid duration and start time not in the future; maximum 50 eggs.');let link={};if(f.projectStep){const [projectId,stepId]=JSON.parse(f.projectStep),p=projects().find(p=>p.id===projectId),row=p&&!p.closedForRecoveryV5&&V5Optimizer.stepProgress(p).rows.find(r=>r.id===stepId&&!r.record);if(!row)throw Error('Selected breeding step is no longer available');if(list.some(x=>x.projectId===projectId&&x.stepId===stepId&&!x.hatchedAt))throw Error('An active egg tracker already exists for this step');link={projectId,stepId}}list.push({id:uid(),name,start,minutes,readyAt:eggHatchEstimate(start,minutes),pausedMs:0,...link});V().ui['detail:v5egg-hatch']=true;save();rerender()}catch(err){alert(err.message)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-egg-hatched],[data-egg-remove],[data-egg-toggle]');if(!b)return;const list=V().drafts.eggHatchesV5??=[],id=b.dataset.eggHatched??b.dataset.eggRemove??b.dataset.eggToggle,x=list.find(z=>z.id===id);if(!x)return;try{if(b.dataset.eggRemove!==undefined){if(!confirm('Remove this local egg tracker?'))return;V().drafts.eggHatchesV5=list.filter(z=>z.id!==id)}else{const action=b.dataset.eggHatched!==undefined?'hatched':x.pausedAt?'resume':'pause';if(action==='hatched'&&!confirm('Confirm this egg actually hatched in game? This does not complete a breeding step.'))return;V().drafts.eggHatchesV5=list.map(z=>z.id===id?eggHatchAction(z,action,Date.now()):z)}save();rerender()}catch(err){alert(err.message)}});
 // Manual cosmetic inheritance review from the supplied Breeding Wiki and community guide.
 function cosmeticInheritance(a,b,childId){
  const parents=[a,b],particles=new Map(),costumes=new Map(),warnings=[];
