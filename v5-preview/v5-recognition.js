@@ -43,7 +43,7 @@ function notificationGroups(rows,interval){
  return groups.map(({key,...rest})=>rest);
 }
 
-function validateSignature(a){if(!Array.isArray(a)||a.length!==n||a.some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('Invalid signature')}
+function validateSignature(a){if(!Array.isArray(a)||a.length!==n)throw Error('Invalid signature');for(let i=0;i<n;i++)if(!Number.isInteger(a[i])||a[i]<0||a[i]>255)throw Error('Invalid signature')}
 function validatedDistance(a,b){let sum=0;for(let i=0;i<n;i++)sum+=Math.abs(a[i]-b[i]);return sum/(n*255)}
 function terrainClassifier(templates,region,maxDistance=.06,minMargin=.025){
  if(!Array.isArray(templates)||templates.length>240||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Invalid recognition settings');
@@ -444,23 +444,35 @@ function positionCrops(region){
  const [x,y,w,h]=region;if(x<0||y<0||w<.06||h<.06||x+w>1.00000001||y+h>1.00000001)throw Error('Select a complete 3 by 3 tile crop');
  return neighborhoodOffsets.map(([dx,dy])=>[x+(dx+1)*w/3,y+(dy+1)*h/3,w/3,h/3]);
 }
-function locatePosition(sample,grid,read,rect,{eligible=()=>true,maxDistance=.065,minMargin=.018}={}){
+function positionSearchSession(grid,read,rect,{eligible=()=>true,maxDistance=.065,minMargin=.018}={}){
  const {cols,rows}=grid,{left,top,right,bottom}=rect;
- if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>1600||!Array.isArray(sample)||sample.length!==8)throw Error('Select up to 1,600 candidate center tiles and eight surroundings');
- for(const sig of sample)if(sig!==null)distance(sig,sig);
- if(sample.filter(x=>x!==null).length<6)return {status:'Insufficient visible surroundings',candidates:[]};
- const cache=new Map(),get=(x,y)=>{const k=y*cols+x;if(!cache.has(k))cache.set(k,eligible(x,y)?read(x,y):null);return cache.get(k)};
- const ranks=[];let lowTexture=0;
- for(let row=Math.max(1,top);row<=Math.min(rows-2,bottom);row++)for(let col=Math.max(1,left);col<=Math.min(cols-2,right);col++){
-  let sum=0,n=0;const used=[];
-  for(const [i,[dx,dy]] of neighborhoodOffsets.entries()){const a=sample[i],b=get(col+dx,row+dy);if(a===null||b===null)continue;sum+=distance(a,b);n++;used.push(a)}
-  if(n<6)continue;
-  if(used.every(a=>distance(a,used[0])<.018)){lowTexture++;continue}
-  ranks.push({col,row,distance:sum/n,matched:n});
+ if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>200||rows>200||![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>1600||typeof read!=='function'||typeof eligible!=='function'||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Select up to 1,600 candidate center tiles and valid recognition settings');
+ const tiles=new Map(),descriptors=new Map(),distances=new Map(),stats={tileReads:0,uniqueDescriptors:0,comparisons:0,reusedComparisons:0,peakCachedDistances:0};
+ function intern(sig){
+  if(sig===null)return null;validateSignature(sig);const key=sig.join(',');let d=descriptors.get(key);
+  if(!d){d={id:descriptors.size,signature:sig.slice()};descriptors.set(key,d);stats.uniqueDescriptors++}return d
  }
- ranks.sort((a,b)=>a.distance-b.distance||b.matched-a.matched||a.row-b.row||a.col-b.col);
- const best=ranks[0],second=ranks[1],margin=second?second.distance-best.distance:null;
- return {status:!best?(lowTexture?'Insufficient distinctive terrain':'Insufficient visible surroundings'):best.distance>maxDistance?'No close match':!second?'Single candidate — review':margin<minMargin?'Ambiguous':'Candidate',candidates:ranks.slice(0,5),margin,compared:ranks.length};
+ function get(x,y){const k=y*cols+x;if(!tiles.has(k)){let d=null;if(eligible(x,y)){stats.tileReads++;d=intern(read(x,y))}tiles.set(k,d)}return tiles.get(k)}
+ function score(a,b){const key=Math.min(a.id,b.id)+':'+Math.max(a.id,b.id);if(distances.has(key)){stats.reusedComparisons++;return distances.get(key)}const d=validatedDistance(a.signature,b.signature);stats.comparisons++;if(distances.size<65536){distances.set(key,d);stats.peakCachedDistances=Math.max(stats.peakCachedDistances,distances.size)}return d}
+ function locate(sample){
+  if(!Array.isArray(sample)||sample.length!==8)throw Error('Select eight surroundings');
+  const source=Array.from(sample,intern);if(source.filter(x=>x!==null).length<6)return {status:'Insufficient visible surroundings',candidates:[]};
+  const ranks=[];let lowTexture=0;
+  for(let row=Math.max(1,top);row<=Math.min(rows-2,bottom);row++)for(let col=Math.max(1,left);col<=Math.min(cols-2,right);col++){
+   let sum=0,n=0;const used=[];
+   for(const [i,[dx,dy]] of neighborhoodOffsets.entries()){const a=source[i],b=get(col+dx,row+dy);if(a===null||b===null)continue;sum+=score(a,b);n++;used.push(a)}
+   if(n<6)continue;
+   if(used.every(a=>score(a,used[0])<.018)){lowTexture++;continue}
+   ranks.push({col,row,distance:sum/n,matched:n});
+  }
+  ranks.sort((a,b)=>a.distance-b.distance||b.matched-a.matched||a.row-b.row||a.col-b.col);
+  const best=ranks[0],second=ranks[1],margin=second?second.distance-best.distance:null;
+  return {status:!best?(lowTexture?'Insufficient distinctive terrain':'Insufficient visible surroundings'):best.distance>maxDistance?'No close match':!second?'Single candidate — review':margin<minMargin?'Ambiguous':'Candidate',candidates:ranks.slice(0,5),margin,compared:ranks.length};
+ }
+ return {locate,stats}
+}
+function locatePosition(sample,grid,read,rect,options={}){
+ return positionSearchSession(grid,read,rect,options).locate(sample)
 }
 // Candidate-only sequence extension. Caller must review the complete sequence before applying it.
 function previewAlignmentStep(frames,next){
@@ -483,10 +495,13 @@ function mosaicAudit(frames){
  return {frameCount:frames.length,width:m.width,height:m.height,observed:m.observed,unknown:m.unknown,single,repeated,consistent,conflicting:m.different,observedFraction:m.observed/total,conflictingFraction:m.observed?m.different/m.observed:0,frameTimes:frames.map(f=>f.seconds),bounds:{left:m.left,top:m.top},meaning:'Pixel coverage only; not verified terrain'};
 }
 // Search a small set of recorded neighborhoods independently, sharing tile image reads.
-function locatePositionBatch(samples,grid,read,rect,options={}){
+function positionBatchReview(samples,grid,read,rect,options={}){
  if(!Array.isArray(samples)||!samples.length||samples.length>8||samples.some(s=>!s.id||!s.sessionId||s.sessionId!==samples[0].sessionId||!Number.isFinite(s.seconds)||s.seconds<0)||new Set(samples.map(s=>s.id)).size!==samples.length)throw Error('Select 1–8 distinct samples from one recording');
- const cache=new Map(),cached=(x,y)=>{const k=y*grid.cols+x;if(!cache.has(k))cache.set(k,read(x,y));return cache.get(k)};
- return samples.slice().sort((a,b)=>a.seconds-b.seconds).map(sample=>({sample,result:locatePosition(sample.signatures,grid,cached,rect,options)}));
+ const session=positionSearchSession(grid,read,rect,options),rows=samples.slice().sort((a,b)=>a.seconds-b.seconds).map(sample=>({sample,result:session.locate(sample.signatures)}));
+ return {rows,stats:{...session.stats}}
+}
+function locatePositionBatch(samples,grid,read,rect,options={}){
+ return positionBatchReview(samples,grid,read,rect,options).rows
 }
 
 function screenshotReview(input,species,items,existing=[],now=Date.now()){
@@ -509,6 +524,6 @@ function screenshotSummary(rows){
  return {images:new Set(rows.map(r=>r.digest)).size,observations:rows.length,groups:[...by.values()].map(x=>({kind:x.kind,label:x.label,observations:x.observations,images:x.images.size})).sort((a,b)=>a.kind.localeCompare(b.kind)||b.images-a.images||a.label.localeCompare(b.label))};
 }
 
-return {terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+return {positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
