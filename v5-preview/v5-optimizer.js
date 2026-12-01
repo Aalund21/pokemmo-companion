@@ -145,6 +145,7 @@ function projectClaims(project){
   for(const p of s.parents){if(p.kind==='step'){const log=by.get(p.id)?.record;if(log?.matches===true)claims.push({kind:'owned',id:log.offspring.id,stepId:s.id,intermediate:true});}
    else claims.push({kind:p.kind,id:p.id,stepId:s.id,intermediate:false});}
  }
+ const root=by.get('root')?.record;if(root?.matches===true&&root.offspring.speciesId!==project.targetId&&!project.evolutionCompletion)claims.push({kind:'owned',id:root.offspring.id,stepId:'evolution',intermediate:true});
  const seen=new Set();for(const x of claims){const k=JSON.stringify([x.kind,x.id]);if(seen.has(k))throw Error('Duplicate outstanding breeding parent');seen.add(k)}
  return claims;
 }
