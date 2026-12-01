@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Visual reference reviewed from owner PDF.",
     "authority": "community wiki"
   },
   "map": {
@@ -32,10 +32,24 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Located east of Route 214 via Spring Path. Source describes Turnback Cave becoming accessible after Hall of Fame; verify PokeMMO-specific story gate. Grass, surf, fishing and horde sectors; official local import primary. Ignore erroneous Pewter City link."
+    "Located east of Route 214 via Spring Path. Source describes Turnback Cave becoming accessible after Hall of Fame; verify PokeMMO-specific story gate. Grass, surf, fishing and horde sectors; official local import primary. Ignore erroneous Pewter City link.",
+    "Complete owner PDF confirms Surf and Rock Climb source labels and post-Hall-of-Fame cave access claim. Central lake and raised terrain visible. No fixed pickup table; Griseous Orb prose not a confirmed PokeMMO item objective."
   ],
   "coverage": {
-    "items": "Detail follow-up unavailable",
-    "trainers": "Detail follow-up unavailable"
+    "items": "No item table in complete source",
+    "trainers": "No trainer table in complete source",
+    "encounters": "Grass, surf, fishing and 5x hordes; official local export primary"
+  },
+  "visualMapEvidence": {
+    "file": "Sendoff Spring - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Area overview"
+    ],
+    "observations": [
+      "Central lake, concentric cliff/grass bands, cave-like opening north of lake, southern approach and stairs at southern lake edge; exact traversability unknown."
+    ],
+    "status": "Visual reference reviewed; tile grid and portals unverified",
+    "artworkPublished": false
   }
 }

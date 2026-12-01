@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:battle-frontier",
+  "region": "Sinnoh",
+  "name": "Battle Frontier",
+  "source": {
+    "title": "Battle Frontier — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Owner PDF facts and independent visual observations; no map images or artwork published.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Empty source stub; no verified facility access, map, activities or rewards."
+  ],
+  "coverage": {
+    "items": "No source data",
+    "trainers": "No source data"
+  },
+  "visualMapEvidence": {
+    "file": "Sinnoh Battle Frontier - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [],
+    "observations": [],
+    "status": "Empty stub; no map shown",
+    "artworkPublished": false
+  }
+}

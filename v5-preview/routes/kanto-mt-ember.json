@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:mt-ember",
+  "region": "Kanto",
+  "name": "Mt. Ember",
+  "source": {
+    "title": "Mt. Ember — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Ember",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Owner PDF facts and independent visual observations; no map images or artwork published.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Ember",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Kindle Road",
+      "direction": "southern approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "tm-explosion-1",
+      "name": "TM - Explosion",
+      "floor": "Entrance",
+      "location": "Hiker in front of entrance",
+      "kind": "gift",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "hyper-potion-2",
+      "name": "Hyper Potion",
+      "floor": "Second level",
+      "location": "Right side after moving boulders",
+      "kind": "item",
+      "requires": [
+        "Strength"
+      ],
+      "quantity": null
+    },
+    {
+      "id": "magmarizer-3",
+      "name": "Magmarizer",
+      "floor": "Third level",
+      "location": "Right side beyond mountain passage",
+      "kind": "item",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "great-ball-4",
+      "name": "Great Ball",
+      "floor": "Third level",
+      "location": "Left side beyond mountain passage",
+      "kind": "item",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "fire-stone-5",
+      "name": "Fire Stone",
+      "floor": "Third level",
+      "location": "Rock en route to Great Ball",
+      "kind": "hidden",
+      "requires": null,
+      "quantity": null
+    },
+    {
+      "id": "ruby-6",
+      "name": "Ruby",
+      "floor": "Bottom cave",
+      "location": "Beyond Strength puzzles",
+      "kind": "item",
+      "requires": [
+        "Strength"
+      ],
+      "quantity": null
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:mt-ember:pokemon-ranger-beth-1",
+      "name": "Pokémon Ranger Beth",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": true,
+      "teamStatus": "Source-visible levels; sprite species unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:mt-ember:crush-girl-jocelyn-2",
+      "name": "Crush Girl Jocelyn",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": true,
+      "teamStatus": "Source-visible levels; sprite species unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:mt-ember:pokemon-ranger-logan-3",
+      "name": "Pokémon Ranger Logan",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": true,
+      "teamStatus": "Source-visible levels; sprite species unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:mt-ember:team-rocket-grunt-4",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1120,
+      "rematchListed": false,
+      "teamStatus": "Source-visible levels; sprite species unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    },
+    {
+      "id": "npc:kanto:mt-ember:team-rocket-grunt-5",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 1184,
+      "rematchListed": false,
+      "teamStatus": "Source-visible levels; sprite species unresolved",
+      "rewardStatus": "Source-listed payout; game verification pending"
+    }
+  ],
+  "navigationNotes": [
+    "Source prose misnames mountain as Ember Spa; title and Kindle Road connection identify Mt. Ember. Strength and Rock Smash listed. Separate exterior and two interior groups; do not merge same-named floors. Ruby key item beyond Strength puzzles."
+  ],
+  "coverage": {
+    "items": "Six listed pickups/gift including Ruby",
+    "trainers": "Five cards, three rematch-listed",
+    "encounters": "Outdoor and cave tables; official local export primary"
+  },
+  "layoutReferences": [
+    "Exterior 1F",
+    "Exterior B1F",
+    "Interior A 1F",
+    "Interior A 2F",
+    "Interior A 3F",
+    "Interior B 1F",
+    "Interior B B1F",
+    "Interior B B2F",
+    "Interior B B3F",
+    "Interior B B4F",
+    "Interior B B5F"
+  ],
+  "visualMapEvidence": {
+    "file": "Mt. Ember - PokeMMO Wiki.pdf",
+    "page": 1,
+    "panels": [
+      "Exterior 1F",
+      "Exterior B1F",
+      "Interior A 1F",
+      "Interior A 2F",
+      "Interior A 3F",
+      "Interior B 1F",
+      "Interior B B1F",
+      "Interior B B2F",
+      "Interior B B3F",
+      "Interior B B4F",
+      "Interior B B5F"
+    ],
+    "observations": [
+      "Exterior 1F: stepped terraces, stairs, grass patches and winding approach.",
+      "Exterior B1F: enclosed rocky plateau and broad stair approach.",
+      "Interior A: three winding cliff/cave corridors.",
+      "Interior B: six panels with corridors, rocks, ladders, rectangular obstacle groups on B4F and central platform on B5F; passability and warp destinations unverified."
+    ],
+    "status": "Visual reference reviewed; tile grid and portals unverified",
+    "artworkPublished": false
+  }
+}

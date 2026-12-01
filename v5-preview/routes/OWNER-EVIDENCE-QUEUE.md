@@ -1,15 +1,16 @@
-# Owner PDF collection — checkpoint 0.265
+# Owner PDF collection — checkpoint 0.266
 
-**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. 5 of original 44 links have not yet been marked received in this checklist. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
+**Receipt and completeness are separate.** The owner only needs to send each accessible page once. Empty pages, stubs, and clipped exports count as received; missing data is an independent research/in-game task. Do not request duplicate PDFs. All 44 original links are marked received; no outstanding requests. This is not a comprehensive area denominator. If a link has already been sent in an earlier batch, mark it received rather than asking again.
 
-## Outstanding collection links (only if not previously sent)
-- [ ] [Pal Park](https://pokemmo.shoutwiki.com/wiki/Pal_Park)
-- [ ] [Sinnoh Battle Frontier](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier)
-- [ ] [Turnback Cave](https://pokemmo.shoutwiki.com/wiki/Turnback_Cave)
-- [ ] [Sendoff Spring](https://pokemmo.shoutwiki.com/wiki/Sendoff_Spring)
-- [ ] [Mt. Ember](https://pokemmo.shoutwiki.com/wiki/Mt._Ember)
+## Outstanding collection links
+None — original collection complete.
 
 ## Received — no repeat uploads
+- [x] Pal Park
+- [x] Sinnoh Battle Frontier
+- [x] Turnback Cave
+- [x] Sendoff Spring
+- [x] Mt. Ember
 - [x] Embedded Tower
 - [x] Safari Zone (Hoenn)
 - [x] Underwater
@@ -58,6 +59,11 @@
 - [x] Glitter Lighthouse
 
 ## Independent research / in-game verification (not owner PDF requests)
+- Mt. Ember: 11 map panels reviewed, six items and five trainers; exact tile dimensions, portals, NPC positions and sprite identities unresolved.
+- Sendoff Spring and Turnback Cave visual references reviewed; exact paths and maze transitions unresolved.
+- Pal Park unavailable per source; Sinnoh Battle Frontier empty stub.
+- Review previously supplied visual map panels before requesting footage; see MAP-VISUAL-REVIEW.md.
+- Trainer UI full roster cards: missing moves, types, held items and rematch variants remain explicit.
 - Embedded Tower, Distortion World, Poké Transfer Lab: complete stubs; transfer function source says unusable. Verify implementation rather than request duplicates.
 - Hoenn Safari Zone: six sector headings and source-stated game rules; verify limits. Underwater: reconcile overlapping pickup identities, exact Dive links and source ambiguity.
 - Sinnoh and Unova Leagues: all initial species/levels and Barry variants recorded; moves/held items and separate rematch pools remain to transcribe; Alder roster not in supplied page.
