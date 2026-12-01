@@ -1,6 +1,6 @@
-# Private beta — checkpoint 0.150
+# Private beta — checkpoint 0.289
 
-This is a testing candidate, not a production release. Checkpoint 0.149 passed the development Actions workflow; 0.150 must receive its own successful run. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
+This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
 ## Launch on Windows
 1. In your existing live app, export a progress backup. Keep official game exports and private map images outside GitHub.
@@ -8,8 +8,9 @@ This is a testing candidate, not a production release. Checkpoint 0.149 passed t
 3. Double-click start-beta-windows.cmd (Python 3 required), or run `py -3 -m http.server 8765 --bind 127.0.0.1` in that folder. Keep the window open.
 4. Open http://127.0.0.1:8765/index.html on the same PC. This is a separate origin from production. Do not double-click index.html.
 5. Settings > Backup: restore a copy of your progress if desired. Settings > Game exports: import your original local exports. Keep originals; do not commit them.
-6. Settings > Beta testing: work through the checklist, save results, export beta feedback JSON to share after reviewing notes. Use a disposable trainer for restore/profile tests.
-7. Keep the same URL/port for subsequent sessions; browser storage is origin-specific. Stop the local server by closing its window or Ctrl+C.
+6. Settings > Beta testing: filter by PC startup and data, Companion tools, or Mobile and gameplay evidence, save results for the current build, export beta feedback JSON to share after reviewing notes. Use a disposable trainer for restore/profile tests.
+7. If the Official Dex is empty, distinguish loading, a failed local database read and a missing snapshot using the displayed status; retry a failed read or check the Game exports record counts. Existing imported resources are not automatically removed.
+8. Keep the same URL/port for subsequent sessions; browser storage is origin-specific. Stop the local server by closing its window or Ctrl+C.
 
 No external connection is required for the application. On another desktop OS run `python3 -m http.server 8765 --bind 127.0.0.1` from v5-preview. The launcher is intentionally loopback-only. It does not expose an unencrypted server on the LAN. Actual iPhone/iPad testing will require a separate approved secure local/HTTPS preview approach; the live site remains untouched.
 
