@@ -1,4 +1,4 @@
-# Private beta — checkpoint 0.307
+# Private beta — checkpoint 0.308
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
@@ -52,3 +52,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Compiled corridor reuse (0.307)
 - Compare multi-stop walkthrough and farm routes with and without field access, trainer avoidance and timed cleared obstacles. Verify directed crossings, required priorities, omitted objectives and final destination. Exercise more than eight origins and different corridors. Search diagnostics report graph builds, frontier reuse/evictions and expanded tiles; real browser and physical device latency still needs measurement.
+
+### Visual terrain review (0.308)
+- Scan a reviewed map rectangle, compare yellow candidate outlines to actual terrain, filter by class, locate a candidate and select individual tiles across pages. Confirm blue selected outlines and orange located outline. Verify routing is unchanged until explicit save. Try changing the target map or removing/correcting a regional source example before saving; stale candidates must disappear. Confirm unknown/unselected tiles remain unchanged and a reviewed batch matches individual edits. Actual screenshot recognition accuracy and browser/device interactions remain pending.
