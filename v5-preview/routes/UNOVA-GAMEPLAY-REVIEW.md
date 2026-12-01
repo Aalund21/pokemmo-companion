@@ -102,3 +102,6 @@ Reopened U-video-8 24s and 36s retained frames (1112×512). Perspective-correcte
 
 ## Checkpoint 0.283 — corrected final clip 8 review
 Reopened original recording 8 (458.633s), denser review at 438.6, 443.6, 448.6, 453.6 and 456.6s. Direct Dragon Fang pickup message at 448.6s on right spur. Central stair ascent 453.6s, 5F HUD and concentric ring entrance 456.6s, phone overlay excluded. Supersedes previous missed pickup/4F→5F gap. No precise tile or reverse link inferred; no recapture required.
+
+## Checkpoint 0.285 — denser first-visit Icirrus Gym review
+Original U-video-4 reopened, half-second sample intervals at 12–20, 40–48 and 90–100s. A: switch occupied 13.5s, rotation at 14s, settled by 15.5s, departure 16.5s, northeastern dry pad 19–20s. B: northern trainer pad 40s, red switch 42.5s, adjacent eastern pad 43s; no distinct settled guide configuration change established. C: switch occupied 93s, rotating at 93.5–94.5s, settled 95s, departure 95.5s, central guide approach 100s. A/C observed screen-left/down arms to screen-up/right arms. B observed down/right arms before/after sampled approach, no inference of toggle rule. Structured source episodes retained; not a complete solution, no game tiles assigned. No first-visit repeat requested.

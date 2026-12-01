@@ -188,7 +188,8 @@
   ],
   "navigationNotes": [
     "Source explicitly requests verification of seasonal items. Snow and puddle traversal are separate layouts.",
-    "Gameplay evidence: three ice puzzle sections and leader platform traversed; red switches and rotating guides visible. Exact slide directions and tile grid pending. Winter city layout observed; other seasons unverified. Story scene outside gym directs player to Dragonspiral Tower after seventh badge."
+    "Gameplay evidence: three ice puzzle sections and leader platform traversed; red switches and rotating guides visible. Exact slide directions and tile grid pending. Winter city layout observed; other seasons unverified. Story scene outside gym directs player to Dragonspiral Tower after seventh badge.",
+    "Icirrus Gym first-visit recording: local guide rotations observed at 13.5–15.5s (section A) and 93–95s (section C). Section B red-switch approach recorded without a distinct settled orientation change. These screen-relative observations do not create routable puzzle edges."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
@@ -295,6 +296,27 @@
         "end": 600,
         "zone": "Gym exterior story scene",
         "note": "Dialogue directs player to Dragonspiral Tower; no interior footage yet."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 13,
+        "end": 20,
+        "zone": "Gym A switch action",
+        "note": "Denser half-second review: red switch occupied at 13.5s, rotation visible at 14s, settled guide at 15.5s. Player leaves switch by 16.5s and reaches north-east dry pad near 19–20s. Screen-relative configuration only."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 40,
+        "end": 48,
+        "zone": "Gym B switch approach",
+        "note": "Red switch approached at 42.5s and eastern dry pad reached at 43s. No distinct settled before/after guide change established in reviewed interval."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 92,
+        "end": 100,
+        "zone": "Gym C switch action",
+        "note": "Player on switch at 93s, rotating guide at 93.5–94.5s, settled at 95s, leaves switch at 95.5s. Player proceeds toward central guide. Screen-relative configuration only."
       }
     ],
     "sections": [
@@ -350,7 +372,7 @@
       {
         "label": "Icirrus Gym first-visit guide observations",
         "clip": "U-video-4",
-        "note": "Visible guide orientations and player positions only. Exact switch effects, initial configuration and movement between samples remain unresolved. Do not register automatic puzzle actions from these snapshots.",
+        "note": "Visible guide orientations and player positions. Denser samples now establish two local switch-associated rotation events; full puzzle configurations, global coordinates and complete movement routes remain unresolved.",
         "steps": [
           {
             "seconds": 4,
@@ -421,6 +443,124 @@
             "label": "Leader platform reached"
           }
         ]
+      }
+    ],
+    "puzzleObservations": [
+      {
+        "id": "gym-a-switch",
+        "section": "Ice section A",
+        "phase": "Before gym completion",
+        "clip": "U-video-4",
+        "start": 13,
+        "end": 16.5,
+        "position": "Eastern dry strip, red switch below large rock",
+        "before": "left-down",
+        "after": "up-right",
+        "status": "Rotation observed",
+        "samples": [
+          {
+            "seconds": 13,
+            "description": "Player immediately beside red switch; guide arms extend screen-left and down."
+          },
+          {
+            "seconds": 13.5,
+            "description": "Player on switch; guide still in earlier configuration."
+          },
+          {
+            "seconds": 14,
+            "description": "Guide visibly rotating while player remains on switch."
+          },
+          {
+            "seconds": 15.5,
+            "description": "Guide settled with arms extending up and screen-right."
+          },
+          {
+            "seconds": 16.5,
+            "description": "Player leaves switch toward ice to the left."
+          }
+        ],
+        "followUp": "17–20s: player crosses ice, reaches northern-right dry pad by the connecting staircase.",
+        "limit": "Observed local switch event only; other switch states, exact tiles and full movement instructions are not established."
+      },
+      {
+        "id": "gym-b-switch",
+        "section": "Ice section B",
+        "phase": "Before gym completion",
+        "clip": "U-video-4",
+        "start": 40,
+        "end": 48,
+        "position": "Northern trainer pad, eastern red switch and eastern dry pad",
+        "before": "down-right",
+        "after": "down-right",
+        "status": "Approach observed; rotation not established",
+        "samples": [
+          {
+            "seconds": 40,
+            "description": "Player on northern trainer pad; guide extends down and screen-right."
+          },
+          {
+            "seconds": 41.5,
+            "description": "Player approaches guide from north."
+          },
+          {
+            "seconds": 42.5,
+            "description": "Player reaches visible red switch."
+          },
+          {
+            "seconds": 43,
+            "description": "Player moves onto adjacent eastern dry pad; same apparent guide configuration."
+          },
+          {
+            "seconds": 46,
+            "description": "Player on eastern dry pad before returning to ice."
+          },
+          {
+            "seconds": 48,
+            "description": "Player visible below central guide."
+          }
+        ],
+        "followUp": "50–60s: subsequent southeastern pad and exit approach are visible in existing landmark sequence.",
+        "limit": "No distinct before/after rotation established in this sampled interval; do not infer a toggle or no-op rule."
+      },
+      {
+        "id": "gym-c-switch",
+        "section": "Ice section C",
+        "phase": "Before gym completion",
+        "clip": "U-video-4",
+        "start": 92,
+        "end": 96,
+        "position": "Northern-left trainer pad, red switch immediately east of trainer",
+        "before": "left-down",
+        "after": "up-right",
+        "status": "Rotation observed",
+        "samples": [
+          {
+            "seconds": 92,
+            "description": "Player beside red switch; guide arms extend screen-left and down."
+          },
+          {
+            "seconds": 93,
+            "description": "Player on switch; earlier configuration still visible."
+          },
+          {
+            "seconds": 93.5,
+            "description": "Guide rotating while player remains on switch."
+          },
+          {
+            "seconds": 94.5,
+            "description": "Guide continues rotating."
+          },
+          {
+            "seconds": 95,
+            "description": "Guide settled with arms extending up and screen-right."
+          },
+          {
+            "seconds": 95.5,
+            "description": "Player moves off switch toward right-hand pad."
+          }
+        ],
+        "followUp": "96–100s: player moves east of switch, then toward central guide; 108–121s leader approach documented separately.",
+        "limit": "Observed local switch event only; complete configuration and exact ice movement remain unverified."
       }
     ]
   }

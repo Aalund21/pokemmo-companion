@@ -48,3 +48,6 @@ Recovered 4F→5F forward passage and Dragon Fang from existing clip 8. U-009 se
 
 ## Checkpoint 0.284 — next story
 Current confirmed story destination Relic Castle. Source-relative review candidates U-010–U-014 (Route 4 west branch, Desert Resort entrance and northern castle approach, Relic Castle fossil and sand traps, B1F–B4F transitions). U-015 lowest-floor maze deferred until natural postgame access. Review accessible footage first. No deliberate trap fall, repeated battle, second fossil choice, or full-area recapture. Source: existing route records and supplied Desert Resort PDF p.1; precise tiles and current mechanics unverified.
+
+## Checkpoint 0.285
+Existing U-video-4 denser review resolves two local guide rotations in Icirrus Gym. Section B local switch behavior remains uncertain. Do not request a first-visit replay; preserve reference episodes separately from global puzzle-state routing.
