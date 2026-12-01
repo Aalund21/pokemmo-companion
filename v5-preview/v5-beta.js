@@ -48,9 +48,9 @@ function summary(value){const rows=clean(value),counts={untested:0,pass:0,issue:
 function report(value,at=new Date().toISOString()){return {format:'pokemmo-v5-beta-feedback-v1',build,at,results:checks.map(([id,label])=>({id,label,status:clean(value)[id]?.status||'untested',note:clean(value)[id]?.note||''}))}}
 
 const groups=Object.freeze({
- 'PC startup and data':['startup','imports','profiles','backup','resource-zip','resource-image','resource-xml','reload','restart','dex-owned','dex-search','dex-encounter'],
+ 'PC startup and data':['startup','imports','profiles','backup','resource-zip','resource-image','resource-xml','reload','restart','dex-owned','dex-search','dex-encounter','recognition-pc'],
  'Companion tools':['dex','breeding','builds','farming','activities','atlas','recognition'],
- 'Mobile and gameplay evidence':['mobile','berry-belue','berry-rowap','berry-water','berry-harvest','berry-bed','battle-log','map-weather','map-hm','map-portals','raid','safari','swarm','alpha','lure','dowsing','recognition-pc','recognition-mobile']
+ 'Mobile and gameplay evidence':['mobile','berry-belue','berry-rowap','berry-water','berry-harvest','berry-bed','battle-log','map-weather','map-hm','map-portals','raid','safari','swarm','alpha','lure','dowsing','recognition-mobile']
 });
 function current(value){return clean(value&&Object.hasOwn(value,build)?value[build]:null)}
 function update(value,id,status,note){return {...(value&&typeof value==='object'&&!Array.isArray(value)?value:{}),[build]:change(current(value),id,status,note)}}
