@@ -42,3 +42,12 @@ test('live project supply recalculates after recorded step even if saved request
  const done=A.recordStep(p,{stepId:'root',offspringId:'child',cash:20,at:2000,confirmed:true},{reference:ref,records:[mon('child',0)],now:4000});
  const x=S.liveBreedingRequests(req,[done],items,p=>A.reservationReview(p,[done]));assert.deepEqual(x.requests[0].needs,[]);assert.equal(req[0].needs.length,2);
 });
+
+test('a matching base offspring stays reserved until the requested evolution is recorded',()=>{
+ const reference=[{...ref[0],evolutions:[{id:2,type:'LEVEL',val:20}]},{...ref[0],id:2,name:'Evolved'}],p={...project('p',leaf('a',0),leaf('b',1)),targetId:2,targetName:'Evolved'},active=A.reserveProject(p,true);
+ const q=A.recordStep(active,{stepId:'root',offspringId:'child',cash:20,at:2000,confirmed:true},{reference,records:[mon('child',0)],now:4000});
+ assert.deepEqual(A.projectClaims(q).map(x=>[x.id,x.stepId]),[['child','evolution']]);assert.equal(A.availableParents([mon('child',0)],[],[q]).reserved,1);
+ const selected=A.selectEvolution(q,A.evolutionKey(A.evolutionRoutes(q,reference).paths[0]),reference);
+ const done=A.recordEvolution(selected,{at:3000,cash:0,confirmed:true},{reference,records:[{...mon('child',0),species_id:2}],now:4000});
+ assert.equal(A.projectClaims(done).length,0);assert.equal(A.projectClaims(A.undoEvolution(done)).length,1);
+});
