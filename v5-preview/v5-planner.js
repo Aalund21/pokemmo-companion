@@ -244,7 +244,7 @@ function storylineBuild(spec,moves,{mon=null,level=50,role='Auto',allowCondition
   const category=m?.skill_damage_type,eligibleCategory=base.mixed?['Physical','Special'].includes(category):category===(base.physical?'Physical':'Special');
   const power=m?.base_power,accuracy=m?.base_accuracy,score=eligibleCategory&&Number.isFinite(power)&&power>0?power*(spec.types.includes(m.type)?1.5:1)*(Number.isFinite(accuracy)&&accuracy>0?Math.min(100,accuracy)/100:.75):null;
   return {...x,type:m?.type??null,power:power??null,accuracy:accuracy??null,status,level:future??past??later??null,immediate,conditional,score};
- }).sort((a,b)=>Number(b.immediate)-Number(a.immediate)||Number(b.conditional)-Number(a.conditional)||(b.score??-1)-(a.score??-1)||a.name.localeCompare(b.name));
+ }).sort((a,b)=>Number(b.immediate)-Number(a.immediate)||Number(b.status==='Already known in snapshot')-Number(a.status==='Already known in snapshot')||Number(b.conditional)-Number(a.conditional)||(b.score??-1)-(a.score??-1)||a.name.localeCompare(b.name));
  const pool=rows.filter(x=>x.score!==null&&(x.immediate||allowConditional&&x.conditional)),selected=[],usedTypes=new Set();
  const add=x=>{if(x&&selected.length<4&&!selected.some(y=>y.id===x.id)){selected.push(x);usedTypes.add(x.type)}};
  for(const tier of [pool.filter(x=>x.immediate),pool.filter(x=>!x.immediate)]){
