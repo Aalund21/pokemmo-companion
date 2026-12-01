@@ -384,15 +384,16 @@ function scanIndependentTerrain(grid,read,rect,templates,{eligible=()=>true,targ
  if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right>=cols||bottom>=rows||right<left||bottom<top||(right-left+1)*(bottom-top+1)>400||!Array.isArray(templates)||templates.length>30)throw Error('Choose a rectangle of up to 400 tiles and valid examples');
  const groups=new Map();for(const t of templates){if(!t.mapId||t.mapId===targetMapId)continue;distance(t.signature,t.signature);if(!groups.has(t.mapId))groups.set(t.mapId,[]);groups.get(t.mapId).push(t)}
  if(groups.size<2)throw Error('Save reviewed examples on at least two other maps in this region');
- const classes=[...new Set([...groups.values()].flat().map(t=>t.label))];if(classes.length<2)throw Error('Need examples of at least two terrain classes');
+ const sourceTemplates=[...groups.values()].flat(),classes=[...new Set(sourceTemplates.map(t=>t.label))];if(classes.length<2)throw Error('Need examples of at least two terrain classes');
+ const classifiers=[...groups].filter(([_,ts])=>new Set(ts.map(t=>t.label)).size>=2).map(([mapId,ts])=>({mapId,...terrainClassifier(ts,[0,0,1,1])})),conflicts=terrainExampleConflicts(sourceTemplates),global=terrainClassifier(sourceTemplates,[0,0,1,1]);
  const candidates=[],counts={known:0,ambiguous:0,noMatch:0,candidate:0,insufficient:0};
  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
   if(cells[row*cols+col]!=='unknown'){counts.known++;continue}const sig=eligible(col,row)?read(col,row):null;if(sig===null){counts.insufficient++;continue}
-  const votes=[];for(const [mapId,ts] of groups){if(new Set(ts.map(t=>t.label)).size<2)continue;const r=classify(sig,ts,[0,0,1,1],.06,.025);if(r.status==='Candidate')votes.push({mapId,...r.candidates[0]})}
-  const labels=new Set(votes.map(v=>v.label));if(labels.size>1){counts.ambiguous++;continue}if(votes.length<2){counts.noMatch++;continue}
+  const votes=[];for(const classifier of classifiers){const r=classifier.classifyTile(sig);if(r.status==='Candidate')votes.push({mapId:classifier.mapId,...r.candidates[0]})}
+  const labels=new Set(votes.map(v=>v.label));if(labels.size>1){counts.ambiguous++;continue}if(votes.length<2){counts.noMatch++;continue}const overall=global.classifyTile(sig);if(overall.status!=='Candidate'||overall.candidates[0].label!==votes[0].label){counts.ambiguous++;continue}
   candidates.push({col,row,label:votes[0].label,distance:Math.max(...votes.map(v=>v.distance)),independentSources:votes.length});counts.candidate++;
  }
- return {candidates,counts,classes,templates:[...groups.values()].flat().length,skippedExamples:templates.length-[...groups.values()].flat().length};
+ const classificationStats=[...classifiers,global].reduce((a,x)=>{for(const k of ['comparisons','queries','reused'])a[k]+=x.stats[k];return a},{comparisons:0,queries:0,reused:0});return {candidates,counts,classes,templates:sourceTemplates.length,skippedExamples:templates.length-sourceTemplates.length,conflicts,classificationStats};
 }
 // Visual soil candidates, not proof of plot identity or interaction geometry.
 function compactBedCandidates(grid,read,rect,examples,{eligible=()=>true,spacing=1,rowSpacing=1}={}){
