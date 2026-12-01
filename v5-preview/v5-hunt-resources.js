@@ -68,6 +68,21 @@ function gemPlan(input,items){
  return {type,goal,stock,shortage,batches,output:batches*10,leftover:stock+batches*10-goal,gem,cluster,ingredient,needs,canLink:!!gem&&!!cluster&&!!ingredient&&batches>0&&input.confirmed===true,hiddenPowerEligible:type!=='Normal',notice:'Historical 2023 recipe: ten gems per batch; forty matching gems reported for Hidden Power changes. Confirm current crafting recipe and eligible type before purchase. Missing recipe types are not inferred.'};
 }
 
-return {repels,scent,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
+
+const guideVideos=Object.freeze(['ZkkgdT7ogKc','sBsZvyuJVS8','dupKmmgc7vA','LA3UHY9cI0s'].map(id=>({id,url:'https://www.youtube.com/watch?v='+id,status:'Content not retrieved; review required'})));
+function alphaPreparation(input,owned,items,report=null,now=Date.now()){
+ if(!Array.isArray(input.team)||input.team.length>6||new Set(input.team.map(x=>x.objectId)).size!==input.team.length||!Array.isArray(input.supplies)||input.supplies.length>20||!Array.isArray(owned)||!Array.isArray(items))throw Error('Invalid preparation plan');
+ const minutes=whole(input.travelMinutes,0,1440,'travel minutes'),setup=whole(input.setupMinutes,0,1440,'preparation minutes'),battle=whole(input.battleMinutes,1,1440,'battle allowance'),totalMinutes=minutes+setup+battle;
+ const team=input.team.map(x=>{const p=owned.find(y=>y.object_id===x.objectId),role=String(x.role||'').trim();if(!role||role.length>80)throw Error('Enter a short role');return {id:x.objectId,role,name:p?.species_name??'Missing snapshot match',level:p?.level??null,ability:p?.ability_name??null,heldItem:p?.held_item_name??null,status:!p?'Missing':x.confirmed===true?'Reviewed role':'Needs move/ability review'}});
+ const needs=new Map();for(const x of input.supplies){const id=whole(x.id,0,1e9,'item identity'),qty=whole(x.qty,1,100000,'planned quantity'),item=items.find(i=>i.id===id);if(!item)throw Error('Choose imported item');needs.set(id,{id,qty:(needs.get(id)?.qty||0)+qty,name:item.name})}
+ const supplies=[...needs.values()];let timing={status:'No reviewed expiry',remainingMinutes:null,marginMinutes:null};
+ if(report?.kind==='Alpha'){
+  if(report.endedAt)timing.status='Reported ended';
+  else if(Number.isFinite(report.expiresAt)&&Number.isFinite(report.spawnAt)&&Number.isFinite(report.durationMinutes)&&report.expiresAt===report.spawnAt+report.durationMinutes*60000&&report.observedAt<=now){const remainingMinutes=(report.expiresAt-now)/60000,marginMinutes=remainingMinutes-totalMinutes;timing={remainingMinutes,marginMinutes,status:remainingMinutes<=0?'Past estimated expiry':marginMinutes<0?'Allowance exceeds estimated window':'Allowance fits estimated window'};}
+ }
+ return {team,supplies,totalMinutes,timing,readyForReview:team.length>0&&team.every(x=>x.status==='Reviewed role')&&supplies.length>0,notice:'Manual checklist and time allowance only. Does not verify Alpha activity, capture strategy, catch probability, team effectiveness or access. A callout without a known spawn and duration has unknown expiry.'};
+}
+
+return {guideVideos,alphaPreparation,repels,scent,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HuntResources;
