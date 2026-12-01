@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const HOUR=3600000;
-const kind=id=>typeof id==='string'&&id.startsWith('gym:')&&id!=='gym:Unova:0'?'gym':typeof id==='string'&&id.startsWith('npc:')?'trainer':null;
+const kind=id=>typeof id==='string'&&id.startsWith('gym:')&&!['gym:Unova:0','gym:Kanto:7'].includes(id)?'gym':typeof id==='string'&&id.startsWith('npc:')?'trainer':null;
 function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now()){
   const type=kind(activity.id);if(!type)throw Error('Not an individual rematch opponent');
   const s=Object.hasOwn(records,activity.id)?records[activity.id]:{},last=Number(s.last)||0;
