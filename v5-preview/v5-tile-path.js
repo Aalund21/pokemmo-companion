@@ -238,9 +238,9 @@ function multiFindInternal(maps,links,from,to,unlocked,avoidTrainers,avoidEncoun
 }
 function multiFindBatch(maps,links,from,targets,unlocked=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()){
  if(!Array.isArray(targets)||targets.length>100||new Set(targets.map(t=>t?.id)).size!==targets.length||targets.some(t=>typeof t?.id!=='string'||!t.id||!t.point)||!Number.isFinite(now))throw Error('Choose up to 100 distinct route targets and a valid review time');
- const session=routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,true),rows=[];
- for(const t of targets){try{rows.push({id:t.id,result:session.route(from,t.point),error:null})}catch(e){rows.push({id:t.id,result:null,error:e.message})}}
- return {rows,searchStats:{...session.stats},reviewedAt:now};
+ const session=routeSession(maps,links,unlocked,avoidTrainers,avoidEncounters,now,true),rows=[];let best=null;
+ for(const t of targets){try{const result=session.route(from,t.point),connected=result.status==='Connected';rows.push({id:t.id,status:result.status,steps:connected?result.steps.length-1:null,validUntil:connected?result.validUntil??null:null,error:null});if(connected&&(!best||result.steps.length<best.result.steps.length))best={id:t.id,result}}catch(e){rows.push({id:t.id,status:'Route review needed',steps:null,validUntil:null,error:e.message})}}
+ return {rows,best,searchStats:{...session.stats},reviewedAt:now};
 }
 
 function trainerEdit(g,name,p,facing,range,mode='append'){
