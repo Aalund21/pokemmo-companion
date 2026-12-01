@@ -368,6 +368,26 @@ function reconstructionRecord({id,owner,title,region,floor='',source='',revision
  const kind=x.kind==='item'?'Item':x.landmarkType==='Building'?'Other':x.landmarkType,label=x.kind==='item'?x.label:x.name;
  return {...marker(T.center(g,p),kind,label),videoEvidence:{key,sessionId:review.sessionId,seconds:review.seconds,crop:review.crop.slice(),kind:x.kind,identity:x.input,revision:g.revision??null}};
 }
-return {gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+
+function screenshotLink(map,review,input,existing,items,R,T){
+ if(input.confirmed!==true||!map?.id||!map.tileGrid||!review||review.method!=='Manually reviewed still screenshot'||!Array.isArray(existing)||existing.length>=1000||!['item','landmark','obstacle'].includes(review.identity?.kind))throw Error('Confirm the exact screenshot feature and map tile');
+ const g=T.validate(map.tileGrid),p={col:Number(input.col),row:Number(input.row)};
+ if(!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=g.cols||p.row>=g.rows)throw Error('Choose a valid map tile');
+ const x=R.identity(review.identity.kind,review.identity.input,[],items);
+ if(x.key!==review.identity.key||x.key==='Unknown'||x.state==='Unknown')throw Error('Unknown or changed screenshot identity');
+ if(!/^[a-f0-9]{64}$/.test(review.digest)||!Array.isArray(review.crop)||review.crop.length!==4||review.key!==JSON.stringify([review.digest,review.crop,x.kind]))throw Error('Invalid screenshot provenance');
+ if(existing.some(r=>r.reviewKey===review.key))throw Error('This screenshot observation is already linked; remove its earlier association first');
+ const note=String(input.note??'').trim();if(note.length>300)throw Error('Evidence note too long');
+ return {reviewKey:review.key,mapId:map.id,revision:g.revision??null,cols:g.cols,rows:g.rows,col:p.col,row:p.row,kind:x.kind,label:x.label,identity:x.input,note,method:'Manually located still-image evidence'};
+}
+function screenshotLinkAudit(links,maps,reviews){
+ const byMap=new Map(maps.map(m=>[m.id,m])),byReview=new Map(reviews.map(r=>[r.key,r]));
+ return links.map(l=>{const m=byMap.get(l.mapId),g=m?.tileGrid,r=byReview.get(l.reviewKey);
+ const status=!m?'Map missing':!g||l.revision!==(g.revision??null)||l.cols!==g.cols||l.rows!==g.rows||!Number.isInteger(l.col)||!Number.isInteger(l.row)||l.col<0||l.row<0||l.col>=g.cols||l.row>=g.rows?'Grid changed':!r||r.identity?.input!==l.identity||r.identity?.kind!==l.kind?'Source missing or changed':'Reviewed association';
+ return {...l,status,mapTitle:m?.title??null,region:m?.region??null,floor:m?.floor??null};
+ });
+}
+
+return {screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
