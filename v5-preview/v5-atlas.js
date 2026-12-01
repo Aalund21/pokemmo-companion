@@ -802,6 +802,56 @@ function applyExpansionPath(draft,maps,key,confirmed,T){
  return {...draft,path:points};
 }
 
-return {expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+// Recover official encounter area associations, not individual species spawn coordinates.
+function expansionZoneReview(draft,maps,idx,T){
+ const q=validateReconstruction(draft),e=q?.expansion;if(!e||draft.tileGrid?.revision!==q.revision)throw Error('Open a current expanded draft');
+ const g=T.validate(draft.tileGrid),rows=[],sources=[],by=new Map(maps.map(m=>[m.id,m])),abilities=new Set(T.fieldAbilities.map(x=>x.toLowerCase()));
+ const geom=z=>JSON.stringify([z.key,z.left,z.top,z.right,z.bottom,z.accessCol,z.accessRow]);
+ const overlap=(a,b)=>a.key===b.key&&a.left<=b.right&&b.left<=a.right&&a.top<=b.bottom&&b.top<=a.bottom;
+ for(const role of ['base','source']){
+  const id=e[role+'Id'],m=by.get(id),offset=e[role+'Offset'];let r,src;
+  try{
+   r=m&&validateReconstruction(m);src=m?.tileGrid;
+   if(!r||m.owner!==draft.owner||m.id===draft.id||m.region!==draft.region||m.title!==draft.title||(m.floor||'')!==(draft.floor||'')||r.revision!==e[role+'Revision']||src?.revision!==r.revision||src.cols!==e[role+'Cols']||src.rows!==e[role+'Rows']||r.calibration.tileWidth!==q.calibration.tileWidth||r.calibration.tileHeight!==q.calibration.tileHeight)throw Error('Original missing or grid changed');
+   T.validate(src);
+  }catch(err){sources.push({role,status:err.message});continue}
+  sources.push({role,status:'Current source'});
+  for(const [i,z] of (m.encounterZones||[]).entries()){
+   let status='Ready for review',candidate=null,entry=idx.get(z.key);
+   try{
+    if(z.revision!==src.revision)throw Error('Original zone revision changed');
+    const original=encounterZone(m,z,idx);
+    if(!entry.rows?.length)throw Error('Official encounter reference unavailable');
+    candidate=encounterZone(draft,{...original,left:z.left+offset.col,right:z.right+offset.col,top:z.top+offset.row,bottom:z.bottom+offset.row,accessCol:z.accessCol+offset.col,accessRow:z.accessRow+offset.row},idx);
+    const check=(col,row)=>{
+     const si=row*src.cols+col,di=(row+offset.row)*g.cols+col+offset.col;
+     if(r.coverage[si]!==1||q.coverage[di]!==1)throw Error('Incomplete zone imagery');
+     if(src.cells[si]==='unknown'||src.cells[si]!==g.cells[di])throw Error('Zone terrain differs or unknown');
+    };
+    for(let row=z.top;row<=z.bottom;row++)for(let col=z.left;col<=z.right;col++)check(col,row);
+    check(z.accessCol,z.accessRow);
+    if(!T.canTraverse(src.cells[z.accessRow*src.cols+z.accessCol],abilities))throw Error('Access tile not traversable');
+    const existing=(draft.encounterZones||[]).filter(x=>x.revision===g.revision&&overlap(x,candidate));
+    if(existing.length)status=existing.length===1&&geom(existing[0])===geom(candidate)&&existing[0].label===candidate.label?'Already present':'Conflicting existing zone';
+   }catch(err){status=err.message;candidate=null}
+   rows.push({key:JSON.stringify([draft.id,g.revision,role,id,i,z,candidate,entry?.region,entry?.area,entry?.method]),role,label:z.label,area:entry?.area||'Missing official reference',method:entry?.method||'',candidate,status});
+  }
+ }
+ // Overlapping source zones of the same official method require a single reviewed boundary.
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+  const a=rows[i],b=rows[j];if(!a.candidate||!b.candidate||!overlap(a.candidate,b.candidate))continue;
+  if(geom(a.candidate)!==geom(b.candidate)||a.candidate.label!==b.candidate.label)for(const x of [a,b])if(x.status==='Ready for review')x.status='Conflicting source zones';
+ }
+ return {rows,sources};
+}
+function applyExpansionZones(draft,maps,idx,keys,confirmed,T){
+ if(confirmed!==true||!Array.isArray(keys)||!keys.length||keys.length>30||new Set(keys).size!==keys.length)throw Error('Confirm up to 30 reviewed encounter zones');
+ const rows=new Map(expansionZoneReview(draft,maps,idx,T).rows.map(x=>[x.key,x])),zones=(draft.encounterZones||[]).slice(),seen=new Set();
+ for(const key of keys){const x=rows.get(key);if(!x||x.status!=='Ready for review')throw Error('Encounter zone changed or is no longer eligible');const z=x.candidate,k=JSON.stringify([z.key,z.left,z.top,z.right,z.bottom,z.accessCol,z.accessRow]);if(seen.has(k))throw Error('Choose one source for a shared zone');seen.add(k);zones.push(z)}
+ if(zones.length>1000)throw Error('Encounter zone limit reached');
+ return {...draft,encounterZones:zones};
+}
+
+return {expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;

@@ -97,3 +97,6 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Expanded walking guide recovery
 - Use Expanded walking path review to recover one source path or two forward paths joined at a shared tile. Every tile must have complete matching imagery, ordinary walking terrain and adjacent movement consistent with directional cells. Existing draft paths are never overwritten. Copying changes only the visual Path overlay; navigation still uses the tile graph and reviewed directed crossings. Test with real map imagery and actual gameplay before relying on directions.
+
+### Expanded encounter zone recovery
+- In Expanded encounter zone review, verify the original area/method, translated rectangular boundaries and access tile. Every tile needs complete matching imagery and reviewed terrain; missing official references, stale zones, invalid access and overlapping conflicting zones remain blocked. Search the copied zone in Pokémon hunting destinations, including horde filters. Original maps remain unchanged. Actual encounter availability and real-game navigation are not certified. Berry plot links remain unique and are not copied.
