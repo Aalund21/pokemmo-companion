@@ -173,7 +173,7 @@ function recordedZoneReadiness(routes,maps,T){
  return {rows,summary:{zones:rows.length,observed:rows.filter(x=>x.observed).length,withMaps:rows.filter(x=>x.local.length).length,withClassifiedGrid:rows.filter(x=>x.local.length===1&&x.local[0].tiles>0&&x.local[0].classified===x.local[0].tiles).length},notice:'Exact area and zone labels only. Recorded footage, a classified grid and a verified route are different evidence levels. No automatic map association, completion, or walking link.'};
 }
 // Task list generated from current map evidence; no task can promote a recording to a verified route.
-function recordedReviewQueue(routes,maps,T,R,checks={}){
+function recordedReviewQueue(routes,maps,T,R,checks={},links=[]){
  const readiness=recordedZoneReadiness(routes,maps,T),rows=[],byId=new Map(routes.map(r=>[r.id,r])),mapById=new Map(maps.map(m=>[m.id,m])),seen=new Set();
  const add=(r,zone,kind,key,label,extra={})=>{const id=JSON.stringify([r.id,zone,kind,key]);if(seen.has(id))return;seen.add(id);rows.push({id,routeId:r.id,area:r.name,region:r.region,zone,kind,label,...extra})};
  for(const z of readiness.rows){
@@ -192,9 +192,10 @@ function recordedReviewQueue(routes,maps,T,R,checks={}){
   if(x.status==='Reviewed interaction tile'&&!x.conflict)continue;
   add(c.route,c.entry.floor,'objective-review',x.key,x.name,{objectiveKey:x.key,mapIds:x.mapId?[x.mapId]:[],note:x.status+(x.done?' · Checklist already complete; map evidence is independent.':'')+(x.excluded?' · Alternative choice; do not repeat the event.':'')+(x.conflict?' · Resolve alternative choice conflict.':''),identityUnknown:c.entry.identityUnknown===true});
  }
- for(const r of eligible){
-  const q=recordingFloorReview(r.id);if(r.id!=='unova:relic-castle')continue;
-  for(const w of q.windows){add(r,w.from,'passage-review',JSON.stringify([w.clip,w.start,w.end,w.to]),w.from+' → '+w.to,{recording:{clip:w.clip,start:w.start,end:w.end},note:'Review the retained interval for approach and destination. Sampled chronology is not a verified passage; do not infer reverse access.'})}
+ for(const w of recordedPassageWindows(eligible,maps,T,links)){
+  if(w.valid&&!w.stale)continue;
+  const r=byId.get(w.routeId);
+  add(r,w.from,'passage-review',JSON.stringify([w.clip,w.start,w.end,w.to]),w.from+' → '+w.to,{recording:{clip:w.clip,start:w.start,end:w.end},mapIds:[...new Set([...w.fromOptions,...w.toOptions].map(x=>x.ref.mapId))],note:w.stale?'Previously linked evidence changed; recheck exact endpoints before using this passage.':'Review the retained interval for approach and destination. Sampled chronology is not a verified passage; do not infer reverse access.'});
  }
  const counts={};for(const x of rows)counts[x.kind]=(counts[x.kind]||0)+1;
  return {rows,counts,notice:'Generated review tasks, not player objectives or a completion percentage. Existing footage first. No task changes map geometry, route links or game progress.'};
@@ -263,7 +264,7 @@ function recordedPassageLink(routes,maps,T,R,links,input){
  if(input.type==='Sand trap drop')l=T.reviewedSandDrop(a,b,from,to,e);
  else{if(!['Stairs down','Ladder down','Other reviewed floor passage'].includes(input.type))throw Error('Choose an observed downward passage type');l=T.reviewedPassage(a,b,from,to,e)}
  if(links.length>=1000||links.some(x=>R.portalPairKey(x)===R.portalPairKey(l)))throw Error('Connection limit or duplicate directed pair');
- return {...l,recordedWindow:w.key};
+ return {...l,recordedWindow:w.key,recordedEndpoints:{terrain:[a.tileGrid.cells[from.row*a.tileGrid.cols+from.col],b.tileGrid.cells[to.row*b.tileGrid.cols+to.col]]}};
 }
 function floorNumber(s){const m=/^(B)?([1-9][0-9]*)F$/.exec(s);return m?(m[1]?-1:1)*Number(m[2]):null}
 function nextStoryCaptureRows(routes){
