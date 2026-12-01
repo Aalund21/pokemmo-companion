@@ -364,11 +364,14 @@ function eggHatchEstimate(start,minutes){
  return start+Math.round(minutes*60000);
 }
 function eggHatchMetrics(x,now){
- const total=eggHatchEstimate(x.start,x.minutes)-x.start;
+ const initial=eggHatchEstimate(x.start,x.minutes)-x.start;
  const paused=Number.isFinite(x.pausedAt)&&x.pausedAt>0,finished=Number.isFinite(x.hatchedAt)&&x.hatchedAt>0;
  const stopped=finished?x.hatchedAt:paused?x.pausedAt:now,offset=Number.isFinite(x.pausedMs)&&x.pausedMs>=0?x.pausedMs:0;
- const elapsed=Math.max(0,Math.min(total,stopped-x.start-offset)),remaining=finished?0:total-elapsed;
- return {total,elapsed:finished?total:elapsed,remaining,paused,finished,readyAt:x.start+offset+total,percent:finished?100:Math.floor(100*elapsed/total)};
+ const o=x.observationV5,observed=Number.isFinite(o?.at)&&o.at>=x.start&&Number.isFinite(o.remaining)&&o.remaining>=0&&o.remaining<=604800000&&Number.isFinite(o.pauseBase)&&o.pauseBase>=0&&o.pauseBase<=offset;
+ const total=observed?Math.max(initial,o.remaining):initial;
+ const readyAt=observed?o.at+o.remaining+offset-o.pauseBase:x.start+offset+total;
+ const remaining=finished?0:Math.max(0,Math.min(total,readyAt-stopped)),elapsed=total-remaining;
+ return {total,elapsed,remaining,paused,finished,readyAt,percent:finished?100:Math.floor(100*elapsed/total),observed:!!observed};
 }
 function eggHatchState(x,now){
  const m=eggHatchMetrics(x,now),seconds=Math.ceil(m.remaining/1000),clock=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
@@ -381,6 +384,26 @@ function eggHatchAction(x,action,now){
  if(action==='hatched')return {...x,hatchedAt:now};
  throw Error('Unknown egg tracker action');
 }
+// Manual observation of the game timer replaces the current estimate, not the original history.
+function correctEggRemaining(x,seconds,now){
+ const m=eggHatchMetrics(x,now);
+ if(m.finished)throw Error('Already confirmed hatched; timer correction is not available');
+ if(!Number.isSafeInteger(seconds)||seconds<0||seconds>604800||!Number.isFinite(now)||now<x.start||now<(x.observationV5?.at??0))throw Error('Enter valid remaining time from 0 to 604800 seconds');
+ const offset=Number.isFinite(x.pausedMs)&&x.pausedMs>=0?x.pausedMs:0;
+ const o={at:now,remaining:seconds*1000,pauseBase:offset,previousEstimate:m.remaining};
+ return {...x,observationV5:o,observationHistoryV5:[...(Array.isArray(x.observationHistoryV5)?x.observationHistoryV5:[]),o].slice(-20),pausedAt:m.paused?now:null,readyAt:now+o.remaining};
+}
+function eggObservationForm(x,now){
+ const m=eggHatchMetrics(x,now);
+ if(m.finished)return '';
+ const o=x.observationV5,seconds=Math.ceil(m.remaining/1000);
+ return '<details><summary>Correct from in-game remaining time</summary><p>Use the actual incubator display if a menu, battle, logout or bonus change made the estimate inaccurate. This does not confirm hatch.</p><form data-egg-observation="1"><input type="hidden" name="id" value="'+esc(x.id)+'">'+grid(field('minutes','Remaining whole minutes',Math.floor(seconds/60),'number','min="0" max="10080" step="1" required')+field('seconds','Additional seconds',seconds%60,'number','min="0" max="59" step="1" required'))+'<label class="check"><input type="checkbox" name="confirmed" required>I checked the actual incubator time in game</label><button type="submit">Recalculate estimate</button></form>'+(o?'<small>Last observation: '+esc(timeText(o.at))+' · '+Math.ceil(o.remaining/1000)+' seconds remaining then. Elapsed time since that observation is estimated.</small>':'<small>No in-game observation recorded yet.</small>')+'</details>';
+}
+document.addEventListener('submit',e=>{if(!e.target.dataset.eggObservation)return;e.preventDefault();try{
+ const f=formData(e.target),list=V().drafts.eggHatchesV5||[],x=list.find(t=>t.id===f.id),min=Number(f.minutes),sec=Number(f.seconds);
+ if(!x||f.confirmed!==true||f.minutes===''||f.seconds===''||!Number.isInteger(min)||min<0||!Number.isInteger(sec)||sec<0||sec>59)throw Error('Confirm the in-game remaining time using whole minutes and seconds');
+ const next=correctEggRemaining(x,min*60+sec,Date.now());V().drafts.eggHatchesV5=list.map(t=>t.id===x.id?next:t);save();rerender();refreshEggReminders()
+ }catch(err){alert(err.message)}});
 function eggHatchEvents(list,now){
  return list.flatMap(x=>{try{const m=eggHatchMetrics(x,now);return m.finished||m.paused?[]:[{name:'Check hatch: '+x.name+' (estimate)',at:m.readyAt,kind:'Breeding estimate'}]}catch{return []}});
 }
@@ -436,7 +459,7 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.incubationSettings&&
 document.addEventListener('click',e=>{const b=e.target.closest('[data-incubation-collect]');if(!b)return;const list=V().drafts.eggHatchesV5||[],x=list.find(t=>t.id===b.dataset.incubationCollect);if(!x?.hatchedAt||x.collectedAt)return;if(!confirm('Confirm the hatched Pokémon was collected from its incubator in game?'))return;V().drafts.eggHatchesV5=list.map(t=>t.id===x.id?{...t,collectedAt:Date.now()}:t);save();rerender()});
 function eggHatchPanel(){
  const list=V().drafts.eggHatchesV5??=[],now=Date.now(),inc=incubationSettings(V().drafts.incubationSettingsV5),slots=freeIncubators(list,inc),links=projects().flatMap(p=>p.closedForRecoveryV5?[]:V5Optimizer.stepProgress(p).rows.filter(r=>!r.record).map(r=>[JSON.stringify([p.id,r.id]),p.targetName+' · '+r.node.species+' · '+r.id]));
- return details('Egg hatching tracker','<p>Track an egg assigned to an actual incubator. Legacy unassigned timers remain estimates; new timers start paused unless you confirm incubation is progressing. Companion cannot read game state.</p>'+incubatorPanel(list)+eggReminderSettings()+'<form data-egg-hatch="1">'+grid(field('name','Egg / species label','','text','required maxlength="100"')+field('start','Start time',dt(now),'datetime-local','required')+field('minutes','Expected minutes after bonuses','','number','min="0.1" max="10080" step="any" required')+select('slot','Free incubator slot',[['','Choose a free slot'],...slots.map(i=>[String(i),'Slot '+i])],'')+select('projectStep','Optional saved breeding step',[['','Unlinked egg'],...links],''))+'<button type="submit" '+(!slots.length?'disabled':'')+'>Track egg in incubator</button></form>'+list.map(x=>{try{const m=eggHatchMetrics(x,now),p=projects().find(p=>p.id===x.projectId);return '<div style="border:1px solid #8885;border-radius:8px;padding:10px;margin:8px 0"><b>'+esc(x.name)+'</b><p><small>'+esc(x.slot?'Incubator '+x.slot+(x.collectedAt?' · Collected':''):'Legacy unassigned timer')+'</small></p>'+(x.projectId?'<p><small>'+esc(p?p.targetName+' · '+x.stepId:'Linked project no longer available')+'</small></p>':'')+'<p data-egg-clock="'+esc(x.id)+'">'+esc(eggHatchState(x,now))+'</p><progress data-egg-progress="'+esc(x.id)+'" aria-label="Estimated eligible hatch progress" max="100" value="'+m.percent+'" style="width:100%"></progress><small data-egg-estimate="'+esc(x.id)+'">'+esc(m.paused?'No active estimate while paused':m.finished?'Actual hatch: '+timeText(x.hatchedAt):'Estimate: '+timeText(m.readyAt))+'</small><div class="flex">'+(!m.finished?'<button type="button" data-egg-toggle="'+esc(x.id)+'">'+(m.paused?'Resume':'Pause')+'</button><button type="button" data-egg-hatched="'+esc(x.id)+'">Confirm hatched</button>':'')+(m.finished&&x.slot&&!x.collectedAt?'<button type="button" data-incubation-collect="'+esc(x.id)+'">Confirm collected / free slot</button>':'')+'<button type="button" data-egg-remove="'+esc(x.id)+'">Remove</button></div></div>'}catch{return '<p>Invalid saved timer — remove and recreate.</p>'}}).join('')+'<p>Running hatch estimates appear in the local calendar and dashboard. Paused or confirmed eggs are removed from upcoming estimates. Linking an egg does not record parent consumption, offspring stats or completion of a breeding step. Optional on-screen reminders work only while Companion is visible; no background alarm or automatic in-game detection.</p>','v5egg-hatch');
+ return details('Egg hatching tracker','<p>Track an egg assigned to an actual incubator. Legacy unassigned timers remain estimates; new timers start paused unless you confirm incubation is progressing. Correct the remaining time from the actual incubator whenever your estimate drifts. Companion cannot read game state.</p>'+incubatorPanel(list)+eggReminderSettings()+'<form data-egg-hatch="1">'+grid(field('name','Egg / species label','','text','required maxlength="100"')+field('start','Start time',dt(now),'datetime-local','required')+field('minutes','Expected minutes after bonuses','','number','min="0.1" max="10080" step="any" required')+select('slot','Free incubator slot',[['','Choose a free slot'],...slots.map(i=>[String(i),'Slot '+i])],'')+select('projectStep','Optional saved breeding step',[['','Unlinked egg'],...links],''))+'<button type="submit" '+(!slots.length?'disabled':'')+'>Track egg in incubator</button></form>'+list.map(x=>{try{const m=eggHatchMetrics(x,now),p=projects().find(p=>p.id===x.projectId);return '<div style="border:1px solid #8885;border-radius:8px;padding:10px;margin:8px 0"><b>'+esc(x.name)+'</b><p><small>'+esc(x.slot?'Incubator '+x.slot+(x.collectedAt?' · Collected':''):'Legacy unassigned timer')+'</small></p>'+(x.projectId?'<p><small>'+esc(p?p.targetName+' · '+x.stepId:'Linked project no longer available')+'</small></p>':'')+'<p data-egg-clock="'+esc(x.id)+'">'+esc(eggHatchState(x,now))+'</p><progress data-egg-progress="'+esc(x.id)+'" aria-label="Estimated eligible hatch progress" max="100" value="'+m.percent+'" style="width:100%"></progress><small data-egg-estimate="'+esc(x.id)+'">'+esc(m.paused?'No active estimate while paused':m.finished?'Actual hatch: '+timeText(x.hatchedAt):'Estimate: '+timeText(m.readyAt))+'</small>'+eggObservationForm(x,now)+'<div class="flex">'+(!m.finished?'<button type="button" data-egg-toggle="'+esc(x.id)+'">'+(m.paused?'Resume':'Pause')+'</button><button type="button" data-egg-hatched="'+esc(x.id)+'">Confirm hatched</button>':'')+(m.finished&&x.slot&&!x.collectedAt?'<button type="button" data-incubation-collect="'+esc(x.id)+'">Confirm collected / free slot</button>':'')+'<button type="button" data-egg-remove="'+esc(x.id)+'">Remove</button></div></div>'}catch{return '<p>Invalid saved timer — remove and recreate.</p>'}}).join('')+'<p>Running hatch estimates appear in the local calendar and dashboard. Paused or confirmed eggs are removed from upcoming estimates. Linking an egg does not record parent consumption, offspring stats or completion of a breeding step. Optional on-screen reminders work only while Companion is visible; no background alarm or automatic in-game detection.</p>','v5egg-hatch');
 }
 function refreshEggClocks(){
  if(document.hidden)return;
