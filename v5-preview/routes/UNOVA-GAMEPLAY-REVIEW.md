@@ -105,3 +105,6 @@ Reopened original recording 8 (458.633s), denser review at 438.6, 443.6, 448.6, 
 
 ## Checkpoint 0.285 — denser first-visit Icirrus Gym review
 Original U-video-4 reopened, half-second sample intervals at 12–20, 40–48 and 90–100s. A: switch occupied 13.5s, rotation at 14s, settled by 15.5s, departure 16.5s, northeastern dry pad 19–20s. B: northern trainer pad 40s, red switch 42.5s, adjacent eastern pad 43s; no distinct settled guide configuration change established. C: switch occupied 93s, rotating at 93.5–94.5s, settled 95s, departure 95.5s, central guide approach 100s. A/C observed screen-left/down arms to screen-up/right arms. B observed down/right arms before/after sampled approach, no inference of toggle rule. Structured source episodes retained; not a complete solution, no game tiles assigned. No first-visit repeat requested.
+
+## Checkpoint 0.286 — movement review
+Original U-video-4 sampled at 0.25s (16.5–20), 0.5s (46–60 and 95.5–111). B later switch occupied 51.5s, rotation 52.5–53.5s, settled 54s from screen down/right to up/left. Five episodes record 38 landmark appearances, including dry pad stops, guide turns and northern arrival. No exact button press or tile distance inferred. Earlier B 40–48s remains inconclusive. No repeat requested.

@@ -51,3 +51,6 @@ Current confirmed story destination Relic Castle. Source-relative review candida
 
 ## Checkpoint 0.285
 Existing U-video-4 denser review resolves two local guide rotations in Icirrus Gym. Section B local switch behavior remains uncertain. Do not request a first-visit replay; preserve reference episodes separately from global puzzle-state routing.
+
+## Checkpoint 0.286
+Three local gym rotations now observed; sampled movement landmarks for A, B and C preserved. Complete puzzle tile solution remains unresolved. No replay requested.

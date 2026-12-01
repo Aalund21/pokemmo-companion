@@ -189,7 +189,8 @@
   "navigationNotes": [
     "Source explicitly requests verification of seasonal items. Snow and puddle traversal are separate layouts.",
     "Gameplay evidence: three ice puzzle sections and leader platform traversed; red switches and rotating guides visible. Exact slide directions and tile grid pending. Winter city layout observed; other seasons unverified. Story scene outside gym directs player to Dragonspiral Tower after seventh badge.",
-    "Icirrus Gym first-visit recording: local guide rotations observed at 13.5–15.5s (section A) and 93–95s (section C). Section B red-switch approach recorded without a distinct settled orientation change. These screen-relative observations do not create routable puzzle edges."
+    "Icirrus Gym first-visit recording: local guide rotations observed at 13.5–15.5s (section A) and 93–95s (section C). Section B red-switch approach recorded without a distinct settled orientation change. These screen-relative observations do not create routable puzzle edges.",
+    "Later review establishes section B switch rotation at 51.5–54s; earlier approach remains unresolved. Five movement episodes preserve landmark order without inferring input or tile distances."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
@@ -317,6 +318,13 @@
         "end": 100,
         "zone": "Gym C switch action",
         "note": "Player on switch at 93s, rotating guide at 93.5–94.5s, settled at 95s, leaves switch at 95.5s. Player proceeds toward central guide. Screen-relative configuration only."
+      },
+      {
+        "clip": "U-video-4",
+        "start": 51,
+        "end": 54.5,
+        "zone": "Gym B later switch rotation",
+        "note": "Later half-second samples establish a distinct rotation from screen-down/right arms to up/left arms while the player remains at the eastern switch. Earlier 40–48s approach did not establish a rotation."
       }
     ],
     "sections": [
@@ -372,7 +380,7 @@
       {
         "label": "Icirrus Gym first-visit guide observations",
         "clip": "U-video-4",
-        "note": "Visible guide orientations and player positions. Denser samples now establish two local switch-associated rotation events; full puzzle configurations, global coordinates and complete movement routes remain unresolved.",
+        "note": "Visible guide orientations and player positions. Denser samples now establish three local switch-associated rotations and five sampled movement episodes; full configurations, global coordinates and exact tile routes remain unresolved.",
         "steps": [
           {
             "seconds": 4,
@@ -561,6 +569,293 @@
         ],
         "followUp": "96–100s: player moves east of switch, then toward central guide; 108–121s leader approach documented separately.",
         "limit": "Observed local switch event only; complete configuration and exact ice movement remain unverified."
+      },
+      {
+        "id": "gym-b-later-rotation",
+        "section": "Ice section B",
+        "phase": "Before gym completion",
+        "clip": "U-video-4",
+        "start": 51,
+        "end": 54.5,
+        "position": "Eastern red switch beside the rocks",
+        "before": "down-right",
+        "after": "up-left",
+        "status": "Rotation observed",
+        "samples": [
+          {
+            "seconds": 51,
+            "description": "Player approaches red switch from below; guide arms extend down and screen-right."
+          },
+          {
+            "seconds": 51.5,
+            "description": "Player overlaps switch position; guide retains earlier orientation."
+          },
+          {
+            "seconds": 52.5,
+            "description": "Guide visibly rotates while player remains at switch."
+          },
+          {
+            "seconds": 53.5,
+            "description": "Rotation continues."
+          },
+          {
+            "seconds": 54,
+            "description": "Guide settled with arms extending up and screen-left."
+          },
+          {
+            "seconds": 54.5,
+            "description": "Player remains at switch before leaving."
+          }
+        ],
+        "followUp": "55–60s: player moves above switch, crosses toward northern trainer pad, then approaches central guide.",
+        "limit": "This later rotation is distinct from the earlier 40–48s approach; exact switch rules, world directions and complete puzzle state remain unknown."
+      }
+    ],
+    "movementEpisodes": [
+      {
+        "id": "gym-a-after-switch",
+        "section": "Ice section A",
+        "clip": "U-video-4",
+        "phase": "Before gym completion",
+        "start": 16.5,
+        "end": 20,
+        "steps": [
+          {
+            "seconds": 16.5,
+            "position": "Beside eastern switch",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 17.25,
+            "position": "Immediately right of central guide",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 17.75,
+            "position": "Above central guide",
+            "motion": "Turn observed"
+          },
+          {
+            "seconds": 18.5,
+            "position": "Near northern ice boundary",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 19.25,
+            "position": "Cyan square at northeastern dry pad",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 20,
+            "position": "Northern dry pad near trainer and stairs",
+            "motion": "Arrival"
+          }
+        ],
+        "limit": "Sampled screen-relative landmarks; no button inputs, uninterrupted tile trajectory, global coordinates or guaranteed replay instructions inferred."
+      },
+      {
+        "id": "gym-b-loop",
+        "section": "Ice section B",
+        "clip": "U-video-4",
+        "phase": "Before gym completion",
+        "start": 46,
+        "end": 54.5,
+        "steps": [
+          {
+            "seconds": 46,
+            "position": "Eastern dry pad below red switch",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 47.5,
+            "position": "Beside central guide",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 48,
+            "position": "Below central guide",
+            "motion": "Turn observed"
+          },
+          {
+            "seconds": 49,
+            "position": "Southeastern cyan square",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 50,
+            "position": "Southeastern dry pad",
+            "motion": "Stopped"
+          },
+          {
+            "seconds": 50.5,
+            "position": "Ice north of southeastern pad",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 51.5,
+            "position": "Eastern red switch",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 54.5,
+            "position": "Switch with changed guide orientation",
+            "motion": "Stopped"
+          }
+        ],
+        "limit": "Sampled screen-relative landmarks; no button inputs, uninterrupted tile trajectory, global coordinates or guaranteed replay instructions inferred."
+      },
+      {
+        "id": "gym-b-after-rotation",
+        "section": "Ice section B",
+        "clip": "U-video-4",
+        "phase": "Before gym completion",
+        "start": 55,
+        "end": 60,
+        "steps": [
+          {
+            "seconds": 55,
+            "position": "Above eastern red switch",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 55.5,
+            "position": "Northern ice strip",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 57,
+            "position": "Near northern trainer pad",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 58,
+            "position": "Left of northern trainer",
+            "motion": "Across pad"
+          },
+          {
+            "seconds": 59.5,
+            "position": "Immediately below left edge of trainer pad",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 60,
+            "position": "Near left arm of central guide",
+            "motion": "Across ice"
+          }
+        ],
+        "limit": "Sampled screen-relative landmarks; no button inputs, uninterrupted tile trajectory, global coordinates or guaranteed replay instructions inferred."
+      },
+      {
+        "id": "gym-c-east-loop",
+        "section": "Ice section C",
+        "clip": "U-video-4",
+        "phase": "Before gym completion",
+        "start": 95.5,
+        "end": 106.5,
+        "steps": [
+          {
+            "seconds": 95.5,
+            "position": "Immediately east of red switch",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 96.5,
+            "position": "Narrow dry spur east of switch",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 99,
+            "position": "End of narrow dry spur",
+            "motion": "Stopped"
+          },
+          {
+            "seconds": 99.5,
+            "position": "Ice above central guide",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 100,
+            "position": "Immediately right of central guide",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 101,
+            "position": "Eastern ice edge",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 101.5,
+            "position": "Eastern cyan square",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 103,
+            "position": "Eastern cyan square",
+            "motion": "Stopped"
+          },
+          {
+            "seconds": 103.5,
+            "position": "Ice west of eastern cyan square",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 104,
+            "position": "Beside rock row",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 105.5,
+            "position": "Ice below rock row",
+            "motion": "Turn observed"
+          },
+          {
+            "seconds": 106.5,
+            "position": "Ice right of central guide",
+            "motion": "Across ice"
+          }
+        ],
+        "limit": "Sampled screen-relative landmarks; no button inputs, uninterrupted tile trajectory, global coordinates or guaranteed replay instructions inferred."
+      },
+      {
+        "id": "gym-c-north-exit",
+        "section": "Ice section C",
+        "clip": "U-video-4",
+        "phase": "Before gym completion",
+        "start": 107,
+        "end": 111,
+        "steps": [
+          {
+            "seconds": 107,
+            "position": "Ice east of central guide",
+            "motion": "Departure"
+          },
+          {
+            "seconds": 107.5,
+            "position": "Near central guide right arm",
+            "motion": "Across ice"
+          },
+          {
+            "seconds": 108.5,
+            "position": "Ice above central guide",
+            "motion": "Turn observed"
+          },
+          {
+            "seconds": 109.5,
+            "position": "Northern cyan square",
+            "motion": "Arrival"
+          },
+          {
+            "seconds": 110.5,
+            "position": "Northern cyan square",
+            "motion": "Stopped"
+          },
+          {
+            "seconds": 111,
+            "position": "At northern ice boundary below leader approach",
+            "motion": "Departure"
+          }
+        ],
+        "limit": "Sampled screen-relative landmarks; no button inputs, uninterrupted tile trajectory, global coordinates or guaranteed replay instructions inferred."
       }
     ]
   }
