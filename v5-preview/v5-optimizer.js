@@ -17,12 +17,14 @@ function speciesGenderFee(species,g,costs,fallback){
  const row=costs.useRatioFees===true?genderFeeReference(species.gender_ratio):null;
  return row?{fee:row[key],source:row.source}:{fee:checked(fallback),source:'Manual fallback estimate'};
 }
+function possibleGenders(species){const r=species?.gender_ratio;return r===255?[-1]:r===0?[0]:r===254?[1]:Number.isInteger(r)&&r>0&&r<254?[0,1]:[]}
+function supportedFamily(species){return possibleGenders(species).length>0&&species.egg_groups?.length>0&&!species.egg_groups.includes('cannot breed')&&!species.egg_groups.includes('ditto')}
 function optimize({records,reference,targetId,wanted,nature='',requiredMove=null,requiredMoves=null,crossFamily=false,costs,protectedIds=[],maxParents=24,finalGender=null,generations=2,listings=[],budget=null,selection='diverse'}){
  if(![2,3,4,5].includes(generations))throw Error('Choose two to five generations');if(!['diverse','ranked'].includes(selection))throw Error('Invalid candidate strategy');const cap=budget===null?Infinity:checked(budget);
- const idx=P.familyIndex(reference),roots=idx.roots(targetId);if(!idx.by.has(targetId)||roots.length!==1)throw Error('Ambiguous target family');const target=roots[0],targetRef=idx.by.get(target);if(!targetRef.egg_groups?.some(g=>!['cannot breed','ditto','genderless'].includes(g))||!(targetRef.gender_ratio>0&&targetRef.gender_ratio<254))throw Error('This optimizer handles ordinary mixed-gender families only');
+ const idx=P.familyIndex(reference),roots=idx.roots(targetId);if(!idx.by.has(targetId)||roots.length!==1)throw Error('Ambiguous target family');const target=roots[0],targetRef=idx.by.get(target);if(!supportedFamily(targetRef))throw Error('Base offspring requires special breeding or cannot breed; use special-item review for baby families');const targetGenders=possibleGenders(targetRef);
  if(!Array.isArray(wanted)||wanted.some(i=>!Number.isInteger(i)||i<0||i>5))throw Error('Invalid target IVs');const mask=wanted.reduce((m,i)=>m|(1<<i),0);const goals=requiredMoves??(requiredMove===null?[]:[requiredMove]);if(!Array.isArray(goals)||goals.length>4||new Set(goals).size!==goals.length||goals.some(id=>!Number.isInteger(id)||!targetRef.moves?.some(m=>m.id===id&&m.type==='EGG')))throw Error('Choose up to four distinct explicit base-species EGG moves');const fullMoves=(1<<goals.length)-1;if(!mask&&!nature&&!fullMoves)throw Error('Choose IVs, nature or egg moves');const knows=p=>goals.reduce((m,id,i)=>m|(Array.isArray(p.moves)&&p.moves.some(x=>x.move_id===id)?1<<i:0),0),moveList=m=>goals.filter((_,i)=>m&(1<<i)),count=m=>m.toString(2).replace(/0/g,'').length;
- if(finalGender!==null&&![0,1].includes(finalGender))throw Error('Invalid final gender');
- const brace=checked(costs.brace),stone=checked(costs.stone),gender=checked(costs.gender),opportunity=checked(costs.parent),genderFees=[checked(costs.maleGender??gender),checked(costs.femaleGender??gender)],finalChoice=finalGender===null?{fee:0,source:'No selected gender'}:costs.finalGender!=null?{fee:checked(costs.finalGender),source:'Final fee override'}:speciesGenderFee(targetRef,finalGender,costs,genderFees[finalGender]),finalFee=finalChoice.fee;
+ if(finalGender!==null&&!targetGenders.includes(finalGender))throw Error('Selected final gender is not possible for this offspring family');if(targetGenders.length===1)finalGender=targetGenders[0];
+ const brace=checked(costs.brace),stone=checked(costs.stone),gender=checked(costs.gender),opportunity=checked(costs.parent),genderFees=[checked(costs.maleGender??gender),checked(costs.femaleGender??gender)],finalChoice=targetGenders.length===1?{fee:0,source:'Fixed offspring gender; no selection'}:finalGender===null?{fee:0,source:'No selected gender'}:costs.finalGender!=null?{fee:checked(costs.finalGender),source:'Final fee override'}:speciesGenderFee(targetRef,finalGender,costs,genderFees[finalGender]),finalFee=finalChoice.fee;
  const validIV=p=>Array.isArray(p.iv)&&p.iv.length===6&&p.iv.every(x=>Number.isInteger(x)&&x>=0&&x<=31);
  // Only ordinary base families with an explicit requested EGG move can be intermediate offspring.
  const ordinary=s=>s?.gender_ratio>0&&s.gender_ratio<254&&s.egg_groups?.some(g=>!['cannot breed','ditto','genderless'].includes(g))&&!s.egg_groups.includes('cannot breed');
@@ -30,7 +32,7 @@ function optimize({records,reference,targetId,wanted,nature='',requiredMove=null
  if(crossFamily===true&&fullMoves)for(const s of reference){const m=goals.reduce((v,id,i)=>v|(s.moves?.some(x=>x.id===id&&x.type==='EGG')?1<<i:0),0);if(m&&s.obtainable&&ordinary(s)&&idx.roots(s.id).length===1&&idx.roots(s.id)[0]===s.id)bridgeMasks.set(s.id,m)}
  const bridgeFee=crossFamily===true&&fullMoves?checked(costs.bridgeGender??costs.gender):0;
  const groups=new Set([...bridgeMasks.keys()].flatMap(id=>idx.by.get(id).egg_groups).filter(g=>!['cannot breed','ditto','genderless'].includes(g)));
- const compatibleGroup=p=>{const s=idx.by.get(p.species_id),g=s?.egg_groups||[];if(g.includes('cannot breed'))return false;if(g.includes('ditto'))return p.gender===-1;return [0,1].includes(p.gender)&&ordinary(s)&&g.some(x=>groups.has(x))};
+ const compatibleGroup=p=>{const s=idx.by.get(p.species_id),g=s?.egg_groups||[];if(g.includes('cannot breed'))return false;if(g.includes('ditto'))return p.gender===-1;if(!supportedFamily(s)||!possibleGenders(s).includes(p.gender))return false;if(p.gender===-1)return targetGenders[0]===-1&&idx.roots(p.species_id).includes(target);return g.some(x=>groups.has(x))};
 
  if(!Array.isArray(listings)||listings.length>100)throw Error('Maximum 100 manually reviewed listings');const market=listings.map(x=>listing(x,reference));if(new Set(market.map(x=>x.id)).size!==market.length)throw Error('Duplicate listing reference');const marketRows=market.map(x=>({object_id:'market:'+x.id,species_id:x.speciesId,species_name:idx.by.get(x.speciesId).name,form_id:0,gender:x.gender,iv:x.iv,nature_name:x.nature,location:'market',marketPrice:x.price,listingId:x.id}));if(marketRows.some(m=>records.some(p=>p.object_id===m.object_id)))throw Error('Listing identity conflicts with owned Pokémon');const candidate=[...records.filter(p=>!P.protectedMon(p,protectedIds)&&p.form_id===0&&validIV(p)&&compatibleGroup(p)),...marketRows.filter(compatibleGroup)];
  const existing=records.filter(p=>p.species_id===targetId&&p.form_id===0&&validIV(p)&&wanted.every(i=>p.iv[i]===31)&&(!nature||p.nature_name===nature)&&(knows(p)===fullMoves)&&(finalGender===null||p.gender===finalGender)).map(p=>({id:p.object_id,name:p.species_name,gender:p.gender,ivs:p.iv,nature:p.nature_name,location:p.location}));
@@ -44,7 +46,7 @@ function optimize({records,reference,targetId,wanted,nature='',requiredMove=null
  function pair(a,b,intermediate){if(a.used&b.used)return;if(evaluated>=300000){limited=true;return}evaluated++;const child=P.compatible(a.p,b.p,idx);if(!bridgeMasks.has(child))return;const childRef=idx.by.get(child);for(const x of choices(a))for(const y of choices(b)){if(x>=0&&x===y)continue;const inherited=(a.mask&b.mask)|(x>=0?1<<x:0)|(y>=0?1<<y:0),nat=x===-2||y===-2,move=(a.move|b.move)&bridgeMasks.get(child);if(child!==target&&!move)continue;if(!inherited&&!nat&&!move)continue;const cost=a.cost+b.cost+(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0);
  const done=child===target&&(inherited&mask)===mask&&(!nature||nat)&&(move===fullMoves),make=(g,fee,feeSource)=>({p:{object_id:'virtual:'+a.used+':'+b.used+':'+child+':'+g,species_id:child,gender:g,form_id:0},used:a.used|b.used,mask:inherited,nat,move,cost:cost+fee,steps:a.steps+b.steps+1,tree:{kind:'breed',species:childRef.name,speciesId:child,gender:g,guaranteed:[0,1,2,3,4,5].filter(i=>inherited&(1<<i)),nature:nat?nature:null,...(move?{requiredMoves:moveList(move)}:{}),items:[x,y],genderFee:fee,genderFeeSource:feeSource,itemCost:(x>=0?brace:x===-2?stone:0)+(y>=0?brace:y===-2?stone:0),cost:cost+fee,parents:[a.tree,b.tree]}});
  if(done&&cost+finalFee<=cap){const z=make(finalGender,finalFee,finalChoice.source),k=z.used;const old=complete.get(k);if(!old||z.cost<old.cost||z.cost===old.cost&&z.steps<old.steps)complete.set(k,z)}
- if(intermediate&&!done)for(const g of [0,1]){const quote=speciesGenderFee(childRef,g,costs,child===target?genderFees[g]:bridgeFee),fee=quote.fee;if(cost+fee>cap)continue;const z=make(g,fee,quote.source),k=[z.used,child,g,z.mask,z.nat,z.move].join(':');const old=best.get(k);if(!old||z.cost<old.cost)best.set(k,z)}
+ if(intermediate&&!done)for(const g of possibleGenders(childRef)){const quote=possibleGenders(childRef).length===1?{fee:0,source:'Fixed offspring gender; no selection'}:speciesGenderFee(childRef,g,costs,child===target?genderFees[g]:bridgeFee),fee=quote.fee;if(cost+fee>cap)continue;const z=make(g,fee,quote.source),k=[z.used,child,g,z.mask,z.nat,z.move].join(':');const old=best.get(k);if(!old||z.cost<old.cost)best.set(k,z)}
  }}
  for(let i=0;i<leaf.length;i++)for(let j=i+1;j<leaf.length;j++)pair(leaf[i],leaf[j],true);
  const rank=(a,b)=>b.mask.toString(2).replace(/0/g,'').length-a.mask.toString(2).replace(/0/g,'').length||Number(b.nat)-Number(a.nat)||count(b.move)-count(a.move)||a.cost-b.cost||a.used-b.used;
@@ -170,7 +172,7 @@ function closeBlockedProject(project,now=Date.now()){
 }
 function recoveryGoal(project){
  const t=project.tree;
- if(!project.closedForRecoveryV5||t?.kind!=='breed'||!Number.isInteger(project.targetId)||!Array.isArray(t.guaranteed)||t.guaranteed.some(i=>!Number.isInteger(i)||i<0||i>5)||!(t.gender===null||[0,1].includes(t.gender)))throw Error('Close the blocked project and review its original goal');
+ if(!project.closedForRecoveryV5||t?.kind!=='breed'||!Number.isInteger(project.targetId)||!Array.isArray(t.guaranteed)||t.guaranteed.some(i=>!Number.isInteger(i)||i<0||i>5)||!(t.gender===null||[-1,0,1].includes(t.gender)))throw Error('Close the blocked project and review its original goal');
  return {target:String(project.targetId),wanted:t.guaranteed.slice(),requiredMove:t.requiredMove??null,requiredMoves:treeMoves(t),crossFamily:projectSteps(project).some(s=>s.node.speciesId!==t.speciesId),nature:t.nature||'',finalGender:t.gender===null?'':String(t.gender),actualCash:stepProgress(project).actualCash};
 }
 function projectClaims(project){
@@ -207,8 +209,8 @@ function evolutionRoutes(project,reference){
  const candidates=Number.isInteger(root.speciesId)?reference.filter(p=>p.id===root.speciesId):reference.filter(p=>p.name===root.species);
  if(candidates.length!==1)return {status:'Unresolved offspring species',paths:[]};
  const from=candidates[0].id,target=project.targetId,actual=project.completedSteps?.find(x=>x.stepId==='root'&&x.matches===true)?.offspring,gender=actual?actual.gender:root.gender;
- if(from===target)return {status:'No evolution needed',from,target,paths:[{steps:[],genders:[0,1].filter(g=>gender===null||gender===g)}]};
- const paths=[],queue=[{id:from,seen:[from],steps:[],genders:[0,1].filter(g=>gender===null||gender===g)}];let checked=0,limited=false;
+ if(from===target)return {status:'No evolution needed',from,target,paths:[{steps:[],genders:possibleGenders(index.get(from)).filter(g=>gender===null||gender===g)}]};
+ const paths=[],queue=[{id:from,seen:[from],steps:[],genders:possibleGenders(index.get(from)).filter(g=>gender===null||gender===g)}];let checked=0,limited=false;
  while(queue.length){
   if(checked++>=10000||paths.length>=30){limited=true;break}
   const x=queue.shift();
@@ -286,6 +288,6 @@ function setEvolutionEstimate(project,value){
  const cash=checked(value);if(!Number.isSafeInteger(cash)||cash>1e9)throw Error('Enter a whole Pokéyen estimate');
  return {...project,evolutionCashEstimate:cash};
 }
-return {genderFeeReference,speciesGenderFee,treeMoves,closeBlockedProject,recoveryGoal,projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
+return {possibleGenders,supportedFamily,genderFeeReference,speciesGenderFee,treeMoves,closeBlockedProject,recoveryGoal,projectClaims,reservationIndex,reservationReview,reserveProject,optimize,listing,savePlan,reviewPlan,projectSteps,stepProgress,recordStep,undoStep,consumedParents,availableParents,evolutionRoutes,evolutionKey,selectedEvolution,selectEvolution,recordEvolution,undoEvolution,projectCosts,setEvolutionEstimate};
 })(typeof module!=='undefined'&&module.exports?require('./v5-planner.js'):V5Planner);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Optimizer;
