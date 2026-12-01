@@ -175,8 +175,21 @@ function reviewedSandDrop(a,b,from,to,input){
  return l;
 }
 // Recording-bound links must remain tied to the exact floor labels, timestamp window and endpoint terrain.
-function recordedWindowValid(l,a,b){
+// Exact sampled windows, not arbitrary intervals or confirmed passages. Keep in sync with reviewed recording evidence.
+const recordedWindowKeys=new Set([
+ ['unova:relic-castle','RC-A',0,10,'B1F','B2F'],
+ ['unova:relic-castle','RC-A',10,20,'B2F','B3F'],
+ ['unova:relic-castle','RC-B',300,310,'B3F','B4F'],
+ ['unova:relic-castle','RC-B',485,490,'B4F','B5F']
+].map(x=>JSON.stringify(x)));
+function recordedWindowShape(l){
  if(l.recordedWindow===undefined)return l.recordedEndpoints===undefined;
+ return typeof l.recordedWindow==='string'&&recordedWindowKeys.has(l.recordedWindow)&&
+ (l.recordedEndpoints===undefined||Array.isArray(l.recordedEndpoints?.terrain)&&l.recordedEndpoints.terrain.length===2&&l.recordedEndpoints.terrain.every(x=>types.includes(x)))&&!!(l.passage||l.sandDrop);
+}
+function recordedWindowValid(l,a,b){
+ if(!recordedWindowShape(l))return false;
+ if(l.recordedWindow===undefined)return true;
  try{
   const k=JSON.parse(l.recordedWindow),e=l.recordedEndpoints,src=l.passage||l.sandDrop;
   if(!Array.isArray(k)||k.length!==6||k[0]!=='unova:relic-castle'||!['RC-A','RC-B'].includes(k[1])||!Number.isFinite(k[2])||!Number.isFinite(k[3])||k[3]<=k[2]||!a||!b||a.region!=='Unova'||b.region!=='Unova'||a.title!=='Relic Castle'||b.title!==a.title||a.floor!==k[4]||b.floor!==k[5]||!/^B[1-4]F$/.test(k[4])||k[5]!=='B'+(Number(k[4][1])+1)+'F'||!src||src.source!==k[1]||src.first<k[2]||src.last>k[3]||src.stateIndependent!==true||!e||!Array.isArray(e.terrain)||e.terrain.length!==2)return false;
@@ -334,6 +347,6 @@ function applyReviewedTerrain(g,scan,selected,confirmed){
  return validate(next);
 }
 
-return {applyReviewedTerrain,reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+return {recordedWindowShape,applyReviewedTerrain,reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
