@@ -353,4 +353,10 @@ test('replay audit separates versions and discrepancy direction, excluding confl
  const a=row('clip 1',60),b=row('clip 2',20),c=row('clip 3',90),d=row('clip 4',60,{gameVersion:'build 2'}),e=row('clip conflict',60),f=row('clip conflict',65);
  const q=A.battleReplayAudit([a,a,b,c,d,e,f,{...row('clip 5',60),confirmed:false},row('old',60,{companionRulesRevision:'unavailable'})],P);
  assert.equal(q.groups.length,2);assert.equal(q.groups[0].count,3);assert.equal(q.groups[0].overlap,1);assert.equal(q.groups[0].above,1);assert.equal(q.groups[0].below,1);assert.ok(q.groups[0].largestGap>0);assert.equal(q.groups[1].count,1);assert.deepEqual(q.duplicates,[1]);assert.equal(q.excluded.length,4);assert.equal(q.results.length,4);assert.equal(a.values.after,60);
+ const patterns=A.battleDiscrepancyPatterns([a,a,b,row('clip repeat',20),d],P);
+ const g=patterns.patterns.find(x=>x.feature==='move'&&x.gameVersion==='build 1');
+ assert.equal(g.count,3);assert.equal(g.overlap,1);assert.equal(g.above,2);assert.equal(g.signal,'repeated-above');assert.equal(patterns.cohorts.length,2);assert.equal(patterns.audit.duplicates.length,1);
+ assert.equal(patterns.patterns.some(x=>x.gameVersion==='build 2'),false);
+ const plan=A.battleControlPlan(a.context,'attacker item');assert.ok(plan.steps.some(x=>x.includes('no held item')));assert.throws(()=>A.battleControlPlan(a.context,'invalid'));
+
 });
