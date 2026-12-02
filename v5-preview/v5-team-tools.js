@@ -316,6 +316,60 @@ function battleHPObservation({width,before,after,tolerance=2,beforeFull=false,af
  const ownChange=ownBefore!==null&&ownAfter!==null?ownBefore-ownAfter:null;
  return {before:percent(b),after:percent(a),netLossPercent:percent(change),damagePercent:damage?percent(damage):null,damageHP:damage&&maxHP!==null?hpRange(damage):null,ownChange,isolated,notice:'Visual estimate only: uncertainty includes each bar endpoint. Percentages refer to maximum HP, not exact damage. An optional independently known maximum gives approximate HP bounds; never substitute a hypothetical maximum as observed HP. A net change is not attributable to a move unless the same opponent is isolated before and after, with no other damage, healing, switch or animation. Own numeric change is net HP loss, not necessarily a single attack.'};
 }
+// Immutable observation context: imported build, calculated stats, manually reviewed conditions, and unknown opponent data.
+const battleEvidenceStages=['attack','defense','spAttack','spDefense','speed','accuracy','evasion'];
+function battleEvidenceContext(mon,spec,move,opponent,level,P,raw={}){
+ const number=(v,min,max)=>{if(v==null)return null;if(!Number.isInteger(v)||v<min||v>max)throw Error('Invalid battle evidence number');return v};
+ const string=(v,max=120)=>{if(v==null||v==='')return null;if(typeof v!=='string'||v.length>max)throw Error('Invalid battle evidence text');return v.trim()||null};
+ const vector=(v,min,max,n=6)=>{if(v==null)return null;if(!Array.isArray(v)||v.length!==n)throw Error('Invalid battle evidence vector');return v.map(x=>number(x,min,max))};
+ const choice=(v,options)=>{if(v==null||v==='unknown')return null;if(!options.includes(v))throw Error('Invalid battle evidence choice');return v};
+ const stages=v=>Object.fromEntries(battleEvidenceStages.map(k=>[k,number(v?.[k],-6,6)]));
+ if(!mon||mon.species_id!==spec?.id||!list(mon.moves).some(x=>x.move_id===move?.id)||!opponent||!Number.isInteger(level)||level<1||level>100)throw Error('Review individual, move and opponent references');
+ const iv=vector(mon.iv,0,31),ev=vector(mon.ev,0,252);let stats=null;
+ try{stats=P.calculatedStats(spec,{level:mon.level,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}).stats}catch{}
+ const oppIV=vector(raw.opponentIV,0,31),oppEV=vector(raw.opponentEV,0,252),oppStats=vector(raw.opponentStats,1,9999);
+ if(oppEV&&oppEV.reduce((n,x)=>n+(x??0),0)>510)throw Error('Opponent EV total exceeds 510');
+ const statuses=['clear','burn','poison','toxic','paralysis','sleep','freeze'];
+ const attacker={id:mon.object_id,species:spec.id,form:mon.form_id??null,level:mon.level,types:[...list(spec.types)],iv,ev,nature:string(mon.nature_name),calculatedStats:stats,importedAbility:string(mon.ability_name),importedItem:typeof mon.held_item_name==='string'?mon.held_item_name:null,importedAt:string(raw.importedAt),snapshotConfirmed:raw.snapshotConfirmed===true,ability:string(raw.attackerAbility),item:string(raw.attackerItem),status:choice(raw.attackerStatus,statuses),stages:stages(raw.attackerStages),hp:number(raw.attackerHP,1,9999),maxHP:number(raw.attackerMaxHP,1,9999)};
+ const defender={species:opponent.id,types:[...list(opponent.types)],listedLevel:level,observedLevel:number(raw.opponentLevel,1,100),iv:oppIV,ev:oppEV,nature:string(raw.opponentNature),stats:oppStats,ability:string(raw.opponentAbility),item:string(raw.opponentItem),status:choice(raw.opponentStatus,statuses),stages:stages(raw.opponentStages),maxHP:number(raw.opponentMaxHP,1,9999),statSource:string(raw.opponentStatSource,160)};
+ if(attacker.hp!==null&&attacker.maxHP!==null&&attacker.hp>attacker.maxHP)throw Error('Attacker HP exceeds maximum');
+ if(defender.stats?.[0]!=null&&defender.maxHP!==null&&defender.stats[0]!==defender.maxHP)throw Error('Opponent maximum HP conflicts with entered stats');
+ if((oppIV||oppEV||oppStats||defender.nature||defender.maxHP!==null)&&!defender.statSource)throw Error('Identify the independent source for opponent stats or maximum HP');
+ const field={weather:choice(raw.weather,['none','sun','rain','sand','hail','other']),attackerScreen:choice(raw.attackerScreen,['none','reflect','light screen','both','other']),opponentScreen:choice(raw.opponentScreen,['none','reflect','light screen','both','other']),format:choice(raw.format,['singles','doubles']),trickRoom:choice(raw.trickRoom,['yes','no']),otherEffects:string(raw.otherEffects,500),otherEffectsReviewed:raw.otherEffectsReviewed===true};
+ const action={id:move.id,name:move.name,type:move.type,category:move.skill_damage_type,listedPower:move.base_power??null,effectivePower:number(raw.effectivePower,1,1000),hits:number(raw.hits,1,10),critical:choice(raw.critical,['yes','no','mixed']),result:choice(raw.result,['hit','miss','immune','other'])};
+ return {version:1,attacker,defender,field,action,evidence:string(raw.evidence,200),gameVersion:string(raw.gameVersion),battle:string(raw.battle,200),note:string(raw.note,500)};
+}
+function battleEvidenceReview(context,measurement){
+ const q=battleHPObservation(measurement),c=context;
+ if(!c||c.version!==1)return {eligible:false,missing:['Context not recorded (legacy observation)'],observation:q,key:null};
+ const missing=[],need=(v,k)=>{if(v===null||v===undefined||v===false)missing.push(k)};
+ const a=c.attacker,d=c.defender,f=c.field,m=c.action;
+ need(a.snapshotConfirmed,'Attacker snapshot match');need(a.calculatedStats,'Attacker calculated stats');need(a.importedAt,'Attacker import timestamp');
+ for(const [k,v] of Object.entries({ability:a.ability,item:a.item,status:a.status,hp:a.hp,maxHP:a.maxHP}))need(v,'Attacker '+k);
+ for(const [k,v] of Object.entries(a.stages))need(v,'Attacker stage '+k);
+ for(const [k,v] of Object.entries({level:d.observedLevel,ability:d.ability,item:d.item,status:d.status,maxHP:d.maxHP,stats:d.stats,statSource:d.statSource}))need(v,'Opponent '+k);
+ if(d.stats?.some(x=>x===null))missing.push('Incomplete opponent stats');
+ for(const [k,v] of Object.entries(d.stages))need(v,'Opponent stage '+k);
+ for(const [k,v] of Object.entries(f))if(k!=='otherEffects')need(v,'Field '+k);
+ for(const k of ['effectivePower','hits','critical','result'])need(m[k],'Move '+k);
+ need(c.gameVersion,'Game version');need(c.battle,'Battle identity');need(c.evidence,'Evidence reference');
+ if(!q.damagePercent||!measurement.isolated||m.result!=='hit'||!measurement.beforeFull||measurement.afterFainted)missing.push('Require isolated successful hit from full HP without fainting (avoid censored damage)');
+ if(measurement.maxHP!==d.maxHP||measurement.ownBefore!==a.hp)missing.push('Measurement and context HP must agree');
+ const eligible=missing.length===0;
+ // Ignore individual identity, evidence locator and import date only after snapshot validity is confirmed; preserve all combat factors.
+ const {id,importedAt,snapshotConfirmed,...build}=a;
+ const key=eligible?JSON.stringify([c.gameVersion,c.battle,build,d,f,m]):null;
+ return {eligible,missing,observation:q,key};
+}
+function battleEvidenceGroups(rows){
+ if(!Array.isArray(rows)||rows.length>1000)throw Error('Invalid evidence collection');
+ const groups=new Map();let excluded=0;
+ for(const row of rows){let r;try{r=battleEvidenceReview(row.context,row.values)}catch{excluded++;continue}if(!r.eligible){excluded++;continue}
+  const g=groups.get(r.key)||{key:r.key,count:0,intervals:[],evidence:new Set()};
+  if(g.evidence.has(row.context.evidence))continue;g.evidence.add(row.context.evidence);g.count++;g.intervals.push(r.observation.damagePercent);groups.set(r.key,g);
+ }
+ return {excluded,groups:[...groups.values()].map(g=>({count:g.count,observedMin:Math.min(...g.intervals.map(x=>x.min)),observedMax:Math.max(...g.intervals.map(x=>x.max)),key:g.key})),notice:'Comparable observation groups only, not calibrated predictions or guaranteed damage ranges. Duplicate evidence references are not counted twice in a group.'};
+}
 // Post-move accounting uses explicit effect definitions and only damage actually inflicted.
 function leagueAfterAttack({maxHP,currentHP,targetHP,damageMin,damageMax,drain=0,recoil=0,fixedRecoil=0,heldItem='',itemAvailable=false,berryThreshold=50,berryRestore=25,passive=0,incoming=0,includeEndTurn=false,confirmed=false}={}){
  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
@@ -673,6 +727,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
