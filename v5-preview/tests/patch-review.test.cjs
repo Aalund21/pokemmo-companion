@@ -16,3 +16,14 @@ test('reference diff reports changed fields, additions and removals without touc
 test('new Defog acquisition references never infer badge or automatic unlock',()=>{
  for(const region of ['Kanto','Johto','Hoenn','Unova']){const x=H.list(region).find(x=>x.ability==='Defog');assert.ok(x.location);assert.equal(x.badge,null);assert.equal(H.draft(region,'Defog').confirmed,false);assert.equal(H.draft(region,'Defog').acquired,false)}
 });
+
+test('changelog revision identity normalizes post links and avoids duplicate tasks',()=>{
+ const url='https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706',alternate='https://forums.pokemmo.com/index.php?%2Ftopic%2F201822-new-title%2F=&comment=2251706&do=findComment';
+ assert.equal(A.postIdentity(url),A.postIdentity(alternate));assert.equal(A.postIdentity(url),'topic:201822:comment:2251706');assert.equal(A.postIdentity(url.split('#')[0]),'topic:201822');
+ const capture=(state,opts={})=>A.captureRevision(state,{source:url,date:'2026-12-02',version:'review r1',category:'unknown',text:'Move changes\nPower 50\nPower 50',...opts});
+ const first=capture(null);assert.equal(first.changed,true);assert.equal(first.state.patches.length,1);
+ const same=capture(first.state,{source:alternate,text:'  Move   changes \r\nPower 50\nPower 50\n'});assert.equal(same.changed,false);assert.equal(same.state,first.state);
+ const edited=capture(first.state,{source:alternate,version:'review r2',text:'Move changes\nPower 60\nPower 50'});assert.equal(edited.changed,true);assert.deepEqual(edited.delta.added,['Power 60']);assert.deepEqual(edited.delta.removed,['Power 50']);assert.equal(edited.state.revisions.length,1);assert.equal(edited.state.revisions[0].history.length,2);assert.equal(edited.state.patches.length,2);assert.equal(edited.state.currentVersion,null);assert.equal(first.state.patches.length,1);
+ const reordered=A.compareRevisions(['a','b'],['b','a']);assert.equal(reordered.reordered,true);
+ assert.throws(()=>capture(first.state,{text:'changed'}));assert.throws(()=>capture(first.state,{version:'review r3',date:'2026-11-01',text:'changed'}));assert.throws(()=>capture(null,{source:'https://forums.pokemmo.com/'}));assert.throws(()=>capture(null,{text:''}));
+});
