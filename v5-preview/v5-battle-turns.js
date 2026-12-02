@@ -40,7 +40,13 @@ function inspect(report,number,stages,effects,messages,S,E){
  const t=report.groups.find(g=>g.number===number);if(!t)throw Error('Select reviewed turn');
  const w=report.scope,stage=S.reconstruct(stages.filter(x=>x.seconds<t.end),messages,w),effect=E.reconstruct(effects.filter(x=>x.seconds<t.end),w);
  const warnings=[...t.issues];if(stage.issues.length||effect.issues.length)warnings.push('Source reconstruction issues require review');
- for(const side of ['player','opponent'])if(!stage.final[side].label||stage.final[side].label!==effect.state[side].label)warnings.push(side+': independent stage and effect identities differ or are unknown');
+ const latest=(events,predicate)=>events.filter(e=>same(e,w)&&e.seconds<t.end&&predicate(e)).reduce((n,e)=>Math.max(n,e.seconds),-1);
+ for(const side of ['player','opponent']){
+  const stageIdentity=latest(stages,e=>e.side===side&&['checkpoint','switch','gap'].includes(e.kind)),effectIdentity=latest(effects,e=>(e.side===side||e.side==='all')&&['switch','gap'].includes(e.kind));
+  const stageBreak=latest(stages,e=>e.side===side&&['switch','gap'].includes(e.kind));
+  if(!stage.final[side].label||stage.final[side].label!==effect.state[side].label||stageIdentity<effectIdentity||effectIdentity<stageBreak)warnings.push(side+': independent stage and effect identities differ, are unknown or may be stale after a switch/gap');
+ }
+ if(report.issues.length)warnings.push('Turn review contains missing turn numbers or recording gaps; do not assume continuous coverage.');
  if(effect.lastTurn!==null&&effect.lastTurn>t.number)warnings.push('Effect clock exceeds reviewed turn number');
  if(effect.timing.some(x=>x.overdue))warnings.push('Expected expiry reached; verify actual effects');
  return {turn:number,stage:stage.final,effect:effect.state,clock:effect.lastTurn,timing:effect.timing,warnings,notice:'Independent source histories immediately before the end boundary; last-observed values, not a verified complete end-of-turn state. No calculation or progress changes.'};
