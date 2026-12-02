@@ -22,3 +22,23 @@ test('private candidate review requires explicit individually checked cells and 
  assert.throws(()=>L.reviewedSelection(b,{...next,tileGrid:updated},draft,{indices:[0],terrain:'walk',confirmed:true},A,T),/changed/);
  assert.throws(()=>L.reviewedSelection(b,{...next,blob:new Blob(['b'])},draft,{indices:[0],terrain:'walk',confirmed:true},A,T));
 });
+
+test('offset crop preserves original pixels, translates landmarks and starts entirely unknown',()=>{
+ const {m,panel,b}=fixture();Object.assign(m,{owner:'trainer',region:'Kanto',title:'Test',floor:'1F'});
+ Object.assign(panel,{region:'Kanto',area:'Test',file:'test.pdf',page:1,object:2});
+ panel.grid={x:8,y:0,size:16,cols:1,rows:2,labels:['floor','wall']};panel.landmarks=[{x:8,y:0,kind:'door'},{x:24,y:0,kind:'outside'},{x:23,y:31,kind:'item'}];
+ const q=L.cropPlan(b,m,T),blob=new Blob(['crop'],{type:'image/png'}),input={id:'crop',revision:'crop1',confirmed:true,note:'observed boundaries',sha256:'1'.repeat(64)};
+ assert.deepEqual(q.bounds,[8,0,16,32]);
+ assert.throws(()=>L.cropRecord(b,m,q,{...input,confirmed:false},blob,T));
+ assert.throws(()=>L.cropRecord(b,m,{...q,key:'stale'},input,blob,T));
+ const next=L.cropRecord(b,m,q,input,blob,T);
+ assert.deepEqual(next.tileGrid.cells,['unknown','unknown']);assert.equal(m.tileGrid,undefined);
+ assert.deepEqual([next.width,next.height],[16,32]);assert.deepEqual(next.markers,[]);
+ const p=L.croppedPanel({panels:[panel]},next);
+ assert.deepEqual(p.landmarks,[{x:0,y:0,kind:'door'},{x:15,y:31,kind:'item'}]);
+ assert.equal(L.croppedPanel({panels:[panel,panel]},next),null);
+ assert.equal(L.croppedPanel({panels:[panel]},{...next,width:17}),null);
+ const cb={id:next.id,blob,panel:p},i={left:0,top:0,right:0,bottom:1,label:'floor'},d={input:i,selection:L.candidateSelection(cb,next,i,A,T)};
+ assert.deepEqual(L.reviewedSelection(cb,next,d,{indices:[0],terrain:'walk',confirmed:true},A,T).cells,['walk','unknown']);
+ assert.equal(L.reviewable(cb,{...next,tileGrid:{...next.tileGrid,revision:'new'}},A,T),null);
+});
