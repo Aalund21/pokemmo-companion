@@ -27,3 +27,11 @@ test('changelog revision identity normalizes post links and avoids duplicate tas
  const reordered=A.compareRevisions(['a','b'],['b','a']);assert.equal(reordered.reordered,true);
  assert.throws(()=>capture(first.state,{text:'changed'}));assert.throws(()=>capture(first.state,{version:'review r3',date:'2026-11-01',text:'changed'}));assert.throws(()=>capture(null,{source:'https://forums.pokemmo.com/'}));assert.throws(()=>capture(null,{text:''}));
 });
+
+test('reference changes route to multiple affected systems and queue tasks idempotently',()=>{
+ const q={before:'old',after:'new',changes:[{kind:'moves',id:1,name:'Hit',change:'modified',fields:['base_power']},{kind:'species',id:2,name:'Mon',change:'modified',fields:['locations','stats']},{kind:'items',id:3,name:'Berry',change:'modified',fields:['desc']}]};
+ const impacts=A.referenceImpact(q),by=Object.fromEntries(impacts.map(x=>[x.category,x.count]));
+ assert.equal(by.combat,3);assert.equal(by.encounters,1);assert.equal(by.species,1);assert.equal(by.economy,1);assert.equal(by.farming,1);assert.equal(by.story,1);assert.equal(by.timers,1);
+ const input={source:A.initialChanges[0].source,date:'2026-12-02'},first=A.queueReferenceImpact(null,q,input);assert.equal(first.added,7);assert.equal(first.state.patches.length,7);assert.equal(first.state.currentVersion,null);assert.equal(A.queueReferenceImpact(first.state,q,input).added,0);
+ assert.throws(()=>A.referenceImpact({changes:[{kind:'unknown',id:1,change:'added',fields:[]}]}));
+});
