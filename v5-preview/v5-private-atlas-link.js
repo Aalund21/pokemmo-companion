@@ -100,7 +100,7 @@ function cropRecord(binding,map,preview,input,blob,T){
  const q=cropPlan(binding,map,T);
  if(q.key!==preview?.key||input.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>200||typeof input.id!=='string'||!input.id||typeof input.revision!=='string'||!input.revision||input.id===map.id||!(blob instanceof Blob)||blob.type!=='image/png'||!blob.size||!/^[a-f0-9]{64}$/.test(input.sha256))throw Error('Confirm exact crop alignment and record evidence');
  const panel=current(binding,map);
- return {id:input.id,owner:map.owner,region:map.region,title:map.title,floor:((map.floor||'').slice(0,90)+' · cropped section').trim(),source:'Private cropped section · '+panel.sha256+' · pixels '+q.bounds.join(', ')+' · '+input.note.trim(),width:q.width,height:q.height,blob,markers:[],path:[],tileGrid:{...T.create(q.cols,q.rows),revision:input.revision},privateCrop:{key:q.key,sourceSha:panel.sha256,sha256:input.sha256,bounds:q.bounds,cols:q.cols,rows:q.rows,size:q.size,revision:input.revision}};
+ return {id:input.id,owner:map.owner,region:map.region,title:map.title,floor:((map.floor||'').slice(0,90)+' · cropped section').trim(),source:'Private cropped section · '+panel.sha256+' · pixels '+q.bounds.join(', ')+' · '+input.note.trim(),width:q.width,height:q.height,blob,markers:[],path:[],tileGrid:{...T.create(q.cols,q.rows),revision:input.revision},privateCrop:{sourceFloor:map.floor||'',key:q.key,sourceSha:panel.sha256,sha256:input.sha256,bounds:q.bounds,cols:q.cols,rows:q.rows,size:q.size,revision:input.revision}};
 }
 function croppedPanel(data,map){
  const z=map.privateCrop;if(!z||!data?.panels)return null;
