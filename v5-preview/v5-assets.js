@@ -14,13 +14,16 @@ async function unzipAssets(buffer){const bytes=new Uint8Array(buffer),dv=new Dat
 
 function storyNorm(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()}
 function storyQuery(v){const q=storyNorm(v);if(q.length<3||q.length>160)throw Error('Enter 3–160 characters of dialogue or an exact raw string ID');return q}
-function storyMatch(row,query){const q=storyQuery(query),text=storyNorm(row.text),key=storyNorm(row.key);if(q===key)return 'Exact raw ID';if(q===text)return 'Exact dialogue';const i=text.indexOf(q);if(i<0)return null;for(let n=i;n>=0;n=text.indexOf(q,n+1)){const before=text[n-1]||'',after=text[n+q.length]||'';if(!/[\p{L}\p{N}]/u.test(before)&&!/[\p{L}\p{N}]/u.test(after))return 'Dialogue phrase'}return null}
-function storySearch(rows,query,limit=200){storyQuery(query);if(!Array.isArray(rows)||!Number.isInteger(limit)||limit<1||limit>1000)throw Error('Invalid story search');const matches=[];let total=0;for(const row of rows){const match=storyMatch(row,query);if(!match)continue;total++;if(matches.length<limit)matches.push({...row,match})}return {matches,total,truncated:total>matches.length}}
+function storyMatch(row,q){const text=storyNorm(row.text),key=storyNorm(row.key);if(q===key)return 'Exact raw ID';if(q===text)return 'Exact dialogue';const i=text.indexOf(q);if(i<0)return null;for(let n=i;n>=0;n=text.indexOf(q,n+1)){const before=text[n-1]||'',after=text[n+q.length]||'';if(!/[\p{L}\p{N}]/u.test(before)&&!/[\p{L}\p{N}]/u.test(after))return 'Dialogue phrase'}return null}
+function storySearch(rows,query,limit=200){const q=storyQuery(query);if(!Array.isArray(rows)||!Number.isInteger(limit)||limit<1||limit>1000)throw Error('Invalid story search');const matches=[];let total=0;for(const row of rows){const match=storyMatch(row,q);if(!match)continue;total++;if(matches.length<limit)matches.push({...row,match})}return {matches,total,truncated:total>matches.length}}
+function storyFingerprint(text){let h=2166136261;const s=String(text??'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return s.length+':'+(h>>>0).toString(16).padStart(8,'0')}
+function storyLinkStatus(link,rows){if(!Array.isArray(rows))return 'Source unavailable';const row=rows[link.ordinal];if(!row||row.key!==link.key)return 'String position or ID changed';if(!link.fingerprint)return 'Source content not previously checked';return storyFingerprint(row.text)===link.fingerprint?'Source matches saved reference':'Dialogue changed — review again'}
+
 function storyAssociation(route,trainer,row,evidence,confirmed){
  if(!route?.id||trainer&&(!trainer.id||!route.trainers?.some(t=>t.id===trainer.id))||rules.pathKind(row?.path)!=='xml'||typeof row.key!=='string'||row.key==='Unknown ID'||row.key.length>200||!Number.isSafeInteger(row.ordinal)||row.ordinal<0||typeof evidence!=='string'||!evidence.trim()||evidence.length>300||confirmed!==true)throw Error('Choose an existing string and confirm the observed association');
- return {routeId:route.id,trainerId:trainer?.id??null,path:row.path,key:row.key,ordinal:row.ordinal,evidence:evidence.trim(),status:'Reviewed dialogue association only'};
+ return {routeId:route.id,trainerId:trainer?.id??null,path:row.path,key:row.key,ordinal:row.ordinal,fingerprint:storyFingerprint(row.text),evidence:evidence.trim(),status:'Reviewed dialogue association only'};
 }
 
-return {...rules,unzipAssets,storySearch,storyAssociation};
+return {...rules,unzipAssets,storySearch,storyAssociation,storyLinkStatus};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Assets;
