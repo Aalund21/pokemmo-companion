@@ -333,3 +333,14 @@ test('battle mechanics revision is immutable and shared by review, damage and po
  const q=A.leagueAfterAttack({maxHP:160,currentHP:100,targetHP:100,damageMin:10,damageMax:10,heldItem:'life orb',itemAvailable:true,confirmed:true});assert.equal(q.remaining.min,100-Math.floor(160/R.items.lifeOrbRecoilDivisor));
  const leftover=A.leagueAfterAttack({maxHP:160,currentHP:100,targetHP:100,damageMin:10,damageMax:10,heldItem:'leftovers',itemAvailable:true,includeEndTurn:true,confirmed:true});assert.equal(leftover.remaining.min,100+Math.floor(160/R.items.leftoversDivisor));
 });
+
+test('historical evidence replay uses captured defender stats and rejects unsupported or unversioned observations',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stages={attack:0,defense:0,spAttack:0,spDefense:0,speed:0,accuracy:0,evasion:0};
+ const c={version:1,companionRulesRevision:A.battleRulesRevision,gameVersion:'historical build',battle:'test',evidence:'clip',attacker:{snapshotConfirmed:true,importedAt:'2026-12-01',species:1,form:0,types:['WATER'],level:50,calculatedStats:[150,100,100,100,100,100],ability:'none',item:'none',status:'clear',hp:150,maxHP:150,stages},defender:{species:2,types:['FIRE'],observedLevel:50,ability:'none',item:'none',status:'clear',maxHP:200,stats:[200,100,100,100,100,100],statSource:'known partner stats',stages},field:{weather:'none',attackerScreen:'none',opponentScreen:'none',format:'singles',trickRoom:'no',otherEffects:null,otherEffectsReviewed:true},action:{id:1,name:'Hit',type:'WATER',category:'Physical',effectivePower:60,hits:1,critical:'no',result:'hit'}};
+ const v={width:100,before:100,after:60,tolerance:2,beforeFull:true,isolated:true,maxHP:200,ownBefore:150,ownAfter:150};
+ const run=(ctx=c,values=v,confirmed=true)=>A.battleEvidenceReplay(ctx,values,P,{confirmed});
+ const q=run(),expected=P.damagePreview({level:50,power:60,attack:100,defense:100,hp:200,stab:1.5,type:2});
+ assert.equal(q.eligible,true);assert.equal(q.predicted.min,expected.minPercent);assert.equal(q.predicted.max,expected.maxPercent);assert.equal(q.overlap,true);
+ const tougher=run({...c,defender:{...c.defender,stats:[200,100,200,100,100,100]}});assert.ok(tougher.predicted.max<q.predicted.max);assert.equal(tougher.overlap,false);assert.ok(tougher.gap>0);
+ assert.equal(run({...c,companionRulesRevision:'old'}).eligible,false);assert.equal(run(c,v,false).eligible,false);assert.equal(run({...c,defender:{...c.defender,item:'Eviolite'}}).eligible,false);assert.equal(run({...c,action:{...c.action,hits:2}}).eligible,false);assert.equal(run(c,{...v,after:0,afterFainted:true}).eligible,false);
+});
