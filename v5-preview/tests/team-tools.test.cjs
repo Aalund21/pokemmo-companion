@@ -111,3 +111,17 @@ test('league roster lock preserves identities after reimport, rejects missing or
  const powerless=A.leagueTeam(stages,'',[{...mon('old',21),moves:[]}],species,moves,P,{cap:30,fixedIds:lock.ids});
  assert.equal(powerless.members.length,1);assert.equal(powerless.neutralOrBetter,0);
 });
+
+test('league finite PP items restore known capacity only between completed battles and respect remaining stock',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,stats:{hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80}}],records=[{object_id:'a',species_id:1,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1}]}],moves=[{id:1,base_pp:2}],members=[{id:'a',name:'A'}],hit={id:1,name:'Hit',type:2},o={name:'Enemy',options:[{id:'a',incoming:1,move:hit,hits:[hit]}]},team={members,battles:[{id:'1',name:'First',rows:[o]},{id:'2',name:'Second',rows:[o]},{id:'3',name:'Third',rows:[o]}]},key=JSON.stringify(['a',1]);
+ const opts={damagePercent:0,uses:2,recovery:'items',ppAmount:10,ppStock:2};
+ const q=A.leagueResourceRoute(team,records,species,moves,P,opts);assert.equal(q.complete,true);assert.equal(q.ppItems,2);assert.equal(q.ppRemaining,0);assert.equal(q.stages[0].end[0].pp[0][1],2);assert.equal(q.stages[2].recovered.length,0);
+ const scarce=A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppStock:1});assert.equal(scarce.complete,false);assert.equal(scarce.ppItems,1);assert.equal(scarce.stages[2].incomplete,true);
+ const blocked=A.leagueResourceRoute(team,records,species,moves,P,{...opts,currentPP:{[key]:0}});assert.equal(blocked.stages.length,1);assert.equal(blocked.ppItems,0);assert.equal(blocked.stages[0].recovered.length,0);
+ const max=A.leagueResourceRoute(team,records,species,moves,P,{...opts,maximumPP:{[key]:4},currentPP:{[key]:2}});assert.equal(max.complete,true);
+ const unknown=A.leagueResourceRoute(team,records,species,[],P,{...opts,currentPP:{[key]:2}});assert.equal(unknown.complete,false);assert.equal(unknown.ppItems,0);
+ const noStock=A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppStock:null});assert.equal(noStock.complete,false);assert.equal(noStock.ppItems,0);
+ const full=A.leagueResourceRoute(team,records,species,moves,P,{...opts,recovery:'full'});assert.equal(full.ppItems,0);assert.equal(full.complete,true);
+ assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{...opts,maximumPP:{[key]:4},currentPP:{[key]:5}}));
+ assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppAmount:0}));
+});
