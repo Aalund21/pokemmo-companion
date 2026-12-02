@@ -61,7 +61,7 @@ function lines(panel){
 function reviewable(binding,map,A,T){
  const panel=current(binding,map),c=calibration(panel);
  if(!panel||!c.full||!map.tileGrid)return null;
- const v=A.validateVisualCalibration(map,T),g=T.validate(map.tileGrid);
+ const g=T.validate(map.tileGrid),z=map.privateCrop,v=z?{current:z.revision===g.revision&&z.sha256===panel.sha256&&z.cols===g.cols&&z.rows===g.rows&&z.size===c.size}:A.validateVisualCalibration(map,T);
  if(!v?.current||g.cols!==c.cols||g.rows!==c.rows)return null;
  return {panel,g,c};
 }
@@ -73,7 +73,7 @@ function candidateSelection(binding,map,input,A,T){
  const indices=[];let known=0;
  for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++){const i=r*g.cols+c;if(panel.grid.labels[i]!==label)continue;if(g.cells[i]==='unknown')indices.push(i);else known++}
  if(!indices.length)throw Error('No matching unknown tiles in this rectangle');
- return {indices,known,label,key:JSON.stringify([map.id,map.visualReference.key,panel.sha256,g.revision,left,top,right,bottom,label,indices])};
+ return {indices,known,label,key:JSON.stringify([map.id,map.visualReference?.key||map.privateCrop?.key,panel.sha256,g.revision,left,top,right,bottom,label,indices])};
 }
 // Candidate labels describe appearance only. Explicitly review every selected tile
 // against gameplay evidence; never infer a navigation type from the visual label.
@@ -86,5 +86,29 @@ function reviewedSelection(binding,map,draft,input,A,T){
  const candidates=input.indices.map(i=>({col:i%g.cols,row:Math.floor(i/g.cols),label:input.terrain}));
  return T.applyReviewedTerrain(g,{candidates},candidates.map((_,i)=>i),true);
 }
-const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+// An offset grid may become a separate cropped map, never a stretched parent grid.
+function cropPlan(binding,map,T){
+ const p=current(binding,map),c=calibration(p);
+ if(!p||!p.grid||c.full)throw Error('Choose a checksum-matched offset source grid');
+ const width=c.cols*c.size,height=c.rows*c.size;
+ if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||c.x<0||c.y<0||c.x+width>map.width||c.y+height>map.height||c.size<2)throw Error('Invalid crop bounds');
+ T.create(c.cols,c.rows);
+ const bounds=[c.x,c.y,width,height],key=JSON.stringify([p.sha256,...bounds,c.cols,c.rows,c.size]);
+ return {key,bounds,cols:c.cols,rows:c.rows,size:c.size,width,height};
+}
+function cropRecord(binding,map,preview,input,blob,T){
+ const q=cropPlan(binding,map,T);
+ if(q.key!==preview?.key||input.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>200||typeof input.id!=='string'||!input.id||typeof input.revision!=='string'||!input.revision||input.id===map.id||!(blob instanceof Blob)||blob.type!=='image/png'||!blob.size||!/^[a-f0-9]{64}$/.test(input.sha256))throw Error('Confirm exact crop alignment and record evidence');
+ const panel=current(binding,map);
+ return {id:input.id,owner:map.owner,region:map.region,title:map.title,floor:((map.floor||'').slice(0,90)+' · cropped section').trim(),source:'Private cropped section · '+panel.sha256+' · pixels '+q.bounds.join(', ')+' · '+input.note.trim(),width:q.width,height:q.height,blob,markers:[],path:[],tileGrid:{...T.create(q.cols,q.rows),revision:input.revision},privateCrop:{key:q.key,sourceSha:panel.sha256,sha256:input.sha256,bounds:q.bounds,cols:q.cols,rows:q.rows,size:q.size,revision:input.revision}};
+}
+function croppedPanel(data,map){
+ const z=map.privateCrop;if(!z||!data?.panels)return null;
+ const found=data.panels.filter(p=>p.sha256===z.sourceSha&&p.region===map.region&&p.area===map.title&&p.grid&&JSON.stringify([p.sha256,p.grid.x,p.grid.y,p.grid.cols*p.grid.size,p.grid.rows*p.grid.size,p.grid.cols,p.grid.rows,p.grid.size])===z.key);
+ if(found.length!==1)return null;
+ const p=found[0],g=p.grid,[x,y,w,h]=z.bounds;
+ if(JSON.stringify(z.bounds)!==JSON.stringify([g.x,g.y,g.cols*g.size,g.rows*g.size])||map.width!==w||map.height!==h||z.cols!==g.cols||z.rows!==g.rows||z.size!==g.size)return null;
+ return {...p,width:w,height:h,sha256:z.sha256,grid:{...g,x:0,y:0},landmarks:p.landmarks.filter(l=>l.x>=x&&l.x<x+w&&l.y>=y&&l.y<y+h).map(l=>({...l,x:l.x-x,y:l.y-y})),sections:[]};
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
