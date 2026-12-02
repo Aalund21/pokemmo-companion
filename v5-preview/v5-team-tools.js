@@ -143,6 +143,32 @@ function suggestCounterTeam(review,{size=6,partyOnly=false,resilience=false,fixe
  });
  return {members:chosen.map(({matches,...p})=>({...p,moveIds:[...new Set([...matches.values()].flatMap(x=>x.hits.map(h=>h.id)))].slice(0,4)})),rows,score:current,superEffective:rows.filter(x=>x.status==='Super-effective known move').length,neutralOrBetter:rows.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,unresolved:rows.filter(x=>x.status==='Opponent unresolved').length,considered:pool.size,partyOnly,cap:review.cap,notice:'Greedy coverage suggestion over a bounded candidate shortlist, not an exhaustive optimal team. Party-only mode filters before ranking. One individual can cover multiple opponents; no automatic leveling, moves, purchases or team changes. Unresolved and resisted-only opponents remain visible.'};
 }
+// Held gear is a review of the imported snapshot, not a combat simulation.
+function leagueHeldReview(team,records,species,moves,items,goals,P,{selected={},stock=[],startStage=0}={}){
+ if(!Array.isArray(team?.members)||team.members.length>6||!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length)throw Error('Invalid held-item review');
+ const by=new Map(records.map(p=>[p.object_id,p])),specs=new Map(species.map(p=>[p.id,p])),catalog=new Map(items.map(x=>[x.id,x])),moveBy=new Map(moves.map(m=>[m.id,m])),nameIndex=new Map();
+ for(const item of items){const key=norm(item.name);nameIndex.set(key,[...(nameIndex.get(key)||[]),item])}
+ const resolve=name=>{const rows=nameIndex.get(norm(name))||[];return rows.length===1?rows[0]:null};
+ const rows=[],targets=new Map(),warnings=[];
+ for(const p of team.members){
+  const mon=by.get(p.id),spec=specs.get(mon?.species_id);if(!mon||!spec)throw Error('Locked individual reference missing');
+  const known=list(mon.moves).map(x=>moveBy.get(x.move_id)).filter(Boolean),physical=known.filter(m=>m.skill_damage_type==='Physical'&&m.base_power>0).length,special=known.filter(m=>m.skill_damage_type==='Special'&&m.base_power>0).length;
+  const roles=goals.filter(g=>g.objectId===p.id&&g.speciesId===mon.species_id),role=physical&&special?'mixed':physical?'physical':special?'special':'defensive';
+  const gear=P.gearSuggestions(spec,{bulky:role==='defensive',mixed:role==='mixed',physical:role==='physical'},items,stock);
+  const primary=team.battles.slice(startStage).flatMap(b=>b.rows).filter(o=>o.options[0]?.id===p.id),superEffective=primary.filter(o=>o.options[0].move.type>1).length;
+  const current=typeof mon.held_item_name==='string'?mon.held_item_name.trim():null,currentRef=current?resolve(current):null;
+  const candidates=new Map();
+  for(const g of gear.rows)candidates.set(g.id,{...g,source:'Known move category'});
+  for(const goal of roles){if(!goal.heldItem)continue;const item=resolve(goal.heldItem);if(item)candidates.set(item.id,{id:item.id,name:item.name,reason:'Saved individual build target; verify role and acquisition',source:'Saved build'});else warnings.push(p.name+': saved held-item target missing or ambiguous')}
+  if(currentRef&&!candidates.has(currentRef.id))candidates.set(currentRef.id,{id:currentRef.id,name:currentRef.name,reason:'Already equipped in imported snapshot',source:'Current held item'});
+  const selection=Object.hasOwn(selected,p.id)?selected[p.id]:null;
+  if(selection!==null&&(!Number.isInteger(selection)||!candidates.has(selection)||!catalog.has(selection)))throw Error('Held item choice no longer available; review current recommendations');
+  const chosen=selection===null?null:candidates.get(selection),equipped=chosen&&currentRef?.id===chosen.id,unknown=current===null||!!current&&!currentRef;
+  if(chosen&&!equipped){const r=targets.get(chosen.id)||{id:chosen.id,name:chosen.name,needed:0,unknown:0,individuals:[]};r.individuals.push(p.id);if(unknown)r.unknown++;else r.needed++;targets.set(chosen.id,r)}
+  rows.push({id:p.id,name:p.name,level:p.level,role,current,currentKnown:!unknown,ability:typeof mon.ability_name==='string'?mon.ability_name:null,primary:primary.length,superEffective,candidates:[...candidates.values()].sort((a,b)=>Number(b.id===currentRef?.id)-Number(a.id===currentRef?.id)||Number(b.source==='Saved build')-Number(a.source==='Saved build')||Number(b.name==='Expert Belt'&&superEffective>0)-Number(a.name==='Expert Belt'&&superEffective>0)||a.name.localeCompare(b.name)),selected:selection,equipped:!!equipped});
+ }
+ return {rows,targets:[...targets.values()],warnings,notice:'Held-item candidates use current damaging move categories and saved build targets. Effects are qualitative reference hints only. No automatic equipping, item consumption, battle damage, ability effects, or inventory transfers are modeled. Unknown held items are not counted as definite purchases; each selected individual requires its own item unless already equipped.'};
+}
 // First-clear league itinerary. Names refer to existing source records; missing stages stay explicit.
 const leagueRuns={
  Kanto:{area:'kanto:indigo-plateau',battles:['Elite Four Lorelei','Elite Four Bruno','Elite Four Agatha','Elite Four Lance','Champion Gary']},
@@ -441,6 +467,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
