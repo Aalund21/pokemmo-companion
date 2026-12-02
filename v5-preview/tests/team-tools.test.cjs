@@ -284,3 +284,15 @@ test('multi-hit and variable-power scenarios retain individual power factors and
  const immune=run({}, {opponentAbility:'Water Absorb'});assert.equal(immune.scenarios[3].damageMax,0);assert.equal(immune.scenarios[3].remainingMin,immune.targetHP);
  assert.throws(()=>run({powers:[0]}));assert.throws(()=>run({powers:[25],minHits:2}));assert.throws(()=>run({mode:'variable',minHits:2}));assert.throws(()=>run({targetHP:9999}));assert.throws(()=>run({confirmed:false}));
 });
+
+test('post-attack HP accounting caps inflicted damage and finds nonmonotonic berry recovery bounds',()=>{
+ const assert=require('node:assert/strict'),run=o=>A.leagueAfterAttack({maxHP:100,currentHP:70,targetHP:100,damageMin:20,damageMax:60,confirmed:true,...o});
+ const berry=run({recoil:50,heldItem:'healing berry',itemAvailable:true});assert.deepEqual(berry.remaining,{min:51,max:75});assert.equal(berry.consumed,'possible');assert.ok(berry.examples.some(x=>x.damage===40&&x.hp===75));
+ const drain=run({targetHP:10,drain:50});assert.deepEqual(drain.damage,{min:10,max:10});assert.deepEqual(drain.remaining,{min:75,max:75});
+ const capped=run({currentHP:98,drain:50});assert.deepEqual(capped.remaining,{min:100,max:100});
+ const faint=run({currentHP:10,recoil:100,heldItem:'healing berry',itemAvailable:true,includeEndTurn:true,passive:100});assert.equal(faint.faint,'all');assert.equal(faint.consumed,'never');assert.deepEqual(faint.remaining,{min:0,max:0});
+ const orb=run({heldItem:'life orb',itemAvailable:true});assert.deepEqual(orb.remaining,{min:60,max:60});
+ const immune=run({damageMin:0,damageMax:0,heldItem:'life orb',itemAvailable:true});assert.deepEqual(immune.remaining,{min:70,max:70});
+ const response=run({targetHP:40,includeEndTurn:true,incoming:30,heldItem:'leftovers',itemAvailable:true});assert.deepEqual(response.remaining,{min:46,max:76});
+ assert.throws(()=>run({drain:50,recoil:50}));assert.throws(()=>run({heldItem:'leftovers',passive:6}));assert.throws(()=>run({confirmed:false}));assert.throws(()=>run({currentHP:101}));assert.throws(()=>run({damageMax:19}));
+});
