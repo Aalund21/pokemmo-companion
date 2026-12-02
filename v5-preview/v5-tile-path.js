@@ -110,6 +110,7 @@ function passageValid(l,a,b){
  const allowed=p.type.startsWith('Stairs')?['Stairs']:p.type.startsWith('Ladder')?['Ladder']:['Entrance','Exit','Portal','Stairs','Ladder'];
  if(!allowed.includes(l.from?.kind)||!allowed.includes(l.to?.kind))return false;
  if(p.place!==undefined&&(typeof p.place!=='string'||!p.place.trim()||p.place.length>120))return false;
+ if(p.recordingKey!==undefined){try{const k=JSON.parse(p.recordingKey);if(!Array.isArray(k)||k.length!==3||k[0]!==p.source||!k.every((x,i)=>typeof x==='string'&&x.trim()&&x.length<=(i===0?120:500))||JSON.stringify(k)!==p.recordingKey)return false}catch{return false}}
  return true;
 }
 function reviewedPassage(a,b,from,to,input){
