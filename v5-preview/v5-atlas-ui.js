@@ -355,8 +355,14 @@ function privateReviewSelected(m){
   if(pending.length>100)body+='<p>Showing first 100 pending candidates; remaining candidates become available as reviews are saved.</p>';
   body+=rows.filter(x=>x.status!=='Review interaction').slice(0,100).map(x=>'<p>'+esc((x.index+1)+'. '+x.kind+' · '+x.status)+(x.markerIndex!==null?' <button type="button" data-atlas-marker-open="'+esc(JSON.stringify([m.id,x.markerIndex]))+'">Locate</button>':'')+'</p>').join('')+'</details>';
  }
- body+=privateTerrainEvidencePanel(m);
+ body+=privateEndpointPanel(m)+privateTerrainEvidencePanel(m);
  return details('Private reconstruction candidates',body,'v5atlas-private-candidates');
+}
+function privateEndpointPanel(m){
+ let rows;try{rows=V5PrivateAtlasLink.landmarkEndpointRows(m,A,T)}catch(e){return '<p>'+esc(e.message)+'</p>'}
+ if(!rows.length)return '';
+ const pending=rows.filter(x=>x.status==='Review transition endpoint');
+ return details('Reviewed landmark transition endpoints','<p>Confirm the actual departure or arrival tile, not merely a nearby interaction point. This creates a marked endpoint for the existing passage tool, not a connection or reverse warp. Existing transitions are protected.</p>'+rows.slice(0,100).map(x=>'<p>'+esc(x.label+' · C'+(x.col+1)+' R'+(x.row+1)+' · '+x.status)+'</p>').join('')+(pending.length?fA('privateEndpointApply',select('key','Reviewed landmark',pending.slice(0,100).map(x=>[x.key,x.label+' · '+(x.col+1)+','+(x.row+1)]),pending[0].key)+select('kind','Actual transition type',['Entrance','Exit','Stairs','Ladder','Portal'],'Entrance')+field('note','Observed transition evidence / recording timestamp','','text','required maxlength="300"')+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed this exact interaction tile is the actual transition endpoint</label>','Create reviewed endpoint'):'')+'<p>Use Save reviewed building / floor passage in cross-map navigation to connect the endpoint to a separately reviewed destination.</p>','v5atlas-private-endpoints')
 }
 function privateTerrainEvidencePanel(m){
  let audit;try{audit=A.privateTerrainAudit(m,T)}catch(e){return '<p>'+esc(e.message)+'</p>'}
@@ -890,7 +896,10 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  const input={left:Number(f.left)-1,top:Number(f.top)-1,right:Number(f.right)-1,bottom:Number(f.bottom)-1,label:f.label};
  const selection=V5PrivateAtlasLink.candidateSelection(privateReviewBinding.binding,m,input,A,T);
  privateCandidateDraft={owner:name,map:m,selection,input};u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'});return
-  }else if(k==='privateLandmarkApply'){
+  }else if(k==='privateEndpointApply'){
+ const m=selected();if(!m||owner!==name)throw Error('Open the current landmark map');
+ const next=V5PrivateAtlasLink.promoteEndpoint(m,{...f,confirmed:f.confirmed===true},A,T);u.mode='none';await store(next);return
+ }else if(k==='privateLandmarkApply'){
  const m=selected(),b=privateReviewBinding;if(!m||b?.owner!==name||owner!==name)throw Error('Check exact source first');
  const next=V5PrivateAtlasLink.promoteLandmark(b.binding,m,{...f,col:Number(f.col)-1,row:Number(f.row)-1,confirmed:f.confirmed===true},A,T);
  u.mode='none';await store(next);return
