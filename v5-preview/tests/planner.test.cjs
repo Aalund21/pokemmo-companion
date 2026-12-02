@@ -116,3 +116,12 @@ test('build item requests require explicit exact TM selection and remove learned
  const equipped={...mon,moves:[{move_id:7},{move_id:8}],held_item_name:'Choice item'};assert.deepEqual(A.buildItemNeeds(next,equipped,spec,moves,items).needs,[]);
  const req=S.snapshot(S.buildGoalSource(next),'Build',r.needs,items),review=x=>A.buildItemNeeds(x,equipped,spec,moves,items);assert.deepEqual(S.liveBuildRequests([req],[next],review,items).requests[0].needs,[]);assert.equal(S.liveBuildRequests([req],[next],review,items,new Set(['a'])).requests.length,0);
 });
+
+test('party readiness uses manual regional cap, excludes PC-only and flags consumed or above-cap members',()=>{
+ const spec={id:1,name:'A',stats:{hp:80,attack:100,defense:80,sp_attack:50,sp_defense:80,speed:80},types:['WATER'],moves:[{id:1,type:'level',level:5}],abilities:[]};
+ const move={id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:80,base_accuracy:100};
+ const mon=(id,extra={})=>({object_id:id,species_id:1,species_name:'A',form_id:0,level:20,location:'party',iv:[10,10,10,10,10,10],ev:[0,0,0,0,0,0],nature_name:'Hardy',moves:[{move_id:1}],...extra});
+ const roster=[mon('a'),mon('b',{level:50}),mon('c'),mon('d',{location:'pc'}),mon('e',{location:'pc',locations:['pc','party']})];
+ const q=api.partyReadiness(roster,[spec],[move],{cap:30,region:'Unova',consumedIds:['c'],protectedIds:['a']});
+ eq(q.rows.length,4);eq(q.within,2);eq(q.above,1);eq(q.rows[0].protected,true);eq(q.rows[0].knownMoves[0].name,'Hit');ok(q.rows[0].targetEV);eq(q.rows[2].status,'Recorded as consumed — refresh snapshot');eq(api.partyReadiness([mon('a')],[spec],[move]).rows[0].status,'Confirm current obedience cap');
+});
