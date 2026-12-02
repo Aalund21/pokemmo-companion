@@ -17,3 +17,14 @@ test('recording-bound sand trap drop preserves the translated trigger and exact 
  const l=T.reviewedSandDrop(a,n,{col:0,row:1},{col:0,row:0},{confirmed:true,stateIndependent:true,source:'RC-A',note:'Synthetic trap evidence',first:1,last:3,direction:'east',trap:{col:1,row:1}});l.recordedWindow=JSON.stringify(['unova:relic-castle','RC-A',0,10,'B1F','B2F']);l.recordedEndpoints={terrain:['walk','walk']};
  const r=A.expansionConnectionReview(d,maps,[l],T)[0];assert.equal(r.status,'Ready for review');assert.deepEqual(r.candidate.sandDrop.trap,{col:2,row:1});assert.equal(r.candidate.recordedWindow,l.recordedWindow);assert.equal(T.sectionLinkValid(r.candidate,d,n),true);assert.notEqual(A.expansionConnectionReview(d,maps,[{...l,recordedWindow:JSON.stringify(['unova:relic-castle','RC-A',10,20,'B2F','B3F'])}],T)[0].status,'Ready for review');
 });
+
+
+test('external same-floor section continuation recovers signed offsets in either original direction',()=>{
+ const {a,d,n,maps}=fixture();n.floor='1F';const l={from:T.portalRef(a,{col:0,row:1}),to:T.portalRef(n,{col:0,row:0}),requires:[],section:{dx:0,dy:1,note:'Reviewed common physical tile'}};
+ assert.equal(T.sectionLinkValid(l,a,n),true);const r=A.expansionConnectionReview(d,maps,[l],T)[0];assert.equal(r.status,'Ready for review');assert.deepEqual(r.candidate.section,{dx:1,dy:1,note:l.section.note});assert.equal(T.sectionLinkValid(r.candidate,d,n),true);const out=A.applyExpansionConnections(d,maps,[l],[r.key],true,T);assert.equal(T.multiFind(maps,out,{mapId:d.id,col:0,row:0},{mapId:n.id,col:1,row:1}).status,'Connected');assert.notEqual(T.multiFind(maps,out,{mapId:n.id,col:1,row:1},{mapId:d.id,col:0,row:0}).status,'Connected');
+ const rev={from:l.to,to:l.from,requires:[],section:{dx:0,dy:-1,note:l.section.note}},rr=A.expansionConnectionReview(d,maps,[rev],T)[0];assert.equal(rr.status,'Ready for review');assert.equal(rr.candidate.section.dx,-1);assert.equal(rr.candidate.section.dy,-1);assert.equal(rr.candidate.to.mapId,d.id);
+});
+test('section continuation recovery rejects new overlap conflicts, unsupported metadata and original-to-original bridges',()=>{
+ const {a,b,d,n,maps}=fixture();n.floor='1F';const l={from:T.portalRef(a,{col:0,row:1}),to:T.portalRef(n,{col:0,row:0}),requires:[],section:{dx:0,dy:1,note:'Reviewed common tile'}};
+ d.tileGrid.cells[7]='blocked';assert.notEqual(A.expansionConnectionReview(d,maps,[l],T)[0].status,'Ready for review');d.tileGrid.cells[7]='walk';assert.notEqual(A.expansionConnectionReview(d,maps,[{...l,section:{...l.section,unreviewed:true}}],T)[0].status,'Ready for review');b.tileGrid=T.edit(b.tileGrid,{col:0,row:0},'Stairs','Landing');const internal={...l,to:T.portalRef(b,{col:0,row:0})};assert.notEqual(A.expansionConnectionReview(d,maps,[internal],T)[0].status,'Ready for review');
+});

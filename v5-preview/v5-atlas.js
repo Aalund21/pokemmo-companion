@@ -1937,7 +1937,9 @@ function expansionConnectionReview(draft,maps,links,T){
    }else{
    if(f&&t||external.mapId===draft.id)throw Error('Internal or original-section connection; review separately');
    const sand=l.kind==='Sand trap drop'&&l.sandDrop;
-   if(Object.keys(l).some(k=>!(sand?['from','to','requires','kind','note','encounter','sandDrop','recordedWindow','recordedEndpoints'].includes(k):allowed.has(k))))throw Error('Special movement or section connection; review separately');
+   const section=l.section!==undefined;
+   if(Object.keys(l).some(k=>!(section?['from','to','requires','section'].includes(k):sand?['from','to','requires','kind','note','encounter','sandDrop','recordedWindow','recordedEndpoints'].includes(k):allowed.has(k))))throw Error('Special movement or unsupported connection; review separately');
+   if(section&&(!l.section||Object.keys(l.section).some(k=>!['dx','dy','note'].includes(k))))throw Error('Unsupported section metadata');
    if(sand&&(!Array.isArray(l.requires)||l.requires.length!==0))throw Error('Invalid sand trap requirements');
    if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid requirements');
    const m=endpoint(original),n=endpoint(external),r=validateReconstruction(m);
@@ -1959,13 +1961,14 @@ function expansionConnectionReview(draft,maps,links,T){
     }
     candidate={...T.specialLink(f?p:{...external},f?{...external}:p,'Sand trap drop',[],l.note,true),sandDrop:{...l.sandDrop,trap:mappedTrap,fromRevision:f?g.revision:n.tileGrid.revision,toRevision:f?n.tileGrid.revision:g.revision}};
    }else candidate={from:f?p:{...external},to:f?{...external}:p,requires:l.requires.slice(),...(l.passage?{passage:{...l.passage}}:{})};
+   if(section)candidate={...candidate,section:{dx:candidate.from.col-candidate.to.col,dy:candidate.from.row-candidate.to.row,note:l.section.note}};
    if(l.recordedWindow!==undefined){candidate={...candidate,recordedWindow:l.recordedWindow,recordedEndpoints:{terrain:l.recordedEndpoints.terrain.slice()}}}
    if(!T.sectionLinkValid(candidate,f?draft:n,f?n:draft))throw Error('Translated passage invalid');
    if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
    }
   }catch(err){status=err.message}
   const key=JSON.stringify([i,l,draft.id,g.revision,to,candidate]);
-  rows.push({key,role,direction:f&&t&&l.trajectory?'Local '+l.kind:l.sandDrop?(f?'Outgoing':'Incoming')+' sand trap drop':f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
+  rows.push({key,role,direction:f&&t&&l.trajectory?'Local '+l.kind:l.sandDrop?(f?'Outgoing':'Incoming')+' sand trap drop':l.section?(f?'Outgoing':'Incoming')+' section continuation':f?'Outgoing':'Incoming',label:original.label,otherLabel:external.label,otherMap:other?.title||'Missing map',otherFloor:other?.floor||'',from:{col:original.col,row:original.row},to,requires:Array.isArray(l.requires)?l.requires.slice():[],candidate,status});
  }
  const groups=new Map();for(const x of rows)if(x.candidate&&x.status==='Ready for review'){const k=pair(x.candidate);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
  for(const list of groups.values())if(list.length>1)for(const x of list)x.status='Multiple original connections; review manually';
