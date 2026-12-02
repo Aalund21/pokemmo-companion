@@ -91,6 +91,36 @@ function ownedPartySwaps(records,species,moves,{cap=null,consumedIds=[],reserved
  rows.sort((a,b)=>b.score-a.score||b.candidate.level-a.candidate.level||a.candidate.id.localeCompare(b.candidate.id)||a.slot-b.slot);
  return {party,base,rows:rows.slice(0,100),considered:storage.length,comparisons:rows.length,excluded,cap,notice:'Type-only comparison using imported individual moves. Above-cap party members are excluded from coverage; unknown cap means eligibility is unverified. No live data, battle predictions, move purchases, EV training or party changes. Reserved breeding parents and consumed records are excluded; protected Pokémon may be used for battles.'};
 }
+// Individual counter review. Opponent stats are explicitly hypothetical, never inferred from a trainer listing.
+function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,consumedIds=[],reservedIds=[],scenario=false}={}){
+ if(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>100))throw Error('Confirm regional cap');
+ if(!Array.isArray(records)||records.length>20000)throw Error('Invalid imported roster');
+ const base=trainerPreparation(trainer,starter,[],species,moves),by=new Map(species.map(p=>[p.id,p])),mv=new Map(moves.map(m=>[m.id,m])),used=new Set(consumedIds),reserved=new Set(reservedIds),seen=new Set(),pool=[],excluded={consumed:0,reserved:0,cap:0,reference:0,invalid:0};
+ for(const p of records){
+  if(typeof p.object_id!=='string'||!p.object_id||seen.has(p.object_id))continue;seen.add(p.object_id);
+  if(used.has(p.object_id)){excluded.consumed++;continue}
+  if(reserved.has(p.object_id)){excluded.reserved++;continue}
+  if(!Number.isInteger(p.level)||p.level<1||p.level>100){excluded.invalid++;continue}
+  if(cap!==null&&p.level>cap){excluded.cap++;continue}
+  const spec=by.get(p.species_id);if(p.form_id!==0||!spec?.types?.length||spec.types.length>2||spec.types.some(x=>!D.types.includes(x))){excluded.reference++;continue}
+  const known=[...new Set(list(p.moves).map(x=>x.move_id))].slice(0,4).map(id=>mv.get(id)).filter(m=>m&&['Physical','Special'].includes(m.skill_damage_type)&&Number.isInteger(m.base_power)&&m.base_power>0&&m.base_power<=1000&&D.types.includes(m.type));
+  let stats=null,projected=null;try{stats=P.calculatedStats(spec,{level:p.level,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats;if(cap!==null)projected=P.calculatedStats(spec,{level:cap,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats}catch{}
+  pool.push({p,spec,known,stats,projected,inParty:p.location==='party'||list(p.locations).includes('party')});
+ }
+ const rows=base.rows.map(o=>{
+  if(o.status!=='Reference type matchup')return {...o,candidates:[],considered:0};
+  let target=null;if(scenario&&Number.isInteger(o.level)&&o.level>=1&&o.level<=100)try{target=P.calculatedStats(by.get(o.speciesId),{level:o.level,iv:Array(6).fill(15),ev:Array(6).fill(0),nature:'Hardy'}).stats}catch{}
+  const candidates=pool.map(({p,spec,known,stats,projected,inParty})=>{
+   const hits=known.map(m=>{const physical=m.skill_damage_type==='Physical',type=D.match(m.type,o.types),stab=spec.types.includes(m.type)?1.5:1;const damage=(s,level)=>{if(!target||!s)return null;try{return P.damagePreview({level,power:m.base_power,attack:s[physical?1:3],defense:target[physical?2:4],hp:target[0],stab,type})}catch{return null}};
+    return {id:m.id,name:m.name,type,stab,power:m.base_power,accuracy:m.base_accuracy??null,current:damage(stats,p.level),atCap:projected?damage(projected,cap):null};
+   }).sort((a,b)=>b.type-a.type||(b.current?.minPercent??-1)-(a.current?.minPercent??-1)||b.power*b.stab-a.power*a.stab||a.id-b.id);
+   const incoming=Math.max(...o.types.map(t=>D.match(t,spec.types))),best=hits[0]||null;
+   return {id:p.object_id,name:p.species_name,level:p.level,inParty,types:spec.types,incoming,best,hits,stats,projected,levelsToCap:cap===null?null:cap-p.level,speedComparison:target&&stats?stats[5]-target[5]:null};
+  }).sort((a,b)=>(b.best?.type??-1)-(a.best?.type??-1)||a.incoming-b.incoming||(b.best?.current?.minPercent??-1)-(a.best?.current?.minPercent??-1)||Number(b.inParty)-Number(a.inParty)||b.level-a.level||a.id.localeCompare(b.id));
+  return {...o,target,candidates:candidates.slice(0,20),considered:candidates.length};
+ });
+ return {rows,requiresStarter:base.requiresStarter,cap,excluded,considered:pool.length,scenario,notice:'Source-listed opponent species and level only. Type comparisons use already known moves and opposing species types, not actual opposing attacks. Optional damage scenario assumes opponent 15 IVs in every stat, zero EVs, neutral Hardy nature, no held items, abilities, weather, critical hits or other modifiers. Listed move power is treated as fixed; special move mechanics are not modeled. This is not a battle simulation or win prediction.'};
+}
 function trainerPreparation(trainer,starter,slots,species,moves){
  const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
  if(variants.length&&starter&&!chosen)throw Error('Unknown starter variant');
@@ -108,6 +138,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
