@@ -21,7 +21,7 @@ test('mixed route checks distinct eligible opponents and never mutates records',
  const all=[trainer,gym,...others.map(id=>({id,region:'Kanto'}))],records=log(trainer),before=JSON.stringify(records);
  const q=r.routeReview([trainer.id,...others],all,records,{},start+6*H);
  assert.equal(q.cycleSufficient,false); // Kanto gym region not unlocked
- assert.equal(q.locked,1);assert.equal(q.rows[0].ready,true);assert.equal(JSON.stringify(records),before);
+ assert.equal(q.locked,1);assert.equal(q.rows[0].ready,false);assert.equal(q.rows[0].gate,1);assert.equal(JSON.stringify(records),before);
  assert.equal(r.routeReview([trainer.id,...others],all,records,{Kanto:true},start+18*H).cycleSufficient,true);
  assert.throws(()=>r.routeReview([trainer.id,trainer.id],all,records,{},start+6*H));
  assert.throws(()=>r.routeReview(['e4:Unova'],all,records,{},start+6*H));
@@ -36,4 +36,21 @@ test('recording actual victory uses explicit timestamp without shortening other 
  assert.equal(updated[trainer.id].last,at);assert.equal(updated[trainer.id].override,0);assert.equal(old[trainer.id].last,start);
  assert.equal(updated[others[0]],old[others[0]]);
  assert.throws(()=>r.recordWin(trainer,old,at+2,at+1));assert.throws(()=>r.recordWin({id:'e4:Unova'},old,at,at+1));
+});
+
+test('regional unlocks follow exact storyline checkpoints without requiring duplicate manual input',()=>{
+ const data={Kanto:{story:['Other','Defeat Elite Four and Champion']},Johto:{story:['Defeat Elite Four and Champion']},Unova:{story:['Complete initial Pokémon League and N’s Castle storyline','Defeat Champion in rematch']},Hoenn:{story:['Other']}};
+ const checks={'Kanto:story1':true,'Johto:gym7':true,'Unova:story1':true},manual={Hoenn:true};
+ const rows=r.regionalUnlocks(data,checks,manual);
+ assert.deepEqual(r.unlockFlags(rows),{Kanto:true,Johto:false,Unova:false,Hoenn:true});
+ assert.equal(rows.Kanto.source,'Storyline completion');assert.equal(rows.Hoenn.source,'Manual Elite Four confirmation');
+ assert.equal(r.regionalUnlocks(data,{'Unova:story0':true},{}).Unova.unlocked,true);
+ assert.equal(r.regionalUnlocks(data,{},{}).Kanto.unlocked,false);
+ assert.equal(r.regionalUnlocks(data,{},{}).Hoenn.storyKey,null);
+});
+test('eligible gym IDs require their own region unlock, while normal trainers do not',()=>{
+ const all=[trainer,gym,{id:'gym:Kanto:0',region:'Kanto'},{id:'npc:excluded',eligible:false},{id:'e4:Unova',region:'Unova'}];
+ assert.deepEqual(r.eligibleOpponentIds(all,{Kanto:true}),[trainer.id,'gym:Kanto:0']);
+ assert.deepEqual(r.eligibleOpponentIds(all,{}),[trainer.id]);
+ assert.deepEqual(r.eligibleOpponentIds(all,{Unova:true,Kanto:true}),[trainer.id,gym.id,'gym:Kanto:0']);
 });
