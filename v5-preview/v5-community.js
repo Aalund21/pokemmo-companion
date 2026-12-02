@@ -40,8 +40,8 @@ function event(input){
  if(input.nature!=null&&(!natures.includes(input.nature)||!c.target&&c.metric!=='iv'))throw Error('Invalid nature requirement');
  if(input.gender!=null&&(!c.target||!['male','female','genderless'].includes(input.gender)))throw Error('Invalid gender requirement');
  if(input.kind==='dex'&&input.eligibleIds!=null&&(!Array.isArray(input.eligibleIds)||!input.eligibleIds.length||input.eligibleIds.some(x=>!integer(x,1,649))))throw Error('Invalid reviewed collection pool');
- if(input.kind==='playthrough'&&(!label(input.rulesKey,2000)||input.division!=='solo'))throw Error('Ranked playthrough needs exact solo ruleset');
- return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,gender:input.gender??null,eligibleIds:input.kind==='dex'&&input.eligibleIds?[...new Set(input.eligibleIds)].sort((a,b)=>a-b):null,rulesKey:input.kind==='playthrough'?input.rulesKey:null};
+ if(input.kind==='playthrough'&&(!label(input.rulesKey,2000)||input.division!=='solo'||!['Kanto','Johto','Hoenn','Sinnoh','Unova','all-five'].includes(input.scope??'all-five')))throw Error('Ranked playthrough needs exact solo ruleset');
+ return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,gender:input.gender??null,eligibleIds:input.kind==='dex'&&input.eligibleIds?[...new Set(input.eligibleIds)].sort((a,b)=>a-b):null,rulesKey:input.kind==='playthrough'?input.rulesKey:null,scope:input.kind==='playthrough'?(input.scope??'all-five'):null};
 }
 
 // A future event organizer supplies a precommitted seed and reviewed eligible pool.
@@ -143,7 +143,7 @@ function rankedFinish(run,input,now=Date.now()){
  return {...run,finishedAt:finish,finishReviewedAt:now,finishEvidence:input.evidence.trim(),elapsedMs:finish-run.startedAt,state:'pending'};
 }
 function storyTimeCandidate(e,entry,run,input,existing=[],now=Date.now()){
- if(e.kind!=='playthrough'||run.state==='disqualified'||!run.finishedAt||run.rulesKey!==e.rulesKey||input.confirmed!==true||run.elapsedMs!==run.finishedAt-run.startedAt||run.startedAt<e.start)throw Error('A completed eligible timed run with matching locked event rules is required');
+ if(e.kind!=='playthrough'||run.state==='disqualified'||!run.finishedAt||run.rulesKey!==e.rulesKey||(run.scope??'all-five')!==(e.scope??'all-five')||input.confirmed!==true||run.elapsedMs!==run.finishedAt-run.startedAt||run.startedAt<e.start)throw Error('A completed eligible timed run with matching locked event rules is required');
  return candidate(e,entry,{...input,achievedAt:run.finishedAt,elapsedMs:run.elapsedMs},existing,now);
 }
 
@@ -273,7 +273,7 @@ function rotationTarget(rows,history,{seed,start,end,kind='hunt',cooldownWeeks=1
  at(start);at(end);
  if(end<=start||!integer(seed,0,0xffffffff)||!['hunt','breeding'].includes(kind)||!integer(cooldownWeeks,1,52))throw Error('Invalid target rotation');
  // A selection exactly 12 weekly boundaries ago is eligible in week 13.
- const recent=new Set(history.filter(x=>x.kind===kind&&integer(x.start,start-cooldownWeeks*WEEK+1,start-1)).map(x=>x.speciesId));
+ const recent=new Set(history.filter(x=>x.kind===kind&&integer(x.start,start-cooldownWeeks*WEEK+1,start)).map(x=>x.speciesId));
  const groups=new Map();
  for(const r of rows){
  if(!availableOpportunity(r,start,end,kind==='breeding'?'breeding':'reset')||kind==='hunt'&&r.directCatch!==true||recent.has(r.speciesId)||!Array.isArray(r.genders)||!r.genders.length||r.genders.some(g=>!['male','female','genderless'].includes(g))||!Array.isArray(r.natures)||!r.natures.length||r.natures.some(n=>!natures.includes(n)))continue;
