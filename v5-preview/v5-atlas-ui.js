@@ -322,7 +322,7 @@ function privateReviewSelected(m){
     const labels=Object.keys(c.counts).filter(l=>l!=='unknown').sort(),n=(k,l,v,max)=>field(k,l,v,'number','min="1" max="'+max+'" required');
     if(labels.length)body+=fA('privateCandidatePreview',grid(select('label','Visual label',labels,labels[0])+n('left','Left column',1,c.cols)+n('top','Top row',1,c.rows)+n('right','Right column',c.cols,c.cols)+n('bottom','Bottom row',c.rows,c.rows)),'Highlight matching unknown tiles');
     const d=privateCandidateDraft?.owner===state.current&&privateCandidateDraft.map===m?privateCandidateDraft.selection:null;
-    if(d)body+='<p>'+d.indices.length+' unknown matching cells highlighted · '+d.known+' already classified cells excluded. Use existing terrain review tools to classify actual tiles after checking gameplay evidence.</p>';
+    if(d){const ids=d.indices.slice(0,100);body+='<p>'+d.indices.length+' unknown matching cells highlighted · '+d.known+' already classified cells excluded. Review only cells with direct gameplay evidence; visual labels alone never establish traversal. Showing '+ids.length+' selectable cells; repeat preview for remaining cells.</p>'+fA('privateCandidateApply',select('terrain','Actual observed terrain (not visual label)',T.types.filter(x=>x!=='unknown').map(x=>[x,T.terrain[x]?.label||x]),'blocked')+'<div style="max-height:15rem;overflow:auto">'+ids.map(i=>'<label class="check"><input type="checkbox" name="cell'+i+'">Column '+(i%c.cols+1)+' · row '+(Math.floor(i/c.cols)+1)+'</label>').join('')+'</div><label class="check"><input type="checkbox" name="confirmed" required>Directly reviewed the exact selected cells in gameplay; all have the selected terrain behavior</label>','Save individually reviewed cells');}
    }else body+='<p>Existing atlas grid is protected; its confirmed alignment does not match this reconstruction.</p>'}
   }
  }
@@ -828,8 +828,14 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  const next=A.applyVisualGrid(m,preview,{confirmed:f.confirmed===true,note:f.note,revision:uid()},T);A.atlasCapacity(maps,[next],name);privateCalibrationDraft=null;privateCandidateDraft=null;u.mode='none';u.layers??={};u.layers.Tiles=true;await store(next);return
  }else if(k==='privateCandidatePreview'){
  const m=selected();if(!m||privateReviewBinding?.owner!==name)throw Error('Check the exact source image first');
- const selection=V5PrivateAtlasLink.candidateSelection(privateReviewBinding.binding,m,{left:Number(f.left)-1,top:Number(f.top)-1,right:Number(f.right)-1,bottom:Number(f.bottom)-1,label:f.label},A,T);
- privateCandidateDraft={owner:name,map:m,selection};u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'});return
+ const input={left:Number(f.left)-1,top:Number(f.top)-1,right:Number(f.right)-1,bottom:Number(f.bottom)-1,label:f.label};
+ const selection=V5PrivateAtlasLink.candidateSelection(privateReviewBinding.binding,m,input,A,T);
+ privateCandidateDraft={owner:name,map:m,selection,input};u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'});return
+  }else if(k==='privateCandidateApply'){
+ const m=selected(),d=privateCandidateDraft;if(!m||d?.owner!==name||d.map!==m||privateReviewBinding?.owner!==name)throw Error('Preview candidates on this unchanged map first');
+ const indices=d.selection.indices.slice(0,100).filter(i=>f['cell'+i]===true);
+ const g=V5PrivateAtlasLink.reviewedSelection(privateReviewBinding.binding,m,d,{indices,terrain:f.terrain,confirmed:f.confirmed===true},A,T);
+ await store({...m,tileGrid:g});privateCandidateDraft=null;rerender();return
  }else if(k==='privateReviewLoad'){
  const scope=V5PrivateReviewStorage.scope('#profile='+encodeURIComponent(name));
  const record=await V5PrivateReviewStorage.read(indexedDB,scope.key);if(!record)throw Error('No saved reconstruction for this trainer. Open the private review viewer and import the JSON first.');
