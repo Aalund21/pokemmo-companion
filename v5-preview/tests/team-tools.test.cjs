@@ -344,3 +344,13 @@ test('historical evidence replay uses captured defender stats and rejects unsupp
  const tougher=run({...c,defender:{...c.defender,stats:[200,100,200,100,100,100]}});assert.ok(tougher.predicted.max<q.predicted.max);assert.equal(tougher.overlap,false);assert.ok(tougher.gap>0);
  assert.equal(run({...c,companionRulesRevision:'old'}).eligible,false);assert.equal(run(c,v,false).eligible,false);assert.equal(run({...c,defender:{...c.defender,item:'Eviolite'}}).eligible,false);assert.equal(run({...c,action:{...c.action,hits:2}}).eligible,false);assert.equal(run(c,{...v,after:0,afterFainted:true}).eligible,false);
 });
+
+test('replay audit separates versions and discrepancy direction, excluding conflicts and duplicates',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stages={attack:0,defense:0,spAttack:0,spDefense:0,speed:0,accuracy:0,evasion:0};
+ const context={version:1,companionRulesRevision:A.battleRulesRevision,gameVersion:'build 1',battle:'test',evidence:'clip 1',attacker:{snapshotConfirmed:true,importedAt:'2026-12-01',species:1,form:0,types:['WATER'],level:50,calculatedStats:[150,100,100,100,100,100],ability:'none',item:'none',status:'clear',hp:150,maxHP:150,stages},defender:{species:2,types:['FIRE'],observedLevel:50,ability:'none',item:'none',status:'clear',maxHP:200,stats:[200,100,100,100,100,100],statSource:'known partner stats',stages},field:{weather:'none',attackerScreen:'none',opponentScreen:'none',format:'singles',trickRoom:'no',otherEffects:null,otherEffectsReviewed:true},action:{id:1,name:'Hit',type:'WATER',category:'Physical',effectivePower:60,hits:1,critical:'no',result:'hit'}};
+ const values={width:100,before:100,after:60,tolerance:2,beforeFull:true,isolated:true,maxHP:200,ownBefore:150,ownAfter:150};
+ const row=(evidence,after,extra={})=>({confirmed:true,context:{...context,evidence,...extra},values:{...values,after}});
+ const a=row('clip 1',60),b=row('clip 2',20),c=row('clip 3',90),d=row('clip 4',60,{gameVersion:'build 2'}),e=row('clip conflict',60),f=row('clip conflict',65);
+ const q=A.battleReplayAudit([a,a,b,c,d,e,f,{...row('clip 5',60),confirmed:false},row('old',60,{companionRulesRevision:'unavailable'})],P);
+ assert.equal(q.groups.length,2);assert.equal(q.groups[0].count,3);assert.equal(q.groups[0].overlap,1);assert.equal(q.groups[0].above,1);assert.equal(q.groups[0].below,1);assert.ok(q.groups[0].largestGap>0);assert.equal(q.groups[1].count,1);assert.deepEqual(q.duplicates,[1]);assert.equal(q.excluded.length,4);assert.equal(q.results.length,4);assert.equal(a.values.after,60);
+});
