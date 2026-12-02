@@ -1,0 +1,28 @@
+(function(){
+'use strict';
+const A=V5PrivateReview,$=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
+let data=null,current=null,img=null,loadId=0,drawId=0;
+const option=(parent,value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;parent.append(o)};
+const text=(id,s)=>{$(id).textContent=s};
+function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 75% 58%)'}
+function draw(){
+ if(!current||!img)return;const p=current,g=p.grid;
+ canvas.width=p.width;canvas.height=p.height;ctx.drawImage(img,0,0);
+ $('legend').replaceChildren();
+ if(g&&$('grid').checked){
+  ctx.globalAlpha=.37;for(let i=0;i<g.labels.length;i++){const l=g.labels[i];if(l==='unknown')continue;ctx.fillStyle=color(l);ctx.fillRect(g.x+(i%g.cols)*g.size,g.y+Math.floor(i/g.cols)*g.size,g.size,g.size)}ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=0.5;ctx.beginPath();for(let i=0;i<=g.cols;i++){let x=g.x+i*g.size;ctx.moveTo(x,g.y);ctx.lineTo(x,g.y+g.rows*g.size)}for(let i=0;i<=g.rows;i++){let y=g.y+i*g.size;ctx.moveTo(g.x,y);ctx.lineTo(g.x+g.cols*g.size,y)}ctx.stroke();
+  for(const l of [...new Set(g.labels)].sort()){const el=document.createElement('span');el.textContent=l;el.style.borderColor=color(l);$('legend').append(el)}
+ }
+ if($('sections').checked){ctx.strokeStyle='#5bdbf5';ctx.lineWidth=2;ctx.setLineDash([4,3]);for(const b of p.sections)ctx.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.setLineDash([])}
+ if($('marks').checked){ctx.font='9px sans-serif';p.landmarks.forEach((l,i)=>{ctx.strokeStyle='#fef08a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(l.x,l.y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#111827';ctx.fillRect(l.x+5,l.y-10,18,10);ctx.fillStyle='#fff';ctx.fillText(String(i+1),l.x+6,l.y-2)})}
+}
+async function select(){
+ const p=data?.panels[Number($('panel').value)];if(!p)return;const seq=++drawId;current=null;img=null;ctx.clearRect(0,0,canvas.width,canvas.height);$('list').replaceChildren();$('legend').replaceChildren();text('source','Decoding source image…');
+ const url=URL.createObjectURL(new Blob([p.bytes],{type:'image/png'})),next=new Image();try{next.src=url;await next.decode();if(seq!==drawId)return;if(next.naturalWidth!==p.width||next.naturalHeight!==p.height)throw Error('Decoded image dimensions differ');current=p;img=next;text('source',p.region+' · '+p.area+' · '+p.label+' · '+p.width+' × '+p.height+' px · '+p.file+' · object '+p.object);text('inspect','Select a point to inspect. All positions remain unverified.');p.landmarks.forEach(l=>{const li=document.createElement('li');li.textContent=l.kind+' · ('+l.x+', '+l.y+')';$('list').append(li)});draw()}catch(e){if(seq===drawId)text('source',e.message)}finally{URL.revokeObjectURL(url)}
+}
+function filter(){if(!data)return;$('panel').replaceChildren();data.panels.forEach((p,i)=>{if(p.region===$('region').value)option($('panel'),i,p.area+' — '+p.label)});select()}
+$('file').addEventListener('change',async()=>{const file=$('file').files[0],id=++loadId;++drawId;data=null;current=null;img=null;$('review').hidden=true;if(!file)return;try{if(file.size>A.LIMIT)throw Error('Choose a review JSON up to 32 MiB');if(!globalThis.crypto?.subtle)throw Error('Open the app on HTTPS or localhost for source verification');text('status','Checking original image hashes and coordinate bounds…');const next=await A.validate(JSON.parse(await file.text()),async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join(''));if(id!==loadId)return;data=next;$('region').replaceChildren();for(const r of [...new Set(data.panels.map(p=>p.region))])option($('region'),r,r);$('review').hidden=false;text('status',data.panels.length+' source panels verified · '+data.cells+' grid candidate cells (including unknowns) · '+data.marks+' landmarks · navigation disabled');filter()}catch(e){if(id===loadId)text('status','Import rejected: '+e.message)}});
+$('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections'])$(id).onchange=draw;
+canvas.addEventListener('click',e=>{if(!current)return;const b=canvas.getBoundingClientRect(),x=Math.min(current.width-1,Math.max(0,Math.floor((e.clientX-b.left)*current.width/b.width))),y=Math.min(current.height-1,Math.max(0,Math.floor((e.clientY-b.top)*current.height/b.height))),g=A.pixel(current,x,y),near=current.landmarks.filter(l=>Math.hypot(l.x-x,l.y-y)<=8);text('inspect','Image ('+x+', '+y+') · '+(g?'Candidate cell '+(g.col+1)+', '+(g.row+1)+': '+g.label:'No candidate grid cell')+(near.length?' · Nearby: '+near.map(l=>l.kind).join(', '):'')+' · Not verified for navigation')});
+})();
