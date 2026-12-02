@@ -57,3 +57,12 @@ test('league shopping targets deduct shared stock once and expire on wins, resta
  assert.throws(()=>A.leagueSupplyPreview([{name:'Ether',target:-1}],items,[],[],source));assert.throws(()=>A.leagueSupplyPreview([{name:'Potion',target:1},{name:'potion',target:1}],items,[],[],source));
  assert.throws(()=>A.leagueSupplySnapshot('Kanto:league',{...attempt,complete:true},lock,preview,items,1));
 });
+
+test('observed purchase quotes fill only missing prices, without fabricating known stock',()=>{
+ const q={1:{price:125,source:'private historical completed GTL transactions',samples:2,latestAt:1000},2:{price:300,source:'private historical completed GTL transactions',samples:1,latestAt:1000}};
+ const requests=[A.snapshot('a','Needs',[{id:1,qty:3},{id:2,qty:2},{id:3,qty:1}],items,1)],stock=[{id:2,qty:1,price:0}];
+ const x=A.shopping(stock,requests,items,q);
+ eq(x.rows.find(r=>r.id===1).stockKnown,false);eq(x.rows.find(r=>r.id===1).cost,375);eq(x.rows.find(r=>r.id===1).priceSource.samples,2);
+ eq(x.rows.find(r=>r.id===2).cost,0);eq(x.rows.find(r=>r.id===2).priceSource.source,'manual quote');
+ eq(x.total,null);eq(x.knownCost,375);eq(stock.length,1);
+});
