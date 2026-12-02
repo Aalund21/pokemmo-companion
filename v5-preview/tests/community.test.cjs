@@ -59,7 +59,7 @@ test('report drafts reject duplicates, control characters and local spam without
 });
 
 test('monthly gym competitions and permanent records deduplicate verified actions across seasons',()=>{
- assert.equal(C.catalog.rematches.period,'month');assert.deepEqual(C.periodsFor('rematches'),['month','all']);assert.deepEqual(C.periodsFor('shiny'),['week','month','all']);
+ assert.equal(C.catalog.rematches.period,'week');assert.deepEqual(C.periodsFor('rematches'),['week','month','all']);assert.deepEqual(C.periodsFor('shiny'),['week','month','all']);
  const a={account:'a',kind:'rematches',actionKey:'gym1',at:now,value:1,state:'verified'},old={...a,actionKey:'old',at:Date.UTC(2026,10,5)},pending={...a,actionKey:'pending',state:'pending'},other={...a,account:'b',actionKey:'other'};
  const rows=[a,{...a,eventId:'season2'},old,pending,other,{...a,kind:'dex',actionKey:'dex1',speciesId:16},{...a,kind:'dex',actionKey:'dex2',speciesId:16},{...a,kind:'profit',actionKey:'p1',value:-500},{...a,kind:'profit',actionKey:'p2',value:1000}];
  const q=C.careerTotals(rows,'a',{now});assert.equal(q.totals.rematches.value,2);assert.equal(q.totals.dex.value,1);assert.equal(q.totals.profit.value,500);
@@ -77,5 +77,37 @@ test('local monthly and career gym totals count saved victories once and ignore 
  const gym='gym:Kanto:0',kind=id=>id.startsWith('gym:')?'gym':'trainer',old=Date.UTC(2026,10,5);
  const history=[{endedAt:now,battles:[{kind:'gym',opponent:gym,at:now-1},{kind:'gym',opponent:gym,at:old},{kind:'trainer',opponent:'npc:1',at:now}]}];
  const events=[{kind:'victory',source:'reviewed-local-log',targetId:gym,at:now-1},{kind:'victory',source:'reviewed-local-log',targetId:gym,at:now+1}];
- assert.deepEqual(C.localGymTotals(history,events,kind,now),{month:1,all:2,earliest:old});
+ assert.deepEqual(C.localGymTotals(history,events,kind,now),{week:1,month:1,all:2,earliest:old});
+});
+
+test('all competition types have weekly and monthly windows except longer collection, with career boards retained',()=>{
+ for(const k of Object.keys(C.catalog)){assert.equal(C.periodsFor(k).includes('month'),true);assert.equal(C.periodsFor(k).includes('week'),k!=='dex')}
+ assert.deepEqual(C.periodsFor('dex'),['month','season','all']);
+ assert.throws(()=>event('dex'));
+ const e=event('dex',{period:'month'}),a=entry(e,'existing-character');
+ const x=cand(e,a,'new-catch',{speciesId:16,count:1,ot:true,origin:'catch'});
+ assert.equal(x.speciesId,16);assert.throws(()=>cand(e,a,'purchased',{speciesId:16,count:1,ot:true,origin:'trade'}));
+ const y=cand(e,a,'repeat',{speciesId:16,count:1,ot:true,origin:'catch'}),z=cand(e,a,'different',{speciesId:19,count:1,ot:true,origin:'catch'});
+ const q=C.rankVerified(e,[{...a,status:'verified'}],[x,y,z].map(x=>({...x,state:'verified'})),1);
+ assert.equal(q[0].score,2);
+});
+test('timed OT collection reuses main-character history, excludes old captures and deduplicates repeats',()=>{
+ const names=Array.from({length:649},(_,i)=>'Species '+(i+1)),f={id:'first',speciesId:16,caughtAt:now-10,source:'reviewed-ot-summary',ot:true,confirmed:true};
+ const a=C.dexCatch(f,names,now),b=C.dexCatch({...f,id:'old',caughtAt:Date.UTC(2026,10,3)},names,now),c=C.dexCatch({...f,id:'repeat',caughtAt:now-5},names,now);
+ const logs=[{kind:'catch',targetId:'16',at:now-10,source:'reviewed-local-log',key:JSON.stringify(['catch','16',now-10])},{kind:'catch',targetId:'19',at:now,source:'reviewed-local-log',key:JSON.stringify(['catch','19',now])}];
+ const p=[{kind:'evolution',species:20,at:now,ot:true,source:'reviewed personal observation'},{kind:'catch',species:25,at:now,ot:false,source:'reviewed personal observation'}];
+ const h=C.localDexHistory([a,b,c],p,logs,[],names,now);
+ assert.equal(h.length,4);const q=C.dexWindow(h,{now});assert.equal(q.count,2);assert.equal(q.rows[0].caughtAt,now-10);
+ assert.equal(C.dexWindow(h,{now,startAt:now-6}).count,2);
+ assert.equal(C.dexWindow(h,{now,eligibleIds:[19]}).count,1);
+ assert.equal(C.dexWindow(h,{now:Date.UTC(2027,0,1)}).count,0);
+ assert.equal(C.dexWindow(h,{period:'all',now:Date.UTC(2027,0,1)}).count,2);
+ assert.throws(()=>C.dexCatch({...f,ot:false},names,now));assert.throws(()=>C.dexCatch({...f,caughtAt:now+1},names,now));
+});
+test('showcase detail view preserves selected stats, moves and ribbons without exposing hidden fields',()=>{
+ const names=Array.from({length:649},(_,i)=>'Species '+(i+1)),f={id:'p1',speciesId:133,variant:'shiny',origin:'bred',alpha:'no',nature:'Jolly',confirmed:true,details:{level:100,ability:'Run Away',moves:['Tackle'],ribbons:['Champion Ribbon'],stats:[200,150,150,150,150,150],evs:[252,252,6,0,0,0],owner:'private'}};
+ const x=C.showcaseCard(f,names,now);assert.equal(x.details.owner,undefined);
+ assert.equal(C.showcasePreview([x],['p1'])[0].details,null);
+ const y=C.showcasePreview([x],['p1'],{showDetails:true})[0];assert.deepEqual(y.details.ribbons,['Champion Ribbon']);assert.equal(y.details.level,100);assert.equal(y.ivs,null);
+ assert.throws(()=>C.showcaseCard({...f,details:{evs:[252,252,252,0,0,0]}},names,now));
 });
