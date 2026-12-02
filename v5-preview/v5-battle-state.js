@@ -2,7 +2,7 @@
 const V5BattleState=(function(){
 'use strict';
 const norm=x=>typeof x==='string'?x.normalize('NFKC').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' '):'';
-const known=x=>x!==null&&x!==undefined&&x!==''&&String(x).toLowerCase()!=='unknown';
+const known=x=>x!==null&&x!==undefined&&x!==''&&String(x).toLowerCase()!=='unknown'&&!(Array.isArray(x)&&x[0]===-6&&x[1]===6);
 function compare(row,association,stageEvents,effectEvents,messages,S,E){
  const w=row?.recording,c=row?.context;
  if(!w||!c?.attacker||!c?.defender||!c?.field||c.field.format!=='singles'||!Number.isFinite(w.before)||!Number.isFinite(w.after)||w.before<0||w.after<=w.before)throw Error('Require saved singles observation with structured recording interval');
@@ -32,9 +32,11 @@ function compare(row,association,stageEvents,effectEvents,messages,S,E){
   const gap=latest(st,e=>e.side===side&&e.kind==='gap'),fresh=reflect.observedAt!==null&&light.observedAt!==null&&Math.min(reflect.observedAt,light.observedAt)>gap;
   check(side+' screens',side==='player'?c.field.attackerScreen:c.field.opponentScreen,fresh?screen:null,'last reviewed side effects',fresh?Math.min(reflect.observedAt,light.observedAt):null);
  }
- check('weather',c.field.weather,b.state.weather?.value,'last reviewed field effect',b.state.weather?.observedAt??null);
- const trick=b.state.fieldEffects.trickRoom;check('Trick Room',c.field.trickRoom,trick.value==='active'?'yes':trick.value==='inactive'?'no':null,'last reviewed field effect',trick.observedAt);
+ const lastStageGap=latest(st,e=>e.kind==='gap'),freshField=r=>r?.observedAt!=null&&r.observedAt>lastStageGap;
+ check('weather',c.field.weather,freshField(b.state.weather)?b.state.weather.value:null,'last reviewed field effect',freshField(b.state.weather)?b.state.weather.observedAt:null);
+ const trick=b.state.fieldEffects.trickRoom;check('Trick Room',c.field.trickRoom,freshField(trick)?trick.value==='active'?'yes':trick.value==='inactive'?'no':null:null,'last reviewed field effect',freshField(trick)?trick.observedAt:null);
  const other=[...E.sideEffects.filter(k=>!['reflect','lightScreen'].includes(k)).flatMap(k=>['player','opponent'].map(side=>({label:side+' '+k,record:b.state.sideEffects[side][k]}))),...E.fieldEffects.filter(k=>k!=='trickRoom').map(k=>({label:k,record:b.state.fieldEffects[k]}))];
+ for(const x of other)if(!freshField(x.record))x.record={value:'unknown',observedAt:null,observedTurn:null};
  if(other.some(x=>x.record.value==='active'))warnings.push('Additional last-observed effects require manual review; not all are modeled by the damage calculator.');
  if(other.some(x=>x.record.value==='unknown'))warnings.push('Some additional side/field effects are unknown.');
  const counts=Object.fromEntries(['match','conflict','unknown','range-compatible'].map(k=>[k,rows.filter(r=>r.status===k).length]));
