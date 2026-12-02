@@ -628,6 +628,42 @@ function navigationCoverage(routes,maps,links,inventory,A,T){
  const regions=[...new Set(rows.map(x=>x.region))].map(region=>{const r=rows.filter(x=>x.region===region),sum=k=>r.reduce((n,x)=>n+x[k],0);return {region,areas:r.length,mapped:r.filter(x=>x.maps.length).length,gridded:r.filter(x=>x.tiles>0).length,panels:sum('panels'),importedPanels:sum('importedPanels'),tiles:sum('tiles'),classified:sum('classified'),unknown:sum('unknown'),evidence:sum('evidence'),listed:sum('listed'),confirmed:sum('confirmed'),linkedDirections:sum('linkedDirections'),staleLinks:sum('staleLinks')}});
  return {rows,regions,notice:'Reference inventory and private atlas records only; overlapping sections may duplicate tiles. Classified terrain is not proof of complete movement, and recorded directions may require access. No percentage of game-wide completeness is inferred.'};
 }
+// Evidence-first work list: tasks are derived, not completion checkboxes.
+function mappingWorkQueue(coverage,{privateRows=[],recordings=[],reconstruction={},recordedTasks=[],sourceLoaded=false}={}){
+ const tasks=[],seen=new Set(),areaKey=(r,n)=>JSON.stringify([r,norm(n)]),existing=new Map(),captureMaps=new Set();
+ const add=(kind,region,area,target,label,note,mapIds=[],evidence=null,priority=50)=>{
+  const id=JSON.stringify([kind,region,area,target]);if(seen.has(id))return;seen.add(id);
+  tasks.push({id,kind,region,area,label,note,mapIds:[...new Set(mapIds.filter(Boolean))],evidence,priority});
+ };
+ for(const x of privateRows){const p=x.panel;if(!p)continue;const k=areaKey(p.region,p.area);existing.set(k,(existing.get(k)||0)+1);
+  if(x.status==='Ready to import')add('reuse',p.region,p.area,JSON.stringify([p.file,p.page,p.object]),'Import saved source panel',p.label||x.ref?.label||'Exact panel ready',[],{file:p.file,page:p.page,object:p.object},10);
+  else if(!x.map)add('repair',p.region,p.area,JSON.stringify([p.file,p.page,p.object]),'Resolve saved panel association',x.status,[],{file:p.file,page:p.page,object:p.object},15);
+ }
+ for(const x of recordings){const e=x.evidence;if(!e||x.valid&&!x.stale)continue;
+  add('reuse',e.from.region,e.from.area,x.key,'Review recorded transition to '+e.to.area,x.status,[...x.from.map(p=>p.ref.mapId),...x.to.map(p=>p.ref.mapId)],{session:e.sessionId,first:e.first,last:e.last,note:e.note},20);
+ }
+ for(const x of recordedTasks){if(x.current&&x.saved?.state==='Verified')continue;
+  add('reuse',x.region,x.area,x.id,x.label,x.note||'Review existing recorded-area evidence',x.mapIds||[],x.recording||null,25);
+ }
+ for(const w of reconstruction.capture||[]){captureMaps.add(w.mapId);
+  add('capture-check',w.region,w.title,JSON.stringify([w.mapId,w.revision,w.index]),'Review missing image window','Check saved source imagery and recordings first; capture only if the window remains missing.',[w.mapId],{floor:w.floor,top:w.top+1,bottom:w.bottom+1,left:w.left+1,right:w.right+1,missingPixels:w.missingPixels,anchorTiles:w.anchorTiles},80);
+ }
+ for(const a of coverage.rows){const ids=a.maps.map(m=>m.id),k=areaKey(a.region,a.name);
+  if(!a.maps.length&&!existing.has(k))add(a.panels?'reuse':'source-check',a.region,a.name,'missing-map',a.panels?'Import existing referenced map':'Check for existing area imagery',a.panels?'Exact source panels are listed; locate the private files.':'Search existing sources and footage before requesting a capture.',[],null,a.panels?12:90);
+  if(a.maps.length&&a.panels>a.importedPanels&&!existing.has(k))add('reuse',a.region,a.name,'remaining-panels','Import remaining referenced panels',(a.panels-a.importedPanels)+' source panels not uniquely imported',ids,null,12);
+  for(const m of a.maps){
+   if(m.error)add('repair',a.region,a.name,m.id,'Review invalid grid or evidence',m.error,[m.id],null,15);
+   else if(!m.tiles)add('review',a.region,a.name,m.id,'Calibrate imported section',m.floor||'Floor unspecified',[m.id],null,30);
+   else if(m.unknown)add('review',a.region,a.name,m.id,'Review '+m.unknown+' unknown grid cells','Use existing map and movement evidence; do not infer collision from imagery alone.',[m.id],{floor:m.floor,hasImageGaps:captureMaps.has(m.id)},40);
+   if(m.stalePortals||m.staleEvidence)add('repair',a.region,a.name,m.id,'Review stale endpoints or evidence',m.stalePortals+' endpoint records · '+m.staleEvidence+' historical tile references',[m.id],null,16);
+  }
+  if(a.staleLinks)add('repair',a.region,a.name,'stale-links','Review stale directed links',a.staleLinks+' local directed records need review',ids,null,16);
+  if(a.unresolvedDirections.length)add('review',a.region,a.name,'listed-links','Review '+a.unresolvedDirections.length+' listed directions','Use source-listed requirements and existing endpoint / transition records.',ids,a.unresolvedDirections,50);
+ }
+ tasks.sort((a,b)=>a.priority-b.priority||a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.id.localeCompare(b.id));
+ const counts={};for(const t of tasks)counts[t.kind]=(counts[t.kind]||0)+1;
+ return {tasks,counts,sourceLoaded,notice:'Existing evidence first. Capture-check and source-check tasks are conditional, not requests for new footage. Tasks may overlap and do not measure regional completeness.'};
+}
 function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  const snap=T.regionalAccess(records,checks),refs=new Map(hmEntries.map(x=>[JSON.stringify([x.region,abilityKey(x.ability)]),x])),rows=[];
  for(const region of Object.keys(regionData)){const required=new Map(),add=(x,where)=>{const key=abilityKey(x),a=required.get(key)||{ability:x,uses:[]};if(!a.uses.includes(where))a.uses.push(where);required.set(key,a)};
@@ -723,6 +759,6 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
-return {routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
