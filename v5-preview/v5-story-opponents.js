@@ -47,6 +47,18 @@ function references(row,candidate,hit,report,gameVersion,R){
  if(!row?.speciesId||!integer(row.level,1,100)||!integer(candidate?.speciesId,1,1000000)||!integer(candidate.level,1,100)||!hit?.id||!norm(gameVersion))return [];
  return R.related(report,{gameVersion,attackerSpecies:candidate.speciesId,attackerLevel:candidate.level,defenderSpecies:row.speciesId,defenderLevel:row.level,moveId:hit.id,attackStat:candidate.attackStat??null,buildRef:candidate.buildRef??''});
 }
-return {scope,key,capture,roster,planner,references};
+function promoteRecording(w,route,trainer,observation,observations,records,species,moves,R,input){
+ if(!w||w.stageUnresolved||w.routeId!==route?.id||w.trainerId!==trainer?.id||input?.confirmed!==true||norm(input.recordingVersion)!==w.gameVersion)throw Error('Confirm the exact recorded game version and initial battle context');
+ if(!observation||!observations.some(x=>JSON.stringify(x)===JSON.stringify(observation)))throw Error('Recording observation is no longer available');
+ const rebuilt=R.rosterObservation({...observation,confirmed:true},[route],species);
+ if(JSON.stringify(rebuilt)!==JSON.stringify(observation)||observation.stage!=='initial'||(observation.starter||null)!==w.starter||!integer(observation.slot,1,w.source.length)||!integer(observation.level,1,100))throw Error('Review exact starter, observed level and verified roster position first');
+ const reviewed=R.rosterObservationReview(route,trainer,observations).find(x=>{const {reviewStatus,...original}=x;return JSON.stringify(original)===JSON.stringify(observation)});
+ if(!reviewed||!['Candidate to resolve missing slot','Supports listed slot'].includes(reviewed.reviewStatus))throw Error('Uncertain or conflicting recording evidence cannot be promoted');
+ if(records.some(x=>x.scopeKey===key(w)&&x.slot===observation.slot-1))throw Error('A reviewed slot already exists; inspect it before replacing any data');
+ const evidence='Recording '+observation.sessionId+' @ '+observation.seconds.toFixed(2)+'s';
+ return capture(w,{confirmed:true,slot:observation.slot-1,speciesId:observation.speciesId,level:observation.level,evidence,note:observation.evidence,moveIds:[]},species,moves);
+}
+
+return {scope,key,capture,roster,planner,references,promoteRecording};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5StoryOpponents;
