@@ -1,14 +1,17 @@
 /* Integrate official per-opponent rules into the isolated v5 preview. */
 (function(){
 'use strict';
-const oldActivities=activities,oldStatus=status,oldRemaining=remainingWins,oldNext=nextAt;
+const oldActivities=activities,oldStatus=status,oldRemaining=remainingWins,oldNext=nextAt,oldCard=actCard;
 activities=function(){return oldActivities().filter(a=>a.id!=='gym:Kanto:7').flatMap(a=>a.id==='gym:Unova:0'?['Cilan','Chili','Cress'].map(name=>({...a,id:'gym:Unova:striaton-'+name.toLowerCase(),name:name+' — Striaton'})):[a]);};
 const confirmed=()=>V().rematchRegions??={};
 const individual=a=>!!V5Rematch.kind(a.id)&&a.eligible!==false;
 function eligibility(a,now=Date.now()){return V5Rematch.evaluate(a,V().activity,activities().filter(individual).map(x=>x.id),confirmed(),now);}
-status=function(a,s,now=Date.now()){return individual(a)?eligibility(a,now):oldStatus(a,s,now);};
-remainingWins=function(a,s){return individual(a)?(eligibility(a).gate??5):oldRemaining(a,s);};
-nextAt=function(a,s){if(!individual(a))return oldNext(a,s);const z=eligibility(a);return !z.locked&&s.last>0&&s.last<=Date.now()?Math.max(s.last+(V5Rematch.kind(a.id)==='gym'?18:6)*3600000,Number(s.override)||0):0;};
+const aggregate=a=>['trainer','gym'].includes(a.id);
+status=function(a,s,now=Date.now()){return individual(a)?eligibility(a,now):aggregate(a)?{label:'Route summary only',cl:'neutral',next:0,gate:null}:oldStatus(a,s,now);};
+remainingWins=function(a,s){return individual(a)?(eligibility(a).gate??5):aggregate(a)?0:oldRemaining(a,s);};
+nextAt=function(a,s){if(aggregate(a))return 0;if(!individual(a))return oldNext(a,s);const z=eligibility(a);return !z.locked&&s.last>0&&s.last<=Date.now()?Math.max(s.last+(V5Rematch.kind(a.id)==='gym'?18:6)*3600000,Number(s.override)||0):0;};
+actCard=function(a){if(aggregate(a))return card(esc(a.name),'<p>Summary only — each opponent has its own victory time and five-other-wins gate. Use Routes to log actual victories.</p>'+btn('go','Open individual routes','Dashboard|Routes'));return oldCard(a)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vact="done"]');if(!b)return;const a=activities().find(x=>x.id===b.dataset.value);if(!a||!individual(a))return;e.preventDefault();e.stopImmediatePropagation();if(!confirm('Confirm an actual victory against '+a.name+' just now?'))return;V().activity=V5Rematch.recordWin(a,V().activity,Date.now());save();rerender()},true);
 function panel(){return card('Individual rematch rules',`<p>Confirm the Elite Four separately for each region. A normal trainer has a six-hour cooldown; a gym leader has an eighteen-hour cooldown. Both also require five other eligible wins. Log individual opponents, not route completions or anonymous wins. Unlogged opponents remain unverified. The old combined Striaton record is retained but not counted as three victories. Kanto Viridian Giovanni is excluded from rematch routes and win gates; storyline badge tracking is unchanged.</p><form data-v5rematch="regions">${regions.map(r=>`<label class="check"><input type="checkbox" name="${esc(r)}" ${confirmed()[r]===true?'checked':''}>${esc(r)} Elite Four defeated</label>`).join('')}<button type="submit">Save regional unlocks</button></form>${L(V4_LINKS.rematch,'Official rules')}`)+details('Add an individual eligible trainer',`<p>Add only a confirmed rematchable NPC that is not already listed. Use a distinguishing location.</p><form data-v5rematch="trainer">${grid(field('name','Trainer name','','text','required maxlength="100"')+field('location','Location','','text','required maxlength="100"')+select('region','Region',regions,'Unova'))}<button type="submit">Add trainer</button></form>`,'v5rematch-add');}
 
 function routeReviewPanel(){
