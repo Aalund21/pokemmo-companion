@@ -69,3 +69,42 @@ test('encounter routing needs reviewed exact method and current matching zone; s
  const changed={...collection,pokemon:[{...collection.pokemon[0],rows:[{...row,season:'Autumn'}]}]};
  assert.equal(C.huntTargets(run,route,changed,C.areaGate(run,route,changed,{}),maps,new Map(),A,now).targets.length,0);
 });
+
+test('reviewed log catch links to one area and preserves exact event identity',()=>{
+ const run=make('story',{catchMode:'area'}),e={kind:'catch',source:'reviewed-local-log',targetId:'16',name:'Pidgey',at:now,key:JSON.stringify(['catch','16',now])},f={confirmed:true,method:'Grass',shiny:false};
+ const q=C.linkReviewedCatch(run,route,species,e,f,now);
+ assert.equal(q.catches[0].ot,true);assert.equal(q.catches[0].evidenceKey,e.key);
+ assert.equal(C.linkReviewedCatch(q,route,species,e,f,now),q);
+ assert.throws(()=>C.linkReviewedCatch(q,{...route,id:'another'},species,e,f,now));
+ assert.throws(()=>C.linkReviewedCatch(q,route,species,e,{...f,shiny:true},now));
+ assert.throws(()=>C.linkReviewedCatch(run,route,species,{...e,key:'altered'},f,now));
+ assert.throws(()=>C.recordCatch(q,{...route,id:'other'},species,{speciesId:16,at:now,method:'Grass',confirmed:true},now));
+});
+test('deferred optional access and encounter requirements reactivate when available without counting as completed',()=>{
+ let run=make('completion',{catchMode:'area'}),blocked={...tools,objectiveAccess:()=>({status:'Missing listed access',allowed:false})};
+ run=C.classify(run,route,'items','c',{status:'optional',evidence:'Verified optional',confirmed:true});
+ run=C.classify(run,route,'trainers','a',{status:'required',evidence:'Verified mandatory',confirmed:true});
+ const f={confirmed:true,at:now,reason:'Needs Surf',trigger:'Unlock Surf'};
+ assert.throws(()=>C.deferObjective(run,route,species,{},blocked,[],{...f,key:key('trainers','a')},now));
+ run=C.deferObjective(run,route,species,{},blocked,[],{...f,key:key('items','c')},now);
+ assert.equal(C.areaObjectives(run,route,{},blocked,[]).rows.find(x=>x.name==='Potion').state,'deferred');
+ assert.equal(C.areaObjectives(run,route,{},tools,[]).rows.find(x=>x.name==='Potion').state,'selected');
+ run=C.reviewAvailability(run,route,species,{speciesId:16,status:'deferred',confirmed:true,evidence:'Season unavailable'});
+ run=C.deferObjective(run,route,species,{},blocked,[],{...f,key:'species:16'},now);
+ assert.equal(C.areaGate(run,route,species,{}).rows.find(x=>x.key==='species:16').state,'deferred');
+ const summary=C.progressSummary(run,C.areaObjectives(run,route,{},blocked,[]),C.areaGate(run,route,species,{}));
+ assert.equal(summary.deferred,2);assert.equal(summary.done,0);
+ run=C.reviewAvailability(run,route,species,{speciesId:16,status:'available',confirmed:true,evidence:'Season now available'});
+ assert.equal(C.areaGate(run,route,species,{}).rows.find(x=>x.key==='species:16').state,'missing');
+ run=C.revisitObjective(run,route.id,key('items','c'));
+ assert.equal(C.areaObjectives(run,route,{},blocked,[]).rows.find(x=>x.name==='Potion').state,'access-review');
+});
+test('completion summary keeps coverage and mutually exclusive choices in denominator and separates exceptions',()=>{
+ let run=make('completion',{catchMode:'area'}),o=C.areaObjectives(run,route,{},tools,[]),g=C.areaGate(run,route,species,{}),a=C.progressSummary(run,o,g);
+ assert.equal(a.total,7);assert.equal(a.done,0);
+ run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Reviewed coverage'},species);g=C.areaGate(run,route,species,{});
+ const b=C.progressSummary(run,o,g);assert.equal(b.total,a.total);assert.equal(b.done,1);
+ run=C.exception(run,route,{key:'species:16',reason:'Explicit exception',at:now,confirmed:true},now);
+ const c=C.progressSummary(run,C.areaObjectives(run,route,{[key('items','d')]:true},tools,[]),C.areaGate(run,route,species,{}));
+ assert.equal(c.total,a.total);assert.equal(c.done,2);assert.equal(c.exceptions,1);assert.equal(c.percent,28);
+});
