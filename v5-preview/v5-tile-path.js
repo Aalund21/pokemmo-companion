@@ -218,7 +218,7 @@ function physicalFloor(m){
 }
 function sameFloor(a,b){const x=physicalFloor(a),y=physicalFloor(b);return x!==null&&y!==null&&x===y}
 function sectionLinkValid(l,a,b){
- if(!landmarkPortalCurrent(a,l.from)||!landmarkPortalCurrent(b,l.to)||!recordedWindowValid(l,a,b)||!passageValid(l,a,b)||!trajectoryValid(l,a,b)||!surfaceCrossingValid(l,a,b)||!sandDropValid(l,a,b))return false;
+ if(!l||!l.from||!l.to||!landmarkPortalCurrent(a,l.from)||!landmarkPortalCurrent(b,l.to)||!recordedWindowValid(l,a,b)||!passageValid(l,a,b)||!trajectoryValid(l,a,b)||!surfaceCrossingValid(l,a,b)||!sandDropValid(l,a,b))return false;
  if(!l?.section)return true;
  const s=l.section,g=a?.tileGrid,h=b?.tileGrid;
  if(!g||!h||a.id===b.id||a.region!==b.region||a.title!==b.title||!sameFloor(a,b)||l.kind||l.routeReference||!Array.isArray(l.requires)||l.requires.length||!Number.isInteger(s.dx)||!Number.isInteger(s.dy)||s.dx!==l.from.col-l.to.col||s.dy!==l.from.row-l.to.row||typeof s.note!=='string'||!s.note.trim()||s.note.length>500)return false;
