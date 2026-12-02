@@ -35,9 +35,28 @@ function forAction(action,records,slotEvents,D){
  if(!Array.isArray(records)||records.length>200)throw Error('Invalid interaction collection');
  return records.filter(r=>same(r,action)&&r.actionKey===identity(action)).map(record=>({record,status:status(record,action,slotEvents,D)}));
 }
-function damageGate(action,records,slotEvents,D){
- const matches=forAction(action,records,slotEvents,D),blocking=matches.slice();
- return {matches,blocking,notice:'Recorded redirection or partner interaction requires separate numerical review before reference calculation. Target identity alone does not establish the absence of accompanying damage modifiers.'};
+// Only explicitly reviewed, action-scoped reference cases; no activation inferred.
+function damageGate(action,records,slotEvents,D,context=null,targetSlot=null){
+ const matches=forAction(action,records,slotEvents,D),blocking=[],modifiers=[],seen=new Set();
+ const current=context?[{slot:action.actorSlot,individual:context.actor},...context.targets,...context.otherSlots]:[];
+ const active=slot=>current.find(x=>x.slot===slot)?.individual;
+ for(const x of matches){
+  const r=x.record,name=norm(r.name).toLowerCase();let key=null,reason=null;
+  if(x.status!=='Source retained'||!context||!targetSlot)reason='Current interaction and target context required';
+  else if(r.kind==='partner-boost'&&name==='helping hand'&&r.recipient.slot===action.actorSlot)key='helping hand';
+  else if(r.kind==='partner-ability'&&name==='friend guard'&&action.targets.some(t=>t.slot===r.recipient.slot)){
+   const source=active(r.source.slot),ability=norm(source?.conditions?.ability?.value).toLowerCase();
+   if(source?.state!=='active'||source.individual!==r.source.individual||ability!=='friend guard'||source.conditions.suppression?.value!=='not suppressed')reason='Friend Guard requires independently reviewed active source ability and explicit unsuppressed state';
+   else if(['mold breaker','teravolt','turboblaze'].includes(norm(context.actor?.conditions?.ability?.value).toLowerCase()))reason='Ability bypass interaction not modeled';
+   else key='friend guard';
+  }else reason='Interaction outside supported numerical reference cases';
+  const token=key?key+':'+r.recipient.slot:null;
+  if(token&&seen.has(token))reason='Duplicate modifier evidence; review one observation per recipient and action';
+  if(token)seen.add(token);
+  if(reason){blocking.push({...x,reason});continue}
+  if(key==='helping hand'||r.recipient.slot===targetSlot)modifiers.push({name:key,source:r.source,recipient:r.recipient,seconds:r.seconds});
+ }
+ return {matches,blocking,modifiers,notice:'Only explicitly reviewed Helping Hand and Friend Guard reference modifiers are supported. Other interactions, stale records and ambiguous duplicates block calculation; no automatic effect or game-specific factor inferred.'};
 }
 return {kinds,identity,review,status,forAction,damageGate};
 })();
