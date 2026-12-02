@@ -396,6 +396,31 @@ function battleEvidenceReplay(context,measurement,P,{confirmed=false}={}){
  const observed=review.observation.damagePercent,predicted={min:q.estimate.minPercent,max:q.estimate.maxPercent},overlap=predicted.min<=observed.max&&observed.min<=predicted.max,gap=overlap?0:predicted.min>observed.max?predicted.min-observed.max:observed.min-predicted.max;
  return {eligible:true,reasons:[],observed,predicted,overlap,gap,rulesRevision:q.rulesRevision,gameVersion:c.gameVersion,factors:q.factors,warnings:q.warnings,notice:'Conditional replay from captured attacker and independently known defender stats, using the matching bundled reference calculator. Interval overlap is not validation, and mismatch requires review, not automatic calibration. Exact game rounding, omitted effects and historical engine/type-chart changes remain limitations.'};
 }
+// Descriptive discrepancy audit: one reviewed observation per evidence locator and game version.
+function battleReplayAudit(entries,P){
+ if(!Array.isArray(entries)||entries.length>1000)throw Error('Invalid replay audit collection');
+ const by=new Map(),excluded=[],duplicates=[],groups=new Map(),results=[];
+ for(let i=0;i<entries.length;i++){
+  const row=entries[i],c=row?.context;
+  if(row?.confirmed!==true||!c?.gameVersion||!c?.evidence){excluded.push({index:i,reason:'No explicit replay confirmation, game version or evidence reference'});continue}
+  const locator=JSON.stringify([c.gameVersion,c.evidence]),identity=JSON.stringify([c,row.values]);
+  const prior=by.get(locator)||[];prior.push({index:i,row,identity});by.set(locator,prior);
+ }
+ for(const list of by.values()){
+  if(new Set(list.map(x=>x.identity)).size!==1){for(const x of list)excluded.push({index:x.index,reason:'Conflicting captures share the same evidence reference; review before counting'});continue}
+  for(const x of list.slice(1))duplicates.push(x.index);
+  const {index,row}=list[0];let q;
+  try{q=battleEvidenceReplay(row.context,row.values,P,{confirmed:true})}catch(err){excluded.push({index,reason:String(err.message||err)});continue}
+  if(!q.eligible){excluded.push({index,reason:q.reasons.join('; ')});continue}
+  const direction=q.overlap?'overlap':q.predicted.max<q.observed.min?'observed-above':'observed-below';
+  const record={index,gameVersion:q.gameVersion,rulesRevision:q.rulesRevision,move:row.context.action.name,observed:q.observed,predicted:q.predicted,direction,gap:q.gap};
+  results.push(record);
+  const key=JSON.stringify([q.gameVersion,q.rulesRevision]),g=groups.get(key)||{gameVersion:q.gameVersion,rulesRevision:q.rulesRevision,count:0,overlap:0,above:0,below:0,largestGap:0};
+  g.count++;if(direction==='overlap')g.overlap++;else if(direction==='observed-above')g.above++;else g.below++;
+  g.largestGap=Math.max(g.largestGap,q.gap);groups.set(key,g);
+ }
+ return {groups:[...groups.values()],results,excluded,duplicates,notice:'Descriptive interval checks only, not an accuracy rate, independent statistical sample, or recalibration. Different game/rule versions remain separate. A discrepancy may reflect omitted mechanics, incorrect stats, measurement error or model error.'};
+}
 function battleEvidenceGroups(rows){
  if(!Array.isArray(rows)||rows.length>1000)throw Error('Invalid evidence collection');
  const groups=new Map();let excluded=0;
@@ -762,6 +787,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {battleRulesRevision,battleRules,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleRulesRevision,battleRules,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
