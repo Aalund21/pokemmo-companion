@@ -76,5 +76,20 @@ class OwnershipTests(unittest.TestCase):
         self.assertEqual(m.discover(self.con, "A", self.a), [])
         self.assertEqual(m.discover(self.con, "B", self.b), [])
 
+
+    def test_discovery_changes_only_reports_metadata_and_new_identities(self):
+        p = self.a / "first.log"
+        p.write_text("private", encoding="utf-8")
+        before = m.discover(self.con, "A", self.a)
+        p.rename(self.a / "rotated.log")
+        p.write_text("new", encoding="utf-8")
+        changes = m.discovery_changes(before, m.discover(self.con, "A", self.a))
+        self.assertEqual({c["change"] for c in changes}, {"new-identity", "renamed"})
+        self.assertNotIn("private", str(changes))
+        self.assertEqual(m.discovery_changes(before, before), [])
+        self.assertEqual(list(m.watch(self.con, "A", self.a, 1, 1, True))[0][0]["change"], "new-identity")
+        with self.assertRaises(ValueError):
+            list(m.watch(self.con, "B", self.a, 1, 1, True))
+
 if __name__ == "__main__":
     unittest.main()
