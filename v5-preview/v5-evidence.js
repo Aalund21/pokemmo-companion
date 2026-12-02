@@ -24,6 +24,7 @@ function channelCandidate(line){
  if(channel==='battle'&&/^[^:]{1,100} used .{1,120}!$/i.test(body)&&!matches.includes('battle'))matches.push('battle');
  if(/^(?:A wild |Wild ).{1,100}? appeared[!.]$/iu.test(body)&&!matches.includes('battle'))matches.push('battle');
  if(channel==='system'&&/^You (?:entered|arrived at) .{1,150}?[!.]$/iu.test(body))matches.push('location');
+ if(channel==='system'&&logTrade({channel,text:body}))matches.push('gtl');
  if(!matches.length)return null;
  return {channel,printedTime:m[1]||null,kinds:matches,text:body,status:'candidate'};
 }
@@ -145,5 +146,54 @@ function encounterExportShape(data){
  return Object.entries(data).slice(0,100).map(([category,r])=>{const keys=a=>[...new Set((Array.isArray(a)?a.slice(0,500):[]).flatMap(x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x):[]))].sort().slice(0,100);return {category,total:Number.isSafeInteger(r?.total_encounter)?r.total_encounter:null,historyCount:Array.isArray(r?.history)?r.history.length:0,dataCount:Array.isArray(r?.data)?r.data.length:0,historyFields:keys(r?.history),dataFields:keys(r?.data)}});
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape};
+
+// Provisional GTL grammar, not verified against real client log samples.
+// Only explicit completed own-account purchases/sales; no listings, advertisements or guessed quantities.
+const safeLabel=(v,max=150)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(v);
+function gtlInteger(v,max=1000000000){
+ const s=String(v??'').trim();if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s))throw Error('Enter an explicit whole number');
+ const n=Number(s.replace(/,/g,''));if(!Number.isSafeInteger(n)||n<0||n>max)throw Error('Amount outside supported range');return n;
+}
+function logTrade(row){
+ if(row?.channel!=='system'||!safeLabel(row.text,2000))return null;
+ const m=/^GTL: You (bought|sold) (?:(\d+(?:,\d{3})*)\s*[x×]\s*)?(.{1,150}?) for (?:₽|¥|Poké¥)?\s*(\d+(?:,\d{3})*)\s*(?:Pokéyen|Pokeyen|PokéDollars)?(?:\s*(total|each))?[!.]$/iu.exec(row.text.trim());
+ if(!m||!safeLabel(m[3]))return null;
+ try{const qty=m[2]?gtlInteger(m[2],1000000):null,amount=gtlInteger(m[4]);if(qty===0||amount===0)return null;
+ return {side:m[1].toLowerCase()==='bought'?'buy':'sell',label:m[3].trim(),quantity:qty,amount,basis:m[5]?.toLowerCase()??null,line:row.line,printedTime:row.printedTime??null};}catch{return null}
+}
+function tradeIdentity(label,items,species){
+ const find=rows=>rows.filter(x=>Number.isSafeInteger(x.id)&&labelKey(x.name)===labelKey(label));
+ const a=find(items||[]),b=find(species||[]);
+ if(a.length===1&&!b.length)return {kind:'item',id:a[0].id,name:a[0].name};
+ if(b.length===1&&!a.length)return {kind:'pokemon',id:b[0].id,name:b[0].name};
+ return null;
+}
+function reviewTrade(candidate,input,items,species,now=Date.now()){
+ if(!candidate||!['buy','sell'].includes(candidate.side)||input.confirmed!==true||!safeLabel(candidate.label))throw Error('Confirm your own completed GTL transaction');
+ const target=tradeIdentity(candidate.label,items,species);if(!target)throw Error('Exact item or Pokémon identity unresolved; do not save as a price reference');
+ const qty=gtlInteger(input.quantity,1000000),amount=gtlInteger(candidate.amount),basis=input.basis,at=Date.parse(input.at);
+ if(qty<1||amount<1||candidate.quantity!==null&&candidate.quantity!==qty||!['total','each'].includes(basis)||candidate.basis&&candidate.basis!==basis||!Number.isFinite(at)||at<=0||at>now||target.kind==='pokemon'&&qty!==1)throw Error('Review explicit quantity, amount basis and actual timestamp');
+ const total=basis==='each'?amount*qty:amount;
+ if(!Number.isSafeInteger(total)||total>1e12)throw Error('Transaction total outside supported range');
+ const fee=input.fee===''||input.fee==null?null:gtlInteger(input.fee);
+ if(candidate.side==='sell'&&fee!==null&&fee>total)throw Error('Fee exceeds sale amount; review actual evidence');
+ const reference=String(input.reference??'').trim();if(reference&&!safeLabel(reference,100))throw Error('Invalid transaction reference');
+ return {side:candidate.side,kind:target.kind,subjectId:target.id,name:target.name,quantity:qty,total,unit:total/qty,fee,at,reference:reference||null,source:'reviewed-local-gtl-log',priceComparable:target.kind==='item'};
+}
+function appendTrade(rows,trade){
+ if(!Array.isArray(rows)||!trade||rows.length>=3000)throw Error('Local GTL history limit reached');
+ const key=JSON.stringify([trade.side,trade.kind,trade.subjectId,trade.quantity,trade.total,trade.at,trade.reference]);
+ if(rows.some(x=>x.key===key))return {rows,duplicate:true};
+ // A distinct confirmed transaction reference is needed for indistinguishable same-time fills.
+ if(rows.some(x=>x.side===trade.side&&x.kind===trade.kind&&x.subjectId===trade.subjectId&&x.quantity===trade.quantity&&x.total===trade.total&&x.at===trade.at&&(!x.reference||!trade.reference)))throw Error('Possible duplicate transaction; review before saving');
+ return {rows:[...rows,{...trade,key}],duplicate:false};
+}
+function tradePrices(rows){
+ const groups=new Map();for(const r of rows||[]){if(r.priceComparable!==true||r.kind!=='item'||!['buy','sell'].includes(r.side)||!(r.quantity>0)||!(r.total>0))continue;
+ const key=JSON.stringify([r.subjectId,r.side]),g=groups.get(key)||{id:r.subjectId,name:r.name,side:r.side,count:0,qty:0,total:0,latest:null,low:Infinity,high:0};
+ g.count++;g.qty+=r.quantity;g.total+=r.total;g.low=Math.min(g.low,r.total/r.quantity);g.high=Math.max(g.high,r.total/r.quantity);if(!g.latest||r.at>g.latest.at)g.latest={at:r.at,unit:r.total/r.quantity};groups.set(key,g)}
+ return [...groups.values()].map(g=>({...g,weighted:g.total/g.qty})).sort((a,b)=>a.name.localeCompare(b.name)||a.side.localeCompare(b.side));
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices};
 });
