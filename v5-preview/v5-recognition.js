@@ -563,10 +563,10 @@ function spriteDistance(frame,template){
  if(opaque<spriteSize*spriteSize*.12)return null;
  return {distance:diff/(weight*3*255),coverage:opaque/(spriteSize*spriteSize)};
 }
-function rankSprites(frame,candidates,{maxDistance=.14,minMargin=.035}={}){
- spritePixels(frame);if(!Array.isArray(candidates)||candidates.length>120||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Narrow sprite candidate list to at most 120 images');
+function rankSprites(frame,candidates,{maxDistance=.14,minMargin=.035,frameLimit=120}={}){
+ spritePixels(frame);if(!Array.isArray(candidates)||!Number.isInteger(frameLimit)||frameLimit<1||frameLimit>960||candidates.length>frameLimit||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Narrow sprite candidate list to the allowed frame limit');
  const groups=new Map();let rejected=0;
- for(const x of candidates){if(x.id===null||x.id===undefined||typeof x.label!=='string'||typeof x.path!=='string')throw Error('Invalid sprite candidate');const score=spriteDistance(frame,x.pixels);if(!score){rejected++;continue}const k=String(x.id),row={id:x.id,label:x.label,path:x.path,evidence:x.evidence,...score},old=groups.get(k);if(!old||row.distance<old.distance)groups.set(k,row)}
+ for(const x of candidates){if(x.id===null||x.id===undefined||typeof x.label!=='string'||typeof x.path!=='string')throw Error('Invalid sprite candidate');const score=spriteDistance(frame,x.pixels);if(!score){rejected++;continue}const k=String(x.id),row={id:x.id,label:x.label,path:x.path,evidence:x.evidence,frameIndex:x.frameIndex??null,layout:x.layout??null,...score},old=groups.get(k);if(!old||row.distance<old.distance)groups.set(k,row)}
  const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance||a.label.localeCompare(b.label)),best=ranked[0],second=ranked[1];
  return {status:!best?'No usable sprite':best.distance>maxDistance?'No close visual match':!second?'Single identity — cannot distinguish alternatives':second.distance-best.distance<minMargin||second.distance===best.distance?'Ambiguous visual match':'Visual candidate only',candidates:ranked.slice(0,5),identities:ranked.length,rejected};
 }
