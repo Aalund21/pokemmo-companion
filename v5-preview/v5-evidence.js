@@ -422,5 +422,20 @@ function applyTrackerEvent(review,existing,refs,now=Date.now()){
  return {events:[...events,{...review,status}],dex:nextDex,records:nextRecords,duplicate:false,status};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent};
+
+function itemCheckpointCandidates(event,routes,checks={},tools){
+ if(event?.kind!=='item'||event.source!=='reviewed-local-log'||!safeLabel(event.name))return [];
+ return routes.flatMap(route=>(route.items||[]).filter(x=>labelKey(x.name)===labelKey(event.name)&&!x.repeat&&!x.identityUnknown&&!x.stageUnresolved).map(x=>({key:JSON.stringify([route.id,'items',x.id]),routeId:route.id,region:route.region,area:route.name,name:x.name,location:x.location||'',floor:x.floor||'',kind:x.kind,status:tools.completion(route,'items',x,checks)})));
+}
+function reviewItemCheckpoint(event,input,routes,checks,assignments,tools){
+ if(input.confirmed!==true||!event?.key||event.kind!=='item'||assignments.some(x=>x.event===event.key))throw Error('Confirm exact one-time collection source; event already assigned or invalid');
+ const matches=itemCheckpointCandidates(event,routes,checks,tools).filter(x=>x.key===input.key);
+ if(matches.length!==1)throw Error('No exact one-time item checkpoint');
+ const x=matches[0],target=tools.checkpoint(routes,x.key);
+ if(!target||x.status.done||x.status.excluded||x.status.conflict)throw Error('Checkpoint already complete or conflicts with another choice');
+ const next=tools.setCompletion(target.route,'items',target.entry.id,checks,true);
+ return {checks:next,assignments:[...assignments,{event:event.key,key:x.key}]};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint};
 });
