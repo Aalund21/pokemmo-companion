@@ -125,7 +125,7 @@ function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,
 }
 // Build a bounded team recommendation from ranked individual counter lists.
 function suggestCounterTeam(review,{size=6,partyOnly=false}={}){
- if(!Number.isInteger(size)||size<1||size>6||!Array.isArray(review?.rows)||review.rows.length>24)throw Error('Choose up to six team members and a supported opposing roster');
+ if(!Number.isInteger(size)||size<1||size>6||!Array.isArray(review?.rows)||review.rows.length>48)throw Error('Choose up to six team members and a supported opposing roster');
  const known=review.rows.map((o,i)=>({o,i})).filter(x=>x.o.status==='Reference type matchup'),pool=new Map();
  for(const {o,i} of known)for(const c of o.candidates||[]){if(partyOnly&&!c.inParty)continue;if(!pool.has(c.id))pool.set(c.id,{id:c.id,name:c.name,level:c.level,inParty:c.inParty,types:c.types,matches:new Map()});pool.get(c.id).matches.set(i,c)}
  const quality=c=>{const t=c?.best?.type??0;return t>1?3:t===1?2:t>0?1:0};
@@ -138,6 +138,37 @@ function suggestCounterTeam(review,{size=6,partyOnly=false}={}){
   return {index:i,name:o.name,level:o.level,status:o.status!=='Reference type matchup'?'Opponent unresolved':options.some(x=>x.move.type>1)?'Super-effective known move':options.some(x=>x.move.type===1)?'Neutral known move':options.length?'Resisted moves only':'No confirmed damaging move',options};
  });
  return {members:chosen.map(({matches,...p})=>({...p,moveIds:[...new Set([...matches.values()].flatMap(x=>x.hits.map(h=>h.id)))].slice(0,4)})),rows,score:current,superEffective:rows.filter(x=>x.status==='Super-effective known move').length,neutralOrBetter:rows.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,unresolved:rows.filter(x=>x.status==='Opponent unresolved').length,considered:pool.size,partyOnly,cap:review.cap,notice:'Greedy coverage suggestion over a bounded candidate shortlist, not an exhaustive optimal team. Party-only mode filters before ranking. One individual can cover multiple opponents; no automatic leveling, moves, purchases or team changes. Unresolved and resisted-only opponents remain visible.'};
+}
+// First-clear league itinerary. Names refer to existing source records; missing stages stay explicit.
+const leagueRuns={
+ Kanto:{area:'kanto:indigo-plateau',battles:['Elite Four Lorelei','Elite Four Bruno','Elite Four Agatha','Elite Four Lance','Champion Gary']},
+ Johto:{area:'johto:indigo-plateau',battles:['Elite Four Will','Elite Four Koga','Elite Four Bruno','Elite Four Karen','Champion Lance']},
+ Hoenn:{area:'hoenn:pokemon-league',battles:['Elite Four Sidney','Elite Four Phoebe','Elite Four Glacia','Elite Four Drake','Champion Wallace']},
+ Sinnoh:{area:'sinnoh:pokemon-league',battles:['Elite Four Aaron','Elite Four Bertha','Elite Four Flint','Elite Four Lucian','Champion Cynthia']},
+ Unova:{area:'unova:pokemon-league',battles:['Elite Four Shauntal','Elite Four Grimsley','Elite Four Caitlin','Elite Four Marshal'],followup:['N','Team Plasma Leader Ghetsis']}
+};
+function leagueStages(routes,region){
+ const run=leagueRuns[region];if(!run)throw Error('Choose league region');
+ const get=(id,name)=>{const r=routes.find(x=>x.id===id),t=r?.trainers?.find(x=>x.name===name);return {id:id+':'+name,name,area:id,trainer:t||null}};
+ return {region,stages:run.battles.map(n=>get(run.area,n)),followup:(run.followup||[]).map(n=>get('unova:n-s-castle',n)),order:region==='Unova'?'Listed door order for planning only; confirm actual chosen battle order':'Source-listed battle sequence; confirm in game',notice:'Initial story only. Rematch rosters and healing/restart rules must be reviewed separately. Unova castle follow-up is a separate segment with documented healing and PC access, not an assumed uninterrupted champion battle.'};
+}
+function leagueTeam(stages,starter,records,species,moves,P,opts={}){
+ if(!Array.isArray(stages)||stages.length<1||stages.length>8)throw Error('Choose a bounded league segment');
+ const first=stages.map(x=>x.trainer?ownedTrainerCounters(x.trainer,starter&&x.trainer.teamVariants?.length?starter:'',records,species,moves,P,{...opts,candidateLimit:10}):null),ids=new Set(first.flatMap(q=>q?.rows.flatMap(o=>o.candidates.map(c=>c.id))||[])),shortlist=records.filter(p=>ids.has(p.object_id));
+ const all=stages.map(x=>x.trainer?ownedTrainerCounters(x.trainer,starter&&x.trainer.teamVariants?.length?starter:'',shortlist,species,moves,P,{...opts,candidateLimit:Math.max(1,Math.min(480,ids.size))}):null);
+ const rows=all.flatMap((q,i)=>q?.rows.length?q.rows.map(o=>({...o,stage:i})): [{name:null,level:null,status:'Opponent roster missing',candidates:[],stage:i}]);
+ const result=suggestCounterTeam({rows,cap:opts.cap??null},{size:opts.size??6,partyOnly:opts.partyOnly===true});
+ const battles=stages.map((s,i)=>{const members=result.rows.filter((_,j)=>rows[j].stage===i),unresolved=members.filter(x=>x.status==='Opponent unresolved').length;return {id:s.id,name:s.name,rows:members,unresolved,neutral:members.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,backupGaps:members.filter(x=>x.options.filter(y=>y.move.type>=1).length<2).length}});
+ const load=result.members.map(p=>({id:p.id,name:p.name,primary:result.rows.filter(r=>r.options[0]?.id===p.id).length,backup:result.rows.filter(r=>r.options.slice(1).some(x=>x.id===p.id)).length}));
+ return {...result,battles,load,notice:'One shared team for this whole segment; no swaps assumed. Ranked by type coverage only, not endurance or guaranteed victory. Primary matchup counts are workload indicators, not PP or HP predictions. Missing stages remain unresolved.'};
+}
+function leagueAttempt(stages,record=null,event=null){
+ const ids=stages.map(x=>x.id);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Invalid league sequence');
+ const signature=JSON.stringify(ids),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.every((x,i)=>x===ids[i])?record:{signature,won:[],restarts:0};
+ if(!event)return {...r,complete:r.won.length===ids.length,next:ids[r.won.length]||null};
+ if(event==='restart')return {signature,won:[],restarts:r.restarts+1,complete:false,next:ids[0]};
+ if(event!==ids[r.won.length])throw Error('Record only the next battle in the chosen sequence');
+ const won=[...r.won,event];return {...r,won,complete:won.length===ids.length,next:ids[won.length]||null};
 }
 function trainerPreparation(trainer,starter,slots,species,moves){
  const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
@@ -156,6 +187,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
