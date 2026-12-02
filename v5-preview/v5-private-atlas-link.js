@@ -75,5 +75,16 @@ function candidateSelection(binding,map,input,A,T){
  if(!indices.length)throw Error('No matching unknown tiles in this rectangle');
  return {indices,known,label,key:JSON.stringify([map.id,map.visualReference.key,panel.sha256,g.revision,left,top,right,bottom,label,indices])};
 }
-const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+// Candidate labels describe appearance only. Explicitly review every selected tile
+// against gameplay evidence; never infer a navigation type from the visual label.
+function reviewedSelection(binding,map,draft,input,A,T){
+ if(!draft||!draft.input||input.confirmed!==true||!Array.isArray(input.indices)||!input.indices.length||input.indices.length>100||new Set(input.indices).size!==input.indices.length||!T.types.includes(input.terrain)||input.terrain==='unknown')throw Error('Confirm up to 100 individually reviewed cells and an observed terrain type');
+ const fresh=candidateSelection(binding,map,draft.input,A,T);
+ if(fresh.key!==draft.selection?.key)throw Error('Candidate selection changed; preview again');
+ const allowed=new Set(fresh.indices.slice(0,100)),g=T.validate(map.tileGrid);
+ if(input.indices.some(i=>!Number.isInteger(i)||!allowed.has(i)))throw Error('Choose only currently displayed unknown candidates');
+ const candidates=input.indices.map(i=>({col:i%g.cols,row:Math.floor(i/g.cols),label:input.terrain}));
+ return T.applyReviewedTerrain(g,{candidates},candidates.map((_,i)=>i),true);
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
