@@ -7,7 +7,7 @@ test('playthrough presets preserve progress and unknown mandatory status is not 
 });
 test('strict area catch mode needs actual reviewed catches and coverage; global OT is distinct',()=>{
  let run=make('story',{catchMode:'area'});assert.equal(C.areaGate(run,route,species,{16:{ot:true},19:{ot:true}}).allowed,false);
- run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Reviewed imported table'});run=C.recordCatch(run,route,species,{speciesId:'16',at:now,method:'Grass',confirmed:true,ot:true},now);
+ run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Reviewed imported table'},species);run=C.recordCatch(run,route,species,{speciesId:'16',at:now,method:'Grass',confirmed:true,ot:true},now);
  assert.equal(C.recordCatch(run,route,species,{speciesId:'16',at:now,method:'Grass',confirmed:true,ot:true},now),run);
  assert.throws(()=>C.recordCatch(run,route,species,{speciesId:16,at:now,method:'Horde',confirmed:true,ot:true},now));
  assert.equal(C.areaGate(run,route,species,{}).missing,1);
@@ -18,7 +18,7 @@ test('strict area catch mode needs actual reviewed catches and coverage; global 
  assert.equal(C.areaGate(C.updateRules(run,{mode:'story',catchMode:'global-ot'}),route,species,{16:{ot:true},19:{ot:true}}).allowed,true);
 });
 test('shiny flags alone never satisfy area catch; exceptions are scoped to exact run area',()=>{
- let run=make('story',{shinyMode:'both'});run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Reviewed table'});
+ let run=make('story',{shinyMode:'both'});run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Reviewed table'},species);
  assert.equal(C.areaGate(run,route,species,{16:{shiny:true,ot:true}}).allowed,false);
  run=C.recordCatch(run,route,species,{speciesId:16,at:now,method:'Grass',confirmed:true,ot:true,shiny:true},now);
  assert.equal(C.areaGate(run,route,species,{}).allowed,true);
@@ -33,4 +33,39 @@ test('next path prioritizes required markers and refuses exit while unresolved g
  let q=C.nextAreaPath(run,route,species,{},checks,[map],[],pos,pos,[],t,T,{exitConfirmed:true},now);assert.equal(q.target.id,key('trainers','a'));
  q=C.nextAreaPath(run,route,species,{}, {[key('trainers','a')]:true,[key('trainers','b')]:true,[key('items','c')]:true},[map],[],pos,pos,[],t,T,{exitConfirmed:true},now);assert.equal(q.route,null);assert.ok(q.status.includes('pending'));
  q=C.nextAreaPath(run,route,species,{}, {[key('trainers','a')]:true,[key('trainers','b')]:true,[key('items','c')]:true,[key('items','d')]:true},[map],[],pos,pos,[],t,T,{exitConfirmed:true},now);assert.equal(q.route.status,'Connected');assert.equal(q.target,null);
+});
+
+test('coverage review expires if species or encounter conditions change',()=>{
+ let run=make('story',{catchMode:'global-ot'});run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Exact imported table'},species);
+ const dex={16:{ot:true},19:{ot:true}};
+ assert.equal(C.areaGate(run,route,species,dex).allowed,true);
+ const changed={...species,pokemon:species.pokemon.map(p=>p.id===16?{...p,rows:[...p.rows,{method:'Grass',season:'Winter'}]}:p)};
+ assert.equal(C.areaGate(run,route,changed,dex).allowed,false);
+ assert.equal(C.areaGate(run,route,{...species,pokemon:[...species.pokemon].reverse()},dex).allowed,true);
+ assert.throws(()=>C.reviewCoverage(run,route,{confirmed:true,evidence:'Unknown'}, {...species,imported:false}));
+});
+test('whole party snapshots validate starter exception, shiny status, origin and evolution separately',()=>{
+ let run=make('story',{shinyMode:'team',starterException:true}),n=Array.from({length:20},(_,i)=>'Species '+(i+1));
+ const starter={speciesId:1,variant:'normal',origin:'starter',stage:'original'},shiny={speciesId:16,variant:'shiny',origin:'caught',stage:'original'},f={at:now,confirmed:true,members:[starter,shiny]};
+ run=C.reviewParty(run,f,n,now);assert.equal(C.reviewedTeam(run,now).allowed,true);
+ assert.equal(C.reviewedTeam(C.updateRules(run,{mode:'story',shinyMode:'team',starterException:false}),now).allowed,false);
+ assert.throws(()=>C.reviewParty(run,{...f,members:[starter,starter]},n,now));
+ assert.throws(()=>C.reviewParty(run,{...f,at:now-1000},n,now));
+ const unknown=C.reviewParty(run,{...f,members:[{...shiny,origin:'unknown'}]},n,now);assert.equal(C.reviewedTeam(unknown,now).allowed,false);
+ const evolved=C.reviewParty(run,{...f,members:[{...shiny,stage:'evolved'}]},n,now);assert.equal(C.reviewedTeam(evolved,now).allowed,false);
+ assert.equal(C.reviewedTeam(C.updateRules(evolved,{mode:'story',shinyMode:'team',allowEvolution:true}),now).allowed,true);
+});
+test('encounter routing needs reviewed exact method and current matching zone; shiny-only hunt needs verified shiny eligibility',()=>{
+ const collection={imported:true,pokemon:[{id:16,name:'Pidgey',obtainable:true,rows:[{location:'Route 30',method:'Grass',season:'Spring'},{location:'Route 30',method:'Grass',season:'Winter'}]}]},row=collection.pokemon[0].rows[0];
+ const maps=[{id:'m',region:'Johto',tileGrid:{},encounterZones:[{}]},{id:'wrong',region:'Kanto',tileGrid:{},encounterZones:[{}]}],A={zoneDexProgress:(m,i)=>({area:'Route 30',method:'Grass',label:'Grass',zone:{accessCol:2,accessRow:3},species:[{id:16,obtainable:true}]})};
+ let run=make('story',{shinyMode:'area'}),gate=C.areaGate(run,route,collection,{});
+ assert.equal(C.huntTargets(run,route,collection,gate,maps,new Map(),A,now).targets.length,0);
+ const f={speciesId:16,rowKey:C.rowKey(row),at:now,confirmed:true,status:'available',shiny:'unknown',evidence:'Reviewed current conditions'};
+ run=C.reviewMethod(run,route,collection,f,now);assert.equal(C.huntTargets(run,route,collection,gate,maps,new Map(),A,now).targets.length,0);
+ run=C.reviewMethod(run,route,collection,{...f,shiny:'available'},now);const q=C.huntTargets(run,route,collection,gate,maps,new Map(),A,now);
+ assert.equal(q.targets.length,1);assert.equal(q.targets[0].point.mapId,'m');assert.equal(q.targets[0].shiny,true);
+ assert.equal(C.huntTargets(run,route,collection,gate,maps,new Map(),{zoneDexProgress:()=>null},now).targets.length,0);
+ assert.throws(()=>C.reviewMethod(run,route,collection,{...f,rowKey:'unlisted'},now));
+ const changed={...collection,pokemon:[{...collection.pokemon[0],rows:[{...row,season:'Autumn'}]}]};
+ assert.equal(C.huntTargets(run,route,changed,C.areaGate(run,route,changed,{}),maps,new Map(),A,now).targets.length,0);
 });
