@@ -30,10 +30,11 @@ function reconstruct(events,input){
  const rows=events.filter(e=>e.recordingRef===w.recordingRef&&e.gameVersion===w.gameVersion&&e.seconds<=until).sort((a,b)=>a.seconds-b.seconds);
  const state={player:blankMon(),opponent:blankMon(),weather:null,sideEffects:Object.fromEntries(sides.map(k=>[k,unknownEffects(sideEffects)])),fieldEffects:unknownEffects(fieldEffects)};
  const issues=[],snapshots=[],seen=new Set();let lastTurn=null;
+ const ambiguous=new Set();for(let i=0;i<rows.length;i++){const a=rows[i];for(let j=i+1;j<rows.length&&rows[j].seconds===a.seconds;j++){const b=rows[j],overlap=a.side===b.side||a.side==='all'||b.side==='all';if(overlap&&(a.kind==='gap'||b.kind==='gap'||a.kind==='switch'||b.kind==='switch')){ambiguous.add(a);ambiguous.add(b)}}}
  const invalidate=k=>{if(sides.includes(k)){state[k]=blankMon();state.sideEffects[k]=unknownEffects(sideEffects)}else if(k==='field'){state.weather=null;state.fieldEffects=unknownEffects(fieldEffects)}else for(const side of [...sides,'field'])invalidate(side)};
  for(const raw of rows){
   let e,error=null;try{
-   e=event({...raw,confirmed:true});const key=JSON.stringify([e.seconds,e.side,e.kind,e.effect??null]);if(seen.has(key))throw Error('Duplicate event slot; ordering unresolved');seen.add(key);
+   e=event({...raw,confirmed:true});if(ambiguous.has(raw))throw Error('Switch or gap shares an ambiguous timestamp; review event order');const key=JSON.stringify([e.seconds,e.side,e.kind,e.effect??null]);if(seen.has(key))throw Error('Duplicate event slot; ordering unresolved');seen.add(key);
    if(e.turn!==null&&lastTurn!==null&&e.turn<lastTurn)throw Error('Reviewed turn numbers decrease');if(e.turn!==null)lastTurn=e.turn;
    if(e.kind==='gap')invalidate(e.side);
    else if(e.kind==='weather')state.weather=value(e.value,e);
