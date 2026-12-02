@@ -220,12 +220,12 @@ function inventoryEstimate(stock,quotes){
 
 // Cost-basis assignments are explicitly reviewed, not inferred from matching species
 // or from FIFO. All quantities are virtual transaction lots, not current bag contents.
-function tradeLots(trades,links,now=Date.now()){
+function tradeLots(trades,links,now=Date.now(),production=[]){
  if(!Array.isArray(trades)||trades.length>3000||!Array.isArray(links)||links.length>10000)throw Error('Invalid transaction reconciliation');
  const by=new Map(),used=new Map(),sales=new Map(),pairs=new Set();
- for(const r of trades){
-  if(r?.source!=='reviewed-local-gtl-log'||r.kind!=='item'||r.priceComparable!==true)continue;
-  if(typeof r.key!=='string'||!r.key||by.has(r.key)||!['buy','sell'].includes(r.side)||!Number.isSafeInteger(r.subjectId)||!Number.isSafeInteger(r.quantity)||r.quantity<1||!Number.isSafeInteger(r.total)||r.total<1||r.total>1e12||!Number.isFinite(r.at)||r.at<=0||r.at>now||!(r.fee===null||Number.isSafeInteger(r.fee)&&r.fee>=0&&r.fee<=1e9)||r.side==='sell'&&r.fee!==null&&r.fee>r.total)throw Error('Invalid or duplicate item transaction; review history');
+ for(const r of [...trades,...productionRows(production,now)]){
+  if(!['reviewed-local-gtl-log','reviewed-production'].includes(r?.source)||r.kind!=='item'||r.priceComparable!==true)continue;
+  if(typeof r.key!=='string'||!r.key||by.has(r.key)||!['buy','sell'].includes(r.side)||!Number.isSafeInteger(r.subjectId)||!Number.isSafeInteger(r.quantity)||r.quantity<1||!Number.isSafeInteger(r.total)||r.total<(r.source==='reviewed-production'?0:1)||r.total>1e12||!Number.isFinite(r.at)||r.at<=0||r.at>now||!(r.fee===null||Number.isSafeInteger(r.fee)&&r.fee>=0&&r.fee<=1e9)||r.side==='sell'&&r.fee!==null&&r.fee>r.total)throw Error('Invalid or duplicate item transaction; review history');
   by.set(r.key,r);
   if(r.side==='sell')sales.set(r.key,{sale:r,matched:0,knownCost:0,costUnknown:false,links:[]});
  }
@@ -246,10 +246,10 @@ function tradeLots(trades,links,now=Date.now()){
  let knownProfit=0;for(const z of result)if(z.profit!==null){knownProfit+=z.profit;if(!Number.isSafeInteger(knownProfit))throw Error('Profit exceeds safe calculation range')}
  return {buys,sales:result,knownProfit,unresolved:result.filter(x=>x.profit===null).length,fullyMatched:result.filter(x=>x.profit!==null).length};
 }
-function addTradeLink(trades,links,input,now=Date.now()){
+function addTradeLink(trades,links,input,now=Date.now(),production=[]){
  const qty=gtlInteger(input.qty,1000000);
  if(input.confirmed!==true||qty<1)throw Error('Confirm these actual purchased units were sold and amounts are gross before fees');
- const next=[...links,{buy:input.buy,sell:input.sell,qty,confirmed:true}];tradeLots(trades,next,now);return next;
+ const next=[...links,{buy:input.buy,sell:input.sell,qty,confirmed:true}];tradeLots(trades,next,now,production);return next;
 }
 function reconcileTradeStock(lots,stock){
  const groups=new Map(),manual=new Map();
@@ -286,5 +286,32 @@ function correctTradeFee(rows,key,fee,confirmed){
  return rows.map(r=>r.key===key?{...r,fee:n}:r);
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee};
+
+function productionLot(input,items,now=Date.now()){
+ if(input.confirmed!==true||!['farm','craft','other'].includes(input.kind)||!safeLabel(input.id,100)||!safeLabel(input.reference,150))throw Error('Confirm one actual completed output batch and its allocated costs');
+ const id=gtlInteger(input.subjectId),hits=items.filter(x=>x.id===id),quantity=gtlInteger(input.quantity,1000000),at=Date.parse(input.at);
+ if(hits.length!==1||quantity<1||!Number.isFinite(at)||at<=0||at>now)throw Error('Choose exact output item, actual quantity and completion time');
+ const costs={materials:gtlInteger(input.materials),tools:gtlInteger(input.tools),fees:gtlInteger(input.fees),other:gtlInteger(input.other)};
+ return {key:'production:'+input.id,kind:input.kind,subjectId:id,name:hits[0].name,quantity,at,reference:input.reference.trim(),costs,confirmed:true};
+}
+function productionRows(lots,now){
+ if(!Array.isArray(lots)||lots.length>1000)throw Error('Invalid production lots');
+ const refs=new Set();
+ return lots.map(x=>{
+ if(!x||!['farm','craft','other'].includes(x.kind)||x.confirmed!==true||!safeLabel(x.reference)||typeof x.key!=='string'||!x.key.startsWith('production:')||!Number.isSafeInteger(x.subjectId)||!safeLabel(x.name)||!Number.isSafeInteger(x.quantity)||x.quantity<1||x.quantity>1000000||!Number.isFinite(x.at)||x.at<=0||x.at>now)throw Error('Invalid production batch');
+ const ref=labelKey(x.reference);if(refs.has(ref))throw Error('Duplicate production batch reference');refs.add(ref);
+ const total=['materials','tools','fees','other'].reduce((n,k)=>n+gtlInteger(x.costs?.[k]),0);
+ return {key:x.key,source:'reviewed-production',kind:'item',side:'buy',subjectId:x.subjectId,name:x.name,quantity:x.quantity,total,fee:0,at:x.at,priceComparable:true,productionKind:x.kind,reference:x.reference};
+ });
+}
+function priceTrend(rows,id,days=30,now=Date.now()){
+ if(!Number.isSafeInteger(id)||!Number.isInteger(Number(days))||days<1||days>365||!Number.isFinite(now))throw Error('Invalid price trend');
+ const buckets=new Map(),cutoff=now-Number(days)*86400000;
+ for(const r of rows||[]){if(r?.source!=='reviewed-local-gtl-log'||r.kind!=='item'||r.priceComparable!==true||r.subjectId!==id||!['buy','sell'].includes(r.side)||!Number.isSafeInteger(r.quantity)||r.quantity<=0||!Number.isSafeInteger(r.total)||r.total<=0||!Number.isFinite(r.at)||r.at<cutoff||r.at>now)continue;
+ const date=new Date(r.at).toISOString().slice(0,10),k=JSON.stringify([date,r.side]),x=buckets.get(k)||{date,side:r.side,count:0,quantity:0,total:0,low:Infinity,high:0};
+ x.count++;x.quantity+=r.quantity;x.total+=r.total;x.low=Math.min(x.low,r.total/r.quantity);x.high=Math.max(x.high,r.total/r.quantity);buckets.set(k,x)}
+ return [...buckets.values()].map(x=>({...x,weighted:x.total/x.quantity})).sort((a,b)=>a.date.localeCompare(b.date)||a.side.localeCompare(b.side));
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend};
 });
