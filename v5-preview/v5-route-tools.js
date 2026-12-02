@@ -780,6 +780,43 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
-return {manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+function areaNPCs(route,checks={}){
+ const done=t=>checks[JSON.stringify([route.id,'trainers',t.id])]===true;
+ const trainers=(route.trainers||[]).map(t=>({id:t.id,name:t.name,floor:t.floor||'',location:t.location||'',done:done(t),stageUnresolved:t.stageUnresolved===true,slots:(t.team||[]).length,unknown:(t.team||[]).filter(p=>!p.species).length,variants:(t.teamVariants||[]).length,entry:t}));
+ const other=[];
+ for(const n of route.npcs||[])other.push({kind:'NPC',name:n.name||'Unidentified NPC',location:n.location||n.floor||'',detail:n.role||n.note||'',entry:n});
+ for(const n of route.exchangeReferences||[])other.push({kind:'Exchange',name:n.npc||n.name||'Unidentified NPC',location:n.location||'',detail:[n.input,n.name].filter(Boolean).join(' → '),entry:n});
+ for(const n of route.shopReferences||[])other.push({kind:'Shop reference',name:n.name||'Unnamed shop',location:n.floor||'',detail:(n.items||[]).length+' listed items',entry:n});
+ for(const n of route.items||[])if(['gift','reward','trade','exchange','purchase'].includes(String(n.kind).toLowerCase()))other.push({kind:'Item interaction reference',name:n.name,location:[n.floor,n.location].filter(Boolean).join(' · '),detail:n.kind,entry:n});
+ for(const n of route.specialEncounters||[])if(n.story===true)other.push({kind:'Special story encounter',name:n.name,location:n.location||'',detail:n.format||'',entry:n});
+ for(const n of route.storyEncounters||[])other.push({kind:'Story encounter',name:n.name||n.species||'Unknown encounter',location:n.location||'',detail:n.note||'',entry:n});
+ return {trainers,other,remaining:trainers.filter(t=>!t.done).length,unknown:trainers.reduce((s,t)=>s+t.unknown,0)};
+}
+function matchAreaTrainer(route,{text='',floor='',position=null}={}){
+ const normal=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const name=normal(text),fl=normal(floor);
+ const all=(route.trainers||[]).filter(t=>!fl||!t.floor||normal(t.floor)===fl);
+ let rows=all.filter(t=>name&&[t.name,...(Array.isArray(t.aliases)?t.aliases:[])].some(n=>normal(n)===name));
+ let method='exact name';
+ if(!name&&position&&typeof position.mapId==='string'&&position.mapId&&Number.isInteger(position.x)&&Number.isInteger(position.y)&&fl){
+  rows=all.filter(t=>normal(t.floor)===fl&&(t.engagementTiles||[]).some(p=>p.verified===true&&p.mapId===position.mapId&&p.x===position.x&&p.y===position.y));method='verified engagement tile';
+ }
+ return {status:rows.length===1?'matched':rows.length?'ambiguous':'unmatched',ids:rows.map(t=>t.id),method:rows.length?method:null};
+}
+function areaTrainerStep(route,checks,selected,direction){
+ const rows=areaNPCs(route,checks).trainers;
+ if(!rows.length)return null;
+ const i=rows.findIndex(t=>t.id===selected);
+ if(direction==='next-unfinished')return [...rows.slice(i+1),...rows.slice(0,Math.max(0,i))].find(t=>!t.done)?.id??null;
+ if(direction==='previous')return rows[i-1]?.id??null;
+ if(direction==='next')return rows[i+1]?.id??null;
+ return null;
+}
+function npcCoverage(routes){
+ const out={areas:routes.length,trainers:0,unresolvedSlots:0,unresolvedStages:0,otherReferences:0,regions:{}};
+ for(const r of routes){const a=areaNPCs(r),z=out.regions[r.region]??={areas:0,trainers:0,unresolvedSlots:0,unresolvedStages:0,otherReferences:0};z.areas++;for(const o of [out,z]){o.trainers+=a.trainers.length;o.unresolvedSlots+=a.unknown;o.unresolvedStages+=a.trainers.filter(t=>t.stageUnresolved).length;o.otherReferences+=a.other.length;}}
+ return out;
+}
+return {areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
