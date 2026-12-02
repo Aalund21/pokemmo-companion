@@ -103,3 +103,34 @@ test('run logs reject impossible timing, missing payouts, and non-rematch oppone
  assert.throws(()=>r.runBattle(run,{id:'e4:Unova'},{at:start+60000,gross:500,battleMinutes:1},now));
  assert.throws(()=>r.runBattle(run,a,{at:now+1,gross:500,battleMinutes:1},now));
 });
+
+test('recommendations use observed payouts, group recorded locations, and respect time budget and unlocks',()=>{
+ const a={...trainer,name:'A',location:'Route 3'},b={id:'npc:two',name:'B',region:'Unova',location:'Route 3'},c={id:'npc:three',name:'C',region:'Unova',location:'Route 4'},g={...gym,name:'Gym',location:'Route 3'},u={id:'npc:unknown',name:'Unknown',region:'Unova'},now=start+30*H;
+ const all=[a,b,c,g,u,...Array.from({length:5},(_,i)=>({id:'npc:gate'+i,region:'Unova',name:'Gate '+i}))];
+ const records=Object.fromEntries([a,b,c,g].map(x=>[x.id,{last:start}]));
+ for(let i=0;i<5;i++)records['npc:gate'+i]={last:start+60000*(i+1)};
+ const runs=[{endedAt:start+H,bonus:'none',battles:[{opponent:a.id,gross:1000,battleMinutes:2},{opponent:b.id,gross:900,battleMinutes:2},{opponent:c.id,gross:600,battleMinutes:2},{opponent:g.id,gross:10000,battleMinutes:1}]}];
+ const f={region:'Unova',bonus:'none',budgetMinutes:10,changeMinutes:3,reserveMinutes:2,expenses:100,startLocation:'Route 3'};
+ const before=JSON.stringify(records),q=r.recommendRun(all,records,{},runs,f,now);
+ assert.deepEqual(q.rows.map(x=>x.id),[a.id,b.id]);assert.equal(q.elapsed,6);assert.equal(q.gross,1900);assert.equal(q.net,1800);assert.equal(q.perHour,18000);
+ assert.equal(q.unobserved.includes(u.id),true);assert.equal(q.rows.some(x=>x.id===g.id),false);assert.equal(JSON.stringify(records),before);
+ assert.equal(r.recommendRun(all,records,{Unova:true},runs,f,now).rows[0].id,g.id);
+ assert.equal(r.recommendRun(all,records,{},runs,{...f,bonus:'amulet'},now).rows.length,0);
+ assert.throws(()=>r.recommendRun(all,records,{},runs,{...f,changeMinutes:''},now));
+});
+test('reserve cannot manufacture cooldown readiness and unknown locations are distinct stops',()=>{
+ const a={...trainer,name:'A'},b={id:'npc:two',region:'Unova',name:'B'},now=start+6*H-60000;
+ const all=[a,b,...Array.from({length:5},(_,i)=>({id:'npc:gate'+i,region:'Unova',name:'Gate '+i}))],records={[a.id]:{last:start},[b.id]:{last:start}};
+ for(let i=0;i<5;i++)records['npc:gate'+i]={last:start+60000*(i+1)};
+ const runs=[{endedAt:start+H,bonus:'none',battles:[{opponent:a.id,gross:1000,battleMinutes:2},{opponent:b.id,gross:900,battleMinutes:2}]}];
+ const f={budgetMinutes:15,changeMinutes:0,reserveMinutes:5,expenses:0};
+ assert.equal(r.recommendRun(all,records,{},runs,f,now).rows.length,0);
+ const q=r.recommendRun(all,records,{},runs,{...f,changeMinutes:2},now+60000);
+ assert.deepEqual(q.rows.map(x=>x.travelMinutes),[2,2]);assert.equal(q.elapsed,13);
+});
+test('bonus comparison never fills missing sample coverage or unknown expenses',()=>{
+ const id=trainer.id,runs=[{endedAt:start+H,bonus:'none',battles:[{opponent:id,gross:1000,battleMinutes:5}]},{endedAt:start+H,bonus:'amulet',battles:[{opponent:id,gross:1500,battleMinutes:5}]}];
+ const rows=r.compareRunBonuses([id],runs,{none:{overhead:5,cost:0},amulet:{overhead:5,cost:600}});
+ assert.equal(rows[0].perHour,6000);assert.equal(rows[1].perHour,5400);assert.equal(rows[2].perHour,null);
+ assert.equal(r.compareRunBonuses([id],runs,{}).find(x=>x.bonus==='none').net,null);
+});
