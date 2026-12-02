@@ -60,3 +60,21 @@ test('private landmark promotion requires reviewed interaction and retains candi
  assert.equal(A.visualMarkerEligible(result,{...p,x:0},[],T),false);
  result.tileGrid.cells[1]='blocked';assert.equal(A.visualMarkerEligible(result,p,[],T),false);
 });
+
+test('terrain evidence saves atomically with selected cells and audits changed terrain and revisions',()=>{
+ const {m,b}=fixture(),next=A.applyVisualGrid(m,L.alignment(b,m,A,T),{confirmed:true,note:'review',revision:'1'},T);
+ const input={left:0,top:0,right:1,bottom:1,label:'floor'},draft={input,selection:L.candidateSelection(b,next,input,A,T)};
+ const evidence={indices:[0],terrain:'walk',confirmed:true,id:'review1',method:'Recording',reference:'Clip A @ 3s',note:'Observed uninterrupted ground movement',recordedAt:100};
+ assert.throws(()=>L.recordReviewedTerrain(b,next,draft,{...evidence,note:''},A,T));
+ assert.throws(()=>L.recordReviewedTerrain(b,next,draft,{...evidence,reference:''},A,T));
+ assert.equal(next.tileGrid.cells[0],'unknown');
+ const saved=L.recordReviewedTerrain(b,next,draft,evidence,A,T);
+ assert.equal(saved.tileGrid.cells[0],'walk');assert.equal(saved.privateTerrainEvidence[0].reference,'Clip A @ 3s');
+ assert.deepEqual(A.privateTerrainAudit(saved,T).active,[0]);
+ assert.equal(A.privateTerrainAudit(saved,T).classified,1);
+ const changed={...saved,tileGrid:{...saved.tileGrid,cells:['blocked','unknown','unknown','unknown']}};
+ assert.deepEqual(A.privateTerrainAudit(changed,T).active,[]);assert.equal(A.privateTerrainAudit(changed,T).stale,1);
+ assert.equal(A.privateTerrainAudit({...saved,tileGrid:{...saved.tileGrid,revision:'2'}},T).rows[0].status,'Grid changed');
+ assert.throws(()=>A.validatePrivateTerrainEvidence({...saved,privateTerrainEvidence:[saved.privateTerrainEvidence[0],saved.privateTerrainEvidence[0]]},T));
+ assert.throws(()=>A.validatePrivateTerrainEvidence({...saved,privateTerrainEvidence:[{...saved.privateTerrainEvidence[0],indices:[100]}]},T));
+});
