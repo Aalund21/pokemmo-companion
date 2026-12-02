@@ -36,8 +36,8 @@ function forAction(action,records,slotEvents,D){
  return records.filter(r=>same(r,action)&&r.actionKey===identity(action)).map(record=>({record,status:status(record,action,slotEvents,D)}));
 }
 function damageGate(action,records,slotEvents,D){
- const matches=forAction(action,records,slotEvents,D),blocking=matches.filter(x=>x.status!=='Source retained'||x.record.kind!=='redirection');
- return {matches,blocking,notice:'Recorded support or stale interaction requires separate numerical modeling before reference calculation. Confirmed redirection alone does not change numerical damage inputs.'};
+ const matches=forAction(action,records,slotEvents,D),blocking=matches.slice();
+ return {matches,blocking,notice:'Recorded redirection or partner interaction requires separate numerical review before reference calculation. Target identity alone does not establish the absence of accompanying damage modifiers.'};
 }
 return {kinds,identity,review,status,forAction,damageGate};
 })();
