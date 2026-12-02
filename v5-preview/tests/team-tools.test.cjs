@@ -76,3 +76,18 @@ test('league HP scenario accounts for cumulative damage, between-battle healing 
  const low=A.leagueHPBudget(team,records,species,P,{damagePercent:25,recovery:'full',startStage:1,currentHP:{a:10}});assert.equal(low.risk,1);assert.equal(low.rows[0].stages[0].before,10);assert.equal(low.rows[0].stages[0].next,150);
  assert.equal(A.leagueHPBudget(team,[],species,P).unknown,1);assert.throws(()=>A.leagueHPBudget(team,records,species,P,{currentHP:{a:151}}));
 });
+
+test('league resource route changes moves or counters on low HP/PP and stops before unearned recovery',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,stats:{hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80}}],records=['a','b'].map(object_id=>({object_id,species_id:1,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1},{move_id:2}]})),moves=[{id:1,base_pp:2},{id:2,base_pp:4}],members=[{id:'a',name:'A'},{id:'b',name:'B'}];
+ const hit={id:1,name:'Strong',type:2},other={id:2,name:'Other',type:1},o={name:'Enemy',options:[{id:'a',incoming:1,move:hit,hits:[hit,other]},{id:'b',incoming:1,move:hit,hits:[hit]}]};
+ const team={members,battles:[{id:'1',name:'First',rows:[o,o]},{id:'2',name:'Second',rows:[o,o]}]};
+ const q=A.leagueResourceRoute(team,records,species,moves,P,{damagePercent:10,uses:2});
+ assert.equal(q.complete,true);assert.equal(q.alternates,3);assert.equal(q.stages[0].actions[1].id,'b');assert.equal(q.stages[1].actions[0].moveId,2);
+ const low=A.leagueResourceRoute(team,records,species,moves,P,{damagePercent:10,currentHP:{a:0,b:0},recovery:'full'});
+ assert.equal(low.complete,false);assert.equal(low.stages.length,1);assert.equal(low.stages[0].recovered.length,0);assert.equal(low.stages[0].end[0].hp,0);
+ const healed=A.leagueResourceRoute(team,records,species,moves,P,{damagePercent:20,recovery:'items',healAmount:50,healStock:1});
+ assert.equal(healed.heals,1);assert.equal(healed.stages[0].recovered[0].kind,'Healing');
+ const revived=A.leagueResourceRoute({...team,battles:[{id:'0',name:'Empty',rows:[]},...team.battles]},records,species,moves,P,{damagePercent:10,currentHP:{a:0},recovery:'items',revivePercent:50,reviveStock:1});
+ assert.equal(revived.revives,1);assert.equal(revived.stages[0].end[0].hp,75);
+ assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{currentPP:{[JSON.stringify(['a',1])]:65}}));
+});
