@@ -42,3 +42,21 @@ test('offset crop preserves original pixels, translates landmarks and starts ent
  assert.deepEqual(L.reviewedSelection(cb,next,d,{indices:[0],terrain:'walk',confirmed:true},A,T).cells,['walk','unknown']);
  assert.equal(L.reviewable(cb,{...next,tileGrid:{...next.tileGrid,revision:'new'}},A,T),null);
 });
+
+test('private landmark promotion requires reviewed interaction and retains candidate identity',()=>{
+ const {m,panel,b}=fixture();m.markers=[];panel.landmarks=[{x:8,y:8,kind:'door'}];
+ const next=A.applyVisualGrid(m,L.alignment(b,m,A,T),{confirmed:true,note:'review',revision:'1'},T);
+ const r=L.landmarkRows(b,next,A,T)[0],input={key:r.key,revision:'1',col:1,row:0,kind:'Entrance',label:'Reviewed door',note:'Observed approach',confirmed:true};
+ assert.throws(()=>L.promoteLandmark(b,next,input,A,T));
+ next.tileGrid.cells[1]='walk';
+ assert.throws(()=>L.promoteLandmark(b,next,{...input,confirmed:false},A,T));
+ assert.throws(()=>L.promoteLandmark(b,next,{...input,col:1,row:1},A,T));
+ assert.throws(()=>L.promoteLandmark(b,next,{...input,kind:'Alpha'},A,T));
+ const result=L.promoteLandmark(b,next,input,A,T),p=result.markers[0];
+ assert.equal(p.label,'Reviewed door');assert.equal(p.privateLandmark.visualKind,'door');assert.equal(A.visualMarkerEligible(result,p,[],T),true);
+ assert.equal(L.landmarkRows(b,result,A,T)[0].status,'Reviewed marker');assert.equal(result.tileGrid.portals.length,0);assert.equal(next.markers.length,0);
+ assert.throws(()=>L.promoteLandmark(b,result,input,A,T));
+ assert.equal(A.visualMarkerEligible({...result,tileGrid:{...result.tileGrid,revision:'2'}},p,[],T),false);
+ assert.equal(A.visualMarkerEligible(result,{...p,x:0},[],T),false);
+ result.tileGrid.cells[1]='blocked';assert.equal(A.visualMarkerEligible(result,p,[],T),false);
+});
