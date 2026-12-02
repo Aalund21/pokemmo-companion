@@ -42,6 +42,33 @@ function compare(row,association,stageEvents,effectEvents,messages,S,E){
  const counts=Object.fromEntries(['match','conflict','unknown','range-compatible'].map(k=>[k,rows.filter(r=>r.status===k).length]));
  return {scope,before:w.before,after:w.after,rows,counts,warnings,intervalEvents,additionalEffects:other,stageIssues:a.issues,effectIssues:b.issues,notice:'Comparison of retained last-reviewed evidence at the before endpoint, not proof of continuous battle state. Matching values do not certify predictions; no saved observation or calculator input is changed.'};
 }
-return {compare};
+// A disposable alternative replay. Never writes to saved evidence or changes rules.
+function recalculate(row,association,stageEvents,effectEvents,messages,S,E,T,P,{confirmed=false}={}){
+ const report=compare(row,association,stageEvents,effectEvents,messages,S,E),reasons=[];
+ if(confirmed!==true)reasons.push('Confirm full interval, exact identities, known retained conditions and no unmodeled effects');
+ if(report.intervalEvents.length)reasons.push('State changes at or inside interval require separately reviewed endpoints');
+ if(report.stageIssues.length||report.effectIssues.length)reasons.push('Resolve source timeline reconstruction issues first');
+ if(report.additionalEffects.some(x=>x.record.value==='active'))reasons.push('Additional active effects require separate supported modeling');
+ if(['player','opponent'].some(side=>['stage','effect'].some(k=>report.rows.find(r=>r.label===side+' '+k+' identity')?.status!=='match')))reasons.push('Both active identities must be established in both timelines');
+ const c=JSON.parse(JSON.stringify(row.context)),changes=[],retained=[];
+ const byLabel=new Map(report.rows.map(r=>[r.label,r]));
+ function apply(label,obj,key){
+  const r=byLabel.get(label),v=r?.observed;
+  if(!known(v)||Array.isArray(v)&&v[0]!==v[1]){retained.push({label,value:obj[key]??null,reason:'No exact reconstructed value; original retained only conditionally'});if(r?.status==='conflict')reasons.push(label+': original lies outside reconstructed range');return}
+  const next=Array.isArray(v)?v[0]:v;
+  if(obj[key]!==next){changes.push({label,before:obj[key]??null,after:next,source:r.source,observedAt:r.observedAt});obj[key]=next}
+ }
+ for(const [side,mon,screen] of [['player',c.attacker,'attackerScreen'],['opponent',c.defender,'opponentScreen']]){
+  for(const k of S.stats)apply(side+' '+k+' stage',mon.stages,k);
+  for(const k of ['status','ability','item'])apply(side+' '+k,mon,k);
+  apply(side+' screens',c.field,screen);
+ }
+ apply('weather',c.field,'weather');apply('Trick Room',c.field,'trickRoom');
+ if(!changes.length)reasons.push('No exact reviewed correction to replay');
+ if(reasons.length)return {eligible:false,reasons,changes,retained,report,notice:'No alternative prediction calculated.'};
+ const original=T.battleEvidenceReplay(row.context,row.values,P,{confirmed:true}),alternative=T.battleEvidenceReplay(c,row.values,P,{confirmed:true});
+ return {eligible:alternative.eligible,reasons:alternative.reasons,original,alternative,changes,retained,report,notice:'Conditional alternative using exact reconstructed corrections and explicitly retained original conditions. Not a verified correction or calibration. Original evidence is unchanged; neither result is added to the discrepancy audit.'};
+}
+return {compare,recalculate};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleState;
