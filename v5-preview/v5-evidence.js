@@ -71,7 +71,7 @@ function readPlan(account,folder,meta,claims,cursor=null){
  const id=fileIdentity(meta),claim=Object.hasOwn(claims,id)?claims[id]:null;
  if(!claim||claim.account!==account||claim.folder!==folder)return {status:'Unapproved file',read:false};
  if(cursor&&(cursor.account!==account||cursor.folder!==folder||cursor.id!==id))return {status:'New identity or session — reset and review',read:false};
- if(cursor&&(meta.size<cursor.offset||meta.modified<cursor.modified||meta.size===cursor.offset&&meta.modified!==cursor.modified))return {status:'File changed or truncated — review before reopening',read:false};
+ if(cursor&&(!Number.isSafeInteger(cursor.offset)||cursor.offset<0||!Number.isFinite(cursor.modified)||meta.size<cursor.offset||meta.modified<cursor.modified||meta.size===cursor.offset&&meta.modified!==cursor.modified))return {status:'File changed or truncated — review before reopening',read:false};
  // First authorization starts at EOF; never automatically backfill historical messages.
  return {status:cursor?'Approved append':'Initialize at end',read:!!cursor&&meta.size>cursor.offset,offset:cursor?.offset??meta.size,end:meta.size};
 }
@@ -81,5 +81,19 @@ function snapshotText(bytes){
  try{return {text:new TextDecoder(encoding,{fatal:true}).decode(bytes),encoding}}catch{return {text:null,encoding,error:'Unsupported or malformed text encoding — review a UTF-8 or UTF-16 copy'}}
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText};
+
+// Keep the decoder and line buffer scoped to one approved file/session only.
+// The adapter must discard this object on account change, rotation, or read error.
+function byteStream(encoding='utf-8'){
+ if(!['utf-8','utf-16le','utf-16be'].includes(encoding))throw Error('Unsupported text encoding');
+ let decoder=new TextDecoder(encoding,{fatal:true}),state=streamState(),closed=false;
+ return {push(bytes){
+  if(closed)return {rows:[],error:'Stream closed — authorize a new file session'};
+  if(!(bytes instanceof Uint8Array)||bytes.byteLength>12*1024*1024){closed=true;state=streamState();return {rows:[],error:'Invalid byte chunk — reopen after review'}}
+  try{const q=streamChunk(state,decoder.decode(bytes,{stream:true}));state=q.state;return {rows:q.rows,dropped:q.dropped,lines:state.line}}
+  catch{closed=true;state=streamState();decoder=null;return {rows:[],error:'Malformed encoded text — stream closed for review'}}
+ },close(){closed=true;state=streamState();decoder=null}};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream};
 });
