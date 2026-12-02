@@ -66,5 +66,35 @@ function eligibleOpponentIds(activities,completedRegions){
  return [...new Set(activities.filter(a=>kind(a.id)&&a.eligible!==false&&(kind(a.id)!=='gym'||completedRegions[a.region]===true)).map(a=>a.id))];
 }
 
-const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+
+function opponentReference(activity,routes,tools){
+ if(!kind(activity?.id))return {status:'Not an individual opponent',target:null,area:null};
+ if(activity.routeCheckpoint){
+  const x=tools.checkpoint(routes,activity.routeCheckpoint);
+  if(x?.kind==='trainers'&&x.route.region===activity.region&&x.entry.rematchListed===true&&!x.entry.stageUnresolved)return {status:'Reviewed trainer reference',target:x,area:x.route};
+  return {status:'Linked trainer reference requires review',target:null,area:null};
+ }
+ const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const areas=routes.filter(r=>r.region===activity.region&&activity.location&&norm(r.name)===norm(activity.location));
+ const area=areas.length===1?areas[0]:null;
+ if(kind(activity.id)==='trainer'&&area){
+  const candidates=area.trainers.filter(t=>t.rematchListed===true&&!t.stageUnresolved&&(t.id===activity.id||norm(t.name)===norm(activity.name)));
+  if(candidates.length===1)return {status:'Exact source name and area candidate',target:null,area,candidate:JSON.stringify([area.id,'trainers',candidates[0].id])};
+ }
+ return {status:area?'Area reference only':'Location or identity needs review',target:null,area};
+}
+function readyOpponents(activities,records,completedRegions,filters={},now=Date.now()){
+ const eligible=eligibleOpponentIds(activities,completedRegions),seen=new Set(),rows=[],q=String(filters.query||'').trim().toLowerCase();
+ for(const a of activities){
+  if(!kind(a.id)||a.eligible===false||seen.has(a.id))continue;seen.add(a.id);
+  if(filters.region&&a.region!==filters.region||filters.type&&kind(a.id)!==filters.type||q&&!(a.name+' '+(a.location||'')).toLowerCase().includes(q))continue;
+  const z=evaluate(a,records,eligible,completedRegions,now),state=z.locked?'locked':z.ready?'ready':z.gate===null?'unknown':z.next>now?'cooldown':'wins';
+  rows.push({activity:a,...z,state});
+ }
+ const counts={ready:0,unknown:0,cooldown:0,wins:0,locked:0};for(const x of rows)counts[x.state]++;
+ const rank=['ready','unknown','wins','cooldown','locked'];
+ return {counts,rows:rows.filter(x=>!filters.state||filters.state==='all'||x.state===filters.state).sort((a,b)=>rank.indexOf(a.state)-rank.indexOf(b.state)||(a.next||0)-(b.next||0)||a.activity.region.localeCompare(b.activity.region)||String(a.activity.location||'').localeCompare(String(b.activity.location||''))||a.activity.name.localeCompare(b.activity.name))};
+}
+
+const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
