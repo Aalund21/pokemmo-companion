@@ -105,6 +105,18 @@ function captureRevision(state,input){
  if(JSON.stringify(updated).length>350000)throw Error('Revision archive exceeds local storage budget; export before collecting additional text');
  return {state:{...next,revisions:updated},changed:true,identity,delta,patchId};
 }
+// Static require-based hints only; global browser dependencies and dynamic imports may be missed.
+function regressionCandidates(plan,sources){
+ if(!Array.isArray(plan?.files)||!sources||typeof sources!=='object'||Array.isArray(sources))throw Error('Invalid regression inputs');
+ const entries=Object.entries(sources),tests=entries.filter(([p])=>/^tests\/[a-z0-9-]+\.test\.cjs$/i.test(p)),modules=new Map(entries.filter(([p])=>/^[a-z0-9-]+\.js$/i.test(p)));
+ const references=text=>{if(typeof text!=='string')throw Error('Invalid source text');return [...new Set([...text.matchAll(/require\s*\(\s*['"](?:\.\.\/|\.\/)([a-z0-9-]+\.js)['"]\s*\)/gi)].map(m=>m[1]))]};
+ const by=new Map();for(const [file,text] of modules)by.set(file,references(text));
+ const reaches=(seeds,target)=>{const pending=[...seeds],seen=new Set();while(pending.length){const f=pending.pop();if(f===target)return true;if(seen.has(f))continue;seen.add(f);pending.push(...(by.get(f)||[]))}return false};
+ const targets=plan.files.map(f=>{if(typeof f!=='string'||!/^[a-z0-9-]+\.js$/i.test(f))throw Error('Invalid candidate filename');return f});
+ const matches=targets.map(file=>({file,tests:tests.filter(([p,text])=>reaches(references(text),file)||p==='tests/'+file.replace(/^v5-/,'').replace(/\.js$/,'.test.cjs')).map(([p])=>p).sort()}));
+ const selected=[...new Set(['tests/patch-review.test.cjs',...matches.flatMap(x=>x.tests)])].filter(p=>tests.some(([name])=>name===p)).sort();
+ return {selected,unmatched:matches.filter(x=>!x.tests.length).map(x=>x.file),matches,fullSuiteRequired:true,notice:'Static candidate tests only. Dynamic/browser dependencies are not inferred; run the complete unit and browser suite before release.'};
+}
 // Versioned release review manifests are local attestations, not deployment or runtime rule replacement.
 function releasePlan(state,version){
  const target=clean(version),patches=state?.patches||[],pending=patches.filter(p=>p.status!=='verified'),affected=new Set(patches.map(p=>p.category)),all=affected.has('unknown'),categories=all?Object.keys(areas):[...affected].sort();
@@ -194,6 +206,6 @@ const initialChanges=[
   }
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
-return {areas,releasePlan,recordRelease,selectReviewedRelease,releaseStatus,referenceImpact,queueReferenceImpact,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
+return {areas,regressionCandidates,releasePlan,recordRelease,selectReviewedRelease,releaseStatus,referenceImpact,queueReferenceImpact,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PatchReview;
