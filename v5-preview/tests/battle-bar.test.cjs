@@ -35,3 +35,14 @@ test('unreadable samples, gaps and unstable endpoints cannot establish continuit
  assert.equal(A.timeline([make(100,0),make(100,.25),make(98,.5),make(98,.75)],{width:100,step:.25}).changes.length,0);
  assert.throws(()=>A.timeline([make(100,0),make(90,0)],{width:100,step:.25}));
 });
+
+test('identity guard splits apparent switches and unreadable nameplates before measuring HP changes',()=>{
+ const label=n=>{const px=new Uint8ClampedArray(32*16*4);for(let i=0;i<512;i++){const v=(i%32<n)?20:230;px.set([v,v,v,255],i*4)}return A.identitySignature(px)};
+ const a=label(8),b=label(24),make=(n,i,s)=>({seconds:i*.25,measurement:bar('f'.repeat(n)+'e'.repeat(100-n)),signature:s});
+ assert.equal(A.identityDistance(a,a),0);assert.equal(A.identityDistance(a,b)>.065,true);
+ const rows=[make(100,0,a),make(100,1,a),make(50,2,b),make(50,3,b),make(20,4,b),make(20,5,b)];
+ const q=A.guardedTimeline(rows,{width:100,step:.25});assert.equal(q.identityBoundaries.length,1);assert.equal(q.changes.length,1);assert.equal(q.changes[0].before,.75);assert.equal(q.changes[0].after,1);assert.equal(q.changes[0].identityGuard,true);
+ const broken=A.guardedTimeline([make(100,0,a),make(100,1,a),make(70,2,null),make(50,3,a),make(50,4,a)],{width:100,step:.25});assert.equal(broken.changes.length,0);assert.equal(broken.identityUnreadable,1);
+ assert.throws(()=>A.identitySignature(new Uint8ClampedArray(2048)));
+ const flat=new Uint8ClampedArray(2048).fill(255);assert.throws(()=>A.identitySignature(flat));
+});
