@@ -51,3 +51,11 @@ test('leftward expansion reports new pixels and signed coordinates accurately',(
  const r=A.reconstructionAlignments(a.map,b.map,a.pixels,b.pixels,T),c=r.candidates[0];
  assert.equal(c.dx,-2);assert.equal(c.outsideAdded,18);assert.equal(c.added,0);assert.equal(c.expandedCols,5);
 });
+
+
+test('batch ranking surfaces unique usable overlaps ahead of ambiguous and failed searches without changing inputs',()=>{
+ const a=fixture('a',3,0,[1,1,1]),b=fixture('b',4,1,[1,1,1,1]);
+ const exact=A.reconstructionAlignments(a.map,b.map,a.pixels,b.pixels,T);
+ const rows=[{id:'bad',error:'Unreadable'},{id:'ambiguous',result:{...exact,total:2}},{id:'exact',result:exact},{id:'duplicate',result:{...exact,candidates:[{...exact.candidates[0],added:0,outsideAdded:0}]}},{id:'oversize',result:{...exact,candidates:[{...exact.candidates[0],expansionFits:false}]}}];
+ const before=JSON.stringify(rows),ranked=A.reconstructionSourceRank(rows);assert.deepEqual(ranked.map(x=>x.id),['exact','ambiguous','duplicate','oversize','bad']);assert.equal(ranked[0].gain,18);assert.equal(ranked[3].gain,0);assert.equal(JSON.stringify(rows),before);assert.throws(()=>A.reconstructionSourceRank([...rows,rows[0]]));assert.throws(()=>A.reconstructionSourceRank(Array.from({length:9},(_,i)=>({id:String(i)}))));
+});
