@@ -30,7 +30,7 @@ function registration(route,trainer,activities){
 const rules={source:'https://support.pokemmo.com/knowledgebase/article/trainer-and-gym-leader-rematches',trainerHours:6,gymHours:18,otherWins:5};
 function routeReview(ids,activities,records,completedRegions,now=Date.now()){
  if(!Array.isArray(ids)||ids.length>100||new Set(ids).size!==ids.length)throw Error('Select up to 100 distinct individual opponents');
- const by=new Map(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>[a.id,a])),eligible=[...by.keys()];
+ const by=new Map(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>[a.id,a])),eligible=eligibleOpponentIds([...by.values()],completedRegions);
  if(ids.some(id=>!by.has(id)))throw Error('Route contains an unrecognized or ineligible opponent');
  const hypothetical={...records},rows=[];
  for(const [i,id] of ids.entries()){
@@ -49,5 +49,22 @@ function recordWin(activity,records,at,now=Date.now()){
  return {...records,[activity.id]:{...old,last:at,override:0}};
 }
 
-const api={kind,evaluate,registration,rules,routeReview,recordWin};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+
+/* Only explicit completed story milestones or an independent player confirmation unlock gyms.
+   An unfinished League attempt, badges, or a rematch timer never implies this unlock. */
+function regionalUnlocks(regionData,storyChecks={},manual={}){
+ const result={};
+ for(const [region,data] of Object.entries(regionData||{})){
+  const label=region==='Unova'?'Complete initial Pokémon League and N’s Castle storyline':'Defeat Elite Four and Champion';
+  const i=(data.story||[]).indexOf(label),storyKey=i<0?null:region+':story'+i,story=storyKey!==null&&storyChecks[storyKey]===true,confirmed=manual[region]===true;
+  result[region]={unlocked:story||confirmed,story,manual:confirmed,storyKey,label,source:story?'Storyline completion':confirmed?'Manual Elite Four confirmation':'Not confirmed'};
+ }
+ return result;
+}
+function unlockFlags(rows){return Object.fromEntries(Object.entries(rows).map(([r,x])=>[r,x.unlocked===true]))}
+function eligibleOpponentIds(activities,completedRegions){
+ return [...new Set(activities.filter(a=>kind(a.id)&&a.eligible!==false&&(kind(a.id)!=='gym'||completedRegions[a.region]===true)).map(a=>a.id))];
+}
+
+const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
