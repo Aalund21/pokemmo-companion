@@ -23,22 +23,33 @@ function npcAppearance(r,t){const k=npcKey(r,t),m=npcLinks()[k];return details('
 document.addEventListener('submit',async e=>{if(!e.target.dataset.npcArt)return;e.preventDefault();const owner=state.current,f=formData(e.target);try{const [rid,tid]=JSON.parse(f.key),r=V5Routes.find(x=>x.id===rid),t=r?.trainers.find(x=>x.id===tid),paths=await read(s=>s.getAllKeys());if(owner!==state.current||!e.target.isConnected)return;const m=A.npcSpriteLink(r,t,f.path,paths,f.evidence,f.confirmed===true);npcLinks()[npcKey(r,t)]=m;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-remove]');if(!b)return;delete npcLinks()[b.dataset.npcArtRemove];save();rerender()});
 
-async function recordingCandidates(kind,route,query){
+async function recordingCandidates(kind,route,query,trainerId=''){
  const owner=state.current,paths=await read(s=>s.getAllKeys());if(owner!==state.current)throw Error('Profile changed');
  const species=v5Data('species')||[],items=v5Data('items')||[],assignment=V5Locations.encounterAssignments(V5Routes,species,V().drafts.areaEncounterLinksV5||[]),local=V5Locations.areaCollection(route,species,p().dex||{},V().routeChecksV5||{},V5RouteTools,assignment).pokemon;
- return A.recordingCandidates({kind,route,species,items,localPokemon:local,npcLinks:npcLinks(),artLinks:links(),paths,query});
+ return A.recordingCandidates({kind,route,species,items,localPokemon:local,npcLinks:npcLinks(),artLinks:links(),paths,query,trainerId});
 }
-async function recordingSprite(path,size){
- const r=await read(s=>s.get(path));if(!r||r.kind!=='image'||!r.blob)throw Error('Sprite unavailable locally');
- const url=URL.createObjectURL(r.blob);
- try{const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Sprite decoding failed'));i.src=url});
- const src=document.createElement('canvas');src.width=img.naturalWidth;src.height=img.naturalHeight;const ctx=src.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
- const b=ctx.getImageData(0,0,src.width,src.height).data;let l=src.width,t=src.height,rr=-1,bb=-1;
- for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++)if(b[(y*src.width+x)*4+3]>=192){l=Math.min(l,x);rr=Math.max(rr,x);t=Math.min(t,y);bb=Math.max(bb,y)}
- if(rr<l||bb<t)throw Error('No opaque sprite pixels');
- const out=document.createElement('canvas');out.width=out.height=size;const d=out.getContext('2d',{willReadFrequently:true});d.imageSmoothingEnabled=false;d.drawImage(src,l,t,rr-l+1,bb-t+1,0,0,size,size);return d.getImageData(0,0,size,size).data;
- }finally{URL.revokeObjectURL(url)}
+const layouts=()=>V().drafts.spriteSheetLayoutsV5??={};
+async function withSprite(path,fn){
+ const r=await read(s=>s.get(path));if(!r||r.kind!=='image'||!r.blob)throw Error('Sprite unavailable locally');const url=URL.createObjectURL(r.blob);
+ try{const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Sprite decoding failed'));i.src=url});const src=document.createElement('canvas');src.width=img.naturalWidth;src.height=img.naturalHeight;const ctx=src.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);return fn(src,ctx.getImageData(0,0,src.width,src.height).data)}finally{URL.revokeObjectURL(url)}
 }
+async function recordingFrames(path,size){
+ const layout=layouts()[path];return withSprite(path,(src,pixels)=>{
+ if(layout&&(layout.width!==src.width||layout.height!==src.height))throw Error('Saved sprite sheet dimensions changed; review again');
+ const cells=A.sheetCells(src.width,src.height,layout?.columns||1,layout?.rows||1),out=document.createElement('canvas');out.width=out.height=size;const d=out.getContext('2d',{willReadFrequently:true});d.imageSmoothingEnabled=false;const frames=[];
+ for(const cell of cells){const b=A.opaqueBounds(pixels,src.width,src.height,cell);if(!b)continue;d.clearRect(0,0,size,size);d.drawImage(src,b.x,b.y,b.w,b.h,0,0,size,size);frames.push({frameIndex:cell.index,pixels:d.getImageData(0,0,size,size).data,layout:layout?'Reviewed grid':'Whole PNG (grid unreviewed)'})}
+ if(!frames.length)throw Error('No opaque sprite frames');return frames
+ });
+}
+async function recordingSprite(path,size){return (await recordingFrames(path,size))[0].pixels}
+function sheetPanel(){
+ const f=V().ui.spriteSheetV5??={},id='v5-sheet-preview-'+(++seq),saved=layouts()[f.path],owner=state.current;
+ if(f.path)queueMicrotask(async()=>{const el=document.getElementById(id);if(!el)return;try{await withSprite(f.path,(src,pixels)=>{if(!el.isConnected||state.current!==owner)return;const cells=A.sheetCells(src.width,src.height,Number(f.columns)||1,Number(f.rows)||1);el.textContent=src.width+' × '+src.height+' · '+cells.length+' proposed cells';const scale=Math.min(6,450/Math.max(src.width,src.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(src.width*scale));canvas.height=Math.max(1,Math.round(src.height*scale));canvas.style.maxWidth='100%';const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,canvas.width,canvas.height);ctx.strokeStyle='#ffcc33';for(const cell of cells)ctx.strokeRect(cell.x*canvas.width/src.width,cell.y*canvas.height/src.height,cell.w*canvas.width/src.width,cell.h*canvas.height/src.height);el.append(canvas);const frames=cells.filter(x=>A.opaqueBounds(pixels,src.width,src.height,x));el.append(document.createTextNode(' · '+frames.length+' nonempty cells'));})}catch(err){if(el.isConnected)el.textContent=err.message}});
+ return card('Review sprite-sheet layout','<p>Use the exact filename from Private assets. Preview equal-sized animation cells before confirming. Do not assume a grid from the image dimensions alone. A whole PNG remains the fallback.</p><form data-sheet-review="1">'+grid(field('path','Exact imported sprite path',f.path||'','text','required maxlength="200"')+field('columns','Columns',f.columns||1,'number','min="1" max="64" required')+field('rows','Rows',f.rows||1,'number','min="1" max="64" required'))+'<button type="submit">Preview grid</button></form><div id="'+id+'"></div>'+(f.path?'<button type="button" id="v5-sheet-save">Confirm displayed grid</button>':'')+(saved?'<p>Saved: '+saved.columns+' × '+saved.rows+'</p><button type="button" id="v5-sheet-remove">Remove saved grid</button>':'')+'<p>'+Object.keys(layouts()).length+' reviewed sheet layouts stored locally.</p>');
+}
+document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e.preventDefault();const f=formData(e.target);V().ui.spriteSheetV5={path:String(f.path).trim(),columns:Number(f.columns),rows:Number(f.rows)};save();rerender()});
+document.addEventListener('click',async e=>{const b=e.target.closest('#v5-sheet-save,#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{},owner=state.current;if(b.id==='v5-sheet-remove'){delete layouts()[f.path];save();rerender();return}try{const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,src=>A.sheetLayout(f.path,paths,src.width,src.height,f.columns,f.rows,true));if(owner!==state.current||!b.isConnected)return;if(!confirm('Confirm the reviewed grid matches individual animation cells?'))return;layouts()[m.path]=m;save();rerender()}catch(err){alert(err.message)}});
+const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,recordingCandidates,recordingSprite};
+return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,recordingCandidates,recordingSprite,recordingFrames};
 })();
