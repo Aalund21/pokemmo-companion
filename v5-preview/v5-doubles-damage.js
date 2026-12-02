@@ -2,6 +2,7 @@
 const V5DoublesDamage=(function(){
 'use strict';
 function calculate(action,context,move,input,T,P,interactionEvidence=null){
+ const scope=T.storyBattleScope(action?.battleActivity);if(!scope.eligible)throw Error(scope.reason);
  if(input?.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>500)throw Error('Confirm numerical stats, fixed single hit, spread scenario, all partner effects and evidence note');
  if(!action||!context||context.warnings.length||context.changes.length)throw Error('Resolve pre-action context warnings and interval changes first');
  if(!move||move.id!==action.move.id||move.name!==action.move.name)throw Error('Imported move reference changed');
