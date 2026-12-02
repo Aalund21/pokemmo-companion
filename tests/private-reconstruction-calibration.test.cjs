@@ -180,3 +180,16 @@ test('mapping work queue prioritizes retained sources and treats image gaps as c
  const q=R.mappingWorkQueue({rows:[area('Town',[],1),area('Cave',[m]),area('Other')]},{sourceLoaded:true,privateRows:[{panel:{region:'Unova',area:'Town',file:'source.pdf',page:1,object:2,label:'1F'},status:'Ready to import'}],reconstruction:{capture:[{region:'Unova',title:'Cave',mapId:'m',revision:'r',index:0,floor:'1F',top:0,bottom:1,left:0,right:1,missingPixels:12,anchorTiles:1}]},recordedTasks:[{region:'Unova',area:'Cave',id:'review',label:'Passage review',current:true,saved:{state:'Needs in-game verification',note:'Check access'}}]});
  assert.equal(q.tasks[0].kind,'reuse');assert.equal(q.tasks.filter(x=>x.area==='Town').length,1);assert.equal(q.counts['capture-check'],2);assert.equal(q.tasks.find(x=>x.kind==='capture-check').evidence.top,1);assert.equal(q.tasks.at(-1).kind,'source-check');assert.equal(q.sourceLoaded,true);
 });
+
+test('manual navigation uses exact revision-bound points, detects repeated visits and replans without changing map terrain',()=>{
+ const R=require('../v5-preview/v5-route-tools.js'),g={...T.create(3,2),revision:'r',cells:['walk','walk','walk','walk','unknown','walk']},a={id:'a',region:'Unova',title:'Town',tileGrid:g},maps=[a];
+ const p=R.manualNavigationPoint(a,{col:0,row:1},T,10),target=R.manualNavigationPoint(a,{col:2,row:1},T,11),before=JSON.stringify(a);
+ const q=R.resumeManualNavigation(maps,[],p,target,T,[],{},12);
+ assert.equal(q.result.steps.length,5);assert.equal(JSON.stringify(a),before);
+ const route={steps:[{mapId:'a',col:0,row:1},{mapId:'a',col:0,row:0},{mapId:'a',col:0,row:1}]};
+ assert.deepEqual(R.manualRouteMatches(p,route,maps,T,12).map(x=>x.step),[0,2]);
+ assert.equal(R.manualNavigationStatus(p,[{...a,tileGrid:{...g,revision:'new'}}],T).current,false);
+ assert.throws(()=>R.resumeManualNavigation(maps,[],{...p,revision:'old'},target,T,[]));
+ const unknown=R.manualNavigationPoint(a,{col:1,row:1},T,12);
+ assert.equal(R.manualNavigationStatus(unknown,maps,T).terrain,'unknown');assert.equal(R.resumeManualNavigation(maps,[],unknown,target,T,[],{},13).result.steps.length,0);
+});
