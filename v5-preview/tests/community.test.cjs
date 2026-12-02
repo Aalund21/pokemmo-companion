@@ -57,3 +57,25 @@ test('report drafts reject duplicates, control characters and local spam without
  let history=[a];for(let i=1;i<5;i++)history.push(C.reportCandidate({...f,id:'r'+i,description:'Specific issue '+i},history,now));
  assert.throws(()=>C.reportCandidate({...f,id:'six',description:'Sixth issue'},history,now));
 });
+
+test('monthly gym competitions and permanent records deduplicate verified actions across seasons',()=>{
+ assert.equal(C.catalog.rematches.period,'month');assert.deepEqual(C.periodsFor('rematches'),['month','all']);assert.deepEqual(C.periodsFor('shiny'),['week','month','all']);
+ const a={account:'a',kind:'rematches',actionKey:'gym1',at:now,value:1,state:'verified'},old={...a,actionKey:'old',at:Date.UTC(2026,10,5)},pending={...a,actionKey:'pending',state:'pending'},other={...a,account:'b',actionKey:'other'};
+ const rows=[a,{...a,eventId:'season2'},old,pending,other,{...a,kind:'dex',actionKey:'dex1',speciesId:16},{...a,kind:'dex',actionKey:'dex2',speciesId:16},{...a,kind:'profit',actionKey:'p1',value:-500},{...a,kind:'profit',actionKey:'p2',value:1000}];
+ const q=C.careerTotals(rows,'a',{now});assert.equal(q.totals.rematches.value,2);assert.equal(q.totals.dex.value,1);assert.equal(q.totals.profit.value,500);
+ assert.equal(C.careerTotals(rows,'a',{period:'month',now}).totals.rematches.value,1);
+ assert.equal(C.careerTotals([...rows,{...a,value:2}],'a',{now}).totals.rematches.value,1);
+});
+test('showcase is private, capped, and preview omits personal identifiers and optional fields',()=>{
+ const names=Array.from({length:649},(_,i)=>'Species '+(i+1)),f={id:'p1',speciesId:133,variant:'shiny',origin:'bred',alpha:'no',nature:'Jolly',ivs:[31,31,31,31,31,31],caption:'Favorite',confirmed:true,object_id:'private'};
+ const card=C.showcaseCard(f,names,now);assert.equal(card.visibility,'private');assert.equal(card.object_id,undefined);
+ const cards=C.saveShowcase([],card),q=C.showcasePreview(cards,['p1'])[0];assert.equal(q.ivs,null);assert.equal(q.origin,null);assert.equal(q.caption,'');assert.equal(q.id,undefined);
+ assert.deepEqual(C.showcasePreview(cards,['p1'],{showIVs:true})[0].ivs,f.ivs);
+ assert.throws(()=>C.showcasePreview(cards,['p1','p1']));assert.throws(()=>C.showcaseCard({...f,ivs:[31]},names,now));
+});
+test('local monthly and career gym totals count saved victories once and ignore trainer or future records',()=>{
+ const gym='gym:Kanto:0',kind=id=>id.startsWith('gym:')?'gym':'trainer',old=Date.UTC(2026,10,5);
+ const history=[{endedAt:now,battles:[{kind:'gym',opponent:gym,at:now-1},{kind:'gym',opponent:gym,at:old},{kind:'trainer',opponent:'npc:1',at:now}]}];
+ const events=[{kind:'victory',source:'reviewed-local-log',targetId:gym,at:now-1},{kind:'victory',source:'reviewed-local-log',targetId:gym,at:now+1}];
+ assert.deepEqual(C.localGymTotals(history,events,kind,now),{month:1,all:2,earliest:old});
+});
