@@ -281,7 +281,7 @@ let reconstructionInventoryCache=null;
 function reconstructionInventory(){if(!reconstructionInventoryCache||reconstructionInventoryCache.owner!==state.current||reconstructionInventoryCache.maps.length!==maps.length||maps.some((m,i)=>m!==reconstructionInventoryCache.maps[i]))reconstructionInventoryCache={owner:state.current,maps:maps.slice(),data:A.reconstructionInventory(maps,T)};return reconstructionInventoryCache.data}
 const reconstructionInventoryPrefs=()=>V().ui.reconstructionInventoryV5??={region:'',query:'',filter:'unresolved',page:0};
 let visualPackDraft=null,visualGridDraft=null;
-let privateReviewDraft=null,privateReviewBinding=null;
+let privateReviewDraft=null,privateReviewBinding=null,privateCalibrationDraft=null,privateCandidateDraft=null;
 const privateReviewHash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 function privateReviewRows(rows=maps){return privateReviewDraft?.owner===state.current?V5PrivateAtlasLink.plan(privateReviewDraft.data,A.visualPanelReferences(routeRefs()),rows,state.current):[]}
 function privateReviewPanel(){
@@ -290,11 +290,29 @@ function privateReviewPanel(){
 }
 function privateReviewSelected(m){
  if(!m.visualReference)return '';const r=privateReviewRows().find(x=>x.map?.id===m.id),p=privateReviewBinding?.owner===state.current?V5PrivateAtlasLink.current(privateReviewBinding.binding,m):null;
- return details('Private reconstruction candidates',p?'<p>Exact source image checksum matched. '+(p.grid?p.grid.labels.length:0)+' candidate grid cells · '+p.landmarks.length+' landmark candidates. These overlays are not navigable terrain or verified interaction markers.</p>':r?fA('privateReviewBind','','Check image and show candidate overlay'):'<p>Load the saved private reconstruction in the regional source queue first.</p>','v5atlas-private-candidates');
+ let body=p?'<p>Exact source image checksum matched. '+(p.grid?p.grid.labels.length:0)+' candidate grid cells · '+p.landmarks.length+' landmark candidates. These overlays are not navigable terrain or verified interaction markers.</p>':r?fA('privateReviewBind','','Check image and show candidate overlay'):'<p>Load the saved private reconstruction in the regional source queue first.</p>';
+ if(p){const c=V5PrivateAtlasLink.calibration(p),draft=privateCalibrationDraft?.owner===state.current&&privateCalibrationDraft.map===m?privateCalibrationDraft:null;
+  body+='<p><b>'+esc(c.status)+'</b></p>';
+  if(p.grid){body+='<p>'+c.cols+' × '+c.rows+' · '+c.size+' pixels per cell · margins L/T/R/B '+[c.x,c.y,c.right,c.bottom].join(' / ')+' px · '+c.unknown+' unknown cells</p><details><summary>Visual label counts</summary>'+Object.entries(c.counts).sort((a,b)=>b[1]-a[1]).map(([label,n])=>'<p>'+esc(label)+' · '+n+'</p>').join('')+'</details>';
+   if(!c.full)body+='<p>Offset or cropped grids cannot be applied to the full-image atlas navigation model. Preserve the original alignment and review as a separate image section.</p>';
+   else if(!m.tileGrid)body+=fA('privateCalibrationPreview','','Preview reconstructed full-image alignment')+(draft?fA('privateCalibrationApply',field('note','Observed alignment evidence (corners and distinct landmarks)','','text','required maxlength="300"')+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed actual tile boundaries across the complete image; no padding or cropping</label>','Create aligned unknown grid'):'');
+   else {let q;try{q=V5PrivateAtlasLink.reviewable(privateReviewBinding.binding,m,A,T)}catch{}if(q){
+    const labels=Object.keys(c.counts).filter(l=>l!=='unknown').sort(),n=(k,l,v,max)=>field(k,l,v,'number','min="1" max="'+max+'" required');
+    if(labels.length)body+=fA('privateCandidatePreview',grid(select('label','Visual label',labels,labels[0])+n('left','Left column',1,c.cols)+n('top','Top row',1,c.rows)+n('right','Right column',c.cols,c.cols)+n('bottom','Bottom row',c.rows,c.rows)),'Highlight matching unknown tiles');
+    const d=privateCandidateDraft?.owner===state.current&&privateCandidateDraft.map===m?privateCandidateDraft.selection:null;
+    if(d)body+='<p>'+d.indices.length+' unknown matching cells highlighted · '+d.known+' already classified cells excluded. Use existing terrain review tools to classify actual tiles after checking gameplay evidence.</p>';
+   }else body+='<p>Existing atlas grid is protected; its confirmed alignment does not match this reconstruction.</p>'}
+  }
+ }
+ return details('Private reconstruction candidates',body,'v5atlas-private-candidates');
 }
 function privateReviewOverlay(m,u){
  if(u.layers?.['Private reconstruction']!==true||privateReviewBinding?.owner!==state.current)return '';const p=V5PrivateAtlasLink.current(privateReviewBinding.binding,m);if(!p)return '';
- return V5PrivateAtlasLink.overlay(p).map(q=>q.type==='rect'?'<rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" fill="hsl('+q.hue+',75%,58%)" opacity=".28"><title>'+esc('Visual candidate · '+q.label)+'</title></rect>':'<circle cx="'+q.x+'" cy="'+q.y+'" r="7" stroke="#fef08a" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><title>'+esc('Visual candidate · '+q.label)+'</title></circle>').join('');
+ const base=V5PrivateAtlasLink.overlay(p).map(q=>q.type==='rect'?'<rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" fill="hsl('+q.hue+',75%,58%)" opacity=".28"><title>'+esc('Visual candidate · '+q.label)+'</title></rect>':'<circle cx="'+q.x+'" cy="'+q.y+'" r="7" stroke="#fef08a" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><title>'+esc('Visual candidate · '+q.label)+'</title></circle>').join('');
+ const lines=V5PrivateAtlasLink.lines(p).map(l=>'M'+l[0]+' '+l[1]+'L'+l[2]+' '+l[3]).join(' ');
+ let highlight='';const d=privateCandidateDraft?.owner===state.current&&privateCandidateDraft.map===m?privateCandidateDraft.selection:null,g=p.grid;
+ if(d&&g)highlight=d.indices.map(i=>'<rect x="'+(g.x+i%g.cols*g.size)/p.width*1000+'" y="'+(g.y+Math.floor(i/g.cols)*g.size)/p.height*1000+'" width="'+g.size/p.width*1000+'" height="'+g.size/p.height*1000+'" stroke="#fff" stroke-width="1.5" fill="#22d3ee" fill-opacity=".45" vector-effect="non-scaling-stroke"/>').join('');
+ return base+(lines?'<path d="'+lines+'" stroke="#7dd3fc" stroke-width=".7" opacity=".7" fill="none" vector-effect="non-scaling-stroke"/>':'')+highlight;
 }
 function visualLandmarkRows(m){try{return A.visualLandmarks(m,routeRefs(),T)}catch{return []}}
 function visualLandmarkOverlay(m,u){
@@ -774,18 +792,30 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  }else if(k==='visualGridApply'){
  const m=selected(),d=visualGridDraft;if(!m||d?.owner!==name||d.map!==m)throw Error('Preview this exact source image first');
  const next=A.applyVisualGrid(m,d.preview,{confirmed:f.confirmed===true,note:f.note,revision:uid()},T);A.atlasCapacity(maps,[next],name);visualGridDraft=null;u.layers??={};u.layers.Tiles=true;await store(next);return
+ }else if(k==='privateCalibrationPreview'){
+ const m=selected();if(!m||privateReviewBinding?.owner!==name)throw Error('Check the exact source image first');
+ const preview=V5PrivateAtlasLink.alignment(privateReviewBinding.binding,m,A,T);
+ privateCalibrationDraft={owner:name,map:m,preview,binding:privateReviewBinding};u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'});return
+ }else if(k==='privateCalibrationApply'){
+ const m=selected(),d=privateCalibrationDraft;if(!m||d?.owner!==name||d.map!==m||d.binding!==privateReviewBinding)throw Error('Preview the current matching source first');
+ const preview=V5PrivateAtlasLink.alignment(d.binding.binding,m,A,T);if(preview.key!==d.preview.key)throw Error('Alignment changed');
+ const next=A.applyVisualGrid(m,preview,{confirmed:f.confirmed===true,note:f.note,revision:uid()},T);A.atlasCapacity(maps,[next],name);privateCalibrationDraft=null;privateCandidateDraft=null;u.mode='none';u.layers??={};u.layers.Tiles=true;await store(next);return
+ }else if(k==='privateCandidatePreview'){
+ const m=selected();if(!m||privateReviewBinding?.owner!==name)throw Error('Check the exact source image first');
+ const selection=V5PrivateAtlasLink.candidateSelection(privateReviewBinding.binding,m,{left:Number(f.left)-1,top:Number(f.top)-1,right:Number(f.right)-1,bottom:Number(f.bottom)-1,label:f.label},A,T);
+ privateCandidateDraft={owner:name,map:m,selection};u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'});return
  }else if(k==='privateReviewLoad'){
  const scope=V5PrivateReviewStorage.scope('#profile='+encodeURIComponent(name));
  const record=await V5PrivateReviewStorage.read(indexedDB,scope.key);if(!record)throw Error('No saved reconstruction for this trainer. Open the private review viewer and import the JSON first.');
  const data=await V5PrivateReview.validate(JSON.parse(await record.blob.text()),privateReviewHash);
  if(state.current!==name||owner!==name)throw Error('Profile changed');
- privateReviewDraft={owner:name,data,revision:record.revision};privateReviewBinding=null;rerender();return
+ privateReviewDraft={owner:name,data,revision:record.revision};privateReviewBinding=null;privateCalibrationDraft=null;privateCandidateDraft=null;rerender();return
  }else if(k==='privateReviewBind'){
  const m=selected(),draft=privateReviewDraft,r=privateReviewRows().find(x=>x.map?.id===m?.id);
  if(!m||!r)throw Error('No exact candidate source for this map');
  const binding=await V5PrivateAtlasLink.bind(r,m.blob,privateReviewHash);
  if(state.current!==name||owner!==name||selected()!==m||privateReviewDraft!==draft)throw Error('Map or profile changed');
- privateReviewBinding={owner:name,binding};u.layers??={};u.layers['Private reconstruction']=true;u.mode='none';save();rerender();return
+ privateReviewBinding={owner:name,binding};privateCalibrationDraft=null;privateCandidateDraft=null;u.layers??={};u.layers['Private reconstruction']=true;u.mode='none';save();rerender();return
  }else if(k==='privateReviewImport'){
  const draft=privateReviewDraft;if(draft?.owner!==name||owner!==name||f.confirmed!==true)throw Error('Load and confirm the current private reconstruction');
  const ready=privateReviewRows().filter(r=>r.status==='Ready to import'),chosen=ready.filter((r,i)=>f['pick'+i]===true);

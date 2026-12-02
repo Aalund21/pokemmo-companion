@@ -36,5 +36,44 @@ function overlay(p){
  for(const l of p.landmarks)items.push({type:'point',x:x(l.x),y:y(l.y),label:l.kind});
  return items;
 }
-const api={sourceKey,plan,bind,current,overlay};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+function calibration(panel){
+ if(!panel?.grid)return {status:'No candidate grid',full:false};
+ const g=panel.grid,right=panel.width-g.x-g.cols*g.size,bottom=panel.height-g.y-g.rows*g.size;
+ const full=g.x===0&&g.y===0&&right===0&&bottom===0;
+ const counts=Object.create(null);for(const label of g.labels)counts[label]=(counts[label]||0)+1;
+ return {status:full?'Full-image candidate':'Offset or cropped candidate',full,x:g.x,y:g.y,right,bottom,size:g.size,cols:g.cols,rows:g.rows,counts,total:g.labels.length,unknown:counts.unknown||0};
+}
+function alignment(binding,map,A,T){
+ const panel=current(binding,map),c=calibration(panel);
+ if(!panel||!c.full)throw Error('A checksum-matched full-image candidate is required; offset grids must remain separate');
+ if(map.tileGrid)throw Error('Existing tile grid is protected');
+ const preview=A.visualGridPreview(map,{cols:c.cols,rows:c.rows},T);
+ if(preview.tileWidth!==c.size||preview.tileHeight!==c.size)throw Error('Candidate geometry differs from atlas grid');
+ return preview;
+}
+function lines(panel){
+ if(!panel?.grid)return [];
+ const g=panel.grid,x=n=>n/panel.width*1000,y=n=>n/panel.height*1000,out=[];
+ for(let i=0;i<=g.cols;i++)out.push([x(g.x+i*g.size),y(g.y),x(g.x+i*g.size),y(g.y+g.rows*g.size)]);
+ for(let i=0;i<=g.rows;i++)out.push([x(g.x),y(g.y+i*g.size),x(g.x+g.cols*g.size),y(g.y+i*g.size)]);
+ return out;
+}
+function reviewable(binding,map,A,T){
+ const panel=current(binding,map),c=calibration(panel);
+ if(!panel||!c.full||!map.tileGrid)return null;
+ const v=A.validateVisualCalibration(map,T),g=T.validate(map.tileGrid);
+ if(!v?.current||g.cols!==c.cols||g.rows!==c.rows)return null;
+ return {panel,g,c};
+}
+function candidateSelection(binding,map,input,A,T){
+ const q=reviewable(binding,map,A,T);
+ if(!q)throw Error('A current reviewed full-image alignment is required');
+ const {panel,g}=q,{left,top,right,bottom,label}=input;
+ if(![left,top,right,bottom].every(Number.isInteger)||left<0||top<0||right<left||bottom<top||right>=g.cols||bottom>=g.rows||typeof label!=='string'||label==='unknown'||!panel.grid.labels.includes(label))throw Error('Choose a classified visual label and valid rectangle');
+ const indices=[];let known=0;
+ for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++){const i=r*g.cols+c;if(panel.grid.labels[i]!==label)continue;if(g.cells[i]==='unknown')indices.push(i);else known++}
+ if(!indices.length)throw Error('No matching unknown tiles in this rectangle');
+ return {indices,known,label,key:JSON.stringify([map.id,map.visualReference.key,panel.sha256,g.revision,left,top,right,bottom,label,indices])};
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
