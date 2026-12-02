@@ -21,16 +21,40 @@ function itemMatch(item,reference){
  return hits.length===1&&itemPath(hits[0])?hits[0]:null;
 }
 
- function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query=''}){
- if(!['pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
+ function trainerSpecies(route,species,trainerId=''){
+ const norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase(),byName=new Map(),ids=new Set(),unknown=new Set(),unresolved=[];
+ for(const p of species){const k=norm(p.name),a=byName.get(k)||[];a.push(p.id);byName.set(k,a)}
+ const trainers=(route?.trainers||[]).filter(t=>!trainerId||t.id===trainerId);
+ if(trainerId&&!trainers.length)throw Error('Trainer is not in this area');
+ for(const t of trainers){const slots=t.team||[];for(const [i,s] of slots.entries()){if(!s.species){unresolved.push({trainer:t.id,slot:i+1});continue}const hits=byName.get(norm(s.species))||[];if(hits.length===1)ids.add(hits[0]);else unknown.add(s.species)}
+ for(const v of t.teamVariants||[])for(const name of v.species||[]){const hits=byName.get(norm(name))||[];if(hits.length===1)ids.add(hits[0]);else if(name)unknown.add(name)}}
+ return {ids:[...ids],unknown:[...unknown],unresolved,trainers:trainers.length};
+}
+function sheetCells(width,height,columns=1,rows=1){
+ if(![width,height,columns,rows].every(Number.isSafeInteger)||width<1||height<1||width*height>4000000||columns<1||rows<1||columns*rows>64||width%columns||height%rows)throw Error('Use an evenly divided sprite grid of up to 64 cells');
+ const w=width/columns,h=height/rows;return Array.from({length:columns*rows},(_,i)=>({index:i,x:i%columns*w,y:Math.floor(i/columns)*h,w,h}));
+}
+function opaqueBounds(bytes,width,height,cell){
+ if(!(bytes instanceof Uint8Array||bytes instanceof Uint8ClampedArray)||bytes.length!==width*height*4||!cell||![cell.x,cell.y,cell.w,cell.h].every(Number.isSafeInteger)||cell.x<0||cell.y<0||cell.w<1||cell.h<1||cell.x+cell.w>width||cell.y+cell.h>height)throw Error('Invalid sprite pixel bounds');
+ let left=cell.x+cell.w,top=cell.y+cell.h,right=-1,bottom=-1;
+ for(let y=cell.y;y<cell.y+cell.h;y++)for(let x=cell.x;x<cell.x+cell.w;x++)if(bytes[(y*width+x)*4+3]>=192){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}
+ return right<left?null:{x:left,y:top,w:right-left+1,h:bottom-top+1};
+}
+function sheetLayout(path,paths,width,height,columns,rows,confirmed){
+ if(!paths.includes(path)||confirmed!==true)throw Error('Review the imported sheet and confirm its grid');
+ sheetCells(width,height,columns,rows);return {path,width,height,columns,rows,confirmed:true};
+}
+
+function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId=''}){
+ if(!['pokemon','trainer-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
  const push=(x)=>{if(!keys.has(x.path)||q&&!([x.label,x.path].join(' ').toLowerCase().includes(q)))return;const k=JSON.stringify([x.id,x.path]);if(!seen.has(k)){seen.add(k);out.push(x)}};
  if(kind==='npc'){for(const t of route?.trainers||[]){const m=npcLinks[JSON.stringify([route.id,t.id])];if(m?.verification==='Manually selected appearance only'&&npcSpritePaths([m.path]).length)push({id:t.id,label:t.name,path:m.path,evidence:'Reviewed appearance; shared sprite possible'})}}
  else if(kind==='item'){for(const i of route?.items||[]){const x=itemMatch(i,items);if(x)push({id:x.id,label:x.name,path:itemPath(x),evidence:'Exact item icon ID'})}}
- else {const ids=new Set(localPokemon.filter(x=>x.id!==null).map(x=>x.id)),idx=index(paths);for(const p of species.filter(x=>ids.has(x.id))){for(const path of idx.get(p.id)||[])push({id:p.id,label:p.name,path,evidence:'Filename species candidate; variant unconfirmed'});for(const m of Object.values(artLinks)){if(m?.speciesId===p.id&&m.verification==='Manually selected'&&(idx.get(p.id)||[]).includes(m.path))push({id:p.id,label:p.name,path:m.path,evidence:'Reviewed form artwork'})}}}
+ else {const ids=new Set(kind==='trainer-pokemon'?trainerSpecies(route,species,trainerId).ids:localPokemon.filter(x=>x.id!==null).map(x=>x.id)),idx=index(paths);for(const p of species.filter(x=>ids.has(x.id))){for(const path of idx.get(p.id)||[])push({id:p.id,label:p.name,path,evidence:'Filename species candidate; variant unconfirmed'});for(const m of Object.values(artLinks)){if(m?.speciesId===p.id&&m.verification==='Manually selected'&&(idx.get(p.id)||[]).includes(m.path))push({id:p.id,label:p.name,path:m.path,evidence:'Reviewed form artwork'})}}}
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,itemMatch,recordingCandidates};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
