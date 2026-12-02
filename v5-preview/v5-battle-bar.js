@@ -24,6 +24,38 @@ function videoPairTimes(duration,before,after){
  if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(before)||!Number.isFinite(after)||before<0||after>=duration||after-before<0.05)throw Error('Choose ordered video times at least 0.05 seconds apart, within the recording');
  return {before,after,duration};
 }
-return {measure,pair,videoPairTimes};
+// Bounded sampling and stable plateaus, not attack or opponent identification.
+function scanTimes(duration,start,end,step){
+ videoPairTimes(duration,start,end);
+ if(!Number.isFinite(step)||step<.1||step>5)throw Error('Sampling interval must be 0.1–5 seconds');
+ const count=Math.floor((end-start)/step+1e-8)+1;if(count<4||count>120)throw Error('Choose a window containing 4–120 samples');
+ return Array.from({length:count},(_,i)=>Math.round((start+i*step)*1000000)/1000000).filter(t=>t<duration);
+}
+function timeline(rows,{width,step,minStable=2,minChange=3}={}){
+ if(!Array.isArray(rows)||rows.length>120||!Number.isInteger(width)||width<8||width>4096||!Number.isFinite(step)||step<.1||step>5||!Number.isInteger(minStable)||minStable<2||minStable>5||!Number.isInteger(minChange)||minChange<1||minChange>width)throw Error('Invalid timeline settings');
+ const plateaus=[],changes=[];let run=null,previous=null,lastTime=-1,segment=0,rejected=0;
+ const flush=()=>{if(run&&run.count>=minStable){
+  const p={...run};plateaus.push(p);
+  if(previous&&previous.segment===p.segment){
+   const loss=previous.min-p.max,gain=p.min-previous.max;
+   if(loss>=minChange||gain>=minChange)changes.push({kind:loss>=minChange?'decrease':'increase',before:previous.end,after:p.start,beforeBounds:[previous.min,previous.max],afterBounds:[p.min,p.max],minimumChangePixels:Math.max(loss,gain),width,reviewRequired:true});
+  }
+  previous=p;
+ }run=null};
+ for(const row of rows){
+  const t=row?.seconds,m=row?.measurement;if(!Number.isFinite(t)||t<0||t<=lastTime)throw Error('Timeline samples must be strictly increasing');
+  if(lastTime>=0&&t-lastTime>step*1.05){flush();segment++;previous=null}
+  lastTime=t;
+  if(!m?.accepted){flush();segment++;previous=null;rejected++;continue}
+  if(m.width!==width||![m.min,m.max,m.estimate,m.tolerance].every(Number.isInteger)||m.min<0||m.max>width||m.min>m.estimate||m.max<m.estimate||m.tolerance<1||m.tolerance>width)throw Error('Invalid timeline measurement');
+  const lo=Math.max(0,Math.min(m.min,m.estimate-m.tolerance)),hi=Math.min(width,Math.max(m.max,m.estimate+m.tolerance));
+  // Require overlapping endpoint ranges AND at most two pixels drift in estimates over the entire run.
+  if(run&&(lo>run.commonMax||hi<run.commonMin||Math.max(run.highEstimate,m.estimate)-Math.min(run.lowEstimate,m.estimate)>2))flush();
+  if(!run)run={segment,start:t,end:t,count:1,min:lo,max:hi,commonMin:lo,commonMax:hi,lowEstimate:m.estimate,highEstimate:m.estimate};
+  else{run.end=t;run.count++;run.min=Math.min(run.min,lo);run.max=Math.max(run.max,hi);run.commonMin=Math.max(run.commonMin,lo);run.commonMax=Math.min(run.commonMax,hi);run.lowEstimate=Math.min(run.lowEstimate,m.estimate);run.highEstimate=Math.max(run.highEstimate,m.estimate)}
+ }
+ flush();return {plateaus,changes,rejected,notice:'Candidate net HP-bar changes between sampled stable plateaus only. Not proof of an attack, healing, fainting, same opponent or settled animation. Unreadable frames break continuity. Review intermediate footage and extract exact endpoints manually.'};
+}
+return {measure,pair,videoPairTimes,scanTimes,timeline};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleBar;
