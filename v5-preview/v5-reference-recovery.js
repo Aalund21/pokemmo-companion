@@ -26,7 +26,7 @@ function access(db,mode,{records={},profile,at=new Date().toISOString(),expected
  return new Promise((resolve,reject)=>{
  const tx=db.transaction('data',mode==='read'?'readonly':'readwrite'),store=tx.objectStore('data'),current={},requests=[...kinds.map(k=>[k,store.get('reference:'+k)]),['saved',store.get(key)]];let count=0,point,error,result;
  const finish=()=>{try{
-  const saved=checked(point);if(mode==='read'){result={saved,current:validate(current)};return}
+  const saved=mode==='write'&&!Object.keys(records).some(k=>kinds.includes(k))?null:checked(point);if(mode==='read'){result={saved,current:validate(current)};return}
   if(mode==='restore'){
    if(!saved||saved.capturedAt!==expected)throw Error('Recovery point changed; refresh before restoring');
    const plan=restorePlan(current,saved,at);for(const k of kinds){if(plan.next[k])store.put(plan.next[k],'reference:'+k);else store.delete('reference:'+k)}
