@@ -286,6 +286,8 @@ function trainerRisk(g){
  for(const t of g.trainers||[]){if(t.defeated)continue;for(const p of t.poses){result.add(index(g,p));let d=dirs.find(x=>x[2]===p.facing);if(!d)continue;for(let n=1;n<=p.range;n++){const col=p.col+d[0]*n,row=p.row+d[1]*n;if(col<0||row<0||col>=g.cols||row>=g.rows)break;const i=row*g.cols+col;if(g.cells[i]==='blocked')break;result.add(i)}}}
  return result;
 }
+// Stale marker positions are per-stop review problems, not failed navigation sessions.
+function targetPositionValid(byId,p){const g=byId.get(p?.mapId)?.tileGrid;if(!g)return false;try{index(g,p);return true}catch{return false}}
 function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncounters=false,now=Date.now()){
  if(!Array.isArray(targets)||targets.length>12||new Set(targets.map(t=>t.id)).size!==targets.length)throw Error('Select up to 12 distinct objectives');
  if(targets.some(t=>typeof t.id!=='string'||!t.id||typeof t.label!=='string'||!t.point))throw Error('Invalid objective');
@@ -294,7 +296,8 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
  const finish=route(from,to);
  if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length};
  // All chosen objectives have an explicit checked interaction point; no assumption that a nearby tile is valid.
- const canFinish=new Map(pending.map(t=>[t.id,route(t.point,to).status==='Connected']));
+ const byId=new Map(maps.map(m=>[m.id,m])),invalid=new Set(pending.filter(t=>!targetPositionValid(byId,t.point)).map(t=>t.id));
+ const canFinish=new Map(pending.map(t=>[t.id,!invalid.has(t.id)&&route(t.point,to).status==='Connected']));
  function append(r,label,id=null){validUntil=earliestExpiry(validUntil,r.validUntil);const offset=Math.max(0,steps.length-1);crossings.push(...(r.crossings||[]).map(x=>({...x,step:x.step+offset})));legs.push({id,label,steps:r.steps.length-1});steps.push(...(steps.length?r.steps.slice(1):r.steps))}
  while(pending.length){let choices=[];
   for(const t of pending){if(!canFinish.get(t.id))continue;const r=route(current,t.point);if(r.status==='Connected')choices.push({t,r})}
@@ -302,7 +305,7 @@ function objectivePlan(maps,links,from,to,targets,unlocked=[],avoid=false,avoidE
   choices.sort((a,b)=>Number(!!b.t.required)-Number(!!a.t.required)||a.r.steps.length-b.r.steps.length||a.t.id.localeCompare(b.t.id));
   const {t,r}=choices[0];append(r,t.label,t.id);current=t.point;pending=pending.filter(x=>x.id!==t.id)
  }
- for(const t of pending)omitted.push({id:t.id,label:t.label,required:!!t.required,reason:canFinish.get(t.id)?'Not reachable from current route':'Cannot reach final destination after this stop'});
+ for(const t of pending)omitted.push({id:t.id,label:t.label,required:!!t.required,reason:invalid.has(t.id)?'Interaction tile missing or outside current grid; review marker':canFinish.get(t.id)?'Not reachable from current route':'Cannot reach final destination after this stop'});
  append(route(current,to),'Final destination');
  const segments=routeSegments(steps,crossings);
  return {status:omitted.some(x=>x.required)?'Required objectives unresolved':omitted.length?'Partial objective route':'Connected',legs,steps,segments,omitted,crossings,completed:targets.length-omitted.length,total:targets.length,terrain:routeTerrain(maps,steps,now),validUntil,searchStats:{...session.stats}};
@@ -312,11 +315,12 @@ function farmSweep(maps,links,from,to,targets,unlocked=[],avoid=false,avoidEncou
  if(corridor(maps,links,from,to).maps.reduce((n,m)=>n+m.tileGrid.cells.length,0)*targets.length>8000000)throw Error('Large navigation graph: select fewer plots or maps for this visit');
  const session=routeSession(maps,links,unlocked,avoid,avoidEncounters,now,true),route=session.route,finish=route(from,to);
  if(finish.status!=='Connected')return {status:'No confirmed path to final destination',legs:[],steps:[],segments:[],omitted:targets.map(t=>({id:t.id,label:t.label,reason:'Final destination unreachable'})),completed:0,total:targets.length,crossings:[]};
- const canFinish=new Map(targets.map(t=>[t.id,route(t.point,to).status==='Connected']));
+ const byId=new Map(maps.map(m=>[m.id,m])),invalid=new Set(targets.filter(t=>!targetPositionValid(byId,t.point)).map(t=>t.id));
+ const canFinish=new Map(targets.map(t=>[t.id,!invalid.has(t.id)&&route(t.point,to).status==='Connected']));
  function sweep(order){
   let current=from,steps=[],legs=[],omitted=[],crossings=[],validUntil=null;
   function append(r,label,id=null){validUntil=earliestExpiry(validUntil,r.validUntil);const offset=Math.max(0,steps.length-1);crossings.push(...(r.crossings||[]).map(x=>({...x,step:x.step+offset})));legs.push({id,label,steps:r.steps.length-1});steps.push(...(steps.length?r.steps.slice(1):r.steps))}
-  for(const t of order){if(!canFinish.get(t.id)){omitted.push({id:t.id,label:t.label,reason:'Cannot reach final destination after this stop'});continue}const r=route(current,t.point);if(r.status!=='Connected'){omitted.push({id:t.id,label:t.label,reason:'Unreachable in this sweep order'});continue}append(r,t.label,t.id);current=t.point}
+  for(const t of order){if(!canFinish.get(t.id)){omitted.push({id:t.id,label:t.label,reason:invalid.has(t.id)?'Interaction tile missing or outside current grid; review marker':'Cannot reach final destination after this stop'});continue}const r=route(current,t.point);if(r.status!=='Connected'){omitted.push({id:t.id,label:t.label,reason:'Unreachable in this sweep order'});continue}append(r,t.label,t.id);current=t.point}
   append(route(current,to),'Final destination');const segments=routeSegments(steps,crossings);
   return {status:omitted.length?'Partial farm route':'Connected',steps,legs,omitted,crossings,segments,completed:targets.length-omitted.length,total:targets.length,validUntil};
  }
