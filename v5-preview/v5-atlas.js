@@ -1910,7 +1910,7 @@ function expansionConnectionReview(draft,maps,links,T){
  const endpoint=p=>{const m=by.get(p.mapId);if(!m||m.owner!==draft.owner)throw Error('Missing or different profile map');const x=T.portalRef(m,p);if(x.revision!==p.revision||x.kind!==p.kind||x.label!==p.label)throw Error('Original portal changed');return m};
  const pair=l=>JSON.stringify([l.from.mapId,l.from.col,l.from.row,l.to.mapId,l.to.col,l.to.row]);
  const existingPairs=new Set(links.filter(l=>l?.from&&l?.to).map(pair));
- const allowed=new Set(['from','to','requires','passage','routeReference']);
+ const allowed=new Set(['from','to','requires','passage','routeReference','recordedWindow','recordedEndpoints']);
  for(const [i,l] of links.entries()){
   if(!l?.from||!l?.to)continue;
   const f=originals.has(l.from.mapId),t=originals.has(l.to.mapId);if(!f&&!t)continue;
@@ -1937,7 +1937,7 @@ function expansionConnectionReview(draft,maps,links,T){
    }else{
    if(f&&t||external.mapId===draft.id)throw Error('Internal or original-section connection; review separately');
    const sand=l.kind==='Sand trap drop'&&l.sandDrop;
-   if(Object.keys(l).some(k=>!(sand?['from','to','requires','kind','note','encounter','sandDrop'].includes(k):allowed.has(k))))throw Error('Special movement or section connection; review separately');
+   if(Object.keys(l).some(k=>!(sand?['from','to','requires','kind','note','encounter','sandDrop','recordedWindow','recordedEndpoints'].includes(k):allowed.has(k))))throw Error('Special movement or section connection; review separately');
    if(sand&&(!Array.isArray(l.requires)||l.requires.length!==0))throw Error('Invalid sand trap requirements');
    if(!Array.isArray(l.requires)||l.requires.length>20||l.requires.some(x=>typeof x!=='string'||!x.trim()||x.length>80))throw Error('Invalid requirements');
    const m=endpoint(original),n=endpoint(external),r=validateReconstruction(m);
@@ -1959,6 +1959,7 @@ function expansionConnectionReview(draft,maps,links,T){
     }
     candidate={...T.specialLink(f?p:{...external},f?{...external}:p,'Sand trap drop',[],l.note,true),sandDrop:{...l.sandDrop,trap:mappedTrap,fromRevision:f?g.revision:n.tileGrid.revision,toRevision:f?n.tileGrid.revision:g.revision}};
    }else candidate={from:f?p:{...external},to:f?{...external}:p,requires:l.requires.slice(),...(l.passage?{passage:{...l.passage}}:{})};
+   if(l.recordedWindow!==undefined){candidate={...candidate,recordedWindow:l.recordedWindow,recordedEndpoints:{terrain:l.recordedEndpoints.terrain.slice()}}}
    if(!T.sectionLinkValid(candidate,f?draft:n,f?n:draft))throw Error('Translated passage invalid');
    if(existingPairs.has(pair(candidate)))status='Directed connection already exists';
    }
