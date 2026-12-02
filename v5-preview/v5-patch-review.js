@@ -43,6 +43,41 @@ function diff(old,next){
   const before=index(old),after=index(next);for(const id of new Set([...before.keys(),...after.keys()])){const a=before.get(id),b=after.get(id);if(!a||!b){changes.push({kind,id,name:(a||b).name??null,change:a?'removed':'added',fields:[]});continue}const changed=keys.filter(k=>JSON.stringify(canonical(a[k]))!==JSON.stringify(canonical(b[k]))||Object.hasOwn(a,k)!==Object.hasOwn(b,k));if(changed.length)changes.push({kind,id,name:b.name??a.name??null,change:'modified',fields:changed})}}
  return {before:old.version,after:next.version,changes,notice:'Selected official export fields only; absence of differences does not prove game mechanics unchanged. Array reordering may be reported. No reference or player data automatically overwritten.'};
 }
+// Reviewed public changelog text snapshots. No polling, network requests, or executable content.
+function postIdentity(source){
+ if(!official(source))throw Error('Use an official forum topic or post URL');
+ let decoded;try{decoded=decodeURIComponent(source)}catch{throw Error('Invalid topic URL')}
+ const topic=/\/topic\/(\d+)(?:[-/]|$)/i.exec(decoded),comment=/(?:#comment-|[?&]comment=)(\d+)(?:[&#/]|$)/i.exec(decoded);
+ if(!topic)throw Error('Use a specific official changelog topic, not a forum index');
+ return 'topic:'+topic[1]+(comment?':comment:'+comment[1]:'');
+}
+function revisionLines(text){
+ if(typeof text!=='string'||text.length>12000)throw Error('Enter up to 12000 characters of reviewed changelog text');
+ const lines=text.split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
+ if(!lines.length||lines.length>300)throw Error('Enter 1–300 reviewed lines');
+ return lines;
+}
+function compareRevisions(before,after){
+ const subtract=(a,b)=>{const counts=new Map();for(const x of b)counts.set(x,(counts.get(x)||0)+1);return a.filter(x=>{const n=counts.get(x)||0;if(n){counts.set(x,n-1);return false}return true})};
+ const added=subtract(after,before),removed=subtract(before,after),changed=JSON.stringify(before)!==JSON.stringify(after);
+ return {changed,added,removed,reordered:changed&&!added.length&&!removed.length};
+}
+function captureRevision(state,input){
+ const source=clean(input.source,500),identity=postIdentity(source),date=clean(input.date,10),version=clean(input.version),lines=revisionLines(input.text),category=input.category||'unknown';
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!Object.hasOwn(areas,category))throw Error('Enter valid date and review category');
+ const revisions=state?.revisions||[],prior=revisions.find(x=>x.identity===identity);
+ if(prior&&prior.latest.date>date)throw Error('Revision date predates the saved capture');
+ const delta=compareRevisions(prior?.latest.lines||[],lines);
+ if(!delta.changed)return {state,changed:false,identity,delta,reason:'Reviewed text unchanged; no duplicate review created'};
+ if(!prior&&revisions.length>=20)throw Error('Maximum 20 watched post identities; export review archive before adding more');
+ if(prior&&prior.latest.version===version)throw Error('Assign a distinct revision identifier to changed text; do not reuse the earlier revision label');
+ const seq=(prior?.latest.sequence||0)+1,summary=(prior?'Edited changelog capture':'New changelog capture')+' · '+identity+' · revision '+seq+' · '+delta.added.length+' added / '+delta.removed.length+' removed lines'+(delta.reordered?' · order changed':'')+'. Review the saved text differences before implementing.';
+ const next=addPatch(state,{source,version,date,category,summary}),patchId=next.patches.at(-1).id;
+ const entry={identity,source,latest:{date,version,sequence:seq,lines,patchId},history:[...(prior?.history||[]),{date,version,sequence:seq,patchId,added:delta.added,removed:delta.removed,reordered:delta.reordered}]};
+ const updated=[...revisions.filter(x=>x.identity!==identity),entry];
+ if(JSON.stringify(updated).length>350000)throw Error('Revision archive exceeds local storage budget; export before collecting additional text');
+ return {state:{...next,revisions:updated},changed:true,identity,delta,patchId};
+}
 const initialChanges=[
   {
     "version": "changelog 2026-11-19",
@@ -109,6 +144,6 @@ const initialChanges=[
   }
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
-return {areas,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
+return {areas,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PatchReview;
