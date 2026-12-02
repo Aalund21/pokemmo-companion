@@ -1,7 +1,7 @@
 /* Temporal review only. No automatic attribution or battle state mutation. */
 const V5BattleTimeline=(function(){
 'use strict';
-const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' '):'';
+const norm=x=>typeof x==='string'?x.normalize('NFKC').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' '):'';
 function window(input){
  const recordingRef=norm(input?.recordingRef),gameVersion=norm(input?.gameVersion),before=input?.before,after=input?.after;
  if(!recordingRef||recordingRef.length>100||!gameVersion||gameVersion.length>160||!Number.isFinite(before)||before<0||!Number.isFinite(after)||after<=before||after-before>120)throw Error('Use exact recording reference and version, and ordered endpoints within 120 seconds');
@@ -20,7 +20,7 @@ function correlate(input,messages){
  if(moves.length===1&&matches.some(m=>['critical','super-effective','not-very-effective'].includes(m.event?.kind)&&m.seconds<=moves[0].seconds))reasons.push('Modifier message is not strictly after the move message');
  if(Number.isInteger(input.moveId)&&moves.length===1&&moves[0].event.move.id!==input.moveId)reasons.push('Move reference conflicts with selected observation');
  if(input.critical==='no'&&matches.some(m=>m.event?.kind==='critical'))reasons.push('Critical message conflicts with recorded noncritical observation');
- if(input.result&&input.result!=='hit')reasons.push('Recorded outcome is not a confirmed successful hit');
+ if(input.result!=='hit')reasons.push('Recorded outcome is not a confirmed successful hit');
 
  return {window:w,matches,moves:moves.length,hazards:hazards.map(m=>m.event?.kind||'unknown'),candidate:reasons.length===0,reasons,notice:'Timestamp association only. Missing messages, repeated display, actors, target, switches, multi-hit attacks and other events require full footage review. No automatic attribution or changes to saved observations.'};
 }
