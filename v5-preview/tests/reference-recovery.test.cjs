@@ -11,3 +11,14 @@ test('reference recovery preserves absent tables and rejects invalid or personal
  const p=A.prepare({species:current.species},{moves},later);assert.equal(p.previous.records.moves,null);assert.equal(A.restorePlan(p.next,p.previous,later).next.moves,null);
  assert.equal(A.checkpoint({},at),null);assert.throws(()=>A.checkpoint({owned:{data:[],importedAt:at}},at));assert.throws(()=>A.prepare(current,{moves:[moves[0],moves[0]]},later));assert.throws(()=>A.prepare(current,{items:[]},later));assert.throws(()=>A.restorePlan(current,null,later));assert.throws(()=>A.checked({schema:2,records:current,capturedAt:at}));
 });
+
+test('recovery file preview distinguishes modified, added, removed and absent records',()=>{
+ const target=A.checkpoint({species:{data:[{...species[0],additionalField:'changed'},{...species[0],id:2}],importedAt:at},moves:null,items:current.items},later);
+ const q=A.previewRestore(current,target);assert.equal(q.unchanged,false);assert.equal(q.rows[0].modified,1);assert.equal(q.rows[0].added,1);assert.equal(q.rows[1].action,'remove table');assert.equal(q.rows[1].removed,1);assert.equal(q.rows[2].action,'same records');
+ assert.equal(A.sameReferences(current,{...current,moves:{...current.moves,data:[{...moves[0],base_power:50}]}}),false);
+ assert.equal(A.sameReferences(current,JSON.parse(JSON.stringify(current))),true);
+ assert.equal(A.previewRestore(current,A.checkpoint(current,at)).unchanged,true);
+ const plan=A.restorePlan(current,JSON.parse(JSON.stringify(target)),later);assert.equal(plan.next.moves,null);assert.equal(plan.previous.records.moves.data[0].base_power,40);
+ assert.throws(()=>A.checked({schema:1,capturedAt:at,records:{species:current.species,items:current.items}}));
+ assert.throws(()=>A.checked({schema:1,capturedAt:at,records:{...target.records,owned:{data:[]}}}));
+});
