@@ -111,3 +111,40 @@ test('planning quotes reject stale, future, mismatched and other-side observatio
  const inv=A.inventoryEstimate([{id:1,qty:4},{id:2,qty:2}],sell);assert.equal(inv.known,1000);assert.equal(inv.total,null);assert.equal(inv.unknown,1);
  assert.throws(()=>A.inventoryEstimate([{id:1,qty:1},{id:1,qty:1}],sell));
 });
+
+test('explicit purchase-lot links conserve gross and fee rounding across partial sales',()=>{
+ const base={source:'reviewed-local-gtl-log',kind:'item',subjectId:1,name:'Leppa Berry',priceComparable:true,quantity:3,total:100,fee:2,at:1000,side:'buy',key:'b'};
+ const a={...base,side:'sell',key:'s1',quantity:1,total:50,fee:2,at:2000},b={...a,key:'s2',quantity:2,total:100,fee:3,at:3000},rows=[base,a,b];
+ let links=A.addTradeLink(rows,[],{buy:'b',sell:'s1',qty:1,confirmed:true});
+ links=A.addTradeLink(rows,links,{buy:'b',sell:'s2',qty:2,confirmed:true});
+ const q=A.tradeLots(rows,links);
+ assert.equal(q.buys[0].remaining,0);assert.equal(q.sales[0].knownCost+q.sales[1].knownCost,102);
+ assert.equal(q.knownProfit,43);assert.equal(q.unresolved,0);
+ assert.throws(()=>A.addTradeLink(rows,links,{buy:'b',sell:'s1',qty:1,confirmed:true}));
+ assert.equal(A.tradeLots(rows,links.slice(0,1)).sales[1].profit,null);
+ assert.equal(A.tradeLots(rows,links.slice(0,1)).buys[0].remaining,2);
+ assert.deepEqual(A.reconcileTradeStock(q,[{id:1,qty:5}]).map(x=>[x.unassigned,x.recordedStock,x.difference]),[[0,5,5]]);
+});
+test('unmatched sales, unknown fees, later purchases and species mismatches cannot produce known profit',()=>{
+ const b={source:'reviewed-local-gtl-log',kind:'item',subjectId:1,name:'Leppa Berry',priceComparable:true,quantity:2,total:100,fee:null,at:1000,side:'buy',key:'b'},s={...b,side:'sell',key:'s',total:200,fee:0,at:2000},rows=[b,s];
+ const input={buy:'b',sell:'s',qty:2,confirmed:true},links=A.addTradeLink(rows,[],input);
+ assert.equal(A.tradeLots(rows,links).sales[0].profit,null);
+ assert.equal(A.tradeLots(A.correctTradeFee(rows,'b','0',true),links).sales[0].profit,100);
+ assert.equal(rows[0].fee,null);
+ assert.throws(()=>A.addTradeLink(rows,[],{...input,qty:3}));
+ assert.throws(()=>A.addTradeLink(rows,[],{...input,confirmed:false}));
+ assert.throws(()=>A.addTradeLink([{...b,at:3000},s],[],input));
+ assert.throws(()=>A.addTradeLink([b,{...s,subjectId:2}],[],input));
+ assert.throws(()=>A.correctTradeFee(rows,'s','201',true));
+});
+test('Pokémon comparisons require complete verified exact attributes and never combine different sides or variants',()=>{
+ const r={source:'reviewed-local-gtl-log',kind:'pokemon',quantity:1,subjectId:25,name:'Pikachu',side:'buy',total:1000,at:1000},f={confirmed:true,iv:'31/0/0/0/0/31',ev:'0/0/0/0/0/0',level:'1',form:'Base',nature:'Jolly',ability:'Static',gender:'male',variant:'ordinary',breed:'eligible'},a=A.pokemonTradeAttributes(r,f);
+ const rows=[{...r,attributes:a},{...r,total:2000,at:2000,attributes:a},{...r,total:9000,attributes:{...a,variant:'shiny'}},{...r,total:4000,side:'sell',attributes:a},r];
+ const q=A.pokemonTradeGroups(rows);
+ assert.equal(q.length,3);assert.equal(q.find(x=>x.count===2).average,1500);
+ assert.equal(q.find(x=>x.attributes.variant==='shiny').average,9000);
+ assert.throws(()=>A.pokemonTradeAttributes(r,{...f,ev:'252/252/252/0/0/0'}));
+ assert.throws(()=>A.pokemonTradeAttributes(r,{...f,iv:'31/31/31/31/31/32'}));
+ assert.throws(()=>A.pokemonTradeAttributes(r,{...f,ability:''}));
+ assert.throws(()=>A.pokemonTradeAttributes(r,{...f,confirmed:false}));
+});
