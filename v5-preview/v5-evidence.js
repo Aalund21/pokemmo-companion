@@ -370,5 +370,57 @@ function addMaterialLink(trades,sales,production,input,now=Date.now()){
  tradeLots(trades,sales,now,next);return next;
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink};
+
+// Exact provisional personal event grammars. Candidates never change trackers.
+// No nickname, partial-name or fuzzy matching; only explicit completed actions.
+function logTrackerEvent(row){
+ if(!row||!['system','battle'].includes(row.channel)||!safeLabel(row.text,2000))return null;
+ const body=row.text.trim();
+ const forms=[
+ ['catch',/^You (?:caught|captured) (?:a wild )?(.{1,100}?)[!.]$/iu],
+ ['victory',/^You defeated (.{1,120}?)[!.]$/iu],
+ ['item',/^You (?:obtained|picked up) (?:(\d+(?:,\d{3})*)\s*[x×]\s*)?(.{1,150}?)[!.]$/iu],
+ ['water',/^You watered (.{1,100}?)[!.]$/iu],
+ ['harvest',/^You harvested (\d+(?:,\d{3})*)\s*[x×]\s*(.{1,100}?)[!.]$/iu]
+ ];
+ for(const [kind,re] of forms){if(['item','water','harvest'].includes(kind)&&row.channel!=='system')continue;const m=re.exec(body);if(!m)continue;const name=kind==='item'||kind==='harvest'?m[2]:m[1];if(!safeLabel(name))return null;let qty=null;try{if((kind==='item'||kind==='harvest')&&m[1])qty=gtlInteger(m[1],1000000)}catch{return null}if(qty===0)return null;return {kind,name:name.trim(),qty,line:row.line,printedTime:row.printedTime??null}}
+ return null;
+}
+function trackerTargets(candidate,refs,filters={}){
+ if(!candidate||!safeLabel(candidate.name))return [];
+ const eq=x=>labelKey(x)===labelKey(candidate.name);
+ if(candidate.kind==='catch')return (refs.species||[]).filter(x=>Number.isSafeInteger(x.id)&&x.id>=1&&x.id<=649&&eq(x.name)).map(x=>({id:String(x.id),name:x.name,kind:'catch'}));
+ if(candidate.kind==='victory')return (refs.activities||[]).filter(x=>refs.rematch.kind(x.id)&&x.eligible!==false&&eq(x.name)&&(!filters.region||filters.region===x.region)).map(x=>({id:x.id,name:x.name,region:x.region,location:x.location??null,kind:'victory'}));
+ if(candidate.kind==='item'||candidate.kind==='harvest')return (refs.items||[]).filter(x=>Number.isSafeInteger(x.id)&&eq(x.name)).map(x=>({id:String(x.id),name:x.name,kind:candidate.kind}));
+ return [];
+}
+function reviewTrackerEvent(candidate,input,refs,now=Date.now()){
+ if(input.confirmed!==true)throw Error('Confirm the event belongs to this character and is an actual completed action');
+ const at=Date.parse(input.at),hits=trackerTargets(candidate,refs,{region:input.region});
+ if(!Number.isFinite(at)||at<=0||at>now)throw Error('Enter actual event time');
+ if(hits.length!==1||hits[0].id!==String(input.target))throw Error('Exact unique event identity is required; narrow region or review manually');
+ const target=hits[0],reference=String(input.reference??'').trim();if(reference&&!safeLabel(reference,100))throw Error('Invalid event reference');
+ const key=JSON.stringify([candidate.kind,target.id,at]);
+ return {key,kind:candidate.kind,targetId:target.id,name:target.name,at,qty:candidate.qty??null,reference:reference||null,source:'reviewed-local-log'};
+}
+function applyTrackerEvent(review,existing,refs,now=Date.now()){
+ const events=existing.events||[],dex=existing.dex||{},records=existing.records||{};
+ if(!review||review.source!=='reviewed-local-log'||!Number.isFinite(review.at)||review.at<=0||review.at>now||!['catch','victory','item','harvest'].includes(review.kind))throw Error('Invalid reviewed event');
+ if(events.some(x=>x.key===review.key))return {events,dex,records,duplicate:true,status:'Already applied'};
+ if(events.length>=3000)throw Error('Reviewed tracker history limit reached');
+ let nextDex=dex,nextRecords=records,status='Recorded evidence only — no inventory change';
+ if(review.kind==='catch'){
+ const id=Number(review.targetId),hit=(refs.species||[]).filter(x=>x.id===id&&labelKey(x.name)===labelKey(review.name));if(hit.length!==1||id<1||id>649)throw Error('Species reference changed');
+ nextDex={...dex,[id]:{...dex[id],seen:true,ot:true}};status='Pokédex seen and OT catch recorded';
+ }else if(review.kind==='victory'){
+ const a=(refs.activities||[]).filter(x=>x.id===review.targetId&&labelKey(x.name)===labelKey(review.name));
+ if(a.length!==1||!refs.rematch.kind(a[0].id)||a[0].eligible===false)throw Error('Opponent reference changed');
+ if(refs.rematch.kind(a[0].id)==='gym'&&refs.completedRegions?.[a[0].region]!==true)throw Error('Regional League completion is not confirmed');
+ if(Number(records[a[0].id]?.last||0)>=review.at)status='Historical victory recorded; newer or identical timer preserved';
+ else {nextRecords=refs.rematch.recordWin(a[0],records,review.at,now);status='Individual victory timer updated'}
+ }
+ return {events:[...events,{...review,status}],dex:nextDex,records:nextRecords,duplicate:false,status};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent};
 });
