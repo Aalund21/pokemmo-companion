@@ -125,3 +125,12 @@ test('league finite PP items restore known capacity only between completed battl
  assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{...opts,maximumPP:{[key]:4},currentPP:{[key]:5}}));
  assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppAmount:0}));
 });
+
+test('league full recovery budget distinguishes actual first-battle PP from later maximum',()=>{
+ const assert=require('node:assert/strict'),key=JSON.stringify(['a',1]),o={name:'Enemy',options:[{id:'a',name:'A',move:{id:1,name:'Hit',type:2}}]},team={battles:[{name:'First',rows:[o]},{name:'Second',rows:[o,o,o]}]},moves=[{id:1,base_pp:5}];
+ const q=A.leaguePPBudget(team,moves,{recovery:'full',overrides:{[key]:2},maximumPP:{[key]:6}});assert.equal(q.rows[0].short,0);assert.equal(q.rows[0].maximum,6);
+ assert.equal(A.leaguePPBudget(team,moves,{recovery:'full',overrides:{[key]:1},maximumPP:{[key]:6}}).rows[0].short,1);
+ assert.equal(A.leaguePPBudget(team,moves,{recovery:'full',overrides:{[key]:2}}).rows[0].short,1);
+ assert.equal(A.leaguePPBudget(team,moves,{recovery:'full',startStage:1,overrides:{[key]:2},maximumPP:{[key]:6}}).rows[0].short,4);
+ assert.throws(()=>A.leaguePPBudget(team,moves,{maximumPP:{[key]:4}}));
+});
