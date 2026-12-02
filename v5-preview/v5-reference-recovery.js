@@ -15,7 +15,7 @@ function checkpoint(records,at){
  const result={schema:1,capturedAt:at,records:data};if(new TextEncoder().encode(JSON.stringify(result)).length>limit)throw Error('Reference recovery point exceeds 64 MB; export original files before updating');
  return result;
 }
-function checked(value){if(value==null)return null;if(value.schema!==1)throw Error('Unsupported recovery schema');const point=checkpoint(value.records,value.capturedAt);if(!point)throw Error('Empty recovery point');return point}
+function checked(value){if(value==null)return null;if(value.schema!==1)throw Error('Unsupported recovery schema');if(!value.records||!kinds.every(k=>Object.hasOwn(value.records,k)))throw Error('Recovery file must explicitly include every reference table, including absent tables');const point=checkpoint(value.records,value.capturedAt);if(!point)throw Error('Empty recovery point');return point}
 function prepare(current,changes,at){
  const previous=checkpoint(current,at),next={...validate(current)};
  for(const [k,data] of Object.entries(changes)){if(!kinds.includes(k))throw Error('Unexpected reference table');next[k]={data,importedAt:at}}
