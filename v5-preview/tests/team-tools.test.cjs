@@ -262,3 +262,15 @@ test('damage scenarios handle bounded stages, forced crits and appropriate scree
  const special={...move,skill_damage_type:'Special'};assert.ok(run({screen:'light screen'},special).estimate.max<run({},special).estimate.max);
  assert.throws(()=>run({defenseStage:7}));assert.throws(()=>run({accuracyStage:0.5}));assert.throws(()=>run({format:'unknown'}));assert.throws(()=>run({screen:'invalid'}));
 });
+
+test('setup sequences budget known PP and HP, cap stages, and compare priority and speed conditionally',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},spec={id:1,types:['WATER'],stats,abilities:[]},foe={id:2,types:['FIRE'],stats,abilities:[]},mon={species_id:1,form_id:0,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1},{move_id:2},{move_id:3}]},attack={id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:60},moves=[attack,{id:2,name:'Dragon Dance',skill_damage_type:'Status',base_pp:20},{id:3,name:'Shell Smash',skill_damage_type:'Status',base_pp:15},{id:4,name:'Swords Dance',skill_damage_type:'Status',base_pp:20}];
+ const run=(o={})=>A.leagueSetupScenario(mon,spec,attack,foe,50,moves,P,{sequence:[2,3],currentHP:120,currentPP:{1:2,2:1,3:1},lossPerTurn:20,confirmed:true,...o});
+ assert.deepEqual(A.leagueSetupMoves(mon,moves).map(x=>x.id),[2,3]);
+ const q=run();assert.equal(q.complete,true);assert.equal(q.readyConfirmed,true);assert.equal(q.hp,80);assert.equal(q.stages.attack,3);assert.equal(q.stages.speed,3);assert.equal(q.stages.defense,-1);assert.equal(q.speed.order,'attacker first');assert.equal(q.turns.length,2);
+ assert.equal(run({lossPerTurn:60}).complete,false);assert.equal(run({currentPP:{1:2,2:0,3:1}}).turns.length,0);assert.equal(run({currentPP:{1:0,2:1,3:1}}).complete,false);
+ assert.equal(run({currentPP:{}}).readyConfirmed,false);assert.equal(run({currentPP:{}}).complete,true);
+ assert.equal(run({heldItem:'Choice Band'}).complete,false);assert.equal(run({trickRoom:true}).speed.order,'opponent first');assert.equal(run({opponentPriority:1}).speed.order,'opponent first');
+ assert.equal(run({sequence:[3,3,3,3],currentPP:{1:1,3:4},lossPerTurn:0}).stages.attack,6);
+ assert.throws(()=>run({sequence:[4]}));assert.throws(()=>run({currentHP:9999}));assert.throws(()=>run({confirmed:false}));assert.throws(()=>run({sequence:Array(7).fill(2)}));
+});
