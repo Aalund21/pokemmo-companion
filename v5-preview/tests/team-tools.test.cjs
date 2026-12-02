@@ -66,3 +66,13 @@ test('league PP budgeting distinguishes cumulative usage, recovery, actual remai
  assert.equal(A.leaguePPBudget(team,[]).rows[0].short,null);assert.throws(()=>A.leaguePPBudget(team,moves,{usesPerOpponent:0}));
  const h=A.leagueStages([],'Hoenn');assert.equal(h.stages.filter(x=>x.trainer).length,5);assert.equal(h.stages.reduce((n,x)=>n+x.trainer.team.length,0),26);assert.equal(h.stages[4].trainer.team[0].species,'Milotic');
 });
+
+test('league HP scenario accounts for cumulative damage, between-battle healing and manual HP',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,stats:{hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80}}],records=[{object_id:'a',species_id:1,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy'}];
+ const o={name:'Enemy',options:[{id:'a',move:{type:2}}]},team={members:[{id:'a',name:'A'}],battles:[{name:'First',rows:[o,o]},{name:'Second',rows:[o,o]},{name:'Third',rows:[o]}]};
+ const q=A.leagueHPBudget(team,records,species,P,{damagePercent:25});assert.equal(q.risk,1);assert.equal(q.rows[0].maxHP,150);assert.equal(q.rows[0].stages[1].after,0);
+ const f=A.leagueHPBudget(team,records,species,P,{damagePercent:25,recovery:'full'});assert.equal(f.risk,0);assert.equal(f.rows[0].stages[0].next,150);
+ const z=A.leagueHPBudget(team,records,species,P,{damagePercent:25,recovery:'items',allowItemRecovery:true,healAmount:50,healStock:2});assert.equal(z.needed,4);assert.equal(z.shortfall,2);assert.equal(z.risk,0);
+ const low=A.leagueHPBudget(team,records,species,P,{damagePercent:25,recovery:'full',startStage:1,currentHP:{a:10}});assert.equal(low.risk,1);assert.equal(low.rows[0].stages[0].before,10);assert.equal(low.rows[0].stages[0].next,150);
+ assert.equal(A.leagueHPBudget(team,[],species,P).unknown,1);assert.throws(()=>A.leagueHPBudget(team,records,species,P,{currentHP:{a:151}}));
+});
