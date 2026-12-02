@@ -127,3 +127,5 @@ test('strict progression requires reviewed coverage even with an empty encounter
   assert.equal(C.areaGate(waiver,route,empty).allowed,true);
   assert.equal(C.areaGate(waiver,byId.get('sinnoh:great-marsh'),empty).allowed,false);
 });
+
+test('offline browser reference mirror matches reviewed JSON', () => { assert.deepEqual(require('../v5-challenge-reference.js'), R); });
