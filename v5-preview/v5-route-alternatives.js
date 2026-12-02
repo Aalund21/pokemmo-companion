@@ -70,5 +70,32 @@ function tiles(map,T,ctx,settings={},now=Date.now()){
  for(const r of result.available.concat(result.locked))r.points=[point(start),...r.steps.map(e=>point(e.to))];
  return result;
 }
-const api={access,enumerate,areas,tiles};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RouteAlternatives=api;
+// Reuse the production cross-map solver, including its portal validation,
+// terrain, special crossing, trainer and encounter rules. Relax access only.
+function crossMaps(maps,links,from,to,T,ctx,settings={},now=Date.now()){
+ const by=new Map(maps.map(m=>[m.id,m])),regions=[...new Set(maps.map(m=>m.region))],actual=Object.create(null),relaxed=Object.create(null),all=new Set(T.fieldAbilities);
+ for(const l of links)for(const r of (l.requires||[]).concat(T.specialRules[l.kind]||[]))all.add(r);
+ for(const region of regions){relaxed[region]=[...all];actual[region]=[...all].filter(r=>access(region,r,ctx).available)}
+ const fly=ctx.strict?ctx.flyMaps||[]:maps.map(m=>m.id),current={byRegion:actual,flyMaps:fly},future={byRegion:relaxed,flyMaps:maps.map(m=>m.id)};
+ const pair=(a,b)=>JSON.stringify([a.mapId,a.col,a.row,b.mapId,b.col,b.row]),options=new Map(),attempts=new Set(),queue=[];
+ const add=(reqs,region,r)=>{const x=access(region,r,ctx);reqs.set(JSON.stringify([region,norm(r)]),x)};
+ function run(prospective,ban=null){
+  const attempt=JSON.stringify([prospective,ban]);if(attempts.has(attempt)||attempts.size>=16)return;
+  attempts.add(attempt);
+  const result=T.multiFind(maps,links.filter(l=>pair(l.from,l.to)!==ban),from,to,prospective?future:current,settings.avoidTrainers===true,settings.avoidEncounters===true,now);
+  if(result.status!=='Connected')return;
+  const id=JSON.stringify([result.steps,result.crossings.map(x=>[x.step,x.kind])]);if(options.has(id))return;
+  const reqs=new Map(),cells=new Map();
+  for(const p of result.steps){const m=by.get(p.mapId);if(!cells.has(m.id))cells.set(m.id,T.obstacleState(m.tileGrid,now).cells);const type=cells.get(m.id)[p.row*m.tileGrid.cols+p.col];for(const r of T.terrain[type]?.requires||[])add(reqs,m.region,r)}
+  for(const c of result.crossings){const region=by.get(c.from.mapId).region;for(const r of c.requires)add(reqs,region,r);
+   if(c.kind==='Fly'&&ctx.strict&&!fly.includes(c.to.mapId)){const target=by.get(c.to.mapId);reqs.set(JSON.stringify(['fly',target.id]),{region:target.region,requirement:'Fly destination: '+target.title,available:false,reason:'Destination not marked unlocked',guidance:null})}}
+  const requirements=[...reqs.values()],missing=requirements.filter(x=>!x.available),row={...result,id,requirements,missing,available:missing.length===0};
+  options.set(id,row);queue.push(row);
+ }
+ run(false);run(true);
+ for(let i=0;i<queue.length&&attempts.size<16;i++)for(const c of queue[i].crossings){run(false,pair(c.from,c.to));run(true,pair(c.from,c.to));if(attempts.size>=16)break}
+ const allRows=[...options.values()].sort((a,b)=>a.steps.length-b.steps.length||a.missing.length-b.missing.length),available=allRows.filter(x=>x.available).slice(0,4),locked=allRows.filter(x=>!x.available).slice(0,4);
+ return {available,locked,searches:attempts.size,bounded:true,status:available.length?'Available under recorded access':locked.length?'All discovered routes require additional access':'No confirmed route found — coverage may be incomplete'};
+}
+const api={access,enumerate,areas,tiles,crossMaps};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RouteAlternatives=api;
 })(globalThis);
