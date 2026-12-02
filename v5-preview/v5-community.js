@@ -39,8 +39,9 @@ function event(input){
  if(c.target&&!integer(input.speciesId,1,649))throw Error('Select a reviewed eligible species before opening event');
  if(input.nature!=null&&(!natures.includes(input.nature)||!c.target&&c.metric!=='iv'))throw Error('Invalid nature requirement');
  if(input.gender!=null&&(!c.target||!['male','female','genderless'].includes(input.gender)))throw Error('Invalid gender requirement');
+ if(input.kind==='dex'&&input.eligibleIds!=null&&(!Array.isArray(input.eligibleIds)||!input.eligibleIds.length||input.eligibleIds.some(x=>!integer(x,1,649))))throw Error('Invalid reviewed collection pool');
  if(input.kind==='playthrough'&&(!label(input.rulesKey,2000)||input.division!=='solo'))throw Error('Ranked playthrough needs exact solo ruleset');
- return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,gender:input.gender??null,rulesKey:input.kind==='playthrough'?input.rulesKey:null};
+ return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,gender:input.gender??null,eligibleIds:input.kind==='dex'&&input.eligibleIds?[...new Set(input.eligibleIds)].sort((a,b)=>a-b):null,rulesKey:input.kind==='playthrough'?input.rulesKey:null};
 }
 
 // A future event organizer supplies a precommitted seed and reviewed eligible pool.
@@ -82,7 +83,7 @@ function candidate(e,entry,input,existing=[],now=Date.now()){
  e=event(e);at(now);at(input.achievedAt);
  if(entry.eventId!==e.id||entry.version!==e.version||!entry.members.includes(input.member)||!token(input.id)||!token(input.evidenceKey)||input.confirmed!==true||input.achievedAt<Math.max(e.start,entry.joinedAt)||input.achievedAt>now||e.end!==null&&input.achievedAt>=e.end)throw Error('Candidate must be in the registered event window');
  if(catalog[e.kind].private&&input.scoreConsent!==true)throw Error('Market-score consent must be separate');
- if(e.kind==='dex'&&(!integer(input.speciesId,1,649)||input.ot!==true||input.origin!=='catch'))throw Error('A new original-trainer catch of an exact species is required');
+ if(e.kind==='dex'&&(!integer(input.speciesId,1,649)||input.ot!==true||input.origin!=='catch'||e.eligibleIds!==null&&!e.eligibleIds.includes(input.speciesId)))throw Error('A new original-trainer catch of an exact species is required');
  if(e.kind==='breeding'&&input.fromScratch!==true)throw Error('Starting parents and complete breeding chain require review');
  if(e.kind==='alpha-discovery'&&!token(input.spawnKey))throw Error('Unique spawn identity required');
  if(existing.some(x=>x.eventId===e.id&&x.version===e.version&&(x.id===input.id||x.evidenceKey===input.evidenceKey)))throw Error('Duplicate candidate or evidence');
@@ -96,7 +97,7 @@ function rankVerified(e,entries,accepted,rosterSize){
  const validEntries=new Map(entries.filter(x=>x.eventId===e.id&&x.version===e.version&&x.members.length===rosterSize&&x.status==='verified').map(x=>[x.entryId,x]));
  const rows=accepted.filter(x=>x.eventId===e.id&&x.version===e.version&&x.state==='verified'&&validEntries.has(x.entryId)&&validEntries.get(x.entryId).members.includes(x.member)&&x.rosterSize===rosterSize&&integer(x.achievedAt,e.start,e.end===null?Number.MAX_SAFE_INTEGER:e.end-1)&&x.achievedAt>=validEntries.get(x.entryId).joinedAt&&token(x.evidenceKey)&&integer(x.value,c.metric==='money'&&e.kind==='profit'?-1e12:0,c.metric==='iv'?186:Number.MAX_SAFE_INTEGER)&&(!catalog[e.kind].target||x.speciesId===e.speciesId)&&(e.gender===null||x.gender===e.gender)&&(e.nature===null||x.nature===e.nature)).sort((a,b)=>a.achievedAt-b.achievedAt||a.id.localeCompare(b.id));
  for(const x of rows){
- if(e.kind==='dex'&&(!integer(x.speciesId,1,649)||x.value!==1||speciesSeen.has(JSON.stringify([x.entryId,x.speciesId]))))continue;
+ if(e.kind==='dex'&&(!integer(x.speciesId,1,649)||e.eligibleIds!==null&&!e.eligibleIds.includes(x.speciesId)||x.value!==1||speciesSeen.has(JSON.stringify([x.entryId,x.speciesId]))))continue;
  if(seen.has(x.evidenceKey)||e.kind==='alpha-discovery'&&(!token(x.spawnKey)||spawns.has(x.spawnKey)))continue;
  seen.add(x.evidenceKey);if(e.kind==='dex')speciesSeen.add(JSON.stringify([x.entryId,x.speciesId]));if(x.spawnKey)spawns.add(x.spawnKey);
  const old=groups.get(x.entryId);
@@ -151,7 +152,7 @@ function careerTotals(records,account,{period='all',now=Date.now()}={}){
  const totals={},conflicts=[],seenSpecies=new Set(),seenSpawns=new Set();
  for(const a of [...groups.values()].sort((a,b)=>a[0].at-b[0].at||a[0].actionKey.localeCompare(b[0].actionKey))){
  const x=a[0],c=catalog[x.kind],min=x.kind==='profit'?-1e12:1,max=c.metric==='iv'?186:c.metric==='money'?1e12:1e9;
- if(!integer(x.value,c.metric==='iv'?0:min,max)||a.some(y=>y.value!==x.value||y.at!==x.at||y.speciesId!==x.speciesId||y.spawnKey!==x.spawnKey)){conflicts.push(x.actionKey);continue}
+ if(!integer(x.value,c.metric==='iv'?0:min,max)||x.kind==='target'&&x.value!==1||a.some(y=>y.value!==x.value||y.at!==x.at||y.speciesId!==x.speciesId||y.spawnKey!==x.spawnKey)){conflicts.push(x.actionKey);continue}
  if(['shiny','alpha-discovery','alpha-catch','dex','corrections','rematches'].includes(x.kind)&&x.value!==1){conflicts.push(x.actionKey);continue}
  if(x.kind==='dex'){if(!integer(x.speciesId,1,649)){conflicts.push(x.actionKey);continue}if(seenSpecies.has(x.speciesId))continue;seenSpecies.add(x.speciesId)}
  if(x.kind==='alpha-discovery'){if(!token(x.spawnKey)){conflicts.push(x.actionKey);continue}if(seenSpawns.has(x.spawnKey))continue;seenSpawns.add(x.spawnKey)}
