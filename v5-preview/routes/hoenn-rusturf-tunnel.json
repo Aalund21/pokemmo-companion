@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied. Defog item-ball acquisition cross-referenced to the official November 19, 2026 update: https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
     "authority": "Accessible cached page; permanent revision unavailable on follow-up"
   },
   "map": {
@@ -64,6 +64,16 @@
       "quantity": 1,
       "kind": "item",
       "requires": []
+    },
+    {
+      "id": "hm-defog",
+      "name": "HM - Defog",
+      "kind": "item",
+      "location": "Item ball inside the tunnel; exact tile and approach not documented.",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706"
     }
   ],
   "trainers": [],
