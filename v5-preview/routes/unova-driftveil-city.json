@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02.",
     "authority": "community wiki"
   },
   "map": {
@@ -186,7 +186,7 @@
       ],
       "listedReward": 2204,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -196,6 +196,56 @@
             "Musharna",
             "Simisear",
             "Dewott"
+          ],
+          "team": [
+            {
+              "species": "Herdier",
+              "level": 27,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Bite",
+                "Rock Smash",
+                "Work Up"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Musharna",
+              "level": 27,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Psywave",
+                "Hypnosis",
+                "Moonlight"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Simisear",
+              "level": 27,
+              "ability": "Gluttony",
+              "moves": [
+                "Flame Burst",
+                "Grass Knot",
+                "Bite",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Dewott",
+              "level": 29,
+              "ability": "Torrent",
+              "moves": [
+                "Water Pulse",
+                "Revenge",
+                "Razor Shell",
+                "Work Up"
+              ],
+              "heldItem": "Rindo Berry"
+            }
           ]
         },
         {
@@ -205,6 +255,56 @@
             "Musharna",
             "Simipour",
             "Servine"
+          ],
+          "team": [
+            {
+              "species": "Herdier",
+              "level": 27,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Bite",
+                "Rock Smash",
+                "Work Up"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Musharna",
+              "level": 27,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Psywave",
+                "Hypnosis",
+                "Moonlight"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Simipour",
+              "level": 27,
+              "ability": "Gluttony",
+              "moves": [
+                "Scald",
+                "Bite",
+                "Grass Knot",
+                "Water Sport"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Servine",
+              "level": 29,
+              "ability": "Overgrow",
+              "moves": [
+                "Leaf Tornado",
+                "Mega Drain",
+                "Leech Seed",
+                "Work Up"
+              ],
+              "heldItem": "Occa Berry"
+            }
           ]
         },
         {
@@ -214,9 +314,60 @@
             "Musharna",
             "Simisage",
             "Pignite"
+          ],
+          "team": [
+            {
+              "species": "Herdier",
+              "level": 27,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Bite",
+                "Rock Smash",
+                "Work Up"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Musharna",
+              "level": 27,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Psywave",
+                "Hypnosis",
+                "Moonlight"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Simisage",
+              "level": 27,
+              "ability": "Gluttony",
+              "moves": [
+                "Seed Bomb",
+                "Bite",
+                "Leech Seed",
+                "Fury Swipes"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Pignite",
+              "level": 29,
+              "ability": "Blaze",
+              "moves": [
+                "Flame Charge",
+                "Arm Thrust",
+                "Work Up",
+                "Take Down"
+              ],
+              "heldItem": "Passho Berry"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City"
     }
   ],
   "navigationNotes": [

@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Structured factual reference; independently phrased notes; no images.",
+    "changes": "Structured factual reference; independently phrased notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02.",
     "authority": "community wiki"
   },
   "map": {
@@ -533,7 +533,7 @@
       ],
       "listedReward": 2736,
       "rematchListed": false,
-      "teamStatus": "Starter-dependent source-listed sixth battle",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed; verify actual payout",
       "teamVariants": [
         {
@@ -544,6 +544,68 @@
             "Boldore",
             "Simisage",
             "Emboar"
+          ],
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": 34,
+              "ability": "Super Luck",
+              "moves": [
+                "Aerial Ace",
+                "FeatherDance",
+                "Quick Attack",
+                "Fly"
+              ],
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Liepard",
+              "level": 34,
+              "ability": "Limber",
+              "moves": [
+                "Fake Out",
+                "Psycho Cut",
+                "Pursuit",
+                "Slash"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Boldore",
+              "level": 34,
+              "ability": "Sturdy",
+              "moves": [
+                "Rock Slide",
+                "Bulldoze",
+                "Stealth Rock",
+                "Headbutt"
+              ],
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Simisage",
+              "level": 34,
+              "ability": "Gluttony",
+              "moves": [
+                "Seed Bomb",
+                "Acrobatics",
+                "Dig",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Emboar",
+              "level": 36,
+              "ability": "Blaze",
+              "moves": [
+                "Heat Crash",
+                "Low Sweep",
+                "Scald",
+                "Rollout"
+              ],
+              "heldItem": "Fire Gem"
+            }
           ]
         },
         {
@@ -554,6 +616,68 @@
             "Boldore",
             "Simisear",
             "Samurott"
+          ],
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": 34,
+              "ability": "Super Luck",
+              "moves": [
+                "Aerial Ace",
+                "FeatherDance",
+                "Quick Attack",
+                "Fly"
+              ],
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Liepard",
+              "level": 34,
+              "ability": "Limber",
+              "moves": [
+                "Fake Out",
+                "Psycho Cut",
+                "Pursuit",
+                "Slash"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Boldore",
+              "level": 34,
+              "ability": "Sturdy",
+              "moves": [
+                "Rock Slide",
+                "Bulldoze",
+                "Stealth Rock",
+                "Headbutt"
+              ],
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Simisear",
+              "level": 34,
+              "ability": "Gluttony",
+              "moves": [
+                "Flame Burst",
+                "Acrobatics",
+                "Grass Knot",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Samurott",
+              "level": 36,
+              "ability": "Torrent",
+              "moves": [
+                "Surf",
+                "Revenge",
+                "Aqua Jet",
+                "X-Scissor"
+              ],
+              "heldItem": "Water Gem"
+            }
           ]
         },
         {
@@ -564,9 +688,72 @@
             "Boldore",
             "Simipour",
             "Serperior"
+          ],
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": 34,
+              "ability": "Super Luck",
+              "moves": [
+                "Aerial Ace",
+                "FeatherDance",
+                "Quick Attack",
+                "Fly"
+              ],
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Liepard",
+              "level": 34,
+              "ability": "Limber",
+              "moves": [
+                "Fake Out",
+                "Psycho Cut",
+                "Pursuit",
+                "Slash"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Boldore",
+              "level": 34,
+              "ability": "Sturdy",
+              "moves": [
+                "Rock Slide",
+                "Bulldoze",
+                "Stealth Rock",
+                "Headbutt"
+              ],
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Simipour",
+              "level": 34,
+              "ability": "Torrent",
+              "moves": [
+                "Surf",
+                "Acrobatics",
+                "Grass Knot",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Serperior",
+              "level": 36,
+              "ability": "Overgrow",
+              "moves": [
+                "Leaf Blade",
+                "Leech Seed",
+                "Mega Drain",
+                "Strength"
+              ],
+              "heldItem": "Grass Gem"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain"
     }
   ],
   "navigationNotes": [

@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork. Rival moves, abilities and held items cross-checked 2026-12-02.",
     "authority": "community wiki"
   },
   "map": {
@@ -208,7 +208,7 @@
       ],
       "listedReward": 3040,
       "rematchListed": false,
-      "teamStatus": "Source-listed fifth rival battle",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -219,6 +219,68 @@
             "Mienfoo",
             "Simisear",
             "Samurott"
+          ],
+          "team": [
+            {
+              "species": "Stoutland",
+              "level": 38,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Crunch",
+                "Fire Fang",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Musharna",
+              "level": 38,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Charge Beam",
+                "Moonlight",
+                "Yawn"
+              ],
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mienfoo",
+              "level": 38,
+              "ability": "Regenerator",
+              "moves": [
+                "Jump Kick",
+                "Drain Punch",
+                "Fake Out",
+                "U-turn"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Simisear",
+              "level": 38,
+              "ability": "Gluttony",
+              "moves": [
+                "Flame Burst",
+                "Bite",
+                "Acrobatics",
+                "Grass Knot"
+              ],
+              "heldItem": "Fire Gem"
+            },
+            {
+              "species": "Samurott",
+              "level": 40,
+              "ability": "Torrent",
+              "moves": [
+                "Surf",
+                "X-Scissor",
+                "Revenge",
+                "Work Up"
+              ],
+              "heldItem": "Rindo Berry"
+            }
           ]
         },
         {
@@ -229,6 +291,68 @@
             "Mienfoo",
             "Simipour",
             "Serperior"
+          ],
+          "team": [
+            {
+              "species": "Stoutland",
+              "level": 38,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Crunch",
+                "Fire Fang",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Musharna",
+              "level": 38,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Charge Beam",
+                "Moonlight",
+                "Yawn"
+              ],
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mienfoo",
+              "level": 38,
+              "ability": "Regenerator",
+              "moves": [
+                "Jump Kick",
+                "Drain Punch",
+                "Fake Out",
+                "U-turn"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Simipour",
+              "level": 38,
+              "ability": "Gluttony",
+              "moves": [
+                "Acrobatics",
+                "Grass Knot",
+                "Surf",
+                "Bite"
+              ],
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Serperior",
+              "level": 40,
+              "ability": "Overgrow",
+              "moves": [
+                "Giga Drain",
+                "Light Screen",
+                "Leech Seed",
+                "Reflect"
+              ],
+              "heldItem": "Occa Berry"
+            }
           ]
         },
         {
@@ -239,9 +363,72 @@
             "Mienfoo",
             "Simisage",
             "Emboar"
+          ],
+          "team": [
+            {
+              "species": "Stoutland",
+              "level": 38,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Crunch",
+                "Fire Fang",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Musharna",
+              "level": 38,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Charge Beam",
+                "Moonlight",
+                "Yawn"
+              ],
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mienfoo",
+              "level": 38,
+              "ability": "Regenerator",
+              "moves": [
+                "Jump Kick",
+                "Drain Punch",
+                "Fake Out",
+                "U-turn"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Simisage",
+              "level": 38,
+              "ability": "Gluttony",
+              "moves": [
+                "Seed Bomb",
+                "Acrobatics",
+                "Bite",
+                "Grass Knot"
+              ],
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Emboar",
+              "level": 40,
+              "ability": "Blaze",
+              "moves": [
+                "Heat Crash",
+                "Scald",
+                "Bulldoze",
+                "Work Up"
+              ],
+              "heldItem": "Passho Berry"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8"
     }
   ],
   "navigationNotes": [

@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02.",
     "authority": "community wiki"
   },
   "map": {
@@ -550,7 +550,7 @@
       ],
       "listedReward": 1672,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -560,6 +560,56 @@
             "Munna",
             "Pansear",
             "Dewott"
+          ],
+          "team": [
+            {
+              "species": "Herdier",
+              "level": 21,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Rock Smash",
+                "Bite",
+                "Work Up"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Munna",
+              "level": 20,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Psywave",
+                "Hypnosis",
+                "Moonlight"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pansear",
+              "level": 20,
+              "ability": "Gluttony",
+              "moves": [
+                "Incinerate",
+                "Bite",
+                "Yawn",
+                "Grass Knot"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Dewott",
+              "level": 22,
+              "ability": "Torrent",
+              "moves": [
+                "Razor Shell",
+                "Fury Cutter",
+                "Focus Energy",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         },
         {
@@ -569,6 +619,56 @@
             "Munna",
             "Panpour",
             "Servine"
+          ],
+          "team": [
+            {
+              "species": "Herdier",
+              "level": 21,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Rock Smash",
+                "Bite",
+                "Work Up"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Munna",
+              "level": 20,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Psywave",
+                "Hypnosis",
+                "Moonlight"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Panpour",
+              "level": 20,
+              "ability": "Gluttony",
+              "moves": [
+                "Water Gun",
+                "Bite",
+                "Water Sport",
+                "Grass Knot"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Servine",
+              "level": 22,
+              "ability": "Overgrow",
+              "moves": [
+                "Leaf Tornado",
+                "Leech Seed",
+                "Wrap",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         },
         {
@@ -578,10 +678,61 @@
             "Munna",
             "Pansage",
             "Pignite"
+          ],
+          "team": [
+            {
+              "species": "Herdier",
+              "level": 21,
+              "ability": "Intimidate",
+              "moves": [
+                "Retaliate",
+                "Rock Smash",
+                "Bite",
+                "Work Up"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Munna",
+              "level": 20,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Psywave",
+                "Hypnosis",
+                "Moonlight"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pansage",
+              "level": 20,
+              "ability": "Gluttony",
+              "moves": [
+                "Leech Seed",
+                "Bite",
+                "Fury Swipes",
+                "Vine Whip"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pignite",
+              "level": 22,
+              "ability": "Blaze",
+              "moves": [
+                "Flame Charge",
+                "Arm Thrust",
+                "Ember",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         }
       ],
-      "note": "After Insect Badge"
+      "note": "After Insect Badge",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Castelia_City"
     }
   ],
   "navigationNotes": [
