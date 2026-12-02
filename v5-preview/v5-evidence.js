@@ -22,6 +22,8 @@ function channelCandidate(line){
  if(/\b(?:whisper|private message|direct message|guild|team chat)\b/i.test(body))return null;
  const matches=kinds.filter(k=>patterns[k].test(body));
  if(channel==='battle'&&/^[^:]{1,100} used .{1,120}!$/i.test(body)&&!matches.includes('battle'))matches.push('battle');
+ if(/^(?:A wild |Wild ).{1,100}? appeared[!.]$/iu.test(body)&&!matches.includes('battle'))matches.push('battle');
+ if(channel==='system'&&/^You (?:entered|arrived at) .{1,150}?[!.]$/iu.test(body))matches.push('location');
  if(!matches.length)return null;
  return {channel,printedTime:m[1]||null,kinds:matches,text:body,status:'candidate'};
 }
@@ -95,5 +97,53 @@ function byteStream(encoding='utf-8'){
  },close(){closed=true;state=streamState();decoder=null}};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream};
+
+// Exact names only, no nickname inference, fuzzy matching, or player location changes.
+const labelKey=v=>typeof v==='string'?v.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase():'';
+function logEncounter(row){
+ if(!row||!['battle','system'].includes(row.channel)||typeof row.text!=='string'||row.text.length>2000)return null;
+ const m=/^(?:A wild |Wild )(.{1,100}?) appeared[!.]$/iu.exec(row.text.trim());
+ if(!m)return null;
+ return {kind:'wild-encounter-candidate',name:m[1].trim(),line:row.line,printedTime:row.printedTime??null};
+}
+function logLocation(row){
+ if(row?.channel!=='system'||typeof row.text!=='string'||row.text.length>2000)return null;
+ const m=/^You (?:entered|arrived at) (.{1,150}?)[!.]$/iu.exec(row.text.trim());
+ return m?{kind:'explicit-area-candidate',name:m[1].trim(),line:row.line,printedTime:row.printedTime??null}:null;
+}
+function locationCandidates(observations,species,routes,assignments=null,filters={}){
+ if(!Array.isArray(observations)||!observations.length||observations.length>50||!Array.isArray(species)||!Array.isArray(routes))throw Error('Choose 1–50 reviewed wild encounters from one area');
+ const region=labelKey(filters.region),method=labelKey(filters.method),keys=new Map(),unmatched=[],resolved=[],uncertain=[];
+ for(const o of observations){
+  const matches=species.filter(p=>labelKey(p.name)===labelKey(o.name)&&labelKey(o.name));
+  if(matches.length!==1){unmatched.push({name:o.name,status:matches.length?'Ambiguous species name':'No exact species match'});continue}
+  const p=matches[0];if(keys.has(p.id))continue;const areas=new Map();
+  for(const l of p.locations||[]){
+   if(!l.region_name||!(l.location_name_full||l.location_name)||region&&labelKey(l.region_name)!==region||method&&labelKey(l.type)!==method)continue;
+   const base=l.location_name||l.location_name_full,full=l.location_name_full||base,assignmentKey=JSON.stringify([labelKey(l.region_name),labelKey(l.location_name),labelKey(l.location_name_full)]);
+   const routeId=assignments?.byKey?.get(assignmentKey)||null,route=routeId?routes.find(r=>r.id===routeId&&labelKey(r.region)===labelKey(l.region_name)):null;
+   const key=route?JSON.stringify(['route',route.id]):JSON.stringify(['area',labelKey(l.region_name),labelKey(base)]);
+   const entry=areas.get(key)||{key,region:l.region_name,area:route?.name||base,routeId:route?.id??null,details:[]};
+   entry.details.push({speciesId:p.id,name:p.name,location:full,method:l.type??null,levels:[l.min_level??null,l.max_level??null],season:l.season??null,hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])]});areas.set(key,entry);
+  }
+  keys.set(p.id,areas);resolved.push({id:p.id,name:p.name,areas:areas.size});if(!areas.size)uncertain.push(p.name);
+ }
+ const groups=[...keys.values()],all=new Map();
+ for(const g of groups)for(const [k,a] of g){const z=all.get(k)||{...a,details:[],matches:0};z.matches++;z.details.push(...a.details);all.set(k,z)}
+ const rows=[...all.values()].filter(a=>a.matches===groups.length).sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area));
+ const complete=!unmatched.length&&!uncertain.length&&groups.length>0;
+ return {status:!complete?'Incomplete reference coverage':!rows.length?'No shared listed area — review encounters or movement':rows.length===1?'One listed candidate — not confirmed':'Multiple listed candidates',rows:complete?rows:[],partialRows:complete?[]:rows,resolved,unmatched,uncertain,complete};
+}
+function explicitAreaCandidates(observation,routes,region=''){
+ const n=labelKey(observation?.name);if(!n)return [];
+ return routes.filter(r=>labelKey(r.name)===n&&(!region||labelKey(r.region)===labelKey(region))).map(r=>({id:r.id,name:r.name,region:r.region}));
+}
+// Personal encounter exports are counters, not guaranteed location history. Inspect shape
+// only, without returning any private values or guessing the meaning of fields.
+function encounterExportShape(data){
+ if(!data||typeof data!=='object'||Array.isArray(data))return [];
+ return Object.entries(data).slice(0,100).map(([category,r])=>{const keys=a=>[...new Set((Array.isArray(a)?a.slice(0,500):[]).flatMap(x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x):[]))].sort().slice(0,100);return {category,total:Number.isSafeInteger(r?.total_encounter)?r.total_encounter:null,historyCount:Array.isArray(r?.history)?r.history.length:0,dataCount:Array.isArray(r?.data)?r.data.length:0,historyFields:keys(r?.history),dataFields:keys(r?.data)}});
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape};
 });
