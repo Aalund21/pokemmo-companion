@@ -309,3 +309,18 @@ test('observed HP bars retain uncertainty, distinguish net loss and refuse inven
  const heal=run({before:20,beforeFull:false,after:50});assert.equal(heal.damagePercent,null);assert.deepEqual(heal.netLossPercent,{min:-34,max:-26});
  assert.throws(()=>run({width:0}));assert.throws(()=>run({tolerance:0}));assert.throws(()=>run({after:50,afterFainted:true}));assert.throws(()=>run({before:90,beforeFull:true}));
 });
+
+test('battle evidence snapshots preserve build, unknowns and provenance; comparisons isolate matching contexts',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},spec={id:1,types:['WATER'],stats},foe={id:2,types:['FIRE'],stats},mon={object_id:'a',species_id:1,form_id:0,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',ability_name:'Torrent',held_item_name:'',moves:[{move_id:1}]},move={id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:60},stages={attack:0,defense:0,spAttack:0,spDefense:0,speed:0,accuracy:0,evasion:0};
+ const raw={snapshotConfirmed:true,importedAt:'2026-12-02T12:00:00Z',attackerAbility:'Torrent',attackerItem:'none',attackerStatus:'clear',attackerHP:150,attackerMaxHP:150,attackerStages:stages,opponentLevel:50,opponentAbility:'none',opponentItem:'none',opponentStatus:'clear',opponentStats:[200,100,100,100,100,100],opponentMaxHP:200,opponentStatSource:'Controlled consenting battle partner stats',opponentStages:stages,weather:'none',attackerScreen:'none',opponentScreen:'none',format:'singles',trickRoom:'no',otherEffectsReviewed:true,effectivePower:60,hits:1,critical:'no',result:'hit',gameVersion:'test build',battle:'test battle',evidence:'clip1 00:10'};
+ const capture=(r={},m=mon)=>A.battleEvidenceContext(m,spec,move,foe,50,P,{...raw,...r}),values={width:100,before:100,after:60,tolerance:2,beforeFull:true,isolated:true,maxHP:200,ownBefore:150,ownAfter:150};
+ const context=capture();assert.equal(context.attacker.iv[0],20);assert.equal(context.attacker.calculatedStats[0],150);assert.equal(context.defender.iv,null);assert.equal(context.defender.ev,null);assert.equal(context.field.weather,'none');
+ const review=A.battleEvidenceReview(context,values);assert.equal(review.eligible,true);assert.deepEqual(review.observation.damagePercent,{min:38,max:42});
+ const unknown=capture({opponentStats:null,opponentMaxHP:null,opponentStatSource:null,attackerStages:{}});assert.equal(unknown.defender.stats,null);assert.equal(unknown.attacker.stages.attack,null);assert.equal(A.battleEvidenceReview(unknown,{...values,maxHP:null}).eligible,false);
+ assert.equal(A.battleEvidenceReview(context,{...values,after:0,afterFainted:true}).eligible,false);
+ assert.equal(A.battleEvidenceReview(context,{...values,ownBefore:149}).eligible,false);
+ assert.equal(A.battleEvidenceReview(null,values).eligible,false);
+ const rows=[{context,values},{context,values},{context:capture({evidence:'clip1 00:20'}),values:{...values,after:55}},{context:capture({evidence:'clip2 00:10',attackerStages:{...stages,attack:2}}),values},{context:unknown,values:{...values,maxHP:null}}];
+ const groups=A.battleEvidenceGroups(rows);assert.equal(groups.groups.length,2);assert.equal(groups.groups[0].count,2);assert.equal(groups.groups[0].observedMin,38);assert.equal(groups.groups[0].observedMax,47);assert.equal(groups.excluded,1);
+ assert.throws(()=>capture({opponentStatSource:null}));assert.throws(()=>capture({opponentMaxHP:201}));assert.throws(()=>capture({attackerStages:{attack:7}}));assert.throws(()=>capture({opponentEV:Array(6).fill(252)}));
+});
