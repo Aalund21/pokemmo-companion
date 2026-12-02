@@ -1,0 +1,29 @@
+(function(){
+'use strict';
+const A=V5BattleHits;let selected=null,preview=null;
+const rows=()=>Object.entries(V().drafts.leagueRunV5?.damageObservations||{}).flatMap(([segment,list])=>Array.isArray(list)?list.map(row=>({segment,row})):[]).filter(x=>x.row.recording&&x.row.context?.action?.hits>=2&&x.row.context.action.hits<=10);
+const identity=x=>JSON.stringify([x.segment,x.row.at,x.row.context,x.row.values,x.row.recording]);
+const saved=()=>V().drafts.battleHitReviewsV5??=[];
+const current=()=>selected?.owner===state.current?rows().find(x=>identity(x)===selected.id):null;
+const fmt=q=>q?q.min+'–'+q.max:'Unknown';
+function report(q){return '<p>'+esc(q.notice)+'</p>'+q.hits.map(h=>'<p>'+esc('Hit '+h.number+' · '+h.before+'–'+h.after+' s · HP loss '+fmt(h.lossPercent)+'%'+(h.approxHP?' · about '+fmt(h.approxHP)+' HP':'')+(h.faintCensored?' · fainting censored':'')+(h.unresolved?' · change overlaps zero':''))+'</p>').join('')+'<p><b>'+esc('Total HP lost: '+fmt(q.total.lossPercent)+'%'+(q.total.approxHP?' · about '+fmt(q.total.approxHP)+' HP':'')+(q.total.faintCensored?' · fainting censored':''))+'</b></p>'}
+function panel(){
+ const all=rows(),x=current(),q=x&&preview?.owner===state.current&&preview.id===identity(x)?preview.result:null;
+ return section('Multi-hit battle review','Reconstruct individual HP losses from settled frames within one reviewed multi-hit move.')+
+ card('Choose parent observation','<p>First save an isolated singles HP observation in the league tool with a known connected hit count (2–10), exact recording reference and timestamps. The same target and bar width must persist throughout.</p>'+(all.length?'<form data-hit-select="1">'+select('row','Saved multi-hit observation',all.map((x,i)=>[String(i),x.segment+' · '+x.row.move+' / '+x.row.opponent+' · '+x.row.recording.before+'–'+x.row.recording.after+' s']),x?String(all.findIndex(y=>identity(y)===identity(x))):'0')+'<button type="submit">Open observation</button></form>':'<p>No saved multi-hit observations with recording intervals.</p>'))+
+ (x?card('Intermediate measurements','<p>'+esc('Bar width '+x.row.values.width+' px · first '+x.row.values.before+' px at '+x.row.recording.before+' s · final '+x.row.values.after+' px at '+x.row.recording.after+' s')+'</p><form data-hit-review="1">'+Array.from({length:x.row.context.action.hits-1},(_,i)=>'<h4>After hit '+(i+1)+'</h4>'+field('time'+i,'Settled frame seconds','','number','min="0" step="0.001" required')+field('fill'+i,'Filled pixels','','number','min="1" max="'+x.row.values.width+'" step="1" required')+field('tol'+i,'Endpoint uncertainty (pixels)',x.row.values.tolerance,'number','min="1" max="'+x.row.values.width+'" step="1" required')).join('')+field('note','Reviewed hit count, frames and evidence note','','text','maxlength="500" required')+'<label class="check"><input type="checkbox" name="confirmed" required>I reviewed every connected hit, same target, settled frame, consistent crop and absence of healing, recoil to target, switching or other HP changes.</label><button type="submit">Calculate reviewed hit intervals</button></form>')+(q?card('Reviewed hit intervals',report(q)+'<button type="button" data-hit-save="1">Save separate multi-hit review</button>'):''):'')+
+ card('Retained reviews','<p>Original observations remain unchanged. These multi-hit reviews are not eligible for the single-hit discrepancy audit.</p>'+saved().map((r,i)=>'<details><summary>'+esc(r.result.move+' · '+r.result.hitCount+' hits · '+(all.some(x=>identity(x)===r.identity)?'Source retained':'Source no longer retained'))+'</summary>'+report(r.result)+'<button type="button" data-hit-remove="'+i+'">Remove review only</button></details>').join('')+'<button type="button" data-hit-export="1">Export private multi-hit reviews</button>');
+}
+document.addEventListener('submit',e=>{if(!e.target.dataset.hitSelect&&!e.target.dataset.hitReview)return;e.preventDefault();try{
+ const v=formData(e.target);
+ if(e.target.dataset.hitSelect){const x=rows()[Number(v.row)];if(!x)throw Error('Observation unavailable');selected={owner:state.current,id:identity(x)};preview=null;rerender();return}
+ const x=current();if(!x)throw Error('Select observation again');const n=k=>v[k]===''||v[k]==null?NaN:Number(v[k]),points=Array.from({length:x.row.context.action.hits-1},(_,i)=>({seconds:n('time'+i),fill:n('fill'+i),tolerance:n('tol'+i)}));
+ preview={owner:state.current,id:identity(x),result:A.reconstruct(x.row,{points,note:v.note,confirmed:v.confirmed===true},V5TeamTools)};rerender();
+ }catch(err){alert(err.message)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hit-save],[data-hit-remove],[data-hit-export]');if(!b)return;try{
+ if(b.dataset.hitSave!==undefined){const x=current();if(!x||preview?.owner!==state.current||preview.id!==identity(x))throw Error('Review current evidence again');if(saved().some(r=>r.identity===preview.id)||saved().length>=100)throw Error('Existing review or 100-review limit; remove old review first');saved().push({identity:preview.id,result:preview.result,reviewedAt:new Date().toISOString()});preview=null;save();rerender();return}
+ if(b.dataset.hitExport!==undefined){if(confirm('Export private multi-hit reviews locally?'))downloadText('pokemmo-multi-hit-reviews.json',JSON.stringify({schema:1,reviews:saved().map(r=>({...r,sourceRetained:rows().some(x=>identity(x)===r.identity)}))}),'application/json');return}
+ const i=Number(b.dataset.hitRemove);if(Number.isInteger(i)&&saved()[i]&&confirm('Remove multi-hit review only?')){saved().splice(i,1);save();rerender()}
+ }catch(err){alert(err.message)}});
+moduleTabs.Settings.push('Multi-hit battle review');renderers['Multi-hit battle review']=panel;
+})();
