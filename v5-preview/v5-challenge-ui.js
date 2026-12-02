@@ -39,6 +39,18 @@ function returnPanel(run,r,q,o,g){
  rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area||x.routeId,x.state,x.trigger,x.reason].filter(Boolean).join(' · '))+'</small>'+(x.travel?'<small>'+esc(x.travel.status+(x.travel.steps.length?' · '+x.travel.steps.length+' area links':'')+(x.travel.unknownRequirements?' · Requirements unresolved':''))+'</small>':'')+'</div><button type="button" data-challenge-return-open="'+esc(x.routeId)+'">View area</button><button type="button" data-challenge-revisit="'+esc(JSON.stringify([x.routeId,x.key]))+'">Remove deferral / reopen</button></div>').join(''),'v5challenge-return');
 }
 
+
+function sourcedPanel(run,r,o){
+ const q=C.sourceNotes(r),choice=o.rows.filter(x=>['choice-review','choice-pending','selected','access-review'].includes(x.state)&&x.choiceGroup),story=o.rows.filter(x=>x.state==='story-review');
+ const links=x=>x.sources.map(y=>L(y.url,y.type)).join(' · ');
+ return details('Sourced story requirements and encounter caveats',
+ (q.objectives.length?q.objectives.map(x=>'<p><b>'+esc(x.classification+' · '+x.kind)+'</b><br>'+esc(x.note)+'<br>'+links(x)+'</p>').join(''):'<p>No sourced challenge classification in this reference batch; unknown does not mean optional.</p>')+
+ (choice.length?formC('choice',option('key','Plan one alternative pickup',[['','Choose desired alternative'],...choice.map(x=>[x.key,x.name+' · '+x.state])],'')+ck('confirmed','Plan this alternative, without marking it collected'),'Plan choice'):'')+
+ (story.length?formC('story',option('key','Unlinked required story action',[['','Choose actual completed action'],...story.map(x=>[x.key,x.name])],'')+timestamp()+evidence(),'Confirm completed story action'):'')+
+ '<h3>Encounter reference limitations</h3>'+(q.encounters.length?q.encounters.map(x=>'<p>'+esc(x.scope+' · '+x.state+' · '+x.note)+'<br>'+links(x)+'</p>').join(''):'<p>No additional dated encounter caveat in this batch. This is not proof of complete coverage.</p>')+
+ '<details><summary>Shiny provenance reference notes</summary>'+q.shiny.map(x=>'<p>'+esc(x.note)+'<br>'+links(x)+'</p>').join('')+'</details>','v5challenge-source');
+}
+
 function panel(){
  const d=store(),run=d.run,r=route();let body=section('Playthrough challenge','Local advisory rules. The companion never blocks or controls PokeMMO.')+card('Playthrough settings',rulesPanel(run));
  if(!run)return body;
@@ -48,14 +60,14 @@ function panel(){
  const q=collection(r),o=C.areaObjectives(run,r,V().routeChecksV5||{},R,access()),g=C.areaGate(run,r,q,p().dex||{}),entries=o.rows.filter(x=>x.state!=='done'&&x.state!=='alternative-excluded'),species=q.pokemon.filter(x=>Number.isInteger(x.id)),opts=species.map(x=>[String(x.id),x.name]),methodOpts=[...new Set(species.flatMap(x=>x.rows.map(r=>r.method).filter(x=>typeof x==='string'&&x)))];
  const progress=C.progressSummary(run,o,g);
  body+=card('Challenge completion','<p><b>'+esc(progress.percent===null?'No selected requirements':progress.percent+'% completed')+'</b> · '+progress.done+'/'+progress.total+' actual requirements complete.</p><p>'+progress.deferred+' return later · '+progress.exceptions+' explicit exceptions · '+progress.review+' require review. This is selected-area progress, not overall game completion.</p>');
- body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+x.state+' · '+x.access)+'</small></span></div>').join('')+formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification')+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
+ body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+x.state+' · '+x.access)+'</small></span></div>').join('')+formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.filter(x=>['items','trainers'].includes(x.kind)).map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification')+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
  body+=card('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
  (!q.imported?'<p>Import official species references first.</p>':formC('coverage',evidence(),'Confirm area encounter coverage'))+
  (opts.length?formC('availability',grid(option('speciesId','Species',[['','Choose species'],...opts],'')+option('status','Actual availability',['available','deferred','unobtainable','unknown'],'unknown'))+evidence(),'Record availability')+formC('catch',grid(option('speciesId','Actually caught species',[['','Choose species'],...opts],'')+option('method','Exact listed encounter method',[['','Choose method'],...methodOpts],'')+timestamp())+ck('shiny','Verified actual shiny catch')+ck('ot','Verified original-trainer credit')+ck('confirmed','I caught this exact species here during this run'),'Record actual catch'):'<p>No resolved species in this area reference.</p>')+
  (C.policy(run)==='flexible'&&g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason+(C.policy(run)==='flexible'?'':' · Not permitted by current policy'))+'</p>').join(''));
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
- body+=returnPanel(run,r,q,o,g);
+ body+=sourcedPanel(run,r,o)+returnPanel(run,r,q,o,g);
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
@@ -70,6 +82,8 @@ document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)
  else if(k==='area'){if(!V5Routes.some(r=>r.id===f.area))throw Error('Choose exact area');d.area=f.area}
  else if(k==='party'){if(!run)throw Error('Choose active run');const members=Array.from({length:6},(_,i)=>({speciesId:f['species'+i],variant:f['variant'+i],origin:f['origin'+i],stage:f['stage'+i]})).filter(m=>m.speciesId);d.run=C.reviewParty(run,{...f,members},names)}
  else if(!run||!r)throw Error('Choose active run and area');
+ else if(k==='choice'){d.run=C.chooseObjective(run,r,V().routeChecksV5||{},R,f)}
+ else if(k==='story'){d.run=C.reviewStory(run,r,f)}
  else if(k==='classify'){const x=R.checkpoint([r],f.key);if(!x)throw Error('Choose exact objective');d.run=C.classify(run,r,x.kind,x.entry.id,f)}
  else if(k==='coverage'){if(!collection(r).imported)throw Error('Import species reference first');d.run=C.reviewCoverage(run,r,f,collection(r))}
  else if(k==='method'){const [speciesId,rowKey]=JSON.parse(f.methodRef);d.run=C.reviewMethod(run,r,collection(r),{...f,speciesId,rowKey})}
