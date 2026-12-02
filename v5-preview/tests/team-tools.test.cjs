@@ -57,3 +57,12 @@ test('league runs require one shared team, retain missing battles and reset atte
  const u=A.leagueStages([],'Unova');assert.equal(u.stages.length,4);assert.equal(u.followup.length,2);assert.equal(u.followup[0].trainer,null);assert.equal(A.leagueStages([],'Hoenn').stages.length,5);
  const many=Array.from({length:30},(_,i)=>({name:'Unknown '+i,status:'Unknown',candidates:[]}));assert.equal(A.suggestCounterTeam({rows:many}).unresolved,30);
 });
+
+test('league PP budgeting distinguishes cumulative usage, recovery, actual remaining PP and unassigned opponents',()=>{
+ const assert=require('node:assert/strict'),option={id:'owned-a',name:'A',move:{id:5,name:'Hit',type:2}},o={name:'Enemy',options:[option],status:'Super-effective known move'},team={battles:[{name:'First',rows:[o,o]},{name:'Second',rows:[o,o,o,{name:'Missing',options:[],status:'Opponent unresolved'}]}]},moves=[{id:5,base_pp:8}];
+ const q=A.leaguePPBudget(team,moves);assert.equal(q.rows[0].total,10);assert.equal(q.rows[0].short,2);assert.equal(q.unassigned.length,1);
+ const f=A.leaguePPBudget(team,moves,{recovery:'full'});assert.equal(f.rows[0].needed,6);assert.equal(f.rows[0].short,0);
+ const z=A.leaguePPBudget(team,moves,{startStage:1,overrides:{[JSON.stringify(['owned-a',5])]:3}});assert.equal(z.rows[0].needed,6);assert.equal(z.rows[0].short,3);
+ assert.equal(A.leaguePPBudget(team,[]).rows[0].short,null);assert.throws(()=>A.leaguePPBudget(team,moves,{usesPerOpponent:0}));
+ const h=A.leagueStages([],'Hoenn');assert.equal(h.stages.filter(x=>x.trainer).length,5);assert.equal(h.stages.reduce((n,x)=>n+x.trainer.team.length,0),26);assert.equal(h.stages[4].trainer.team[0].species,'Milotic');
+});
