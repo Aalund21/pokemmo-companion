@@ -91,3 +91,23 @@ test('league resource route changes moves or counters on low HP/PP and stops bef
  assert.equal(revived.revives,1);assert.equal(revived.stages[0].end[0].hp,75);
  assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{currentPP:{[JSON.stringify(['a',1])]:65}}));
 });
+
+test('league roster lock preserves identities after reimport, rejects missing or ineligible members and expires on restart',()=>{
+ const P=require('../v5-planner.js'),assert=require('node:assert/strict');
+ const species=[{id:1,name:'Water',types:['WATER']},{id:2,name:'Fire',types:['FIRE']}],moves=[{id:1,name:'Water hit',type:'WATER',skill_damage_type:'Special',base_power:80}];
+ const mon=(id,level)=>({object_id:id,species_id:1,species_name:'Water',form_id:0,level,location:'party',moves:[{move_id:1}]});
+ const stages=[{id:'a',name:'First',trainer:{team:[{species:'Fire',level:20}]}},{id:'b',name:'Second',trainer:{team:[{species:'Fire',level:20}]}}];
+ const initial=[mon('old',20)],attempt=A.leagueAttempt(stages),team=A.leagueTeam(stages,'',initial,species,moves,P,{cap:30}),lock=A.leagueRosterLock(attempt,team);
+ assert.deepEqual(lock.ids,['old']);
+ const updated=[mon('new',25),mon('old',21)];
+ const locked=A.leagueTeam(stages,'',updated,species,moves,P,{cap:30,fixedIds:lock.ids});
+ assert.deepEqual(locked.members.map(x=>x.id),['old']);assert.equal(locked.members[0].level,21);assert.equal(locked.neutralOrBetter,2);
+ const won=A.leagueAttempt(stages,attempt,'a');assert.deepEqual(A.leagueRosterLock(won,null,lock),lock);
+ assert.throws(()=>A.leagueTeam(stages,'',[mon('new',25)],species,moves,P,{cap:30,fixedIds:lock.ids}));
+ assert.throws(()=>A.leagueTeam(stages,'',[mon('old',31)],species,moves,P,{cap:30,fixedIds:lock.ids}));
+ assert.throws(()=>A.leagueTeam(stages,'',updated,species,moves,P,{cap:30,consumedIds:['old'],fixedIds:lock.ids}));
+ assert.throws(()=>A.leagueTeam(stages,'',updated,species,moves,P,{cap:30,fixedIds:['old','old']}));
+ assert.throws(()=>A.leagueRosterLock(A.leagueAttempt(stages,won,'restart'),null,lock));
+ const powerless=A.leagueTeam(stages,'',[{...mon('old',21),moves:[]}],species,moves,P,{cap:30,fixedIds:lock.ids});
+ assert.equal(powerless.members.length,1);assert.equal(powerless.neutralOrBetter,0);
+});
