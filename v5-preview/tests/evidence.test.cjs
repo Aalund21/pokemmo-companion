@@ -73,3 +73,28 @@ test('encounter export shape review exposes only field names and counts, never p
  assert.equal(q[0].historyCount,1);assert.deepEqual(q[0].historyFields,['location','species_name']);
  assert.ok(!JSON.stringify(q).includes('private-value'));assert.ok(!JSON.stringify(q).includes('private-area'));
 });
+
+test('GTL candidate parsing accepts only explicit own completed system transactions',()=>{
+ const q=A.structuredScan('[System] GTL: You bought 10 x Leppa Berry for ¥12,000 total!\n[System] GTL: You sold 2 × Leppa Berry for 1,300 Pokéyen each!\n[Global] GTL: You bought 10 x Leppa Berry for 12,000 total!\n[System] GTL: You listed Leppa Berry for 1,000!\n[System] GTL: You sold Leppa Berry for 1,000!\n');
+ const t=q.rows.map(A.logTrade).filter(Boolean);assert.equal(t.length,3);
+ assert.deepEqual(t.map(x=>[x.side,x.quantity,x.amount,x.basis]),[['buy',10,12000,'total'],['sell',2,1300,'each'],['sell',null,1000,null]]);
+ assert.equal(A.logTrade({channel:'system',text:'GTL: You bought 0 x Leppa Berry for 500!'}),null);
+ assert.equal(A.logTrade({channel:'system',text:'GTL: You bought Leppa Berry for 12,34!'}),null);
+});
+test('reviewed GTL amounts require exact identity, explicit quantity and basis; duplicate fills are not double-counted',()=>{
+ const item=[{id:1,name:'Leppa Berry'}],candidate=A.logTrade({channel:'system',text:'GTL: You bought 10 x Leppa Berry for 12,000 total!'}),f={confirmed:true,quantity:'10',basis:'total',at:'2025-01-01T00:00:00Z',fee:'',reference:''};
+ const x=A.reviewTrade(candidate,f,item,[]);assert.equal(x.unit,1200);assert.equal(x.fee,null);
+ assert.throws(()=>A.reviewTrade(candidate,{...f,quantity:'1'},item,[]));
+ assert.throws(()=>A.reviewTrade(candidate,{...f,basis:'each'},item,[]));
+ assert.throws(()=>A.reviewTrade(candidate,{...f,at:'invalid'},item,[]));
+ assert.throws(()=>A.reviewTrade(candidate,f,item,[{id:5,name:'Leppa Berry'}]));
+ const q=A.appendTrade([],x);assert.equal(q.rows.length,1);assert.equal(A.appendTrade(q.rows,x).duplicate,true);
+ assert.throws(()=>A.appendTrade(q.rows,{...x,reference:'second'}));
+});
+test('observed item prices separate buys and sells, weight by quantity and exclude unverified Pokémon',()=>{
+ const items=[{id:1,name:'Leppa Berry'}],species=[{id:25,name:'Pikachu'}],f={confirmed:true,quantity:'2',basis:'each',at:'2025-01-01T00:00:00Z',fee:'0'};
+ const make=(line,form)=>A.reviewTrade(A.logTrade({channel:'system',text:line}),form,items,species);
+ const rows=[make('GTL: You bought 2 x Leppa Berry for 100 each!',f),make('GTL: You bought 8 x Leppa Berry for 200 each!',{...f,quantity:'8',at:'2025-01-02T00:00:00Z'}),make('GTL: You sold 2 x Leppa Berry for 300 each!',f),make('GTL: You sold 1 x Pikachu for 50000 total!',{...f,quantity:'1',basis:'total'})];
+ const q=A.tradePrices(rows);assert.equal(q.length,2);assert.equal(q[0].weighted,180);assert.equal(q[0].latest.unit,200);assert.equal(q[1].weighted,300);assert.equal(rows[3].priceComparable,false);
+ assert.equal(A.tradePrices([]).length,0);
+});
