@@ -54,3 +54,22 @@ test('eligible gym IDs require their own region unlock, while normal trainers do
  assert.deepEqual(r.eligibleOpponentIds(all,{}),[trainer.id]);
  assert.deepEqual(r.eligibleOpponentIds(all,{Unova:true,Kanto:true}),[trainer.id,gym.id,'gym:Kanto:0']);
 });
+
+test('ready shortlist distinguishes unlocks, missing logs, cooldowns, other wins and ready opponents',()=>{
+ const all=[{...trainer,name:'One'},{...gym,name:'Gym'},...others.map((id,i)=>({id,name:'Other '+i,region:'Kanto'})),{id:'npc:unknown',name:'Unknown',region:'Hoenn'},{id:'npc:blocked',name:'Blocked',region:'Johto'}];
+ const records={...log(trainer),['npc:blocked']:{last:start+6*H},[gym.id]:{last:start}},now=start+6*H;
+ const q=r.readyOpponents(all,records,{Kanto:true},{state:'all'},now);
+ assert.equal(q.rows.find(x=>x.activity.id===trainer.id).state,'ready');
+ assert.equal(q.rows.find(x=>x.activity.id===gym.id).state,'locked');
+ assert.equal(q.rows.find(x=>x.activity.id==='npc:unknown').state,'unknown');
+ assert.equal(q.rows.find(x=>x.activity.id==='npc:blocked').state,'cooldown');
+ assert.deepEqual(r.readyOpponents(all,records,{Kanto:true},{state:'ready',region:'Unova'},now).rows.map(x=>x.activity.id),[trainer.id]);
+});
+test('rematch source handoff distinguishes reviewed checkpoint and unconfirmed exact-name candidate',()=>{
+ const routes=[{id:'r',name:'Route 3',region:'Unova',trainers:[{id:'npc:one',name:'One',rematchListed:true}]}],a={...trainer,name:'One',location:'Route 3'},key=JSON.stringify(['r','trainers','npc:one']),tools={checkpoint:(rs,k)=>k===key?{kind:'trainers',route:rs[0],entry:rs[0].trainers[0],key}:null};
+ assert.equal(r.opponentReference(a,routes,tools).candidate,key);
+ assert.equal(r.opponentReference(a,routes,tools).target,null);
+ assert.equal(r.opponentReference({...a,routeCheckpoint:key},routes,tools).target.key,key);
+ assert.equal(r.opponentReference({...a,routeCheckpoint:'bad'},routes,tools).target,null);
+ assert.equal(r.opponentReference({...a,region:'Kanto'},routes,tools).area,null);
+});
