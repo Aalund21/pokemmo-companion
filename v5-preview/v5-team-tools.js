@@ -816,9 +816,17 @@ function leagueCheckpointHistory(history,snapshot){
  const same=x=>x?.signature===snapshot.signature&&x.restarts===snapshot.restarts&&JSON.stringify(x.won)===JSON.stringify(snapshot.won);
  return [...history.filter(x=>!same(x)),snapshot].slice(-24);
 }
-function leagueAttempt(stages,record=null,event=null){
+function leagueStarterScope(stages,starter=''){
+ const variants=stages.filter(x=>x.trainer?.teamVariants?.length);
+ if(!variants.length)return null;
+ if(starter&&!variants.every(x=>x.trainer.teamVariants.some(v=>v.starter===starter)))throw Error('Starter not represented in all starter-dependent league stages');
+ return starter||'unknown';
+}
+function leagueContextKey(region,segment,stages,starter=''){const scope=leagueStarterScope(stages,starter);return region+':'+segment+(scope===null?'':':starter='+scope)}
+
+function leagueAttempt(stages,record=null,event=null,starter=''){
  const ids=stages.map(x=>x.id);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Invalid league sequence');
- const signature=JSON.stringify(ids),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.length<=ids.length&&record.won.every((x,i)=>x===ids[i])&&Number.isInteger(record.restarts)&&record.restarts>=0?record:{signature,won:[],restarts:0};
+ const scope=leagueStarterScope(stages,starter),signature=JSON.stringify(scope===null?ids:{ids,starter:scope}),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.length<=ids.length&&record.won.every((x,i)=>x===ids[i])&&Number.isInteger(record.restarts)&&record.restarts>=0?record:{signature,won:[],restarts:0};
  if(!event)return {...r,complete:r.won.length===ids.length,next:ids[r.won.length]||null};
  if(event==='restart')return {signature,won:[],restarts:r.restarts+1,complete:false,next:ids[0]};
  if(event!==ids[r.won.length])throw Error('Record only the next battle in the chosen sequence');
@@ -841,6 +849,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {storyBattleScope,doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueStarterScope,leagueContextKey,storyBattleScope,doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
