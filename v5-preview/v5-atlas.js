@@ -1114,12 +1114,12 @@ function groundRecordedMarkerReview(routeId,patchId,input,radius,T){
 // Build contiguous same-source review runs, with hazards first. No terrain
 // classification is inferred from shape or color.
 function groundTerrainReviewQueue(q,records,T){
- const review=groundFieldReview(q,records,T),runs=[],priority=(c,o)=>c.status==='Conflicting suggestions'?0:o.suggestion.startsWith('Sand pit')||o.suggestion.startsWith('Masked')?1:o.suggestion==='Unresolved boundary'?2:3;
+ const review=groundFieldReview(q,records,T),runs=[],completed=new Set(review.current.map(x=>JSON.stringify([x.patchId,x.col,x.row]))),priority=(c,o)=>c.status==='Conflicting suggestions'?0:o.suggestion.startsWith('Sand pit')||o.suggestion.startsWith('Masked')?1:o.suggestion==='Unresolved boundary'?2:3;
  for(const section of q.sections){
   for(let row=0;row<q.canvas.rows;row++){
    let run=null;
    for(let col=0;col<q.canvas.cols;col++){
-    const c=q.cells[row*q.canvas.cols+col],o=c.observations.find(x=>x.patchId===section.patchId),done=review.current.some(x=>x.col===col&&x.row===row&&x.patchId===section.patchId);
+    const c=q.cells[row*q.canvas.cols+col],o=c.observations.find(x=>x.patchId===section.patchId),done=completed.has(JSON.stringify([section.patchId,col,row]));
     if(!o||done){run=null;continue;}
     const rank=priority(c,o),key=JSON.stringify([rank,o.suggestion,o.surface.slice().sort()]);
     if(!run||run.group!==key){run={patchId:section.patchId,clip:o.clip,at:o.at,row,firstCol:col,lastCol:col,count:1,priority:rank,suggestion:o.suggestion,surface:o.surface.slice(),group:key};runs.push(run);}
