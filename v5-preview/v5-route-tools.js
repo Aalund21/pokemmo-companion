@@ -560,18 +560,18 @@ function navigationCoverage(routes,maps,links,inventory,A,T){
  const visual=A.visualCoverage(routes,maps,T);
  for(const x of visual.rows){const a=get(x.region,x.area);a.panels+=x.panels.length;a.importedPanels+=x.imported}
  const same=(a,b)=>['mapId','col','row','revision','kind','label'].every(k=>(a?.[k]??null)===(b?.[k]??null));
- const counts=new Map(),endpointKeys=new Set(),currentLinks=[];
+ const counts=new Map(),endpointKeys=new Set(),currentLinks=[],allAbilities=new Set(T.fieldAbilities.map(x=>x.toLowerCase()));
  for(const l of links){
   const a=byId.get(l.from?.mapId),b=byId.get(l.to?.mapId);let valid=false;
-  try{valid=same(T.portalRef(a,l.from),l.from)&&same(T.portalRef(b,l.to),l.to)&&T.sectionLinkValid(l,a,b)&&Array.isArray(l.requires)&&l.requires.length<=20&&l.requires.every(x=>typeof x==='string'&&x.trim()&&x.length<=80)&&(!l.kind||!!T.specialRules[l.kind]);if(valid)for(const [m,p] of [[a,l.from],[b,l.to]]){const g=m.tileGrid;valid=valid&&T.canTraverse(g.cells[p.row*g.cols+p.col],new Set(T.fieldAbilities.map(x=>x.toLowerCase())))}}catch{}
+  try{valid=same(T.portalRef(a,l.from),l.from)&&same(T.portalRef(b,l.to),l.to)&&T.sectionLinkValid(l,a,b)&&Array.isArray(l.requires)&&l.requires.length<=20&&l.requires.every(x=>typeof x==='string'&&x.trim()&&x.length<=80)&&(!l.kind||Object.hasOwn(T.specialRules,l.kind));if(valid&&l.kind)T.specialLink(l.from,l.to,l.kind,l.requires,l.note,l.encounter);if(valid&&a.id===b.id&&l.from.col===l.to.col&&l.from.row===l.to.row)valid=false;if(valid)for(const [m,p] of [[a,l.from],[b,l.to]]){const g=m.tileGrid;valid=valid&&T.canTraverse(g.cells[p.row*g.cols+p.col],allAbilities)}}catch{valid=false}
   if(!valid){if(a)get(a.region,a.title).staleLinks++;continue}
   const k=JSON.stringify([l.from,l.to]);if(endpointKeys.has(k))continue;endpointKeys.add(k);currentLinks.push(l);
-  const aCount=counts.get(a.id)||{out:0,in:0},bCount=counts.get(b.id)||{out:0,in:0};
+  const aCount=counts.get(a.id)||{out:0,in:0},bCount=a.id===b.id?aCount:counts.get(b.id)||{out:0,in:0};
   aCount.out++;bCount.in++;counts.set(a.id,aCount);counts.set(b.id,bCount);get(a.region,a.title).linkedDirections++;
  }
  for(const m of maps){
   const a=get(m.region,m.title),row={id:m.id,floor:m.floor||'',physicalFloor:T.physicalFloor(m),status:'Image only',tiles:0,classified:0,unknown:0,ordinary:0,portals:0,reviewedPortals:0,stalePortals:0,evidence:0,staleEvidence:0,markers:0,...(counts.get(m.id)||{out:0,in:0})};
-  try{if(m.tileGrid){const g=T.validate(m.tileGrid);row.tiles=g.cells.length;row.classified=g.cells.filter(x=>x!=='unknown').length;row.unknown=row.tiles-row.classified;row.ordinary=g.cells.filter(x=>T.canTraverse(x,new Set())).length;row.portals=g.portals.length;row.reviewedPortals=g.portals.filter(p=>T.landmarkPortalCurrent(m,p)&&T.canTraverse(g.cells[p.row*g.cols+p.col],new Set(T.fieldAbilities.map(x=>x.toLowerCase())))).length;row.stalePortals=row.portals-row.reviewedPortals;row.status=row.unknown?'Terrain gaps':'All grid cells classified';const audit=A.privateTerrainAudit(m,T);row.evidence=audit.active.length;row.staleEvidence=audit.stale}}
+  try{if(m.tileGrid){const g=T.validate(m.tileGrid);row.tiles=g.cells.length;row.classified=g.cells.filter(x=>x!=='unknown').length;row.unknown=row.tiles-row.classified;row.ordinary=g.cells.filter(x=>T.canTraverse(x,new Set())).length;row.portals=g.portals.length;row.reviewedPortals=g.portals.filter(p=>T.landmarkPortalCurrent(m,p)&&T.canTraverse(g.cells[p.row*g.cols+p.col],allAbilities)).length;row.stalePortals=row.portals-row.reviewedPortals;row.status=row.unknown?'Terrain gaps':'All grid cells classified';const audit=A.privateTerrainAudit(m,T);row.evidence=audit.active.length;row.staleEvidence=audit.stale}}
   catch(e){row.status='Grid or evidence review needed';row.error=e.message}
   row.markers=(m.markers||[]).filter(p=>A.visualMarkerEligible(m,p,routes,T)).length;a.maps.push(row);
  }
