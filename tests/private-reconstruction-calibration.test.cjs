@@ -78,3 +78,16 @@ test('terrain evidence saves atomically with selected cells and audits changed t
  assert.throws(()=>A.validatePrivateTerrainEvidence({...saved,privateTerrainEvidence:[saved.privateTerrainEvidence[0],saved.privateTerrainEvidence[0]]},T));
  assert.throws(()=>A.validatePrivateTerrainEvidence({...saved,privateTerrainEvidence:[{...saved.privateTerrainEvidence[0],indices:[100]}]},T));
 });
+
+test('exact crop overlap uses original floor, source checksums and whole-tile alignment',()=>{
+ const {m,panel,b}=fixture();Object.assign(m,{owner:'trainer',region:'Kanto',title:'Test',floor:'1F'});m.width=48;m.visualReference.width=48;m.visualReference.key=JSON.stringify([m.visualReference.routeId,m.visualReference.file,m.visualReference.page,m.visualReference.object,m.visualReference.label,48,32]);
+ Object.assign(panel,{region:'Kanto',area:'Test',file:'test.pdf',page:1,object:2,width:48,grid:{x:16,y:0,size:16,cols:2,rows:2,labels:['floor','floor','floor','floor']}});
+ const plan=L.cropPlan(b,m,T),crop=L.cropRecord(b,m,plan,{id:'crop',revision:'c1',confirmed:true,note:'reviewed alignment',sha256:'1'.repeat(64)},new Blob(['crop'],{type:'image/png'}),T);
+ const parent=A.applyVisualGrid(m,A.visualGridPreview(m,{cols:3,rows:2},T),{confirmed:true,revision:'p1',note:'direct review'},T);parent.tileGrid.cells.fill('walk');crop.tileGrid.cells.fill('walk');
+ assert.equal(T.sameFloor(parent,crop),true);assert.equal(T.physicalFloor(crop),'1F');assert.equal(T.sameFloor(parent,{...crop,privateCrop:{...crop.privateCrop,sourceFloor:'2F'}}),false);
+ const hashes={parent:panel.sha256,crop:crop.privateCrop.sha256},q=L.cropOverlap(parent,crop,hashes,A,T);
+ assert.deepEqual([q.dx,q.dy,q.agree,q.conflicts],[1,0,4,0]);assert.equal(q.anchors[0].first.col,1);
+ assert.throws(()=>L.cropOverlap(parent,crop,{...hashes,crop:'2'.repeat(64)},A,T));
+ crop.tileGrid.cells[0]='blocked';assert.equal(L.cropOverlap(parent,crop,hashes,A,T).status,'Conflicting terrain');
+ crop.tileGrid.cells[0]='unknown';assert.equal(L.cropOverlap(parent,crop,hashes,A,T).status,'Insufficient reviewed overlap');
+});
