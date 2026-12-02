@@ -324,3 +324,12 @@ test('battle evidence snapshots preserve build, unknowns and provenance; compari
  const groups=A.battleEvidenceGroups(rows);assert.equal(groups.groups.length,2);assert.equal(groups.groups[0].count,2);assert.equal(groups.groups[0].observedMin,38);assert.equal(groups.groups[0].observedMax,47);assert.equal(groups.excluded,1);
  assert.throws(()=>capture({opponentStatSource:null}));assert.throws(()=>capture({opponentMaxHP:201}));assert.throws(()=>capture({attackerStages:{attack:7}}));assert.throws(()=>capture({opponentEV:Array(6).fill(252)}));
 });
+
+test('battle mechanics revision is immutable and shared by review, damage and post-move calculations',()=>{
+ const assert=require('node:assert/strict'),R=A.battleRules();
+ assert.equal(A.battleRulesRevision,'battle-reference-1');assert.equal(R.status,'provisional');assert.equal(Object.isFrozen(R),true);assert.equal(Object.isFrozen(R.items),true);assert.equal(Object.isFrozen(R.defense.levitate),true);assert.equal(Object.isFrozen(R.setup['dragon dance']),true);
+ assert.throws(()=>A.battleRules('unknown-game-build'));
+ assert.equal(A.abilityOffense(['WATER'],'Technician',[{id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:R.technician.limit}])[0].effects[0].to,R.technician.factor);
+ const q=A.leagueAfterAttack({maxHP:160,currentHP:100,targetHP:100,damageMin:10,damageMax:10,heldItem:'life orb',itemAvailable:true,confirmed:true});assert.equal(q.remaining.min,100-Math.floor(160/R.items.lifeOrbRecoilDivisor));
+ const leftover=A.leagueAfterAttack({maxHP:160,currentHP:100,targetHP:100,damageMin:10,damageMax:10,heldItem:'leftovers',itemAvailable:true,includeEndTurn:true,confirmed:true});assert.equal(leftover.remaining.min,100+Math.floor(160/R.items.leftoversDivisor));
+});
