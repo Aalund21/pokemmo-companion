@@ -60,7 +60,8 @@ function review(input,events,messages,moves,T){
   }else if(t.measurement)throw Error('Only reviewed successful hits or healing may carry isolated HP measurements');
   return {slot:t.slot,individual:mon.individual,label:mon.label,outcome:t.outcome,measurement};
  });
- return {schema:1,...w,before,after,actorSlot,actor:{label:actor.label,individual:actor.individual},move:{...m.event.move},messageKey:messageKey(m),targets,note,method:'Manually reviewed doubles action',notice:'Per-target reviewed outcomes and isolated HP estimates only. No spread modifier, target legality, automatic attribution, turn simulation or cross-target damage aggregation.'};
+ if(input.battleActivity!==undefined&&!['story','wild','pvp','repeat','unknown'].includes(input.battleActivity))throw Error('Invalid battle activity');
+ return {schema:1,...w,...(input.battleActivity===undefined?{}:{battleActivity:input.battleActivity}),before,after,actorSlot,actor:{label:actor.label,individual:actor.individual},move:{...m.event.move},messageKey:messageKey(m),targets,note,method:'Manually reviewed doubles action',notice:'Per-target reviewed outcomes and isolated HP estimates only. No spread modifier, target legality, automatic attribution, turn simulation or cross-target damage aggregation.'};
 }
 return {slots,scope,event,history,at,messageKey,review};
 })();
