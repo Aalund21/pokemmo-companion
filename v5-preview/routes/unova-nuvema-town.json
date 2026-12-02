@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and independently worded notes; no images.",
+    "changes": "Selected factual records and independently worded notes; no images. Detailed rival variants cross-checked 2026-12-02; individual variant source URL retained.",
     "authority": "community wiki"
   },
   "map": {
@@ -111,28 +111,65 @@
       ],
       "listedReward": 380,
       "rematchListed": false,
-      "teamStatus": "Source-listed; confirm in game",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout",
       "teamVariants": [
         {
           "starter": "Snivy",
           "species": [
             "Oshawott"
+          ],
+          "team": [
+            {
+              "species": "Oshawott",
+              "level": 5,
+              "ability": "Torrent",
+              "moves": [
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Tepig",
           "species": [
             "Snivy"
+          ],
+          "team": [
+            {
+              "species": "Snivy",
+              "level": 5,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Leer"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Oshawott",
           "species": [
             "Tepig"
+          ],
+          "team": [
+            {
+              "species": "Tepig",
+              "level": 5,
+              "ability": "Blaze",
+              "moves": [
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town"
     },
     {
       "id": "npc:unova:nuvema-town:cheren-first",
@@ -145,28 +182,65 @@
       ],
       "listedReward": 380,
       "rematchListed": false,
-      "teamStatus": "Source-listed; confirm in game",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout",
       "teamVariants": [
         {
           "starter": "Snivy",
           "species": [
             "Tepig"
+          ],
+          "team": [
+            {
+              "species": "Tepig",
+              "level": 5,
+              "ability": "Blaze",
+              "moves": [
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Tepig",
           "species": [
             "Oshawott"
+          ],
+          "team": [
+            {
+              "species": "Oshawott",
+              "level": 5,
+              "ability": "Torrent",
+              "moves": [
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Oshawott",
           "species": [
             "Snivy"
+          ],
+          "team": [
+            {
+              "species": "Snivy",
+              "level": 5,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Leer"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town"
     }
   ],
   "navigationNotes": [

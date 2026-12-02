@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "changes": "Selected factual entries; independently phrased location notes; no images. Detailed rival variants cross-checked 2026-12-02; individual variant source URL retained.",
     "authority": "community wiki"
   },
   "map": {
@@ -215,7 +215,7 @@
       ],
       "listedReward": 1976,
       "rematchListed": false,
-      "teamStatus": "Source-listed starter variants",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -225,6 +225,56 @@
             "Liepard",
             "Pansage",
             "Pignite"
+          ],
+          "team": [
+            {
+              "species": "Tranquill",
+              "level": 24,
+              "ability": "Super Luck",
+              "moves": [
+                "Quick Attack",
+                "Swagger",
+                "Air Cutter",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Liepard",
+              "level": 24,
+              "ability": "Limber",
+              "moves": [
+                "Fake Out",
+                "Pursuit",
+                "Psycho Cut",
+                "Torment"
+              ],
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Pansage",
+              "level": 24,
+              "ability": "Gluttony",
+              "moves": [
+                "Seed Bomb",
+                "Bite",
+                "Leech Seed",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Pignite",
+              "level": 26,
+              "ability": "Blaze",
+              "moves": [
+                "Arm Thrust",
+                "Flame Charge",
+                "Rollout",
+                "Smog"
+              ],
+              "heldItem": "Fire Gem"
+            }
           ]
         },
         {
@@ -234,6 +284,56 @@
             "Liepard",
             "Pansear",
             "Dewott"
+          ],
+          "team": [
+            {
+              "species": "Tranquill",
+              "level": 24,
+              "ability": "Super Luck",
+              "moves": [
+                "Quick Attack",
+                "Swagger",
+                "Air Cutter",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Liepard",
+              "level": 24,
+              "ability": "Limber",
+              "moves": [
+                "Fake Out",
+                "Pursuit",
+                "Psycho Cut",
+                "Torment"
+              ],
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Pansear",
+              "level": 24,
+              "ability": "Gluttony",
+              "moves": [
+                "Flame Burst",
+                "Bite",
+                "Grass Knot",
+                "Work Up"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Dewott",
+              "level": 26,
+              "ability": "Torrent",
+              "moves": [
+                "Water Pulse",
+                "Razor Shell",
+                "Fury Cutter",
+                "Focus Energy"
+              ],
+              "heldItem": "Water Gem"
+            }
           ]
         },
         {
@@ -243,9 +343,60 @@
             "Liepard",
             "Panpour",
             "Servine"
+          ],
+          "team": [
+            {
+              "species": "Tranquill",
+              "level": 24,
+              "ability": "Super Luck",
+              "moves": [
+                "Quick Attack",
+                "Swagger",
+                "Air Cutter",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Liepard",
+              "level": 24,
+              "ability": "Limber",
+              "moves": [
+                "Fake Out",
+                "Pursuit",
+                "Psycho Cut",
+                "Torment"
+              ],
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Panpour",
+              "level": 24,
+              "ability": "Gluttony",
+              "moves": [
+                "Scald",
+                "Bite",
+                "Work Up",
+                "Grass Knot"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Servine",
+              "level": 26,
+              "ability": "Overgrow",
+              "moves": [
+                "Leaf Tornado",
+                "Leech Seed",
+                "Wrap",
+                "Mega Drain"
+              ],
+              "heldItem": "Grass Gem"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_5&oldid=65051"
     }
   ],
   "navigationNotes": [

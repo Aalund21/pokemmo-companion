@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied. Detailed rival variants cross-checked 2026-12-02; individual variant source URL retained.",
     "authority": "Indexed community wiki snapshot; live page inaccessible; revision unresolved"
   },
   "map": {
@@ -152,7 +152,7 @@
       ],
       "listedReward": 684,
       "rematchListed": false,
-      "teamStatus": "Starter-dependent roster from indexed snapshot; verify in game",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Source-listed initial reward; verify in game",
       "teamVariants": [
         {
@@ -160,6 +160,31 @@
           "species": [
             "Lillipup",
             "Oshawott"
+          ],
+          "team": [
+            {
+              "species": "Lillipup",
+              "level": 8,
+              "ability": "Vital Spirit",
+              "moves": [
+                "Bite",
+                "Tackle",
+                "Leer",
+                "Work Up"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Oshawott",
+              "level": 9,
+              "ability": "Torrent",
+              "moves": [
+                "Water Gun",
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -167,6 +192,31 @@
           "species": [
             "Lillipup",
             "Snivy"
+          ],
+          "team": [
+            {
+              "species": "Lillipup",
+              "level": 8,
+              "ability": "Vital Spirit",
+              "moves": [
+                "Bite",
+                "Tackle",
+                "Leer",
+                "Work Up"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Snivy",
+              "level": 9,
+              "ability": "Overgrow",
+              "moves": [
+                "Vine Whip",
+                "Leer",
+                "Tackle"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -174,9 +224,36 @@
           "species": [
             "Lillipup",
             "Tepig"
+          ],
+          "team": [
+            {
+              "species": "Lillipup",
+              "level": 8,
+              "ability": "Vital Spirit",
+              "moves": [
+                "Bite",
+                "Tackle",
+                "Leer",
+                "Work Up"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Tepig",
+              "level": 9,
+              "ability": "Blaze",
+              "moves": [
+                "Ember",
+                "Odor Sleuth",
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_2&oldid=65408"
     }
   ],
   "navigationNotes": [

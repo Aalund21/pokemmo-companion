@@ -11,7 +11,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts organized into original structured records; no artwork copied.",
+    "changes": "Selected facts organized into original structured records; no artwork copied. Detailed rival variants cross-checked 2026-12-02; individual variant source URL retained.",
     "authority": "community wiki"
   },
   "map": {
@@ -154,7 +154,7 @@
           "level": 9
         }
       ],
-      "teamStatus": "Community-listed story battle; confirm in game",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Listed story battle reward, not a rematch payout",
       "teamVariants": [
         {
@@ -162,6 +162,32 @@
           "species": [
             "Tepig",
             "Purrloin"
+          ],
+          "team": [
+            {
+              "species": "Tepig",
+              "level": 10,
+              "ability": "Blaze",
+              "moves": [
+                "Odor Sleuth",
+                "Tackle",
+                "Tail Whip",
+                "Ember"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Purrloin",
+              "level": 9,
+              "ability": "Limber",
+              "moves": [
+                "Scratch",
+                "Growl",
+                "Sand-Attack",
+                "Fake Out"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -169,6 +195,31 @@
           "species": [
             "Oshawott",
             "Purrloin"
+          ],
+          "team": [
+            {
+              "species": "Oshawott",
+              "level": 10,
+              "ability": "Torrent",
+              "moves": [
+                "Tackle",
+                "Tail Whip",
+                "Water Gun"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Purrloin",
+              "level": 9,
+              "ability": "Limber",
+              "moves": [
+                "Scratch",
+                "Growl",
+                "Sand-Attack",
+                "Fake Out"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -176,9 +227,36 @@
           "species": [
             "Snivy",
             "Purrloin"
+          ],
+          "team": [
+            {
+              "species": "Snivy",
+              "level": 10,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Leer",
+                "Vine Whip",
+                "Wrap"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Purrloin",
+              "level": 9,
+              "ability": "Limber",
+              "moves": [
+                "Scratch",
+                "Growl",
+                "Sand-Attack",
+                "Fake Out"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Cheren"
     }
   ],
   "coverage": {

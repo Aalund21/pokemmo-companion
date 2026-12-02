@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Detailed rival variants cross-checked 2026-12-02; individual variant source URL retained.",
     "authority": "community wiki"
   },
   "map": {
@@ -332,6 +332,212 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:unova:route-4:rival-cheren",
+      "name": "Rival Cheren",
+      "team": [
+        {
+          "species": "Tranquill",
+          "level": 21
+        },
+        {
+          "species": "Liepard",
+          "level": 22
+        },
+        {
+          "species": null,
+          "level": 21
+        },
+        {
+          "species": null,
+          "level": 23
+        }
+      ],
+      "listedReward": 1748,
+      "rematchListed": false,
+      "teamStatus": "Detailed community-listed initial storyline variants; exact position and current gameplay unverified",
+      "rewardStatus": "Source-listed payout",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "species": [
+            "Tranquill",
+            "Liepard",
+            "Pansage",
+            "Pignite"
+          ],
+          "team": [
+            {
+              "species": "Tranquill",
+              "level": 21,
+              "ability": "Super Luck",
+              "moves": [
+                "Quick Attack",
+                "Swagger",
+                "Air Cutter",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Liepard",
+              "level": 22,
+              "ability": "Limber",
+              "moves": [
+                "Pursuit",
+                "Torment",
+                "Fury Swipes",
+                "Fake Out"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pansage",
+              "level": 21,
+              "ability": "Gluttony",
+              "moves": [
+                "Bite",
+                "Leech Seed",
+                "Vine Whip",
+                "Work Up"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pignite",
+              "level": 23,
+              "ability": "Blaze",
+              "moves": [
+                "Arm Thrust",
+                "Flame Charge",
+                "Smog",
+                "Rollout"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "species": [
+            "Tranquill",
+            "Liepard",
+            "Pansear",
+            "Dewott"
+          ],
+          "team": [
+            {
+              "species": "Tranquill",
+              "level": 21,
+              "ability": "Super Luck",
+              "moves": [
+                "Quick Attack",
+                "Swagger",
+                "Air Cutter",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Liepard",
+              "level": 22,
+              "ability": "Limber",
+              "moves": [
+                "Pursuit",
+                "Torment",
+                "Fury Swipes",
+                "Fake Out"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pansear",
+              "level": 21,
+              "ability": "Gluttony",
+              "moves": [
+                "Incinerate",
+                "Bite",
+                "Grass Knot",
+                "Work Up"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Dewott",
+              "level": 23,
+              "ability": "Torrent",
+              "moves": [
+                "Razor Shell",
+                "Fury Cutter",
+                "Focus Energy",
+                "Tackle"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "species": [
+            "Tranquill",
+            "Liepard",
+            "Panpour",
+            "Servine"
+          ],
+          "team": [
+            {
+              "species": "Tranquill",
+              "level": 21,
+              "ability": "Super Luck",
+              "moves": [
+                "Quick Attack",
+                "Swagger",
+                "Air Cutter",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Liepard",
+              "level": 22,
+              "ability": "Limber",
+              "moves": [
+                "Pursuit",
+                "Torment",
+                "Fury Swipes",
+                "Fake Out"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Panpour",
+              "level": 21,
+              "ability": "Gluttony",
+              "moves": [
+                "Bite",
+                "Water Gun",
+                "Grass Knot",
+                "Work Up"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Servine",
+              "level": 23,
+              "ability": "Overgrow",
+              "moves": [
+                "Leaf Tornado",
+                "Leech Seed",
+                "Wrap",
+                "Growth"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        }
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_4&oldid=60928"
     }
   ],
   "navigationNotes": [

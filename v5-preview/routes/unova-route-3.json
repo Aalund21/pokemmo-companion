@@ -9,7 +9,7 @@
     "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
     "license": "CC BY 4.0 (text unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied. Connections rechecked 2026-11-29; permanent revision not re-resolved."
+    "changes": "Factual tables reorganized; location wording paraphrased; no artwork copied. Connections rechecked 2026-11-29; permanent revision not re-resolved. Detailed rival variants cross-checked 2026-12-02; individual variant source URL retained."
   },
   "map": {
     "status": "external-reference-only",
@@ -341,7 +341,7 @@
       "listedReward": 912,
       "rematchListed": null,
       "floor": "",
-      "teamStatus": "Starter-dependent team",
+      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
       "rewardStatus": "Listed reward; rematch payout not verified",
       "teamVariants": [
         {
@@ -350,6 +350,44 @@
             "Pidove",
             "Purrloin",
             "Tepig"
+          ],
+          "team": [
+            {
+              "species": "Pidove",
+              "level": 10,
+              "ability": "Super Luck",
+              "moves": [
+                "Gust",
+                "Leer",
+                "Growl",
+                "Quick Attack"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Purrloin",
+              "level": 10,
+              "ability": "Limber",
+              "moves": [
+                "Scratch",
+                "Fake Out",
+                "Growl",
+                "Sand-Attack"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Tepig",
+              "level": 12,
+              "ability": "Blaze",
+              "moves": [
+                "Tackle",
+                "Ember",
+                "Tail Whip",
+                "Odor Sleuth"
+              ],
+              "heldItem": "Oran Berry"
+            }
           ]
         },
         {
@@ -358,6 +396,44 @@
             "Pidove",
             "Purrloin",
             "Oshawott"
+          ],
+          "team": [
+            {
+              "species": "Pidove",
+              "level": 10,
+              "ability": "Super Luck",
+              "moves": [
+                "Gust",
+                "Leer",
+                "Growl",
+                "Quick Attack"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Purrloin",
+              "level": 10,
+              "ability": "Limber",
+              "moves": [
+                "Scratch",
+                "Fake Out",
+                "Growl",
+                "Sand-Attack"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Oshawott",
+              "level": 12,
+              "ability": "Torrent",
+              "moves": [
+                "Water Gun",
+                "Tackle",
+                "Tail Whip",
+                "Water Sport"
+              ],
+              "heldItem": "Oran Berry"
+            }
           ]
         },
         {
@@ -366,9 +442,48 @@
             "Pidove",
             "Purrloin",
             "Snivy"
+          ],
+          "team": [
+            {
+              "species": "Pidove",
+              "level": 10,
+              "ability": "Super Luck",
+              "moves": [
+                "Gust",
+                "Leer",
+                "Growl",
+                "Quick Attack"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Purrloin",
+              "level": 10,
+              "ability": "Limber",
+              "moves": [
+                "Scratch",
+                "Fake Out",
+                "Growl",
+                "Sand-Attack"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Snivy",
+              "level": 12,
+              "ability": "Overgrow",
+              "moves": [
+                "Vine Whip",
+                "Wrap",
+                "Leer",
+                "Tackle"
+              ],
+              "heldItem": "Oran Berry"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Cheren"
     }
   ],
   "connections": [
