@@ -23,5 +23,22 @@ function npcAppearance(r,t){const k=npcKey(r,t),m=npcLinks()[k];return details('
 document.addEventListener('submit',async e=>{if(!e.target.dataset.npcArt)return;e.preventDefault();const owner=state.current,f=formData(e.target);try{const [rid,tid]=JSON.parse(f.key),r=V5Routes.find(x=>x.id===rid),t=r?.trainers.find(x=>x.id===tid),paths=await read(s=>s.getAllKeys());if(owner!==state.current||!e.target.isConnected)return;const m=A.npcSpriteLink(r,t,f.path,paths,f.evidence,f.confirmed===true);npcLinks()[npcKey(r,t)]=m;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-remove]');if(!b)return;delete npcLinks()[b.dataset.npcArtRemove];save();rerender()});
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance};
+async function recordingCandidates(kind,route,query){
+ const owner=state.current,paths=await read(s=>s.getAllKeys());if(owner!==state.current)throw Error('Profile changed');
+ const species=v5Data('species')||[],items=v5Data('items')||[],assignment=V5Locations.encounterAssignments(V5Routes,species,V().drafts.areaEncounterLinksV5||[]),local=V5Locations.areaCollection(route,species,p().dex||{},V().routeChecksV5||{},V5RouteTools,assignment).pokemon;
+ return A.recordingCandidates({kind,route,species,items,localPokemon:local,npcLinks:npcLinks(),artLinks:links(),paths,query});
+}
+async function recordingSprite(path,size){
+ const r=await read(s=>s.get(path));if(!r||r.kind!=='image'||!r.blob)throw Error('Sprite unavailable locally');
+ const url=URL.createObjectURL(r.blob);
+ try{const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Sprite decoding failed'));i.src=url});
+ const src=document.createElement('canvas');src.width=img.naturalWidth;src.height=img.naturalHeight;const ctx=src.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+ const b=ctx.getImageData(0,0,src.width,src.height).data;let l=src.width,t=src.height,rr=-1,bb=-1;
+ for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++)if(b[(y*src.width+x)*4+3]>=192){l=Math.min(l,x);rr=Math.max(rr,x);t=Math.min(t,y);bb=Math.max(bb,y)}
+ if(rr<l||bb<t)throw Error('No opaque sprite pixels');
+ const out=document.createElement('canvas');out.width=out.height=size;const d=out.getContext('2d',{willReadFrequently:true});d.imageSmoothingEnabled=false;d.drawImage(src,l,t,rr-l+1,bb-t+1,0,0,size,size);return d.getImageData(0,0,size,size).data;
+ }finally{URL.revokeObjectURL(url)}
+}
+
+return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,recordingCandidates,recordingSprite};
 })();
