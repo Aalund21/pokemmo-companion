@@ -248,3 +248,27 @@ test('battle payouts require nearby battle-specific evidence, exact verified ide
  assert.throws(()=>A.reviewRunPayout(v,ps[0],f,{...existing,run:null},refs,now));
  assert.throws(()=>A.reviewRunPayout(v,ps[0],f,{...existing,records:{[activity.id]:{last:Date.parse(at)}}},refs,now));
 });
+
+test('reviewed area arrivals retain chronological history, require exact region-area identity and reject conflicting timestamps',()=>{
+ const now=Date.UTC(2026,0,10),routes=[{id:'a',region:'Kanto',name:'Route 1'},{id:'b',region:'Unova',name:'Route 1'},{id:'c',region:'Johto',name:'Route 30'}],x=A.logLocation({channel:'system',text:'You entered Route 1!'}),f={confirmed:true,routeId:'b',at:'2026-01-09T00:00:00Z'};
+ const q=A.reviewArrival(x,f,routes,[],now);assert.equal(A.latestArrival(q.history,routes).routeId,'b');
+ assert.equal(A.reviewArrival(x,f,routes,q.history,now).duplicate,true);
+ assert.throws(()=>A.reviewArrival(x,{...f,routeId:'a'},routes,q.history,now));
+ assert.throws(()=>A.reviewArrival(x,{...f,routeId:'c'},routes,q.history,now));
+ assert.throws(()=>A.reviewArrival(x,{...f,confirmed:false},routes,q.history,now));
+ const older=A.reviewArrival(x,{...f,routeId:'a',at:'2026-01-08T00:00:00Z'},routes,q.history,now);
+ assert.equal(A.latestArrival(older.history,routes).routeId,'b');assert.equal(older.history[0].routeId,'a');
+ assert.equal(A.latestArrival(q.history,routes.filter(r=>r.id!=='b')).available,false);
+});
+test('evolution review requires exact direct species reference and separately verified OT credit',()=>{
+ const personal=require('../v5-personal-events.js'),now=Date.UTC(2026,0,10),species=[{id:1,name:'Bulbasaur',evolutions:[{id:2}]},{id:2,name:'Ivysaur',evolutions:[{id:3}]},{id:3,name:'Venusaur'}],names=species.map(x=>x.name),at='2026-01-09T00:00:00Z';
+ const rows=A.structuredScan('[System] Your Bulbasaur evolved into Ivysaur!\n[Global] Your Bulbasaur evolved into Ivysaur!\n[System] Your Bulbasaur evolved into Venusaur!\n').rows;
+ const x=A.logEvolution(rows[0]),f={confirmed:true,at,ot:false},existing={dex:{2:{shiny:true}},history:[],events:[]},q=A.reviewEvolution(x,f,species,names,existing,personal,now);
+ assert.equal(rows.length,2);assert.equal(A.evolutionCandidate(A.logEvolution(rows[1]),species),null);
+ assert.deepEqual(q.dex[2],{shiny:true,seen:true});assert.equal(q.events[0].from,1);
+ assert.equal(A.reviewEvolution(x,f,species,names,q,personal,now).duplicate,true);
+ assert.throws(()=>A.reviewEvolution(x,{...f,confirmed:false},species,names,existing,personal,now));
+ assert.throws(()=>A.reviewEvolution(x,f,species,['Wrong','Ivysaur','Venusaur'],existing,personal,now));
+ assert.equal(A.reviewEvolution(x,{...f,ot:true},species,names,existing,personal,now).dex[2].ot,true);
+ assert.equal(A.evolutionCandidate(A.logEvolution({channel:'system',text:'Your Buddy evolved into Ivysaur!'}),species),null);
+});
