@@ -235,3 +235,17 @@ test('offensive ability reference preserves move conditions and exposes Scrappy 
  const unknown=A.leagueAbilityReview(team,[{...records[0],ability_name:null},records[1]],species,moves);
  assert.equal(unknown.rows[0].offense.length,0);assert.equal(unknown.rows[0].matchups.length,0);
 });
+
+test('combined single-hit scenario distinguishes stat, power, STAB, immunity and damage factors',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},spec={id:1,types:['WATER'],stats,abilities:[{name:'Technician'},{name:'Mold Breaker'},{name:'Guts'},{name:'Adaptability'}]},foe={id:2,types:['FIRE'],stats,abilities:[{name:'Water Absorb'}]},mon={species_id:1,form_id:0,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',ability_name:'Technician',moves:[{move_id:1}]},move={id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:60,base_accuracy:100};
+ const run=(options={},individual=mon,target=foe)=>A.leagueDamageScenario(individual,spec,move,target,50,P,{power:60,...options});
+ const base=run();assert.deepEqual(base.baseline,base.estimate);
+ const q=run({useAbility:true,heldItem:'Choice Band',weather:'rain'});assert.equal(q.factors.some(x=>x.name==='Technician'&&x.where==='effective power'),true);assert.equal(q.factors.some(x=>x.name==='Choice Band'&&x.where==='offensive stat'),true);assert.ok(q.estimate.min>q.baseline.min);assert.ok(q.warnings.length>0);
+ const blocked=run({useAbility:true,opponentAbility:'Water Absorb',heldItem:'Expert Belt'});assert.equal(blocked.estimate.max,0);assert.equal(blocked.factors.some(x=>x.name==='Expert Belt'),false);
+ const bypass=run({useAbility:true,opponentAbility:'Water Absorb'},{...mon,ability_name:'Mold Breaker'});assert.ok(bypass.estimate.max>0);
+ const guts=run({useAbility:true,status:'burn'},{...mon,ability_name:'Guts'});assert.equal(guts.factors.some(x=>x.name==='Burn'),false);assert.ok(guts.estimate.max>guts.baseline.max);
+ const burn=run({status:'burn'});assert.ok(burn.estimate.max<burn.baseline.max);
+ const orb=run({heldItem:'Life Orb'});assert.equal(orb.factors[0].value,1.3);assert.ok(orb.warnings.some(x=>x.includes('recoil')));
+ const adapted=run({useAbility:true},{...mon,ability_name:'Adaptability'});assert.equal(adapted.factors[0].where,'STAB');
+ assert.throws(()=>run({power:null}));assert.throws(()=>run({opponentAbility:'Not listed'}));assert.throws(()=>run({}, {...mon,moves:[]}));
+});
