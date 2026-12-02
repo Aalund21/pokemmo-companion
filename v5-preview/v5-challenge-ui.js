@@ -26,6 +26,19 @@ function methodPanel(q){
  return card('Encounter method and shiny availability','<p>Review an exact location, method and its listed conditions before routing. Shiny availability is independent of ordinary encounters; unknown is not a shiny lock. Availability is a historical observation, recheck weather, lure, time, season and story state before hunting.</p>'+(opts.length?formC('method',grid(option('methodRef','Exact encounter record',[['','Choose species and method'],...opts],'')+option('status','Reviewed current availability',['unknown','available','deferred','unobtainable'],'unknown')+option('shiny','Shiny eligibility',['unknown','available','locked'],'unknown')+timestamp())+evidence(),'Save encounter method review'):'<p>No resolved encounter methods.</p>'));
 }
 
+
+function catchEvidencePanel(run,r,q){
+ const rows=(V().drafts.appliedLogTrackerEventsV5||[]).filter(x=>x.kind==='catch'&&x.source==='reviewed-local-log'&&x.at>=run.startedAt&&!run.catches.some(c=>c.evidenceKey===x.key)&&q.pokemon.some(p=>p.id===Number(x.targetId)&&p.name===x.name)).sort((a,b)=>b.at-a.at).slice(0,100);
+ return details('Apply reviewed log catches to this area','<p>Catch logs alone do not prove area, method or shiny status. Confirm where each actual catch occurred. A catch cannot count in multiple areas.</p>'+(rows.length?formC('linkCatch',grid(option('eventKey','Previously reviewed catch',[['','Choose catch'],...rows.map(e=>[e.key,e.name+' · '+timeText(e.at)])],'')+option('method','Actual listed encounter method',[['','Choose method'],...[...new Set(q.pokemon.flatMap(p=>p.rows.map(x=>x.method).filter(Boolean))) ]],''))+ck('shiny','Verified actual shiny catch')+ck('confirmed','I personally caught this Pokémon in this exact area using the selected method'),'Apply catch to challenge'):'<p>No unassigned matching catches since this run started.</p>'),'v5challenge-log-catches');
+}
+function returnPanel(run,r,q,o,g){
+ const opts=[...o.rows.filter(x=>x.classification==='optional'&&x.state==='access-review'),...g.rows.filter(x=>x.key.startsWith('species:')&&x.state==='review'&&x.detail==='deferred')];
+ const rows=(run.deferrals||[]).slice().sort((a,b)=>a.at-b.at);
+ return details('Return later — unfinished obligations','<p>Only verified optional access-blocked stops and explicitly deferred species can be postponed. Required story stops cannot be deferred. Postponement is not completion; when access or availability changes the requirement becomes active again. Revisit these areas manually and reconfirm the conditions.</p>'+
+ (opts.length?formC('defer',option('key','Eligible pending objective',[['','Choose objective'],...opts.map(x=>[x.key,x.name])],'')+field('reason','Why unavailable now','','text','required maxlength="240"')+field('trigger','Return condition (HM, season, story, etc.)','','text','required maxlength="240"')+timestamp()+ck('confirmed','I verified this is a return-later obligation, not a completed objective'),'Add return-later objective'):'<p>No currently eligible new deferrals.</p>')+
+ rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc((V5Routes.find(r=>r.id===x.routeId)?.name||x.routeId)+' · '+x.trigger+' · '+x.reason)+'</small></div><button type="button" data-challenge-revisit="'+esc(JSON.stringify([x.routeId,x.key]))+'">Reopen</button></div>').join(''),'v5challenge-return');
+}
+
 function panel(){
  const d=store(),run=d.run,r=route();let body=section('Playthrough challenge','Local advisory rules. The companion never blocks or controls PokeMMO.')+card('Playthrough settings',rulesPanel(run));
  if(!run)return body;
@@ -33,18 +46,22 @@ function panel(){
  if(['team','both'].includes(run.rules.shinyMode))body+=partyPanel(run);
  if(!r)return body;
  const q=collection(r),o=C.areaObjectives(run,r,V().routeChecksV5||{},R,access()),g=C.areaGate(run,r,q,p().dex||{}),entries=o.rows.filter(x=>x.state!=='done'&&x.state!=='alternative-excluded'),species=q.pokemon.filter(x=>Number.isInteger(x.id)),opts=species.map(x=>[String(x.id),x.name]),methodOpts=[...new Set(species.flatMap(x=>x.rows.map(r=>r.method).filter(x=>typeof x==='string'&&x)))];
+ const progress=C.progressSummary(run,o,g);
+ body+=card('Challenge completion','<p><b>'+esc(progress.percent===null?'No selected requirements':progress.percent+'% completed')+'</b> · '+progress.done+'/'+progress.total+' actual requirements complete.</p><p>'+progress.deferred+' return later · '+progress.exceptions+' explicit exceptions · '+progress.review+' require review. This is selected-area progress, not overall game completion.</p>');
  body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+x.state+' · '+x.access)+'</small></span></div>').join('')+formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification')+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
  body+=card('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
  (!q.imported?'<p>Import official species references first.</p>':formC('coverage',evidence(),'Confirm area encounter coverage'))+
  (opts.length?formC('availability',grid(option('speciesId','Species',[['','Choose species'],...opts],'')+option('status','Actual availability',['available','deferred','unobtainable','unknown'],'unknown'))+evidence(),'Record availability')+formC('catch',grid(option('speciesId','Actually caught species',[['','Choose species'],...opts],'')+option('method','Exact listed encounter method',[['','Choose method'],...methodOpts],'')+timestamp())+ck('shiny','Verified actual shiny catch')+ck('ot','Verified original-trainer credit')+ck('confirmed','I caught this exact species here during this run'),'Record actual catch'):'<p>No resolved species in this area reference.</p>')+
  (g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason)+'</p>').join(''));
- if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q);
+ if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
+ body+=returnPanel(run,r,q,o,g);
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
 window.v5ChallengeContext=()=>{const d=store(),r=route();return d.run&&r?{run:d.run,route:r,collection:collection(r)}:null};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-area-open]');if(b&&!window.v5OpenAreaReference?.(b.dataset.challengeAreaOpen))alert('Area reference unavailable')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-revisit]');if(!b)return;try{const [area,key]=JSON.parse(b.dataset.challengeRevisit),d=store();if(!d.run||(d.run.deferrals||[]).filter(x=>x.routeId===area&&x.key===key).length!==1||!V5Routes.some(r=>r.id===area))throw Error('Return-later reference changed');d.run=C.revisitObjective(d.run,area,key);d.area=area;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)return;e.preventDefault();try{
  const f=formData(e.target),d=store(),r=route(),run=d.run;
  if(k==='new'){if(run)throw Error('Run already exists');d.run=C.newRun({...f,id:uid()})}
@@ -57,6 +74,8 @@ document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)
  else if(k==='method'){const [speciesId,rowKey]=JSON.parse(f.methodRef);d.run=C.reviewMethod(run,r,collection(r),{...f,speciesId,rowKey})}
  else if(k==='availability'){d.run=C.reviewAvailability(run,r,collection(r),f)}
  else if(k==='catch'){d.run=C.recordCatch(run,r,collection(r),f)}
+ else if(k==='linkCatch'){const e=(V().drafts.appliedLogTrackerEventsV5||[]).find(x=>x.key===f.eventKey);d.run=C.linkReviewedCatch(run,r,collection(r),e,f)}
+ else if(k==='defer'){d.run=C.deferObjective(run,r,collection(r),V().routeChecksV5||{},R,access(),{...f,dex:p().dex||{}})}
  else if(k==='exception'){if(!C.areaGate(run,r,collection(r),p().dex||{}).rows.some(x=>x.key===f.key&&!['done','exception'].includes(x.state)))throw Error('Choose a pending requirement');d.run=C.exception(run,r,f)}
  save();rerender();
  }catch(err){alert(err.message)}});
