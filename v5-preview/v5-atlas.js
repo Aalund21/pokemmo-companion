@@ -877,6 +877,9 @@ function groundNavigationLocalPreview(routeId,assemblies,objects,fields,passages
 // becomes a directed composite step to the landing, not a reverse edge.
 function groundNavigationMultiPreview(routeId,assemblies,objects,fields,passages,input,T){
  const q=groundNavigationCandidate(routeId,assemblies,objects,fields,passages,T);
+ return groundNavigationSearch(q,input,T);
+}
+function groundNavigationSearch(q,input,T){
  if(!Array.isArray(input.abilities)||input.abilities.some(a=>!T.fieldAbilities.includes(a))||typeof input.avoidTrainers!=='boolean'||typeof input.avoidEncounters!=='boolean')throw Error('Choose explicit field abilities and avoidance options');
  const by=new Map(),entries=[];let size=0;
  for(const c of q.canvases){by.set(c.id,{c,offset:size});entries.push({c,offset:size});size+=c.cells.length;}
@@ -909,6 +912,56 @@ function groundNavigationMultiPreview(routeId,assemblies,objects,fields,passages
  const steps=ids.map(id=>{const {m,i}=loc(id),x=m.c.cells[i];return {mapId:m.c.id,floor:m.c.floor,col:x.col,row:x.row};}),crossings=[],actions=[];
  ids.slice(1).forEach((id,i)=>{const l=crossAt.get(id),p=steps[i+1],{m,i:j}=loc(id),x=m.c.cells[j];if(l)crossings.push({step:i+1,kind:l.type,note:l.type==='Sand trap drop'?'Enter confirmed adjacent trap center ('+l.from.col+', '+l.from.row+') and descend to '+l.to.floor:'Use reviewed directed passage to '+l.to.floor,requires:[...new Set([...(by.get(l.from.canvasId).c.cells[l.from.row*by.get(l.from.canvasId).c.canvas.cols+l.from.col].requires),...x.requires])],window:l.window,entry:l.approach,trigger:l.from});else if(x.requires.length)actions.push({...p,terrain:x.terrain,requires:x.requires.slice()});});
  return {...base,status:'Conditional multi-floor path',steps,actions,crossings,directions:T.directions(steps,crossings,actions)};
+}
+// Ordered story/objective preview. Required stops are checked before any
+// optional detour. An optional visit must preserve reachability to the next
+// required stop (or finish). Never mark an interaction as completed.
+function groundNavigationObjectivePreview(routeId,assemblies,objects,fields,passages,input,T){
+ const q=groundNavigationCandidate(routeId,assemblies,objects,fields,passages,T);
+ if(!Array.isArray(input.objectives)||input.objectives.length>12)throw Error('Choose up to 12 ordered objective observations');
+ const by=new Map(q.canvases.map(c=>[c.id,c])),seen=new Set(),targets=input.objectives.map(x=>{
+  const c=by.get(x?.canvasId),o=c?.objectives.find(y=>y.key===x.key);
+  if(!c||x.context!==c.context||!o||typeof x.required!=='boolean')throw Error('Choose a current source-bound objective observation');
+  const id=JSON.stringify([c.id,o.key]);if(seen.has(id))throw Error('Duplicate objective selection');seen.add(id);
+  return {id,label:o.label,kind:o.kind,required:x.required,canvasId:c.id,floor:c.floor,point:o.point?{canvasId:c.id,context:c.context,...o.point}:null};
+ });
+ const base={steps:[],crossings:[],actions:[],legs:[],visits:[],omitted:[],routeEnabled:false,walkable:false,notice:'Ordered conditional route; visits indicate reaching an observed interaction tile, not item collection, battle completion or story progression. Optional stops are considered in supplied order, not globally optimized.'};
+ const cache=new Map(),route=(start,end)=>{const key=JSON.stringify([start,end]);if(!cache.has(key))cache.set(key,groundNavigationSearch(q,{...input,start,end},T));return cache.get(key);},ok=r=>r.steps.length>0;
+ const required=targets.filter(x=>x.required),check=[...required,{label:'Final destination',point:input.end,required:true}],blocked=[];
+ // Validate start and finish even when a required stop has no interaction tile.
+ route(input.start,input.end);
+ let previous=input.start;
+ for(const x of check){
+  if(!x.point){blocked.push({label:x.label,reason:'Interaction tile not observed'});continue;}
+  if(!ok(route(previous,x.point)))blocked.push({label:x.label,reason:'Required leg has no conditional path'});
+  previous=x.point;
+ }
+ if(blocked.length)return {...base,status:'Required sequence unresolved',blocked,omitted:targets.map(x=>({...x,reason:'Required sequence unresolved'}))};
+ let current=input.start;const result={...base,blocked:[],status:'Conditional objective route'};
+ function append(r,target){
+  const offset=Math.max(0,result.steps.length-1);
+  result.steps.push(...(result.steps.length?r.steps.slice(1):r.steps));
+  result.crossings.push(...r.crossings.map(x=>({...x,step:x.step+offset})));
+  result.actions.push(...r.actions);
+  result.legs.push({label:target.label,steps:r.steps.length-1,directions:r.directions,objectiveId:target.id||null});
+  if(target.id)result.visits.push({id:target.id,label:target.label,kind:target.kind,floor:target.floor,point:target.point,required:target.required,step:result.steps.length-1,interactionCompleted:false});
+  current=target.point;
+ }
+ for(let i=0;i<targets.length;i++){
+  const t=targets[i],next=targets.slice(i+1).find(x=>x.required)?.point||input.end;
+  if(!t.point){result.omitted.push({...t,reason:'Interaction tile not observed'});continue;}
+  const leg=route(current,t.point);
+  if(!ok(leg)||!t.required&&!ok(route(t.point,next))){
+   if(t.required)return {...base,status:'Required sequence unresolved',blocked:[{label:t.label,reason:'Required leg has no conditional path'}]};
+   result.omitted.push({...t,reason:!ok(leg)?'No conditional path to stop':'Would prevent reaching next required stop or destination'});continue;
+  }
+  append(leg,t);
+ }
+ const finish=route(current,input.end);
+ if(!ok(finish))return {...base,status:'Required sequence unresolved',blocked:[{label:'Final destination',reason:'No conditional path'}]};
+ append(finish,{label:'Final destination',point:input.end});
+ if(result.omitted.length)result.status='Conditional route with optional stops omitted';
+ return result;
 }
 function groundTileAssemblySvg(q){
  if(q?.format!=='pokemmo-v5-ground-assembly-review')throw Error('Choose a ground assembly review');
@@ -1977,6 +2030,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {groundNavigationMultiPreview,groundNavigationCandidate,groundNavigationLocalPreview,groundPassageKey,groundPassageEndpointRef,groundPassagePairRecord,groundPassagePairReview,groundPassagePairSave,groundTileSingleAssembly,groundTrainerRiskReview,groundPassageReadiness,groundObjectKinds:groundObjectKinds.slice(),groundObjectRecord,groundObjectReview,groundObjectSave,groundObjectExport,groundFieldModes,groundFieldRecord,groundFieldReview,groundFieldSave,groundFieldExport,groundAssemblyReview,groundAssemblyDecisions,groundAssemblySaveDecision,groundWorkspaceRecord,groundWorkspaceValidate,groundTileMultiAssembly,groundTileAssembly,groundTileAssemblySvg,groundTileSectionReview,groundTileSectionSvg,recordedGroundOverlapDiagnostic,recordedGroundOverlapSvg,groundSurfaceReview,groundSurfaceReviewSvg,platformLatticeSensitivity,platformLatticeLegReview,platformLatticeComparison,platformLatticeCandidate,platformLatticeSvg,recordedPlatformMovement,recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {groundNavigationObjectivePreview,groundNavigationMultiPreview,groundNavigationCandidate,groundNavigationLocalPreview,groundPassageKey,groundPassageEndpointRef,groundPassagePairRecord,groundPassagePairReview,groundPassagePairSave,groundTileSingleAssembly,groundTrainerRiskReview,groundPassageReadiness,groundObjectKinds:groundObjectKinds.slice(),groundObjectRecord,groundObjectReview,groundObjectSave,groundObjectExport,groundFieldModes,groundFieldRecord,groundFieldReview,groundFieldSave,groundFieldExport,groundAssemblyReview,groundAssemblyDecisions,groundAssemblySaveDecision,groundWorkspaceRecord,groundWorkspaceValidate,groundTileMultiAssembly,groundTileAssembly,groundTileAssemblySvg,groundTileSectionReview,groundTileSectionSvg,recordedGroundOverlapDiagnostic,recordedGroundOverlapSvg,groundSurfaceReview,groundSurfaceReviewSvg,platformLatticeSensitivity,platformLatticeLegReview,platformLatticeComparison,platformLatticeCandidate,platformLatticeSvg,recordedPlatformMovement,recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
