@@ -40,6 +40,17 @@ function event(input){
  if(input.kind==='playthrough'&&(!label(input.rulesKey,2000)||input.division!=='solo'))throw Error('Ranked playthrough needs exact solo ruleset');
  return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,rulesKey:input.kind==='playthrough'?input.rulesKey:null};
 }
+
+// A future event organizer supplies a precommitted seed and reviewed eligible pool.
+// This deterministic draw is reproducible, not a cryptographic lottery or proof of eligibility.
+function drawTarget(pool,seed){
+ if(!integer(seed,0,0xffffffff)||!Array.isArray(pool))throw Error('Choose a committed seed and reviewed target pool');
+ const ids=[...new Set(pool.filter(x=>x.confirmed===true&&x.eligible===true&&integer(x.speciesId,1,649)&&label(x.source,240)).map(x=>x.speciesId))].sort((a,b)=>a-b);
+ if(!ids.length)throw Error('No reviewed eligible target');
+ let h=seed>>>0;h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;
+ return {speciesId:ids[(h>>>0)%ids.length],seed,pool:ids};
+}
+
 function registration(e,input,existing=[],now=Date.now()){
  e=event(e);at(now);
  if(!token(input.entryId)||!Array.isArray(input.members)||!label(input.alias,40)||input.consent!==true)throw Error('Explicit opt-in and roster required');
@@ -114,11 +125,11 @@ function reportCandidate(input,history=[],now=Date.now()){
  if(!token(input.id)||!token(input.target)||!['map','trainer','item','encounter','story','market','bug','other'].includes(input.category)||!label(input.description,500)||input.confirmed!==true)throw Error('Describe a specific correction and confirm it is genuine');
  const norm=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
  const key=JSON.stringify([input.category,input.target,norm(input.description)]);
- if(history.some(x=>x.key===key))throw Error('Duplicate report');
+ if(history.some(x=>x.key===key||x.id===input.id))throw Error('Duplicate report');
  if(history.filter(x=>x.at>now-3600000).length>=5||history.filter(x=>x.at>now-86400000).length>=15)throw Error('Local report rate limit reached');
  if(history.length>=1000)throw Error('Local report queue limit reached');
  // No raw attachment or player identifier; server moderation required before acceptance.
  return {id:input.id,key,category:input.category,target:input.target,description:input.description.trim(),at:now,state:'local-draft'};
 }
-return {catalog,divisions,windowFor,event,registration,candidate,rankVerified,rankedStart,rankedReview,checkRules,reportCandidate};
+return {catalog,divisions,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,checkRules,reportCandidate};
 });
