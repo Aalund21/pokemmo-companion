@@ -10,3 +10,10 @@ test('inventory export includes private review coordinates, unresolved status, a
  const a=map('a'),b=map('b');a.blob='PRIVATE PIXELS';b.tileGrid.revision='stale';const maps=[a,b],before=JSON.stringify(maps),q=A.reconstructionInventory(maps,T),text=A.reconstructionInventoryText(q,maps,T);
  assert.ok(text.includes('R1–2 C1–2'));assert.ok(text.includes('Grid replaced'));assert.ok(!text.includes('PRIVATE PIXELS'));assert.equal(JSON.stringify(maps),before);
 });
+
+
+test('regional capture priorities normalize image scale and exclude stale or invalid maps',()=>{
+ const a=map('a'),b=map('b','Hoenn'),c=map('c'),d=map('d'),e=map('e');a.reconstruction.coverage=[0,0,1,1];b.width=b.height=12;b.reconstruction.calibration.tileWidth=b.reconstruction.calibration.tileHeight=6;b.reconstruction.coverage=[0,1,1,1];c.tileGrid.revision='stale';d.reconstruction.coverage=[0,0,0,2];e.reconstruction.coverage.fill(1);
+ const inv=A.reconstructionInventory([b,c,d,e,a],T);assert.deepEqual(inv.capture.map(w=>w.mapId),['a','b']);assert.deepEqual(inv.capture.map(w=>w.missingTileEquivalents),[2,1]);assert.deepEqual(inv.capture.map(w=>w.missingPixels),[18,36]);assert.equal(inv.capture[0].revision,'r');assert.equal(inv.capture[0].index,0);
+ const text=A.reconstructionInventoryText(inv,[a,b,c,d,e],T);assert.match(text,/2.00 tile equivalents missing/);assert.match(text,/overlapping sections may duplicate physical terrain/);
+});

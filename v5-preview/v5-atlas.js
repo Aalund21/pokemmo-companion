@@ -1697,9 +1697,9 @@ function reconstructionReviewText(map,review){
 
 function reconstructionInventory(maps,T){
  if(!Array.isArray(maps)||maps.length>2000)throw Error('Invalid atlas collection');
- const rows=[],regions=new Map();
+ const rows=[],regions=new Map(),capture=[];
  for(const m of maps){if(!m.reconstruction)continue;const row={mapId:m.id,region:m.region,title:m.title,floor:m.floor||'',status:'',total:null,counts:null,windows:0};
-  try{const r=reconstructionReview(m,T);row.status=r.status;row.total=r.total;row.counts=r.counts;row.windows=r.windows.length}catch(e){row.status='Invalid reconstruction — review';row.error=String(e.message)}
+  try{const r=reconstructionReview(m,T);row.status=r.status;row.total=r.total;row.counts=r.counts;row.windows=r.windows.length;if(r.counts){const q=m.reconstruction.calibration,area=q.tileWidth*q.tileHeight;for(const w of reconstructionCaptureWindows(m,r))capture.push({...w,mapId:m.id,region:m.region,title:m.title,floor:m.floor||'',revision:r.revision,missingTileEquivalents:w.missingPixels/area})}}catch(e){row.status='Invalid reconstruction — review';row.error=String(e.message)}
   const s=regions.get(m.region)||{region:m.region,maps:0,current:0,unresolved:0,stale:0,invalid:0,tiles:0,fullyObserved:0,classified:0,ready:0,missing:0,partial:0,classifiedIncomplete:0};
   s.maps++;
   if(row.counts){s.current++;if(row.windows)s.unresolved++;s.tiles+=row.total;s.fullyObserved+=row.counts.fullyObserved;s.classified+=row.counts.classified;s.ready+=row.counts.readyForTerrainReview;s.missing+=row.counts.missing;s.partial+=row.counts.partial;s.classifiedIncomplete+=row.counts.classifiedIncomplete}
@@ -1707,10 +1707,11 @@ function reconstructionInventory(maps,T){
   regions.set(m.region,s);rows.push(row)
  }
  rows.sort((a,b)=>Number(!b.counts)-Number(!a.counts)||(b.counts?.readyForTerrainReview||0)-(a.counts?.readyForTerrainReview||0)||(b.counts?.unclassifiedIncomplete||0)-(a.counts?.unclassifiedIncomplete||0)||String(a.region).localeCompare(String(b.region))||String(a.title).localeCompare(String(b.title))||String(a.floor).localeCompare(String(b.floor)));
- return {rows,regions:[...regions.values()].sort((a,b)=>String(a.region).localeCompare(String(b.region))),notice:'Local reconstructed maps only. Stale and invalid maps are excluded from tile totals; counts do not establish map completeness or connectivity.'}
+ capture.sort((a,b)=>b.missingTileEquivalents-a.missingTileEquivalents||b.anchorTiles-a.anchorTiles||String(a.region).localeCompare(String(b.region))||String(a.title).localeCompare(String(b.title))||String(a.floor).localeCompare(String(b.floor))||String(a.mapId).localeCompare(String(b.mapId))||a.index-b.index);
+ return {rows,capture,regions:[...regions.values()].sort((a,b)=>String(a.region).localeCompare(String(b.region))),notice:'Local reconstructed maps only. Stale and invalid maps are excluded from tile totals; counts do not establish map completeness or connectivity.'}
 }
 function reconstructionInventoryText(inventory,maps,T){
- const by=new Map(maps.map(m=>[m.id,m]));return ['Private reconstruction inventory',inventory.notice,...inventory.rows.map(row=>{const m=by.get(row.mapId);return row.counts&&m?reconstructionReviewText(m,reconstructionReview(m,T)):[row.region,row.title,row.floor,row.status].filter(Boolean).join(' / ')})].join('\n\n')
+ const by=new Map(maps.map(m=>[m.id,m]));return ['Private reconstruction inventory',inventory.notice,'Capture priorities across sections (tile-equivalent deficits; overlapping sections may duplicate physical terrain).',...(inventory.capture||[]).map(w=>[w.region,w.title,w.floor,'R'+(w.top+1)+'–'+(w.bottom+1)+' C'+(w.left+1)+'–'+(w.right+1),w.missingTileEquivalents.toFixed(2)+' tile equivalents missing'].join(' / ')),...inventory.rows.map(row=>{const m=by.get(row.mapId);return row.counts&&m?reconstructionReviewText(m,reconstructionReview(m,T)):[row.region,row.title,row.floor,row.status].filter(Boolean).join(' / ')})].join('\n\n')
 }
 
 
