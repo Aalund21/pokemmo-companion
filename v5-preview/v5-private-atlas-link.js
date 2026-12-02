@@ -158,5 +158,25 @@ function cropOverlap(parent,crop,hashes,A,T){
  anchors.sort((a,b)=>Number(b.marked)-Number(a.marked));
  return {dx,dy,agree,conflicts,unknown,anchors:anchors.slice(0,100),totalAnchors:anchors.length,status:conflicts?'Conflicting terrain':agree<4?'Insufficient reviewed overlap':anchors.length?'Exact source offset; review shared tile':'No reviewed shared traversal tile'};
 }
-const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark,recordReviewedTerrain,cropOverlap};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+function landmarkEndpointRows(map,A,T){
+ if(!map.tileGrid)return [];
+ const g=T.validate(map.tileGrid),rows=[];
+ for(const [index,p] of (map.markers||[]).entries()){
+  if(!p.privateLandmark||!['Entrance','Other','Transport'].includes(p.kind))continue;
+  const z=p.privateLandmark,key=JSON.stringify([z.source,z.sha256,z.index,z.visualKind,z.x,z.y,z.revision,z.col,z.row,p.label,p.kind]);
+  const portal=g.portals.find(x=>x.col===z.col&&x.row===z.row),valid=A.privateLandmarkCurrent(map,p,T);
+  rows.push({index,key,label:p.label,col:z.col,row:z.row,status:!valid?'Landmark needs review':portal?(T.landmarkPortalCurrent(map,portal)?'Existing transition — protected':'Transition needs review'):'Review transition endpoint'});
+ }
+ return rows;
+}
+function promoteEndpoint(map,input,A,T){
+ if(input.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>300||!['Entrance','Exit','Stairs','Ladder','Portal'].includes(input.kind))throw Error('Confirm actual transition type, exact endpoint and gameplay evidence');
+ const hits=landmarkEndpointRows(map,A,T).filter(x=>x.key===input.key);
+ if(hits.length!==1||hits[0].status!=='Review transition endpoint')throw Error('Choose a unique current landmark with no existing transition');
+ const r=hits[0],p=map.markers[r.index],z=p.privateLandmark,g=T.edit(map.tileGrid,{col:r.col,row:r.row},input.kind,p.label);
+ const endpoint=g.portals.find(x=>x.col===r.col&&x.row===r.row);
+ endpoint.privateLandmarkEndpoint={source:z.source,sha256:z.sha256,index:z.index,visualKind:z.visualKind,x:z.x,y:z.y,revision:z.revision,terrain:z.terrain,note:input.note.trim()};
+ const next={...map,tileGrid:g};if(!T.landmarkPortalCurrent(next,endpoint))throw Error('Endpoint evidence is not current');return next;
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark,recordReviewedTerrain,cropOverlap,landmarkEndpointRows,promoteEndpoint};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
