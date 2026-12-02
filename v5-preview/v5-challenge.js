@@ -39,6 +39,7 @@ function areaObjectives(run,route,checks,tools,access=null){
 function recordCatch(run,route,collection,input,now=Date.now()){
  const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
  if(input.confirmed!==true||at<run.startedAt||!Number.isInteger(id)||id<1||id>649||p.length!==1||!p[0].rows.length||p[0].obtainable===false||!label(input.method)||!p[0].rows.some(r=>r.method===input.method))throw Error('Confirm a real catch during this run, exact species, area and listed method');
+ if(run.catches.some(x=>x.speciesId===id&&x.at===at&&x.routeId!==route.id))throw Error('Catch timestamp already associated with another area');
  const key=JSON.stringify([route.id,id,at]),prev=run.catches.find(x=>x.key===key);
  if(prev){if(prev.shiny!==(input.shiny===true)||prev.ot!==(input.ot===true)||prev.method!==input.method)throw Error('Conflicting catch evidence');return run}
  if(run.catches.length>=10000)throw Error('Catch history limit reached');
@@ -62,7 +63,7 @@ function areaGate(run,route,collection,dex={}){
  const p=run.rules,required=[],exceptions=run.exceptions.filter(x=>x.routeId===route.id),add=(key,name,state,detail='')=>required.push({key,name,state:exceptions.some(x=>x.key===key)?'exception':state,detail});
  const catches=run.catches.filter(x=>x.routeId===route.id&&x.at>=run.startedAt),catchActive=p.catchMode!=='off',shinyActive=['area','both'].includes(p.shinyMode);
  if(catchActive||shinyActive){
- if(!collection.imported||!run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)&&x.signature===encounterSignature(collection)))add('coverage','Encounter coverage','review','Reference completeness not established');
+ const verified=collection.imported&&run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)&&x.signature===encounterSignature(collection));add('coverage','Encounter coverage',verified?'done':'review',verified?'Reference reviewed':'Reference completeness not established');
  }
  if(catchActive){
  for(const s of collection.pokemon){
