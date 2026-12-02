@@ -44,3 +44,32 @@ test('UTF-8/UTF-16 decoding and incremental Unicode tolerate split code points b
  assert.equal(A.channelCandidate('[Battle] Trainer defeated\u202e!'),null);
  assert.throws(()=>A.append([],{kind:'battle',label:'bad\u0000label',at:'2020-01-01T00:00:00Z'}));
 });
+
+test('log location hints use exact provisional envelopes and never treat ordinary chat or trainer Pokémon as wild encounters',()=>{
+ const q=A.structuredScan('[12:00:00] [Battle] A wild Pidgey appeared!\n[System] You entered Route 3!\n[Global] A wild Pidgey appeared!\n[Battle] Pidgey used Gust!\n');
+ assert.equal(q.rows.length,3);
+ assert.deepEqual(q.rows.map(A.logEncounter).filter(Boolean).map(x=>x.name),['Pidgey']);
+ assert.deepEqual(q.rows.map(A.logLocation).filter(Boolean).map(x=>x.name),['Route 3']);
+ assert.equal(A.logEncounter({channel:'global',text:'A wild Pidgey appeared!'}),null);
+});
+test('same-area inference intersects species references and preserves ambiguity, regional separation and duplicate observations',()=>{
+ const loc=(region,base,method='Grass')=>({region_name:region,location_name:base,location_name_full:base,type:method,min_level:2,max_level:5});
+ const species=[{id:16,name:'Pidgey',locations:[loc('Kanto','Route 3'),loc('Kanto','Route 4'),loc('Johto','Route 3')]},{id:19,name:'Rattata',locations:[loc('Kanto','Route 3'),loc('Johto','Route 3')]},{id:25,name:'Pikachu',locations:[loc('Kanto','Forest')]}];
+ const routes=[{id:'k3',region:'Kanto',name:'Route 3'},{id:'j3',region:'Johto',name:'Route 3'}],assign={byKey:new Map([[JSON.stringify(['kanto','route 3','route 3']),'k3'],[JSON.stringify(['johto','route 3','route 3']),'j3']])};
+ const obs=[{name:'Pidgey'},{name:'Rattata'},{name:'Pidgey'}];
+ const q=A.locationCandidates(obs,species,routes,assign);
+ assert.equal(q.status,'Multiple listed candidates');assert.equal(q.rows.length,2);assert.equal(q.resolved.length,2);
+ const one=A.locationCandidates(obs,species,routes,assign,{region:'Kanto'});
+ assert.equal(one.rows[0].routeId,'k3');assert.equal(one.status,'One listed candidate — not confirmed');
+ assert.equal(A.locationCandidates([...obs,{name:'Unknown nickname'}],species,routes,assign).complete,false);
+ assert.equal(A.locationCandidates([...obs,{name:'Unknown nickname'}],species,routes,assign).rows.length,0);
+ assert.equal(A.locationCandidates([{name:'Pidgey'},{name:'Pikachu'}],species,routes,assign).rows.length,0);
+ assert.equal(A.locationCandidates(obs,species,routes,assign,{method:'Surf'}).complete,false);
+ assert.equal(A.explicitAreaCandidates({name:'Route 3'},routes).length,2);
+ assert.equal(A.explicitAreaCandidates({name:'Route 3'},routes,'Kanto')[0].id,'k3');
+});
+test('encounter export shape review exposes only field names and counts, never private history values',()=>{
+ const q=A.encounterExportShape({Wild:{total_encounter:12,history:[{species_name:'private-value',location:'private-area'}],data:[{species_id:16}]}});
+ assert.equal(q[0].historyCount,1);assert.deepEqual(q[0].historyFields,['location','species_name']);
+ assert.ok(!JSON.stringify(q).includes('private-value'));assert.ok(!JSON.stringify(q).includes('private-area'));
+});
