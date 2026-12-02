@@ -32,7 +32,7 @@ function candidates(lines,moves){
  if(!Array.isArray(lines)||lines.length>100)throw Error('Invalid sampled text');
  const raw=lines.filter(x=>typeof x==='string'&&x.length<=500).map(normalize).filter(Boolean),out=new Map();
  // Keep line-level candidates; adjacent fragments may form a wrapped move message. No arbitrary substring matches.
- for(let i=0;i<raw.length;i++){for(const text of [raw[i],i+1<raw.length?raw[i]+' '+raw[i+1]:null]){if(!text||text.length>500)continue;const q=parse(text,moves);if(q&&q.kind!=='unknown')out.set(q.text,q)}}
+ for(let i=0;i<raw.length;i++){for(const text of [raw[i],i+1<raw.length&&!/[!.?…]$/.test(raw[i])&&parse(raw[i+1],moves)?.kind==='unknown'?raw[i]+' '+raw[i+1]:null]){if(!text||text.length>500)continue;const q=parse(text,moves);if(q&&q.kind!=='unknown')out.set(q.text,q)}}
  return [...out.values()];
 }
 function groupSamples(rows,step){
