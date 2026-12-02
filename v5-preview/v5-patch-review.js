@@ -1,0 +1,48 @@
+/* Manual patch review and private official-reference comparison. No network or game access. */
+const V5PatchReview=(function(){
+'use strict';
+const areas={
+ combat:{label:'Moves, abilities, items and battle mechanics',files:['v5-team-tools.js','v5-planner.js','v5-dex-detail.js'],checks:['Damage and ability scenarios','Setup and resource calculations','Old battle evidence']},
+ species:{label:'Species, learnsets, evolutions and forms',files:['v5-reference.js','v5-planner.js','v5-optimizer.js','v5-team-tools.js'],checks:['Pokédex and learnsets','Builds and breeding','Team preparation']},
+ encounters:{label:'Encounters, hordes and locations',files:['v5-hunt-resources.js','v5-locations.js','v5-atlas.js'],checks:['Encounter and EV spots','Map access','Alpha and swarm locations']},
+ economy:{label:'Item acquisition, prices and rewards',files:['v5-supply.js','v5-craft.js','v5-rematch.js'],checks:['Supply and recipe costs','Reward assumptions','Market references']},
+ farming:{label:'Berry and farming mechanics',files:['v5-berry-schedule.js','v5-farm-care.js','v5-harvest-review.js'],checks:['Growth, watering and yield','Planting schedule']},
+ story:{label:'Story, routes, NPCs and trainer rosters',files:['v5-route-data.js','v5-route-tools.js','v5-path-graph.js','v5-team-tools.js'],checks:['Progress prerequisites','Travel alternatives','Trainer and league rosters']},
+ timers:{label:'Events, raids, cooldowns and rotations',files:['v5-activity-plan.js','v5-rotation.js','v5-raid-reference.js','v5-events.js'],checks:['Reset times','Raid and event eligibility','Notifications']},
+ recognition:{label:'UI, exports and recognition changes',files:['v5-recognition.js','v5-recording-context.js','v5-import-center.js'],checks:['Import compatibility','Desktop/mobile frame recognition']},
+ unknown:{label:'Unclassified or broad changes',files:[],checks:['Review full release notes and all affected systems']}
+};
+const clean=(v,max=160)=>{if(typeof v!=='string'||!v.trim()||v.trim().length>max)throw Error('Enter valid patch text');return v.trim()};
+const official=url=>/^https:\/\/forums\.pokemmo\.com\/(?:[^\s]*)$/i.test(url);
+function addPatch(state,input){
+ const version=clean(input.version),source=clean(input.source,500),summary=clean(input.summary,2000),date=clean(input.date,10),category=input.category;
+ if(!official(source)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!Object.hasOwn(areas,category))throw Error('Use an official forum URL, valid date and impact category');
+ const patches=state?.patches||[];if(patches.length>=200)throw Error('Maximum 200 review entries');
+ if(patches.some(x=>x.version===version&&x.source===source&&x.summary===summary&&x.category===category))throw Error('Duplicate patch entry');
+ return {...state,currentVersion:state?.currentVersion??null,patches:[...patches,{id:Math.max(0,...patches.map(x=>x.id))+1,version,source,summary,date,category,status:'pending',commit:null,verification:null}]};
+}
+function reviewPatch(state,id,status,commit,verification){
+ if(!['pending','implemented','verified'].includes(status))throw Error('Unknown review status');
+ const p=state.patches.find(x=>x.id===id);if(!p)throw Error('Unknown review entry');
+ if(status!=='pending'&&!/^[a-f0-9]{7,40}$/i.test(commit||''))throw Error('Record the implementation commit SHA');
+ if(status==='verified')verification=clean(verification,1000);else verification=null;
+ return {...state,patches:state.patches.map(x=>x.id===id?{...x,status,commit:status==='pending'?null:commit,verification}:x)};
+}
+function versionReview(state,version){const active=state?.currentVersion??null,pending=(state?.patches||[]).filter(x=>x.status!=='verified');return {active,status:!active||!version?'unknown':active===version?'current':'historical',pending:pending.length,combatPending:pending.some(x=>['combat','species','unknown'].includes(x.category))};}
+function setVersion(state,version){return {...state,currentVersion:clean(version)}}
+const fields={species:['name','stats','types','abilities','moves','evolutions','forms','locations','held_items','obtainable','tiers','yields','egg_groups','gender_ratio'],moves:['name','type','base_power','base_pp','base_accuracy','skill_damage_type','priority','desc'],items:['name','desc','region_id','icon_id']};
+function canonical(x){if(x===undefined)return null;if(Array.isArray(x))return x.map(canonical);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));return x}
+function snapshot(version,data){
+ const records={};for(const [kind,keys] of Object.entries(fields)){const input=data[kind];if(!Array.isArray(input)||input.length===0||input.length>50000)throw Error('Import complete species, moves and items reference tables first');
+  const seen=new Set();records[kind]=input.map(x=>{if(!Number.isInteger(x.id)||x.id<0||seen.has(x.id))throw Error('Duplicate or invalid reference ID');seen.add(x.id);return {id:x.id,fields:Object.fromEntries(keys.filter(k=>Object.hasOwn(x,k)).map(k=>[k,canonical(x[k])]))}}).sort((a,b)=>a.id-b.id)}
+ return {schema:1,version:clean(version),records};
+}
+function diff(old,next){
+ if(old?.schema!==1||next?.schema!==1||typeof old.version!=='string'||typeof next.version!=='string')throw Error('Invalid reference baseline');
+ const changes=[];for(const [kind,keys] of Object.entries(fields)){const index=s=>{const rows=s.records?.[kind];if(!Array.isArray(rows)||rows.length===0||rows.length>50000)throw Error('Invalid reference table');const m=new Map();for(const r of rows){if(!Number.isInteger(r.id)||r.id<0||m.has(r.id)||!r.fields||typeof r.fields!=='object')throw Error('Invalid baseline record');m.set(r.id,r.fields)}return m};
+  const before=index(old),after=index(next);for(const id of new Set([...before.keys(),...after.keys()])){const a=before.get(id),b=after.get(id);if(!a||!b){changes.push({kind,id,name:(a||b).name??null,change:a?'removed':'added',fields:[]});continue}const changed=keys.filter(k=>JSON.stringify(canonical(a[k]))!==JSON.stringify(canonical(b[k]))||Object.hasOwn(a,k)!==Object.hasOwn(b,k));if(changed.length)changes.push({kind,id,name:b.name??a.name??null,change:'modified',fields:changed})}}
+ return {before:old.version,after:next.version,changes,notice:'Selected official export fields only; absence of differences does not prove game mechanics unchanged. Array reordering may be reported. No reference or player data automatically overwritten.'};
+}
+return {areas,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=V5PatchReview;
