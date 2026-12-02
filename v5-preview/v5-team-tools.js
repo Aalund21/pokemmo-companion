@@ -76,7 +76,7 @@ function ownedPartySwaps(records,species,moves,{cap=null,consumedIds=[],reserved
  }
  if(party.length>6)throw Error('Imported party has more than six unique Pokémon; refresh the snapshot');
  const evaluate=team=>{
-  const active=team.filter(p=>!p.aboveCap),unknown=active.filter(p=>!p.types.length).length;
+  const active=team.filter(p=>!p.aboveCap&&Number.isInteger(p.level)&&p.level>=1&&p.level<=100),unknown=active.filter(p=>!p.types.length).length;
   const gaps=D.types.filter(t=>active.some(p=>p.types.length&&D.match(t,p.types)>1)&&!active.some(p=>p.types.length&&D.match(t,p.types)<1));
   const noNeutral=D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>=1)));
   const noSuper=D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>1)));
