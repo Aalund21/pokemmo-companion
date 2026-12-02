@@ -165,3 +165,26 @@ test('daily historical prices maintain separate buy and sale buckets, omit empty
  const q=A.priceTrend([r,{...r,quantity:3,total:600},{...r,side:'sell',total:500},{...r,at:now-40*day},{...r,at:now+day},{...r,subjectId:2},{...r,source:'reviewed-production'}],1,30,now);
  assert.equal(q.length,2);assert.equal(q[0].weighted,160);assert.equal(q[0].count,2);assert.equal(q[1].weighted,250);
 });
+
+test('material reservations share finite purchase quantities with sales and remain within declared batch cost',()=>{
+ const now=Date.UTC(2026,0,10),b={source:'reviewed-local-gtl-log',kind:'item',side:'buy',key:'b',subjectId:1,name:'Seed',priceComparable:true,quantity:10,total:100,fee:0,at:now-9000},s={...b,key:'s',side:'sell',quantity:7,total:140,at:now-1000};
+ const lot={key:'production:a',kind:'farm',subjectId:2,name:'Berry',quantity:10,at:now-5000,reference:'Batch A',costs:{materials:50,tools:0,fees:0,other:0},confirmed:true},rows=[b,s];
+ const next=A.addMaterialLink(rows,[],[lot],{batch:lot.key,buy:'b',qty:4,confirmed:true},now);
+ const q=A.tradeLots(rows,[],now,next);assert.equal(q.materialRows[0].cost,40);assert.equal(q.buys.find(x=>x.trade.key==='b').remaining,6);
+ assert.throws(()=>A.addTradeLink(rows,[],{buy:'b',sell:'s',qty:7,confirmed:true},now,next));
+ assert.throws(()=>A.addMaterialLink(rows,[],[lot],{batch:lot.key,buy:'b',qty:6,confirmed:true},now));
+ assert.throws(()=>A.addMaterialLink([{...b,fee:null},s],[],[lot],{batch:lot.key,buy:'b',qty:4,confirmed:true},now));
+ assert.equal(lot.inputs,undefined);
+});
+test('breeding sale assignments require completed exact offspring, additional cost and unchanged project evidence',()=>{
+ const opt={stepProgress:p=>({complete:p.complete}),projectCosts:p=>({actualCash:p.cash,blocked:false,pendingIntermediateEvolutions:0})},p={id:'p',complete:true,cash:500,targetId:25,completedSteps:[{stepId:'root',at:1000,cash:500,offspring:{id:'mon1',speciesId:25}}]},s={source:'reviewed-local-gtl-log',kind:'pokemon',side:'sell',key:'s',quantity:1,subjectId:25,total:2000,fee:100,at:2000};
+ const f={sale:'s',projectId:'p',extraCost:'200',confirmed:true},links=A.linkBreedingSale([s],[p],[],f,opt);
+ assert.equal(A.breedingSaleReview([s],[p],links,opt).knownProfit,1200);
+ assert.equal(A.breedingSaleReview([{...s,fee:null}],[p],links,opt).rows[0].profit,null);
+ assert.equal(A.breedingSaleReview([s],[{...p,completedSteps:[{...p.completedSteps[0],cash:501}],cash:501}],links,opt).rows[0].profit,null);
+ assert.throws(()=>A.linkBreedingSale([s],[{...p,complete:false}],[],f,opt));
+ assert.throws(()=>A.linkBreedingSale([s],[p],links,f,opt));
+ assert.throws(()=>A.linkBreedingSale([{...s,subjectId:26}],[p],[],f,opt));
+ assert.throws(()=>A.linkBreedingSale([s],[p],[],{...f,extraCost:''},opt));
+ assert.throws(()=>A.breedingSaleBasis({...p,targetId:26},opt));
+});
