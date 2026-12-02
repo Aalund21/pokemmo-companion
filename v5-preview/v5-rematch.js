@@ -145,12 +145,12 @@ function recommendRun(activities,records,completedRegions,runs,options={},now=Da
  for(const a of activities){if(!eligible.includes(a.id)||region&&a.region!==region||type&&kind(a.id)!==type||unique.has(a.id))continue;unique.set(a.id,a)}
  const key=a=>a.location?JSON.stringify([a.region,String(a.location).trim().toLowerCase()]):JSON.stringify([a.region,'unknown',a.id]);
  const unobserved=[...unique.values()].filter(a=>!samples.has(a.id)).map(a=>a.id),remaining=[...unique.values()].filter(a=>samples.has(a.id)),hyp={...records},rows=[];
- let elapsed=reserve,gross=0,current=startLocation&&region?JSON.stringify([region,startLocation.trim().toLowerCase()]):null;
+ let elapsed=0,gross=0,current=startLocation&&region?JSON.stringify([region,startLocation.trim().toLowerCase()]):null;
  while(rows.length<limit){
   const candidates=[];
   for(const a of remaining){
    const z=samples.get(a.id),area=key(a),travel=current===area?0:change,finish=elapsed+travel+z.meanMinutes;
-   if(!(z.meanMinutes>0)||finish>budget)continue;
+   if(!(z.meanMinutes>0)||finish+reserve>budget)continue;
    // Require readiness at the estimated start, not the finish; simulated wins only unlock subsequent battles.
    const state=evaluate(a,hyp,eligible,completedRegions,now+(elapsed+travel)*60000);
    if(!state.ready)continue;
@@ -163,7 +163,7 @@ function recommendRun(activities,records,completedRegions,runs,options={},now=Da
   rows.push({id:x.a.id,name:x.a.name,region:x.a.region,location:x.a.location||null,samples:x.z.samples,gross:x.z.meanGross,battleMinutes:x.z.meanMinutes,travelMinutes:x.travel,finishMinutes:elapsed});
   remaining.splice(remaining.findIndex(a=>a.id===x.a.id),1);
  }
- return {rows,unobserved,considered:unique.size,unselected:remaining.length,gross,elapsed:rows.length?elapsed:null,net:rows.length?gross-cost:null,perHour:rows.length?(gross-cost)*60/elapsed:null,cycleSufficient:rows.length>=6,notice:'Greedy proposal using same-bonus observations and entered overhead; actual access, travel and battle outcomes are not verified.'};
+ return {rows,unobserved,considered:unique.size,unselected:remaining.length,gross,elapsed:rows.length?elapsed+reserve:null,net:rows.length?gross-cost:null,perHour:rows.length?(gross-cost)*60/(elapsed+reserve):null,cycleSufficient:rows.length>=6,notice:'Greedy proposal using same-bonus observations and entered overhead; actual access, travel and battle outcomes are not verified.'};
 }
 function compareRunBonuses(ids,runs,settings){
  const modes=['none','amulet','other','mixed'];
