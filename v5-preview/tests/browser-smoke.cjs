@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {createServer}=require('../beta-server.cjs');
 const server=createServer();
+// The route index and related-area panels can intentionally link to the same area.
+const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
 // All terrain below is invented solely for the test, not a PokeMMO map.
 async function atlasWorkflow(page){
  const form=k=>page.locator('form[data-atlas-form="'+k+'"]');
@@ -89,14 +91,15 @@ async function atlasWorkflow(page){
  await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.waitForFunction(()=>document.querySelector('#content').textContent.includes('None imported.'));
  assert.equal((await rows()).length,0);
- await page.evaluate(()=>go('Adventure','Route library'));await page.locator('[data-library-route="unova:nacrene-city"]').click();
- assert.ok((await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').evaluateAll(xs=>xs.map(x=>x.checked))).every(x=>!x),'Both mirrored item controls are cleared');
+ await page.evaluate(()=>go('Adventure','Route library'));await indexOpen(page,'unova:nacrene-city').click();
+ const cleared=await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').evaluateAll(xs=>xs.map(x=>x.checked));
+ assert.ok(cleared.length>1&&cleared.every(x=>!x),'Both mirrored item controls exist and are cleared');
  await page.locator('#profile').selectOption('Trainer 1');await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.locator('#v5-map-image').waitFor();assert.equal((await rows()).length,1);
 }
 async function trainerWorkflow(page){
  await page.evaluate(()=>go('Adventure','Route library'));
- await page.locator('[data-library-route="johto:route-30"]').click();
+ await indexOpen(page,'johto:route-30').click();
  const focus=mode=>page.locator('[data-library-focus="'+mode+'"]');
  const progressBefore=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
  await focus('battle').click();
@@ -320,12 +323,13 @@ async function pokemonWorkflow(page){
  }catch(err){throw Error(m+' / '+s+': '+err.message)}
  }
  await page.evaluate(()=>go('Adventure','Route library'));
- await page.locator('[data-library-route="unova:nacrene-city"]').click();
+ await indexOpen(page,'unova:nacrene-city').click();
  const seedControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]'),waterControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]');
  const a=seedControls.filter({visible:true}).first(),b=waterControls.filter({visible:true}).first();
  await a.check();
  assert.equal(await a.isChecked(),true);
- assert.ok((await seedControls.evaluateAll(xs=>xs.map(x=>x.checked))).every(Boolean),'Mirrored item controls agree');
+ const checked=await seedControls.evaluateAll(xs=>xs.map(x=>x.checked));
+ assert.ok(checked.length>1&&checked.every(Boolean),'Both mirrored item controls exist and agree');
  page.once('dialog',d=>d.accept());
  await b.click();
  assert.equal(await b.isChecked(),false);
@@ -336,7 +340,7 @@ async function pokemonWorkflow(page){
  await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>sub),'Route library');
  await page.evaluate(()=>go('Adventure','Route library'));
- await page.locator('[data-library-route="unova:nacrene-city"]').click();
+ await indexOpen(page,'unova:nacrene-city').click();
  assert.equal(await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').filter({visible:true}).first().isChecked(),true);
  await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.waitForTimeout(500);
@@ -346,9 +350,16 @@ async function pokemonWorkflow(page){
  await farmingWorkflow(page);
  await pokemonWorkflow(page);
  await page.evaluate(()=>go('Settings','Offline log review'));
- await page.locator('#v5-log-file').setInputFiles({name:'synthetic.log',mimeType:'text/plain',buffer:Buffer.from('Trainer defeated\nwhisper: Alpha private\nBerry watered')});
- await page.waitForFunction(()=>document.querySelector('#v5-log-status')?.textContent.includes('2 keyword candidates'));
- assert.ok(!(await page.locator('#content').innerText()).includes('Alpha private'));
+ const logFixture={name:'synthetic.log',mimeType:'text/plain',buffer:Buffer.from('[Battle] Trainer defeated!\n[Whisper] Alpha private\n[Global] Alpha public\n[System] Berry watered\n[Battle] Incomplete')};
+ page.once('dialog',d=>d.dismiss());
+ await page.locator('#v5-log-file').setInputFiles(logFixture);
+ await page.waitForFunction(()=>document.querySelector('#v5-log-status')?.textContent.includes('No selected log'));
+ page.once('dialog',d=>d.accept());
+ await page.locator('#v5-log-file').setInputFiles(logFixture);
+ await page.waitForFunction(()=>document.querySelector('#v5-log-status')?.textContent.includes('2 channel candidates'));
+ const logPreview=await page.locator('#content').textContent();
+ assert.match(logPreview,/unfinished final line ignored/);
+ assert.doesNotMatch(logPreview,/Alpha private|Alpha public|\[Battle\] Incomplete/);
  await page.locator('#v5-log-event [name="label"]').fill('Synthetic reviewed event');
  await page.locator('#v5-log-event [name="at"]').fill('2020-01-01T12:00');
  await page.locator('#v5-log-event button').click();
