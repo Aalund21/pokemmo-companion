@@ -47,3 +47,10 @@ test('release reviews require complete version-matched verification and preserve
  const updated=A.setVersion(saved,'build-hotfix-2');assert.equal(A.releaseStatus(updated).compatible,false);assert.equal(A.selectReviewedRelease(updated,1).currentVersion,'build-hotfix-2');assert.throws(()=>A.selectReviewedRelease(updated,99));
  const unknown=A.addPatch(saved,{...A.initialChanges[0],version:'other',category:'unknown'});assert.equal(A.releasePlan(unknown,unknown.currentVersion).categories.length,Object.keys(A.areas).length);
 });
+
+test('static regression selection follows transitive requires and preserves full-suite requirement',()=>{
+ const sources={'v5-core.js':'module.exports={}', 'v5-team.js':"const C=require('./v5-core.js')", 'v5-cycle.js':"require('./v5-team.js'); require('./v5-cycle.js')",'tests/team.test.cjs':"require('../v5-team.js')",'tests/cycle.test.cjs':"require('../v5-cycle.js')",'tests/patch-review.test.cjs':'','tests/unrelated.test.cjs':'','v5-orphan.js':''};
+ const q=A.regressionCandidates({files:['v5-core.js','v5-orphan.js']},sources);
+ assert.deepEqual(q.selected,['tests/cycle.test.cjs','tests/patch-review.test.cjs','tests/team.test.cjs']);assert.deepEqual(q.unmatched,['v5-orphan.js']);assert.equal(q.fullSuiteRequired,true);
+ assert.throws(()=>A.regressionCandidates({files:['../bad.js']},sources));
+});
