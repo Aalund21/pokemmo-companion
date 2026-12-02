@@ -502,5 +502,49 @@ function reviewRunPayout(victory,payout,input,existing,refs,now=Date.now()){
  return {...q,run,payouts:[...payouts,{key,victory:review.key,runId:run.id,amount:payout.amount,paidAt,source:'reviewed-local-log'}]};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout};
+
+// Reviewed arrivals are historical area observations, not coordinates or proof of
+// traversing any particular entrance, route, HM gate, or story milestone.
+function reviewArrival(candidate,input,routes,history,now=Date.now()){
+ if(candidate?.kind!=='explicit-area-candidate'||input.confirmed!==true||!safeLabel(candidate.name))throw Error('Confirm your actual arrival');
+ const at=Date.parse(input.at),hits=explicitAreaCandidates(candidate,routes,input.region||'').filter(x=>x.id===input.routeId);
+ if(!Number.isFinite(at)||at<=0||at>now||hits.length!==1)throw Error('Choose exact area and actual arrival time');
+ const h=hits[0],key=JSON.stringify([h.id,at]);
+ if(history.some(x=>x.key===key))return {history,duplicate:true};
+ if(history.some(x=>x.at===at&&x.routeId!==h.id))throw Error('Conflicting arrivals at the same time; review existing evidence');
+ if(history.length>=2000)throw Error('Reviewed arrival history limit reached');
+ return {history:[...history,{key,routeId:h.id,region:h.region,name:h.name,at,source:'reviewed-local-log'}].sort((a,b)=>a.at-b.at),duplicate:false};
+}
+function latestArrival(history,routes){
+ const x=(history||[]).slice().sort((a,b)=>b.at-a.at)[0];
+ if(!x)return null;
+ const matches=routes.filter(r=>r.id===x.routeId&&labelKey(r.name)===labelKey(x.name)&&labelKey(r.region)===labelKey(x.region));
+ return matches.length===1?{...x,available:true}:{...x,available:false};
+}
+function logEvolution(row){
+ if(row?.channel!=='system'||!safeLabel(row.text,2000))return null;
+ const m=/^Your (.{1,100}?) evolved into (.{1,100}?)[!.]$/iu.exec(row.text.trim());
+ if(!m||!safeLabel(m[1])||!safeLabel(m[2]))return null;
+ return {kind:'evolution',from:m[1].trim(),to:m[2].trim(),line:row.line,printedTime:row.printedTime??null};
+}
+function evolutionCandidate(candidate,species){
+ if(candidate?.kind!=='evolution')return null;
+ const a=species.filter(x=>labelKey(x.name)===labelKey(candidate.from)),b=species.filter(x=>labelKey(x.name)===labelKey(candidate.to));
+ if(a.length!==1||b.length!==1||a[0].id===b[0].id||!Number.isSafeInteger(a[0].id)||!Number.isSafeInteger(b[0].id)||a[0].id<1||a[0].id>649||b[0].id<1||b[0].id>649)return null;
+ if(!(a[0].evolutions||[]).some(e=>e.id===b[0].id))return null;
+ return {from:a[0].id,to:b[0].id,fromName:a[0].name,toName:b[0].name};
+}
+function reviewEvolution(candidate,input,species,names,existing,personal,now=Date.now()){
+ const hit=evolutionCandidate(candidate,species),at=Date.parse(input.at);
+ if(!hit||input.confirmed!==true||!Number.isFinite(at)||at<=0||at>now||labelKey(names[hit.from-1])!==labelKey(hit.fromName)||labelKey(names[hit.to-1])!==labelKey(hit.toName))throw Error('Confirm actual personal evolution and exact referenced species');
+ const key=JSON.stringify([hit.from,hit.to,at]),events=existing.events||[];
+ if(events.some(x=>x.key===key))return {...existing,duplicate:true};
+ if(events.length>=2000)throw Error('Evolution log review limit reached');
+ // No inferred OT credit, shiny, alpha, inventory identity or breeding completion.
+ const q=personal.dex(existing.dex||{},existing.history||[],names,{kind:'evolution',species:hit.to,at,confirmed:true,ot:input.ot===true,shiny:false,alpha:false},now);
+ if(!q.applied)throw Error('Evolution already recorded in personal history');
+ return {dex:q.dex,history:q.history,events:[...events,{key,...hit,at,ot:input.ot===true,source:'reviewed-local-log'}],duplicate:false};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution};
 });
