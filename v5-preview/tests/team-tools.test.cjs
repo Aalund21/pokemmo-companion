@@ -219,3 +219,19 @@ test('league ability review separates confirmed individual abilities and hypothe
  assert.equal(A.leagueAbilityReview(team,records,species,moves,{startStage:1}).rows[0].matchups.length,0);
  assert.throws(()=>A.leagueAbilityReview(team,records,species,moves,{startStage:2}));
 });
+
+test('offensive ability reference preserves move conditions and exposes Scrappy dual typing and Mold Breaker uncertainty',()=>{
+ const assert=require('node:assert/strict'),moves=[{id:1,name:'Low',type:'NORMAL',skill_damage_type:'Physical',base_power:60},{id:2,name:'High',type:'FIGHTING',skill_damage_type:'Physical',base_power:61},{id:3,name:'Surf',type:'WATER',skill_damage_type:'Special',base_power:90}];
+ assert.deepEqual(A.abilityOffense(['NORMAL'],'Technician',moves).map(x=>x.id),[1]);
+ assert.equal(A.abilityOffense(['NORMAL'],'Adaptability',moves)[0].effects[0].to,2);
+ assert.equal(A.abilityOffense(['NORMAL'],'Huge Power',moves).length,2);
+ assert.equal(A.abilityOffense(['NORMAL'],'Hustle',moves)[0].effects[1].to,0.8);
+ assert.equal(A.abilityOffense(['WATER'],'Torrent',moves)[0].effects[0].condition,'HP at or below one third of maximum');
+ assert.equal(A.abilityDefense(['WATER'],'Storm Drain').rows.find(x=>x.type==='WATER').conditional,0);
+ const species=[{id:1,name:'A',types:['NORMAL'],abilities:[{name:'Scrappy'}]},{id:2,name:'B',types:['WATER'],abilities:[{name:'Mold Breaker'}]},{id:3,name:'Ghost steel',types:['GHOST','STEEL'],abilities:[]},{id:4,name:'Water foe',types:['WATER'],abilities:[{name:'Water Absorb'}]}],records=[{object_id:'a',species_id:1,ability_name:'Scrappy',moves:[{move_id:1},{move_id:2}]},{object_id:'b',species_id:2,ability_name:'Mold Breaker',moves:[{move_id:3}]}],team={members:[{id:'a',name:'A'},{id:'b',name:'B'}],battles:[{name:'First',rows:[{name:'Ghost steel',options:[]},{name:'Water foe',options:[{id:'b',move:{id:3,type:0.5}}]}]}]};
+ const q=A.leagueAbilityReview(team,records,species,moves);
+ assert.deepEqual(q.rows[0].matchups[0].exceptions.map(x=>x.conditional),[0.5,2]);
+ assert.equal(q.rows[1].matchups[0].risks[0].potentialBypass,true);
+ const unknown=A.leagueAbilityReview(team,[{...records[0],ability_name:null},records[1]],species,moves);
+ assert.equal(unknown.rows[0].offense.length,0);assert.equal(unknown.rows[0].matchups.length,0);
+});
