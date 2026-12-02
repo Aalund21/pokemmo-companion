@@ -38,3 +38,19 @@ test('ability identity is separate from suppression, restoration and replacement
  assert.equal(A.reconstruct([...rows.slice(0,2),action(3,'ability-replace','Levitate',{previousValue:'Blaze'})],scope).issues.length,1);
  const switched=A.reconstruct([...rows,make(5,'switch',{label:'Dragonite'})],scope);assert.equal(switched.state.player.abilitySuppression,null);assert.equal(switched.state.player.lastAbilityEvent,null);
 });
+
+test('reviewed duration checkpoints and extensions flag overdue effects without inferring expiry',()=>{
+ const reflect=(seconds,turn,mode,end)=>make(seconds,'effect',{turn,effect:'reflect',value:'active',durationMode:mode,firstInactiveTurn:end,note:'reviewed duration evidence'});
+ const clock=(seconds,turn)=>make(seconds,'turn',{side:'field',turn,note:'reviewed turn checkpoint'});
+ const rows=[reflect(1,2,'set',7),reflect(2,3,'extend',10),clock(3,9),clock(4,10)];
+ const q=A.reconstruct(rows,scope);assert.equal(q.issues.length,0);assert.equal(q.state.sideEffects.player.reflect.value,'active');assert.equal(q.timing[0].overdue,true);assert.equal(q.timing[0].turnsUntilExpectedInactive,0);
+ const early=A.reconstruct(rows,{...scope,until:3});assert.equal(early.timing[0].overdue,false);assert.equal(early.timing[0].turnsUntilExpectedInactive,1);
+ const expired=A.reconstruct([...rows,make(5,'effect',{turn:10,effect:'reflect',value:'inactive'})],scope);assert.equal(expired.timing.length,0);assert.equal(expired.state.sideEffects.player.reflect.value,'inactive');
+ assert.equal(A.reconstruct([reflect(1,2,'set',7),reflect(2,3,'extend',6)],scope).issues.length,1);
+ assert.equal(A.reconstruct([reflect(1,2,'set',7),reflect(2,7,'extend',9)],scope).issues.length,1);
+ assert.equal(A.reconstruct([reflect(1,2,'extend',7)],scope).issues.length,1);
+ assert.throws(()=>reflect(1,2,'set',2));assert.throws(()=>make(1,'turn',{side:'field',turn:2}));
+ const gap=A.reconstruct([reflect(1,2,'set',7),make(2,'gap',{turn:3})],scope);assert.equal(gap.timing.length,0);
+ const weather=make(1,'weather',{side:'field',value:'rain',turn:2,durationMode:'set',firstInactiveTurn:7,note:'reviewed rain duration'});
+ assert.equal(A.reconstruct([weather,clock(2,7)],scope).timing[0].overdue,true);
+});
