@@ -14,3 +14,33 @@ test('incremental parser retains partial lines, handles split CRLF and discards 
  q=A.streamChunk(q.state,'\n[System] '+ 'x'.repeat(2100));assert.equal(q.rows.length,1);assert.equal(q.rows[0].line,1);assert.equal(q.state.discard,true);
  q=A.streamChunk(q.state,'[Battle] Trainer defeated\n[System] Berry watered\n');assert.equal(q.rows.length,1);assert.equal(q.rows[0].line,3);
 });
+
+test('file identities are isolated by account and folder, new files require confirmation, and rotation stops old cursors',()=>{
+ const a={id:'disk:1',name:'Élodie 🐉.log',size:100,modified:10},b={id:'disk:2',name:'Élodie 🐉.log',size:25,modified:20};
+ const claims=A.claimFile({},'account-A','folder-A',a,true);
+ assert.equal(A.discoverFiles('account-B','folder-B',[a,b],claims).length,1);
+ assert.equal(A.discoverFiles('account-A','folder-A',[a,b],claims)[1].status,'New identity — approval required');
+ assert.throws(()=>A.claimFile(claims,'account-B','folder-B',a,true));
+ assert.throws(()=>A.claimFile(claims,'account-A','folder-A',b,false));
+ assert.equal(A.readPlan('account-A','folder-A',a,claims).offset,100);
+ assert.equal(A.readPlan('account-B','folder-B',a,claims).read,false);
+ const cursor={account:'account-A',folder:'folder-A',id:a.id,offset:100,modified:10};
+ assert.equal(A.readPlan('account-A','folder-A',{...a,size:110,modified:11},claims,cursor).read,true);
+ assert.equal(A.readPlan('account-A','folder-A',{...a,size:50,modified:11},claims,cursor).read,false);
+ assert.equal(A.readPlan('account-A','folder-A',b,claims,cursor).read,false);
+ assert.equal(A.readPlan('account-A','folder-A',{...a,modified:11},claims,cursor).read,false);
+ assert.equal(A.discoverFiles('account-A','folder-A',[{...a,name:'../other.log'}],claims).length,0);
+});
+test('UTF-8/UTF-16 decoding and incremental Unicode tolerate split code points but reject malformed bytes',()=>{
+ const str='[Battle] Élodie’s 🐉 used Thunderbolt!\n',bytes=new TextEncoder().encode(str);
+ const stream=A.byteStream(),index=bytes.findIndex(x=>x===0xf0)+2;
+ assert.equal(stream.push(bytes.slice(0,index)).rows.length,0);
+ const q=stream.push(bytes.slice(index));assert.equal(q.rows.length,1);assert.ok(q.rows[0].text.includes('🐉'));
+ stream.close();assert.ok(stream.push(bytes).error);
+ const malformed=A.byteStream();assert.ok(malformed.push(Uint8Array.of(255,255)).error);assert.equal(malformed.push(bytes).rows.length,0);
+ assert.equal(A.snapshotText(bytes).text,str);
+ assert.equal(A.snapshotText(Uint8Array.of(255,254,65,0)).text,'A');
+ assert.ok(A.snapshotText(Uint8Array.of(0xff,0xff)).error);
+ assert.equal(A.channelCandidate('[Battle] Trainer defeated\u202e!'),null);
+ assert.throws(()=>A.append([],{kind:'battle',label:'bad\u0000label',at:'2020-01-01T00:00:00Z'}));
+});
