@@ -23,10 +23,10 @@ function npcAppearance(r,t){const k=npcKey(r,t),m=npcLinks()[k];return details('
 document.addEventListener('submit',async e=>{if(!e.target.dataset.npcArt)return;e.preventDefault();const owner=state.current,f=formData(e.target);try{const [rid,tid]=JSON.parse(f.key),r=V5Routes.find(x=>x.id===rid),t=r?.trainers.find(x=>x.id===tid),paths=await read(s=>s.getAllKeys());if(owner!==state.current||!e.target.isConnected)return;const m=A.npcSpriteLink(r,t,f.path,paths,f.evidence,f.confirmed===true);npcLinks()[npcKey(r,t)]=m;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-remove]');if(!b)return;delete npcLinks()[b.dataset.npcArtRemove];save();rerender()});
 
-async function recordingCandidates(kind,route,query,trainerId=''){
+async function recordingCandidates(kind,route,query,trainerId='',starter=''){
  const owner=state.current,paths=await read(s=>s.getAllKeys());if(owner!==state.current)throw Error('Profile changed');
  const species=v5Data('species')||[],items=v5Data('items')||[],assignment=V5Locations.encounterAssignments(V5Routes,species,V().drafts.areaEncounterLinksV5||[]),local=V5Locations.areaCollection(route,species,p().dex||{},V().routeChecksV5||{},V5RouteTools,assignment).pokemon;
- return A.recordingCandidates({kind,route,species,items,localPokemon:local,npcLinks:npcLinks(),artLinks:links(),paths,query,trainerId});
+ return A.recordingCandidates({kind,route,species,items,localPokemon:local,npcLinks:npcLinks(),artLinks:links(),paths,query,trainerId,starter});
 }
 const layouts=()=>V().drafts.spriteSheetLayoutsV5??={};
 async function withSprite(path,fn){
