@@ -1,0 +1,9 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{createHash}=require('node:crypto'),L=require('../v5-preview/v5-private-atlas-link.js');
+const hash=async b=>createHash('sha256').update(b).digest('hex');
+async function fixture(){
+ const bytes=new Uint8Array([1,2,3]),blob=new Blob([bytes]),panel={region:'Kanto',area:'Test',file:'test.pdf',page:1,object:2,label:'1F',width:32,height:32,bytes,sha256:await hash(bytes),grid:{x:8,y:0,size:16,cols:1,rows:1,labels:['floor graphic']},landmarks:[{x:8,y:16,kind:'ladder'}]};
+ const ref={...panel,routeId:'kanto:test',key:'exact-key'},map={id:'m',owner:'A',region:'Kanto',title:'Test',width:32,height:32,blob,visualReference:{...ref,confirmed:true}};
+ return {panel,ref,map,data:{navigationVerified:false,panels:[panel]}};
+}
+test('exact identity plan excludes ambiguous refs and other profiles',async()=>{const {data,ref,map}=await fixture();assert.equal(L.plan(data,[ref],[],'A')[0].status,'Ready to import');assert.equal(L.plan(data,[ref],[map],'B')[0].status,'Ready to import');assert.equal(L.plan(data,[ref,ref],[],'A')[0].status,'Ambiguous reference');assert.equal(L.plan(data,[{...ref,object:3}],[],'A')[0].status,'No exact reference');assert.equal(L.plan(data,[ref],[{...map,visualReference:{...map.visualReference,object:3}}],'A')[0].status,'Conflicting atlas record')});
+test('existing map overlay requires exact checksum and current blob identity',async()=>{const {data,ref,map,panel}=await fixture();const row=L.plan(data,[ref],[map],'A')[0],binding=await L.bind(row,map.blob,hash);assert.equal(L.current(binding,map),panel);const wrong={...map,blob:new Blob([new Uint8Array([3,2,1])])};assert.equal(L.current(binding,wrong),null);await assert.rejects(L.bind(L.plan(data,[ref],[wrong],'A')[0],wrong.blob,hash),/checksum/);assert.deepEqual(L.overlay(panel).map(x=>[x.type,x.x,x.y]),[['rect',250,0],['point',250,500]])});

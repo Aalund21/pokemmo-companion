@@ -11,3 +11,6 @@ The 154-panel initial visual review was completed separately from GitHub. Origin
 - Next: exact source matching to atlas records, reviewed calibration and object promotion, then verified navigation. No main branch changes or Railway deployment.
 
 Browser storage is device/origin-specific, not a cloud backup. Local profile scopes prevent accidental cross-profile mixing, not access by another person with the same browser. Keep the original private archive and JSON independently.
+
+## Atlas integration
+Open the private viewer from the intended trainer and save the JSON. In Map atlas → Private reconstruction integration, load the saved reconstruction. Exact regional/source file/page/object/dimension matches can be selected for an atomic local base-map import. Existing maps are never overwritten. On an existing map, use Private reconstruction candidates → Check image and show candidate overlay; checksum mismatch blocks association. The overlay is a separate display layer and does not create tile terrain, portals or verified markers. The review is reloaded explicitly after reopening the atlas; the original source maps remain in its local IndexedDB. Keep the independent backup because large atlas image collections can exceed the existing encrypted-atlas export limit.
