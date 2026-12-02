@@ -199,16 +199,35 @@ function leagueAbilityReview(team,records,species,moves,{startStage=0}={}){
  });
  return {rows,source:abilityReference,notice:'Conditional reference only. An imported ability must also match the species export to show its type-defense effect. Opponent abilities are species possibilities, not actual trainer abilities. Type-based damage and rankings remain unchanged. Offensive factors and ability bypass are reference scenarios only, not applied to damage, rankings or resource use. Ability suppression, grounding, variable-power moves, current battle conditions, and other exceptions require verification.'};
 }
+// Standard stage arithmetic; inputs represent net stages, not a sequence of automatically executed moves.
+function battleStageMultiplier(stage,accuracy=false){
+ if(!Number.isInteger(stage)||stage< -6||stage>6)throw Error('Stat stage must be an integer from -6 to +6');
+ const base=accuracy?3:2;return stage>=0?(base+stage)/base:base/(base-stage);
+}
 // Approximate single-hit comparison, explicitly separate from the league resource scenario.
-function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='none',status='clear',lowHP=false,heldItem='',opponentAbility='',useAbility=false}={}){
+function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='none',status='clear',lowHP=false,heldItem='',opponentAbility='',useAbility=false,attackStage=0,defenseStage=0,accuracyStage=0,evasionStage=0,critical=false,screen='none',format='singles'}={}){
  if(!mon||mon.species_id!==spec?.id||mon.form_id!==0||!list(mon.moves).some(m=>m.move_id===move?.id)||!['Physical','Special'].includes(move.skill_damage_type)||!D.types.includes(move.type)||!Number.isInteger(power)||power<1||power>1000||!Number.isInteger(level)||level<1||level>100||!['none','sun','rain'].includes(weather)||!['clear','burn','poison','toxic','paralysis','sleep','freeze'].includes(status))throw Error('Confirm a known damaging move, effective power and valid scenario conditions');
+ if(!['none','reflect','light screen','both'].includes(screen)||!['singles','doubles'].includes(format)||typeof critical!=='boolean')throw Error('Invalid critical-hit or screen assumptions');
+ for(const stage of [attackStage,defenseStage,accuracyStage,evasionStage])battleStageMultiplier(stage);
  const physical=move.skill_damage_type==='Physical',own=P.calculatedStats(spec,{level:mon.level,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}).stats,foe=P.calculatedStats(opponent,{level,iv:Array(6).fill(15),ev:Array(6).fill(0),nature:'Hardy'}).stats;
  const raw=typeof mon.ability_name==='string'&&list(spec.abilities).some(x=>norm(x.name)===norm(mon.ability_name))?norm(mon.ability_name):'',a=useAbility===true?raw:'',item=norm(heldItem),defAbility=norm(opponentAbility);
  if(defAbility&&!list(opponent.abilities).some(x=>norm(x.name)===defAbility))throw Error('Choose a species-listed hypothetical opposing ability');
- let attack=own[physical?1:3],effectivePower=power,stab=spec.types.includes(move.type)?1.5:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
+ let attack=own[physical?1:3],defense=foe[physical?2:4],effectivePower=power,stab=spec.types.includes(move.type)?1.5:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
  const factors=[],warnings=[],add=(name,value,where)=>factors.push({name,value,where});
  const attackBoost=(name,f)=>{attack=Math.max(1,Math.floor(attack*f));add(name,f,'offensive stat')},damageBoost=(name,f)=>{modifier*=f;add(name,f,'damage')};
  const baseline=P.damagePreview({level:mon.level,power,attack,defense:foe[physical?2:4],hp:foe[0],stab,type});
+ const appliedAttack=critical?Math.max(0,attackStage):attackStage,appliedDefense=critical?Math.min(0,defenseStage):defenseStage;
+ if(appliedAttack!==attackStage)warnings.push('Critical scenario ignores negative attacking stat stages');
+ if(appliedDefense!==defenseStage)warnings.push('Critical scenario ignores positive defending stat stages');
+ if(appliedAttack!==0)attackBoost('Attacker stat stage '+appliedAttack,battleStageMultiplier(appliedAttack));
+ if(appliedDefense!==0){const f=battleStageMultiplier(appliedDefense);defense=Math.max(1,Math.floor(defense*f));add('Opponent defense stage '+appliedDefense,f,'defensive stat')}
+ const netAccuracy=Math.max(-6,Math.min(6,accuracyStage-evasionStage));
+ if(netAccuracy!==0){const f=battleStageMultiplier(netAccuracy,true);if(accuracy!==null)accuracy*=f;add('Net accuracy stage '+netAccuracy,f,'accuracy')}
+ const screened=screen==='both'||screen===(physical?'reflect':'light screen');
+ if(critical){damageBoost('Critical hit',1.5);if(screened)warnings.push('Critical scenario bypasses the relevant screen')}
+ else if(screened)damageBoost(physical?'Reflect':'Light Screen',format==='singles'?0.5:2/3);
+ if(format==='doubles')warnings.push('Doubles assumes both defenders present for screen reduction; spread damage and targeting are not modeled');
+ if(defAbility==='unaware'||a==='unaware'||defAbility==='simple'||a==='simple'||defAbility==='battle armor'||defAbility==='shell armor'||a==='sniper')warnings.push('Stage/critical-related ability interactions are not modeled; review the assumption');
  if(useAbility&&!raw)warnings.push('Attacker ability missing or mismatched; no ability effect applied');
  if(a==='adaptability'&&stab===1.5){stab=2;add('Adaptability',2,'STAB')}
  if(a==='technician'&&power<=60){effectivePower=Math.floor(power*1.5);add('Technician',1.5,'effective power')}
@@ -232,8 +251,8 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  if(item==='life orb'){damageBoost('Life Orb',1.3);warnings.push('Life Orb recoil not simulated')}
  if(item==='expert belt'&&type>1)damageBoost('Expert Belt',1.2);
  if(item&&!['choice band','choice specs','choice scarf','life orb','expert belt'].includes(item))warnings.push('Held item outside this limited offensive model');
- const estimate=P.damagePreview({level:mon.level,power:effectivePower,attack,defense:foe[physical?2:4],hp:foe[0],stab,type,modifier});
- return {baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; no special moves, critical hits, stat stages, screens, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
+ const estimate=P.damagePreview({level:mon.level,power:effectivePower,attack,defense,hp:foe[0],stab,type,modifier});
+ return {baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
 }
 // Held gear is a review of the imported snapshot, not a combat simulation.
 function leagueHeldReview(team,records,species,moves,items,goals,P,{selected={},stock=[],startStage=0}={}){
@@ -559,6 +578,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
