@@ -151,3 +151,31 @@ test('return queue separates ready, waiting and resolved objectives and does not
  assert.equal(q[0].state,'reference-review');
  assert.throws(()=>C.deferObjective(run,route,species,{},tools,null,{...f,key:key('items','c')},now));
 });
+
+test('sourced mandatory objectives cannot be downgraded, optional stays optional, unknown stays unknown',()=>{
+ const r={id:'johto:route-30',region:'Johto',name:'Route 30',trainers:[{id:'npc:johto:route-30:joey',name:'Joey'}],items:[{id:'mystery-egg',name:'Mystery Egg'}]},run=make('rush');
+ assert.equal(C.objectiveClass(r,'items',r.items[0]),'required');
+ assert.equal(C.objectiveClass(r,'trainers',r.trainers[0]),'unknown');
+ assert.throws(()=>C.classify(run,r,'items','mystery-egg',{status:'optional',confirmed:true,evidence:'Incorrect override'}));
+ assert.equal(C.sourceNotes(r).objectives.length,2);
+ assert.equal(C.objectiveClass({id:'kanto:mt-moon'},'items',{id:'moon-ground'}),'optional');
+});
+test('planning a required fossil alternative allows its path before actual pickup',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'dome',name:'Dome Fossil',choiceGroup:'fossil'},{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=id=>JSON.stringify([r.id,'items',id]),t={...tools,checkpoint:(rs,key)=>{const entry=r.items.find(x=>k(x.id)===key);return entry?{route:r,entry,kind:'items'}:null},completion:(r,kind,x,checks)=>({done:checks[k(x.id)]===true,excluded:r.items.some(y=>y.id!==x.id&&checks[k(y.id)]===true),conflict:false})};
+ let run=make('rush'),q=C.areaObjectives(run,r,{},t,[]);
+ assert.equal(q.selected.length,0);assert.equal(q.unresolved.length,2);
+ run=C.chooseObjective(run,r,{},t,{key:k('dome'),confirmed:true});
+ q=C.areaObjectives(run,r,{},t,[]);
+ assert.equal(q.selected.length,1);assert.equal(q.selected[0].key,k('dome'));assert.equal(q.selected[0].required,true);
+ assert.equal(q.rows.find(x=>x.key===k('helix')).state,'choice-pending');
+ assert.equal(C.progressSummary(run,q,{rows:[]}).done,0);
+ q=C.areaObjectives(run,r,{[k('dome')]:true},t,[]);
+ assert.equal(C.progressSummary(run,q,{rows:[]}).done,1);assert.equal(q.selected.length,0);
+});
+test('unlinked mandatory temporary story capture requires its own confirmation and never counts as a local catch',()=>{
+ const r={id:'unova:n-s-castle',region:'Unova',name:"N's Castle",items:[],trainers:[]},run=make('rush',{catchMode:'area'}),q=C.areaObjectives(run,r,{},tools,[]);
+ assert.equal(q.unresolved.length,1);assert.equal(q.unresolved[0].state,'story-review');
+ assert.throws(()=>C.reviewStory(run,r,{key:q.rows[0].key,at:now,evidence:'Story action',confirmed:false},now));
+ const done=C.reviewStory(run,r,{key:q.rows[0].key,at:now,evidence:'Completed mandatory temporary story catch',confirmed:true},now);
+ assert.equal(C.areaObjectives(done,r,{},tools,[]).unresolved.length,0);assert.equal(done.catches.length,0);
+});
