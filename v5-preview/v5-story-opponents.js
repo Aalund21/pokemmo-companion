@@ -5,12 +5,12 @@ const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ')
 const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 function scope(route,trainer,battle,starter,gameVersion){
  const version=norm(gameVersion),variants=battle?.teamVariants||[];
- if(!route?.id||!trainer?.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
+ if(!route?.id||!trainer?.id||battle?.id!==trainer.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
  if(!Array.isArray(battle.team)||battle.team.length>6)throw Error('Unsupported source roster size');
  const variant=variants.length?variants.find(v=>v.starter===starter):null;
  if(variants.length&&!variant)throw Error('Select the exact starter variant first');
  const source=battle.team.map((t,i)=>({species:variant?variant.species?.[i]??null:t.species??null,level:t.level??null}));
- return {routeId:route.id,trainerId:trainer.id,starter:variant?starter:null,gameVersion:version,source,sourceKey:JSON.stringify([route.source?.revision??route.source?.url??null,trainer.stageUnresolved===true,source])};
+ return {routeId:route.id,trainerId:trainer.id,starter:variant?starter:null,gameVersion:version,source,stageUnresolved:trainer.stageUnresolved===true,sourceKey:JSON.stringify([route.source?.revision??route.source?.url??null,trainer.stageUnresolved===true,source])};
 }
 const key=w=>JSON.stringify([w.routeId,w.trainerId,w.starter,w.gameVersion,w.sourceKey]);
 function capture(w,input,species,moves){
@@ -33,7 +33,7 @@ function roster(w,records,species,moves){
  const hits=matching.filter(r=>r.slot===slot);let reviewed=null;
  if(hits.length>1)issues.push({slot,reason:'Multiple reviewed records for one slot'});
  else if(hits.length===1)try{const r=hits[0],q=capture(w,{...r,confirmed:r.method==='Manually reviewed storyline opponent'},species,moves);if(JSON.stringify(q)!==JSON.stringify(r))throw Error('Review or reference changed');reviewed=r}catch(e){issues.push({slot,reason:e.message})}
- return {slot,source,reviewed,effective:reviewed?{species:reviewed.species,level:reviewed.level}:source,sourceConflict:!!reviewed&&(source.species!==null&&norm(source.species).toLowerCase()!==norm(reviewed.species).toLowerCase()||source.level!==null&&source.level!==reviewed.level),status:reviewed?'Reviewed storyline roster slot':'Source listing only; not independently verified'};
+ return {slot,source,reviewed,effective:reviewed?{species:reviewed.species,level:reviewed.level}:w.stageUnresolved?{species:null,level:null}:source,sourceConflict:!!reviewed&&(source.species!==null&&norm(source.species).toLowerCase()!==norm(reviewed.species).toLowerCase()||source.level!==null&&source.level!==reviewed.level),status:reviewed?'Reviewed storyline roster slot':w.stageUnresolved?'Unassigned source stage; storyline roster unknown':'Source listing only; not independently verified'};
  });
  return {rows,issues,stale:records.filter(r=>r.routeId===w.routeId&&r.trainerId===w.trainerId&&r.starter===w.starter&&r.scopeKey!==key(w)).length,notice:'Reviewed entries are private and patch/variant/source-specific. No unknown opponent data is inferred; conflicting source listings are retained separately.'};
 }
