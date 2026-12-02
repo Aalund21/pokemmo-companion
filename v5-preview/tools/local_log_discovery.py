@@ -1,6 +1,7 @@
 """Local metadata-only log discovery prototype. No log content is read.
 Requires explicit ownership of an account-exclusive directory. No network,
-watch loop, game process access, or automated tracker updates.
+log content reads, game process access, or automated tracker updates.
+The optional foreground discovery loop observes metadata only.
 """
 import argparse
 import json
@@ -9,6 +10,7 @@ from pathlib import Path
 import sqlite3
 import stat
 import sys
+import time
 
 REPARSE = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
 
@@ -136,13 +138,51 @@ def approve(con, account, folder, file_id, confirmed=False):
         con.rollback()
         raise
 
+
+def discovery_changes(previous, current):
+    old = {r["id"]: r for r in previous}
+    new = {r["id"]: r for r in current}
+    result = []
+    for fid, row in new.items():
+        prior = old.get(fid)
+        if prior is None:
+            change = "new-identity"
+        elif prior["name"] != row["name"]:
+            change = "renamed"
+        elif row["size"] < prior["size"]:
+            change = "truncated"
+        elif row["size"] == prior["size"] and row["modified"] != prior["modified"]:
+            change = "rewritten-review"
+        else:
+            continue
+        result.append({"change": change, "file": row})
+    for fid in old.keys() - new.keys():
+        result.append({"change": "no-longer-visible", "id": fid})
+    return result
+
+def watch(con, account, folder, seconds, scans, confirmed=False):
+    if not confirmed:
+        raise ValueError("Confirm the foreground session is for this exclusive account folder.")
+    if not 1 <= seconds <= 60 or not 1 <= scans <= 3600:
+        raise ValueError("Use a polling interval of 1–60 seconds and 1–3600 scans.")
+    previous = []
+    for i in range(scans):
+        # Ownership and directory identity are checked again on every poll.
+        current = discover(con, account, folder)
+        yield discovery_changes(previous, current)
+        previous = current
+        if i + 1 < scans:
+            time.sleep(seconds)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["register", "discover", "approve"])
+    parser.add_argument("action", choices=["register", "discover", "approve", "watch"])
     parser.add_argument("--account", required=True, help="Explicit local game-account identifier; never a password")
     parser.add_argument("--folder", required=True)
     parser.add_argument("--file-id")
     parser.add_argument("--confirm-exclusive", action="store_true")
+    parser.add_argument("--poll-seconds", type=int, default=3)
+    parser.add_argument("--scans", type=int, default=60)
     args = parser.parse_args()
     try:
         with registry() as con:
@@ -151,10 +191,17 @@ def main():
                 result = {"status": "registered-metadata-only"}
             elif args.action == "discover":
                 result = discover(con, args.account, args.folder)
+            elif args.action == "watch":
+                for changes in watch(con, args.account, args.folder, args.poll_seconds, args.scans, args.confirm_exclusive):
+                    for change in changes:
+                        print(json.dumps(change, ensure_ascii=True), flush=True)
+                return 0
             else:
                 result = approve(con, args.account, args.folder, args.file_id, args.confirm_exclusive)
         # ASCII JSON escapes all special characters; never print raw chat or evaluate names.
         print(json.dumps(result, ensure_ascii=True))
+        return 0
+    except KeyboardInterrupt:
         return 0
     except (ValueError, OSError, sqlite3.Error) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=True), file=sys.stderr)
