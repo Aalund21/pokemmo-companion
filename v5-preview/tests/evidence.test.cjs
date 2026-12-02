@@ -272,3 +272,18 @@ test('evolution review requires exact direct species reference and separately ve
  assert.equal(A.reviewEvolution(x,{...f,ot:true},species,names,existing,personal,now).dex[2].ot,true);
  assert.equal(A.evolutionCandidate(A.logEvolution({channel:'system',text:'Your Buddy evolved into Ivysaur!'}),species),null);
 });
+
+test('gameplay reference prioritizes latest reviewed context, exact trainer identity and unfinished one-time objectives',()=>{
+ const now=Date.UTC(2026,0,10),routes=[{id:'r1',region:'Johto',name:'Route 30',trainers:[{id:'t1',name:'Youngster Joey'},{id:'t2',name:'Youngster Mikey',stageUnresolved:true}],items:[{id:'i1',name:'Potion',kind:'hidden'},{id:'i2',name:'Berry',repeat:'daily'},{id:'i3',name:'Gift',choiceGroup:'g'},{id:'i4',name:'Other Gift',choiceGroup:'g'}]},{id:'r2',region:'Kanto',name:'Route 1',trainers:[{id:'t3',name:'Youngster Joey'}],items:[]}],key=(r,k,id)=>JSON.stringify([r,k,id]),tools={checkpoint:(rs,k)=>{const [id,kind,e]=JSON.parse(k),route=rs.find(x=>x.id===id),entry=route?.[kind]?.find(x=>x.id===e);return entry?{route,kind,entry,key:k}:null},completion:(r,k,x,c)=>({done:c[key(r.id,k,x.id)]===true,excluded:!!x.choiceGroup&&r.items.some(y=>y.id!==x.id&&y.choiceGroup===x.choiceGroup&&c[key(r.id,k,y.id)]),conflict:false})};
+ const scan=A.structuredScan('[Battle] You were challenged by Youngster Joey!\n[Global] Youngster Joey challenged you!\n[Battle] Youngster Joey used Tackle!\n');
+ const c=A.logChallenge(scan.rows[0]);assert.equal(c.name,'Youngster Joey');assert.equal(A.challengeMatches(c,routes).length,2);assert.equal(A.challengeMatches(c,routes,'Johto').length,1);
+ const f={key:key('r1','trainers','t1'),at:'2026-01-09T00:00:00Z',confirmed:true},q=A.reviewChallenge(c,f,routes,[],now);
+ assert.equal(A.reviewChallenge(c,f,routes,q.history,now).duplicate,true);
+ assert.throws(()=>A.reviewChallenge(c,{...f,key:key('r1','trainers','t2')},routes,[],now));
+ assert.throws(()=>A.reviewChallenge(c,{...f,key:key('r2','trainers','t3')},routes,q.history,now));
+ const checks={[key('r1','trainers','t1')]:true,[key('r1','items','i3')]:true},g=A.gameplayReference([],q.history,routes,checks,tools);
+ assert.equal(g.route.id,'r1');assert.equal(g.trainer.name,'Youngster Joey');assert.equal(g.trainers.length,1);assert.equal(g.items.length,1);assert.equal(g.items[0].name,'Potion');
+ const arrival={routeId:'r2',name:'Route 1',region:'Kanto',at:Date.parse('2026-01-09T01:00:00Z')};
+ const later=A.gameplayReference([arrival],q.history,routes,checks,tools);assert.equal(later.route.id,'r2');assert.equal(later.trainer,null);
+ assert.equal(A.gameplayReference([],q.history,routes.slice(1),checks,tools).route,null);
+});
