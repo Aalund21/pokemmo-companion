@@ -9,7 +9,7 @@ function scope(route,trainer,battle,starter,gameVersion){
  if(!Array.isArray(battle.team)||battle.team.length>6)throw Error('Unsupported source roster size');
  const variant=variants.length?variants.find(v=>v.starter===starter):null;
  if(variants.length&&!variant)throw Error('Select the exact starter variant first');
- const source=battle.team.map((t,i)=>({species:variant?variant.species?.[i]??null:t.species??null,level:t.level??null}));
+ const source=variant&&Array.isArray(variant.team)?variant.team.map(t=>({species:t.species??null,level:t.level??null})):battle.team.map((t,i)=>({species:variant?variant.species?.[i]??null:t.species??null,level:t.level??null}));
  return {routeId:route.id,trainerId:trainer.id,starter:variant?starter:null,gameVersion:version,source,stageUnresolved:trainer.stageUnresolved===true,sourceKey:JSON.stringify([route.source?.revision??route.source?.url??null,trainer.stageUnresolved===true,source])};
 }
 const key=w=>JSON.stringify([w.routeId,w.trainerId,w.starter,w.gameVersion,w.sourceKey]);
