@@ -274,3 +274,13 @@ test('setup sequences budget known PP and HP, cap stages, and compare priority a
  assert.equal(run({sequence:[3,3,3,3],currentPP:{1:1,3:4},lossPerTurn:0}).stages.attack,6);
  assert.throws(()=>run({sequence:[4]}));assert.throws(()=>run({currentHP:9999}));assert.throws(()=>run({confirmed:false}));assert.throws(()=>run({sequence:Array(7).fill(2)}));
 });
+
+test('multi-hit and variable-power scenarios retain individual power factors and cap actual damage at target HP',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},spec={id:1,types:['WATER'],stats,abilities:[{name:'Technician'}]},foe={id:2,types:['FIRE'],stats,abilities:[{name:'Water Absorb'}]},mon={species_id:1,form_id:0,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',ability_name:'Technician',moves:[{move_id:1}]},move={id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:25};
+ const run=(profile={},options={})=>A.leagueMultiHitScenario(mon,spec,move,foe,50,P,{useAbility:true,...options},{mode:'multi',powers:[25,25,25,25,25],minHits:2,confirmed:true,...profile});
+ const q=run();assert.deepEqual(q.scenarios.map(x=>x.count),[2,3,4,5]);assert.equal(q.scenarios[0].rawMin,2*q.perHit[0].min);assert.ok(q.scenarios[3].remainingMax<=q.scenarios[0].remainingMax);
+ const low=run({targetHP:1});assert.equal(low.scenarios[0].damageMin,1);assert.equal(low.scenarios[0].remainingMax,0);assert.equal(low.scenarios[0].hits[1].alwaysAlreadyFaint,true);
+ const variable=run({mode:'variable',powers:[30,60,90],minHits:1});assert.deepEqual(variable.scenarios.map(x=>x.power),[30,60,90]);assert.equal(variable.scenarios[2].count,1);assert.equal(variable.perHit[0].factors.some(x=>x.name==='Technician'),true);assert.equal(variable.perHit[2].factors.some(x=>x.name==='Technician'),false);
+ const immune=run({}, {opponentAbility:'Water Absorb'});assert.equal(immune.scenarios[3].damageMax,0);assert.equal(immune.scenarios[3].remainingMin,immune.targetHP);
+ assert.throws(()=>run({powers:[0]}));assert.throws(()=>run({powers:[25],minHits:2}));assert.throws(()=>run({mode:'variable',minHits:2}));assert.throws(()=>run({targetHP:9999}));assert.throws(()=>run({confirmed:false}));
+});
