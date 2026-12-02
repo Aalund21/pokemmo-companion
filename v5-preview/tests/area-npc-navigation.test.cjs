@@ -27,3 +27,13 @@ test('manual next and previous preserve source order; next unfinished wraps with
 test('coverage never counts source interaction references as unique NPCs or claims completeness',()=>{
  const q=A.npcCoverage([route]);assert.equal(q.areas,1);assert.equal(q.trainers,3);assert.equal(q.unresolvedSlots,1);assert.equal(q.otherReferences,4);assert.equal(q.regions.Kanto.trainers,3);
 });
+
+test('area picker combines region and name, handles accents and keeps numbered routes exact',()=>{
+ const rows=[{id:'a',region:'Johto',name:'Route 30'},{id:'b',region:'Unova',name:'Route 3'},
+  {id:'c',region:'Kanto',name:'Pokémon Tower'},{id:'d',region:'Johto',name:'Route 31'}];
+ assert.deepEqual(A.areaPickerMatches(rows,'jo route 30').map(r=>r.id),['a']);
+ assert.deepEqual(A.areaPickerMatches(rows,'route 3').map(r=>r.id),['b']);
+ assert.deepEqual(A.areaPickerMatches(rows,'pokemon tow').map(r=>r.id),['c']);
+ assert.deepEqual(A.areaPickerMatches(rows,'sinnoh'),[]);
+ assert.deepEqual(A.areaPickerMatches(rows,''),rows);
+});
