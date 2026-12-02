@@ -175,3 +175,22 @@ test('league major status recovery uses confirmed cures, combined items, and exp
  const noClear=A.leagueResourceRoute(wait,records,species,moves,P,{...opts,recovery:'full'});assert.equal(noClear.complete,false);assert.equal(noClear.statusCures,0);
  assert.throws(()=>A.leagueHPInventory([{...cure,cure:'none'}]));assert.throws(()=>A.leagueHPInventory([{...cure,effect:'full'}]));assert.throws(()=>A.leagueHPInventory([{...combined,kind:'revive'}]));assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{currentStatus:{a:'invalid'}}));
 });
+
+test('manual league checkpoints preserve unknown and zero observations and reject stale stages, locks and inventory definitions',()=>{
+ const assert=require('node:assert/strict'),stages=[{id:'a'},{id:'b'}],attempt=A.leagueAttempt(stages),lock=A.leagueRosterLock(attempt,{members:[{id:'mon'}]}),key=JSON.stringify(['mon',5]);
+ const context={members:[{id:'mon',level:50,species:1,form:0,maxHP:150,moves:[{id:5,base:10}]}],mixedPP:true,mixedHP:true,ppItems:[{name:'Ether',scope:'single',amount:10}],hpItems:[{name:'Potion',kind:'heal',effect:'fixed',amount:20}]};
+ const values={hp:{mon:0},pp:{[key]:0},maximumPP:{[key]:12},status:{mon:'burn'},supplies:{s0:0},ppStock:[{name:'Ether',stock:2}],hpStock:[{name:'Potion',stock:null}],recordedAt:'2026-12-02T12:00:00.000Z'};
+ const snap=A.leagueCheckpoint(attempt,lock,context,values);assert.equal(snap.hp.mon,0);assert.equal(snap.pp[key],0);assert.equal(snap.maximumPP[key],12);assert.equal(snap.supplies.s1,null);assert.equal(snap.hpStock[0].stock,null);assert.equal(snap.status.mon,'burn');
+ const restored=A.leagueCheckpointRestore(attempt,lock,context,JSON.parse(JSON.stringify(snap)));assert.deepEqual(restored,snap);
+ const unknown=A.leagueCheckpoint(attempt,lock,context,{recordedAt:values.recordedAt});assert.equal(unknown.hp.mon,null);assert.equal(unknown.pp[key],null);assert.equal(unknown.status.mon,'unknown');
+ const won=A.leagueAttempt(stages,attempt,'a');assert.throws(()=>A.leagueCheckpointRestore(won,lock,context,snap));
+ assert.throws(()=>A.leagueCheckpointRestore(A.leagueAttempt(stages,attempt,'restart'),lock,context,snap));
+ assert.throws(()=>A.leagueCheckpointRestore(attempt,lock,{...context,members:[{...context.members[0],level:51}]},snap));
+ assert.throws(()=>A.leagueCheckpointRestore(attempt,lock,{...context,ppItems:[{...context.ppItems[0],amount:20}]},snap));
+ assert.throws(()=>A.leagueCheckpoint(attempt,lock,context,{...values,hp:{mon:151}}));
+ assert.throws(()=>A.leagueCheckpoint(attempt,lock,context,{...values,pp:{[key]:13}}));
+ assert.throws(()=>A.leagueCheckpoint(attempt,lock,context,{...values,maximumPP:{[key]:9}}));
+ const history=A.leagueCheckpointHistory([snap],unknown);assert.equal(history.length,1);assert.equal(history[0].hp.mon,null);
+ const next=A.leagueCheckpoint(won,lock,context,values);assert.equal(A.leagueCheckpointHistory(history,next).length,2);
+ let many=[];for(let i=0;i<30;i++){const a={...attempt,restarts:i},l={...lock,restarts:i};many=A.leagueCheckpointHistory(many,A.leagueCheckpoint(a,l,context,values))}assert.equal(many.length,24);assert.equal(many[0].restarts,6);
+});
