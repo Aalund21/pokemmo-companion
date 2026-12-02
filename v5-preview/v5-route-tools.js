@@ -553,6 +553,17 @@ function regionalInventory(routes,species,maps,regionData,hmEntries,T,includeInd
 // Combined local/reference coverage. Counts are record counts, never a claim of
 // complete physical coverage or current player reachability.
 // Read-only floor navigator. Floor labels are grouping metadata, never inferred links.
+// A cursor indexes route visits, not unique maps, so revisits stay distinct.
+function routeVisitCursor(route,maps,T,index=0,now=Date.now()){
+ if(!route?.steps?.length||route.validUntil&&route.validUntil<=now)return null;
+ const by=new Map(maps.map(m=>[m.id,m])),segments=T.routeSegments(route.steps,route.crossings||[]),crossings=new Map((route.crossings||[]).map(x=>[x.step,x])),visits=[];let step=0;
+ for(const s of segments){const m=by.get(s.mapId);if(!m?.tileGrid)return null;const g=T.validate(m.tileGrid);
+  if(s.points.some(p=>!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=g.cols||p.row>=g.rows))return null;
+  const start=step,end=step+s.points.length-1;visits.push({mapId:m.id,area:m.title,floor:T.physicalFloor(m),start,end,points:s.points,arrival:crossings.get(start)||null,departure:crossings.get(end+1)||null});step=end+1;
+ }
+ const i=Math.min(visits.length-1,Math.max(0,Number.isInteger(index)?index:0));
+ return {index:i,total:visits.length,current:visits[i],previous:i?visits[i-1]:null,next:i+1<visits.length?visits[i+1]:null,visits};
+}
 function floorOverview(maps,links,rootId,T,access,route=null,settings={},now=Date.now()){
  const by=new Map(maps.map(m=>[m.id,m])),root=by.get(rootId);if(!root||by.size!==maps.length)throw Error('Choose an existing map');
  const local=maps.filter(m=>m.region===root.region&&norm(m.title)===norm(root.title)),ids=new Set(local.map(m=>m.id)),groups=new Map(),rows=[],seen=new Set(),stale=[];
@@ -712,6 +723,6 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
-return {floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
