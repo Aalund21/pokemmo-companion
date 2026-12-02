@@ -134,3 +134,25 @@ test('bonus comparison never fills missing sample coverage or unknown expenses',
  assert.equal(rows[0].perHour,6000);assert.equal(rows[1].perHour,5400);assert.equal(rows[2].perHour,null);
  assert.equal(r.compareRunBonuses([id],runs,{}).find(x=>x.bonus==='none').net,null);
 });
+
+test('play-along snapshots loop and only counts wins inside session; skipping is reversible',()=>{
+ const a={...trainer,name:'A'},b={id:'npc:two',region:'Unova',name:'B'},ids=[a.id,b.id],all=[a,b],t=start+H,session=r.playStart(ids,all,t);
+ ids.reverse();assert.deepEqual(session.ids,[a.id,b.id]);
+ const records={[a.id]:{last:t-1},[b.id]:{last:t+1000}};
+ const q=r.playReview(session,all,records,{},t+2000);
+ assert.equal(q.won,1);assert.equal(q.current.id,a.id);
+ const skip=r.playSkip(session,a.id);
+ assert.equal(r.playReview(skip,all,records,{},t+2000).current,null);
+ assert.equal(r.playReview(r.playSkip(skip,a.id,true),all,records,{},t+2000).current.id,a.id);
+ assert.equal(session.skipped.length,0);
+ assert.equal(r.playReview(session,all,{[a.id]:{last:t+3000}}, {},t+2000).won,0);
+ assert.throws(()=>r.playStart([a.id,a.id],all,t));
+});
+test('travel review distinguishes same area, missing access, unresolved chains and checked chains',()=>{
+ const a={id:'a'},b={id:'b'},routes=[a,b],tools={referencePath:(rs,from,to,opts)=>opts.available===null||opts.available.includes('Surf')?{status:'Source-listed chain',required:['Surf'],steps:[{from,to,requires:['Surf']}]}:{status:'No sourced chain',required:[],steps:[]}};
+ assert.equal(r.travelReview(a,a,routes,tools).status,'Same area — local path still required');
+ assert.equal(r.travelReview(a,null,routes,tools).status,'Area identity unresolved');
+ assert.equal(r.travelReview(a,b,routes,tools).status,'Source chain — field access not evaluated');
+ assert.equal(r.travelReview(a,b,routes,tools,[]).status,'No chain with confirmed field access / reviewed transitions');
+ assert.equal(r.travelReview(a,b,routes,tools,['Surf']).status,'Source chain with listed field access — verify story gates');
+});
