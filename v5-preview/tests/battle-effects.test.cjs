@@ -15,3 +15,8 @@ test('explicit expiry and gaps invalidate evidence without guessing turns or ide
  const other=A.reconstruct([make(0,'switch'),{...make(1,'status',{value:'burn'}),gameVersion:'build B'}],scope);assert.equal(other.state.player.status,null);
  const decreasing=A.reconstruct([make(0,'switch',{turn:5}),make(1,'status',{value:'burn',turn:4})],scope);assert.equal(decreasing.issues.length,1);
 });
+
+test('same-time switch and status observation cannot silently assign effect to incoming Pokemon',()=>{
+ const q=A.reconstruct([make(0,'switch'),make(1,'switch',{label:'Dragonite'}),make(1,'status',{label:'Dragonite',value:'burn'})],scope);
+ assert.equal(q.issues.length,2);assert.equal(q.state.player.label,null);assert.equal(q.state.player.status,null);
+});
