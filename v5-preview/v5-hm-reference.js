@@ -3,6 +3,7 @@ Community references only; supplied forum threads returned access errors.
 No copied guide prose, screenshots, or artwork. */
 const V5HMReference=(function(){
 const sources={
+  "nov19": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
   "table": "https://pkmn.games/pokemmo/#",
   "cut": "https://pokemmo.wiki/guides/where-to-get-cut-in-pokemmo",
   "johto": "https://pokemmo.wiki/guides/pokemmo-johto-walkthrough",
@@ -512,6 +513,56 @@ const entries=[
     ]
   }
 ];
+entries.push(...[
+  {
+    "region": "Kanto",
+    "ability": "Defog",
+    "location": "Pokémon Tower, Lavender Town, 1F",
+    "badge": null,
+    "badgeName": null,
+    "status": "unverified",
+    "note": "Acquisition announced by staff November 19, 2026; exact tile, field-use gate and prerequisites unverified. Item ball.",
+    "sources": [
+      "nov19"
+    ]
+  },
+  {
+    "region": "Hoenn",
+    "ability": "Defog",
+    "location": "Rusturf Tunnel",
+    "badge": null,
+    "badgeName": null,
+    "status": "unverified",
+    "note": "Acquisition announced by staff November 19, 2026; exact tile, field-use gate and prerequisites unverified. Item ball.",
+    "sources": [
+      "nov19"
+    ]
+  },
+  {
+    "region": "Johto",
+    "ability": "Defog",
+    "location": "Route 28",
+    "badge": null,
+    "badgeName": null,
+    "status": "unverified",
+    "note": "Acquisition announced by staff November 19, 2026; exact tile, field-use gate and prerequisites unverified. Item ball.",
+    "sources": [
+      "nov19"
+    ]
+  },
+  {
+    "region": "Unova",
+    "ability": "Defog",
+    "location": "Celestial Tower rooftop",
+    "badge": null,
+    "badgeName": null,
+    "status": "unverified",
+    "note": "Acquisition announced by staff November 19, 2026; exact tile, field-use gate and prerequisites unverified. Item ball.",
+    "sources": [
+      "nov19"
+    ]
+  }
+]);
 function list(region){return entries.filter(x=>x.region===region)}
 function draft(region,ability){const x=entries.find(x=>x.region===region&&x.ability===ability);if(!x)throw Error('Unknown reference');return {region,ability,badge:x.status==='candidate'?x.badge||'':'',story:'',note:[x.location||'Location unresolved',x.badgeName?'Reported badge: '+x.badgeName:'Badge unresolved','Reference status: '+x.status,x.note].filter(Boolean).join(' · ').slice(0,500),acquired:false,confirmed:false}}
 return {sources,entries,list,draft};
