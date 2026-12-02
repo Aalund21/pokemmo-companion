@@ -312,7 +312,7 @@ function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profil
  };
  const numbered=estimates.map((q,i)=>({...q,power:powers[i]}));
  const scenarios=mode==='multi'?Array.from({length:powers.length-minHits+1},(_,i)=>({count:minHits+i,...summarize(numbered.slice(0,minHits+i))})):numbered.map(q=>({count:1,power:q.power,...summarize([q])}));
- return {mode,targetHP:hp,targetMaximum:maximum,assumedFull:targetHP===null,scenarios,perHit:estimates.map((q,i)=>({power:powers[i],min:q.estimate.min,max:q.estimate.max,factors:q.factors})),warnings,notice:'Conditional damage ranges only. Total damage is capped at remaining target HP; later hits after fainting are not applied. Raw totals are mathematical bounds under unchanged modifiers, not actual damage inflicted. No battle actions or PP consumption are performed; the move is one planned use, not one PP per hit.'};
+ return {rulesRevision:battleRulesRevision,mode,targetHP:hp,targetMaximum:maximum,assumedFull:targetHP===null,scenarios,perHit:estimates.map((q,i)=>({power:powers[i],min:q.estimate.min,max:q.estimate.max,factors:q.factors})),warnings,notice:'Conditional damage ranges only. Total damage is capped at remaining target HP; later hits after fainting are not applied. Raw totals are mathematical bounds under unchanged modifiers, not actual damage inflicted. No battle actions or PP consumption are performed; the move is one planned use, not one PP per hit.'};
 }
 // Observations of a rendered health bar are intervals, not numerical game HP.
 function battleHPObservation({width,before,after,tolerance=2,beforeFull=false,afterFainted=false,isolated=false,maxHP=null,ownBefore=null,ownAfter=null}={}){
@@ -348,7 +348,7 @@ function battleEvidenceContext(mon,spec,move,opponent,level,P,raw={}){
  if((oppIV||oppEV||oppStats||defender.nature||defender.maxHP!==null)&&!defender.statSource)throw Error('Identify the independent source for opponent stats or maximum HP');
  const field={weather:choice(raw.weather,['none','sun','rain','sand','hail','other']),attackerScreen:choice(raw.attackerScreen,['none','reflect','light screen','both','other']),opponentScreen:choice(raw.opponentScreen,['none','reflect','light screen','both','other']),format:choice(raw.format,['singles','doubles']),trickRoom:choice(raw.trickRoom,['yes','no']),otherEffects:string(raw.otherEffects,500),otherEffectsReviewed:raw.otherEffectsReviewed===true};
  const action={id:move.id,name:move.name,type:move.type,category:move.skill_damage_type,listedPower:move.base_power??null,effectivePower:number(raw.effectivePower,1,1000),hits:number(raw.hits,1,10),critical:choice(raw.critical,['yes','no','mixed']),result:choice(raw.result,['hit','miss','immune','other'])};
- return {version:1,attacker,defender,field,action,evidence:string(raw.evidence,200),gameVersion:string(raw.gameVersion),battle:string(raw.battle,200),note:string(raw.note,500)};
+ return {version:1,companionRulesRevision:battleRulesRevision,attacker,defender,field,action,evidence:string(raw.evidence,200),gameVersion:string(raw.gameVersion),battle:string(raw.battle,200),note:string(raw.note,500)};
 }
 function battleEvidenceReview(context,measurement){
  const q=battleHPObservation(measurement),c=context;
@@ -369,7 +369,7 @@ function battleEvidenceReview(context,measurement){
  const eligible=missing.length===0;
  // Ignore individual identity, evidence locator and import date only after snapshot validity is confirmed; preserve all combat factors.
  const {id,importedAt,snapshotConfirmed,...build}=a;
- const key=eligible?JSON.stringify([c.gameVersion,c.battle,build,d,f,m]):null;
+ const key=eligible?JSON.stringify([c.gameVersion,c.companionRulesRevision??null,c.battle,build,d,f,m]):null;
  return {eligible,missing,observation:q,key};
 }
 function battleEvidenceGroups(rows){
@@ -412,7 +412,7 @@ function leagueAfterAttack({maxHP,currentHP,targetHP,damageMin,damageMax,drain=0
   outcomes.push({damage,opponentRemaining,afterMove,hp,used,events});
  }
  const endpoint=outcomes[0],last=outcomes[outcomes.length-1],lowest=outcomes.reduce((a,b)=>b.hp<a.hp?b:a),highest=outcomes.reduce((a,b)=>b.hp>a.hp?b:a);
- return {damage:range(outcomes,'damage'),afterMove:range(outcomes,'afterMove'),remaining:range(outcomes,'hp'),opponentRemaining:range(outcomes,'opponentRemaining'),consumed:outcomes.every(x=>x.used)?'always':outcomes.some(x=>x.used)?'possible':'never',faint:outcomes.every(x=>x.hp===0)?'all':outcomes.some(x=>x.hp===0)?'some':'none',examples:[endpoint,last,lowest,highest].filter((x,i,a)=>a.indexOf(x)===i),notice:'Conditional successful move and explicit effect-order scenario: damage capped at remaining opponent HP; drain, recoil, then item recoil and berry check; optional surviving opponent response, berry check and end-turn recovery. Damage intervals include every integer between bounds, not a probability distribution. Rounding is approximate, and misses, immunity-triggered effects, exact berry timing, opposing recovery, indirect-damage protection and replacement opponents are not simulated. No actual HP or inventory is changed.'};
+ return {rulesRevision:battleRulesRevision,damage:range(outcomes,'damage'),afterMove:range(outcomes,'afterMove'),remaining:range(outcomes,'hp'),opponentRemaining:range(outcomes,'opponentRemaining'),consumed:outcomes.every(x=>x.used)?'always':outcomes.some(x=>x.used)?'possible':'never',faint:outcomes.every(x=>x.hp===0)?'all':outcomes.some(x=>x.hp===0)?'some':'none',examples:[endpoint,last,lowest,highest].filter((x,i,a)=>a.indexOf(x)===i),notice:'Conditional successful move and explicit effect-order scenario: damage capped at remaining opponent HP; drain, recoil, then item recoil and berry check; optional surviving opponent response, berry check and end-turn recovery. Damage intervals include every integer between bounds, not a probability distribution. Rounding is approximate, and misses, immunity-triggered effects, exact berry timing, opposing recovery, indirect-damage protection and replacement opponents are not simulated. No actual HP or inventory is changed.'};
 }
 // Held gear is a review of the imported snapshot, not a combat simulation.
 function leagueHeldReview(team,records,species,moves,items,goals,P,{selected={},stock=[],startStage=0}={}){
