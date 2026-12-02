@@ -349,6 +349,10 @@ function battleHPObservation({width,before,after,tolerance=2,beforeFull=false,af
 }
 // Immutable observation context: imported build, calculated stats, manually reviewed conditions, and unknown opponent data.
 const battleEvidenceStages=['attack','defense','spAttack','spDefense','speed','accuracy','evasion'];
+// Exact-stat comparison policy: story progression only; legacy/unknown never inferred.
+function storyBattleScope(activity){
+ return activity==='story'?{eligible:true,reason:null}:{eligible:false,reason:activity==='wild'?'Wild encounters are outside storyline damage analysis':activity==='pvp'?'PvP is outside storyline damage analysis':activity==='repeat'?'Repeat farming and rematches are outside storyline damage analysis':'Confirm this was a required or optional storyline progression battle'};
+}
 function battleEvidenceContext(mon,spec,move,opponent,level,P,raw={}){
  const number=(v,min,max)=>{if(v==null)return null;if(!Number.isInteger(v)||v<min||v>max)throw Error('Invalid battle evidence number');return v};
  const string=(v,max=120)=>{if(v==null||v==='')return null;if(typeof v!=='string'||v.length>max)throw Error('Invalid battle evidence text');return v.trim()||null};
@@ -368,13 +372,14 @@ function battleEvidenceContext(mon,spec,move,opponent,level,P,raw={}){
  if((oppIV||oppEV||oppStats||defender.nature||defender.maxHP!==null)&&!defender.statSource)throw Error('Identify the independent source for opponent stats or maximum HP');
  const field={weather:choice(raw.weather,['none','sun','rain','sand','hail','other']),attackerScreen:choice(raw.attackerScreen,['none','reflect','light screen','both','other']),opponentScreen:choice(raw.opponentScreen,['none','reflect','light screen','both','other']),format:choice(raw.format,['singles','doubles']),trickRoom:choice(raw.trickRoom,['yes','no']),otherEffects:string(raw.otherEffects,500),otherEffectsReviewed:raw.otherEffectsReviewed===true};
  const action={id:move.id,name:move.name,type:move.type,category:move.skill_damage_type,listedPower:move.base_power??null,effectivePower:number(raw.effectivePower,1,1000),hits:number(raw.hits,1,10),critical:choice(raw.critical,['yes','no','mixed']),result:choice(raw.result,['hit','miss','immune','other'])};
- return {version:1,companionRulesRevision:battleRulesRevision,attacker,defender,field,action,evidence:string(raw.evidence,200),gameVersion:string(raw.gameVersion),battle:string(raw.battle,200),note:string(raw.note,500)};
+ return {version:1,companionRulesRevision:battleRulesRevision,battleActivity:choice(raw.battleActivity,['story','wild','pvp','repeat']),attacker,defender,field,action,evidence:string(raw.evidence,200),gameVersion:string(raw.gameVersion),battle:string(raw.battle,200),note:string(raw.note,500)};
 }
 function battleEvidenceReview(context,measurement){
  const q=battleHPObservation(measurement),c=context;
  if(!c||c.version!==1)return {eligible:false,missing:['Context not recorded (legacy observation)'],observation:q,key:null};
  const missing=[],need=(v,k)=>{if(v===null||v===undefined||v===false)missing.push(k)};
  const a=c.attacker,d=c.defender,f=c.field,m=c.action;
+ const scope=storyBattleScope(c.battleActivity);if(!scope.eligible)missing.push(scope.reason);
  need(a.snapshotConfirmed,'Attacker snapshot match');need(a.calculatedStats,'Attacker calculated stats');need(a.importedAt,'Attacker import timestamp');
  for(const [k,v] of Object.entries({ability:a.ability,item:a.item,status:a.status,hp:a.hp,maxHP:a.maxHP}))need(v,'Attacker '+k);
  for(const [k,v] of Object.entries(a.stages))need(v,'Attacker stage '+k);
@@ -389,7 +394,7 @@ function battleEvidenceReview(context,measurement){
  const eligible=missing.length===0;
  // Ignore individual identity, evidence locator and import date only after snapshot validity is confirmed; preserve all combat factors.
  const {id,importedAt,snapshotConfirmed,...build}=a;
- const key=eligible?JSON.stringify([c.gameVersion,c.companionRulesRevision??null,c.battle,build,d,f,m]):null;
+ const key=eligible?JSON.stringify([c.gameVersion,c.companionRulesRevision??null,c.battleActivity,c.battle,build,d,f,m]):null;
  return {eligible,missing,observation:q,key};
 }
 // Historical observation replay uses only captured battle-state values. Never infer NPC stats.
@@ -836,6 +841,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {storyBattleScope,doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
