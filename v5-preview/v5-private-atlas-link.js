@@ -140,5 +140,23 @@ function recordReviewedTerrain(binding,map,draft,input,A,T){
  const previous=A.validatePrivateTerrainEvidence(map,T),record={id:input.id,source,sha256:p.sha256,revision:grid.revision,cols:grid.cols,rows:grid.rows,visualLabel:draft.input.label,terrain:input.terrain,indices:input.indices.slice().sort((a,b)=>a-b),method:input.method,reference:typeof input.reference==='string'?input.reference.trim():input.reference,note:typeof input.note==='string'?input.note.trim():input.note,recordedAt:input.recordedAt};
  const next={...map,tileGrid:grid,privateTerrainEvidence:[...previous,record]};A.validatePrivateTerrainEvidence(next,T);return next;
 }
-const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark,recordReviewedTerrain};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+function cropOverlap(parent,crop,hashes,A,T){
+ const v=A.validateVisualReference(parent),z=crop.privateCrop;
+ if(!v||!z||parent.id===crop.id||parent.owner!==crop.owner||parent.region!==crop.region||parent.title!==crop.title||!T.sameFloor(parent,crop)||hashes.parent!==z.sourceSha||hashes.crop!==z.sha256)throw Error('Require exact same-floor source and cropped image checksums');
+ const key=JSON.stringify([JSON.stringify([parent.region,parent.title,v.file,v.page,v.object,parent.width,parent.height]),z.sourceSha,...z.bounds,z.cols,z.rows,z.size]);
+ if(key!==z.key)throw Error('Cropped source identity differs');
+ const g=T.validate(parent.tileGrid),h=T.validate(crop.tileGrid),c=A.validateVisualCalibration(parent,T);
+ if(!c?.current||h.revision!==z.revision||h.cols!==z.cols||h.rows!==z.rows||parent.width/g.cols!==z.size||parent.height/g.rows!==z.size||crop.width!==h.cols*z.size||crop.height!==h.rows*z.size)throw Error('Both grids must have current equal-scale calibration');
+ const [x,y,w,height]=z.bounds,dx=x/z.size,dy=y/z.size;
+ if(!Number.isInteger(dx)||!Number.isInteger(dy)||dx<0||dy<0||w!==crop.width||height!==crop.height||dx+h.cols>g.cols||dy+h.rows>g.rows)throw Error('Crop does not align to complete parent tiles');
+ let agree=0,conflicts=0,unknown=0;const anchors=[];
+ for(let row=0;row<h.rows;row++)for(let col=0;col<h.cols;col++){
+  const first={col:col+dx,row:row+dy},second={col,row},a=g.cells[first.row*g.cols+first.col],b=h.cells[row*h.cols+col];
+  if(a==='unknown'||b==='unknown'){unknown++;continue}if(a!==b){conflicts++;continue}agree++;
+  if(A.privateLandmarkTerrain.includes(a))anchors.push({first,second,terrain:a,marked:g.portals.some(p=>p.col===first.col&&p.row===first.row)&&h.portals.some(p=>p.col===col&&p.row===row)});
+ }
+ anchors.sort((a,b)=>Number(b.marked)-Number(a.marked));
+ return {dx,dy,agree,conflicts,unknown,anchors:anchors.slice(0,100),totalAnchors:anchors.length,status:conflicts?'Conflicting terrain':agree<4?'Insufficient reviewed overlap':anchors.length?'Exact source offset; review shared tile':'No reviewed shared traversal tile'};
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark,recordReviewedTerrain,cropOverlap};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
