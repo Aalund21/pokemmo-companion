@@ -47,3 +47,13 @@ test('whole roster team suggestions cover multiple opponents with distinct indiv
  assert.equal(A.suggestCounterTeam({rows:[row('Immune',[candidate('c',0)])]}).members.length,0);
  assert.throws(()=>A.suggestCounterTeam(review,{size:7}));
 });
+
+test('league runs require one shared team, retain missing battles and reset attempt wins on loss',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},species=[{id:1,name:'Water',types:['WATER'],stats},{id:2,name:'Fire',types:['FIRE'],stats},{id:3,name:'Grass',types:['GRASS'],stats}],moves=[{id:1,name:'Water attack',type:'WATER',skill_damage_type:'Special',base_power:80},{id:2,name:'Fire attack',type:'FIRE',skill_damage_type:'Special',base_power:80}];
+ const records=[{object_id:'a',species_id:1,species_name:'Water',form_id:0,level:20,location:'party',iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1}]},{object_id:'b',species_id:2,species_name:'Fire',form_id:0,level:20,location:'pc',iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:2}]}];
+ const stages=[{id:'first',name:'First',trainer:{team:[{species:'Fire',level:20}]}},{id:'second',name:'Second',trainer:{team:[{species:'Grass',level:20}]}},{id:'third',name:'Missing',trainer:null}];
+ const q=A.leagueTeam(stages,'',records,species,moves,P,{cap:25});assert.equal(q.members.length,2);assert.equal(q.battles.length,3);assert.equal(q.battles[2].unresolved,1);assert.equal(q.superEffective,2);assert.equal(q.load.reduce((n,x)=>n+x.primary,0),2);
+ let attempt=A.leagueAttempt(stages);assert.throws(()=>A.leagueAttempt(stages,attempt,'second'));attempt=A.leagueAttempt(stages,attempt,'first');assert.equal(attempt.next,'second');attempt=A.leagueAttempt(stages,attempt,'restart');assert.deepEqual(attempt.won,[]);assert.equal(attempt.next,'first');assert.equal(attempt.restarts,1);
+ const u=A.leagueStages([],'Unova');assert.equal(u.stages.length,4);assert.equal(u.followup.length,2);assert.equal(u.followup[0].trainer,null);assert.equal(A.leagueStages([],'Hoenn').stages.length,5);
+ const many=Array.from({length:30},(_,i)=>({name:'Unknown '+i,status:'Unknown',candidates:[]}));assert.equal(A.suggestCounterTeam({rows:many}).unresolved,30);
+});
