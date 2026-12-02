@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page.",
+    "changes": "Selected factual checkpoints and paraphrased notes; no images copied. Revision identifier from rendered page. Celestial Tower story prerequisite: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -76,7 +76,8 @@
   "navigationNotes": [
     "Gym north of runway; cannon sequence and pre-completion trainers need footage.",
     "Cargo Service and Move Family house require separate interior IDs.",
-    "Elixir mentioned in prose but absent from item table; verify before adding."
+    "Elixir mentioned in prose but absent from item table; verify before adding.",
+    "Before the first Mistralton Gym challenge, speak with Skyla and ring the bell on the Celestial Tower rooftop, then return to the city."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",

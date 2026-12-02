@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
     "authority": "community wiki"
   },
   "map": {
@@ -27,7 +27,8 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Sevii variant of shared cave. Source describes daily type-based randomized encounter and Pickup pools, with distinct single and horde categories. No current rotation predicted. Hoenn variant separately represented; local encounter source remains primary."
+    "Sevii variant of shared cave. Source describes daily type-based randomized encounter and Pickup pools, with distinct single and horde categories. No current rotation predicted. Hoenn variant separately represented; local encounter source remains primary.",
+    "The October 2026 update temporarily removed unspecified species for balancing. Treat older rotation lists as historical; confirm current species and method from a fresh in-game Pokédex export."
   ],
   "coverage": {
     "items": "Random Pickup pool not fixed objectives",

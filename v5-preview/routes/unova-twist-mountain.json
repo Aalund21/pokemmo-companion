@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Structured factual reference; independently phrased notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02.",
+    "changes": "Structured factual reference; independently phrased notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710 Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -757,7 +757,9 @@
     }
   ],
   "navigationNotes": [
-    "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted."
+    "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted.",
+    "The open center does not receive the cave-based Dusk Ball bonus. This does not change nighttime use or describe other floors.",
+    "A winter snow shortcut is documented. Outside winter, follow the longer interior approach; draft geometry is not a verified tile-by-tile alternative."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",

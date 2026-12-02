@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Expanded from user-supplied desktop PDF; original IDs preserved; no artwork.",
+    "changes": "Expanded from user-supplied desktop PDF; original IDs preserved; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/119855-coin-and-battle-point-exchange-rates/ Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -142,7 +142,8 @@
   "trainers": [],
   "navigationNotes": [
     "Tea unlocks Saffron guard gates per source. Erika gym access involves Cut and at least one battle. Rocket Hideout stairs are behind poster switch; actual tile geometry pending. Department store has six levels including roof.",
-    "Baron Moray in Celadon Hotel exchanges Shiny Pokémon for Prismatic Pearls, amount depends on rarity (source lists 4+); voluntary trade, not a guaranteed pickup. Do not suggest surrendering a Pokémon as required completion."
+    "Baron Moray in Celadon Hotel exchanges Shiny Pokémon for Prismatic Pearls, amount depends on rarity (source lists 4+); voluntary trade, not a guaranteed pickup. Do not suggest surrendering a Pokémon as required completion.",
+    "Gym revisit shortcut: after earning the Rainbow Badge, the indoor trees clear. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Ten source table rows reviewed; nine fixed/conditional records including Tea, plus Eevee gift and separate Prismatic Pearl trade",
@@ -213,5 +214,31 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:celadon-city:tea-giver",
+      "name": "Woman (Tea)",
+      "location": "Celadon Condominiums",
+      "kind": "Story gift",
+      "role": "Receive Tea here, then give it to a Saffron gate guard to open access.",
+      "itemIds": [
+        "tea"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    },
+    {
+      "id": "interaction:kanto:celadon-city:coin-case-giver",
+      "name": "Man (Coin Case)",
+      "location": "Restaurant",
+      "kind": "Gift",
+      "role": "Optional: talk to him to receive the Coin Case for the Game Corner.",
+      "itemIds": [
+        "coin-case"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/119855-coin-and-battle-point-exchange-rates/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }
