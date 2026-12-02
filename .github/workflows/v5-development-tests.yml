@@ -34,3 +34,9 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/browser-smoke.cjs
+
+      - name: Run Playthrough mobile and desktop regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/playthrough-browser.cjs
