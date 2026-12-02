@@ -1,0 +1,81 @@
+/* Per-character advisory playthrough rules. No game access or inferred completion. */
+(function(root,factory){const a=factory();if(typeof module==='object'&&module.exports)module.exports=a;else root.V5Challenge=a})(globalThis,function(){
+'use strict';
+const presets={rush:{trainers:'required',items:'required',avoid:true},story:{trainers:'required',items:'required',avoid:true},completion:{trainers:'all',items:'all',avoid:false},collector:{trainers:'required',items:'all',avoid:true},battles:{trainers:'all',items:'required',avoid:false}};
+const label=v=>typeof v==='string'&&v.trim()&&v.length<=240&&!/[\x00-\x1f\x7f]/.test(v);
+const time=(v,now)=>{const t=typeof v==='number'?v:Date.parse(v);if(!Number.isFinite(t)||t<=0||t>now)throw Error('Enter actual past or present time');return t};
+function rules(input={}){
+ const mode=input.mode??'story',p=mode==='custom'?input:presets[mode];
+ if(!p||!['required','all'].includes(p.trainers)||!['required','all'].includes(p.items))throw Error('Choose valid playthrough settings');
+ const catchMode=input.catchMode??'off',shinyMode=input.shinyMode??'off';
+ if(!['off','area','global-ot'].includes(catchMode)||!['off','area','team','both'].includes(shinyMode))throw Error('Invalid challenge rules');
+ return {mode,trainers:p.trainers,items:p.items,avoid:p.avoid===true,catchMode,shinyMode,starterException:input.starterException===true,allowTrade:input.allowTrade===true,allowEvolution:input.allowEvolution===true};
+}
+function newRun(input,now=Date.now()){
+ if(!label(input.id)||!label(input.name))throw Error('Name the run');
+ return {id:input.id,name:input.name.trim(),startedAt:time(input.at,now),rules:rules(input),catches:[],exceptions:[],classifications:[],coverage:[],availability:[]};
+}
+function updateRules(run,input){return {...run,rules:rules(input)}}
+function objectiveClass(route,kind,x,records=[]){
+ const key=JSON.stringify([route.id,kind,x.id]),hits=records.filter(r=>r.key===key&&r.confirmed===true&&label(r.evidence)&&['required','optional'].includes(r.status));
+ if(hits.length===1)return hits[0].status;
+ return 'unknown';
+}
+function classify(run,route,kind,id,input){
+ if(!['items','trainers'].includes(kind)||!route[kind]?.some(x=>x.id===id)||input.confirmed!==true||!['required','optional'].includes(input.status)||!label(input.evidence))throw Error('Review exact objective and its required/optional evidence');
+ const key=JSON.stringify([route.id,kind,id]);return {...run,classifications:[...run.classifications.filter(x=>x.key!==key),{key,status:input.status,evidence:input.evidence.trim(),confirmed:true}]};
+}
+function areaObjectives(run,route,checks,tools,access=null){
+ const p=run.rules,rows=[];
+ for(const kind of ['trainers','items'])for(const x of route[kind]||[]){
+ const key=JSON.stringify([route.id,kind,x.id]),classification=objectiveClass(route,kind,x,run.classifications),c=tools.completion(route,kind,x,checks),wanted=p[kind]==='all'||classification==='required';
+ const gate=access===null?{status:'Not evaluated',allowed:false}:tools.objectiveAccess({valid:true,key,kind,route,entry:x},access);
+ let state=c.conflict?'choice-conflict':c.done?'done':c.excluded?'alternative-excluded':x.repeat?'repeatable':x.identityUnknown||x.stageUnresolved?'identity-review':!wanted?(classification==='unknown'?'classification-review':'skipped-optional'):x.choiceGroup?'choice-review':!gate.allowed?'access-review':'selected';
+ rows.push({key,kind,name:x.name,classification,state,required:classification==='required',wanted,access:gate.status,choiceGroup:x.choiceGroup??null});
+ }
+ return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review'].includes(x.state))};
+}
+function recordCatch(run,route,collection,input,now=Date.now()){
+ const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
+ if(input.confirmed!==true||at<run.startedAt||!Number.isInteger(id)||id<1||id>649||p.length!==1||!p[0].rows.length||p[0].obtainable===false||!label(input.method)||!p[0].rows.some(r=>r.method===input.method))throw Error('Confirm a real catch during this run, exact species, area and listed method');
+ const key=JSON.stringify([route.id,id,at]),prev=run.catches.find(x=>x.key===key);
+ if(prev){if(prev.shiny!==(input.shiny===true)||prev.ot!==(input.ot===true)||prev.method!==input.method)throw Error('Conflicting catch evidence');return run}
+ if(run.catches.length>=10000)throw Error('Catch history limit reached');
+ return {...run,catches:[...run.catches,{key,routeId:route.id,speciesId:id,at,method:input.method,shiny:input.shiny===true,ot:input.ot===true}]};
+}
+function reviewCoverage(run,route,input){
+ if(input.confirmed!==true||!label(input.evidence))throw Error('Confirm reviewed encounter coverage and source');
+ return {...run,coverage:[...run.coverage.filter(x=>x.routeId!==route.id),{routeId:route.id,evidence:input.evidence.trim(),confirmed:true}]};
+}
+function reviewAvailability(run,route,collection,input){
+ const id=Number(input.speciesId);
+ if(!collection.pokemon.some(p=>p.id===id)||input.confirmed!==true||!['available','deferred','unobtainable','unknown'].includes(input.status)||!label(input.evidence))throw Error('Review exact species and availability evidence');
+ return {...run,availability:[...run.availability.filter(x=>x.routeId!==route.id||x.speciesId!==id),{routeId:route.id,speciesId:id,status:input.status,evidence:input.evidence.trim(),confirmed:true}]};
+}
+function exception(run,route,input,now=Date.now()){
+ if(input.confirmed!==true||!label(input.key)||!label(input.reason))throw Error('Confirm explicit scoped exception and reason');
+ const at=time(input.at,now);if(at<run.startedAt)throw Error('Exception predates run');
+ return {...run,exceptions:[...run.exceptions.filter(x=>x.routeId!==route.id||x.key!==input.key),{routeId:route.id,key:input.key,reason:input.reason.trim(),at}]};
+}
+function areaGate(run,route,collection,dex={}){
+ const p=run.rules,required=[],exceptions=run.exceptions.filter(x=>x.routeId===route.id),add=(key,name,state,detail='')=>required.push({key,name,state:exceptions.some(x=>x.key===key)?'exception':state,detail});
+ const catches=run.catches.filter(x=>x.routeId===route.id&&x.at>=run.startedAt),catchActive=p.catchMode!=='off',shinyActive=['area','both'].includes(p.shinyMode);
+ if(catchActive||shinyActive){
+ if(!run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)))add('coverage','Encounter coverage','review','Reference completeness not established');
+ }
+ if(catchActive){
+ for(const s of collection.pokemon){
+ const id=s.id,k='species:'+(id===null?s.name:id),a=run.availability.filter(x=>x.routeId===route.id&&x.speciesId===id&&x.confirmed===true),availability=a.length===1?a[0].status:'unknown';
+ const caught=id!==null&&(p.catchMode==='global-ot'?dex[id]?.ot===true:catches.some(x=>x.speciesId===id));
+ add(k,s.name,caught?'done':id===null||s.obtainable===false||availability!=='available'?'review':'missing',caught?'Qualifying catch recorded':availability);
+ }}
+ if(shinyActive)add('shiny','Qualifying shiny caught in this area',catches.some(x=>x.shiny===true&&x.ot===true)?'done':'missing','Requires reviewed actual shiny and OT credit; no inferred shiny eligibility');
+ return {allowed:required.every(x=>['done','exception'].includes(x.state)),rows:required,missing:required.filter(x=>!['done','exception'].includes(x.state)).length};
+}
+function teamGate(run,members){
+ if(!['team','both'].includes(run.rules.shinyMode))return {allowed:true,rows:[]};
+ const rows=members.map(x=>{const eligible=x.confirmed===true&&(x.shiny===true||run.rules.starterException&&x.starter===true)&&(!x.trade||run.rules.allowTrade)&&(!x.evolution||run.rules.allowEvolution);return {id:x.id,eligible}});
+ return {allowed:rows.length>0&&rows.every(x=>x.eligible),rows};
+}
+return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate};
+});
