@@ -275,7 +275,7 @@ function auditThrough(maps,links,mapId,inPair,outPair,T,access=[],avoidTrainers=
 }
 // Compare a proposed shared tile coordinate between two reviewed sections without assuming overlap proves identity.
 function sectionOverlap(a,b,first,second,T){
- if(!a||!b||a.id===b.id||norm(a.region)!==norm(b.region)||norm(a.title)!==norm(b.title)||norm(a.floor)!==norm(b.floor))throw Error('Choose two different sections of the same named area and floor');
+ if(!a||!b||a.id===b.id||norm(a.region)!==norm(b.region)||norm(a.title)!==norm(b.title)||!T.sameFloor(a,b))throw Error('Choose two different sections of the same named area and floor');
  const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid),inside=(p,m)=>p&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&p.col>=0&&p.row>=0&&p.col<m.cols&&p.row<m.rows;
  if(!inside(first,g)||!inside(second,h))throw Error('Choose valid corresponding tile coordinates');
  const dx=first.col-second.col,dy=first.row-second.row,left=Math.max(0,dx),top=Math.max(0,dy),right=Math.min(g.cols,dx+h.cols),bottom=Math.min(g.rows,dy+h.rows);
@@ -320,7 +320,7 @@ function sectionNetwork(maps,links,rootId,T,confirmed){
 }
 // Bounded image/terrain registration at integer tile offsets; does not require portal markers.
 function sectionImageSearch(a,b,readA,readB,T){
- if(!a||!b||a.id===b.id||a.region!==b.region||a.title!==b.title||(a.floor||'')!==(b.floor||''))throw Error('Choose two sections of the same area and floor');
+ if(!a||!b||a.id===b.id||a.region!==b.region||a.title!==b.title||!T.sameFloor(a,b))throw Error('Choose two sections of the same area and floor');
  const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid);
  if(g.cells.length*h.cells.length>4000000)throw Error('Search exceeds four million tile pairs; use smaller sections or manual alignment');
  const cache=(grid,read)=>grid.cells.map((_,i)=>{const s=read(i%grid.cols,Math.floor(i/grid.cols));if(s===null)return null;if(!Array.isArray(s)||s.length!==48||s.some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('Invalid tile image descriptor');return s});
@@ -343,7 +343,7 @@ function sectionImageSearch(a,b,readA,readB,T){
 // Compare only reviewed, marked portal pairs with matching ordinary terrain.
 // Matching terrain is a candidate, never proof of the same physical tile.
 function sectionCandidates(a,b,T){
- if(!a||!b||a.id===b.id||norm(a.region)!==norm(b.region)||norm(a.title)!==norm(b.title)||norm(a.floor)!==norm(b.floor))throw Error('Choose different sections of the same named area and floor');
+ if(!a||!b||a.id===b.id||norm(a.region)!==norm(b.region)||norm(a.title)!==norm(b.title)||!T.sameFloor(a,b))throw Error('Choose different sections of the same named area and floor');
  const g=T.validate(a.tileGrid),h=T.validate(b.tileGrid),p=g.portals||[],q=h.portals||[];
  if(p.length*q.length>100)throw Error('Too many marked tile pairs; compare a specific shared tile instead');
  const rows=[],offsets=new Map();
