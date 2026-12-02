@@ -1153,7 +1153,7 @@ function groundCalibrationQueue(routeId,workspace,T){
   const calibrated=cal.has(p.id),c=calibrated?groundTileCalibration(p,cal.get(p.id),T):null;
   return {id:p.id,floor:p.floor,clip:p.clip,at:p.at,corners:p.corners.map(x=>x.slice()),references:refs,related,marks:p.marks.map(x=>({kind:x.kind,label:x.label,point:[x.x,x.y],verified:false})),calibrated,checkError:c?.checkError??null,status:calibrated?'Measured draft supplied — independent gameplay verification pending':'Needs four measured tile intersections and tile counts',priority:calibrated?0:related.length+refs.length+Number(p.floor==='B1F'),tileVerified:false};
  });
- rows.sort((a,b)=>b.priority-a.priority);
+ rows.sort((a,b)=>Number(a.calibrated)-Number(b.calibrated)||b.priority-a.priority);
  return {rows,calibrated:rows.filter(x=>x.calibrated).length,total:rows.length,graphIssue,overlap:recordedOverlapReadiness(routeId),passages:windows.map(x=>({from:x.from,to:x.to,clip:x.clip,departureCalibrated:rows.some(p=>p.floor===x.from&&p.calibrated),arrivalCalibrated:rows.some(p=>p.floor===x.to&&p.calibrated)})),walkable:false,notice:'Source-frame references and approximate markers are review aids, not tile intersections or collision evidence. Priority ranks missing calibrations by related passages, exact-frame anchor availability and the existing B1F motion study.'};
 }
 // Project a bounded source-pixel neighborhood, not a statistical confidence
