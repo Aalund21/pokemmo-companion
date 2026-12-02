@@ -338,6 +338,34 @@ function recordedOverlapReadiness(routeId){
 }
 // Calibrate a rectangular patch using measured ground positions at known tile intersections.
 // Two separate axis measurements and an independent intersection check are required.
+// RC-A original 1112×512, 30 fps, sampled at 0.1s. Three independently tracked
+// fixed templates (normalized grayscale correlation); offsets relative to 0.0s.
+// The near and far edges shift differently under perspective. These are screen offsets,
+// not proven single-tile movement, physical scale, or world coordinates.
+const relicMotionSamples=[
+ {at:0,offsets:[[0,0,1],[0,0,1],[0,0,1]]},
+ {at:.5,offsets:[[0,0,.997],[0,0,.996],[0,0,.994]]},
+ {at:.9,offsets:[[-43,0,.989],[-42,0,.963],[-37,0,.979]]},
+ {at:1.8,offsets:[[-43,0,.989],[-42,0,.963],[-37,0,.978]]},
+ {at:2.2,offsets:[[-44,-37,.983],[-35,-34,.913],[-38,-26,.966]]},
+ {at:4.1,offsets:[[-44,-37,.983],[-35,-34,.912],[-38,-26,.965]]},
+ {at:4.5,offsets:[[-3,-37,.982],[5,-34,.911],[-2,-26,.970]]},
+ {at:5.4,offsets:[[-3,-37,.983],[5,-34,.911],[-2,-26,.970]]},
+ {at:5.8,offsets:[[0,0,.996],[0,0,.995],[0,0,.993]]},
+ {at:6,offsets:[[0,0,.996],[0,0,.995],[0,0,.993]]}
+];
+function recordedMotionScale(routeId){
+ if(routeId!=='unova:relic-castle')return null;
+ const features=[{label:'Near raised-platform right corner',box:[600,330,646,367]},{label:'Near stairwell left rim',box:[401,277,445,320]},{label:'Far platform right edge',box:[600,185,645,221]}];
+ const intervals=[[.5,.9,'horizontal'],[1.8,2.2,'vertical'],[4.1,4.5,'horizontal'],[5.4,5.8,'vertical']];
+ const rows=intervals.map(([first,last,axis])=>{
+  const a=relicMotionSamples.find(x=>x.at===first),b=relicMotionSamples.find(x=>x.at===last);
+  const offsets=a.offsets.map((x,i)=>({feature:features[i].label,dx:b.offsets[i][0]-x[0],dy:b.offsets[i][1]-x[1],minCorrelation:Math.min(x[2],b.offsets[i][2])}));
+  const abs=offsets.map(x=>Math.abs(axis==='horizontal'?x.dx:x.dy));
+  return {first,last,axis,offsets,minPixels:Math.min(...abs),maxPixels:Math.max(...abs),tileCount:null};
+ });
+ return {clip:'RC-A',floor:'B1F',frameWidth:1112,frameHeight:512,fps:30,features,samples:relicMotionSamples.map(x=>({...x,offsets:x.offsets.map(v=>v.slice())})),rows,closurePixels:relicMotionSamples.at(-1).offsets.map(x=>Math.hypot(x[0],x[1])),verifiedTileScale:false,worldCoordinates:null,note:'Observed stationary-feature camera offsets in a closed movement sequence. Correlation measures template similarity, not certainty of tile count. Perspective, movement count and ground calibration remain unresolved; do not use these offsets as tile dimensions.'};
+}
 function groundTileCalibration(patch,input,T){
  if(!patch||patch.coordinateSpace!=='normalized local ground plane'||input.confirmed!==true)throw Error('Review the exact ground patch and confirm observed tile intersections');
  const cols=Number(input.cols),rows=Number(input.rows);T.create(cols,rows);
@@ -1419,6 +1447,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
