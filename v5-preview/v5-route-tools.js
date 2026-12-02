@@ -326,7 +326,7 @@ function sectionNetwork(maps,links,rootId,T,confirmed){
  if(confirmed!==true||!Array.isArray(maps)||!Array.isArray(links)||links.length>1000)throw Error('Confirm reviewed shared-section links');
  const by=new Map(maps.map(m=>[m.id,m])),root=by.get(rootId);if(!root||by.size!==maps.length)throw Error('Invalid map selection');
  const positions=new Map([[rootId,{col:0,row:0}]]),queue=[rootId],adj=new Map(),stale=[];
- const same=m=>m&&m.region===root.region&&m.title===root.title&&(m.floor||'')===(root.floor||'');
+ const same=m=>m&&m.region===root.region&&m.title===root.title&&T.sameFloor(m,root);
  const portal=(m,p)=>p&&p.revision===(m.tileGrid.revision??null)&&m.tileGrid.portals.some(x=>x.col===p.col&&x.row===p.row&&x.kind===p.kind&&x.label===p.label);
  const add=(id,e)=>{if(!adj.has(id))adj.set(id,[]);adj.get(id).push(e)};
  for(const l of links){if(!l.section)continue;const a=by.get(l.from?.mapId),b=by.get(l.to?.mapId);if(!same(a)||!same(b))continue;
@@ -341,6 +341,30 @@ function sectionNetwork(maps,links,rootId,T,confirmed){
  const left=Math.min(...parts.map(p=>p.col)),top=Math.min(...parts.map(p=>p.row)),right=Math.max(...parts.map(p=>p.col+p.g.cols)),bottom=Math.max(...parts.map(p=>p.row+p.g.rows)),grid=T.create(right-left,bottom-top),coverage=Array(grid.cells.length).fill(0),offsets=[];
  for(const p of parts){const col=p.col-left,row=p.row-top;offsets.push({mapId:p.id,col,row,revision:p.g.revision??null});for(let y=0;y<p.g.rows;y++)for(let x=0;x<p.g.cols;x++){const i=(row+y)*grid.cols+col+x,t=p.g.cells[y*p.g.cols+x];coverage[i]++;if(t==='unknown')continue;if(grid.cells[i]!=='unknown'&&grid.cells[i]!==t)throw Error('Conflicting terrain between connected sections');grid.cells[i]=t}}
  return {grid:T.validate(grid),coverage,coverageMeaning:'Number of source section bounds covering each tile',origin:{col:left,row:top},offsets,classified:grid.cells.filter(x=>x!=='unknown').length,uncovered:coverage.filter(x=>!x).length,unknown:grid.cells.filter(x=>x==='unknown').length};
+}
+// Read-only projection: spatial alignment never adds or reverses a travel edge.
+function sectionProjection(plan,maps,route,T){
+ const g=T.validate(plan.grid),by=new Map(maps.map(m=>[m.id,m])),offsets=new Map(),sections=[],markers=[];
+ if(!Array.isArray(plan.offsets)||plan.offsets.length<2||plan.offsets.length>12)throw Error('Choose a reviewed section group');
+ for(const o of plan.offsets){
+  const m=by.get(o.mapId),h=T.validate(m?.tileGrid);
+  if(offsets.has(o.mapId)||o.revision!==(h.revision??null)||!Number.isInteger(o.col)||!Number.isInteger(o.row)||o.col<0||o.row<0||o.col+h.cols>g.cols||o.row+h.rows>g.rows)throw Error('Stale composite coordinates');
+  offsets.set(o.mapId,o);sections.push({id:m.id,col:o.col,row:o.row,cols:h.cols,rows:h.rows,title:m.title,floor:m.floor||''});
+  for(const [index,p] of (m.markers||[]).entries()){
+   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1)continue;
+   markers.push({mapId:m.id,index,label:p.label,kind:p.kind,x:o.col+p.x*h.cols,y:o.row+p.y*h.rows});
+  }
+ }
+ const segments=[];let outside=0,previous=null;
+ for(const p of route?.steps||[]){
+  const o=offsets.get(p.mapId),m=by.get(p.mapId);
+  if(!o){outside++;previous=null;continue}
+  if(!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=m.tileGrid.cols||p.row>=m.tileGrid.rows)throw Error('Route contains a stale tile');
+  const point={x:o.col+p.col+.5,y:o.row+p.row+.5},last=segments.at(-1);
+  if(previous===p.mapId&&last)last.points.push(point);else segments.push({mapId:p.mapId,points:[point]});
+  previous=p.mapId;
+ }
+ return {cols:g.cols,rows:g.rows,sections,markers,segments,outside};
 }
 // Bounded image/terrain registration at integer tile offsets; does not require portal markers.
 function sectionImageSearch(a,b,readA,readB,T){
@@ -620,6 +644,6 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
-return {recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
