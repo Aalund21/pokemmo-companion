@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -366,7 +366,7 @@
       ],
       "listedReward": 34800,
       "rematchListed": true,
-      "teamStatus": "Three complete first-battle variants; final level varies 58 or 60",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; game verification pending",
       "teamVariants": [
         {
@@ -383,73 +383,73 @@
             {
               "species": "Pidgeot",
               "level": 56,
+              "ability": "Tangled Feet",
               "moves": [
                 "Brave Bird",
                 "Return",
-                "U-Turn",
+                "U-turn",
                 "Steel Wing"
               ],
-              "ability": "Tangled Feet",
               "heldItem": "Life Orb"
             },
             {
               "species": "Alakazam",
               "level": 56,
+              "ability": "Synchronize",
               "moves": [
                 "Psychic",
                 "Shadow Ball",
                 "Recover",
                 "Calm Mind"
               ],
-              "ability": "Synchronize",
               "heldItem": "Focus Sash"
             },
             {
               "species": "Rhyperior",
               "level": 56,
+              "ability": "Solid Rock",
               "moves": [
                 "Earthquake",
                 "Stone Edge",
                 "Heat Crash",
                 "Rest"
               ],
-              "ability": "Solid Rock",
               "heldItem": "Chesto Berry"
             },
             {
               "species": "Arcanine",
               "level": 57,
+              "ability": "Intimidate",
               "moves": [
                 "Flamethrower",
                 "Wild Charge",
                 "Extreme Speed",
                 "Crunch"
               ],
-              "ability": "Intimidate",
               "heldItem": "Leftovers"
             },
             {
               "species": "Vaporeon",
               "level": 57,
+              "ability": "Water Absorb",
               "moves": [
                 "Surf",
                 "Ice Beam",
                 "Toxic",
                 "Acid Armor"
               ],
-              "ability": "Water Absorb",
               "heldItem": "Water Gem"
             },
             {
               "species": "Venusaur",
               "level": 58,
+              "ability": "Overgrow",
               "moves": [
                 "Frenzy Plant",
                 "Sludge Bomb",
                 "Earthquake",
                 "Sleep Powder"
               ],
-              "ability": "Overgrow",
               "heldItem": "Sitrus Berry"
             }
           ]
@@ -468,73 +468,73 @@
             {
               "species": "Pidgeot",
               "level": 56,
+              "ability": "Tangled Feet",
               "moves": [
                 "Brave Bird",
                 "Return",
-                "U-Turn",
+                "U-turn",
                 "Steel Wing"
               ],
-              "ability": "Tangled Feet",
               "heldItem": "Life Orb"
             },
             {
               "species": "Alakazam",
               "level": 56,
+              "ability": "Synchronize",
               "moves": [
                 "Psychic",
                 "Shadow Ball",
                 "Recover",
                 "Calm Mind"
               ],
-              "ability": "Synchronize",
               "heldItem": "Focus Sash"
             },
             {
               "species": "Rhyperior",
               "level": 56,
+              "ability": "Solid Rock",
               "moves": [
                 "Earthquake",
                 "Stone Edge",
                 "Heat Crash",
                 "Rest"
               ],
-              "ability": "Solid Rock",
               "heldItem": "Chesto Berry"
             },
             {
               "species": "Gyarados",
               "level": 57,
+              "ability": "Intimidate",
               "moves": [
                 "Aqua Tail",
                 "Dragon Dance",
                 "Ice Fang",
                 "Crunch"
               ],
-              "ability": "Intimidate",
               "heldItem": "Leftovers"
             },
             {
               "species": "Leafeon",
               "level": 57,
+              "ability": "Leaf Guard",
               "moves": [
                 "Leaf Blade",
                 "Double Kick",
                 "Swords Dance",
                 "Synthesis"
               ],
-              "ability": "Leaf Guard",
               "heldItem": "Grass Gem"
             },
             {
               "species": "Charizard",
               "level": 58,
+              "ability": "Blaze",
               "moves": [
                 "Blast Burn",
                 "Hurricane",
                 "Earthquake",
                 "Will-O-Wisp"
               ],
-              "ability": "Blaze",
               "heldItem": "Sitrus Berry"
             }
           ]
@@ -553,79 +553,80 @@
             {
               "species": "Pidgeot",
               "level": 56,
+              "ability": "Tangled Feet",
               "moves": [
                 "Brave Bird",
                 "Return",
-                "U-Turn",
+                "U-turn",
                 "Steel Wing"
               ],
-              "ability": "Tangled Feet",
               "heldItem": "Life Orb"
             },
             {
               "species": "Alakazam",
               "level": 56,
+              "ability": "Synchronize",
               "moves": [
                 "Psychic",
                 "Shadow Ball",
                 "Recover",
                 "Calm Mind"
               ],
-              "ability": "Synchronize",
               "heldItem": "Focus Sash"
             },
             {
               "species": "Rhyperior",
               "level": 56,
+              "ability": "Solid Rock",
               "moves": [
                 "Earthquake",
                 "Stone Edge",
                 "Heat Crash",
                 "Rest"
               ],
-              "ability": "Solid Rock",
               "heldItem": "Chesto Berry"
             },
             {
               "species": "Exeggutor",
               "level": 57,
+              "ability": "Chlorophyll",
               "moves": [
                 "Leech Seed",
                 "Psychic",
                 "Sleep Powder",
                 "Wood Hammer"
               ],
-              "ability": "Chlorophyll",
               "heldItem": "Leftovers"
             },
             {
               "species": "Flareon",
               "level": 57,
+              "ability": "Flash Fire",
               "moves": [
                 "Flare Blitz",
                 "Iron Tail",
                 "Double-Edge",
                 "Quick Attack"
               ],
-              "ability": "Flash Fire",
               "heldItem": "Fire Gem"
             },
             {
               "species": "Blastoise",
               "level": 60,
+              "ability": "Torrent",
               "moves": [
                 "Hydro Cannon",
                 "Ice Beam",
                 "Toxic",
                 "Earthquake"
               ],
-              "ability": "Torrent",
               "heldItem": "Sitrus Berry"
             }
           ]
         }
       ],
-      "note": "Source also lists 3500 Battle Points; rematch payout not inferred."
+      "note": "Source also lists 3500 Battle Points; rematch payout not inferred.",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     }
   ],
   "navigationNotes": [

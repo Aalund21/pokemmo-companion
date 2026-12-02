@@ -11,7 +11,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts reorganized into original structured records; no artwork copied.",
+    "changes": "Selected facts reorganized into original structured records; no artwork copied. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -76,23 +76,60 @@
           "starter": "Squirtle",
           "species": [
             "Bulbasaur"
+          ],
+          "team": [
+            {
+              "species": "Bulbasaur",
+              "level": 5,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Growl"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Bulbasaur",
           "species": [
             "Charmander"
+          ],
+          "team": [
+            {
+              "species": "Charmander",
+              "level": 5,
+              "ability": "Blaze",
+              "moves": [
+                "Scratch",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Charmander",
           "species": [
             "Squirtle"
+          ],
+          "team": [
+            {
+              "species": "Squirtle",
+              "level": 5,
+              "ability": "Torrent",
+              "moves": [
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         }
       ],
-      "teamStatus": "Source-listed first battle; starter-dependent",
-      "rewardStatus": "Listed story reward; verify in game"
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
+      "rewardStatus": "Listed story reward; verify in game",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     }
   ],
   "coverage": {

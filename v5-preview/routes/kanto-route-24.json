@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -328,7 +328,7 @@
       ],
       "listedReward": 1008,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending; Gary reference names Cerulean City; existing Route 24 assignment retained pending exact boundary review",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -338,6 +338,53 @@
             "Abra",
             "Pidgey",
             "Ivysaur"
+          ],
+          "team": [
+            {
+              "species": "Rattata",
+              "level": 15,
+              "ability": "Guts",
+              "moves": [
+                "Bite",
+                "Pursuit",
+                "Quick Attack",
+                "Water Gun"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Abra",
+              "level": 16,
+              "ability": "Synchronize",
+              "moves": [
+                "Teleport"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pidgey",
+              "level": 17,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Quick Attack",
+                "Gust",
+                "Sand-Attack",
+                "Whirlwind"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Ivysaur",
+              "level": 18,
+              "ability": "Overgrow",
+              "moves": [
+                "Razor Leaf",
+                "Tackle",
+                "Leech Seed",
+                "Sleep Powder"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -347,6 +394,53 @@
             "Abra",
             "Pidgey",
             "Charmeleon"
+          ],
+          "team": [
+            {
+              "species": "Rattata",
+              "level": 15,
+              "ability": "Guts",
+              "moves": [
+                "Bite",
+                "Pursuit",
+                "Quick Attack",
+                "Water Gun"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Abra",
+              "level": 16,
+              "ability": "Synchronize",
+              "moves": [
+                "Teleport"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pidgey",
+              "level": 17,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Quick Attack",
+                "Gust",
+                "Sand-Attack",
+                "Whirlwind"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Charmeleon",
+              "level": 18,
+              "ability": "Blaze",
+              "moves": [
+                "Ember",
+                "Dragon Breath",
+                "Metal Claw",
+                "Beat Up"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -356,9 +450,57 @@
             "Abra",
             "Pidgey",
             "Wartortle"
+          ],
+          "team": [
+            {
+              "species": "Rattata",
+              "level": 15,
+              "ability": "Guts",
+              "moves": [
+                "Bite",
+                "Pursuit",
+                "Quick Attack",
+                "Water Gun"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Abra",
+              "level": 16,
+              "ability": "Synchronize",
+              "moves": [
+                "Teleport"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pidgey",
+              "level": 17,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Quick Attack",
+                "Gust",
+                "Sand-Attack",
+                "Whirlwind"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Wartortle",
+              "level": 18,
+              "ability": "Torrent",
+              "moves": [
+                "Water Pulse",
+                "Bite",
+                "Rapid Spin",
+                "Withdraw"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     }
   ],
   "navigationNotes": [

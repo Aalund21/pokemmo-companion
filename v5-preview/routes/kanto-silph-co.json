@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded.",
+    "changes": "Selected factual data from supplied PDF; independently worded; no artwork. Replacement owner PDF reviewed 2026-11-30; layout labels and evidence status added; existing objectives preserved. Embedded map panels visually reviewed; independent panel observations and image bounds recorded. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -1049,223 +1049,227 @@
       ],
       "listedReward": 2240,
       "rematchListed": false,
-      "teamStatus": "Three mutually exclusive starter-dependent teams",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed; game verification pending",
       "teamVariants": [
         {
           "starter": "Squirtle",
-          "team": [
-            {
-              "species": "Alakazam",
-              "level": 35,
-              "moves": [
-                "Shock Wave",
-                "Recover",
-                "Calm Mind"
-              ],
-              "ability": "Synchronize",
-              "heldItem": "Sitrus Berry"
-            },
-            {
-              "species": "Arcanine",
-              "level": 35,
-              "moves": [
-                "Flamethrower",
-                "Crunch",
-                "Extreme Speed",
-                "Dig"
-              ],
-              "ability": "Intimidate",
-              "heldItem": "Charcoal"
-            },
-            {
-              "species": "Pidgeot",
-              "level": 37,
-              "moves": [
-                "Take Down",
-                "Wing Attack",
-                "Quick Attack",
-                "FeatherDance"
-              ],
-              "ability": "Tangled Feet",
-              "heldItem": "Silk Scarf"
-            },
-            {
-              "species": "Vaporeon",
-              "level": 38,
-              "moves": [
-                "Water Pulse",
-                "Aurora Beam",
-                "Bite",
-                "Acid Armor"
-              ],
-              "ability": "Water Absorb",
-              "heldItem": "Mystic Water"
-            },
-            {
-              "species": "Venusaur",
-              "level": 40,
-              "moves": [
-                "Take Down",
-                "Petal Dance",
-                "Leech Seed",
-                "Sleep Powder"
-              ],
-              "ability": "Overgrow",
-              "heldItem": "Miracle Seed"
-            }
-          ],
           "species": [
             "Alakazam",
             "Arcanine",
             "Pidgeot",
             "Vaporeon",
             "Venusaur"
-          ]
-        },
-        {
-          "starter": "Bulbasaur",
+          ],
           "team": [
             {
               "species": "Alakazam",
               "level": 35,
+              "ability": "Synchronize",
               "moves": [
+                "Psychic",
                 "Shock Wave",
                 "Recover",
                 "Calm Mind"
               ],
-              "ability": "Synchronize",
               "heldItem": "Sitrus Berry"
             },
             {
-              "species": "Gyarados",
+              "species": "Arcanine",
               "level": 35,
-              "moves": [
-                "Waterfall",
-                "Crunch",
-                "Thunderbolt",
-                "Strength"
-              ],
               "ability": "Intimidate",
-              "heldItem": "Mystic Water"
+              "moves": [
+                "Flamethrower",
+                "Crunch",
+                "Extreme Speed",
+                "Dig"
+              ],
+              "heldItem": "Charcoal"
             },
             {
               "species": "Pidgeot",
               "level": 37,
+              "ability": "Tangled Feet",
               "moves": [
                 "Take Down",
                 "Wing Attack",
                 "Quick Attack",
-                "FeatherDance"
+                "Feather Dance"
               ],
-              "ability": "Tangled Feet",
               "heldItem": "Silk Scarf"
             },
             {
-              "species": "Leafeon",
+              "species": "Vaporeon",
               "level": 38,
+              "ability": "Water Absorb",
               "moves": [
-                "Razor Leaf",
-                "Double Kick",
-                "Synthesis",
-                "Swords Dance"
+                "Water Pulse",
+                "Aurora Beam",
+                "Bite",
+                "Acid Armor"
               ],
-              "ability": "Leaf Guard",
-              "heldItem": "Miracle Seed"
+              "heldItem": "Mystic Water"
             },
             {
-              "species": "Charizard",
+              "species": "Venusaur",
               "level": 40,
+              "ability": "Overgrow",
               "moves": [
-                "Flamethrower",
-                "Air Slash",
-                "Dragon Claw",
-                "Submission"
+                "Take Down",
+                "Petal Dance",
+                "Leech Seed",
+                "Sleep Powder"
               ],
-              "ability": "Blaze",
-              "heldItem": "Charcoal"
+              "heldItem": "Miracle Seed"
             }
-          ],
+          ]
+        },
+        {
+          "starter": "Bulbasaur",
           "species": [
             "Alakazam",
             "Gyarados",
             "Pidgeot",
             "Leafeon",
             "Charizard"
-          ]
-        },
-        {
-          "starter": "Charmander",
+          ],
           "team": [
             {
               "species": "Alakazam",
               "level": 35,
+              "ability": "Synchronize",
               "moves": [
+                "Psychic",
                 "Shock Wave",
                 "Recover",
                 "Calm Mind"
               ],
-              "ability": "Synchronize",
               "heldItem": "Sitrus Berry"
             },
             {
-              "species": "Exeggutor",
+              "species": "Gyarados",
               "level": 35,
+              "ability": "Intimidate",
               "moves": [
-                "Giga Drain",
-                "Psybeam",
-                "Sleep Powder",
-                "Leech Seed"
+                "Waterfall",
+                "Crunch",
+                "Thunderbolt",
+                "Strength"
               ],
-              "ability": "Chlorophyll",
-              "heldItem": "Miracle Seed"
+              "heldItem": "Mystic Water"
             },
             {
               "species": "Pidgeot",
               "level": 37,
+              "ability": "Tangled Feet",
               "moves": [
                 "Take Down",
                 "Wing Attack",
                 "Quick Attack",
-                "FeatherDance"
+                "Feather Dance"
               ],
-              "ability": "Tangled Feet",
               "heldItem": "Silk Scarf"
             },
             {
-              "species": "Flareon",
+              "species": "Leafeon",
               "level": 38,
+              "ability": "Leaf Guard",
               "moves": [
-                "Lava Plume",
-                "Bite",
+                "Razor Leaf",
                 "Double Kick",
-                "Fire Fang"
+                "Synthesis",
+                "Swords Dance"
               ],
-              "ability": "Flash Fire",
-              "heldItem": "Charcoal"
+              "heldItem": "Miracle Seed"
             },
             {
-              "species": "Blastoise",
+              "species": "Charizard",
               "level": 40,
+              "ability": "Blaze",
               "moves": [
-                "Aqua Tail",
-                "Ice Beam",
-                "Rapid Spin",
+                "Flamethrower",
+                "Air Slash",
+                "Dragon Claw",
                 "Submission"
               ],
-              "ability": "Torrent",
-              "heldItem": "Mystic Water"
+              "heldItem": "Charcoal"
             }
-          ],
+          ]
+        },
+        {
+          "starter": "Charmander",
           "species": [
             "Alakazam",
             "Exeggutor",
             "Pidgeot",
             "Flareon",
             "Blastoise"
+          ],
+          "team": [
+            {
+              "species": "Alakazam",
+              "level": 35,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Exeggutor",
+              "level": 35,
+              "ability": "Chlorophyll",
+              "moves": [
+                "Giga Drain",
+                "Psybeam",
+                "Sleep Powder",
+                "Leech Seed"
+              ],
+              "heldItem": "Miracle Seed"
+            },
+            {
+              "species": "Pidgeot",
+              "level": 37,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Take Down",
+                "Wing Attack",
+                "Quick Attack",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Flareon",
+              "level": 38,
+              "ability": "Flash Fire",
+              "moves": [
+                "Lava Plume",
+                "Bite",
+                "Double Kick",
+                "Fire Fang"
+              ],
+              "heldItem": "Charcoal"
+            },
+            {
+              "species": "Blastoise",
+              "level": 40,
+              "ability": "Torrent",
+              "moves": [
+                "Aqua Tail",
+                "Ice Beam",
+                "Rapid Spin",
+                "Submission"
+              ],
+              "heldItem": "Mystic Water"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     },
     {
       "id": "npc:kanto:silph-co:11f-boss-giovanni",

@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -421,7 +421,7 @@
       ],
       "listedReward": 1736,
       "rematchListed": false,
-      "teamStatus": "Complete starter-dependent source species variants; named moves available in source",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed initial payout; game verification pending",
       "teamVariants": [
         {
@@ -432,6 +432,68 @@
             "Growlithe",
             "Eevee",
             "Ivysaur"
+          ],
+          "team": [
+            {
+              "species": "Pidgeotto",
+              "level": 27,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Take Down",
+                "Gust",
+                "Quick Attack",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Kadabra",
+              "level": 27,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Shock Wave",
+                "Night Shade",
+                "Reflect"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Growlithe",
+              "level": 27,
+              "ability": "Intimidate",
+              "moves": [
+                "Fire Fang",
+                "Bite",
+                "Dig",
+                "Snarl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Eevee",
+              "level": 29,
+              "ability": "Adaptability",
+              "moves": [
+                "Swift",
+                "Bite",
+                "Double Kick",
+                "Refresh"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Ivysaur",
+              "level": 31,
+              "ability": "Overgrow",
+              "moves": [
+                "Seed Bomb",
+                "Take Down",
+                "Leech Seed",
+                "Sleep Powder"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         },
         {
@@ -442,6 +504,68 @@
             "Gyarados",
             "Eevee",
             "Charmeleon"
+          ],
+          "team": [
+            {
+              "species": "Pidgeotto",
+              "level": 27,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Take Down",
+                "Gust",
+                "Quick Attack",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Kadabra",
+              "level": 27,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Shock Wave",
+                "Night Shade",
+                "Reflect"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Gyarados",
+              "level": 27,
+              "ability": "Intimidate",
+              "moves": [
+                "Water Pulse",
+                "Bite",
+                "Tackle",
+                "Twister"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Eevee",
+              "level": 29,
+              "ability": "Adaptability",
+              "moves": [
+                "Swift",
+                "Bite",
+                "Double Kick",
+                "Refresh"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Charmeleon",
+              "level": 31,
+              "ability": "Blaze",
+              "moves": [
+                "Flamethrower",
+                "Dragon Breath",
+                "Slash",
+                "Submission"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         },
         {
@@ -452,9 +576,72 @@
             "Exeggcute",
             "Eevee",
             "Wartortle"
+          ],
+          "team": [
+            {
+              "species": "Pidgeotto",
+              "level": 27,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Take Down",
+                "Gust",
+                "Quick Attack",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Kadabra",
+              "level": 27,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Shock Wave",
+                "Night Shade",
+                "Reflect"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Exeggcute",
+              "level": 27,
+              "ability": "Chlorophyll",
+              "moves": [
+                "Psybeam",
+                "Sleep Powder",
+                "Mega Drain",
+                "Leech Seed"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Eevee",
+              "level": 29,
+              "ability": "Adaptability",
+              "moves": [
+                "Swift",
+                "Bite",
+                "Double Kick",
+                "Refresh"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Wartortle",
+              "level": 31,
+              "ability": "Torrent",
+              "moves": [
+                "Aqua Tail",
+                "Bite",
+                "Submission",
+                "Rapid Spin"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     }
   ],
   "navigationNotes": [

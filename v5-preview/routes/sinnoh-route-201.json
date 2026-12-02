@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints, independently worded notes; no images copied.",
+    "changes": "Selected factual checkpoints, independently worded notes; no images copied. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -47,28 +47,67 @@
       ],
       "listedReward": 500,
       "rematchListed": false,
-      "teamStatus": "Starter-dependent first battle; source lists all variants",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; verify actual battle stage",
       "teamVariants": [
         {
           "starter": "Piplup",
           "species": [
             "Turtwig"
+          ],
+          "team": [
+            {
+              "species": "Turtwig",
+              "level": 5,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Withdraw"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Turtwig",
           "species": [
             "Chimchar"
+          ],
+          "team": [
+            {
+              "species": "Chimchar",
+              "level": 5,
+              "ability": "Blaze",
+              "moves": [
+                "Scratch",
+                "Leer",
+                "Tackle"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Chimchar",
           "species": [
             "Piplup"
+          ],
+          "team": [
+            {
+              "species": "Piplup",
+              "level": 5,
+              "ability": "Torrent",
+              "moves": [
+                "Pound",
+                "Growl",
+                "Tackle"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Barry"
     }
   ],
   "navigationNotes": [

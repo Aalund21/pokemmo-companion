@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -69,7 +69,214 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-209:rival-barry",
+      "name": "Rival Barry",
+      "team": [
+        {
+          "species": "Staravia",
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 2600,
+      "rematchListed": false,
+      "rewardStatus": "Source-listed payout",
+      "teamVariants": [
+        {
+          "starter": "Piplup",
+          "species": [
+            "Staravia",
+            "Buizel",
+            "Ponyta",
+            "Grotle"
+          ],
+          "team": [
+            {
+              "species": "Staravia",
+              "level": 25,
+              "ability": "Intimidate",
+              "moves": [
+                "Wing Attack",
+                "Retaliate",
+                "Endeavor",
+                "Quick Attack"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Buizel",
+              "level": 25,
+              "ability": "Swift Swim",
+              "moves": [
+                "Water Pulse",
+                "Swift",
+                "Bite",
+                "Rock Smash"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Ponyta",
+              "level": 25,
+              "ability": "Flash Fire",
+              "moves": [
+                "Flame Charge",
+                "Double Hit",
+                "Quick Attack",
+                "Hypnosis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Grotle",
+              "level": 26,
+              "ability": "Overgrow",
+              "moves": [
+                "Bullet Seed",
+                "Bulldoze",
+                "Stealth Rock",
+                "Sleep Powder"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        },
+        {
+          "starter": "Turtwig",
+          "species": [
+            "Staravia",
+            "Buizel",
+            "Roselia",
+            "Monferno"
+          ],
+          "team": [
+            {
+              "species": "Staravia",
+              "level": 25,
+              "ability": "Intimidate",
+              "moves": [
+                "Wing Attack",
+                "Retaliate",
+                "Endeavor",
+                "Quick Attack"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Buizel",
+              "level": 25,
+              "ability": "Swift Swim",
+              "moves": [
+                "Water Pulse",
+                "Swift",
+                "Bite",
+                "Rock Smash"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Roselia",
+              "level": 25,
+              "ability": "Natural Cure",
+              "moves": [
+                "Magical Leaf",
+                "Venoshock",
+                "Leech Seed",
+                "Poison Powder"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Monferno",
+              "level": 26,
+              "ability": "Blaze",
+              "moves": [
+                "Mach Punch",
+                "Grass Knot",
+                "Flame Wheel",
+                "Stealth Rock"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        },
+        {
+          "starter": "Chimchar",
+          "species": [
+            "Staravia",
+            "Ponyta",
+            "Roselia",
+            "Prinplup"
+          ],
+          "team": [
+            {
+              "species": "Staravia",
+              "level": 25,
+              "ability": "Intimidate",
+              "moves": [
+                "Wing Attack",
+                "Retaliate",
+                "Endeavor",
+                "Quick Attack"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Ponyta",
+              "level": 25,
+              "ability": "Flash Fire",
+              "moves": [
+                "Flame Charge",
+                "Double Hit",
+                "Quick Attack",
+                "Hypnosis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Roselia",
+              "level": 25,
+              "ability": "Natural Cure",
+              "moves": [
+                "Magical Leaf",
+                "Venoshock",
+                "Leech Seed",
+                "Poison Powder"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Prinplup",
+              "level": 26,
+              "ability": "Torrent",
+              "moves": [
+                "Bubble Beam",
+                "Pluck",
+                "Grass Knot",
+                "Stealth Rock"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
+          ]
+        }
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Barry",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending; Exact interaction tile unverified"
+    }
+  ],
   "navigationNotes": [
     "Relic Badge gate reported. Berry soil, Honey Tree and Odd Keystone interaction require PokeMMO-specific confirmation; do not assume original-game Underground mechanics. Item table blocked on follow-up."
   ],

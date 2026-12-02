@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -462,7 +462,7 @@
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Named starter-dependent teams",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -472,6 +472,56 @@
             "Kadabra",
             "Pidgeotto",
             "Ivysaur"
+          ],
+          "team": [
+            {
+              "species": "Raticate",
+              "level": 22,
+              "ability": "Guts",
+              "moves": [
+                "Hyper Fang",
+                "Quick Attack",
+                "Bite",
+                "Water Gun"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Kadabra",
+              "level": 22,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Disable",
+                "Night Shade",
+                "Kinesis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pidgeotto",
+              "level": 23,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Quick Attack",
+                "Gust",
+                "Twister",
+                "Whirlwind"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Ivysaur",
+              "level": 25,
+              "ability": "Overgrow",
+              "moves": [
+                "Seed Bomb",
+                "Sleep Powder",
+                "Take Down",
+                "Leech Seed"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -481,6 +531,56 @@
             "Kadabra",
             "Pidgeotto",
             "Charmeleon"
+          ],
+          "team": [
+            {
+              "species": "Raticate",
+              "level": 22,
+              "ability": "Guts",
+              "moves": [
+                "Hyper Fang",
+                "Quick Attack",
+                "Bite",
+                "Water Gun"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Kadabra",
+              "level": 22,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Disable",
+                "Night Shade",
+                "Kinesis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pidgeotto",
+              "level": 23,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Quick Attack",
+                "Gust",
+                "Twister",
+                "Whirlwind"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Charmeleon",
+              "level": 25,
+              "ability": "Blaze",
+              "moves": [
+                "Fire Fang",
+                "Dragon Breath",
+                "Submission",
+                "Slash"
+              ],
+              "heldItem": "Sitrus Berry"
+            }
           ]
         },
         {
@@ -490,9 +590,60 @@
             "Kadabra",
             "Pidgeotto",
             "Wartortle"
+          ],
+          "team": [
+            {
+              "species": "Raticate",
+              "level": 22,
+              "ability": "Guts",
+              "moves": [
+                "Hyper Fang",
+                "Quick Attack",
+                "Bite",
+                "Water Gun"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Kadabra",
+              "level": 22,
+              "ability": "Synchronize",
+              "moves": [
+                "Psybeam",
+                "Disable",
+                "Night Shade",
+                "Kinesis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Pidgeotto",
+              "level": 23,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Quick Attack",
+                "Gust",
+                "Twister",
+                "Whirlwind"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Wartortle",
+              "level": 25,
+              "ability": "Torrent",
+              "moves": [
+                "Water Pulse",
+                "Bite",
+                "Rapid Spin",
+                "Submission"
+              ],
+              "heldItem": "Oran Berry"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     }
   ],
   "navigationNotes": [

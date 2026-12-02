@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; original location summaries; no artwork.",
+    "changes": "Selected factual data; original location summaries; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -179,7 +179,7 @@
       ],
       "listedReward": 3300,
       "rematchListed": false,
-      "teamStatus": "Starter-dependent team",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed reward; gameplay verification pending",
       "teamVariants": [
         {
@@ -190,6 +190,68 @@
             "Buizel",
             "Ponyta",
             "Grotle"
+          ],
+          "team": [
+            {
+              "species": "Staravia",
+              "level": 32,
+              "ability": "Intimidate",
+              "moves": [
+                "Endeavor",
+                "Fly",
+                "Retaliate",
+                "Steel Wing"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Munchlax",
+              "level": 31,
+              "ability": "Thick Fat",
+              "moves": [
+                "Stockpile",
+                "Bite",
+                "Body Slam",
+                "Bulldoze"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Buizel",
+              "level": 31,
+              "ability": "Swift Swim",
+              "moves": [
+                "Water Pulse",
+                "Double Hit",
+                "Bite",
+                "Brick Break"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Ponyta",
+              "level": 31,
+              "ability": "Flash Fire",
+              "moves": [
+                "Flame Wheel",
+                "Quick Attack",
+                "Skull Bash",
+                "Hypnosis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Grotle",
+              "level": 33,
+              "ability": "Overgrow",
+              "moves": [
+                "Bullet Seed",
+                "Bulldoze",
+                "Stealth Rock",
+                "Sleep Powder"
+              ],
+              "heldItem": "Miracle Seed"
+            }
           ]
         },
         {
@@ -200,6 +262,68 @@
             "Buizel",
             "Roselia",
             "Monferno"
+          ],
+          "team": [
+            {
+              "species": "Staravia",
+              "level": 32,
+              "ability": "Intimidate",
+              "moves": [
+                "Endeavor",
+                "Fly",
+                "Retaliate",
+                "Steel Wing"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Munchlax",
+              "level": 31,
+              "ability": "Thick Fat",
+              "moves": [
+                "Stockpile",
+                "Bite",
+                "Body Slam",
+                "Bulldoze"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Buizel",
+              "level": 31,
+              "ability": "Swift Swim",
+              "moves": [
+                "Water Pulse",
+                "Double Hit",
+                "Bite",
+                "Brick Break"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Roselia",
+              "level": 31,
+              "ability": "Natural Cure",
+              "moves": [
+                "Leech Seed",
+                "Venoshock",
+                "Poison Powder",
+                "Giga Drain"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Monferno",
+              "level": 33,
+              "ability": "Blaze",
+              "moves": [
+                "Flame Wheel",
+                "Mach Punch",
+                "Stealth Rock",
+                "Grass Knot"
+              ],
+              "heldItem": "Charcoal"
+            }
           ]
         },
         {
@@ -210,9 +334,72 @@
             "Ponyta",
             "Roselia",
             "Prinplup"
+          ],
+          "team": [
+            {
+              "species": "Staravia",
+              "level": 32,
+              "ability": "Intimidate",
+              "moves": [
+                "Endeavor",
+                "Fly",
+                "Retaliate",
+                "Steel Wing"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Munchlax",
+              "level": 31,
+              "ability": "Thick Fat",
+              "moves": [
+                "Stockpile",
+                "Bite",
+                "Body Slam",
+                "Bulldoze"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Ponyta",
+              "level": 31,
+              "ability": "Flash Fire",
+              "moves": [
+                "Flame Wheel",
+                "Quick Attack",
+                "Skull Bash",
+                "Hypnosis"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Roselia",
+              "level": 31,
+              "ability": "Natural Cure",
+              "moves": [
+                "Leech Seed",
+                "Venoshock",
+                "Poison Powder",
+                "Giga Drain"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Prinplup",
+              "level": 33,
+              "ability": "Torrent",
+              "moves": [
+                "Brine",
+                "Grass Knot",
+                "Pluck",
+                "Stealth Rock"
+              ],
+              "heldItem": "Mystic Water"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Barry"
     }
   ],
   "navigationNotes": [

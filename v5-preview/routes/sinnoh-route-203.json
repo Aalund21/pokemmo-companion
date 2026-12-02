@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -158,7 +158,7 @@
       ],
       "listedReward": 900,
       "rematchListed": false,
-      "teamStatus": "Starter-dependent roster listed; verify in game",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed initial reward; verify in game",
       "teamVariants": [
         {
@@ -166,6 +166,29 @@
           "species": [
             "Starly",
             "Turtwig"
+          ],
+          "team": [
+            {
+              "species": "Starly",
+              "level": 8,
+              "ability": "Keen Eye",
+              "moves": [
+                "Quick Attack",
+                "Tackle",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Turtwig",
+              "level": 9,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Withdraw"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -173,6 +196,31 @@
           "species": [
             "Starly",
             "Chimchar"
+          ],
+          "team": [
+            {
+              "species": "Starly",
+              "level": 8,
+              "ability": "Keen Eye",
+              "moves": [
+                "Quick Attack",
+                "Tackle",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Chimchar",
+              "level": 9,
+              "ability": "Blaze",
+              "moves": [
+                "Taunt",
+                "Tackle",
+                "Scratch",
+                "Leer"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -180,9 +228,34 @@
           "species": [
             "Starly",
             "Piplup"
+          ],
+          "team": [
+            {
+              "species": "Starly",
+              "level": 8,
+              "ability": "Keen Eye",
+              "moves": [
+                "Quick Attack",
+                "Tackle",
+                "Growl"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Piplup",
+              "level": 9,
+              "ability": "Torrent",
+              "moves": [
+                "Growl",
+                "Tackle",
+                "Pound"
+              ],
+              "heldItem": null
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Barry"
     }
   ],
   "navigationNotes": [

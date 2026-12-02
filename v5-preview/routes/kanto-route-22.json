@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and independently worded notes; no images.",
+    "changes": "Selected factual records and independently worded notes; no images. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
     "authority": "community wiki"
   },
   "map": {
@@ -46,7 +46,7 @@
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Source-listed; confirm in game",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending; Optional encounter available until the Cerulean-area rival battle",
       "rewardStatus": "Source-listed payout",
       "teamVariants": [
         {
@@ -54,6 +54,31 @@
           "species": [
             "Pidgey",
             "Bulbasaur"
+          ],
+          "team": [
+            {
+              "species": "Pidgey",
+              "level": 9,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Tackle",
+                "Sand-Attack",
+                "Gust"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Bulbasaur",
+              "level": 9,
+              "ability": "Overgrow",
+              "moves": [
+                "Tackle",
+                "Growl",
+                "Vine Whip",
+                "Leech Seed"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -61,6 +86,30 @@
           "species": [
             "Pidgey",
             "Charmander"
+          ],
+          "team": [
+            {
+              "species": "Pidgey",
+              "level": 9,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Tackle",
+                "Sand-Attack",
+                "Gust"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Charmander",
+              "level": 9,
+              "ability": "Blaze",
+              "moves": [
+                "Scratch",
+                "Growl",
+                "Ember"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -68,10 +117,35 @@
           "species": [
             "Pidgey",
             "Squirtle"
+          ],
+          "team": [
+            {
+              "species": "Pidgey",
+              "level": 9,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Tackle",
+                "Sand-Attack",
+                "Gust"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Squirtle",
+              "level": 9,
+              "ability": "Torrent",
+              "moves": [
+                "Tackle",
+                "Tail Whip",
+                "Water Gun"
+              ],
+              "heldItem": null
+            }
           ]
         }
       ],
-      "note": "Optional after parcel delivery; disappears following Cerulean rival battle."
+      "note": "Optional after parcel delivery; disappears following Cerulean rival battle.",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     },
     {
       "id": "npc:kanto:route-22:gary-late",
@@ -104,7 +178,7 @@
       ],
       "listedReward": 2912,
       "rematchListed": false,
-      "teamStatus": "Source-listed; confirm in game",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed payout",
       "teamVariants": [
         {
@@ -116,6 +190,80 @@
             "Arcanine",
             "Vaporeon",
             "Venusaur"
+          ],
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": 49,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Return",
+                "Hurricane",
+                "Roost",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Alakazam",
+              "level": 49,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Rhydon",
+              "level": 49,
+              "ability": "Lightningrod",
+              "moves": [
+                "Drill Run",
+                "Rock Blast",
+                "Hammer Arm",
+                "Horn Drill"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": 49,
+              "ability": "Intimidate",
+              "moves": [
+                "Flamethrower",
+                "Extreme Speed",
+                "Crunch",
+                "Thunder Fang"
+              ],
+              "heldItem": "Charcoal"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 50,
+              "ability": "Water Absorb",
+              "moves": [
+                "Ice Beam",
+                "Surf",
+                "Toxic",
+                "Acid Armor"
+              ],
+              "heldItem": "Mystic Water"
+            },
+            {
+              "species": "Venusaur",
+              "level": 52,
+              "ability": "Overgrow",
+              "moves": [
+                "Earthquake",
+                "Petal Dance",
+                "Synthesis",
+                "Sleep Powder"
+              ],
+              "heldItem": "Leftovers"
+            }
           ]
         },
         {
@@ -127,6 +275,80 @@
             "Gyarados",
             "Leafeon",
             "Charizard"
+          ],
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": 49,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Return",
+                "Hurricane",
+                "Roost",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Alakazam",
+              "level": 49,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Rhydon",
+              "level": 49,
+              "ability": "Lightningrod",
+              "moves": [
+                "Drill Run",
+                "Rock Blast",
+                "Hammer Arm",
+                "Horn Drill"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": 49,
+              "ability": "Intimidate",
+              "moves": [
+                "Waterfall",
+                "Dragon Dance",
+                "Ice Fang",
+                "Crunch"
+              ],
+              "heldItem": "Mystic Water"
+            },
+            {
+              "species": "Leafeon",
+              "level": 50,
+              "ability": "Leaf Guard",
+              "moves": [
+                "Leaf Blade",
+                "Double Kick",
+                "Synthesis",
+                "Swords Dance"
+              ],
+              "heldItem": "Miracle Seed"
+            },
+            {
+              "species": "Charizard",
+              "level": 52,
+              "ability": "Blaze",
+              "moves": [
+                "Flamethrower",
+                "Air Slash",
+                "Earthquake",
+                "Dragon Claw"
+              ],
+              "heldItem": "Leftovers"
+            }
           ]
         },
         {
@@ -138,10 +360,85 @@
             "Exeggutor",
             "Flareon",
             "Blastoise"
+          ],
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": 49,
+              "ability": "Tangled Feet",
+              "moves": [
+                "Return",
+                "Hurricane",
+                "Roost",
+                "Feather Dance"
+              ],
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Alakazam",
+              "level": 49,
+              "ability": "Synchronize",
+              "moves": [
+                "Psychic",
+                "Shock Wave",
+                "Recover",
+                "Calm Mind"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Rhydon",
+              "level": 49,
+              "ability": "Lightningrod",
+              "moves": [
+                "Drill Run",
+                "Rock Blast",
+                "Hammer Arm",
+                "Horn Drill"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Exeggutor",
+              "level": 49,
+              "ability": "Chlorophyll",
+              "moves": [
+                "Wood Hammer",
+                "Psyshock",
+                "Leech Seed",
+                "Sleep Powder"
+              ],
+              "heldItem": "Miracle Seed"
+            },
+            {
+              "species": "Flareon",
+              "level": 50,
+              "ability": "Flash Fire",
+              "moves": [
+                "Flare Blitz",
+                "Quick Attack",
+                "Double-Edge",
+                "Double Kick"
+              ],
+              "heldItem": "Charcoal"
+            },
+            {
+              "species": "Blastoise",
+              "level": 52,
+              "ability": "Torrent",
+              "moves": [
+                "Surf",
+                "Ice Beam",
+                "Earthquake",
+                "Toxic"
+              ],
+              "heldItem": "Leftovers"
+            }
           ]
         }
       ],
-      "note": "After eight badges; separate story battle, not rematch."
+      "note": "After eight badges; separate story battle, not rematch.",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Gary"
     }
   ],
   "navigationNotes": [
