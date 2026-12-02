@@ -134,3 +134,15 @@ test('league full recovery budget distinguishes actual first-battle PP from late
  assert.equal(A.leaguePPBudget(team,moves,{recovery:'full',startStage:1,overrides:{[key]:2},maximumPP:{[key]:6}}).rows[0].short,4);
  assert.throws(()=>A.leaguePPBudget(team,moves,{maximumPP:{[key]:4}}));
 });
+
+test('mixed PP recovery applies all-move items once per individual and tracks separate finite stocks',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,stats:{hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80}}],records=[{object_id:'a',species_id:1,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1},{move_id:2}]}],moves=[{id:1,base_pp:2},{id:2,base_pp:2}],members=[{id:'a',name:'A'}];
+ const opponent=id=>({name:'Enemy '+id,options:[{id:'a',incoming:1,move:{id,name:'Hit '+id,type:2}}]}),rows=[opponent(1),opponent(2)],team={members,battles:[{id:'1',name:'First',rows},{id:'2',name:'Second',rows},{id:'3',name:'Third',rows}]};
+ const items=[{name:'All moves',scope:'all',amount:null,stock:1},{name:'Single move',scope:'single',amount:2,stock:2}],opts={damagePercent:0,uses:2,recovery:'items',ppInventory:items,ppAmount:64,ppStock:999};
+ const q=A.leagueResourceRoute(team,records,species,moves,P,opts);assert.equal(q.complete,true);assert.equal(q.ppItems,3);assert.equal(q.ppRemaining,0);assert.equal(q.stages[0].recovered[0].changes.length,2);assert.equal(q.stages[0].recovered[0].item,'All moves');assert.deepEqual(q.ppInventory.map(x=>x.used),[1,2]);assert.equal(items[0].stock,1);
+ const scarce=A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppInventory:[items[0]]});assert.equal(scarce.complete,false);assert.equal(scarce.ppItems,1);
+ const empty=A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppInventory:[]});assert.equal(empty.complete,false);assert.equal(empty.ppItems,0);
+ const blocked=A.leagueResourceRoute(team,records,species,moves,P,{...opts,currentPP:{[JSON.stringify(['a',1])]:0}});assert.equal(blocked.ppItems,0);assert.equal(blocked.stages.length,1);
+ const full=A.leagueResourceRoute(team,records,species,moves,P,{...opts,recovery:'full'});assert.equal(full.ppItems,0);assert.equal(full.ppRemaining,3);
+ assert.throws(()=>A.leaguePPInventory([items[0],{...items[0],name:'all MOVES'}]));assert.throws(()=>A.leaguePPInventory([{...items[0],amount:0}]));assert.throws(()=>A.leaguePPInventory([{...items[0],stock:null}]));assert.throws(()=>A.leaguePPInventory(Array(9).fill(items[0])));
+});
