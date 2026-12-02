@@ -195,5 +195,27 @@ function tradePrices(rows){
  return [...groups.values()].map(g=>({...g,weighted:g.total/g.qty})).sort((a,b)=>a.name.localeCompare(b.name)||a.side.localeCompare(b.side));
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices};
+
+// Recent, exact item IDs only. Purchase estimates round up; sale estimates round down.
+// Do not mix sides, substitute Pokémon, infer fees, or turn stale observations into live quotes.
+function planningQuotes(rows,items,{side='buy',days=30,mode='weighted'}={},now=Date.now()){
+ if(!['buy','sell'].includes(side)||!['weighted','latest'].includes(mode)||!Number.isInteger(Number(days))||days<1||days>365||!Number.isFinite(now))throw Error('Invalid observed price policy');
+ const by=new Map();for(const i of items||[]){if(!Number.isSafeInteger(i.id)||!safeLabel(i.name))continue;by.set(i.id,by.has(i.id)?null:i)}
+ const cutoff=now-Number(days)*86400000,usable=(rows||[]).filter(r=>r?.source==='reviewed-local-gtl-log'&&r.side===side&&r.kind==='item'&&r.priceComparable===true&&by.get(r.subjectId)&&labelKey(by.get(r.subjectId).name)===labelKey(r.name)&&Number.isSafeInteger(r.quantity)&&r.quantity>0&&Number.isSafeInteger(r.total)&&r.total>0&&Number.isFinite(r.at)&&r.at>=cutoff&&r.at<=now);
+ return Object.fromEntries(tradePrices(usable).flatMap(g=>{const raw=mode==='latest'?g.latest.unit:g.weighted,price=side==='buy'?Math.ceil(raw):Math.floor(raw);return price>0&&price<=1e9?[[g.id,{price,side,mode,samples:g.count,quantity:g.qty,latestAt:g.latest.at,days:Number(days),name:g.name,source:'private historical completed GTL transactions'}]]:[]}));
+}
+function planningPrices(manual,observed){
+ const prices={},sources={};
+ for(const [id,q] of Object.entries(observed||{})){if(Number.isSafeInteger(q?.price)&&q.price>0&&q.price<=1e9){prices[id]=q.price;sources[id]=q}}
+ for(const [id,v] of Object.entries(manual||{})){if(v===''||v==null)continue;if(!Number.isSafeInteger(Number(v))||Number(v)<0||Number(v)>1e9)throw Error('Invalid manual item price');prices[id]=Number(v);sources[id]={source:'manual quote',price:Number(v)}}
+ return {prices,sources};
+}
+function inventoryEstimate(stock,quotes){
+ const rows=[],seen=new Set();let known=0,unknown=0;
+ for(const x of stock||[]){if(!Number.isSafeInteger(x.id)||!Number.isSafeInteger(x.qty)||x.qty<0||seen.has(x.id))throw Error('Invalid inventory record');seen.add(x.id);if(!x.qty)continue;
+ const q=quotes?.[x.id],value=q?x.qty*q.price:null;if(value!==null&&!Number.isSafeInteger(value))throw Error('Inventory estimate exceeds safe range');if(value===null)unknown++;else{known+=value;if(!Number.isSafeInteger(known))throw Error('Inventory estimate exceeds safe range')}rows.push({id:x.id,qty:x.qty,quote:q??null,value})}
+ return {rows,known,unknown,total:unknown?null:known};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate};
 });
