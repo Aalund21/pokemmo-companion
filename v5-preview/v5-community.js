@@ -273,10 +273,12 @@ function rotationTarget(rows,history,{seed,start,end,kind='hunt',cooldownWeeks=1
  at(start);at(end);
  if(end<=start||!integer(seed,0,0xffffffff)||!['hunt','breeding'].includes(kind)||!integer(cooldownWeeks,1,52))throw Error('Invalid target rotation');
  // A selection exactly 12 weekly boundaries ago is eligible in week 13.
- const recent=new Set(history.filter(x=>x.kind===kind&&integer(x.start,start-cooldownWeeks*WEEK+1,start)).map(x=>x.speciesId));
+ const locked=history.filter(x=>x.kind===kind&&x.start===start&&integer(x.speciesId,1,649));
+ if(locked.length)return {state:'locked',speciesId:locked.length===1?locked[0].speciesId:null,reason:'A target is already recorded for this reset; review the immutable published event',pool:[]};
+ const recent=new Set(history.filter(x=>x.kind===kind&&integer(x.start,start-cooldownWeeks*WEEK+1,start-1)).map(x=>x.speciesId));
  const groups=new Map();
  for(const r of rows){
- if(!availableOpportunity(r,start,end,kind==='breeding'?'breeding':'reset')||kind==='hunt'&&r.directCatch!==true||recent.has(r.speciesId)||!Array.isArray(r.genders)||!r.genders.length||r.genders.some(g=>!['male','female','genderless'].includes(g))||!Array.isArray(r.natures)||!r.natures.length||r.natures.some(n=>!natures.includes(n)))continue;
+ if(!availableOpportunity(r,start,end,kind==='breeding'?'breeding':'reset')||kind==='hunt'&&r.directCatch!==true||recent.has(r.speciesId)||!Array.isArray(r.genders)||!r.genders.length||r.genders.some(g=>!['male','female','genderless'].includes(g))||r.genders.includes('genderless')&&r.genders.some(g=>g!=='genderless')||!Array.isArray(r.natures)||!r.natures.length||r.natures.some(n=>!natures.includes(n)))continue;
  const a=groups.get(r.speciesId)||[];a.push(r);groups.set(r.speciesId,a);
  }
  const ids=[...groups.keys()].sort((a,b)=>a-b);
