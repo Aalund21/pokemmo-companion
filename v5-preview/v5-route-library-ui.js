@@ -2,10 +2,13 @@
 'use strict';
 const A=V5RouteTools,rs=A.validate(V5Routes),prefs=()=>V().ui.routeLibraryV5??={region:'',q:'',id:rs[0].id},checks=()=>V().routeChecksV5??={};
 function key(r,k,x){return JSON.stringify([r.id,k,x.id])}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-library-rematch-timer]');if(!b)return;const a=activities().find(x=>x.id===b.dataset.libraryRematchTimer);if(!a)return;V().ui.rematchReadyV5={region:a.region,type:V5Rematch.kind(a.id),state:'all',query:a.name,page:0};save();go('Dashboard','Routes')});
+
 function rematchRegistration(r,t){
  if(t.stageUnresolved)return '<p>Mixed source battle stages — verify rematch identity before registering.</p>';if(t.rematchListed!==true)return '';
  const q=V5Rematch.registration(r,t,activities()),ref=esc(key(r,'trainers',t));
- return '<p>'+esc(q.status)+(q.matches.length?' · '+esc(q.matches.map(id=>activities().find(a=>a.id===id)?.name||id).join(', ')):'')+'</p>'+(q.activity?'<button type="button" data-library-register-rematch="'+ref+'">Confirm rematchable and add to timers</button>':'<small>Review the existing record in Timers before adding another.</small>');
+ return '<p>'+esc(q.status)+(q.matches.length?' · '+esc(q.matches.map(id=>activities().find(a=>a.id===id)?.name||id).join(', ')):'')+'</p>'+(q.activity?'<button type="button" data-library-register-rematch="'+ref+'">Confirm rematchable and add to timers</button>':'<small>Review the existing record in Timers before adding another.</small>')+(q.matches.length===1&&q.status==='Registered'?'<button type="button" data-library-rematch-timer="'+esc(q.matches[0])+'">Open individual rematch timer</button>':'');
 }
 function counterTeamData(r,battle,starter,s,m){
  const records=v5Data('owned')?.records||[],u=prefs(),cap=V().drafts.partyReadinessV5?.caps?.[r.region]??null,projects=V().drafts.savedBreedingPlansV5||[];
@@ -679,6 +682,11 @@ function referenceItemPanel(r){
  return card('Selected collectible · '+esc(i.name),'<p>'+esc([i.kind,i.floor,i.location,i.quantity==null?'Quantity unknown':'×'+i.quantity,i.note,i.repeat?'Repeat: '+i.repeat:''].filter(Boolean).join(' · '))+'</p><p>'+esc(collectStatus[z.status]||z.status)+'</p><p>'+esc(z.access.options.map(a=>a.join(' + ')||'No field move listed').join(' OR ')||z.access.status)+'</p>'+z.missing.map(a=>'<p>'+esc(a.map(y=>[y.ability,...y.missing,y.location?'Acquisition: '+y.location:'',y.badge?'Badge: '+y.badge:''].filter(Boolean).join(' · ')).join('; '))+'</p>').join('')+'<label class="check"><input type="checkbox" data-library-kind="items" data-library-routeid="'+esc(r.id)+'" data-library-entry="'+esc(i.id)+'" '+(z.done?'checked':'')+'>'+esc(z.done?'Collected — uncheck to undo':'Confirm collected')+'</label><div class="flex"><button type="button" data-library-map="'+esc(x.key)+'">Find on map</button><button type="button" data-library-item-clear="1">Close selection</button></div><small>Checklist status is shared with linked map objectives. Selecting a reference never records collection.</small>');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-library-item-clear]'))return;delete prefs().focusItemKey;save();rerender()});
+window.v5OpenAreaReference=function(id){
+ if(!rs.some(r=>r.id===id))return false;
+ const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
+ Object.assign(u,q.next,{areaHistory:q.history,focusMode:'full',focusItemKey:null});save();go('Adventure','Route library');return true;
+};
 window.v5OpenAreaCheckpoint=function(key){
  const x=A.checkpoint(rs,key);if(!x)return false;
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,x.route.id);
