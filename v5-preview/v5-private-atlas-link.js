@@ -110,5 +110,30 @@ function croppedPanel(data,map){
  if(JSON.stringify(z.bounds)!==JSON.stringify([g.x,g.y,g.cols*g.size,g.rows*g.size])||map.width!==w||map.height!==h||z.cols!==g.cols||z.rows!==g.rows||z.size!==g.size)return null;
  return {...p,width:w,height:h,sha256:z.sha256,grid:{...g,x:0,y:0},landmarks:p.landmarks.filter(l=>l.x>=x&&l.x<x+w&&l.y>=y&&l.y<y+h).map(l=>({...l,x:l.x-x,y:l.y-y})),sections:[]};
 }
-const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+function landmarkRows(binding,map,A,T){
+ const p=current(binding,map);if(!p)return [];
+ const q=reviewable(binding,map,A,T),source=map.privateCrop?.key||map.visualReference?.key;
+ return p.landmarks.map((l,index)=>{
+  const key=JSON.stringify([source,p.sha256,index,l.kind,l.x,l.y]);
+  const hits=(map.markers||[]).map((marker,i)=>({marker,i})).filter(x=>{const z=x.marker.privateLandmark;return z&&z.source===source&&z.sha256===p.sha256&&z.index===index&&z.visualKind===l.kind&&z.x===l.x&&z.y===l.y});
+  const valid=hits.length===1&&A.privateLandmarkCurrent(map,hits[0].marker,T);
+  const tile=q?T.cellAt(q.g,{x:l.x/p.width,y:l.y/p.height}):null;
+  return {key,index,kind:l.kind,x:l.x,y:l.y,tile,status:hits.length?(valid?'Reviewed marker':'Existing marker needs review'):tile?'Review interaction':'Image position only',markerIndex:valid?hits[0].i:null};
+ });
+}
+function promoteLandmark(binding,map,input,A,T){
+ const q=reviewable(binding,map,A,T);
+ if(!q||input.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>300||input.revision!==q.g.revision)throw Error('Confirm current calibrated interaction and evidence');
+ const r=landmarkRows(binding,map,A,T).find(x=>x.key===input.key);
+ if(!r||r.status!=='Review interaction')throw Error('Candidate missing, changed or already reviewed');
+ const g=q.g,{col,row}=input;
+ if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>=g.cols||row>=g.rows||Math.abs(col-r.tile.col)+Math.abs(row-r.tile.row)>1)throw Error('Choose the source tile or a cardinally adjacent interaction tile');
+ const terrain=g.cells[row*g.cols+col];if(!A.privateLandmarkTerrain.includes(terrain)||!A.privateLandmarkKinds.includes(input.kind))throw Error('Choose reviewed traversable terrain and a static marker category');
+ const point=T.center(g,{col,row}),p=A.marker(point,input.kind,input.label);
+ if(map.markers.length>=1000||map.markers.some(m=>m.kind===p.kind&&m.label===p.label&&Math.abs(m.x-p.x)<1e-8&&Math.abs(m.y-p.y)<1e-8))throw Error('Marker limit reached or matching marker exists');
+ p.privateLandmark={source:map.privateCrop?.key||map.visualReference.key,sha256:q.panel.sha256,index:r.index,visualKind:r.kind,x:r.x,y:r.y,col,row,terrain,revision:g.revision,note:input.note.trim(),label:p.label,kind:p.kind};
+ A.validatePrivateLandmark(map,p,T);
+ return {...map,markers:[...map.markers,p]};
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
