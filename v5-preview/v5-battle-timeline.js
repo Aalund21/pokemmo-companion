@@ -19,6 +19,9 @@ function correlate(input,messages){
  if(matches.some(m=>m.event?.kind==='super-effective')&&matches.some(m=>m.event?.kind==='not-very-effective'))reasons.push('Conflicting effectiveness messages');
  if(moves.length===1&&matches.some(m=>['critical','super-effective','not-very-effective'].includes(m.event?.kind)&&m.seconds<=moves[0].seconds))reasons.push('Modifier message is not strictly after the move message');
  if(Number.isInteger(input.moveId)&&moves.length===1&&moves[0].event.move.id!==input.moveId)reasons.push('Move reference conflicts with selected observation');
+ if(input.critical==='no'&&matches.some(m=>m.event?.kind==='critical'))reasons.push('Critical message conflicts with recorded noncritical observation');
+ if(input.result&&input.result!=='hit')reasons.push('Recorded outcome is not a confirmed successful hit');
+
  return {window:w,matches,moves:moves.length,hazards:hazards.map(m=>m.event?.kind||'unknown'),candidate:reasons.length===0,reasons,notice:'Timestamp association only. Missing messages, repeated display, actors, target, switches, multi-hit attacks and other events require full footage review. No automatic attribution or changes to saved observations.'};
 }
 function confirmLink(input,messages){
@@ -26,6 +29,8 @@ function confirmLink(input,messages){
  if(!q.candidate||input.confirmed!==true||!Number.isInteger(input.moveId)||input.moveId<0||input.isolated!==true)throw Error('Require one matching move message, no recorded conflicts, and explicit review of the same opponent, actor, target and isolated attack');
  const actor=norm(input.actor),target=norm(input.target);
  if(!actor||actor.length>100||!target||target.length>100)throw Error('Record reviewed actor and target labels');
+ if(actor!==norm(q.matches.find(m=>m.event.kind==='move').event.actor))throw Error('Actor label must match the reviewed move message exactly');
+
  return {schema:1,...q.window,moveId:input.moveId,actor,target,messages:q.matches.map(m=>({seconds:m.seconds,text:m.text,event:m.event})),method:'Manually reviewed temporal association'};
 }
 return {window,correlate,confirmLink};
