@@ -1,7 +1,7 @@
 (function(){
 'use strict';
-const A=V5ReferenceRecovery;let data=null,busy=false,message='',owner=null,external=null;
-async function read(){if(busy)return;const name=state.current;busy=true;owner=name;data=null;external=null;message='';try{const db=await v5DB();try{const result=await A.read(db);if(state.current===name)data=result}finally{db.close()}}catch(e){message=e.message}finally{busy=false;if(sub==='Reference recovery')rerender()}}
+const A=V5ReferenceRecovery;let data=null,busy=false,message='',owner=null,external=null,fileSequence=0;
+async function read(){if(busy)return;const name=state.current;busy=true;owner=name;data=null;external=null;fileSequence++;message='';try{const db=await v5DB();try{const result=await A.read(db);if(state.current===name)data=result}finally{db.close()}}catch(e){message=e.message}finally{busy=false;if(sub==='Reference recovery')rerender()}}
 function describe(records){return A.kinds.map(k=>'<p>'+esc(k+' · '+(records[k]?records[k].data.length+' records · imported '+records[k].importedAt:'not imported'))+'</p>').join('')}
 function preview(point,current){const q=A.previewRestore(current,point);return '<p>'+esc('Captured '+q.capturedAt+(q.unchanged?' · identical reference data and timestamps':''))+'</p>'+q.rows.map(x=>'<p>'+esc(x.kind+' · '+(x.before??'absent')+' → '+(x.after??'absent')+' · '+x.action+' · '+x.added+' added / '+x.removed+' removed / '+x.modified+' modified'+(x.metadataChanged?' · import timestamp changed':''))+'</p>').join('')}
 function panel(){const current=owner===state.current?data:null,saved=current?.saved;return section('Reference recovery','One rolling backup of complete normalized imported reference tables.')+
@@ -12,15 +12,16 @@ function panel(){const current=owner===state.current?data:null,saved=current?.sa
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-reference-recovery]');if(!b)return;const action=b.dataset.referenceRecovery;if(busy||v5Busy)return;try{
  if(action==='read'){await read();return}if(owner!==state.current||!data)throw Error('Refresh recovery status first');
- if(action==='export-current'||action==='export-previous'){const point=action==='export-current'?A.checkpoint(data.current,new Date().toISOString()):data.saved;if(!point)throw Error('No reference tables available');if(confirm('Save a private reference recovery file?'))downloadText('pokemmo-'+action+'.json',JSON.stringify(point,null,2),'application/json');return}
+ if(action==='export-current'||action==='export-previous'){const point=action==='export-current'?A.checkpoint(data.current,new Date().toISOString()):data.saved;if(!point)throw Error('No reference tables available');if(confirm('Save a private reference recovery file?'))downloadText('pokemmo-'+action+'.json',JSON.stringify(point),'application/json');return}
  const target=action==='restore-file'?external:action==='restore'?data.saved:null;if(!target)throw Error('No recovery point');if(!confirm('Restore ALL shared reference tables from the selected recovery point? This may remove tables absent in that point and replace the rolling backup. Export that backup first if needed. Personal progress and Pokémon remain unchanged.'))return;
  const name=state.current,expected=data.saved?.capturedAt??null,expectedCurrent=data.current,expectedSaved=data.saved;busy=true;v5Busy=true;message='';rerender();try{const db=await v5DB();try{if(action==='restore-file')await A.restoreFile(db,target,expectedCurrent,expectedSaved,new Date().toISOString());else await A.restore(db,expected,new Date().toISOString(),expectedCurrent,expectedSaved)}finally{db.close()}await v5Refresh(state.current);data=null;external=null;message='References restored. Verify game version and review affected predictions.'}catch(err){message=err.message}finally{busy=false;v5Busy=false;if(sub==='Reference recovery')rerender()}
  }catch(err){alert(err.message)}});
-document.addEventListener('change',async e=>{if(e.target.id!=='v5-recovery-file'||busy||v5Busy)return;const file=e.target.files?.[0],name=state.current,original=data;if(!file)return;try{
+document.addEventListener('change',async e=>{if(e.target.id!=='v5-recovery-file'||busy||v5Busy)return;const file=e.target.files?.[0],name=state.current,original=data,sequence=++fileSequence;if(!file)return;try{
  if(owner!==name||!original)throw Error('Read recovery status first');if(file.size>64*1024*1024)throw Error('Recovery file exceeds 64 MB');
  external=null;const point=A.checked(JSON.parse(await file.text()));if(!point)throw Error('Empty recovery file');
+ if(sequence!==fileSequence)return;
  if(state.current!==name||owner!==name||data!==original||busy||v5Busy)throw Error('Profile or reference review changed; select the file again');
  external=point;message='Recovery file validated. Review its changes before restoring.';rerender();
- }catch(err){external=null;alert(err.message);if(sub==='Reference recovery')rerender()}});
+ }catch(err){if(sequence===fileSequence){external=null;alert(err.message);if(sub==='Reference recovery')rerender()}}});
 moduleTabs.Settings.push('Reference recovery');renderers['Reference recovery']=panel;
 })();
