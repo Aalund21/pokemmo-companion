@@ -311,12 +311,12 @@ function privateReviewPanel(){
  return details('Private reconstruction integration','<p>Load the validated reconstruction saved in the private review viewer for this trainer. Match the original source identity, then import missing base maps or verify an existing map image for candidate overlays. No navigation or verified markers are created.</p>'+fA('privateReviewLoad','','Load saved reconstruction')+(d?'<p>'+rows.length+' source panels · '+ready.length+' ready to import · '+rows.filter(x=>x.map).length+' existing atlas maps · '+rows.filter(x=>!x.map&&x.status!=="Ready to import").length+' unmatched/conflicting.</p>'+(ready.length?fA('privateReviewImport',ready.map((r,i)=>'<label class="check"><input type="checkbox" name="pick'+i+'" checked>'+esc(r.panel.region+' · '+r.panel.area+' · '+r.ref.label)+'</label>').join('')+'<label class="check"><input type="checkbox" name="confirmed" required>Import selected exact source images locally; existing atlas records are not replaced</label>','Import missing atlas maps'):'')+rows.filter(x=>!x.map&&x.status!=="Ready to import").map(x=>'<p>'+esc(x.panel.area+' · '+x.panel.label+' · '+x.status)+'</p>').join(''):'') ,'v5atlas-private-reconstruction');
 }
 function privateReviewSelected(m){
- if(!m.visualReference)return '';const r=privateReviewRows().find(x=>x.map?.id===m.id),p=privateReviewBinding?.owner===state.current?V5PrivateAtlasLink.current(privateReviewBinding.binding,m):null;
- let body=p?'<p>Exact source image checksum matched. '+(p.grid?p.grid.labels.length:0)+' candidate grid cells · '+p.landmarks.length+' landmark candidates. These overlays are not navigable terrain or verified interaction markers.</p>':r?fA('privateReviewBind','','Check image and show candidate overlay'):'<p>Load the saved private reconstruction in the regional source queue first.</p>';
+ if(!m.visualReference&&!m.privateCrop)return '';const r=privateReviewRows().find(x=>x.map?.id===m.id),p=privateReviewBinding?.owner===state.current?V5PrivateAtlasLink.current(privateReviewBinding.binding,m):null;
+ let body=p?'<p>Exact source image checksum matched. '+(p.grid?p.grid.labels.length:0)+' candidate grid cells · '+p.landmarks.length+' landmark candidates. These overlays are not navigable terrain or verified interaction markers.</p>':m.privateCrop?fA('privateCropBind','','Check cropped section and restore candidates'):r?fA('privateReviewBind','','Check image and show candidate overlay'):'<p>Load the saved private reconstruction in the regional source queue first.</p>';
  if(p){const c=V5PrivateAtlasLink.calibration(p),draft=privateCalibrationDraft?.owner===state.current&&privateCalibrationDraft.map===m?privateCalibrationDraft:null;
   body+='<p><b>'+esc(c.status)+'</b></p>';
   if(p.grid){body+='<p>'+c.cols+' × '+c.rows+' · '+c.size+' pixels per cell · margins L/T/R/B '+[c.x,c.y,c.right,c.bottom].join(' / ')+' px · '+c.unknown+' unknown cells</p><details><summary>Visual label counts</summary>'+Object.entries(c.counts).sort((a,b)=>b[1]-a[1]).map(([label,n])=>'<p>'+esc(label)+' · '+n+'</p>').join('')+'</details>';
-   if(!c.full)body+='<p>Offset or cropped grids cannot be applied to the full-image atlas navigation model. Preserve the original alignment and review as a separate image section.</p>';
+   if(!c.full){const exists=maps.some(x=>x.privateCrop?.key===JSON.stringify([V5PrivateAtlasLink.sourceKey(p),p.sha256,c.x,c.y,c.cols*c.size,c.rows*c.size,c.cols,c.rows,c.size]));body+='<p>Offset grid: create a separate, exact pixel crop containing only full tiles. The source image and any existing grid remain unchanged. No floor connections or terrain classifications are copied.</p>'+(exists?'<p>Cropped section already exists in this atlas.</p>':fA('privateCropCreate',field('note','Observed alignment evidence','','text','required maxlength="200"')+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed tile boundaries within the displayed crop</label>','Create separate cropped section'));}
    else if(!m.tileGrid)body+=fA('privateCalibrationPreview','','Preview reconstructed full-image alignment')+(draft?fA('privateCalibrationApply',field('note','Observed alignment evidence (corners and distinct landmarks)','','text','required maxlength="300"')+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed actual tile boundaries across the complete image; no padding or cropping</label>','Create aligned unknown grid'):'');
    else {let q;try{q=V5PrivateAtlasLink.reviewable(privateReviewBinding.binding,m,A,T)}catch{}if(q){
     const labels=Object.keys(c.counts).filter(l=>l!=='unknown').sort(),n=(k,l,v,max)=>field(k,l,v,'number','min="1" max="'+max+'" required');
@@ -766,6 +766,7 @@ async function writeAtlasMaps(records,name,replace=false){
    if(state.current!==name)throw Error('Profile changed');
    const rows=q.result,by=new Map(rows.map(x=>[x.id,x]));
    for(const m of records)if(replace?!by.has(m.id):by.has(m.id))throw Error('Map changed or duplicate identity');
+   if(!replace){const keys=new Set(rows.filter(m=>m.privateCrop).map(m=>m.privateCrop.key));for(const m of records)if(m.privateCrop){if(keys.has(m.privateCrop.key))throw Error('Cropped section already exists');keys.add(m.privateCrop.key)}}
    A.atlasCapacity(rows,records,name);
    for(const m of records){if(replace)s.put(m);else s.add(m);by.set(m.id,m)}
    result=[...by.values()];
@@ -818,6 +819,22 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  const m=selected();if(!m?.tileGrid?.start||!m.tileGrid.end)throw Error('Choose start and destination on a reviewed grid');
  const now=Date.now(),result=V5RouteAlternatives.tiles(m,T,alternativeContext(m,u),{avoidTrainers:u.avoidTrainers===true,avoidEncounters:u.avoidEncounters===true},now);
  localAlternatives={owner:name,map:m,key:alternativeKey(m,u),result,expires:now+60000};u.layers??={};u.layers['Alternate routes']=true;u.mode='none';rerender();return
+  }else if(k==='privateCropCreate'){
+ const m=selected(),b=privateReviewBinding;if(!m||b?.owner!==name||owner!==name||f.confirmed!==true)throw Error('Check and confirm the exact source image first');
+ const q=V5PrivateAtlasLink.cropPlan(b.binding,m,T),[x,y,w,h]=q.bounds,im=await createImageBitmap(m.blob);let blob;
+ try{if(im.width!==m.width||im.height!==m.height)throw Error('Original decoded dimensions differ');const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x,y,w,h,0,0,w,h);blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Crop PNG creation failed')),'image/png'))}finally{im.close()}
+ const sha256=await privateReviewHash(new Uint8Array(await blob.arrayBuffer()));
+ if(state.current!==name||owner!==name||selected()!==m||privateReviewBinding!==b)throw Error('Map or profile changed');
+ const next=V5PrivateAtlasLink.cropRecord(b.binding,m,q,{id:uid(),revision:uid(),confirmed:true,note:f.note,sha256},blob,T);
+ const p=V5PrivateAtlasLink.croppedPanel(privateReviewDraft?.data,next);if(!p)throw Error('Cannot associate exact cropped source');
+ const fresh=await writeAtlasMaps([next],name);if(state.current!==name||owner!==name)return;
+ maps=fresh;u.selected=next.id;u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;u.layers.Tiles=true;privateReviewBinding={owner:name,binding:{id:next.id,blob,panel:p}};privateCalibrationDraft=null;privateCandidateDraft=null;crossResult=null;playResult=null;focusedMarker=null;save();rerender();return
+ }else if(k==='privateCropBind'){
+ const m=selected(),d=privateReviewDraft;if(!m?.privateCrop||d?.owner!==name)throw Error('Load the saved private reconstruction first');
+ const p=V5PrivateAtlasLink.croppedPanel(d.data,m);if(!p)throw Error('No unique matching crop source');
+ const hash=await privateReviewHash(new Uint8Array(await m.blob.arrayBuffer()));if(hash!==p.sha256)throw Error('Cropped image checksum differs');
+ if(state.current!==name||owner!==name||selected()!==m||privateReviewDraft!==d)throw Error('Map or profile changed');
+ privateReviewBinding={owner:name,binding:{id:m.id,blob:m.blob,panel:p}};privateCandidateDraft=null;privateCalibrationDraft=null;u.layers??={};u.layers['Private reconstruction']=true;u.mode='none';save();rerender();return
  }else if(k==='privateCalibrationPreview'){
  const m=selected();if(!m||privateReviewBinding?.owner!==name)throw Error('Check the exact source image first');
  const preview=V5PrivateAtlasLink.alignment(privateReviewBinding.binding,m,A,T);
