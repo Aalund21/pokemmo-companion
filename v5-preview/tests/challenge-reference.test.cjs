@@ -1,0 +1,129 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {readdirSync} = require('node:fs');
+const path = require('node:path');
+const T = require('../v5-route-tools.js');
+const R = require('../reference/challenge-reference.json');
+
+const dir = path.join(__dirname, '../routes');
+const routes = readdirSync(dir).filter(x => x.endsWith('.json')).map(x => require(path.join(dir, x)));
+const byId = new Map(routes.map(r => [r.id, r]));
+const objective = id => R.objectives.find(x => x.id === id);
+const transition = id => R.transitions.find(x => x.id === id);
+const isolated = x => [x.fromAreaId, x.areaId, x.toAreaId].filter(Boolean).map(id => byId.get(id));
+const pathFor = (x, available, opts = {}) =>
+  T.referencePath(isolated(x), x.fromAreaId, x.toAreaId ?? x.areaId, {available, ...opts});
+
+test('challenge references are traceable and bind only to existing, region-scoped checkpoints', () => {
+  assert.equal(R.schemaVersion, 1);
+  const ids = new Set();
+  for (const x of [...R.objectives, ...R.transitions, ...R.encounters, ...R.shiny]) {
+    assert.ok(x.note && x.sourceIds.length);
+    for (const id of x.sourceIds) {
+      assert.ok(R.sources[id]?.type, id);
+      assert.equal(new URL(R.sources[id].url).protocol, 'https:');
+    }
+    if (x.id) { assert.ok(!ids.has(x.id), x.id); ids.add(x.id); }
+    for (const area of [x.areaId, x.fromAreaId, x.toAreaId].filter(Boolean)) {
+      assert.ok(byId.has(area), area);
+    }
+  }
+  const regions = new Set();
+  for (const x of R.objectives) {
+    assert.ok(['mandatory', 'optional', 'unknown'].includes(x.classification));
+    regions.add(byId.get(x.areaId).region);
+    for (const [kind, id] of x.targets) {
+      assert.ok(T.checkpoint(routes, JSON.stringify([x.areaId, kind, id])), id);
+    }
+  }
+  assert.equal(regions.size, 5);
+});
+
+test('first story entry and through crossing are separate in the route library', () => {
+  for (const id of ['rusturf-enter', 'route-204-enter-south']) {
+    assert.equal(pathFor(transition(id), []).steps.length, 1, id);
+  }
+  for (const id of ['rusturf-west-to-east', 'route-204-cross-north']) {
+    const x = transition(id);
+    assert.equal(pathFor(x, []).status, 'No sourced chain', id);
+    assert.equal(pathFor(x, ['Surf']).status, 'No sourced chain', id);
+    const open = pathFor(x, ['Rock Smash']);
+    assert.equal(open.steps.length, 2, id);
+    assert.deepEqual(open.required, x.fieldRequirements);
+  }
+});
+
+test('Dark Cave does not promise the reverse ledge route or unverified north entrance geometry', () => {
+  const blocked = transition('dark-cave-south-to-north');
+  const unknown = transition('dark-cave-north-to-south');
+  assert.equal(blocked.mode, 'blocked-direction');
+  assert.equal(unknown.mode, 'unverified-direction');
+  assert.equal(unknown.fieldRequirements, null);
+  assert.equal(pathFor(blocked, null, {avoidUnreviewedThrough:true}).status, 'No sourced chain');
+  assert.equal(pathFor(unknown, ['Surf', 'Flash'], {avoidUnreviewedThrough:true}).status, 'No sourced chain');
+});
+
+test('a mandatory one-of choice does not require collecting both items', () => {
+  const x = objective('mt-moon-fossil-choice');
+  const route = byId.get(x.areaId);
+  assert.equal(x.classification, 'mandatory');
+  assert.equal(x.kind, 'choose-one');
+  const [a, b] = x.targets.map(([kind, id]) => T.checkpoint(routes, JSON.stringify([x.areaId, kind, id])));
+  assert.equal(a.entry.choiceGroup, b.entry.choiceGroup);
+  assert.ok(a.entry.choiceGroup);
+  assert.equal(T.completion(route, a.kind, a.entry, {[a.key]:true}).done, true);
+  assert.equal(T.completion(route, b.kind, b.entry, {[a.key]:true}).excluded, true);
+});
+
+test('same-name trainers and unlocated story battles do not acquire a default classification or key', () => {
+  const [a,b] = ['route-30-joey', 'dreamyard-joey'].map(objective);
+  assert.equal(a.classification, 'unknown');
+  assert.equal(b.classification, 'unknown');
+  assert.notEqual(a.areaId, b.areaId);
+  assert.equal(T.checkpoint(routes, JSON.stringify([b.areaId, ...a.targets[0]])), null);
+  assert.equal(objective('rusturf-aqua-grunt').classification, 'mandatory');
+  assert.deepEqual(objective('rusturf-aqua-grunt').targets, []);
+  assert.equal(objective('n-castle-story-zekrom').kind, 'temporary-capture');
+});
+
+test('encounter evidence does not claim complete rotating pools or turn shiny origins into wild catches', () => {
+  assert.ok(R.encounters.every(x => x.state.endsWith('-incomplete') || x.state === 'unverified'));
+  assert.deepEqual(R.encounters.filter(x => x.areaId === 'hoenn:sky-pillar').map(x => x.scope), ['2F', '4F']);
+  assert.equal(R.encounters.filter(x => x.areaId.includes('altering-cave')).length, 2);
+  const shiny = id => R.shiny.find(x => x.id === id);
+  assert.equal(shiny('gift-starter-shiny').status,'unverified');
+  assert.equal(shiny('event-prize-shiny').origin,'event-prize-gift');
+  assert.equal(shiny('mysterious-dusk-ball-shiny').origin,'mysterious-dusk-ball');
+});
+
+test('strict area catches do not inherit same-name route evidence, global OT, or another run', () => {
+  const C = require('../v5-challenge.js');
+  const a = byId.get('kanto:route-1'), b = byId.get('unova:route-1');
+  // Synthetic evidence only; the data below do not claim real spawns.
+  const collection = {imported:true,pokemon:[{id:16,name:'Synthetic test species',rows:[{method:'Grass'}, {method:'Sweet Scent'}]}]};
+  const start = {id:'test-a',name:'Test',at:1,catchMode:'area',shinyMode:'area'};
+  const cover = (run, r) => C.reviewCoverage(run,r,{confirmed:true,evidence:'Synthetic reviewed coverage'},collection);
+  let run = cover(cover(C.newRun(start,100),a),b);
+  const input = {speciesId:16,method:'Sweet Scent',at:20,confirmed:true,ot:true,shiny:true};
+  assert.throws(() => C.recordCatch(run,a,collection,{...input,confirmed:false},100));
+  run = C.recordCatch(run,a,collection,input,100);
+  assert.equal(C.recordCatch(run,a,collection,input,100),run);
+  assert.equal(C.areaGate(run,a,collection).allowed,true);
+  assert.equal(C.areaGate(run,b,collection,{16:{ot:true}}).allowed,false);
+  assert.equal(C.areaGate(cover(C.newRun({...start,id:'test-b'},100),a),a,collection).allowed,false);
+  const switched = C.updateRules(run,{...start,mode:'collector'});
+  assert.equal(C.areaGate(switched,a,collection).allowed,true);
+  assert.deepEqual(switched.catches,run.catches);
+});
+
+test('strict progression requires reviewed coverage even with an empty encounter list', () => {
+  const C = require('../v5-challenge.js');
+  const route = byId.get('sinnoh:trophy-garden');
+  const empty = {imported:true,pokemon:[]};
+  const run = C.newRun({id:'test',name:'Test',at:1,catchMode:'area'},100);
+  assert.equal(C.areaGate(run,route,empty).allowed,false);
+  assert.equal(C.areaGate(run,route,empty).rows[0].key,'coverage');
+  const waiver = C.exception(run,route,{key:'coverage',reason:'Synthetic explicit waiver',confirmed:true,at:25},100);
+  assert.equal(C.areaGate(waiver,route,empty).allowed,true);
+  assert.equal(C.areaGate(waiver,byId.get('sinnoh:great-marsh'),empty).allowed,false);
+});
