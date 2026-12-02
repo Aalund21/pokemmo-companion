@@ -52,6 +52,45 @@ function teammateCandidates(slots,species,moves,{tier='',obtainable=true,ownedId
  const covers=b.uncovered.filter(x=>!uncovered.includes(x));rows.push({id:p.id,name:p.name,types:p.types,patches,worsens,covers,moveIds:chosen.map(x=>x.id),moves:chosen.map(x=>x.name),score:patches.length*3+covers.length-worsens.length*2})}
  rows.sort((a,b)=>b.score-a.score||b.patches.length-a.patches.length||b.covers.length-a.covers.length||a.id-b.id);return {rows:rows.slice(0,20),considered:rows.length,gaps:gaps.map(x=>x.type)};
 }
+// Compare individual owned replacements using only the imported moves, not hypothetical learnsets.
+function ownedPartySwaps(records,species,moves,{cap=null,consumedIds=[],reservedIds=[],protectedIds=[],slot=null}={}){
+ if(!Array.isArray(records)||records.length>20000||!Array.isArray(species)||!Array.isArray(moves))throw Error('Invalid roster or reference');
+ if(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>100))throw Error('Confirm an obedience cap between 1 and 100');
+ const by=new Map(species.map(p=>[p.id,p])),mv=new Map(moves.map(m=>[m.id,m])),used=new Set(consumedIds),reserved=new Set(reservedIds),protectedSet=new Set(protectedIds),seen=new Set(),party=[],storage=[],excluded={consumed:0,reserved:0,form:0,level:0,reference:0,cap:0,other:0};
+ const validTypes=p=>Array.isArray(p?.types)&&p.types.length>0&&p.types.length<=2&&p.types.every(t=>D.types.includes(t));
+ const model=p=>{
+  const ref=by.get(p.species_id),known=Array.isArray(p.moves)?[...new Set(p.moves.map(x=>x.move_id))].slice(0,4):[],moveIds=known.filter(id=>mv.has(id)),attacks=moveIds.filter(id=>{const m=mv.get(id);return ['Physical','Special'].includes(m.skill_damage_type)&&m.base_power>0&&D.types.includes(m.type)}).map(id=>mv.get(id).type);
+  return {id:p.object_id,speciesId:p.species_id,name:p.species_name,level:p.level,types:p.form_id===0&&validTypes(ref)?ref.types:[],attackTypes:[...new Set(attacks)],moveIds,unknownMoves:!Array.isArray(p.moves)||known.some(id=>!mv.has(id)),protected:protectedSet.has(p.object_id),reserved:reserved.has(p.object_id),aboveCap:cap!==null&&p.level>cap,location:p.location};
+ };
+ for(const p of records){if(typeof p.object_id!=='string'||!p.object_id||seen.has(p.object_id))continue;seen.add(p.object_id);
+  const inParty=p.location==='party'||list(p.locations).includes('party');
+  if(used.has(p.object_id)){excluded.consumed++;continue}
+  if(inParty){party.push(model(p));continue}
+  if(!['pc','accountPC'].includes(p.location)&&!list(p.locations).some(x=>['pc','accountPC'].includes(x))){excluded.other++;continue}
+  if(reserved.has(p.object_id)){excluded.reserved++;continue}
+  if(p.form_id!==0){excluded.form++;continue}
+  if(!Number.isInteger(p.level)||p.level<1||p.level>100){excluded.level++;continue}
+  if(!validTypes(by.get(p.species_id))){excluded.reference++;continue}
+  if(cap!==null&&p.level>cap){excluded.cap++;continue}
+  storage.push(model(p));
+ }
+ if(party.length>6)throw Error('Imported party has more than six unique Pokémon; refresh the snapshot');
+ const evaluate=team=>{
+  const active=team.filter(p=>!p.aboveCap),unknown=active.filter(p=>!p.types.length).length;
+  const gaps=D.types.filter(t=>active.some(p=>p.types.length&&D.match(t,p.types)>1)&&!active.some(p=>p.types.length&&D.match(t,p.types)<1));
+  const noNeutral=D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>=1)));
+  const noSuper=D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>1)));
+  return {gaps,noNeutral,noSuper,unknown,above:team.filter(p=>p.aboveCap).length};
+ };
+ const base=evaluate(party),slots=party.map((p,i)=>({index:i,member:p}));if(party.length<6)slots.push({index:party.length,member:null});
+ if(slot!==null&&(!Number.isInteger(slot)||!slots.some(x=>x.index===slot)))throw Error('Choose an existing party slot or empty slot');
+ const rows=[];for(const p of storage)for(const x of slots){if(slot!==null&&slot!==x.index)continue;
+  const next=party.slice();next[x.index]=p;const q=evaluate(next),delta=(a,b)=>a.filter(t=>!b.includes(t)),patched=delta(base.gaps,q.gaps),newGaps=delta(q.gaps,base.gaps),offense=delta(base.noSuper,q.noSuper),lostOffense=delta(q.noSuper,base.noSuper),neutral=delta(base.noNeutral,q.noNeutral),lostNeutral=delta(q.noNeutral,base.noNeutral);
+  rows.push({candidate:p,slot:x.index,outgoing:x.member,patched,newGaps,offense,lostOffense,neutral,lostNeutral,after:q,score:4*(base.above-q.above)+3*(patched.length-newGaps.length)+2*(neutral.length-lostNeutral.length)+offense.length-lostOffense.length});
+ }
+ rows.sort((a,b)=>b.score-a.score||b.candidate.level-a.candidate.level||a.candidate.id.localeCompare(b.candidate.id)||a.slot-b.slot);
+ return {party,base,rows:rows.slice(0,100),considered:storage.length,comparisons:rows.length,excluded,cap,notice:'Type-only comparison using imported individual moves. Above-cap party members are excluded from coverage; unknown cap means eligibility is unverified. No live data, battle predictions, move purchases, EV training or party changes. Reserved breeding parents and consumed records are excluded; protected Pokémon may be used for battles.'};
+}
 function trainerPreparation(trainer,starter,slots,species,moves){
  const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
  if(variants.length&&starter&&!chosen)throw Error('Unknown starter variant');
@@ -69,6 +108,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
