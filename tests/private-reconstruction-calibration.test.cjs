@@ -172,3 +172,11 @@ test('mobile route cursor keeps repeated map visits distinct and rejects expired
  assert.equal(R.routeVisitCursor(route,maps,T,99,500).index,2);assert.equal(R.routeVisitCursor(route,maps,T,0,1000),null);assert.equal(R.routeVisitCursor(route,[a],T,0,500),null);
  assert.equal(R.routeVisitCursor({...route,steps:[{mapId:'a',col:3,row:0}]},maps,T,0,500),null);
 });
+
+test('mapping work queue prioritizes retained sources and treats image gaps as conditional',()=>{
+ const R=require('../v5-preview/v5-route-tools.js');
+ const area=(name,maps=[],panels=0)=>({region:'Unova',name,maps,panels,importedPanels:0,staleLinks:0,unresolvedDirections:[]});
+ const m={id:'m',floor:'1F',tiles:4,unknown:2,stalePortals:0,staleEvidence:0};
+ const q=R.mappingWorkQueue({rows:[area('Town',[],1),area('Cave',[m]),area('Other')]},{sourceLoaded:true,privateRows:[{panel:{region:'Unova',area:'Town',file:'source.pdf',page:1,object:2,label:'1F'},status:'Ready to import'}],reconstruction:{capture:[{region:'Unova',title:'Cave',mapId:'m',revision:'r',index:0,floor:'1F',top:0,bottom:1,left:0,right:1,missingPixels:12,anchorTiles:1}]},recordedTasks:[{region:'Unova',area:'Cave',id:'review',label:'Passage review',current:true,saved:{state:'Needs in-game verification',note:'Check access'}}]});
+ assert.equal(q.tasks[0].kind,'reuse');assert.equal(q.tasks.filter(x=>x.area==='Town').length,1);assert.equal(q.counts['capture-check'],2);assert.equal(q.tasks.find(x=>x.kind==='capture-check').evidence.top,1);assert.equal(q.tasks.at(-1).kind,'source-check');assert.equal(q.sourceLoaded,true);
+});
