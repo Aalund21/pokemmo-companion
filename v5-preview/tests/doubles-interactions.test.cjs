@@ -16,3 +16,17 @@ test('partner support requires stable allied identities and blocks unsupported c
  assert.equal(I.forAction({...action,move:{id:2,name:'Other'}},[q],slots,D).length,0);
  assert.throws(()=>run({...input,kind:'partner-boost',seconds:2,sourceSlot:'player-right',recipientSlot:'player-left',intendedSlot:null},[...slots,entry('player-right','b','Raichu',3)]));
 });
+
+test('reviewed Helping Hand and Friend Guard apply once to appropriate targets only',()=>{
+ const a={...action,targets:[{slot:'opponent-left',individual:'c',label:'Gyarados',outcome:'hit'},{slot:'opponent-right',individual:'d',label:'Manectric',outcome:'hit'}]};
+ const make=(extra)=>run({...input,actionKey:I.identity(a),intendedSlot:null,seconds:2,...extra},slots,a);
+ const help=make({kind:'partner-boost',name:'Helping Hand',sourceSlot:'player-right',recipientSlot:'player-left'});
+ const guard=make({kind:'partner-ability',name:'Friend Guard',sourceSlot:'opponent-right',recipientSlot:'opponent-left'});
+ const context={actor:{state:'active',individual:'a',conditions:{ability:{value:'none'}}},targets:[{slot:'opponent-left',individual:{state:'active',individual:'c'}},{slot:'opponent-right',individual:{state:'active',individual:'d',conditions:{ability:{value:'Friend Guard'},suppression:{value:'not suppressed'}}}}],otherSlots:[]};
+ const gate=(records,target='opponent-left',c=context)=>I.damageGate(a,records,slots,D,c,target);
+ assert.equal(gate([help,guard]).blocking.length,0);assert.equal(gate([help,guard]).modifiers.map(x=>x.name).join(','),'helping hand,friend guard');
+ assert.equal(gate([help,guard],'opponent-right').modifiers.map(x=>x.name).join(','),'helping hand');
+ assert.equal(gate([help,help]).blocking.length,1);
+ assert.equal(gate([guard],'opponent-left',{...context,actor:{conditions:{ability:{value:'Mold Breaker'}}}}).blocking.length,1);
+ assert.equal(gate([guard],'opponent-left',{...context,targets:context.targets.map(x=>x.slot==='opponent-right'?{...x,individual:{...x.individual,conditions:{ability:{value:'Friend Guard'},suppression:{value:'suppressed'}}}}:x)}).blocking.length,1);
+});
