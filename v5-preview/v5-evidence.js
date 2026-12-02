@@ -217,5 +217,47 @@ function inventoryEstimate(stock,quotes){
  return {rows,known,unknown,total:unknown?null:known};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate};
+
+// Cost-basis assignments are explicitly reviewed, not inferred from matching species
+// or from FIFO. All quantities are virtual transaction lots, not current bag contents.
+function tradeLots(trades,links,now=Date.now()){
+ if(!Array.isArray(trades)||trades.length>3000||!Array.isArray(links)||links.length>10000)throw Error('Invalid transaction reconciliation');
+ const by=new Map(),used=new Map(),sales=new Map(),pairs=new Set();
+ for(const r of trades){
+  if(r?.source!=='reviewed-local-gtl-log'||r.kind!=='item'||r.priceComparable!==true)continue;
+  if(typeof r.key!=='string'||!r.key||by.has(r.key)||!['buy','sell'].includes(r.side)||!Number.isSafeInteger(r.subjectId)||!Number.isSafeInteger(r.quantity)||r.quantity<1||!Number.isSafeInteger(r.total)||r.total<1||r.total>1e12||!Number.isFinite(r.at)||r.at<=0||r.at>now||!(r.fee===null||Number.isSafeInteger(r.fee)&&r.fee>=0&&r.fee<=1e9)||r.side==='sell'&&r.fee!==null&&r.fee>r.total)throw Error('Invalid or duplicate item transaction; review history');
+  by.set(r.key,r);
+  if(r.side==='sell')sales.set(r.key,{sale:r,matched:0,knownCost:0,costUnknown:false,links:[]});
+ }
+ // Cumulative integer apportionment conserves the original lot total to the last unit.
+ const alloc=(total,qty,from,n)=>Number(BigInt(total)*BigInt(from+n)/BigInt(qty)-BigInt(total)*BigInt(from)/BigInt(qty));
+ for(const l of links){
+  const b=by.get(l?.buy),s=by.get(l?.sell),q=l?.qty,pair=JSON.stringify([l?.buy,l?.sell]);
+  if(!b||!s||b.side!=='buy'||s.side!=='sell'||b.subjectId!==s.subjectId||labelKey(b.name)!==labelKey(s.name)||b.at>=s.at||l.confirmed!==true||pairs.has(pair)||!Number.isSafeInteger(q)||q<1)throw Error('Invalid cost-basis assignment; review matching earlier purchase and sale');
+  const old=used.get(b.key)||0,z=sales.get(s.key);
+  if(old+q>b.quantity||z.matched+q>s.quantity)throw Error('Assignment exceeds remaining purchase or sale quantity');
+  pairs.add(pair);used.set(b.key,old+q);z.matched+=q;
+  const base=alloc(b.total,b.quantity,old,q),fee=b.fee===null?null:alloc(b.fee,b.quantity,old,q);
+  z.knownCost+=base+(fee??0);z.costUnknown||=fee===null;
+  z.links.push({buy:b.key,qty:q,cost:fee===null?null:base+fee,knownCost:base+(fee??0)});
+ }
+ const buys=[...by.values()].filter(r=>r.side==='buy').map(r=>({trade:r,assigned:used.get(r.key)||0,remaining:r.quantity-(used.get(r.key)||0)}));
+ const result=[...sales.values()].map(z=>{const complete=z.matched===z.sale.quantity&&!z.costUnknown&&z.sale.fee!==null;return {...z,unmatched:z.sale.quantity-z.matched,netProceeds:z.sale.fee===null?null:z.sale.total-z.sale.fee,profit:complete?z.sale.total-z.sale.fee-z.knownCost:null}});
+ let knownProfit=0;for(const z of result)if(z.profit!==null){knownProfit+=z.profit;if(!Number.isSafeInteger(knownProfit))throw Error('Profit exceeds safe calculation range')}
+ return {buys,sales:result,knownProfit,unresolved:result.filter(x=>x.profit===null).length,fullyMatched:result.filter(x=>x.profit!==null).length};
+}
+function addTradeLink(trades,links,input,now=Date.now()){
+ const qty=gtlInteger(input.qty,1000000);
+ if(input.confirmed!==true||qty<1)throw Error('Confirm these actual purchased units were sold and amounts are gross before fees');
+ const next=[...links,{buy:input.buy,sell:input.sell,qty,confirmed:true}];tradeLots(trades,next,now);return next;
+}
+function reconcileTradeStock(lots,stock){
+ const groups=new Map(),manual=new Map();
+ for(const x of stock||[]){if(!Number.isSafeInteger(x.id)||!Number.isSafeInteger(x.qty)||x.qty<0||manual.has(x.id))throw Error('Invalid recorded stock');manual.set(x.id,x.qty)}
+ for(const b of lots.buys){const x=groups.get(b.trade.subjectId)||{id:b.trade.subjectId,name:b.trade.name,unassigned:0,unmatchedSales:0};x.unassigned+=b.remaining;groups.set(x.id,x)}
+ for(const s of lots.sales){const x=groups.get(s.sale.subjectId)||{id:s.sale.subjectId,name:s.sale.name,unassigned:0,unmatchedSales:0};x.unmatchedSales+=s.unmatched;groups.set(x.id,x)}
+ return [...groups.values()].map(x=>({...x,recordedStock:manual.has(x.id)?manual.get(x.id):null,difference:manual.has(x.id)?manual.get(x.id)-x.unassigned:null})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock};
 });
