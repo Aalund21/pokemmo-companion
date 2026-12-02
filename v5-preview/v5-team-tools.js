@@ -303,6 +303,39 @@ function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profil
  const scenarios=mode==='multi'?Array.from({length:powers.length-minHits+1},(_,i)=>({count:minHits+i,...summarize(numbered.slice(0,minHits+i))})):numbered.map(q=>({count:1,power:q.power,...summarize([q])}));
  return {mode,targetHP:hp,targetMaximum:maximum,assumedFull:targetHP===null,scenarios,perHit:estimates.map((q,i)=>({power:powers[i],min:q.estimate.min,max:q.estimate.max,factors:q.factors})),warnings,notice:'Conditional damage ranges only. Total damage is capped at remaining target HP; later hits after fainting are not applied. Raw totals are mathematical bounds under unchanged modifiers, not actual damage inflicted. No battle actions or PP consumption are performed; the move is one planned use, not one PP per hit.'};
 }
+// Post-move accounting uses explicit effect definitions and only damage actually inflicted.
+function leagueAfterAttack({maxHP,currentHP,targetHP,damageMin,damageMax,drain=0,recoil=0,fixedRecoil=0,heldItem='',itemAvailable=false,berryThreshold=50,berryRestore=25,passive=0,incoming=0,includeEndTurn=false,confirmed=false}={}){
+ const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+ if(confirmed!==true||!integer(maxHP,1,9999)||!integer(currentHP,1,maxHP)||!integer(targetHP,1,9999)||!integer(damageMin,0,1000000)||!integer(damageMax,damageMin,1000000)||![drain,recoil,fixedRecoil,passive,berryThreshold,berryRestore].every(v=>integer(v,0,100))||!integer(incoming,0,9999)||!['','life orb','leftovers','healing berry'].includes(heldItem)||typeof includeEndTurn!=='boolean'||typeof itemAvailable!=='boolean')throw Error('Confirm valid post-move effects and HP assumptions');
+ if(drain>0&&recoil>0)throw Error('Choose draining or damage-based recoil for one move');
+ if(heldItem==='healing berry'&&(!berryThreshold||!berryRestore))throw Error('Confirm positive healing berry threshold and restoration');
+ if(heldItem==='leftovers'&&passive>0)throw Error('Do not count Leftovers again as additional passive recovery');
+ const low=Math.min(targetHP,damageMin),high=Math.min(targetHP,damageMax);
+ // Enumerate each possible integer damage between bounds: threshold-triggered recovery is not monotonic.
+ const outcomes=[],range=(rows,k)=>({min:Math.min(...rows.map(x=>x[k])),max:Math.max(...rows.map(x=>x[k]))});
+ for(let damage=low;damage<=high;damage++){
+  let hp=currentHP,used=false,events=[];
+  const heal=(name,n)=>{if(hp<=0||n<=0)return;const before=hp;hp=Math.min(maxHP,hp+n);events.push({name,before,after:hp,amount:hp-before})};
+  const hurt=(name,n)=>{if(hp<=0||n<=0)return;const before=hp;hp=Math.max(0,hp-n);events.push({name,before,after:hp,amount:before-hp})};
+  const berry=()=>{if(heldItem==='healing berry'&&itemAvailable&&!used&&hp>0&&hp*100<=maxHP*berryThreshold){used=true;heal('Confirmed healing berry',Math.max(1,Math.floor(maxHP*berryRestore/100)))}};
+  if(damage>0){
+   if(drain)heal('Draining recovery',Math.max(1,Math.floor(damage*drain/100)));
+   if(recoil)hurt('Damage-based recoil',Math.max(1,Math.floor(damage*recoil/100)));
+   if(fixedRecoil)hurt('Confirmed max-HP recoil',Math.max(1,Math.floor(maxHP*fixedRecoil/100)));
+   if(heldItem==='life orb'&&itemAvailable)hurt('Life Orb reference recoil',Math.max(1,Math.floor(maxHP/10)));
+  }
+  berry();const afterMove=hp,opponentRemaining=targetHP-damage;
+  if(includeEndTurn&&hp>0){
+   if(opponentRemaining>0)hurt('Assumed opponent response',incoming);
+   berry();
+   if(heldItem==='leftovers'&&itemAvailable)heal('Leftovers reference recovery',Math.max(1,Math.floor(maxHP/16)));
+   if(passive)heal('Confirmed other passive recovery',Math.max(1,Math.floor(maxHP*passive/100)));
+  }
+  outcomes.push({damage,opponentRemaining,afterMove,hp,used,events});
+ }
+ const endpoint=outcomes[0],last=outcomes[outcomes.length-1],lowest=outcomes.reduce((a,b)=>b.hp<a.hp?b:a),highest=outcomes.reduce((a,b)=>b.hp>a.hp?b:a);
+ return {damage:range(outcomes,'damage'),afterMove:range(outcomes,'afterMove'),remaining:range(outcomes,'hp'),opponentRemaining:range(outcomes,'opponentRemaining'),consumed:outcomes.every(x=>x.used)?'always':outcomes.some(x=>x.used)?'possible':'never',faint:outcomes.every(x=>x.hp===0)?'all':outcomes.some(x=>x.hp===0)?'some':'none',examples:[endpoint,last,lowest,highest].filter((x,i,a)=>a.indexOf(x)===i),notice:'Conditional successful move and explicit effect-order scenario: damage capped at remaining opponent HP; drain, recoil, then item recoil and berry check; optional surviving opponent response, berry check and end-turn recovery. Damage intervals include every integer between bounds, not a probability distribution. Rounding is approximate, and misses, immunity-triggered effects, exact berry timing, opposing recovery, indirect-damage protection and replacement opponents are not simulated. No actual HP or inventory is changed.'};
+}
 // Held gear is a review of the imported snapshot, not a combat simulation.
 function leagueHeldReview(team,records,species,moves,items,goals,P,{selected={},stock=[],startStage=0}={}){
  if(!Array.isArray(team?.members)||team.members.length>6||!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length)throw Error('Invalid held-item review');
@@ -627,6 +660,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
