@@ -405,5 +405,27 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-5:gourmet-maid",
+      "name": "Maid (gourmet buyer)",
+      "location": "Roadside trailer",
+      "kind": "Exchange",
+      "role": "Buys eligible gourmet ingredients; exact prices and stock require game review.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:route-5:alder",
+      "name": "Champion Alder",
+      "location": "Road",
+      "kind": "Story gate",
+      "role": "Requests the preschooler battle with Cheren after Elesa; crossing to the drawbridge depends on the story event.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }

@@ -741,5 +741,97 @@
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
     "trainers": "Source-listed battles; exact tiles and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:castelia-city:thumb-scientist",
+      "name": "Scientist (evolution stone)",
+      "location": "Thumb Pier",
+      "kind": "Choice gift",
+      "role": "Choose one of Leaf Stone, Fire Stone or Water Stone.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:outsider-rewards",
+      "name": "Man in black (outsider ID rewards)",
+      "location": "Pokémon Center",
+      "kind": "Pokédex / collection rewards",
+      "role": "Gift milestones at 5, 10, 20, 30, 40 and 50 distinct outsider trainer IDs.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:battle-clerk",
+      "name": "Clerk (Ball gifts)",
+      "location": "Battle Company 47F, upper-right",
+      "kind": "Gift",
+      "role": "Provides Quick Ball and Timer Ball.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:battle-scientist",
+      "name": "Scientist (Scope Lens)",
+      "location": "Battle Company 47F, lower-right",
+      "kind": "Gift",
+      "role": "Provides Scope Lens.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:rest-hiker",
+      "name": "Hiker (TM gift)",
+      "location": "West building, Castelia Street",
+      "kind": "Gift",
+      "role": "Provides TM Rest.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:studio-npc",
+      "name": "Studio NPC (berry choice)",
+      "location": "Studio",
+      "kind": "Repeatable gift",
+      "role": "Show a requested Pokémon type for a daily berry choice; reset timing not independently verified.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:flash-npc",
+      "name": "NPC (Flash gift)",
+      "location": "Narrow Street, by dumpster",
+      "kind": "Gift",
+      "role": "Provides Flash per area source.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:iris",
+      "name": "Iris",
+      "location": "After Munna rescue",
+      "kind": "Story gift",
+      "role": "Provides Yache Berry.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:castelia-city:eviolite-scientist",
+      "name": "Scientist (Eviolite gift)",
+      "location": "Northeast building",
+      "kind": "Collection reward",
+      "role": "Eviolite after 25 Pokémon seen.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }

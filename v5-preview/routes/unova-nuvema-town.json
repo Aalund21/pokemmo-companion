@@ -251,5 +251,69 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:nuvema-town:mother",
+      "name": "Player's mother",
+      "location": "Player's house",
+      "kind": "Gift / story",
+      "role": "Provides Xtransceiver after the opening rival battles and Town Map after receiving the Pokédex.",
+      "itemIds": [
+        "xtransceiver",
+        "town-map"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:nuvema-town:juniper",
+      "name": "Professor Juniper",
+      "location": "Juniper Pokémon Lab",
+      "kind": "Starter / Pokédex rewards",
+      "role": "Provides starter nickname opportunity and Pokédex; rewards at 25, 60 and 115 Unova Pokédex seen entries.",
+      "itemIds": [
+        "dex",
+        "false-swipe",
+        "protect",
+        "hidden-power"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:nuvema-town:cedric",
+      "name": "Cedric Juniper",
+      "location": "Juniper Pokémon Lab",
+      "kind": "Postgame",
+      "role": "National Pokédex reference after Ghetsis; also reviews registered Pokémon.",
+      "itemIds": [
+        "national-dex"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:nuvema-town:looker",
+      "name": "Looker",
+      "location": "Player's house, bedroom",
+      "kind": "Postgame gift",
+      "role": "Super Rod after Ghetsis.",
+      "itemIds": [
+        "super-rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:nuvema-town:bianca-father",
+      "name": "Bianca's father",
+      "location": "Bianca's house",
+      "kind": "Story dialogue",
+      "role": "Early journey discussion; no fixed item reward documented.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }

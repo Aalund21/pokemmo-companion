@@ -793,5 +793,37 @@
         "status": "Both labels and return observed; exact portal tile unknown"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:twist-mountain:badge-worker",
+      "name": "Worker (entry gate)",
+      "location": "Mountain entry",
+      "kind": "Story gate",
+      "role": "Jet Badge required to enter.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:twist-mountain:fossil-worker",
+      "name": "Worker (fossil gift)",
+      "location": "Tunnel before Ice Rock",
+      "kind": "Repeatable gift",
+      "role": "Random fossil from Kanto, Hoenn or Sinnoh once per day after National Pokédex; exact pool and reset not confirmed.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:twist-mountain:alder",
+      "name": "Champion Alder",
+      "location": "After Cheren encounter",
+      "kind": "Gift",
+      "role": "Provides Surf after the rival battle, according to the area item reference.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }

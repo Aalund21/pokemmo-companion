@@ -437,5 +437,27 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-8:weather-parasol-lady",
+      "name": "Parasol Lady (weather rocks)",
+      "location": "Near Tubeline Bridge",
+      "kind": "Time-dependent gift",
+      "role": "Offers weather-boosting rocks according to time of day; exact schedule and reset need review.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:route-8:facade-parasol-lady",
+      "name": "Parasol Lady (TM gift)",
+      "location": "Midway through route",
+      "kind": "Gift",
+      "role": "Source-listed TM Facade; identity overlap with other Parasol Ladies is not established.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }

@@ -546,5 +546,27 @@
   "coverage": {
     "items": "Partial source review, additional items unknown",
     "trainers": "Partial source review, additional trainers unknown"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-4:badge-worker",
+      "name": "Worker (progression gate)",
+      "location": "Main paved road",
+      "kind": "Story gate",
+      "role": "Blocks passage until Burgh is defeated and the Insect Badge is obtained.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:route-4:juniper",
+      "name": "Professor Juniper",
+      "location": "North gate",
+      "kind": "Gift",
+      "role": "Source-listed Ultra Ball gift.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }

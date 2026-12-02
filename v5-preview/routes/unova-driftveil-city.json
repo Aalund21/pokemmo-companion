@@ -376,5 +376,57 @@
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
     "trainers": "Source-listed battles; exact tiles and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:driftveil-city:pledge-tutor",
+      "name": "Move Tutor",
+      "location": "House east of market",
+      "kind": "Move tutor",
+      "role": "Source lists Grass Pledge, Fire Pledge or Water Pledge for a friendly starter; current tutor rules require verification.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:driftveil-city:move-lover",
+      "name": "Move lover",
+      "location": "House north of market",
+      "kind": "Repeatable gift",
+      "role": "Daily Heart Scale for showing a requested move from owned TMs or HMs.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:driftveil-city:basculin-trader",
+      "name": "Trader wearing a cap",
+      "location": "Second row, right house",
+      "kind": "Trade",
+      "role": "Offers level-25 Basculin named Blueeye; required input missing from source; do not assume trade terms.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:driftveil-city:expert-belt-npc",
+      "name": "Market NPC (Expert Belt)",
+      "location": "Market",
+      "kind": "Gift",
+      "role": "Show a level-30 Pokémon, according to area item listing.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:driftveil-city:shell-bell-npc",
+      "name": "NPC (Shell Bell)",
+      "location": "House southeast of Pokémon Center",
+      "kind": "Collection reward",
+      "role": "More than 50 Pokémon seen per area listing.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+      "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ]
 }
