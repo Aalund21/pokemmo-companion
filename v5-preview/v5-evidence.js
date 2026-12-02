@@ -25,6 +25,7 @@ function channelCandidate(line){
  if(/^(?:A wild |Wild ).{1,100}? appeared[!.]$/iu.test(body)&&!matches.includes('battle'))matches.push('battle');
  if(channel==='system'&&/^You (?:entered|arrived at) .{1,150}?[!.]$/iu.test(body))matches.push('location');
  if(channel==='system'&&logTrade({channel,text:body}))matches.push('gtl');
+ if(logPayout({channel,text:body}))matches.push('payout');
  if(!matches.length)return null;
  return {channel,printedTime:m[1]||null,kinds:matches,text:body,status:'candidate'};
 }
@@ -465,5 +466,41 @@ function reviewFarmLog(candidate,input,batches,history,applied,catalog,personal,
  return {...q,appliedEvents:[...applied,{key,batchId:input.batchId,kind:candidate.kind,at,qty:candidate.qty??null,source:'reviewed-local-log'}]};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog};
+
+// Provisional battle-specific payout messages. General receipts, GTL and item rewards
+// are deliberately excluded. Nearby lines are suggestions, never proof of linkage.
+function logPayout(row){
+ if(!row||!['battle','system'].includes(row.channel)||!safeLabel(row.text,2000))return null;
+ const m=/^You (?:received|earned) (?:¥|₽|Poké¥)?\s*(\d+(?:,\d{3})*)\s*(?:Pokéyen|Pokeyen|PokéDollars) (?:for winning|for winning the battle|from the battle)[!.]$/iu.exec(row.text.trim());
+ if(!m)return null;
+ try{return {amount:gtlInteger(m[1]),line:row.line,printedTime:row.printedTime??null}}catch{return null}
+}
+function payoutCandidates(victory,rows){
+ if(victory?.kind!=='victory'||!Number.isSafeInteger(victory.line))return [];
+ const out=[];
+ for(const r of rows||[]){
+ if(r.line<=victory.line)continue;
+ if(r.line>victory.line+8)break;
+ const e=logTrackerEvent(r);
+ if(e?.kind==='victory'||logEncounter(r)||logLocation(r))break;
+ const p=logPayout(r);if(p)out.push(p);
+ }
+ return out;
+}
+function reviewRunPayout(victory,payout,input,existing,refs,now=Date.now()){
+ if(input.confirmed!==true||!payout||!Number.isSafeInteger(payout.amount)||input.gross===''||gtlInteger(input.gross)!==payout.amount)throw Error('Confirm the exact payout for this personal victory');
+ if(victory?.kind!=='victory'||!Number.isSafeInteger(victory.line)||!Number.isSafeInteger(payout.line)||payout.line<=victory.line||payout.line>victory.line+8)throw Error('Payout is not a nearby candidate for this victory');
+ const review=reviewTrackerEvent(victory,input,refs,now),paidAt=Date.parse(input.paidAt);
+ if(!Number.isFinite(paidAt)||paidAt<review.at||paidAt>now||paidAt-review.at>120000)throw Error('Verify payout time within two minutes after victory');
+ const key=JSON.stringify([paidAt,payout.amount]),payouts=existing.payouts||[];
+ if(payouts.some(x=>x.key===key||x.victory===review.key))throw Error('Payout or victory already assigned');
+ const q=applyTrackerEvent(review,existing,refs,now);
+ if(q.duplicate)throw Error('Victory already applied; use the existing record');
+ const a=refs.activities.find(x=>x.id===review.targetId);
+ if(Number(existing.records?.[a.id]?.last||0)>=review.at)throw Error('Victory already recorded or older than current record');
+ const run=refs.rematch.runBattle(existing.run,a,{at:review.at,gross:payout.amount,battleMinutes:input.minutes},now);
+ return {...q,run,payouts:[...payouts,{key,victory:review.key,runId:run.id,amount:payout.amount,paidAt,source:'reviewed-local-log'}]};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout};
 });
