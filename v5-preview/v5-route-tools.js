@@ -225,6 +225,30 @@ function attachPortalVideo(routes,maps,links,T,key,pair,transitions,evidenceKey,
  return {...l,routeReference:{...l.routeReference,video}};
 }
 // Coverage is directional. A title match is a candidate, never an identity confirmation.
+function recordingPassageQueue(maps,links,transitions,T){
+ const eligible=transitions.filter(x=>x?.method==='Manually reviewed direct transition'&&x.kind==='Entrance / exit'&&typeof x.sessionId==='string'&&x.sessionId.trim()&&x.sessionId.length<=120&&typeof x.fromKey==='string'&&x.fromKey.length>0&&x.fromKey.length<=500&&typeof x.toKey==='string'&&x.toKey.length>0&&x.toKey.length<=500&&Number.isFinite(x.first)&&Number.isFinite(x.last)&&x.first>=0&&x.last>x.first&&x.last<=86400&&x.last-x.first<=300&&typeof x.note==='string'&&x.note.trim()&&x.note.length<=500&&x.from?.region&&x.from?.area&&x.to?.region&&x.to?.area&&norm(x.from.region)===norm(x.to.region));
+ const counts=new Map();for(const x of eligible){const k=transitionEvidenceKey(x);counts.set(k,(counts.get(k)||0)+1)}
+ const same=(a,b)=>['mapId','col','row','kind','label','revision'].every(k=>(a?.[k]??null)===(b?.[k]??null));
+ const current=l=>{try{const a=maps.find(m=>m.id===l.from.mapId),b=maps.find(m=>m.id===l.to.mapId);return same(T.portalRef(a,l.from),l.from)&&same(T.portalRef(b,l.to),l.to)&&T.sectionLinkValid(l,a,b)}catch{return false}};
+ const options=area=>maps.filter(m=>norm(m.region)===norm(area.region)&&norm(m.title)===norm(area.area)).flatMap(m=>{try{const g=T.validate(m.tileGrid);return g.portals.filter(p=>T.landmarkPortalCurrent(m,p)&&T.canTraverse(g.cells[p.row*g.cols+p.col],new Set(T.fieldAbilities.map(x=>x.toLowerCase())))).map(p=>({ref:T.portalRef(m,p),area:m.title,floor:m.floor||''}))}catch{return []}});
+ return eligible.filter(x=>counts.get(transitionEvidenceKey(x))===1).map(x=>{
+  const key=transitionEvidenceKey(x),from=options(x.from),to=options(x.to),associated=links.filter(l=>l.passage?.recordingKey===key),valid=associated.filter(current);
+  const reverse=valid.some(l=>links.some(y=>same(l.from,y.to)&&same(l.to,y.from)&&current(y)));
+  return {key,evidence:x,from,to,valid:valid.length,stale:associated.length-valid.length,reverse,status:valid.length?'Directed connection saved':associated.length?'Existing connection needs review':!from.length||!to.length?'Missing reviewed endpoints':!from.some(a=>to.some(b=>a.ref.mapId!==b.ref.mapId))?'Separate destination map needed':'Review exact endpoint pair'};
+ });
+}
+function connectRecordingPassage(maps,links,transitions,input,T){
+ if(input.confirmed!==true||input.stateIndependent!==true||typeof input.note!=='string'||!input.note.trim())throw Error('Confirm exact observed directed passage and repeatable geometry');
+ const row=recordingPassageQueue(maps,links,transitions,T).find(r=>r.key===input.key);
+ if(!row||row.status!=='Review exact endpoint pair')throw Error('Choose a current unlinked recording transition');
+ const get=(rows,p)=>rows.find(x=>JSON.stringify(x.ref)===JSON.stringify(p))?.ref,from=get(row.from,input.from),to=get(row.to,input.to);
+ if(!from||!to)throw Error('Select exact current departure and arrival');
+ const a=maps.find(m=>m.id===from.mapId),b=maps.find(m=>m.id===to.mapId),x=row.evidence;
+ const l=T.reviewedPassage(a,b,from,to,{...input,source:x.sessionId,first:x.first,last:x.last});
+ l.passage.recordingKey=row.key;
+ if(!T.sectionLinkValid(l,a,b)||links.length>=1000||links.some(y=>portalPairKey(y)===portalPairKey(l)))throw Error('Invalid or duplicate directed connection');
+ return l;
+}
 function portalCoverage(routes,maps,links,T){
  const graph=connections(routes),titles=new Map(),byId=new Map(maps.map(m=>[m.id,m])),key=(r,n)=>JSON.stringify([norm(r),norm(n)]);
  for(const m of maps){const k=key(m.region,m.title),a=titles.get(k)||[];let grid=false;try{T.validate(m.tileGrid);grid=true}catch{}a.push({id:m.id,floor:m.floor||'',grid,portals:grid?m.tileGrid.portals.length:0});titles.set(k,a)}
@@ -232,7 +256,7 @@ function portalCoverage(routes,maps,links,T){
  const same=(a,b)=>['mapId','col','row','kind','label','revision'].every(k=>(a[k]??null)===(b[k]??null));
  for(const [index,l] of links.entries()){
   const a=byId.get(l.from?.mapId),b=byId.get(l.to?.mapId);
-  try{T.validate(a.tileGrid);T.validate(b.tileGrid);if(!same(T.portalRef(a,l.from),l.from)||!same(T.portalRef(b,l.to),l.to))throw Error('Stale portal');}catch{stale.push({from:l.from?.mapId??null,to:l.to?.mapId??null,label:l.from?.label??''});continue}
+  try{T.validate(a.tileGrid);T.validate(b.tileGrid);if(!same(T.portalRef(a,l.from),l.from)||!same(T.portalRef(b,l.to),l.to)||!T.sectionLinkValid(l,a,b))throw Error('Stale portal');}catch{stale.push({from:l.from?.mapId??null,to:l.to?.mapId??null,label:l.from?.label??''});continue}
   // Special crossings and transport do not prove an ordinary area entrance.
   if(l.kind||l.section||a.id===b.id)continue;
   const k=JSON.stringify([key(a.region,a.title),key(b.region,b.title)]),hits=pairs.get(k)||[];
@@ -596,6 +620,6 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
-return {objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
