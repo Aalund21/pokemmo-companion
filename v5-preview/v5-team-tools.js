@@ -239,7 +239,7 @@ function leagueResourceRoute(team,records,species,moves,P,{startStage=0,uses=2,d
     const hits=(x.hits?.length?x.hits:[x.move]).filter(h=>h&&h.type>=1&&p.pp.has(h.id));return hits.map(h=>({x,p,h,damage:p.max===null?null:Math.ceil(p.max*damagePercent/100),remaining:p.pp.get(h.id)}))
    });
    const viable=choices.filter(c=>c.p.hp!==null&&c.damage!==null&&c.p.hp>c.damage&&c.remaining!==null&&c.remaining>=uses).sort((a,b)=>b.h.type-a.h.type||a.x.incoming-b.x.incoming||(b.p.hp-b.damage)/b.p.max-(a.p.hp-a.damage)/a.p.max||b.remaining-a.remaining||a.p.id.localeCompare(b.p.id)||a.h.id-b.h.id);
-   const c=viable[0];if(!c){const reason=!choices.length?'No known neutral-or-better move on this team':choices.some(x=>x.p.hp===null||x.damage===null||x.remaining===null)?'HP or PP reference missing':'No counter with sufficient modeled HP and PP';const row={battle:b.name,opponent:o.name,reason};blocked.push(row);actions.push({...row,blocked:true});continue}
+   const c=viable[0];if(!c){const reason=!choices.length?'No known neutral-or-better move on this team':choices.some(x=>x.p.hp===null||x.damage===null||x.remaining===null)?'HP or PP reference missing':'No counter with sufficient modeled HP and PP';const row={battle:b.name,opponent:o.name,reason};blocked.push(row);actions.push({...row,blocked:true});break}
    const before=c.p.hp;c.p.hp-=c.damage;c.p.pp.set(c.h.id,c.remaining-uses);
    actions.push({opponent:o.name,id:c.p.id,name:c.p.name,move:c.h.name,moveId:c.h.id,type:c.h.type,before,after:c.p.hp,ppBefore:c.remaining,ppAfter:c.remaining-uses,alternate:c.p.id!==o.options[0]?.id||c.h.id!==o.options[0]?.move?.id,blocked:false});
   }
