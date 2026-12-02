@@ -380,6 +380,42 @@ function leagueRosterLock(attempt,team,existing=null){
  if(!validate(ids)||attempt.complete)throw Error('Choose an eligible team for an unfinished attempt');
  return {signature:attempt.signature,restarts:attempt.restarts,ids,partyOnly:team.partyOnly===true};
 }
+// Manual observations, never a copy of simulated end-of-battle state.
+function leagueCheckpoint(attempt,lock,context,values){
+ const valid=leagueRosterLock(attempt,null,lock);
+ if(!Array.isArray(attempt.won)||attempt.won.length>8||!Array.isArray(context?.members)||context.members.length!==valid.ids.length)throw Error('Invalid checkpoint context');
+ const members=context.members.map((p,i)=>{
+  if(p.id!==valid.ids[i]||!Number.isInteger(p.level)||p.level<1||p.level>100||!Array.isArray(p.moves)||p.moves.length>4||new Set(p.moves.map(m=>m.id)).size!==p.moves.length)throw Error('Locked roster or moves changed');
+  if(p.maxHP!==null&&(!Number.isInteger(p.maxHP)||p.maxHP<1||p.maxHP>9999))throw Error('Invalid HP reference');
+  return {id:p.id,level:p.level,species:p.species??null,form:p.form??null,maxHP:p.maxHP,moves:p.moves.map(m=>{if(!Number.isInteger(m.id)||m.base!==null&&(!Number.isInteger(m.base)||m.base<1||m.base>64))throw Error('Invalid move reference');return {id:m.id,base:m.base}})};
+ });
+ const ppDefs=context.mixedPP?leaguePPInventory((context.ppItems||[]).map(x=>({...x,stock:0}))):[],hpDefs=context.mixedHP?leagueHPInventory((context.hpItems||[]).map(x=>({...x,stock:0}))):[];
+ if(ppDefs.some(p=>hpDefs.some(h=>h.name.toLowerCase()===p.name.toLowerCase())))throw Error('Duplicate recovery item across inventories');
+ const identity=JSON.stringify({members,partyOnly:valid.partyOnly,mixedPP:context.mixedPP===true,mixedHP:context.mixedHP===true,pp:ppDefs,hp:hpDefs});
+ const count=(x,max,min=0)=>{if(x==null)return null;if(!Number.isInteger(x)||x<min||x>max)throw Error('Invalid checkpoint resource count');return x};
+ const hp={},pp={},maximumPP={},status={},supplies={},ppStock=[],hpStock=[];
+ for(const p of members){
+  hp[p.id]=count(values.hp?.[p.id],p.maxHP??9999);
+  const v=values.status?.[p.id]??'unknown';if(!leagueStatuses.includes(v))throw Error('Invalid checkpoint status');status[p.id]=v;
+  for(const m of p.moves){const key=JSON.stringify([p.id,m.id]),max=count(values.maximumPP?.[key],64,1);if(max!==null&&m.base!==null&&max<m.base)throw Error('Maximum PP below base');maximumPP[key]=max;pp[key]=count(values.pp?.[key],max??64)}
+ }
+ for(let i=0;i<4;i++)supplies['s'+i]=count(values.supplies?.['s'+i],9999);
+ for(const x of ppDefs)ppStock.push({name:x.name,stock:count((values.ppStock||[]).find(y=>y.name===x.name)?.stock,9999)});
+ for(const x of hpDefs)hpStock.push({name:x.name,stock:count((values.hpStock||[]).find(y=>y.name===x.name)?.stock,9999)});
+ const recordedAt=values.recordedAt;if(typeof recordedAt!=='string'||!Number.isFinite(Date.parse(recordedAt)))throw Error('Invalid checkpoint observation date');
+ return {version:1,signature:attempt.signature,restarts:attempt.restarts,won:[...attempt.won],identity,recordedAt,hp,pp,maximumPP,status,supplies,ppStock,hpStock};
+}
+function leagueCheckpointRestore(attempt,lock,context,snapshot){
+ if(!snapshot||snapshot.version!==1||snapshot.signature!==attempt.signature||snapshot.restarts!==attempt.restarts||JSON.stringify(snapshot.won)!==JSON.stringify(attempt.won))throw Error('Checkpoint belongs to a different battle stage or attempt');
+ const checked=leagueCheckpoint(attempt,lock,context,snapshot);
+ if(checked.identity!==snapshot.identity)throw Error('Checkpoint roster, move references or item definitions changed');
+ return checked;
+}
+function leagueCheckpointHistory(history,snapshot){
+ if(!Array.isArray(history)||history.length>24||!snapshot||snapshot.version!==1)throw Error('Invalid checkpoint history');
+ const same=x=>x?.signature===snapshot.signature&&x.restarts===snapshot.restarts&&JSON.stringify(x.won)===JSON.stringify(snapshot.won);
+ return [...history.filter(x=>!same(x)),snapshot].slice(-24);
+}
 function leagueAttempt(stages,record=null,event=null){
  const ids=stages.map(x=>x.id);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Invalid league sequence');
  const signature=JSON.stringify(ids),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.length<=ids.length&&record.won.every((x,i)=>x===ids[i])&&Number.isInteger(record.restarts)&&record.restarts>=0?record:{signature,won:[],restarts:0};
@@ -405,6 +441,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
