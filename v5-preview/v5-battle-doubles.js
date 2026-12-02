@@ -33,7 +33,7 @@ function history(input,events){
 function at(h,seconds){return h.snapshots.filter(s=>s.seconds<=seconds).at(-1)?.state??Object.fromEntries(slots.map(k=>[k,{state:'unknown',label:null,individual:null,since:null}]))}
 function review(input,events,messages,moves,T){
  const w=scope(input),{before,after,actorSlot}=input,note=norm(input.note);
- if(input.confirmed!==true||!slots.includes(actorSlot)||!Number.isFinite(before)||before<0||!Number.isFinite(after)||after<=before||after-before>120||!note||note.length>500||!Array.isArray(input.targets)||input.targets.length<1||input.targets.length>3)throw Error('Confirm move interval, actor slot, targets and evidence note');
+ if(input.confirmed!==true||!slots.includes(actorSlot)||!Number.isFinite(before)||before<0||!Number.isFinite(after)||after<=before||after-before>120||!note||note.length>500||!Array.isArray(input.targets)||input.targets.length<1||input.targets.length>4)throw Error('Confirm move interval, actor slot, targets and evidence note');
  if(!Array.isArray(messages)||messages.length>300||!Array.isArray(moves)||moves.length>20000)throw Error('Invalid reviewed reference collection');
  const h=history(w,events),start=at(h,before),actor=start[actorSlot];
  if(actor.state!=='active'||h.issues.some(x=>x.seconds<=after))throw Error('Resolve slot history and establish actor identity first');
@@ -41,15 +41,23 @@ function review(input,events,messages,moves,T){
  if(!m||!same(m,w)||m.method!=='Manually confirmed visible battle message'||m.seconds<before||m.seconds>after||m.event?.kind!=='move'||m.event.actor!==actor.label||!Number.isInteger(m.event.move?.id)||!moves.some(x=>x.id===m.event.move.id&&x.name===m.event.move.name))throw Error('Select matching reviewed move message and imported move reference');
  if(messages.some(x=>x!==m&&same(x,w)&&x.seconds>=before&&x.seconds<=after&&x.event?.kind==='move'))throw Error('Multiple move messages in interval; isolate reviewed action');
  const targetSlots=input.targets.map(t=>t.slot);
- if(new Set(targetSlots).size!==targetSlots.length||targetSlots.some(s=>!slots.includes(s)||s===actorSlot))throw Error('Choose distinct non-actor target slots');
+ if(new Set(targetSlots).size!==targetSlots.length||targetSlots.some(s=>!slots.includes(s)))throw Error('Choose distinct target slots');
+ const moveRef=moves.find(x=>x.id===m.event.move.id&&x.name===m.event.move.name);
+ if(input.targets.some(t=>t.slot===actorSlot&&t.outcome==='hit'))throw Error('Self damage requires separate reviewed HP sequence, not direct attack damage');
+ if(moveRef.skill_damage_type==='Status'&&input.targets.some(t=>t.outcome==='hit'))throw Error('Use support or healing outcomes for non-damaging moves');
  const involved=new Set([actorSlot,...targetSlots]);
  if(events.some(e=>same(e,w)&&involved.has(e.slot)&&e.seconds>=before&&e.seconds<=after))throw Error('Slot transition at or within attack interval; review separate endpoints');
  const targets=input.targets.map(t=>{
   const mon=start[t.slot];if(mon.state!=='active')throw Error('Target slot identity not established');
-  if(!['hit','miss','immune','protected','unknown'].includes(t.outcome))throw Error('Choose reviewed outcome per target');
+  if(!['hit','miss','immune','protected','unknown','support','healed','failed'].includes(t.outcome))throw Error('Choose reviewed outcome per target');
   let measurement=null;
   if(t.outcome==='hit'&&t.measurement){const q=T.battleHPObservation(t.measurement);if(t.measurement.isolated!==true||!q.damagePercent||q.netLossPercent.max<=0)throw Error('Require isolated positive loss measurement for each measured hit');measurement={values:{...t.measurement},lossPercent:q.damagePercent,approxHP:q.damageHP,faintCensored:t.measurement.afterFainted===true}}
-  else if(t.measurement)throw Error('Only reviewed successful hits may carry damage measurements');
+  else if(t.outcome==='healed'&&t.measurement){
+   const v=t.measurement,q=T.battleHPObservation(v);
+   if(v.isolated!==true||v.afterFainted===true||v.beforeFull===true||v.after<=v.before||q.netLossPercent.min>=0)throw Error('Require isolated observed HP gain, no initial full HP or final faint');
+   const gain={min:Math.max(0,-q.netLossPercent.max),max:Math.max(0,-q.netLossPercent.min)};
+   measurement={values:{...v},gainPercent:gain,approxHP:v.maxHP==null?null:{min:Math.floor(gain.min*v.maxHP/100+1e-9),max:Math.min(v.maxHP,Math.ceil(gain.max*v.maxHP/100-1e-9))},unresolved:gain.min===0};
+  }else if(t.measurement)throw Error('Only reviewed successful hits or healing may carry isolated HP measurements');
   return {slot:t.slot,individual:mon.individual,label:mon.label,outcome:t.outcome,measurement};
  });
  return {schema:1,...w,before,after,actorSlot,actor:{label:actor.label,individual:actor.individual},move:{...m.event.move},messageKey:messageKey(m),targets,note,method:'Manually reviewed doubles action',notice:'Per-target reviewed outcomes and isolated HP estimates only. No spread modifier, target legality, automatic attribution, turn simulation or cross-target damage aggregation.'};
