@@ -14,6 +14,7 @@ function compare(row,association,stageEvents,effectEvents,messages,S,E){
  const rows=[],warnings=[],suppression=[],intervalEvents=[...st.map(e=>({...e,source:'stages'})),...ef.map(e=>({...e,source:'effects'}))].filter(e=>e.seconds>=w.before&&e.seconds<=w.after).sort((a,b)=>a.seconds-b.seconds);
  if(intervalEvents.length)warnings.push('Reviewed state changes at or within HP endpoints; initial state may differ from state during the hit.');
  if(a.issues.length||b.issues.length)warnings.push('One or both source timelines contain reconstruction issues.');
+ const overdue=b.timing.filter(t=>t.overdue);for(const t of overdue)warnings.push(t.label+': expected expiry turn '+t.firstInactiveTurn+' reached; verify actual state before replay.');
  const latest=(events,predicate)=>events.filter(e=>before(e)&&predicate(e)).reduce((n,e)=>Math.max(n,e.seconds),-1);
  function check(label,saved,observed,source,observedAt=null){
   let status;if(!known(observed)||!known(saved))status='unknown';else if(Array.isArray(observed)){status=observed[0]===observed[1]?(saved===observed[0]?'match':'conflict'):(saved>=observed[0]&&saved<=observed[1]?'range-compatible':'conflict')}else status=typeof saved==='string'&&typeof observed==='string'?norm(saved).toLowerCase()===norm(observed).toLowerCase()?'match':'conflict':saved===observed?'match':'conflict';
@@ -41,7 +42,7 @@ function compare(row,association,stageEvents,effectEvents,messages,S,E){
  if(other.some(x=>x.record.value==='active'))warnings.push('Additional last-observed effects require manual review; not all are modeled by the damage calculator.');
  if(other.some(x=>x.record.value==='unknown'))warnings.push('Some additional side/field effects are unknown.');
  const counts=Object.fromEntries(['match','conflict','unknown','range-compatible'].map(k=>[k,rows.filter(r=>r.status===k).length]));
- return {scope,before:w.before,after:w.after,rows,counts,warnings,intervalEvents,suppression,additionalEffects:other,stageIssues:a.issues,effectIssues:b.issues,notice:'Comparison of retained last-reviewed evidence at the before endpoint, not proof of continuous battle state. Matching values do not certify predictions; no saved observation or calculator input is changed.'};
+ return {scope,before:w.before,after:w.after,rows,counts,warnings,intervalEvents,suppression,timing:b.timing,additionalEffects:other,stageIssues:a.issues,effectIssues:b.issues,notice:'Comparison of retained last-reviewed evidence at the before endpoint, not proof of continuous battle state. Matching values do not certify predictions; no saved observation or calculator input is changed.'};
 }
 // A disposable alternative replay. Never writes to saved evidence or changes rules.
 function recalculate(row,association,stageEvents,effectEvents,messages,S,E,T,P,{confirmed=false}={}){
@@ -50,6 +51,7 @@ function recalculate(row,association,stageEvents,effectEvents,messages,S,E,T,P,{
  if(report.intervalEvents.length)reasons.push('State changes at or inside interval require separately reviewed endpoints');
  if(report.stageIssues.length||report.effectIssues.length)reasons.push('Resolve source timeline reconstruction issues first');
  if(report.additionalEffects.some(x=>x.record.value==='active'))reasons.push('Additional active effects require separate supported modeling');
+ if(report.timing.some(x=>x.overdue))reasons.push('Expected effect expiry reached; review actual expiry or current state before replay');
  if(report.suppression.some(x=>x.value==='suppressed'))reasons.push('Reviewed ability suppression is outside the supported replay model');
  if(['player','opponent'].some(side=>['stage','effect'].some(k=>report.rows.find(r=>r.label===side+' '+k+' identity')?.status!=='match')))reasons.push('Both active identities must be established in both timelines');
  const c=JSON.parse(JSON.stringify(row.context)),changes=[],retained=[];
