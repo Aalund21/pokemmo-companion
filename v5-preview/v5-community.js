@@ -112,7 +112,9 @@ function rankedStart(input,history=[],now=Date.now()){
  at(now);
  if(!token(input.id)||!token(input.character)||!token(input.runId)||!label(input.rulesKey,2000)||input.freshConfirmed!==true||input.consent!==true)throw Error('Confirm fresh eligible character and locked rules');
  if(history.some(x=>x.character===input.character||x.id===input.id))throw Error('A new character is required for another ranked attempt');
- return {id:input.id,character:input.character,runId:input.runId,rulesKey:input.rulesKey,startedAt:now,state:'pending',reviews:[],finishedAt:null};
+ const startedAt=input.startedAt==null?now:at(input.startedAt),scope=input.scope??'all-five';
+ if(startedAt>now||!['Kanto','Johto','Hoenn','Sinnoh','Unova','all-five'].includes(scope))throw Error('Review actual run start and exact story scope');
+ return {id:input.id,character:input.character,runId:input.runId,rulesKey:input.rulesKey,scope,registeredAt:now,startedAt,state:'pending',reviews:[],finishedAt:null};
 }
 function rankedReview(run,input,now=Date.now()){
  at(now);
@@ -122,10 +124,29 @@ function rankedReview(run,input,now=Date.now()){
  return {...run,state:run.state==='disqualified'||review.result==='breach'?'disqualified':'pending',reviews:[...run.reviews,review]};
 }
 function checkRules(run,currentRulesKey,now=Date.now()){
- if(run.rulesKey===currentRulesKey)return run;
+ if(run.finishedAt||run.rulesKey===currentRulesKey)return run;
  if(run.state==='disqualified')return run;
  return rankedReview(run,{key:'rules-changed',result:'breach',reason:'Locked ranked rules changed',confirmed:true},now);
 }
+
+// All ranked story attempts log wall-clock elapsed time, including offline time.
+// Actual start/finish evidence remains pending independent review; a stopwatch
+// on a client is not a trusted competitive clock.
+function rankedTiming(run,now=Date.now()){
+ at(now);const startedAt=at(run.startedAt),finishedAt=run.finishedAt==null?null:at(run.finishedAt);
+ if(startedAt>now||finishedAt!==null&&(finishedAt<startedAt||finishedAt>now))throw Error('Invalid run clock');
+ return {startedAt,finishedAt,elapsedMs:(finishedAt??now)-startedAt,complete:finishedAt!==null,scope:run.scope??'all-five',state:run.state};
+}
+function rankedFinish(run,input,now=Date.now()){
+ const finish=at(input.finishedAt);
+ if(run.state==='disqualified'||run.finishedAt!=null||input.confirmed!==true||input.allRequirementsMet!==true||input.rulesKey!==run.rulesKey||!label(input.evidence,240)||finish<=run.startedAt||finish>now||finish<(run.registeredAt??run.startedAt))throw Error('Confirm actual eligible completion with locked rules and finish evidence');
+ return {...run,finishedAt:finish,finishReviewedAt:now,finishEvidence:input.evidence.trim(),elapsedMs:finish-run.startedAt,state:'pending'};
+}
+function storyTimeCandidate(e,entry,run,input,existing=[],now=Date.now()){
+ if(e.kind!=='playthrough'||run.state==='disqualified'||!run.finishedAt||run.rulesKey!==e.rulesKey||input.confirmed!==true||run.elapsedMs!==run.finishedAt-run.startedAt||run.startedAt<e.start)throw Error('A completed eligible timed run with matching locked event rules is required');
+ return candidate(e,entry,{...input,achievedAt:run.finishedAt,elapsedMs:run.elapsedMs},existing,now);
+}
+
 function reportCandidate(input,history=[],now=Date.now()){
  at(now);
  if(!token(input.id)||!token(input.target)||!['map','trainer','item','encounter','story','market','bug','other'].includes(input.category)||!label(input.description,500)||input.confirmed!==true)throw Error('Describe a specific correction and confirm it is genuine');
@@ -276,13 +297,13 @@ function toggleReaction(rows,input,now=Date.now()){
  at(now);
  if(!token(input.viewer)||!token(input.owner)||!token(input.card)||input.viewer===input.owner||input.visible!==true||input.authenticated!==true)throw Error('Eligible authenticated viewer and visible card required');
  const key=JSON.stringify([input.viewer,input.owner,input.card]),old=rows.find(r=>r.key===key);
- if(old)return rows.filter(r=>r.key!==key);
- if(rows.filter(r=>r.viewer===input.viewer&&r.at>now-3600000).length>=30)throw Error('Reaction limit reached');
- return [...rows,{key,viewer:input.viewer,owner:input.owner,card:input.card,at:now}];
+ if(old&&now-old.at<1000)throw Error('Reaction changes too fast');
+ if(rows.filter(r=>r.viewer===input.viewer&&r.at>now-3600000).length>=30&&!old)throw Error('Reaction limit reached');
+ return [...rows.filter(r=>r.key!==key),{key,viewer:input.viewer,owner:input.owner,card:input.card,active:old?old.active===false:true,at:now}];
 }
 function reactionCount(rows,owner,card){
- return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner).map(r=>r.viewer)).size;
+ return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,checkRules,reportCandidate};
+return {catalog,divisions,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });
