@@ -256,6 +256,30 @@ function trainingOptions(rows,{region='',season='',seasonPolicy='known',method='
  }
  return {rows:eligible,excluded,total:rows.length,seasonPolicy,season,notice:'Listed pure-yield encounters only; horde composition, field access and actual spawn rates require review.'};
 }
+// Review the imported party against a manually confirmed regional obedience cap.
+function partyReadiness(records,reference,moves,{cap=null,region='',consumedIds=[],protectedIds=[]}={}){
+ if(!Array.isArray(records)||!Array.isArray(reference)||!Array.isArray(moves))throw Error('Import current Pokémon and reference data');
+ const level=cap==null||cap===''?null:integer(cap,1,100),by=new Map(reference.map(p=>[p.id,p])),catalog=new Map(moves.map(m=>[m.id,m])),consumed=new Set(consumedIds),protectedSet=new Set(protectedIds),seen=new Set(),rows=[];
+ for(const mon of records){if(mon.location!=='party'&&!mon.locations?.includes('party'))continue;
+  if(typeof mon.object_id!=='string'||seen.has(mon.object_id))continue;seen.add(mon.object_id);
+  const spec=by.get(mon.species_id),row={id:mon.object_id,name:mon.species_name,level:mon.level,form:mon.form_id,protected:protectedSet.has(mon.object_id),consumed:consumed.has(mon.object_id),types:spec?.types||[],status:'',knownMoves:[],evAdd:null,evReduce:null,role:null,targetEV:null,issues:[]};
+  row.knownMoves=Array.isArray(mon.moves)?mon.moves.map(x=>({id:x.move_id,name:catalog.get(x.move_id)?.name||'Unknown move #'+x.move_id,category:catalog.get(x.move_id)?.skill_damage_type??null})):[];
+  if(row.consumed)row.status='Recorded as consumed — refresh snapshot';
+  else if(!spec)row.status='Missing species reference';
+  else if(!Number.isInteger(mon.level)||mon.level<1||mon.level>100)row.status='Invalid imported level';
+  else if(level===null)row.status='Confirm current obedience cap';
+  else if(mon.level>level)row.status='Above entered cap';
+  else if(mon.form_id!==0)row.status='Form-specific review required';
+  else {
+   row.status='Within entered cap';
+   try{const z=storylineBuild(spec,moves,{mon,level,role:'Auto'});row.role=z.base.physical?'Physical attacker':z.base.mixed?'Mixed attacker':'Special attacker';if(z.base.mixed)row.role='Mixed attacker';row.targetEV=z.base.ev.slice();const ev=six(mon.ev,252);evBudget(ev);row.evAdd=row.targetEV.reduce((n,t,i)=>n+Math.max(0,t-ev[i]),0);row.evReduce=row.targetEV.reduce((n,t,i)=>n+Math.max(0,ev[i]-t),0);row.moveCandidates=z.selected.map(x=>({id:x.id,name:x.name,status:x.status}));}
+   catch(e){row.issues.push(String(e.message))}
+  }
+  if(!Array.isArray(mon.moves))row.issues.push('Current moves not recorded');else if(row.knownMoves.some(x=>x.category===null))row.issues.push('Some move references missing');
+  rows.push(row);
+ }
+ return {region,cap:level,rows,within:rows.filter(x=>x.status==='Within entered cap').length,above:rows.filter(x=>x.status==='Above entered cap').length,notice:'Imported party only, not live roster. Cap is manually entered, not inferred from badges. EV targets are role-based suggestions, not required for story completion or proof of battle readiness.'};
+}
 function storylineBuild(spec,moves,{mon=null,level=50,role='Auto',allowConditional=false}={}){
  const cap=integer(level,1,100),base=build(spec,moves,role);
  if(mon&&(mon.species_id!==spec.id||mon.form_id!==0))throw Error('Choose an owned Pokémon matching the base species');
@@ -318,6 +342,6 @@ function investmentCompare(reference,targetId,level,role,candidates){
  return {target:spec.name,cap,role,ev:base.ev,rows,lowestEnteredCost:ranked[0]?.id??null,notice:'Compare entered remaining costs and projected stats at a shared target level. A cheaper candidate is not necessarily a better build. Evolution access, abilities, moves, IV/nature changes and market availability require player review; no live prices or automatic purchases.'};
 }
 
-return {investmentPaths,investmentCompare,trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,defaultHatchRoot,breedingTarget,compatibleHatch,incenseRules,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
+return {partyReadiness,investmentPaths,investmentCompare,trainingOptions,storylineBuild,selectBuildMachine,buildItemNeeds,customBuild,buildMoveOptions,missingBuildMoves,saveBuildGoal,reviewBuildGoal,saveEVGoal,reviewEVGoal,captureEVGoal,gearSuggestions,trainingItinerary,natureGrid,natureFactors,calculatedStats,damagePreview,timedEncounters,S,familyIndex,compatible,defaultHatchRoot,breedingTarget,compatibleHatch,incenseRules,protectedMon,breeding,evPlan,evBudget,exactEncounters,build,compareOwnedBuild,farm,extractionOptions,eventSeries};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Planner;
