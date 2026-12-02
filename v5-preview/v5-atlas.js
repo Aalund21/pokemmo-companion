@@ -1747,16 +1747,16 @@ function reconstructionAlignments(base,source,bp,sp,T){
  }
  const proposed=[...offsets.values()].filter(x=>x.votes>=2);let work=0;
  for(const o of proposed){const w=Math.min(g.cols,o.dx+h.cols)-Math.max(0,o.dx),r=Math.min(g.rows,o.dy+h.rows)-Math.max(0,o.dy);work+=w*r*tw*th;if(work>20000000||proposed.length>256)return {status:'Too many plausible offsets — use manual alignment',candidates:[],pairCount,checked:0}}
- const valid=[];
+ const valid=[],sourceOpaque=b.coverage.reduce((n,v)=>n+Math.round(v*tw*th),0);
  for(const o of proposed){const dx=o.dx*tw,dy=o.dy*th,left=Math.max(0,dx),right=Math.min(base.width,dx+source.width),top=Math.max(0,dy),bottom=Math.min(base.height,dy+source.height),colors=new Set();let overlap=0,added=0,complete=0,conflict=false;
   for(let row=top/th;row<bottom/th&&!conflict;row++)for(let col=left/tw;col<right/tw&&!conflict;col++){let shared=0;
    for(let y=0;y<th&&!conflict;y++)for(let x=0;x<tw;x++){const px=col*tw+x,py=row*th+y,k=(py*base.width+px)*4,s=((py-dy)*source.width+px-dx)*4;if(sp[s+3]!==255)continue;if(bp[k+3]!==255){added++;continue}if(bp[k]!==sp[s]||bp[k+1]!==sp[s+1]||bp[k+2]!==sp[s+2]){conflict=true;break}shared++;overlap++;if(colors.size<3)colors.add(bp[k]*65536+bp[k+1]*256+bp[k+2])}
    if(shared===tw*th)complete++;
   }
-  if(!conflict&&complete>=2&&colors.size>=3)valid.push({...o,overlap,added,sharedComplete:complete})
+  if(!conflict&&complete>=2&&colors.size>=3){const outsideAdded=sourceOpaque-overlap-added,expandedCols=Math.max(g.cols,o.dx+h.cols)-Math.min(0,o.dx),expandedRows=Math.max(g.rows,o.dy+h.rows)-Math.min(0,o.dy),expansionFits=expandedCols<=200&&expandedRows<=200&&expandedCols*expandedRows<=20000&&expandedCols*expandedRows*tw*th<=2500000;valid.push({...o,overlap,added,outsideAdded,totalAdded:added+outsideAdded,expandedCols,expandedRows,expansionFits,sharedComplete:complete})}
  }
- valid.sort((a,b)=>b.sharedComplete-a.sharedComplete||b.overlap-a.overlap||b.added-a.added||a.dy-b.dy||a.dx-b.dx);
- return {status:!valid.length?'No exact distinctive overlap':valid.length>1?'Ambiguous overlap — manual review required':valid[0].added?'Exact overlap candidate — manual review required':'Exact overlap but no new imagery',candidates:valid.slice(0,5),total:valid.length,pairCount,checked:proposed.length};
+ valid.sort((a,b)=>b.sharedComplete-a.sharedComplete||b.overlap-a.overlap||b.totalAdded-a.totalAdded||a.dy-b.dy||a.dx-b.dx);
+ return {status:!valid.length?'No exact distinctive overlap':valid.length>1?'Ambiguous overlap — manual review required':valid[0].outsideAdded&&valid[0].expansionFits?'Exact overlap with expansion imagery — manual review required':valid[0].added?'Exact overlap candidate — manual review required':valid[0].outsideAdded?'Exact overlap but expansion exceeds draft limits':'Exact overlap but no new imagery',candidates:valid.slice(0,5),total:valid.length,pairCount,checked:proposed.length};
 }
 
 

@@ -32,3 +32,22 @@ test('signed two-dimensional offsets preserve orientation and exact shared tile 
  const a=section('a',2,2,4,4,(x,y)=>y<2),b=section('b',1,3,4,4,()=>true),r=A.reconstructionAlignments(a.map,b.map,a.pixels,b.pixels,T);
  assert.equal(r.total,1);assert.equal(r.candidates[0].dx,-1);assert.equal(r.candidates[0].dy,1);assert.equal(r.candidates[0].sharedComplete,3);assert.equal(r.candidates[0].added,54);
 });
+
+
+test('expansion-only imagery is identified even when all original tiles are fully observed',()=>{
+ const a=fixture('a',3,0,[1,1,1]),b=fixture('b',4,1,[1,1,1,1]);
+ const r=A.reconstructionAlignments(a.map,b.map,a.pixels,b.pixels,T),c=r.candidates[0];
+ assert.equal(r.total,1);assert.equal(c.dx,1);assert.equal(c.added,0);assert.equal(c.outsideAdded,18);assert.equal(c.totalAdded,18);assert.equal(c.expandedCols,5);assert.equal(c.expandedRows,1);assert.equal(c.expansionFits,true);assert.match(r.status,/expansion imagery/);
+ const e=A.reconstructionExpansion(a.map,b.map,a.pixels,b.pixels,{...c,id:'draft',revision:'draft-rev',note:'Reviewed synthetic alignment',confirmed:true,now:1000},T);
+ assert.equal(e.expansion.outsideAdded,c.outsideAdded);assert.equal(e.map.tileGrid.cols,c.expandedCols);assert.deepEqual(e.map.reconstruction.coverage,[1,1,1,1,1]);
+});
+test('transparent pixels outside bounds do not count as expansion imagery',()=>{
+ const a=fixture('a',3,0,[1,1,1]),b=fixture('b',4,1,[1,1,0,0]);
+ const r=A.reconstructionAlignments(a.map,b.map,a.pixels,b.pixels,T),c=r.candidates[0];
+ assert.equal(c.outsideAdded,0);assert.equal(c.totalAdded,0);assert.match(r.status,/no new imagery/);
+});
+test('leftward expansion reports new pixels and signed coordinates accurately',()=>{
+ const a=fixture('a',3,2,[1,1,1]),b=fixture('b',4,0,[1,1,1,1]);
+ const r=A.reconstructionAlignments(a.map,b.map,a.pixels,b.pixels,T),c=r.candidates[0];
+ assert.equal(c.dx,-2);assert.equal(c.outsideAdded,18);assert.equal(c.added,0);assert.equal(c.expandedCols,5);
+});
