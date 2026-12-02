@@ -170,6 +170,20 @@ function leagueTeam(stages,starter,records,species,moves,P,opts={}){
  const load=result.members.map(p=>({id:p.id,name:p.name,primary:result.rows.filter(r=>r.options[0]?.id===p.id).length,backup:result.rows.filter(r=>r.options.slice(1).some(x=>x.id===p.id)).length}));
  return {...result,battles,load,notice:'One shared team for this whole segment; no swaps assumed. Ranked by type coverage only, not endurance or guaranteed victory. Primary matchup counts are workload indicators, not PP or HP predictions. Missing stages remain unresolved.'};
 }
+function leaguePPBudget(team,moves,{usesPerOpponent=2,recovery='unknown',overrides={},startStage=0}={}){
+ if(!Number.isInteger(usesPerOpponent)||usesPerOpponent<1||usesPerOpponent>20||!['unknown','full','items'].includes(recovery)||!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length)throw Error('Invalid PP planning assumptions');
+ const catalog=new Map(moves.map(x=>[x.id,x])),rows=new Map(),unassigned=[];
+ for(const [i,battle] of team.battles.entries()){if(i<startStage)continue;for(const o of battle.rows){
+  const counter=o.options.find(x=>x.move.type>=1);
+  if(!counter){unassigned.push({battle:battle.name,opponent:o.name,status:o.status});continue}
+  const key=JSON.stringify([counter.id,counter.move.id]),ref=catalog.get(counter.move.id),base=Number.isInteger(ref?.base_pp)&&ref.base_pp>0?ref.base_pp:null,override=overrides[key];
+  if(override!=null&&(!Number.isInteger(override)||override<0||override>64))throw Error('Invalid manually confirmed PP');
+  if(!rows.has(key))rows.set(key,{key,id:counter.id,name:counter.name,moveId:counter.move.id,move:counter.move.name,base,capacity:override??base,manual:override!=null,perBattle:Array(team.battles.length).fill(0)});
+  rows.get(key).perBattle[i]+=usesPerOpponent;
+ }}
+ const results=[...rows.values()].map(x=>{const total=x.perBattle.reduce((a,b)=>a+b,0),peak=Math.max(0,...x.perBattle),needed=recovery==='full'?peak:total,short=x.capacity===null?null:Math.max(0,needed-x.capacity);return {...x,total,peak,needed,short,status:short===null?'PP unknown':short>0?'Projected shortfall':'Within entered budget'}});
+ return {rows:results,unassigned,recovery,usesPerOpponent,startStage,shortfalls:results.filter(x=>x.short>0).length,unknown:results.filter(x=>x.short===null).length,notice:'Planning scenario only: each assigned opponent costs the entered number of PP uses. Unknown recovery assumes no restoration. Full recovery uses peak per battle, with the entered capacity assumed available each battle. Base PP is a reference, not current remaining PP. Misses, Pressure, opposing healing, PP Ups and status moves may change actual usage. Shortfall is in PP, not a count of Ethers; confirm item effects and current HP/PP manually.'};
+}
 function leagueAttempt(stages,record=null,event=null){
  const ids=stages.map(x=>x.id);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Invalid league sequence');
  const signature=JSON.stringify(ids),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.length<=ids.length&&record.won.every((x,i)=>x===ids[i])&&Number.isInteger(record.restarts)&&record.restarts>=0?record:{signature,won:[],restarts:0};
@@ -195,6 +209,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
