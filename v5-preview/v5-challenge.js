@@ -31,6 +31,7 @@ function areaObjectives(run,route,checks,tools,access=null){
  const key=JSON.stringify([route.id,kind,x.id]),classification=objectiveClass(route,kind,x,run.classifications),c=tools.completion(route,kind,x,checks),wanted=p[kind]==='all'||classification==='required';
  const gate=access===null?{status:'Not evaluated',allowed:false}:tools.objectiveAccess({valid:true,key,kind,route,entry:x},access);
  let state=c.conflict?'choice-conflict':c.done?'done':c.excluded?'alternative-excluded':x.repeat?'repeatable':x.identityUnknown||x.stageUnresolved?'identity-review':!wanted?(classification==='unknown'?'classification-review':'skipped-optional'):x.choiceGroup?'choice-review':!gate.allowed?'access-review':'selected';
+ if(state==='access-review'&&classification==='optional'&&deferredHere(run,route.id,key))state='deferred';
  rows.push({key,kind,name:x.name,classification,state,required:classification==='required',wanted,access:gate.status,choiceGroup:x.choiceGroup??null});
  }
  return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review'].includes(x.state))};
@@ -67,10 +68,10 @@ function areaGate(run,route,collection,dex={}){
  for(const s of collection.pokemon){
  const id=s.id,k='species:'+(id===null?s.name:id),a=run.availability.filter(x=>x.routeId===route.id&&x.speciesId===id&&x.confirmed===true),availability=a.length===1?a[0].status:'unknown';
  const caught=id!==null&&(p.catchMode==='global-ot'?dex[id]?.ot===true:catches.some(x=>x.speciesId===id));
- add(k,s.name,caught?'done':id===null||s.obtainable===false||availability!=='available'?'review':'missing',caught?'Qualifying catch recorded':availability);
+ add(k,s.name,caught?'done':availability==='deferred'&&deferredHere(run,route.id,k)?'deferred':id===null||s.obtainable===false||availability!=='available'?'review':'missing',caught?'Qualifying catch recorded':availability);
  }}
  if(shinyActive)add('shiny','Qualifying shiny caught in this area',catches.some(x=>x.shiny===true&&x.ot===true)?'done':'missing','Requires reviewed actual shiny and OT credit; no inferred shiny eligibility');
- return {allowed:required.every(x=>['done','exception'].includes(x.state)),rows:required,missing:required.filter(x=>!['done','exception'].includes(x.state)).length};
+ return {allowed:required.every(x=>['done','exception','deferred'].includes(x.state)),rows:required,missing:required.filter(x=>!['done','exception','deferred'].includes(x.state)).length};
 }
 function teamGate(run,members){
  if(!['team','both'].includes(run.rules.shinyMode))return {allowed:true,rows:[]};
@@ -132,6 +133,48 @@ function reviewedTeam(run,now=Date.now()){
  return teamGate(run,p.members);
 }
 
+
+// A previously reviewed log catch proves species/OT at a time, not location,
+// method or shiny status. The player must explicitly verify those missing facts.
+function linkReviewedCatch(run,route,collection,event,input,now=Date.now()){
+ if(event?.kind!=='catch'||event.source!=='reviewed-local-log'||!label(event.key)||input.confirmed!==true)throw Error('Select a reviewed personal catch and confirm exact area and method');
+ const id=Number(event.targetId),at=time(event.at,now);
+ if(event.key!==JSON.stringify(['catch',String(id),at])||at<run.startedAt||!collection.pokemon.some(x=>x.id===id&&x.name===event.name))throw Error('Catch identity, time or reference no longer matches');
+ const linked=(run.catches||[]).find(x=>x.evidenceKey===event.key);
+ if(linked){
+ if(linked.routeId===route.id&&linked.method===input.method&&linked.shiny===(input.shiny===true))return run;
+ throw Error('This catch evidence is already linked to another area or conflicting observation');
+ }
+ const conflict=run.catches.find(x=>x.speciesId===id&&x.at===at&&x.routeId!==route.id);
+ if(conflict)throw Error('Catch timestamp already associated with another area');
+ const q=recordCatch(run,route,collection,{speciesId:id,at,method:input.method,shiny:input.shiny===true,ot:true,confirmed:true},now),key=JSON.stringify([route.id,id,at]);
+ return {...q,catches:q.catches.map(x=>x.key===key?{...x,evidenceKey:event.key}:x)};
+}
+function deferObjective(run,route,collection,checks,tools,access,input,now=Date.now()){
+ const at=time(input.at,now),key=input.key;
+ if(input.confirmed!==true||at<run.startedAt||!label(input.reason)||!label(input.trigger))throw Error('Confirm a specific return-later reason and unlock condition');
+ const o=areaObjectives(run,route,checks,tools,access),g=areaGate(run,route,collection,input.dex||{});
+ const row=o.rows.find(x=>x.key===key),species=g.rows.find(x=>x.key===key);
+ // Unknown mandatory status and required objectives cannot be waived by deferral.
+ const eligible=row?row.classification==='optional'&&row.state==='access-review':species&&key.startsWith('species:')&&species.state==='review'&&species.detail==='deferred';
+ if(!eligible)throw Error('Only verified optional access-blocked stops or explicitly deferred encounter species can be postponed');
+ const old=run.deferrals||[];
+ if(old.length>=5000&&!old.some(x=>x.routeId===route.id&&x.key===key))throw Error('Return-later list limit reached');
+ return {...run,deferrals:[...old.filter(x=>x.routeId!==route.id||x.key!==key),{routeId:route.id,key,name:row?.name||species.name,reason:input.reason.trim(),trigger:input.trigger.trim(),at}]};
+}
+function revisitObjective(run,routeId,key){
+ return {...run,deferrals:(run.deferrals||[]).filter(x=>x.routeId!==routeId||x.key!==key)};
+}
+function deferredHere(run,routeId,key){return (run.deferrals||[]).find(x=>x.routeId===routeId&&x.key===key)}
+function progressSummary(run,objectives,gate){
+ const rows=objectives.rows,ordinary=rows.filter(x=>!['repeatable','alternative-excluded','skipped-optional'].includes(x.state)&&(x.wanted||x.state==='classification-review'||x.state==='identity-review'));
+ const groups=new Map(),singles=[];
+ for(const x of ordinary){if(x.choiceGroup){const arr=groups.get(x.choiceGroup)||[];arr.push(x);groups.set(x.choiceGroup,arr)}else singles.push(x)}
+ const groupRows=[...groups.values()].map(a=>({state:a.some(x=>x.state==='choice-conflict')?'choice-conflict':a.some(x=>x.state==='done')?'done':a.every(x=>x.state==='deferred')?'deferred':'choice-review'}));
+ const required=[...singles,...groupRows,...gate.rows],done=required.filter(x=>x.state==='done').length,deferred=required.filter(x=>x.state==='deferred').length,exceptions=required.filter(x=>x.state==='exception').length;
+ return {total:required.length,done,deferred,exceptions,remaining:required.length-done,percent:required.length?Math.floor(done*100/required.length):null,review:required.filter(x=>!['done','deferred','exception','selected','missing'].includes(x.state)).length};
+}
+
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
  const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
  const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[]};
@@ -167,5 +210,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam};
+return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
