@@ -356,12 +356,13 @@ function sectionProjection(plan,maps,route,T){
   }
  }
  const segments=[];let outside=0,previous=null;
- for(const p of route?.steps||[]){
+ const crossings=new Set((route?.crossings||[]).map(x=>x.step));
+ for(const [step,p] of (route?.steps||[]).entries()){
   const o=offsets.get(p.mapId),m=by.get(p.mapId);
   if(!o){outside++;previous=null;continue}
   if(!Number.isInteger(p.col)||!Number.isInteger(p.row)||p.col<0||p.row<0||p.col>=m.tileGrid.cols||p.row>=m.tileGrid.rows)throw Error('Route contains a stale tile');
   const point={x:o.col+p.col+.5,y:o.row+p.row+.5},last=segments.at(-1);
-  if(previous===p.mapId&&last)last.points.push(point);else segments.push({mapId:p.mapId,points:[point]});
+  if(previous===p.mapId&&last&&!crossings.has(step)&&Math.abs(last.points.at(-1).x-point.x)+Math.abs(last.points.at(-1).y-point.y)===1)last.points.push(point);else segments.push({mapId:p.mapId,points:[point]});
   previous=p.mapId;
  }
  return {cols:g.cols,rows:g.rows,sections,markers,segments,outside};
