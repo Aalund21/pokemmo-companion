@@ -4,7 +4,7 @@ const A=V5BattleEffects;
 let active=null;
 const events=()=>V().drafts.battleEffectEventsV5??=[];
 const labels={lightScreen:'Light Screen',reflect:'Reflect',tailwind:'Tailwind',safeguard:'Safeguard',mist:'Mist',trickRoom:'Trick Room',gravity:'Gravity',other:'Other field effect'};
-function describe(r,turn){if(!r)return 'Unknown';const n=A.elapsed(r,turn);return r.value+' · last seen '+r.observedAt.toFixed(3)+' s'+(n===null?'':' · '+n+' reviewed turns since observation')}
+function describe(r,turn){if(!r||r.observedAt===null)return 'Unknown';const n=A.elapsed(r,turn);return r.value+' · last seen '+r.observedAt.toFixed(3)+' s'+(n===null?'':' · '+n+' reviewed turns since observation')}
 function panel(){
  const scope=active?.owner===state.current?active.scope:null,rows=scope?events().filter(x=>x.recordingRef===scope.recordingRef&&x.gameVersion===scope.gameVersion):[],q=scope?A.reconstruct(events(),scope):null;
  const list=(obj,turn)=>Object.entries(obj).map(([k,r])=>'<p>'+esc((labels[k]||k)+': '+describe(r,turn))+'</p>').join('');
