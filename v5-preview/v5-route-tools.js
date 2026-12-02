@@ -550,6 +550,41 @@ function regionalInventory(routes,species,maps,regionData,hmEntries,T,includeInd
  for(const [region] of Object.entries(regionData)){const a=list.filter(x=>x.region===region);regions.push({region,areas:a.length,reference:a.filter(x=>x.routes.length).length,mapped:a.filter(x=>x.maps.length).length,classified:a.filter(x=>x.maps.some(m=>m.total&&m.reviewed===m.total)).length,missingReference:a.filter(x=>!x.routes.length).length,missingMaps:a.filter(x=>!x.maps.length).length})}
  return {rows:list,regions,officialSpeciesAvailable:Array.isArray(species)&&species.length>0};
 }
+// Combined local/reference coverage. Counts are record counts, never a claim of
+// complete physical coverage or current player reachability.
+function navigationCoverage(routes,maps,links,inventory,A,T){
+ const key=(region,name)=>JSON.stringify([region,norm(name)]),areas=new Map(),byId=new Map(maps.map(m=>[m.id,m]));
+ const fresh=(region,name)=>({key:key(region,name),region,name,reference:false,sources:[],panels:0,importedPanels:0,maps:[],listed:0,confirmed:0,unresolvedDirections:[],linkedDirections:0,staleLinks:0});
+ const get=(region,name)=>{const k=key(region,name);if(!areas.has(k))areas.set(k,fresh(region,name));return areas.get(k)};
+ for(const x of inventory.rows){const a=get(x.region,x.name);a.sources=x.sources.slice();a.reference=x.routes.length>0}
+ const visual=A.visualCoverage(routes,maps,T);
+ for(const x of visual.rows){const a=get(x.region,x.area);a.panels+=x.panels.length;a.importedPanels+=x.imported}
+ const same=(a,b)=>['mapId','col','row','revision','kind','label'].every(k=>(a?.[k]??null)===(b?.[k]??null));
+ const counts=new Map(),endpointKeys=new Set(),currentLinks=[];
+ for(const l of links){
+  const a=byId.get(l.from?.mapId),b=byId.get(l.to?.mapId);let valid=false;
+  try{valid=same(T.portalRef(a,l.from),l.from)&&same(T.portalRef(b,l.to),l.to)&&T.sectionLinkValid(l,a,b)&&Array.isArray(l.requires)&&l.requires.length<=20&&l.requires.every(x=>typeof x==='string'&&x.trim()&&x.length<=80)&&(!l.kind||!!T.specialRules[l.kind]);if(valid)for(const [m,p] of [[a,l.from],[b,l.to]]){const g=m.tileGrid;valid=valid&&T.canTraverse(g.cells[p.row*g.cols+p.col],new Set(T.fieldAbilities.map(x=>x.toLowerCase())))}}catch{}
+  if(!valid){if(a)get(a.region,a.title).staleLinks++;continue}
+  const k=JSON.stringify([l.from,l.to]);if(endpointKeys.has(k))continue;endpointKeys.add(k);currentLinks.push(l);
+  const aCount=counts.get(a.id)||{out:0,in:0},bCount=counts.get(b.id)||{out:0,in:0};
+  aCount.out++;bCount.in++;counts.set(a.id,aCount);counts.set(b.id,bCount);get(a.region,a.title).linkedDirections++;
+ }
+ for(const m of maps){
+  const a=get(m.region,m.title),row={id:m.id,floor:m.floor||'',physicalFloor:T.physicalFloor(m),status:'Image only',tiles:0,classified:0,unknown:0,ordinary:0,portals:0,reviewedPortals:0,stalePortals:0,evidence:0,staleEvidence:0,markers:0,...(counts.get(m.id)||{out:0,in:0})};
+  try{if(m.tileGrid){const g=T.validate(m.tileGrid);row.tiles=g.cells.length;row.classified=g.cells.filter(x=>x!=='unknown').length;row.unknown=row.tiles-row.classified;row.ordinary=g.cells.filter(x=>T.canTraverse(x,new Set())).length;row.portals=g.portals.length;row.reviewedPortals=g.portals.filter(p=>T.landmarkPortalCurrent(m,p)&&T.canTraverse(g.cells[p.row*g.cols+p.col],new Set(T.fieldAbilities.map(x=>x.toLowerCase())))).length;row.stalePortals=row.portals-row.reviewedPortals;row.status=row.unknown?'Terrain gaps':'All grid cells classified';const audit=A.privateTerrainAudit(m,T);row.evidence=audit.active.length;row.staleEvidence=audit.stale}}
+  catch(e){row.status='Grid or evidence review needed';row.error=e.message}
+  row.markers=(m.markers||[]).filter(p=>A.visualMarkerEligible(m,p,routes,T)).length;a.maps.push(row);
+ }
+ const coverage=portalCoverage(routes,maps,currentLinks,T);
+ for(const x of coverage.rows){const a=get(x.region,x.fromName);a.listed++;if(x.confirmed)a.confirmed++;else a.unresolvedDirections.push({to:x.toName,region:x.toRegion,status:x.status,requirements:x.requires})}
+ const rows=[...areas.values()].map(a=>{
+  const sum=k=>a.maps.reduce((n,m)=>n+m[k],0),tiles=sum('tiles'),classified=sum('classified'),unknown=sum('unknown'),evidence=sum('evidence'),portals=sum('reviewedPortals');
+  const next=!a.maps.length?(a.panels?'Import existing source image':'Locate or import source map'):a.maps.some(m=>m.error)?'Review grid / evidence errors':a.importedPanels<a.panels?'Import remaining source panels':a.maps.some(m=>!m.tiles)?'Calibrate imported maps':unknown?'Review unknown terrain':a.staleLinks||sum('stalePortals')?'Review stale or blocked endpoints':a.unresolvedDirections.length?'Review listed directed connections':!portals?'Review transition coverage':'Audit movement and floor coverage';
+  return {...a,tiles,classified,unknown,evidence,portals,next};
+ }).sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name));
+ const regions=[...new Set(rows.map(x=>x.region))].map(region=>{const r=rows.filter(x=>x.region===region),sum=k=>r.reduce((n,x)=>n+x[k],0);return {region,areas:r.length,mapped:r.filter(x=>x.maps.length).length,gridded:r.filter(x=>x.tiles>0).length,panels:sum('panels'),importedPanels:sum('importedPanels'),tiles:sum('tiles'),classified:sum('classified'),unknown:sum('unknown'),evidence:sum('evidence'),listed:sum('listed'),confirmed:sum('confirmed'),linkedDirections:sum('linkedDirections'),staleLinks:sum('staleLinks')}});
+ return {rows,regions,notice:'Reference inventory and private atlas records only; overlapping sections may duplicate tiles. Classified terrain is not proof of complete movement, and recorded directions may require access. No percentage of game-wide completeness is inferred.'};
+}
 function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  const snap=T.regionalAccess(records,checks),refs=new Map(hmEntries.map(x=>[JSON.stringify([x.region,abilityKey(x.ability)]),x])),rows=[];
  for(const region of Object.keys(regionData)){const required=new Map(),add=(x,where)=>{const key=abilityKey(x),a=required.get(key)||{ability:x,uses:[]};if(!a.uses.includes(where))a.uses.push(where);required.set(key,a)};
@@ -645,6 +680,6 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
-return {sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
