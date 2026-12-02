@@ -144,6 +144,7 @@ function leagueDamageChoices(ctx,plan){
  const opponents=plan.team.battles.slice(ctx.attempt.won.length).flatMap((b,i)=>b.rows.flatMap((o,j)=>{const found=species.filter(x=>typeof o.name==='string'&&x.name.toLowerCase()===o.name.toLowerCase());return found.length===1&&Number.isInteger(o.level)&&o.level>=1&&o.level<=100?[{key:JSON.stringify([b.id,j]),name:b.name+' / '+o.name+' Lv '+o.level,spec:found[0],level:o.level}]:[]}));
  return {attacks,opponents};
 }
+function leagueReferenceStamp(){return JSON.stringify([V().drafts.patchReviewV5?.currentVersion??null,...['species','moves','items'].map(k=>v5Owner===state.current?v5Loaded[k]?.importedAt??null:null)])}
 function leagueDamageRun(ctx,plan,v){
  const {attacks,opponents}=leagueDamageChoices(ctx,plan),a=attacks.find(x=>x.key===v.attack),o=opponents.find(x=>x.key===v.opponent);if(!a||!o)throw Error('Review the selected move and remaining opponent');
  if(!['none','current','planned'].includes(v.itemMode))throw Error('Invalid equipment scenario');
@@ -151,6 +152,7 @@ function leagueDamageRun(ctx,plan,v){
  if(v.itemMode!=='none'&&(typeof item!=='string'||!item.trim()))throw Error('No confirmed item name for this selection; choose no held-item effect');
  if(v.fixed!==true)throw Error('Confirm a fixed-power single-hit assumption');
  if(v.rulesRevision!==V5TeamTools.battleRulesRevision)throw Error('Battle reference revision changed or was not recorded; resubmit scenario with current rules');
+ if(v.referenceStamp!==leagueReferenceStamp())throw Error('Game version or imported reference tables changed; review and resubmit this scenario');
  const q=V5TeamTools.leagueDamageScenario(a.mon,a.spec,a.move,o.spec,o.level,V5Planner,{power:v.power,weather:v.weather,status:v.status,lowHP:v.lowHP,heldItem:item,opponentAbility:v.opponentAbility,useAbility:v.useAbility,attackStage:v.attackStage??0,defenseStage:v.defenseStage??0,accuracyStage:v.accuracyStage??0,evasionStage:v.evasionStage??0,critical:v.critical===true,screen:v.screen??'none',format:v.format??'singles'});
  return {q,a,o,item};
 }
@@ -164,7 +166,7 @@ function leagueDamagePanel(ctx,plan){
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.leagueDamage)return;e.preventDefault();try{
  const ctx=leagueContext(),plan=leaguePlan(ctx),v=formData(e.target);if(!plan.lock||!plan.team||ctx.attempt.complete)throw Error('Review the unfinished locked team');
- const values={rulesRevision:V5TeamTools.battleRulesRevision,attack:v.attack,opponent:v.opponent,power:v.power===''?null:Number(v.power),itemMode:v.itemMode,weather:v.weather,status:v.status,opponentAbility:String(v.opponentAbility||'').trim(),lowHP:v.lowHP===true,useAbility:v.useAbility===true,fixed:v.fixed===true,attackStage:Number(v.attackStage),defenseStage:Number(v.defenseStage),accuracyStage:Number(v.accuracyStage),evasionStage:Number(v.evasionStage),format:v.format,screen:v.screen,critical:v.critical===true};
+ const values={rulesRevision:V5TeamTools.battleRulesRevision,referenceStamp:leagueReferenceStamp(),attack:v.attack,opponent:v.opponent,power:v.power===''?null:Number(v.power),itemMode:v.itemMode,weather:v.weather,status:v.status,opponentAbility:String(v.opponentAbility||'').trim(),lowHP:v.lowHP===true,useAbility:v.useAbility===true,fixed:v.fixed===true,attackStage:Number(v.attackStage),defenseStage:Number(v.defenseStage),accuracyStage:Number(v.accuracyStage),evasionStage:Number(v.evasionStage),format:v.format,screen:v.screen,critical:v.critical===true};
  leagueDamageRun(ctx,plan,values);ctx.f.damageScenarios??={};ctx.f.damageScenarios[ctx.key]={signature:ctx.attempt.signature,restarts:ctx.attempt.restarts,won:[...ctx.attempt.won],ids:[...plan.lock.ids],values};save();rerender();
 }catch(err){alert(err.message)}});
 function leagueMultiContext(ctx,plan){
