@@ -87,7 +87,8 @@ def verified_folder(con, account, folder):
 def metadata(entry):
     if Path(entry.name).suffix.lower() not in (".txt", ".log"):
         return None
-    st = entry.stat(follow_symlinks=False)
+    # DirEntry.stat can return zero identity/link fields on Windows.
+    st = os.stat(entry.path, follow_symlinks=False)
     if not no_link(st) or not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
         return None
     return {"id": identity(st), "name": entry.name, "size": st.st_size, "modified": st.st_mtime_ns}
