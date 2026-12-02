@@ -642,8 +642,8 @@ function mappingWorkQueue(coverage,{privateRows=[],recordings=[],reconstruction=
  for(const x of recordings){const e=x.evidence;if(!e||x.valid&&!x.stale)continue;
   add('reuse',e.from.region,e.from.area,x.key,'Review recorded transition to '+e.to.area,x.status,[...x.from.map(p=>p.ref.mapId),...x.to.map(p=>p.ref.mapId)],{session:e.sessionId,first:e.first,last:e.last,note:e.note},20);
  }
- for(const x of recordedTasks){if(x.current&&x.saved?.state==='Verified')continue;
-  add('reuse',x.region,x.area,x.id,x.label,x.note||'Review existing recorded-area evidence',x.mapIds||[],x.recording||null,25);
+ for(const x of recordedTasks){const state=x.current?x.saved?.state:null;
+  add(state==='Needs in-game verification'?'capture-check':'reuse',x.region,x.area,x.id,x.label,(x.note||'Review existing recorded-area evidence')+(state?' · Current decision: '+state+' — '+x.saved.note:''),x.mapIds||[],x.recording||null,state==='Evidence reviewed'?60:state==='Deferred'?95:state==='Needs in-game verification'?85:25);
  }
  for(const w of reconstruction.capture||[]){captureMaps.add(w.mapId);
   add('capture-check',w.region,w.title,JSON.stringify([w.mapId,w.revision,w.index]),'Review missing image window','Check saved source imagery and recordings first; capture only if the window remains missing.',[w.mapId],{floor:w.floor,top:w.top+1,bottom:w.bottom+1,left:w.left+1,right:w.right+1,missingPixels:w.missingPixels,anchorTiles:w.anchorTiles},80);
