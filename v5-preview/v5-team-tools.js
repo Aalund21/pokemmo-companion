@@ -145,12 +145,32 @@ function suggestCounterTeam(review,{size=6,partyOnly=false,resilience=false,fixe
 }
 // Limited, conditional ability reference; never infer the active ability from species possibilities.
 const abilityTypeRules={
- 'levitate':{GROUND:0},'flash fire':{FIRE:0},'water absorb':{WATER:0},'volt absorb':{ELECTRIC:0},'sap sipper':{GRASS:0},'thick fat':{FIRE:0.5,ICE:0.5}
+ 'levitate':{GROUND:0},'flash fire':{FIRE:0},'water absorb':{WATER:0},'volt absorb':{ELECTRIC:0},'sap sipper':{GRASS:0},'thick fat':{FIRE:0.5,ICE:0.5},'heatproof':{FIRE:0.5},'motor drive':{ELECTRIC:0},'lightning rod':{ELECTRIC:0},'storm drain':{WATER:0}
 };
-const abilityReference='https://www.pikammo.fr/Pokemmo/en/abilities';
+const abilityReference='https://mmoshowdown.com/dex/abilities/';
+const bypassAbilities=new Set(['mold breaker','teravolt','turboblaze']);
 function abilityDefense(types,ability){
  const key=norm(ability),rule=Object.hasOwn(abilityTypeRules,key)?abilityTypeRules[key]:null;
  return {ability:typeof ability==='string'&&ability.trim()?ability.trim():null,supported:!!rule,rows:D.types.map(type=>{const base=D.match(type,types),factor=rule?.[type]??1;return {type,base,conditional:base*factor,changed:base!==base*factor}}),source:abilityReference};
+}
+// Separate reference factors, not a final damage multiplier. Move-specific exceptions are not inferred.
+function abilityOffense(types,ability,moves){
+ const a=norm(ability),low={blaze:'FIRE',torrent:'WATER',overgrow:'GRASS',swarm:'BUG'},rows=[];
+ for(const m of moves){
+  if(!m||!D.types.includes(m.type)||!['Physical','Special'].includes(m.skill_damage_type)||!Number.isInteger(m.base_power)||m.base_power<=0)continue;
+  const physical=m.skill_damage_type==='Physical',effects=[];
+  if(a==='adaptability'&&types.includes(m.type))effects.push({kind:'STAB',from:1.5,to:2,condition:'Same-type move; verify effective move type'});
+  if(a==='technician'&&m.base_power<=60)effects.push({kind:'Base power',from:1,to:1.5,condition:'Actual effective base power at most 60; variable-power exceptions require review'});
+  if(physical&&['huge power','pure power','hustle'].includes(a))effects.push({kind:'Attack',from:1,to:a==='hustle'?1.5:2,condition:'Physical move; normal ability operation'});
+  if(physical&&a==='hustle')effects.push({kind:'Accuracy',from:1,to:0.8,condition:'Physical accuracy modifier, not guaranteed hit chance'});
+  if(physical&&a==='guts')effects.push({kind:'Attack',from:1,to:1.5,condition:'Major status required; burn attack penalty may be bypassed'});
+  if(low[a]===m.type)effects.push({kind:'Offensive stat',from:1,to:1.5,condition:'HP at or below one third of maximum'});
+  if(a==='solar power'&&!physical)effects.push({kind:'Special Attack',from:1,to:1.5,condition:'Sun active; also causes HP loss'});
+  if(a==='compound eyes')effects.push({kind:'Accuracy',from:1,to:1.3,condition:'Normal ability operation; not guaranteed hit chance'});
+  if(a==='scrappy'&&['NORMAL','FIGHTING'].includes(m.type))effects.push({kind:'Ghost typing',from:0,to:1,condition:'Ghost-type immunity component only; other type still applies'});
+  if(effects.length)rows.push({id:m.id,name:m.name,type:m.type,effects});
+ }
+ return rows;
 }
 function leagueAbilityReview(team,records,species,moves,{startStage=0}={}){
  if(!Array.isArray(team?.members)||team.members.length>6||!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length)throw Error('Invalid ability review');
@@ -159,20 +179,25 @@ function leagueAbilityReview(team,records,species,moves,{startStage=0}={}){
  const rows=team.members.map(p=>{
   const mon=by.get(p.id),spec=specs.get(mon?.species_id);if(!mon||!spec)throw Error('Individual reference missing');
   const actual=typeof mon.ability_name==='string'&&mon.ability_name.trim()?mon.ability_name.trim():null,possible=[...new Set(list(spec.abilities).map(a=>a.name).filter(x=>typeof x==='string'&&x.trim()))],listed=actual!==null&&possible.some(a=>norm(a)===norm(actual));
-  const defense=abilityDefense(spec.types,listed?actual:null),matchups=[];
+  const active=listed?actual:null,defense=abilityDefense(spec.types,active),known=[...new Set(list(mon.moves).map(x=>x.move_id))].slice(0,4).map(id=>mv.get(id)).filter(Boolean),offense=abilityOffense(spec.types,active,known),matchups=[];
   for(const b of team.battles.slice(startStage))for(const o of b.rows){
-   const choice=o.options.find(x=>x.id===p.id),matches=names.get(norm(o.name))||[];if(!choice||matches.length!==1)continue;
-   const opponent=matches[0],incoming=defense.rows.filter(x=>opponent.types?.includes(x.type)&&x.changed),risks=[];
-   for(const h of choice.hits?.length?choice.hits:[choice.move]){
+   const choice=o.options.find(x=>x.id===p.id),matches=names.get(norm(o.name))||[];if(matches.length!==1)continue;
+   const opponent=matches[0],incoming=defense.rows.filter(x=>opponent.types?.includes(x.type)&&x.changed),risks=[],exceptions=[];
+   for(const h of choice?(choice.hits?.length?choice.hits:[choice.move]):[]){
     const move=mv.get(h?.id);if(!move||h.type<=0)continue;
     const possibleImmunity=list(opponent.abilities).map(a=>a.name).filter(a=>typeof a==='string'&&abilityTypeRules[norm(a)]?.[move.type]===0);
-    if(possibleImmunity.length)risks.push({move:move.name,type:move.type,abilities:[...new Set(possibleImmunity)]});
+    if(possibleImmunity.length)risks.push({move:move.name,type:move.type,abilities:[...new Set(possibleImmunity)],potentialBypass:bypassAbilities.has(norm(active))});
    }
-   if(incoming.length||risks.length)matchups.push({battle:b.name,opponent:o.name,incoming,risks,primary:o.options[0]?.id===p.id});
+   if(norm(active)==='scrappy'&&opponent.types?.includes('GHOST'))for(const m of known){
+    if(!['NORMAL','FIGHTING'].includes(m.type)||!['Physical','Special'].includes(m.skill_damage_type)||!(m.base_power>0))continue;
+    const rest=opponent.types.filter(t=>t!=='GHOST'),conditional=rest.length?D.match(m.type,rest):1;
+    exceptions.push({move:m.name,base:0,conditional,reason:'Scrappy can bypass Ghost typing, not unrelated immunities'});
+   }
+   if(incoming.length||risks.length||exceptions.length)matchups.push({battle:b.name,opponent:o.name,incoming,risks,exceptions,primary:o.options[0]?.id===p.id});
   }
-  return {id:p.id,name:p.name,actual,listed,possible,defense,matchups};
+  return {id:p.id,name:p.name,actual,listed,possible,defense,offense,matchups};
  });
- return {rows,source:abilityReference,notice:'Conditional reference only. An imported ability must also match the species export to show its type-defense effect. Opponent abilities are species possibilities, not actual trainer abilities. Type-based damage and rankings remain unchanged. Ability suppression, grounding, move exceptions, status, healing, boosts, and other abilities are not modeled.'};
+ return {rows,source:abilityReference,notice:'Conditional reference only. An imported ability must also match the species export to show its type-defense effect. Opponent abilities are species possibilities, not actual trainer abilities. Type-based damage and rankings remain unchanged. Offensive factors and ability bypass are reference scenarios only, not applied to damage, rankings or resource use. Ability suppression, grounding, variable-power moves, current battle conditions, and other exceptions require verification.'};
 }
 // Held gear is a review of the imported snapshot, not a combat simulation.
 function leagueHeldReview(team,records,species,moves,items,goals,P,{selected={},stock=[],startStage=0}={}){
@@ -498,6 +523,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
