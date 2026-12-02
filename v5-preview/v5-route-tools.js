@@ -884,6 +884,32 @@ function markerTapCandidates(markers,point,width,height,radius=22){
  return markers.map((p,index)=>({index,distance:Math.hypot((p.x-point.x)*width,(p.y-point.y)*height)})).filter(x=>x.distance<=radius).sort((a,b)=>a.distance-b.distance||a.index-b.index).map(x=>x.index);
 }
 
-return {markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+
+function areaTrainerFilter(route,checks={},filter={}){
+ const q=areaNPCs(route,checks),floors=[...new Set(q.trainers.map(t=>t.floor).filter(Boolean))],floor=typeof filter.floor==='string'?filter.floor:'',status=['remaining','done','unknown'].includes(filter.status)?filter.status:'all';
+ const eligible=q.trainers.filter(t=>(!floor||floor==='@unknown'&&!t.floor||t.floor===floor)&&(status==='all'||status==='remaining'&&!t.done||status==='done'&&t.done||status==='unknown'&&(t.unknown>0||t.stageUnresolved)));
+ return {rows:eligible,floors,unknownFloor:q.trainers.filter(t=>!t.floor).length,remaining:eligible.filter(t=>!t.done).length,total:q.trainers.length};
+}
+function filteredTrainerStep(route,checks,selected,direction,filter={}){
+ const rows=areaTrainerFilter(route,checks,filter).rows,i=rows.findIndex(t=>t.id===selected);
+ if(direction==='next-unfinished')return [...rows.slice(i+1),...rows.slice(0,Math.max(0,i))].find(t=>!t.done)?.id??null;
+ if(direction==='previous')return rows[i-1]?.id??null;
+ if(direction==='next')return rows[i+1]?.id??null;
+ return null;
+}
+function markerObjectiveStatus(marker,link){
+ if(!marker?.routeCheckpoint)return 'unlinked';
+ if(!link?.valid)return 'review';
+ if(link.conflict)return 'conflict';
+ if(link.excluded)return 'excluded';
+ if(link.done)return link.repeatable?'repeatable':'done';
+ return 'remaining';
+}
+function markerObjectiveVisible(marker,link,mode){
+ const status=markerObjectiveStatus(marker,link);
+ return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
+}
+
+return {areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
