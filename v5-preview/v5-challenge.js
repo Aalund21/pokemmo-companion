@@ -43,9 +43,9 @@ function recordCatch(run,route,collection,input,now=Date.now()){
  if(run.catches.length>=10000)throw Error('Catch history limit reached');
  return {...run,catches:[...run.catches,{key,routeId:route.id,speciesId:id,at,method:input.method,shiny:input.shiny===true,ot:input.ot===true}]};
 }
-function reviewCoverage(run,route,input){
- if(input.confirmed!==true||!label(input.evidence))throw Error('Confirm reviewed encounter coverage and source');
- return {...run,coverage:[...run.coverage.filter(x=>x.routeId!==route.id),{routeId:route.id,evidence:input.evidence.trim(),confirmed:true}]};
+function reviewCoverage(run,route,input,collection){
+ if(input.confirmed!==true||!label(input.evidence)||!collection?.imported)throw Error('Confirm reviewed encounter coverage and source');
+ return {...run,coverage:[...run.coverage.filter(x=>x.routeId!==route.id),{routeId:route.id,evidence:input.evidence.trim(),signature:encounterSignature(collection),confirmed:true}]};
 }
 function reviewAvailability(run,route,collection,input){
  const id=Number(input.speciesId);
@@ -61,7 +61,7 @@ function areaGate(run,route,collection,dex={}){
  const p=run.rules,required=[],exceptions=run.exceptions.filter(x=>x.routeId===route.id),add=(key,name,state,detail='')=>required.push({key,name,state:exceptions.some(x=>x.key===key)?'exception':state,detail});
  const catches=run.catches.filter(x=>x.routeId===route.id&&x.at>=run.startedAt),catchActive=p.catchMode!=='off',shinyActive=['area','both'].includes(p.shinyMode);
  if(catchActive||shinyActive){
- if(!collection.imported||!run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)))add('coverage','Encounter coverage','review','Reference completeness not established');
+ if(!collection.imported||!run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)&&x.signature===encounterSignature(collection)))add('coverage','Encounter coverage','review','Reference completeness not established');
  }
  if(catchActive){
  for(const s of collection.pokemon){
@@ -74,8 +74,62 @@ function areaGate(run,route,collection,dex={}){
 }
 function teamGate(run,members){
  if(!['team','both'].includes(run.rules.shinyMode))return {allowed:true,rows:[]};
- const rows=members.map(x=>{const eligible=x.confirmed===true&&(x.shiny===true||run.rules.starterException&&x.starter===true)&&(!x.trade||run.rules.allowTrade)&&(!x.evolution||run.rules.allowEvolution);return {id:x.id,eligible}});
+ const rows=members.map(x=>{const eligible=x.confirmed===true&&x.origin!=='unknown'&&x.stage!=='unknown'&&x.variant!=='unknown'&&(x.shiny===true||run.rules.starterException&&x.starter===true)&&(!x.trade||run.rules.allowTrade)&&(!x.evolution||run.rules.allowEvolution);return {id:x.id,eligible}});
  return {allowed:rows.length>0&&rows.every(x=>x.eligible),rows};
+}
+
+
+// Exact location/method records are separate from a global species availability review.
+// Confirmation applies to one reference row and current run context, not future weather or seasons.
+const rowKey=r=>JSON.stringify([r.location??null,r.method??null,r.levelMin??null,r.levelMax??null,r.season??null,r.rarity??[],r.hordes??[],r.conditions??[],r.source??null]);
+function encounterSignature(collection){
+ return JSON.stringify([collection.imported===true,collection.pokemon.map(p=>JSON.stringify([p.id,p.name,p.obtainable,p.rows.map(rowKey).sort()])).sort()]);
+}
+function reviewMethod(run,route,collection,input,now=Date.now()){
+ const id=Number(input.speciesId),p=collection.pokemon.filter(x=>x.id===id),at=time(input.at,now);
+ if(input.confirmed!==true||at<run.startedAt||p.length!==1||!p[0].rows.some(r=>rowKey(r)===input.rowKey)||!['available','deferred','unobtainable','unknown'].includes(input.status)||!['available','locked','unknown'].includes(input.shiny)||!label(input.evidence))throw Error('Review exact encounter method, conditions and availability');
+ const key=JSON.stringify([route.id,id,input.rowKey]),old=run.methods||[],prev=old.find(x=>x.key===key);
+ if(prev&&prev.at>at)throw Error('Review is older than the saved method observation');
+ return {...run,methods:[...old.filter(x=>x.key!==key),{key,routeId:route.id,speciesId:id,rowKey:input.rowKey,status:input.status,shiny:input.shiny,at,evidence:input.evidence.trim(),confirmed:true}]};
+}
+function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
+ const missing=new Set(gate.rows.filter(x=>['missing','review'].includes(x.state)).map(x=>x.key)),shiny=missing.has('shiny'),wanted=collection.pokemon.filter(p=>Number.isInteger(p.id)&&p.obtainable===true&&(missing.has('species:'+p.id)||shiny)),targets=[],unmapped=[];
+ for(const p of wanted){
+  let found=false;
+  for(const row of p.rows){
+   const review=(run.methods||[]).filter(x=>x.routeId===route.id&&x.speciesId===p.id&&x.rowKey===rowKey(row)&&x.confirmed===true&&x.status==='available'&&x.at>=run.startedAt&&x.at<=now);
+   if(review.length!==1||!missing.has('species:'+p.id)&&review[0].shiny!=='available'||!row.location||!row.method)continue;
+   for(const m of maps){if(m.region!==route.region||!m.tileGrid)continue;
+    for(let i=0;i<(m.encounterZones||[]).length;i++){
+     const z=A.zoneDexProgress(m,i,idx,{});if(!z||z.area!==row.location||z.method!==row.method||!z.species.some(x=>x.id===p.id&&x.obtainable===true))continue;
+     const id=JSON.stringify(['hunt',m.id,i,p.id,rowKey(row)]);
+     if(targets.some(x=>x.id===id))continue;
+     targets.push({id,label:p.name+' · '+z.label+' · '+row.method,point:{mapId:m.id,col:z.zone.accessCol,row:z.zone.accessRow},speciesId:p.id,method:row.method,shiny:shiny&&review[0].shiny==='available',required:true,hunt:true,reviewedAt:review[0].at});found=true;
+    }
+   }
+  }
+  if(!found)unmapped.push({id:p.id,name:p.name,status:'No matching reviewed available encounter method and mapped access zone'});
+ }
+ return {targets,unmapped};
+}
+// Whole-party review is atomic, one slot per individual. Flags are explicit user
+// observations, not inferred from a name, species-wide dex flag or owned export.
+function reviewParty(run,input,names,now=Date.now()){
+ const at=time(input.at,now),members=input.members;
+ if(input.confirmed!==true||at<run.startedAt||!Array.isArray(members)||members.length<1||members.length>6)throw Error('Confirm all currently occupied party slots');
+ if(run.party?.at>at)throw Error('Party review is older than the saved snapshot');
+ const rows=members.map((m,i)=>{
+  const id=Number(m.speciesId);
+  if(!Number.isInteger(id)||id<1||id>649||typeof names[id-1]!=='string'||!['caught','starter','trade','unknown'].includes(m.origin)||!['original','evolved','unknown'].includes(m.stage)||!['shiny','normal','unknown'].includes(m.variant))throw Error('Review exact species, variant, origin and evolution status for each occupied slot');
+  return {id:String(i+1),speciesId:id,name:names[id-1],confirmed:true,shiny:m.variant==='shiny',starter:m.origin==='starter',trade:m.origin==='trade',evolution:m.stage==='evolved',origin:m.origin,stage:m.stage,variant:m.variant};
+ });
+ if(rows.filter(m=>m.starter).length>1)throw Error('Only one starter exception may be claimed');
+ return {...run,party:{at,members:rows,confirmed:true}};
+}
+function reviewedTeam(run,now=Date.now()){
+ const p=run.party;
+ if(!p||p.confirmed!==true||p.at<run.startedAt||p.at>now||!Array.isArray(p.members)||p.members.length>6)return teamGate(run,[]);
+ return teamGate(run,p.members);
 }
 
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
@@ -98,13 +152,20 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Next reviewed objective — confirm completion before advancing'}}
  return {...out,status:avoid?'No reviewed path avoiding recorded trainer sight lines; review required battle access':'No reviewed path to selected objectives'};
  }
+ if(!gate.allowed&&settings.atlas&&settings.encounterIndex){
+ const h=huntTargets(run,route,collection,gate,maps,settings.encounterIndex,settings.atlas,now);out.huntUnmapped=h.unmapped;
+ if(h.targets.length){
+ const batch=h.targets.slice(0,100),q=T.multiFindBatch(maps.filter(m=>m.tileGrid),links,start.point,batch,access??[],avoid,false,now);
+ out.unreachable=q.rows.filter(x=>x.steps===null);if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Reviewed encounter access — verify current conditions and catch before advancing'}}
+ }
+ }
  if(objectives.selected.length||objectives.unresolved.length||!gate.allowed)return {...out,status:'Progression pending objectives, map evidence or challenge review'};
- if(['team','both'].includes(run.rules.shinyMode)&&!teamGate(run,settings.members||[]).allowed)return {...out,status:'Shiny team eligibility needs review'};
+ if(['team','both'].includes(run.rules.shinyMode)&&!reviewedTeam(run,now).allowed)return {...out,status:'Shiny team eligibility needs review'};
  const end=tools.manualNavigationStatus(destination,maps,T);
  if(!end.current||settings.exitConfirmed!==true)return {...out,status:'Confirm actual destination/exit and story access'};
  const result=T.multiFind(maps.filter(m=>m.tileGrid),links,start.point,end.point,access??[],avoid,settings.avoidEncounters===true,now);
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath};
+return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam};
 });
