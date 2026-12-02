@@ -105,6 +105,29 @@ function captureRevision(state,input){
  if(JSON.stringify(updated).length>350000)throw Error('Revision archive exceeds local storage budget; export before collecting additional text');
  return {state:{...next,revisions:updated},changed:true,identity,delta,patchId};
 }
+// Versioned release review manifests are local attestations, not deployment or runtime rule replacement.
+function releasePlan(state,version){
+ const target=clean(version),patches=state?.patches||[],pending=patches.filter(p=>p.status!=='verified'),affected=new Set(patches.map(p=>p.category)),all=affected.has('unknown'),categories=all?Object.keys(areas):[...affected].sort();
+ const files=[...new Set(categories.flatMap(k=>areas[k].files))].sort(),checks=[...new Set(categories.flatMap(k=>areas[k].checks))].sort();
+ return {version:target,pending:pending.map(p=>p.id),categories,files,checks,fullSuiteRequired:true,readyForAttestation:patches.length>0&&pending.length===0,notice:'Candidate file/check routing is not exhaustive. Full regression suite and actual gameplay/browser verification are still required.'};
+}
+function recordRelease(state,input){
+ const plan=releasePlan(state,input.version),commit=clean(input.commit,40),verification=clean(input.verification,2000),date=clean(input.date,10);
+ if(!plan.readyForAttestation||state.currentVersion!==plan.version||input.confirmed!==true||!/^([a-f0-9]{40})$/i.test(commit)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw Error('Require exact current game version, all queued changes verified, full commit SHA and explicit full-suite and gameplay review');
+ const history=state.releases||[];if(history.length>=50)throw Error('Export release archive before adding more');
+ if(history.some(x=>x.version===plan.version&&x.commit===commit))throw Error('Release already recorded');
+ const record={id:Math.max(0,...history.map(x=>x.id))+1,version:plan.version,commit,date,verification,patches:state.patches.map(p=>({id:p.id,version:p.version,category:p.category,commit:p.commit,verification:p.verification})),files:plan.files,checks:plan.checks};
+ return {...state,releases:[...history,record],reviewedReleaseId:record.id};
+}
+function selectReviewedRelease(state,id){
+ const record=(state.releases||[]).find(x=>x.id===id);if(!record)throw Error('Unknown reviewed release');
+ return {...state,reviewedReleaseId:id};
+}
+function releaseStatus(state){
+ const record=(state?.releases||[]).find(x=>x.id===state.reviewedReleaseId)||null,version=state?.currentVersion??null,patches=state?.patches||[];
+ const unchanged=!!record&&JSON.stringify(record.patches)===JSON.stringify(patches.map(p=>({id:p.id,version:p.version,category:p.category,commit:p.commit,verification:p.verification})))&&patches.every(p=>p.status==='verified');
+ return {record,version,compatible:!!record&&record.version===version&&unchanged,notice:'A selected record is an historical local attestation only; selecting it never changes app code, game version, player data or deployed rules.'};
+}
 const initialChanges=[
   {
     "version": "changelog 2026-11-19",
@@ -171,6 +194,6 @@ const initialChanges=[
   }
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
-return {areas,referenceImpact,queueReferenceImpact,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
+return {areas,releasePlan,recordRelease,selectReviewedRelease,releaseStatus,referenceImpact,queueReferenceImpact,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PatchReview;
