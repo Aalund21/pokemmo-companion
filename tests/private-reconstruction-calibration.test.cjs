@@ -163,3 +163,12 @@ test('floor overview retains same-floor crop identity, ordered revisits, access 
  const unlocked=R.floorOverview([a,b,c],[l],'a',T,['Surf']);assert.equal(unlocked.links[0].available,true);
  const reverse={from:l.to,to:l.from,requires:[]};assert.equal(R.floorOverview([a,b,c],[l,reverse],'a',T,[]).links[0].reverse,true);
 });
+
+test('mobile route cursor keeps repeated map visits distinct and rejects expired or missing routes',()=>{
+ const R=require('../v5-preview/v5-route-tools.js'),make=id=>({id,title:'Tower',floor:id,tileGrid:T.create(2,2)});
+ const a=make('a'),b=make('b'),maps=[a,b],route={steps:[{mapId:'a',col:0,row:0},{mapId:'a',col:1,row:0},{mapId:'b',col:0,row:0},{mapId:'a',col:0,row:1}],crossings:[{step:2,kind:'Stairs up',note:'Ascend'},{step:3,kind:'Stairs down',note:'Descend'}],validUntil:1000};
+ const first=R.routeVisitCursor(route,maps,T,0,500),last=R.routeVisitCursor(route,maps,T,2,500);
+ assert.equal(first.total,3);assert.equal(first.current.departure.kind,'Stairs up');assert.equal(first.next.mapId,'b');assert.equal(last.current.mapId,'a');assert.equal(last.current.start,3);assert.equal(last.previous.mapId,'b');assert.equal(last.next,null);
+ assert.equal(R.routeVisitCursor(route,maps,T,99,500).index,2);assert.equal(R.routeVisitCursor(route,maps,T,0,1000),null);assert.equal(R.routeVisitCursor(route,[a],T,0,500),null);
+ assert.equal(R.routeVisitCursor({...route,steps:[{mapId:'a',col:3,row:0}]},maps,T,0,500),null);
+});
