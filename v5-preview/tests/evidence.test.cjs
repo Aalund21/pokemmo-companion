@@ -188,3 +188,22 @@ test('breeding sale assignments require completed exact offspring, additional co
  assert.throws(()=>A.linkBreedingSale([s],[p],[],{...f,extraCost:''},opt));
  assert.throws(()=>A.breedingSaleBasis({...p,targetId:26},opt));
 });
+
+test('reviewed log actions require exact unique matches and preserve newer victory timers',()=>{
+ const now=Date.UTC(2026,0,10),at='2026-01-09T00:00:00Z',ms=Date.parse(at),rematch={kind:id=>id.startsWith('gym:')?'gym':id.startsWith('npc:')?'trainer':null,recordWin:(a,records,last)=>({...records,[a.id]:{last,override:0}})};
+ const refs={species:[{id:25,name:'Pikachu'}],items:[{id:1,name:'Leppa Berry'}],activities:[{id:'npc:1',name:'Youngster Joey',region:'Johto'},{id:'npc:2',name:'Youngster Joey',region:'Kanto'},{id:'gym:1',name:'Brock',region:'Kanto'}],rematch,completedRegions:{}};
+ const rows=A.structuredScan('[Battle] You caught a wild Pikachu!\n[System] You defeated Youngster Joey!\n[System] You obtained 5 × Leppa Berry!\n[Global] You caught Pikachu!\n[Battle] Pikachu used Thunderbolt!\n[System] You watered Berry Plot!\n').rows.map(A.logTrackerEvent).filter(Boolean);
+ assert.deepEqual(rows.map(x=>x.kind),['catch','victory','item','water']);
+ const f={at,confirmed:true,target:'25'},e=A.reviewTrackerEvent(rows[0],f,refs,now),q=A.applyTrackerEvent(e,{dex:{25:{shiny:true}},records:{}},refs,now);
+ assert.deepEqual(q.dex[25],{shiny:true,seen:true,ot:true});
+ assert.equal(A.applyTrackerEvent(e,q,refs,now).duplicate,true);
+ assert.throws(()=>A.reviewTrackerEvent(rows[1],{...f,target:'npc:1'},refs,now));
+ const win=A.reviewTrackerEvent(rows[1],{...f,target:'npc:1',region:'Johto'},refs,now);
+ const newer=A.applyTrackerEvent(win,{...q,records:{'npc:1':{last:ms+1000}}},refs,now);assert.equal(newer.records['npc:1'].last,ms+1000);
+ assert.equal(A.applyTrackerEvent(win,q,refs,now).records['npc:1'].last,ms);
+ const gym=A.reviewTrackerEvent({kind:'victory',name:'Brock'},{...f,target:'gym:1',region:'Kanto'},refs,now);
+ assert.throws(()=>A.applyTrackerEvent(gym,q,refs,now));
+ const item=A.reviewTrackerEvent(rows[2],{...f,target:'1'},refs,now),got=A.applyTrackerEvent(item,q,refs,now);
+ assert.equal(got.events.at(-1).qty,5);assert.equal(got.dex,q.dex);assert.equal(got.records,q.records);
+ assert.throws(()=>A.reviewTrackerEvent(rows[0],{...f,confirmed:false},refs,now));
+});
