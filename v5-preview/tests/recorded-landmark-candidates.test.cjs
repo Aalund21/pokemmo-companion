@@ -11,3 +11,12 @@ test('larger source uncertainty cannot silently remove masked candidate flags',(
 test('assembly landmark suggestions keep source coordinates and reject masked or conflicting cells without saving',()=>{
  const p=A.recordedGroundGeometry('unova:relic-castle').find(x=>x.id==='rc-c-b1-revive-ground'),q=A.groundTileSingleAssembly(p,input,T),before=JSON.stringify(q),r=A.groundObjectSuggestions(q).find(x=>x.label==='Revive candidate before pickup');assert.ok(r);assert.equal(r.patchId,p.id);assert.equal(r.positionVerified,false);assert.equal(r.routeEnabled,false);assert.equal(JSON.stringify(q),before);assert.ok(r.cell);const c=q.cells[r.cell.row*q.canvas.cols+r.cell.col];c.status='Conflicting suggestions';assert.equal(A.groundObjectSuggestions(q).find(x=>x.label===r.label).canPrepare,false);c.status='Single source';c.observations.find(x=>x.patchId===p.id).suggestion='Masked / occluded';assert.equal(A.groundObjectSuggestions(q).find(x=>x.label===r.label).status,'Occluded source tile');
 });
+
+
+test('landmark handoff distinguishes reviewed, relocated, duplicate and stale source observations',()=>{
+ const p=A.recordedGroundGeometry('unova:relic-castle').find(x=>x.id==='rc-c-b1-revive-ground'),q=A.groundTileSingleAssembly(p,input,T),m=A.groundObjectSuggestions(q).find(x=>x.label==='Revive candidate before pickup'),evidence=m.clip+' @ '+m.at+'s · '+m.patchId;
+ const f={...m.cell,kind:m.kind,label:m.label,patchId:m.patchId,evidence,note:'Synthetic direct observation',confirmed:true};const original=A.groundObjectRecord(q,f),find=records=>A.groundObjectSuggestionReview(q,records,[],T).rows.find(x=>x.label===m.label);
+ assert.equal(find([original]).state,'Source position reviewed');assert.equal(find([original]).canPrepare,false);assert.deepEqual(find([original]).pending,['Interaction position']);
+ const another=A.groundObjectRecord(q,{...f,col:(f.col+1)%q.canvas.cols});assert.equal(find([another]).state,'Different position reviewed — compare');assert.equal(find([original,another]).state,'Multiple matching observations — compare');
+ const wrong=A.groundObjectRecord(q,{...f,evidence:'Different recording'});assert.equal(find([wrong]).recordKeys.length,0);assert.equal(find([{...original,signature:'outdated'}]).recordKeys.length,0);
+});
