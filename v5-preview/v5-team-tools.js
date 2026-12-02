@@ -421,6 +421,40 @@ function battleReplayAudit(entries,P){
  }
  return {groups:[...groups.values()],results,excluded,duplicates,notice:'Descriptive interval checks only, not an accuracy rate, independent statistical sample, or recalibration. Different game/rule versions remain separate. A discrepancy may reflect omitted mechanics, incorrect stats, measurement error or model error.'};
 }
+// Feature-level descriptive signals, with denominators from all eligible reviewed observations.
+function battleDiscrepancyPatterns(entries,P){
+ const audit=battleReplayAudit(entries,P),groups=new Map(),cohorts=new Map();
+ const add=(map,key,meta,q)=>{const g=map.get(key)||{...meta,count:0,overlap:0,above:0,below:0,largestGap:0,indices:[]};g.count++;if(q.direction==='overlap')g.overlap++;else if(q.direction==='observed-above')g.above++;else g.below++;g.largestGap=Math.max(g.largestGap,q.gap);g.indices.push(q.index);map.set(key,g)};
+ for(const q of audit.results){
+  const c=entries[q.index].context,a=c.attacker,d=c.defender,f=c.field,m=c.action,physical=m.category==='Physical',atkStage=a.stages[physical?'attack':'spAttack'],defStage=d.stages[physical?'defense':'spDefense'];
+  const version=[q.gameVersion,q.rulesRevision],features=[['move',m.id+': '+m.name],['category',m.category],['attacker ability',norm(a.ability)],['defender ability',norm(d.ability)],['attacker item',norm(a.item)],['weather',f.weather],['screen',f.opponentScreen],['critical',m.critical],['attacker status',a.status],['attack stage',String(atkStage)],['defense stage',String(defStage)],['attacker low HP',a.hp*R.lowHP.denominator<=a.maxHP?'yes':'no'],['move type',m.type]];
+  for(const [feature,value] of features)add(groups,JSON.stringify([...version,feature,value]),{gameVersion:q.gameVersion,rulesRevision:q.rulesRevision,feature,value},q);
+  const review=battleEvidenceReview(c,entries[q.index].values);
+  add(cohorts,review.key,{gameVersion:q.gameVersion,rulesRevision:q.rulesRevision,move:m.name},q);
+ }
+ const rows=[...groups.values()].map(g=>({...g,signal:g.above>=2&&g.below===0?'repeated-above':g.below>=2&&g.above===0?'repeated-below':g.above+g.below>=2?'mixed':g.above+g.below===1?'single':'none'})).filter(g=>g.above+g.below>0).sort((a,b)=>(b.above+b.below)-(a.above+a.below)||b.largestGap-a.largestGap||a.feature.localeCompare(b.feature));
+ return {audit,patterns:rows,cohorts:[...cohorts.values()],notice:'Descriptive feature associations only. One attack can appear in multiple feature groups. Two same-direction misses trigger a review hint, not statistical significance or proof of causation. Counts include overlapping observations in the same group. Compare controlled conditions before changing rules.'};
+}
+function battleControlPlan(context,feature){
+ const c=context,a=c?.attacker,d=c?.defender,m=c?.action;
+ if(!a||!d||!m)throw Error('Select a captured battle context');
+ const variable={
+ 'move':'Use a known fixed-power move; when changing move, account for category, power, typing and move-specific effects.',
+ 'category':'Compare physical and special attacks only with their actual attack/defense stats and move factors; this is not a single-variable match.',
+ 'attacker ability':'Use the same species/build where feasible, changing only the ability; verify that ability is active.',
+ 'defender ability':'Use the same defender species/build where feasible, changing only the ability; verify immunity and suppression conditions.',
+ 'attacker item':'Compare no held item with the selected item; keep the same attacker, move and defender.',
+ 'weather':'Compare no weather with the selected weather, keeping the same move, stats, items and abilities.',
+ 'screen':'Compare no screen with the relevant active screen; verify timing and battle format.',
+ 'critical':'Record ordinary and critical hits separately; do not force an assumed critical result.',
+ 'attacker status':'Compare clear status with the selected status while controlling ability interactions and HP.',
+ 'attack stage':'Compare zero stage with the selected attack stage; confirm actual achieved boosts.',
+ 'defense stage':'Compare zero stage with the selected defense stage; confirm actual achieved boosts.',
+ 'attacker low HP':'Compare above and below the recorded low-HP threshold with the same ability and build.',
+ 'move type':'Compare move types while recording power, STAB, effectiveness and ability interactions; not a single-variable match.'
+ }[feature];if(!variable)throw Error('Unsupported investigation feature');
+ return {feature,gameVersion:c.gameVersion,rulesRevision:c.companionRulesRevision,move:m.name,steps:['Use a consenting manual battle partner; record both complete numerical stat sets and the game version.','Keep the same attacker and defender builds, levels, relevant stats, move, battle format and known field conditions wherever possible.',variable,'Reset defender to full HP before each isolated non-fainting hit. Record actual critical state, HP bar endpoints or independently displayed exact HP, and unique evidence timecodes.','Collect repeated observations in each condition, including overlapping results. Review unknowns, unsupported mechanics and measurement uncertainty before comparing.'],notice:'Manual test design suggestion only; feasibility depends on game rules and available Pokémon. No game actions, automated battles, sample-size guarantee or automatic formula updates.'};
+}
 function battleEvidenceGroups(rows){
  if(!Array.isArray(rows)||rows.length>1000)throw Error('Invalid evidence collection');
  const groups=new Map();let excluded=0;
@@ -787,6 +821,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {battleRulesRevision,battleRules,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
