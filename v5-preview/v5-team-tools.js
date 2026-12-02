@@ -184,6 +184,35 @@ function leaguePPBudget(team,moves,{usesPerOpponent=2,recovery='unknown',overrid
  const results=[...rows.values()].map(x=>{const total=x.perBattle.reduce((a,b)=>a+b,0),peak=Math.max(0,...x.perBattle),needed=recovery==='full'?peak:total,short=x.capacity===null?null:Math.max(0,needed-x.capacity);return {...x,total,peak,needed,short,status:short===null?'PP unknown':short>0?'Projected shortfall':'Within entered budget'}});
  return {rows:results,unassigned,recovery,usesPerOpponent,startStage,shortfalls:results.filter(x=>x.short>0).length,unknown:results.filter(x=>x.short===null).length,notice:'Planning scenario only: each assigned opponent costs the entered number of PP uses. Unknown recovery assumes no restoration. Full recovery uses peak per battle, with the entered capacity assumed available each battle. Base PP is a reference, not current remaining PP. Misses, Pressure, opposing healing, PP Ups and status moves may change actual usage. Shortfall is in PP, not a count of Ethers; confirm item effects and current HP/PP manually.'};
 }
+// Explicit damage scenario, not a prediction of enemy actions or survival.
+function leagueHPBudget(team,records,species,P,{damagePercent=25,recovery='unknown',startStage=0,currentHP={},healAmount=null,healStock=null,allowItemRecovery=false}={}){
+ if(!Number.isInteger(damagePercent)||damagePercent<0||damagePercent>100||!['unknown','full','items'].includes(recovery)||!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length)throw Error('Invalid HP planning assumptions');
+ if(healAmount!==null&&(!Number.isInteger(healAmount)||healAmount<1||healAmount>9999)||healStock!==null&&(!Number.isInteger(healStock)||healStock<0||healStock>9999))throw Error('Invalid recovery item assumptions');
+ const by=new Map(records.map(x=>[x.object_id,x])),ref=new Map(species.map(x=>[x.id,x])),rows=[],unassigned=[];
+ const useItems=recovery==='items'&&allowItemRecovery===true&&healAmount!==null;
+ for(const p of team.members){
+  const mon=by.get(p.id);let maxHP=null;
+  try{maxHP=P.calculatedStats(ref.get(mon.species_id),{level:mon.level,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}).stats[0]}catch{}
+  const override=currentHP[p.id];if(override!=null&&(!Number.isInteger(override)||override<0||maxHP!==null&&override>maxHP||override>9999))throw Error('Current HP exceeds calculated maximum');
+  const initial=override??maxHP,counts=team.battles.map((b,i)=>i<startStage?0:b.rows.filter(o=>o.options.find(c=>c.move.type>=1)?.id===p.id).length);
+  let hp=initial,items=0,failed=false;const stages=[];
+  for(let i=startStage;i<team.battles.length;i++){
+   const assigned=counts[i],before=hp,damage=maxHP===null?null:Math.ceil(maxHP*damagePercent/100)*assigned,after=hp===null||damage===null?null:Math.max(0,hp-damage);
+   const atRisk=assigned>0&&before!==null&&damage!==null&&damage>=before;
+   if(atRisk)failed=true;
+   let heals=0,next=after;
+   if(i+1<team.battles.length&&after!==null&&maxHP!==null){
+    if(recovery==='full')next=maxHP;
+    else if(useItems&&after>0){heals=Math.ceil((maxHP-after)/healAmount);next=Math.min(maxHP,after+heals*healAmount);items+=heals}
+   }
+   stages.push({battle:team.battles[i].name,assigned,before,damage,after,atRisk,heals,next});hp=next;
+  }
+  rows.push({id:p.id,name:p.name,maxHP,initial,manual:override!=null,stages,items,failed,unknown:maxHP===null,status:maxHP===null?'HP unknown':failed?'Scenario reaches zero HP':'No zero HP in entered scenario'});
+ }
+ for(let i=startStage;i<team.battles.length;i++)for(const o of team.battles[i].rows)if(!o.options.some(c=>c.move.type>=1))unassigned.push({battle:team.battles[i].name,opponent:o.name});
+ const needed=useItems?rows.reduce((n,x)=>n+x.items,0):null;
+ return {rows,unassigned,startStage,damagePercent,recovery,useItems,healAmount,healStock,needed,shortfall:needed===null||healStock===null?null:Math.max(0,needed-healStock),risk:rows.filter(x=>x.failed).length,unknown:rows.filter(x=>x.unknown).length,notice:'Illustrative scenario: each primary neutral-or-better matchup costs the entered percentage of maximum HP, rounded up per opponent. No opponent damage is simulated. Current HP defaults to calculated full HP, not a live reading. Full recovery restores after a battle only; item mode tops up surviving members between battles using a manually confirmed fixed healing amount, with unlimited modeled items and a separate stock comparison. A zero-HP event remains a warning even if later full recovery is assumed; revives, switching, status, passive healing and in-battle items are not modeled. No guarantees of sufficient items or survival.'};
+}
 function leagueAttempt(stages,record=null,event=null){
  const ids=stages.map(x=>x.id);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Invalid league sequence');
  const signature=JSON.stringify(ids),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.length<=ids.length&&record.won.every((x,i)=>x===ids[i])&&Number.isInteger(record.restarts)&&record.restarts>=0?record:{signature,won:[],restarts:0};
@@ -209,6 +238,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
