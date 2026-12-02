@@ -111,5 +111,43 @@ function liveBreedingRequests(requests,projects,items,review){
  return {requests:requests.flatMap(r=>r.source.startsWith('breeding-project:')?(resolved.has(r.source)?[resolved.get(r.source)]:[]):[r]),warnings};
 }
 
-return {liveBreedingRequests,resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests,buildGoalSource,liveBuildRequests};
+// League shopping targets are total quantities, not deficits. Shared stock is deducted only in shopping().
+function leagueSupplySource(key){
+ if(typeof key!=='string'||!/^(Kanto|Johto|Hoenn|Sinnoh|Unova):(league|castle)$/.test(key))throw Error('Invalid league supply segment');
+ return 'league-prep:'+key;
+}
+function leagueSupplyPreview(rows,items,stock,requests,source){
+ if(!Array.isArray(rows)||rows.length>20)throw Error('Invalid league item targets');
+ const names=new Map();for(const x of items){const key=norm(x.name);names.set(key,[...(names.get(key)||[]),x])}
+ const seen=new Set(),ids=new Set(),warnings=[],out=[];
+ const available=availableStock(stock,requests,source);
+ for(const x of rows){
+  if(typeof x.name!=='string'||!x.name.trim()||x.name.length>80||seen.has(norm(x.name)))throw Error('Invalid or duplicate league item name');
+  seen.add(norm(x.name));const choices=names.get(norm(x.name))||[],ref=choices.length===1?choices[0]:null;
+  const target=x.target==null||x.target===''?null:whole(x.target,0,9999),modeled=x.modeled==null?null:whole(x.modeled,0,9999),local=x.stock==null?null:whole(x.stock,0,9999);
+  if(ref&&ids.has(ref.id))throw Error('Duplicate league item ID');if(ref)ids.add(ref.id);
+  const known=ref&&Object.hasOwn(available.stock,ref.id),free=known?available.stock[ref.id]:null,shared=ref?stock.find(s=>s.id===ref.id)?.qty??null:null;
+  const status=!ref?(choices.length?'Ambiguous official item name':'Not found in imported items'):target===null?'Target not confirmed':!known?'Shared stock unknown':'Ready';
+  if(target>0&&!ref)warnings.push(x.name+': '+status);
+  if(ref&&local!==null&&shared!==null&&local!==shared)warnings.push(x.name+': league count differs from shared stock; review before shopping');
+  out.push({name:x.name,id:ref?.id??null,target,modeled,local,shared,free,buy:target===null||free===null?null:Math.max(0,target-free),status});
+ }
+ return {rows:out,warnings,needs:out.filter(x=>x.target>0&&x.id!==null).map(x=>({id:x.id,qty:x.target})),unresolved:out.filter(x=>x.target>0&&x.id===null).length};
+}
+function leagueSupplySnapshot(key,attempt,lock,preview,items,at=Date.now()){
+ if(!attempt||typeof attempt.signature!=='string'||!Number.isInteger(attempt.restarts)||attempt.restarts<0||!Array.isArray(attempt.won)||attempt.complete||!lock||lock.signature!==attempt.signature||lock.restarts!==attempt.restarts||!Array.isArray(lock.ids)||!lock.ids.length||lock.ids.length>6||new Set(lock.ids).size!==lock.ids.length)throw Error('Review a locked unfinished league attempt');
+ if(preview.unresolved||!preview.needs.length)throw Error('Confirm positive targets with unique official item names');
+ return {...snapshot(leagueSupplySource(key),'League preparation: '+key+' · attempt '+(attempt.restarts+1)+' · after '+attempt.won.length+' wins',preview.needs,items,at),league:{key,signature:attempt.signature,restarts:attempt.restarts,won:[...attempt.won],ids:[...lock.ids]}};
+}
+function liveLeagueRequests(requests,draft){
+ const rows=[],warnings=[];
+ for(const r of requests){
+  if(!r.source.startsWith('league-prep:')){rows.push(r);continue}
+  const m=r.league,a=draft?.attempts?.[m?.key],l=draft?.locks?.[m?.key];
+  let valid=false;try{valid=!!m&&r.source===leagueSupplySource(m.key)&&l?.signature===m.signature&&l.restarts===m.restarts&&JSON.stringify(l.ids)===JSON.stringify(m.ids)&&(!a?m.restarts===0&&m.won.length===0:a.signature===m.signature&&a.restarts===m.restarts&&JSON.stringify(a.won)===JSON.stringify(m.won))}catch{}
+  if(valid)rows.push(r);else warnings.push(r.label+': attempt or stage changed; excluded until a new shopping target is saved');
+ }
+ return {requests:rows,warnings};
+}
+return {leagueSupplySource,leagueSupplyPreview,leagueSupplySnapshot,liveLeagueRequests,liveBreedingRequests,resolve,snapshot,setStock,shopping,breedingNeeds,availableStock,projectSource,remainingBreedingNeeds,remainingEvolutionNeeds,syncBreedingRequest,evGoalSource,evGoalNeeds,liveEVRequests,buildGoalSource,liveBuildRequests};
 })();if(typeof module!=='undefined'&&module.exports)module.exports=V5Supply;
