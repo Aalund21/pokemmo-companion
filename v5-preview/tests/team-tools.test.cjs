@@ -146,3 +146,17 @@ test('mixed PP recovery applies all-move items once per individual and tracks se
  const full=A.leagueResourceRoute(team,records,species,moves,P,{...opts,recovery:'full'});assert.equal(full.ppItems,0);assert.equal(full.ppRemaining,3);
  assert.throws(()=>A.leaguePPInventory([items[0],{...items[0],name:'all MOVES'}]));assert.throws(()=>A.leaguePPInventory([{...items[0],amount:0}]));assert.throws(()=>A.leaguePPInventory([{...items[0],stock:null}]));assert.throws(()=>A.leaguePPInventory(Array(9).fill(items[0])));
 });
+
+test('mixed HP inventory distinguishes healing from revival, respects stock, and replaces legacy resources',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,stats:{hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80}}],records=[{object_id:'a',species_id:1,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1}]}],moves=[{id:1,base_pp:40}],members=[{id:'a',name:'A'}],o={name:'Enemy',options:[{id:'a',incoming:1,move:{id:1,name:'Hit',type:2}}]},team={members,battles:[{id:'0',name:'Empty',rows:[]},{id:'1',name:'First',rows:[o,o]},{id:'2',name:'Second',rows:[o,o]}]};
+ const items=[{name:'Revival',kind:'revive',effect:'percent',amount:50,stock:1},{name:'Healing',kind:'heal',effect:'fixed',amount:50,stock:2}],opts={damagePercent:25,uses:1,recovery:'items',hpInventory:items,currentHP:{a:0},healAmount:999,healStock:999,revivePercent:100,reviveStock:999};
+ const q=A.leagueResourceRoute(team,records,species,moves,P,opts);
+ assert.equal(q.complete,true);assert.equal(q.revives,1);assert.equal(q.heals,2);assert.equal(q.stages[0].recovered[0].kind,'Revival');assert.equal(q.stages[0].recovered[0].after,75);assert.equal(q.stages[0].end[0].hp,125);assert.equal(q.stages[1].end[0].hp,99);assert.equal(q.hpInventory[1].remaining,0);assert.equal(items[1].stock,2);assert.equal(q.stages[2].recovered.length,0);
+ const noRevive=A.leagueResourceRoute(team,records,species,moves,P,{...opts,hpInventory:[items[1]]});assert.equal(noRevive.complete,false);assert.equal(noRevive.heals,0);assert.equal(noRevive.revives,0);
+ const empty=A.leagueResourceRoute(team,records,species,moves,P,{...opts,hpInventory:[]});assert.equal(empty.complete,false);assert.equal(empty.heals,0);
+ const full=A.leagueResourceRoute(team,records,species,moves,P,{...opts,recovery:'full'});assert.equal(full.complete,true);assert.equal(full.revives,0);assert.equal(full.heals,0);
+ const blocked=A.leagueResourceRoute({...team,battles:team.battles.slice(1)},records,species,moves,P,opts);assert.equal(blocked.complete,false);assert.equal(blocked.heals,0);assert.equal(blocked.revives,0);
+ const strong=A.leagueResourceRoute(team,records,species,moves,P,{...opts,hpInventory:[{name:'Full revive',kind:'revive',effect:'full',amount:null,stock:1},{name:'Percent heal',kind:'heal',effect:'percent',amount:50,stock:1}]});assert.equal(strong.complete,true);assert.equal(strong.stages[0].end[0].hp,150);
+ assert.throws(()=>A.leagueHPInventory([{...items[0],amount:101}]));assert.throws(()=>A.leagueHPInventory([{...items[1],stock:null}]));assert.throws(()=>A.leagueHPInventory([items[0],{...items[0],name:'REVIVAL'}]));
+ assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppInventory:[{name:'Healing',scope:'single',amount:1,stock:1}]}));
+});
