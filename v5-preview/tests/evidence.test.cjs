@@ -98,3 +98,16 @@ test('observed item prices separate buys and sells, weight by quantity and exclu
  const q=A.tradePrices(rows);assert.equal(q.length,2);assert.equal(q[0].weighted,180);assert.equal(q[0].latest.unit,200);assert.equal(q[1].weighted,300);assert.equal(rows[3].priceComparable,false);
  assert.equal(A.tradePrices([]).length,0);
 });
+
+test('planning quotes reject stale, future, mismatched and other-side observations; manual zero takes priority',()=>{
+ const now=Date.UTC(2026,0,31),day=86400000,items=[{id:1,name:'Leppa Berry'},{id:2,name:'Everstone'}],base={source:'reviewed-local-gtl-log',kind:'item',subjectId:1,name:'Leppa Berry',priceComparable:true,side:'buy',quantity:2,total:201,at:now-day};
+ const rows=[base,{...base,quantity:3,total:400,at:now-2*day},{...base,side:'sell',total:500},{...base,at:now-40*day,total:99999},{...base,at:now+day,total:99999},{...base,name:'Wrong identity',total:99999},{...base,source:'other',total:99999}];
+ const q=A.planningQuotes(rows,items,{days:30},now);
+ assert.equal(q[1].price,121);assert.equal(q[1].samples,2);
+ assert.equal(A.planningQuotes(rows,items,{days:30,mode:'latest'},now)[1].price,101);
+ const sell=A.planningQuotes(rows,items,{side:'sell',days:30},now);assert.equal(sell[1].price,250);
+ const merged=A.planningPrices({1:0,2:''},q);assert.deepEqual(merged.prices,{1:0});assert.equal(merged.sources[1].source,'manual quote');
+ assert.deepEqual(A.planningPrices({1:''},q).prices,{1:121});
+ const inv=A.inventoryEstimate([{id:1,qty:4},{id:2,qty:2}],sell);assert.equal(inv.known,1000);assert.equal(inv.total,null);assert.equal(inv.unknown,1);
+ assert.throws(()=>A.inventoryEstimate([{id:1,qty:1},{id:1,qty:1}],sell));
+});
