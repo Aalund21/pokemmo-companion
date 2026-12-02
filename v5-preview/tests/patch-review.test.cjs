@@ -35,3 +35,15 @@ test('reference changes route to multiple affected systems and queue tasks idemp
  const input={source:A.initialChanges[0].source,date:'2026-12-02'},first=A.queueReferenceImpact(null,q,input);assert.equal(first.added,7);assert.equal(first.state.patches.length,7);assert.equal(first.state.currentVersion,null);assert.equal(A.queueReferenceImpact(first.state,q,input).added,0);
  assert.throws(()=>A.referenceImpact({changes:[{kind:'unknown',id:1,change:'added',fields:[]}]}));
 });
+
+test('release reviews require complete version-matched verification and preserve historical snapshots',()=>{
+ const sha='a'.repeat(40),v=A.setVersion(A.seed(null),'build-hotfix-1'),input={version:'build-hotfix-1',commit:sha,date:'2026-12-02',verification:'Reviewed all required checks',confirmed:true};
+ const plan=A.releasePlan(v,v.currentVersion);assert.equal(plan.pending.length,9);assert.equal(plan.fullSuiteRequired,true);assert.ok(plan.files.includes('v5-team-tools.js'));assert.equal(plan.readyForAttestation,false);
+ assert.throws(()=>A.recordRelease(v,input));let ready=v;for(const p of ready.patches)ready=A.reviewPatch(ready,p.id,'verified',sha,'Test evidence');
+ assert.equal(A.releasePlan(ready,ready.currentVersion).readyForAttestation,true);
+ assert.throws(()=>A.recordRelease(ready,{...input,confirmed:false}));assert.throws(()=>A.recordRelease(ready,{...input,commit:'a'.repeat(7)}));assert.throws(()=>A.recordRelease(ready,{...input,version:'old'}));
+ const saved=A.recordRelease(ready,input);assert.equal(A.releaseStatus(saved).compatible,true);assert.equal(saved.releases.length,1);assert.equal(ready.releases,undefined);
+ assert.throws(()=>A.recordRelease(saved,input));const reopened=A.reviewPatch(saved,1,'pending',null,null);assert.equal(A.releaseStatus(reopened).compatible,false);assert.equal(saved.releases[0].patches[0].commit,sha);
+ const updated=A.setVersion(saved,'build-hotfix-2');assert.equal(A.releaseStatus(updated).compatible,false);assert.equal(A.selectReviewedRelease(updated,1).currentVersion,'build-hotfix-2');assert.throws(()=>A.selectReviewedRelease(updated,99));
+ const unknown=A.addPatch(saved,{...A.initialChanges[0],version:'other',category:'unknown'});assert.equal(A.releasePlan(unknown,unknown.currentVersion).categories.length,Object.keys(A.areas).length);
+});
