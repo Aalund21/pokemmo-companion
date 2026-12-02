@@ -110,3 +110,20 @@ test('reviewed private landmark endpoint protects existing portals and invalidat
  assert.equal(T.multiFind([stale,dest],[link],{mapId:stale.id,col:0,row:0},{mapId:dest.id,col:0,row:0}).steps.length,0);
  assert.equal(T.landmarkPortalCurrent({...from,tileGrid:{...from.tileGrid,cells:['blocked','walk','walk','walk']}},p),false);
 });
+
+test('recording passage queue requires exact directed endpoints and never assumes reverse',()=>{
+ const R=require('../v5-preview/v5-route-tools.js');
+ const make=(id,title)=>({id,region:'Unova',title,floor:'1F',tileGrid:{...T.create(2,1),revision:'1',cells:['walk','walk'],portals:[{col:0,row:0,kind:'Entrance',label:'door'}]}});
+ const a=make('a','Town'),b=make('b','House'),maps=[a,b],x={method:'Manually reviewed direct transition',kind:'Entrance / exit',sessionId:'clip',fromKey:'a',toKey:'b',first:3,last:5,note:'Observed entrance',from:{region:'Unova',area:'Town'},to:{region:'Unova',area:'House'}};
+ const q=R.recordingPassageQueue(maps,[],[x],T)[0];assert.equal(q.status,'Review exact endpoint pair');
+ const input={key:q.key,from:q.from[0].ref,to:q.to[0].ref,type:'Enter building',requires:[],note:'Confirmed door',confirmed:true,stateIndependent:true};
+ assert.throws(()=>R.connectRecordingPassage(maps,[],[x],{...input,confirmed:false},T));
+ assert.throws(()=>R.connectRecordingPassage(maps,[],[x],{...input,from:input.to},T));
+ const l=R.connectRecordingPassage(maps,[],[x],input,T);
+ assert.equal(l.passage.source,'clip');assert.equal(l.passage.first,3);
+ assert.equal(R.recordingPassageQueue(maps,[l],[x],T)[0].reverse,false);
+ assert.equal(R.recordingPassageQueue(maps,[l],[x],T)[0].valid,1);
+ assert.throws(()=>R.connectRecordingPassage(maps,[l],[x],input,T));
+ assert.equal(R.recordingPassageQueue(maps,[],[x,x],T).length,0);
+ assert.equal(R.recordingPassageQueue([a],[l],[x],T)[0].stale,1);
+});
