@@ -678,6 +678,53 @@ function groundAssemblySaveDecision(q,raw,input){
  if(!next.current.some(x=>x.key===input.key))throw Error('Review task changed; refresh before recording a decision');
  return [...next.current,...next.stale];
 }
+// Explicit field observations are separate from silhouette preferences. Bind each
+// record to the complete assembly registration, measured grids and source cell.
+function groundFieldContext(q){
+ if(q?.format!=='pokemmo-v5-ground-assembly-review'||!Array.isArray(q.sections)||!Array.isArray(q.cells))throw Error('Choose a current assembly');
+ return JSON.stringify([q.floor,q.elevation,q.canvas,q.sections,q.registration]);
+}
+function groundFieldModes(T){
+ return [{id:'walk-observed',label:'Observed ordinary movement',types:['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water']},{id:'blocked-observed',label:'Observed physical obstruction',types:['blocked']},{id:'ability-observed',label:'Observed field ability requirement',types:Object.keys(T.terrain).filter(k=>T.terrain[k].requires?.length)},{id:'special-observed',label:'Observed special terrain (not ordinary movement)',types:Object.keys(T.terrain).filter(k=>T.terrain[k].complex)},{id:'direction-observed',label:'Observed directional restriction',types:['north','east','south','west']}];
+}
+function groundFieldCell(q,col,row){
+ if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>=q.canvas.cols||row>=q.canvas.rows)throw Error('Choose a cell inside the assembly');
+ const c=q.cells[row*q.canvas.cols+col];if(!c?.observations?.length)throw Error('Uncovered cell needs a calibrated source before classification');
+ return c;
+}
+function groundFieldSignature(q,c){
+ return JSON.stringify([c.col,c.row,c.observations.map(o=>[o.patchId,o.clip,o.at,o.localCol,o.localRow,o.suggestion,o.surface.slice().sort()])]);
+}
+function groundFieldRecord(q,input,T){
+ const c=groundFieldCell(q,input.col,input.row),mode=groundFieldModes(T).find(x=>x.id===input.mode);
+ if(input.confirmed!==true||!mode?.types.includes(input.terrain)||!T.types.includes(input.terrain)||typeof input.note!=='string'||!input.note.trim()||input.note.length>500||typeof input.evidence!=='string'||!input.evidence.trim()||input.evidence.length>200)throw Error('Confirm a direct field observation, matching terrain type, evidence reference and explanatory note');
+ const o=c.observations.find(x=>x.patchId===input.patchId);
+ if(!o)throw Error('Choose the calibrated source containing the observed cell');
+ return {context:groundFieldContext(q),signature:groundFieldSignature(q,c),col:c.col,row:c.row,patchId:o.patchId,mode:mode.id,terrain:input.terrain,evidence:input.evidence.trim(),note:input.note.trim(),confirmed:true};
+}
+function groundFieldReview(q,records,T){
+ if(!Array.isArray(records)||records.length>2000)throw Error('Invalid field observation collection');
+ const context=groundFieldContext(q),current=[],stale=[],seen=new Set();
+ for(const x of records){
+  if(!x||typeof x.context!=='string'||x.context.length>200000||typeof x.signature!=='string'||x.signature.length>16000||!Number.isInteger(x.col)||!Number.isInteger(x.row)||!groundFieldModes(T).some(m=>m.id===x.mode&&m.types.includes(x.terrain))||x.confirmed!==true||typeof x.patchId!=='string'||typeof x.evidence!=='string'||!x.evidence.trim()||x.evidence.length>200||typeof x.note!=='string'||!x.note.trim()||x.note.length>500)throw Error('Invalid field observation');
+  const key=JSON.stringify([x.context,x.signature,x.patchId]);if(seen.has(key))throw Error('Duplicate field observation');seen.add(key);
+  let c;try{c=groundFieldCell(q,x.col,x.row)}catch{}
+  if(x.context!==context||!c||x.signature!==groundFieldSignature(q,c)||!c.observations.some(o=>o.patchId===x.patchId)){stale.push(x);continue;}
+  current.push(x);
+ }
+ const by=new Map();for(const x of current){const key=x.col+','+x.row;if(!by.has(key))by.set(key,[]);by.get(key).push(x);}
+ const cells=q.cells.map(c=>{const observations=by.get(c.col+','+c.row)||[],types=[...new Set(observations.map(x=>x.terrain))];return {col:c.col,row:c.row,terrain:types.length===1?types[0]:'unknown',status:types.length>1?'Conflicting field evidence':types.length===1?'User-reviewed field evidence':'Unknown',observations};});
+ return {current,stale,cells,reviewed:cells.filter(c=>c.status==='User-reviewed field evidence').length,conflicts:cells.filter(c=>c.status==='Conflicting field evidence').length,walkable:false,notice:'User-attested direct field observations only. Conflicts and all unobserved cells remain unknown. This review layer is not an active route grid and does not prove the underlying alignment or automatic movement.'};
+}
+function groundFieldSave(q,records,input,T){
+ groundFieldReview(q,records,T);const x=groundFieldRecord(q,input,T),next=[...records.filter(r=>r.context!==x.context||r.signature!==x.signature||r.patchId!==x.patchId),x];groundFieldReview(q,next,T);return next;
+}
+function groundFieldExport(q,records,T){
+ const review=groundFieldReview(q,records,T),grid=T.create(q.canvas.cols,q.canvas.rows);
+ // Deliberately export an inactive candidate with explicit source evidence.
+ grid.cells=review.cells.map(c=>c.terrain);T.validate(grid);
+ return {format:'pokemmo-v5-field-review-candidate',version:1,context:groundFieldContext(q),candidateGrid:grid,current:review.current,stale:review.stale,reviewed:review.reviewed,conflicts:review.conflicts,alignmentVerified:false,walkable:false,notice:review.notice};
+}
 function groundTileAssemblySvg(q){
  if(q?.format!=='pokemmo-v5-ground-assembly-review')throw Error('Choose a ground assembly review');
  const {cols,rows}=q.canvas,colors={'Uncovered':'#292929','Single source':'#789b89','Matching suggestions':'#6994b3','Conflicting suggestions':'#d99a45'};
@@ -1745,6 +1792,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {groundAssemblyReview,groundAssemblyDecisions,groundAssemblySaveDecision,groundWorkspaceRecord,groundWorkspaceValidate,groundTileMultiAssembly,groundTileAssembly,groundTileAssemblySvg,groundTileSectionReview,groundTileSectionSvg,recordedGroundOverlapDiagnostic,recordedGroundOverlapSvg,groundSurfaceReview,groundSurfaceReviewSvg,platformLatticeSensitivity,platformLatticeLegReview,platformLatticeComparison,platformLatticeCandidate,platformLatticeSvg,recordedPlatformMovement,recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {groundFieldModes,groundFieldRecord,groundFieldReview,groundFieldSave,groundFieldExport,groundAssemblyReview,groundAssemblyDecisions,groundAssemblySaveDecision,groundWorkspaceRecord,groundWorkspaceValidate,groundTileMultiAssembly,groundTileAssembly,groundTileAssemblySvg,groundTileSectionReview,groundTileSectionSvg,recordedGroundOverlapDiagnostic,recordedGroundOverlapSvg,groundSurfaceReview,groundSurfaceReviewSvg,platformLatticeSensitivity,platformLatticeLegReview,platformLatticeComparison,platformLatticeCandidate,platformLatticeSvg,recordedPlatformMovement,recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
