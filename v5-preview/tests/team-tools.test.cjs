@@ -14,3 +14,16 @@ test('trainer preparation respects starter variants, unknown opponents and legal
  assert.throws(()=>A.trainerPreparation(trainer,'Other',slots,species,moves));
  assert.equal(A.trainerPreparation({team:[{species:'Fire',level:5}]},'',[],species,moves).teamSize,0);
 });
+
+test('owned party swaps use individual learned moves, cap, storage and reservation exclusions',()=>{
+ const assert=require('node:assert/strict'),s=[{id:1,name:'Fire',types:['FIRE'],moves:[{id:1}]},{id:2,name:'Grass',types:['GRASS'],moves:[{id:2}]},{id:3,name:'Water',types:['WATER'],moves:[{id:3}]}],m=[{id:1,name:'Flame',type:'FIRE',skill_damage_type:'Special',base_power:90},{id:2,name:'Leaf',type:'GRASS',skill_damage_type:'Special',base_power:90},{id:3,name:'Water',type:'WATER',skill_damage_type:'Special',base_power:90}];
+ const p=(id,species_id,location,level,move_id)=>({object_id:id,species_id,species_name:s[species_id-1].name,location,level,form_id:0,moves:[{move_id}]});
+ const roster=[p('a',1,'party',20,1),p('b',2,'pc',22,2),p('c',3,'pc',31,3),p('d',3,'accountPC',21,3),p('e',3,'pc',10,3),p('f',2,'pc',20,99),{...p('g',2,'pc',20,2),locations:['pc','party']}];
+ const q=A.ownedPartySwaps(roster,s,m,{cap:30,consumedIds:['e'],reservedIds:['d'],protectedIds:['b']});
+ assert.equal(q.party.length,2);assert.equal(q.considered,2);assert.equal(q.excluded.cap,1);assert.equal(q.excluded.consumed,1);assert.equal(q.excluded.reserved,1);
+ assert.equal(q.rows.find(x=>x.candidate.id==='b').candidate.protected,true);assert.deepEqual(q.rows.find(x=>x.candidate.id==='f').candidate.attackTypes,[]);assert.equal(q.rows.find(x=>x.candidate.id==='f').candidate.unknownMoves,true);
+ assert.equal(A.ownedPartySwaps(roster,s,m,{cap:30,slot:0}).rows.every(x=>x.slot===0),true);
+ const above=A.ownedPartySwaps([p('a',1,'party',31,1),p('b',2,'pc',20,2)],s,m,{cap:30});
+ assert.equal(above.base.above,1);assert.equal(above.rows[0].after.above,0);assert.equal(above.rows[0].outgoing.id,'a');
+ assert.throws(()=>A.ownedPartySwaps(roster,s,m,{cap:0}));
+});
