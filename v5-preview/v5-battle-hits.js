@@ -3,6 +3,7 @@ const V5BattleHits=(function(){
 'use strict';
 function reconstruct(row,input,T){
  const r=row?.recording,c=row?.context,v=row?.values;
+ const scope=T.storyBattleScope(c?.battleActivity);if(!scope.eligible)throw Error(scope.reason);
  if(!r||!c?.action||!v||c.field?.format!=='singles'||!r.recordingRef||r.gameVersion!==c.gameVersion||!Number.isFinite(r.before)||!Number.isFinite(r.after)||r.before<0||r.after<=r.before)throw Error('Choose a saved singles HP observation with an exact recording interval');
  if(input?.confirmed!==true||v.isolated!==true||c.action.result!=='hit'||!Number.isInteger(c.action.hits)||c.action.hits<2||c.action.hits>10)throw Error('Require confirmed isolated multi-hit move, known connected hit count and reviewed same target throughout');
  const note=typeof input.note==='string'?input.note.trim():'';
