@@ -91,3 +91,22 @@ test('exact crop overlap uses original floor, source checksums and whole-tile al
  crop.tileGrid.cells[0]='blocked';assert.equal(L.cropOverlap(parent,crop,hashes,A,T).status,'Conflicting terrain');
  crop.tileGrid.cells[0]='unknown';assert.equal(L.cropOverlap(parent,crop,hashes,A,T).status,'Insufficient reviewed overlap');
 });
+
+test('reviewed private landmark endpoint protects existing portals and invalidates links if marker changes',()=>{
+ const {m,panel,b}=fixture();m.markers=[];panel.landmarks=[{x:8,y:8,kind:'door'}];
+ const a=A.applyVisualGrid(m,L.alignment(b,m,A,T),{confirmed:true,note:'review',revision:'1'},T);a.tileGrid.cells.fill('walk');
+ const r=L.landmarkRows(b,a,A,T)[0];
+ const marked=L.promoteLandmark(b,a,{key:r.key,revision:'1',col:0,row:0,kind:'Entrance',label:'Reviewed door',note:'Observed approach',confirmed:true},A,T);
+ const candidate=L.landmarkEndpointRows(marked,A,T)[0],input={key:candidate.key,kind:'Stairs',note:'Observed actual transition tile',confirmed:true};
+ assert.throws(()=>L.promoteEndpoint(marked,{...input,confirmed:false},A,T));
+ const from=L.promoteEndpoint(marked,input,A,T),p=from.tileGrid.portals[0];
+ assert.equal(p.kind,'Stairs');assert.equal(T.landmarkPortalCurrent(from,p),true);assert.equal(marked.tileGrid.portals.length,0);
+ assert.throws(()=>L.promoteEndpoint(from,input,A,T));
+ const dest={...from,id:'other',floor:'2F',markers:[],tileGrid:{...from.tileGrid,portals:[{col:0,row:0,kind:'Stairs',label:'arrival'}]}};
+ const link={from:T.portalRef(from,p),to:T.portalRef(dest,{col:0,row:0}),requires:[]};
+ assert.equal(T.sectionLinkValid(link,from,dest),true);
+ const stale={...from,markers:[]};assert.equal(T.landmarkPortalCurrent(stale,p),false);
+ assert.equal(T.sectionLinkValid(link,stale,dest),false);
+ assert.equal(T.multiFind([stale,dest],[link],{mapId:stale.id,col:0,row:0},{mapId:dest.id,col:0,row:0}).steps.length,0);
+ assert.equal(T.landmarkPortalCurrent({...from,tileGrid:{...from.tileGrid,cells:['blocked','walk','walk','walk']}},p),false);
+});
