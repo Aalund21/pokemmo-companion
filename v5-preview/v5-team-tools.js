@@ -250,10 +250,15 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  const physical=move.skill_damage_type==='Physical',own=P.calculatedStats(spec,{level:mon.level,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}).stats,foe=P.calculatedStats(opponent,{level,iv:Array(6).fill(15),ev:Array(6).fill(0),nature:'Hardy'}).stats;
  const raw=typeof mon.ability_name==='string'&&list(spec.abilities).some(x=>norm(x.name)===norm(mon.ability_name))?norm(mon.ability_name):'',a=useAbility===true?raw:'',item=norm(heldItem),defAbility=norm(opponentAbility);
  if(defAbility&&!list(opponent.abilities).some(x=>norm(x.name)===defAbility))throw Error('Choose a species-listed hypothetical opposing ability');
- let attack=own[physical?1:3],defense=foe[physical?2:4],effectivePower=power,stab=spec.types.includes(move.type)?R.stab:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
+ return damageFromStats(mon.level,spec.types,move,opponent,own,foe,P,{power,weather,status,lowHP,a,item,defAbility,useAbility,raw,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format,revision:battleRulesRevision});
+}
+// Shared numerical engine; callers supply either hypothetical or independently known stats.
+function damageFromStats(level,types,move,opponent,own,foe,P,{power,weather,status,lowHP,a,item,defAbility,useAbility,raw,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format,revision}){
+ const R=battleRules(revision),physical=move.skill_damage_type==='Physical',abilityTypeRules=R.defense,bypassAbilities=new Set(R.bypass);
+ let attack=own[physical?1:3],defense=foe[physical?2:4],effectivePower=power,stab=types.includes(move.type)?R.stab:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
  const factors=[],warnings=[],add=(name,value,where)=>factors.push({name,value,where});
  const attackBoost=(name,f)=>{attack=Math.max(1,Math.floor(attack*f));add(name,f,'offensive stat')},damageBoost=(name,f)=>{modifier*=f;add(name,f,'damage')};
- const baseline=P.damagePreview({level:mon.level,power,attack,defense:foe[physical?2:4],hp:foe[0],stab,type});
+ const baseline=P.damagePreview({level,power,attack,defense:foe[physical?2:4],hp:foe[0],stab,type});
  const appliedAttack=critical?Math.max(0,attackStage):attackStage,appliedDefense=critical?Math.min(0,defenseStage):defenseStage;
  if(appliedAttack!==attackStage)warnings.push('Critical scenario ignores negative attacking stat stages');
  if(appliedDefense!==defenseStage)warnings.push('Critical scenario ignores positive defending stat stages');
@@ -289,8 +294,8 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  if(item==='life orb'){damageBoost('Life Orb',R.items.lifeOrbDamage);warnings.push('Life Orb recoil not simulated')}
  if(item==='expert belt'&&type>1)damageBoost('Expert Belt',R.items.expertBelt);
  if(item&&!['choice band','choice specs','choice scarf','life orb','expert belt'].includes(item))warnings.push('Held item outside this limited offensive model');
- const estimate=P.damagePreview({level:mon.level,power:effectivePower,attack,defense,hp:foe[0],stab,type,modifier});
- return {rulesRevision:battleRulesRevision,baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
+ const estimate=P.damagePreview({level,power:effectivePower,attack,defense,hp:foe[0],stab,type,modifier});
+ return {rulesRevision:revision,baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
 }
 // Explicit per-hit powers or alternative single-hit powers; no inferred move mechanics or hit-count distribution.
 function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profile={}){
@@ -371,6 +376,25 @@ function battleEvidenceReview(context,measurement){
  const {id,importedAt,snapshotConfirmed,...build}=a;
  const key=eligible?JSON.stringify([c.gameVersion,c.companionRulesRevision??null,c.battle,build,d,f,m]):null;
  return {eligible,missing,observation:q,key};
+}
+// Historical observation replay uses only captured battle-state values. Never infer NPC stats.
+function battleEvidenceReplay(context,measurement,P,{confirmed=false}={}){
+ const review=battleEvidenceReview(context,measurement),reasons=[...review.missing];
+ if(!review.eligible)return {eligible:false,reasons,observed:review.observation.damagePercent};
+ const c=context,a=c.attacker,d=c.defender,f=c.field,m=c.action;
+ if(c.companionRulesRevision!==battleRulesRevision)reasons.push('Exact historical calculator revision unavailable; do not substitute current rules');
+ if(confirmed!==true)reasons.push('Confirm fixed-power single hit and no unmodeled damage-changing effects');
+ if(m.hits!==1||!['yes','no'].includes(m.critical)||!['Physical','Special'].includes(m.category))reasons.push('Only single-hit physical or special damage with known critical state is supported');
+ if(f.format!=='singles'||!['none','sun','rain'].includes(f.weather)||!['none','reflect','light screen','both'].includes(f.opponentScreen)||f.otherEffects&&norm(f.otherEffects)!=='none')reasons.push('Field effects outside supported replay');
+ if(a.form!==0||!a.types?.length||!d.types?.length||![...a.types,...d.types,m.type].every(t=>D.types.includes(t)))reasons.push('Unsupported form or typing');
+ if(!Array.isArray(a.calculatedStats)||a.calculatedStats.length!==6||!Array.isArray(d.stats)||d.stats.length!==6||![...a.calculatedStats,...d.stats].every(n=>Number.isInteger(n)&&n>0)||a.calculatedStats[0]!==a.maxHP||d.stats[0]!==d.maxHP)reasons.push('Captured numerical stats or HP do not match');
+ const active=norm(a.ability),def=norm(d.ability),held=norm(a.item),opponentHeld=norm(d.item);
+ const supported=['none','adaptability','technician','huge power','pure power','hustle','guts','blaze','torrent','overgrow','swarm','solar power','compound eyes','scrappy',...R.bypass,...Object.keys(R.defense)];
+ if(!supported.includes(active)||!['none',...Object.keys(R.defense)].includes(def)||!['none','choice band','choice specs','choice scarf','life orb','expert belt'].includes(held)||opponentHeld!=='none')reasons.push('Ability or held item outside replay model');
+ if(reasons.length)return {eligible:false,reasons,observed:review.observation.damagePercent};
+ let q;try{q=damageFromStats(a.level,a.types,{type:m.type,skill_damage_type:m.category},{types:d.types,abilities:[]},a.calculatedStats,d.stats,P,{power:m.effectivePower,weather:f.weather,status:a.status,lowHP:a.hp*R.lowHP.denominator<=a.maxHP,a:active==='none'?'':active,item:held==='none'?'':held,defAbility:def==='none'?'':def,useAbility:active!=='none',raw:active,attackStage:a.stages[m.category==='Physical'?'attack':'spAttack'],defenseStage:d.stages[m.category==='Physical'?'defense':'spDefense'],accuracyStage:a.stages.accuracy,evasionStage:d.stages.evasion,critical:m.critical==='yes',screen:f.opponentScreen,format:f.format,revision:c.companionRulesRevision})}catch(err){return {eligible:false,reasons:[err.message],observed:review.observation.damagePercent}}
+ const observed=review.observation.damagePercent,predicted={min:q.estimate.minPercent,max:q.estimate.maxPercent},overlap=predicted.min<=observed.max&&observed.min<=predicted.max,gap=overlap?0:predicted.min>observed.max?predicted.min-observed.max:observed.min-predicted.max;
+ return {eligible:true,reasons:[],observed,predicted,overlap,gap,rulesRevision:q.rulesRevision,gameVersion:c.gameVersion,factors:q.factors,warnings:q.warnings,notice:'Conditional replay from captured attacker and independently known defender stats, using the matching bundled reference calculator. Interval overlap is not validation, and mismatch requires review, not automatic calibration. Exact game rounding, omitted effects and historical engine/type-chart changes remain limitations.'};
 }
 function battleEvidenceGroups(rows){
  if(!Array.isArray(rows)||rows.length>1000)throw Error('Invalid evidence collection');
@@ -738,6 +762,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {battleRulesRevision,battleRules,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleRulesRevision,battleRules,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
