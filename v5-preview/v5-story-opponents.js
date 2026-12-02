@@ -44,9 +44,9 @@ function planner(w,battle,records,species,moves,owned,P,T,opts={}){
  return {...q,counters,notice:'Story roster preview uses reviewed slots where available and otherwise the source listing. Counters are based on known moves and species typing, not guaranteed damage, opposing attacks or victory.'};
 }
 function references(row,candidate,hit,report,gameVersion,R){
- if(!row?.effective?.level||!candidate?.stats||!hit?.id||!candidate.speciesId||!row.speciesId) return [];
- return R.related(report,{gameVersion,attackerSpecies:candidate.speciesId,attackerLevel:candidate.level,defenderSpecies:row.speciesId,defenderLevel:row.effective.level,moveId:hit.id,attackStat:candidate.stats[hit.category==='Physical'?1:3],buildRef:''});
+ if(!row?.speciesId||!integer(row.level,1,100)||!integer(candidate?.speciesId,1,1000000)||!integer(candidate.level,1,100)||!hit?.id||!norm(gameVersion))return [];
+ return R.related(report,{gameVersion,attackerSpecies:candidate.speciesId,attackerLevel:candidate.level,defenderSpecies:row.speciesId,defenderLevel:row.level,moveId:hit.id,attackStat:candidate.attackStat??null,buildRef:candidate.buildRef??''});
 }
-return {scope,key,capture,roster,planner};
+return {scope,key,capture,roster,planner,references};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5StoryOpponents;
