@@ -73,3 +73,33 @@ test('rematch source handoff distinguishes reviewed checkpoint and unconfirmed e
  assert.equal(r.opponentReference({...a,routeCheckpoint:'bad'},routes,tools).target,null);
  assert.equal(r.opponentReference({...a,region:'Kanto'},routes,tools).area,null);
 });
+
+test('run tracking uses actual gross, full elapsed duration, and explicit costs',()=>{
+ const a={...trainer,name:'One'},b={id:'npc:two',region:'Unova',name:'Two'},startAt=start,now=start+40*60000;
+ let run=r.runStart('a','Test loop',startAt,'amulet',now);
+ run=r.runBattle(run,a,{at:start+5*60000,gross:1200,battleMinutes:3},now);
+ run=r.runBattle(run,b,{at:start+12*60000,gross:1800,battleMinutes:4},now);
+ assert.equal(r.runMetrics(run).net,null);
+ const done=r.runFinish(run,{at:start+20*60000,travel:100,healing:50,bonus:300,other:50},now);
+ assert.deepEqual(r.runMetrics(done),{gross:3000,battleMinutes:7,elapsed:20,cost:500,net:2500,perHour:7500,overheadMinutes:13});
+ assert.equal(run.endedAt,null);
+ assert.throws(()=>r.runBattle(run,a,{at:start+15*60000,gross:1200,battleMinutes:1},now));
+ assert.throws(()=>r.runFinish(run,{at:start+20*60000,travel:'',healing:0,bonus:0,other:0},now));
+});
+test('projection requires samples for every opponent and matching payout conditions',()=>{
+ const a={...trainer,name:'One'},b={id:'npc:two',region:'Unova',name:'Two'},now=start+60*60000;
+ const make=(id,bonus,gross)=>r.runFinish(r.runBattle(r.runStart(id,'Run',start,bonus,now),a,{at:start+5*60000,gross,battleMinutes:4},now),{at:start+10*60000,travel:0,healing:0,bonus:0,other:0},now);
+ const history=[make('a','none',1000),make('b','none',2000),make('c','amulet',3000)];
+ const q=r.runProjection([a.id],history,'none',6,100);
+ assert.equal(q.rows[0].samples,2);assert.equal(q.gross,1500);assert.equal(q.net,1400);assert.equal(q.perHour,8400);
+ assert.equal(r.runProjection([a.id,b.id],history,'none',6,100).perHour,null);
+ assert.equal(r.runProjection([a.id],history,'none','','').net,null);
+ assert.equal(r.runProjection([a.id],history,'amulet',6,0).gross,3000);
+});
+test('run logs reject impossible timing, missing payouts, and non-rematch opponents',()=>{
+ const now=start+20*60000,run=r.runStart('a','Run',start,'none',now),a={...trainer,name:'One'};
+ assert.throws(()=>r.runBattle(run,a,{at:start+60000,gross:500,battleMinutes:10},now));
+ assert.throws(()=>r.runBattle(run,a,{at:start+60000,gross:'',battleMinutes:1},now));
+ assert.throws(()=>r.runBattle(run,{id:'e4:Unova'},{at:start+60000,gross:500,battleMinutes:1},now));
+ assert.throws(()=>r.runBattle(run,a,{at:now+1,gross:500,battleMinutes:1},now));
+});
