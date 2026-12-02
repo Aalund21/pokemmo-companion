@@ -216,3 +216,19 @@ test('reviewed item sources preserve one-time checkpoint choices and reject dupl
  assert.throws(()=>A.reviewItemCheckpoint(event,{key,confirmed:true},routes,{excluded:true},[],tools));
  assert.throws(()=>A.reviewItemCheckpoint(event,{key,confirmed:false},routes,{},[],tools));
 });
+
+test('berry log handoffs require exact active whole-bed confirmation, preserve newer observations and reject repeated assignment',()=>{
+ const personal=require('../v5-personal-events.js'),now=Date.UTC(2026,0,10),at='2026-01-09T00:00:00Z',catalog=[{name:'Leppa',hours:20}],a={id:'a',name:'Leppa',location:'Unova / bed A',plots:12,start:now-2*86400000,done:0},b={...a,id:'b',location:'Unova / bed B'},batches=[a,b];
+ const water=A.logTrackerEvent({channel:'system',text:'You watered Leppa Berries!'}),harvest=A.logTrackerEvent({channel:'system',text:'You harvested 72 × Leppa Berry!'});
+ assert.equal(A.logFarmCandidates(water,batches,catalog).length,2);
+ assert.equal(A.logFarmCandidates(A.logTrackerEvent({channel:'system',text:'You watered Unova / bed A!'}),batches,catalog)[0].id,'a');
+ const f={confirmed:true,batchId:'a',at,checkHours:'4'},q=A.reviewFarmLog(water,f,batches,[],[],catalog,personal,now);
+ assert.equal(q.batches[0].observation.checkHours,4);assert.equal(q.batches[1],b);
+ assert.throws(()=>A.reviewFarmLog(water,{...f,batchId:'b'},q.batches,q.history,q.appliedEvents,catalog,personal,now));
+ assert.throws(()=>A.reviewFarmLog(water,{...f,at:'2026-01-08T12:00:00Z'},q.batches,q.history,q.appliedEvents,catalog,personal,now));
+ assert.throws(()=>A.reviewFarmLog(harvest,{...f,quantity:'71',at:'2026-01-09T08:00:00Z'},q.batches,q.history,q.appliedEvents,catalog,personal,now));
+ const h=A.reviewFarmLog(harvest,{...f,quantity:'72',at:'2026-01-09T08:00:00Z'},q.batches,q.history,q.appliedEvents,catalog,personal,now);
+ assert.equal(h.batches[0].actual,72);assert.ok(h.batches[0].done);assert.equal(h.batches[1].done,0);
+ assert.equal(A.logFarmCandidates(harvest,h.batches,catalog).length,1);
+ assert.throws(()=>A.reviewFarmLog(water,{...f,confirmed:false},batches,[],[],catalog,personal,now));
+});
