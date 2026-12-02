@@ -111,3 +111,52 @@ test('showcase detail view preserves selected stats, moves and ribbons without e
  const y=C.showcasePreview([x],['p1'],{showDetails:true})[0];assert.deepEqual(y.details.ribbons,['Champion Ribbon']);assert.equal(y.details.level,100);assert.equal(y.ivs,null);
  assert.throws(()=>C.showcaseCard({...f,details:{evs:[252,252,252,0,0,0]}},names,now));
 });
+
+test('weekly target rotation admits week 13, never repeats on same reset and pauses without an eligible immediate target',()=>{
+ const week=604800000,reset=Date.UTC(2026,11,7),base={speciesId:133,confirmed:true,eligible:true,source:'Reviewed synthetic opportunity',availableFrom:reset-week*20,availableUntil:reset+week*2,unconditional:true,directCatch:true,breedable:true,genders:['male','female'],natures:['Timid','Jolly']},opts={seed:42,start:reset,end:reset+week};
+ const history=[{kind:'hunt',start:reset-11*week,speciesId:133}];
+ assert.equal(C.rotationTarget([base],history,opts).state,'paused');
+ const allowed=C.rotationTarget([base],[{...history[0],start:reset-12*week}],opts);
+ assert.equal(allowed.speciesId,133);assert.equal(base.genders.includes(allowed.gender),true);assert.equal(base.natures.includes(allowed.nature),true);
+ assert.equal(C.rotationTarget([base],[{...history[0],start:reset}],opts).state,'locked');
+ for(const change of [{availableFrom:reset+1},{availableUntil:reset+week-1},{unconditional:false},{confirmed:false},{genders:['male','genderless']}]){
+ assert.equal(C.rotationTarget([{...base,...change}],[],opts).state,'paused');
+ }
+ const genderless=C.rotationTarget([{...base,genders:['genderless']}],[],opts);assert.equal(genderless.gender,null);
+ assert.equal(C.rotationTarget([{...base,breedable:false}],[],{...opts,kind:'breeding'}).state,'paused');
+ assert.deepEqual(C.eligibleDexPool([base,{...base,speciesId:16,availableFrom:reset+1,unconditional:false},{...base,speciesId:19,availableFrom:reset+week},{...base,speciesId:20,directCatch:false}],reset,reset+week),[16,133]);
+});
+test('target nature and gender requirements and fixed attainable dex pool are enforced',()=>{
+ const e=event('target',{speciesId:133,nature:'Timid',gender:'female'}),a=entry(e,'a');
+ assert.throws(()=>cand(e,a,'wrong',{speciesId:133,nature:'Timid',gender:'male'}));
+ assert.throws(()=>cand(e,a,'wrong2',{speciesId:133,nature:'Jolly',gender:'female'}));
+ assert.equal(cand(e,a,'good',{speciesId:133,nature:'Timid',gender:'female'}).value,1);
+ const d=event('dex',{period:'month',eligibleIds:[16]}),b=entry(d,'a');
+ assert.throws(()=>cand(d,b,'out',{speciesId:19,count:1,ot:true,origin:'catch'}));
+ assert.equal(cand(d,b,'in',{speciesId:16,count:1,ot:true,origin:'catch'}).value,1);
+ assert.equal(C.periodsFor('target').includes('all'),true);assert.equal(C.periodsFor('breeding').includes('all'),true);
+});
+test('story calendar rotates one featured challenge, keeps speedrun permanent and records elapsed completion for all scopes',()=>{
+ const m=C.storySchedule(now),next=C.storySchedule(m.end);
+ assert.equal(m.permanent,'speedrun');assert.equal(next.active,m.next);assert.notEqual(m.active,next.active);
+ const f={id:'attempt',character:'char',runId:'run',rulesKey:'strict',scope:'Kanto',startedAt:start-1000,freshConfirmed:true,consent:true};
+ const a=C.rankedStart(f,[],start);
+ assert.equal(C.rankedTiming(a,now).elapsedMs,now-start+1000);
+ const fin={finishedAt:now-1,confirmed:true,allRequirementsMet:true,rulesKey:'strict',evidence:'Synthetic reviewed finish'};
+ assert.throws(()=>C.rankedFinish(a,{...fin,allRequirementsMet:false},now));
+ assert.throws(()=>C.rankedFinish(a,{...fin,finishedAt:now+1},now));
+ const b=C.rankedFinish(a,fin,now);assert.equal(b.elapsedMs,now-1-(start-1000));assert.equal(C.rankedTiming(b,now+10000).elapsedMs,b.elapsedMs);assert.equal(b.state,'pending');
+ assert.throws(()=>C.rankedFinish(b,fin,now));assert.equal(C.checkRules(b,'practice',now),b);
+ const e=event('playthrough',{rulesKey:'strict',scope:'Kanto',start:start-2000}),en=entry(e,'a');
+ const row=C.storyTimeCandidate(e,en,b,{id:'finish',member:'a',evidenceKey:'finish',confirmed:true},[],now);
+ assert.equal(row.value,b.elapsedMs);assert.equal(row.state,'pending');
+ assert.throws(()=>C.storyTimeCandidate({...e,scope:'Johto'},en,b,{confirmed:true},[],now));
+});
+test('Master Ball applause is unique, reversible, cannot self-vote or react to private cards',()=>{
+ const f={viewer:'viewer',owner:'owner',card:'card',visible:true,authenticated:true};
+ assert.throws(()=>C.toggleReaction([],{...f,viewer:'owner'},now));assert.throws(()=>C.toggleReaction([],{...f,visible:false},now));
+ const a=C.toggleReaction([],f,now);assert.equal(C.reactionCount(a,'owner','card'),1);
+ assert.throws(()=>C.toggleReaction(a,f,now));
+ const b=C.toggleReaction(a,f,now+1000);assert.equal(C.reactionCount(b,'owner','card'),0);
+ assert.equal(C.reactionCount(C.toggleReaction(b,f,now+2000),'owner','card'),1);
+});
