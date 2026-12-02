@@ -7,6 +7,7 @@ function validatePrivateCrop(m,T){
  const z=m.privateCrop;if(z===undefined)return;
  const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),ints=a=>Array.isArray(a)&&a.every(Number.isSafeInteger);
  if(!z||!sha(z.sourceSha)||!sha(z.sha256)||!ints(z.bounds)||z.bounds.length!==4||z.bounds[0]<0||z.bounds[1]<0||z.bounds[2]!==m.width||z.bounds[3]!==m.height||!Number.isSafeInteger(z.size)||z.size<2||z.size>128||z.cols*z.size!==m.width||z.rows*z.size!==m.height||m.mime!=='image/png'||m.visualReference!==undefined)throw Error('Invalid private crop geometry');
+ if(z.sourceFloor!==undefined){text(z.sourceFloor,120);if(m.floor!==((z.sourceFloor.slice(0,90)+' · cropped section').trim()))throw Error('Invalid cropped floor identity')}
  T.create(z.cols,z.rows);id(z.revision);text(z.key,2000,true);
  let k,src;try{k=JSON.parse(z.key);src=JSON.parse(k[0])}catch{throw Error('Invalid private crop source identity')}
  if(!Array.isArray(src)||src.length!==7||src[0]!==m.region||src[1]!==m.title||typeof src[2]!=='string'||!ints(src.slice(3))||src[3]<1||src[4]<1||z.bounds[0]+m.width>src[5]||z.bounds[1]+m.height>src[6]||JSON.stringify([JSON.stringify(src),z.sourceSha,...z.bounds,z.cols,z.rows,z.size])!==z.key)throw Error('Invalid private crop source identity');
