@@ -281,6 +281,28 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  const estimate=P.damagePreview({level:mon.level,power:effectivePower,attack,defense,hp:foe[0],stab,type,modifier});
  return {baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
 }
+// Explicit per-hit powers or alternative single-hit powers; no inferred move mechanics or hit-count distribution.
+function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profile={}){
+ const {mode='multi',powers,minHits=1,targetHP=null,confirmed=false}=profile;
+ if(confirmed!==true||!['multi','variable'].includes(mode)||!Array.isArray(powers)||powers.length<1||powers.length>5||powers.some(x=>!Number.isInteger(x)||x<1||x>666)||!Number.isInteger(minHits)||minHits<1||minHits>powers.length||mode==='variable'&&minHits!==1)throw Error('Confirm one to five valid pre-ability powers and hit-count assumptions (power 1–666)');
+ const estimates=powers.map(power=>leagueDamageScenario(mon,spec,move,opponent,level,P,{...options,power}));
+ const maximum=estimates[0].opponentHP,hp=targetHP===null?maximum:targetHP;
+ if(!Number.isInteger(hp)||hp<1||hp>maximum)throw Error('Enter target current HP within the hypothetical maximum');
+ const warnings=[...new Set(estimates.flatMap(q=>q.warnings))];
+ if(mode==='multi')warnings.push('Hit count is conditional on the selected hits connecting; no hit-count distribution, independent accuracy checks, Skill Link, per-hit critical chance, abilities changing during hits, substitute, or triggered effects are simulated.');
+ else warnings.push('Each power is a separate single-hit alternative, not a sequence. No power-selection probability or move-specific formula is inferred.');
+ const summarize=rows=>{
+  let min=0,max=0;const hits=rows.map((q,i)=>{
+   const before={min:Math.max(0,hp-max),max:Math.max(0,hp-min)};
+   min+=q.estimate.min;max+=q.estimate.max;
+   return {index:i+1,power:q.power,min:q.estimate.min,max:q.estimate.max,remainingBefore:before,remainingAfter:{min:Math.max(0,hp-max),max:Math.max(0,hp-min)},mayAlreadyFaint:before.min===0,alwaysAlreadyFaint:before.max===0};
+  });
+  return {hits,rawMin:min,rawMax:max,damageMin:Math.min(hp,min),damageMax:Math.min(hp,max),remainingMin:Math.max(0,hp-max),remainingMax:Math.max(0,hp-min),outcome:min>=hp?'All modeled damage rolls reach target HP':max>=hp?'Some modeled damage rolls reach target HP':'Modeled damage cannot reach target HP'};
+ };
+ const numbered=estimates.map((q,i)=>({...q,power:powers[i]}));
+ const scenarios=mode==='multi'?Array.from({length:powers.length-minHits+1},(_,i)=>({count:minHits+i,...summarize(numbered.slice(0,minHits+i))})):numbered.map(q=>({count:1,power:q.power,...summarize([q])}));
+ return {mode,targetHP:hp,targetMaximum:maximum,assumedFull:targetHP===null,scenarios,perHit:estimates.map((q,i)=>({power:powers[i],min:q.estimate.min,max:q.estimate.max,factors:q.factors})),warnings,notice:'Conditional damage ranges only. Total damage is capped at remaining target HP; later hits after fainting are not applied. Raw totals are mathematical bounds under unchanged modifiers, not actual damage inflicted. No battle actions or PP consumption are performed; the move is one planned use, not one PP per hit.'};
+}
 // Held gear is a review of the imported snapshot, not a combat simulation.
 function leagueHeldReview(team,records,species,moves,items,goals,P,{selected={},stock=[],startStage=0}={}){
  if(!Array.isArray(team?.members)||team.members.length>6||!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length)throw Error('Invalid held-item review');
@@ -605,6 +627,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
