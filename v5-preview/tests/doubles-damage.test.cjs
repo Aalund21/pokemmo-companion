@@ -16,3 +16,14 @@ test('unknown stages, suppressed abilities, unsupported partner effects, ambiguo
  assert.throws(()=>run(input,{...context,field:{...context.field,fieldEffects:{gravity:r('active')}}}));
  assert.throws(()=>run(input,{...context,actor:mon('Actor','unmodeled ability')}));
 });
+
+test('evidence-linked Helping Hand and Friend Guard factors flow into shared numerical engine',()=>{
+ const I=require('../v5-doubles-interactions.js'),D=require('../v5-battle-doubles.js'),w={recordingRef:'clip',gameVersion:'build'};
+ const entries=[['player-left','a','Actor'],['player-right','b','Partner'],['opponent-left','c','Target'],['opponent-right','d','Other']].map(([slot,individual,label])=>D.event({...w,slot,individual,label,seconds:0,kind:'enter',note:'reviewed',confirmed:true}));
+ const a={...action,...w,method:'Manually reviewed doubles action',before:4,after:6,actor:{individual:'a',label:'Actor'},targets:action.targets.map((x,i)=>({...x,individual:i?'d':'c'}))};
+ const c={...context,actor:{...context.actor,individual:'a'},targets:context.targets.map((x,i)=>({...x,individual:{...(i?mon('Other','Friend Guard'):x.individual),individual:i?'d':'c'}})),otherSlots:[{slot:'player-right',individual:{...mon('Partner'),individual:'b'}}]};
+ const record=(kind,name,sourceSlot,recipientSlot)=>I.review({...w,actionKey:I.identity(a),kind,name,sourceSlot,recipientSlot,seconds:2,note:'reviewed for this action',confirmed:true},a,entries,D);
+ const help=record('partner-boost','Helping Hand','player-right','player-left'),guard=record('partner-ability','Friend Guard','opponent-right','opponent-left');
+ const calc=records=>A.calculate(a,c,move,input,T,P,{I,D,records,slotEvents:entries});
+ const base=calc([]),boost=calc([help]),reduced=calc([guard]),both=calc([help,guard]);assert.ok(boost.predicted.max>base.predicted.max);assert.ok(reduced.predicted.max<base.predicted.max);assert.ok(both.predicted.max>base.predicted.max);assert.equal(both.partnerEvidence.length,2);assert.ok(both.factors.some(f=>f.name==='Helping Hand (reference)'&&f.value===1.5));assert.ok(both.factors.some(f=>f.name==='Friend Guard (reference)'&&f.value===.75));assert.throws(()=>calc([help,help]));
+});
