@@ -90,7 +90,7 @@ async function atlasWorkflow(page){
  await page.waitForFunction(()=>document.querySelector('#content').textContent.includes('None imported.'));
  assert.equal((await rows()).length,0);
  await page.evaluate(()=>go('Adventure','Route library'));await page.locator('[data-library-route="unova:nacrene-city"]').click();
- assert.equal(await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').isChecked(),false);
+ assert.ok((await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').evaluateAll(xs=>xs.map(x=>x.checked))).every(x=>!x),'Both mirrored item controls are cleared');
  await page.locator('#profile').selectOption('Trainer 1');await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.locator('#v5-map-image').waitFor();assert.equal((await rows()).length,1);
 }
