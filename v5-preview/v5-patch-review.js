@@ -43,6 +43,72 @@ function diff(old,next){
   const before=index(old),after=index(next);for(const id of new Set([...before.keys(),...after.keys()])){const a=before.get(id),b=after.get(id);if(!a||!b){changes.push({kind,id,name:(a||b).name??null,change:a?'removed':'added',fields:[]});continue}const changed=keys.filter(k=>JSON.stringify(canonical(a[k]))!==JSON.stringify(canonical(b[k]))||Object.hasOwn(a,k)!==Object.hasOwn(b,k));if(changed.length)changes.push({kind,id,name:b.name??a.name??null,change:'modified',fields:changed})}}
  return {before:old.version,after:next.version,changes,notice:'Selected official export fields only; absence of differences does not prove game mechanics unchanged. Array reordering may be reported. No reference or player data automatically overwritten.'};
 }
-return {areas,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
+const initialChanges=[
+  {
+    "version": "changelog 2026-11-19",
+    "date": "2026-11-19",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+    "category": "story",
+    "summary": "Defog item-ball acquisition added in Kanto, Hoenn, Johto and Unova. HM acquisition reference updated; badge gates, map tile and route access still need verification."
+  },
+  {
+    "version": "changelog 2026-11-19",
+    "date": "2026-11-19",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+    "category": "economy",
+    "summary": "GTL seller-only pending interval and listing cancellation/price editing workflow; review market guide without assuming exact delay."
+  },
+  {
+    "version": "changelog 2026-11-19",
+    "date": "2026-11-19",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+    "category": "combat",
+    "summary": "Lavaridge Gym unintended accuracy reduction and low-water Lake Verity unintended fog fixed. Review old battle observations and location-specific assumptions."
+  },
+  {
+    "version": "changelog 2026-11-19",
+    "date": "2026-11-19",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+    "category": "recognition",
+    "summary": "Mobile audio, UI and client fixes; review recognition compatibility and evolution animation."
+  },
+  {
+    "version": "changelog 2026-11-13",
+    "date": "2026-11-13",
+    "source": "https://forums.pokemmo.com/index.php?%2Fleaderboard%2F=",
+    "category": "recognition",
+    "summary": "Mobile battle hotbar, field-move sprite placement and terrain render fixes; retest frame and map recognition."
+  },
+  {
+    "version": "changelog 2026-11-13",
+    "date": "2026-11-13",
+    "source": "https://forums.pokemmo.com/index.php?%2Fleaderboard%2F=",
+    "category": "story",
+    "summary": "Dowsing MCHN no longer points to hidden items on adjacent maps; review historical radar evidence."
+  },
+  {
+    "version": "changelog 2026-11-05",
+    "date": "2026-11-05",
+    "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F201571-changelog-november-5th-2026%2F=&comment=2250239&do=findComment",
+    "category": "combat",
+    "summary": "Reaper's Wrath now +1 priority; review move data and priority scenarios."
+  },
+  {
+    "version": "changelog 2026-11-05",
+    "date": "2026-11-05",
+    "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F201571-changelog-november-5th-2026%2F=&comment=2250239&do=findComment",
+    "category": "recognition",
+    "summary": "Mobile battle interface and buff bar moved to upper left; review previous recognition templates."
+  },
+  {
+    "version": "changelog 2026-11-05",
+    "date": "2026-11-05",
+    "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F201571-changelog-november-5th-2026%2F=&comment=2250239&do=findComment",
+    "category": "timers",
+    "summary": "Charm timer rounding reverted; verify displayed countdown interpretation."
+  }
+];
+function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
+return {areas,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PatchReview;
