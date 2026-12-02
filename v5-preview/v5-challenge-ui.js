@@ -14,10 +14,23 @@ function rulesPanel(run){
  const f=run?.rules||C.rules();
  return formC(run?'rules':'new',(run?'':field('name','Challenge run name','My playthrough','text','required maxlength="120"')+timestamp())+grid(option('mode','Playthrough style',[['rush','Rush progression'],['story','Story only'],['completion','Full completion'],['collector','Collect everything, required battles'],['battles','Battle everyone, required items'],['custom','Custom']],f.mode)+option('trainers','Custom trainer selection',['required','all'],f.trainers)+option('items','Custom item selection',['required','all'],f.items)+option('catchMode','Catch requirement',[['off','None'],['area','Actual catch in each area during this run'],['global-ot','Global original-trainer Pokédex credit']],f.catchMode)+option('shinyMode','Shiny requirement',[['off','None'],['area','Shiny catch in each area'],['team','Shiny-only team'],['both','Both']],f.shinyMode))+ck('avoid','Custom: avoid recorded trainer sight lines',f.avoid)+ck('starterException','Allow verified starter exception',f.starterException)+ck('allowTrade','Allow traded members',f.allowTrade)+ck('allowEvolution','Allow evolved members',f.allowEvolution),run?'Save rules without resetting progress':'Start challenge run');
 }
+
+function partyPanel(run){
+ const q=C.reviewedTeam(run),prior=run.party?.members||[],opts=[['','Empty slot'],...names.map((name,i)=>[String(i+1),name])];
+ let rows='';
+ for(let i=0;i<6;i++){const m=prior[i];rows+='<details '+(i<Math.max(1,prior.length)?'open':'')+'><summary>Party slot '+(i+1)+(m?' · '+esc(m.name):'')+'</summary>'+grid(option('species'+i,'Species',opts,m?.speciesId??'')+option('variant'+i,'Verified variant',['unknown','shiny','normal'],m?.variant||'unknown')+option('origin'+i,'Origin',['unknown','caught','starter','trade'],m?.origin||'unknown')+option('stage'+i,'Evolution status',['unknown','original','evolved'],m?.stage||'unknown'))+'</details>'}
+ return card('Shiny team eligibility','<p>'+esc(q.allowed?'Last reviewed party meets current rules':'Party review or eligibility pending')+(run.party?' · '+esc(timeText(run.party.at)):'')+'. Snapshot only, not live party data. Review again after every party change. Only one verified starter exception is permitted. Unknown origin, variant or evolution status does not qualify.</p>'+q.rows.map(x=>'<p>Slot '+esc(x.id)+' · '+esc(prior[Number(x.id)-1]?.name||'Unknown')+' · '+esc(x.eligible?'Eligible':'Does not qualify')+'</p>').join('')+formC('party',rows+timestamp()+ck('confirmed','I verified every occupied slot, including actual individual variant, acquisition and evolution history'),'Save reviewed whole party'));
+}
+function methodPanel(q){
+ const opts=q.pokemon.filter(p=>Number.isInteger(p.id)).flatMap(p=>p.rows.map(r=>[JSON.stringify([p.id,C.rowKey(r)]),[p.name,r.location,r.method,r.season, r.conditions?.map(x=>x.key+': '+JSON.stringify(x.value)).join(', ')].filter(Boolean).join(' · ')]));
+ return card('Encounter method and shiny availability','<p>Review an exact location, method and its listed conditions before routing. Shiny availability is independent of ordinary encounters; unknown is not a shiny lock. Availability is a historical observation, recheck weather, lure, time, season and story state before hunting.</p>'+(opts.length?formC('method',grid(option('methodRef','Exact encounter record',[['','Choose species and method'],...opts],'')+option('status','Reviewed current availability',['unknown','available','deferred','unobtainable'],'unknown')+option('shiny','Shiny eligibility',['unknown','available','locked'],'unknown')+timestamp())+evidence(),'Save encounter method review'):'<p>No resolved encounter methods.</p>'));
+}
+
 function panel(){
  const d=store(),run=d.run,r=route();let body=section('Playthrough challenge','Local advisory rules. The companion never blocks or controls PokeMMO.')+card('Playthrough settings',rulesPanel(run));
  if(!run)return body;
  body+=card('Active run',esc(run.name)+' · '+run.catches.length+' reviewed catches · '+run.exceptions.length+' explicit exceptions.<p>'+esc(run.rules.mode)+' · trainers '+esc(run.rules.trainers)+' · items '+esc(run.rules.items)+'</p>'+formC('area',option('area','Area',[['','Choose exact area'],...V5Routes.map(r=>[r.id,r.region+' · '+r.name])],d.area),'Open area challenge'));
+ if(['team','both'].includes(run.rules.shinyMode))body+=partyPanel(run);
  if(!r)return body;
  const q=collection(r),o=C.areaObjectives(run,r,V().routeChecksV5||{},R,access()),g=C.areaGate(run,r,q,p().dex||{}),entries=o.rows.filter(x=>x.state!=='done'&&x.state!=='alternative-excluded'),species=q.pokemon.filter(x=>Number.isInteger(x.id)),opts=species.map(x=>[String(x.id),x.name]),methodOpts=[...new Set(species.flatMap(x=>x.rows.map(r=>r.method).filter(x=>typeof x==='string'&&x)))];
  body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+x.state+' · '+x.access)+'</small></span></div>').join('')+formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification')+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
@@ -26,7 +39,7 @@ function panel(){
  (opts.length?formC('availability',grid(option('speciesId','Species',[['','Choose species'],...opts],'')+option('status','Actual availability',['available','deferred','unobtainable','unknown'],'unknown'))+evidence(),'Record availability')+formC('catch',grid(option('speciesId','Actually caught species',[['','Choose species'],...opts],'')+option('method','Exact listed encounter method',[['','Choose method'],...methodOpts],'')+timestamp())+ck('shiny','Verified actual shiny catch')+ck('ot','Verified original-trainer credit')+ck('confirmed','I caught this exact species here during this run'),'Record actual catch'):'<p>No resolved species in this area reference.</p>')+
  (g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason)+'</p>').join(''));
- if(['team','both'].includes(run.rules.shinyMode))body+=card('Shiny team challenge','<p>Party eligibility validation exists in the rules engine. Actual team identity review is not connected yet; the automatic exit recommendation stays blocked until supported.</p>');
+ if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q);
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
@@ -37,9 +50,11 @@ document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)
  if(k==='new'){if(run)throw Error('Run already exists');d.run=C.newRun({...f,id:uid()})}
  else if(k==='rules'){d.run=C.updateRules(run,f)}
  else if(k==='area'){if(!V5Routes.some(r=>r.id===f.area))throw Error('Choose exact area');d.area=f.area}
+ else if(k==='party'){if(!run)throw Error('Choose active run');const members=Array.from({length:6},(_,i)=>({speciesId:f['species'+i],variant:f['variant'+i],origin:f['origin'+i],stage:f['stage'+i]})).filter(m=>m.speciesId);d.run=C.reviewParty(run,{...f,members},names)}
  else if(!run||!r)throw Error('Choose active run and area');
  else if(k==='classify'){const x=R.checkpoint([r],f.key);if(!x)throw Error('Choose exact objective');d.run=C.classify(run,r,x.kind,x.entry.id,f)}
- else if(k==='coverage'){if(!collection(r).imported)throw Error('Import species reference first');d.run=C.reviewCoverage(run,r,f)}
+ else if(k==='coverage'){if(!collection(r).imported)throw Error('Import species reference first');d.run=C.reviewCoverage(run,r,f,collection(r))}
+ else if(k==='method'){const [speciesId,rowKey]=JSON.parse(f.methodRef);d.run=C.reviewMethod(run,r,collection(r),{...f,speciesId,rowKey})}
  else if(k==='availability'){d.run=C.reviewAvailability(run,r,collection(r),f)}
  else if(k==='catch'){d.run=C.recordCatch(run,r,collection(r),f)}
  else if(k==='exception'){if(!C.areaGate(run,r,collection(r),p().dex||{}).rows.some(x=>x.key===f.key&&!['done','exception'].includes(x.state)))throw Error('Choose a pending requirement');d.run=C.exception(run,r,f)}
