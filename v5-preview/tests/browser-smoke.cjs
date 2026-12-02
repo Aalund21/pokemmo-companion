@@ -61,6 +61,15 @@ async function atlasWorkflow(page){
  const beforeTap=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
  await page.evaluate(()=>{const im=document.querySelector('#v5-map-image'),r=im.getBoundingClientRect();im.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*5/6,clientY:r.top+r.height/2}))});
  await page.getByText('Selected map marker',{exact:true}).waitFor();
+ assert.match(await page.locator('#v5-map-canvas svg').textContent(),/Remaining checklist objective/);
+ await page.locator('[data-atlas-objective-mode="review"]').click();
+ assert.doesNotMatch(await page.locator('#v5-map-canvas svg').textContent(),/Remaining checklist objective/);
+ await page.locator('[data-atlas-objective-mode="remaining"]').click();
+ assert.match(await page.locator('#v5-map-canvas svg').textContent(),/Remaining checklist objective/);
+ await page.locator('[data-atlas-objective-mode="all"]').click();
+ await page.waitForFunction(()=>{const im=document.querySelector('#v5-map-image');return im?.complete&&im.naturalWidth>0});
+ await page.evaluate(()=>{const im=document.querySelector('#v5-map-image'),r=im.getBoundingClientRect();im.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*5/6,clientY:r.top+r.height/2}))});
+ await page.getByText('Selected map marker',{exact:true}).waitFor();
  await page.locator('[data-atlas-reference]:visible').first().click();
  assert.equal(await page.evaluate(()=>sub),'Route library');
  assert.equal(await page.locator('[data-library-focus="collect"]').getAttribute('aria-pressed'),'true');
@@ -93,6 +102,9 @@ async function trainerWorkflow(page){
  await focus('battle').click();
  assert.equal(await focus('battle').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('[data-route-library]').count(),0);
+ await page.locator('[data-trainer-floor-filter] [name="status"]').selectOption('remaining');
+ await page.locator('[data-trainer-floor-filter] button').click();
+ assert.equal(await page.locator('[data-trainer-floor-filter] [name="status"]').inputValue(),'remaining');
  await page.locator('[data-quick-npc-select] select').selectOption('npc:johto:route-30:joey');
  await page.locator('[data-quick-npc-select] button').click();
  assert.equal(await page.locator('[data-quick-npc-win="npc:johto:route-30:joey"]').count(),1);
