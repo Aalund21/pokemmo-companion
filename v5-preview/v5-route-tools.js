@@ -843,6 +843,32 @@ function battleStarter(settings,region,battle){const s=regionalStarter(settings,
 function starterVariantAudit(routes){const rows=[];for(const r of routes)for(const t of r.trainers||[])for(const stage of battleStages(t)){const vs=stage.teamVariants;if(!vs.length)continue;const expected=regionStarters[r.region]||[],names=vs.map(v=>v.starter),issues=[];if(new Set(names).size!==names.length)issues.push('Duplicate starter');if(expected.some(s=>!names.includes(s)))issues.push('Missing regional starter');if(names.some(s=>!expected.includes(s)))issues.push('Unexpected starter');for(const v of vs){const team=Array.isArray(v.team)?v.team:null,species=team?team.map(x=>x.species):v.species||[];if(species.length!==stage.team.length)issues.push(v.starter+': roster size differs');if(species.some(x=>!x))issues.push(v.starter+': unresolved species');if(team&&Array.isArray(v.species)&&JSON.stringify(species)!==JSON.stringify(v.species))issues.push(v.starter+': detailed and summary species differ')}
  rows.push({region:r.region,area:r.name,routeId:r.id,trainerId:t.id,trainer:t.name,stage:stage.id,stageUnresolved:t.stageUnresolved===true,variants:names,issues});}return rows}
 
-return {regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+
+/* Local reference navigation only; no location or battle is inferred. */
+function areaResume(routes,history,active,target){
+ const index=new Map(routes.map(r=>[r.id,r])),old=Array.isArray(history)?history:[],clean=x=>{
+  const r=index.get(x?.id);if(!r)return null;
+  const t=(r.trainers||[]).find(t=>t.id===x.prepTrainer);
+  const stage=t?battleStages(t).find(y=>y.id===x.prepStage)||battleStages(t).find(y=>y.id==='initial'):null;
+  return {id:r.id,prepTrainer:t?.id??null,prepStage:stage?.id||'initial',prepStarter:stage?.teamVariants?.some(v=>v.starter===x.prepStarter)?x.prepStarter:''};
+ };
+ const a=clean(active),dest=index.get(target);if(!dest)throw Error('Choose a known area');
+ const map=new Map();for(const x of [a,...old.map(clean)])if(x&&!map.has(x.id))map.set(x.id,x);
+ const next=map.get(target)||clean({id:target});
+ return {next,history:[next,...[...map.values()].filter(x=>x.id!==target)].slice(0,12)};
+}
+function areaTrainerLookup(routes,{text='',region='',floor=''}={}){
+ if(typeof text!=='string'||!text.trim()||text.length>200)return [];
+ const rows=[];
+ for(const r of routes){if(region&&r.region!==region)continue;const result=matchAreaTrainer(r,{text,floor});for(const id of result.ids){const t=r.trainers.find(x=>x.id===id);rows.push({routeId:r.id,region:r.region,area:r.name,trainerId:id,name:t.name,floor:t.floor||'',stageUnresolved:t.stageUnresolved===true});}}
+ return rows;
+}
+function areaCollectionPreset(mode){
+ const presets={all:{},remaining:{itemStatus:'remaining',dex:'missing'},hidden:{items:'hidden',itemStatus:'remaining'},pokemon:{dex:'missing'},lure:{condition:'lure'},repeatable:{itemStatus:'repeatable'}};
+ if(!Object.hasOwn(presets,mode))throw Error('Unknown collection preset');
+ return {...presets[mode]};
+}
+
+return {areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
