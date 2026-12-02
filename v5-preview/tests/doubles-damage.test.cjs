@@ -27,3 +27,9 @@ test('evidence-linked Helping Hand and Friend Guard factors flow into shared num
  const calc=records=>A.calculate(a,c,move,input,T,P,{I,D,records,slotEvents:entries});
  const base=calc([]),boost=calc([help]),reduced=calc([guard]),both=calc([help,guard]);assert.ok(boost.predicted.max>base.predicted.max);assert.ok(reduced.predicted.max<base.predicted.max);assert.ok(both.predicted.max>base.predicted.max);assert.equal(both.partnerEvidence.length,2);assert.ok(both.factors.some(f=>f.name==='Helping Hand (reference)'&&f.value===1.5));assert.ok(both.factors.some(f=>f.name==='Friend Guard (reference)'&&f.value===.75));assert.throws(()=>calc([help,help]));
 });
+
+test('mixed support and self healing cannot be replayed as isolated direct damage',()=>{
+ for(const outcome of ['healed','support','failed'])assert.throws(()=>run(input,context,{...action,targets:[...action.targets,{slot:'player-right',outcome}]}));
+ assert.throws(()=>run(input,context,{...action,targets:[...action.targets,{slot:action.actorSlot,outcome:'healed'}]}));
+ assert.equal(run().comparable,true);
+});
