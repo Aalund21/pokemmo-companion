@@ -13,3 +13,8 @@ test('rejects ambiguous or noncontiguous bars and incompatible measurement pairs
  assert.throws(()=>A.pair(bar('f'.repeat(100)),bar('e'.repeat(80))));
  assert.throws(()=>A.measure({width:10,height:1,rgba:new Uint8ClampedArray(40),filled:[empty],empty}));
 });
+
+test('local video pair requires ordered finite times within recording',()=>{
+ const q=A.videoPairTimes(30,0,20.5);assert.equal(q.before,0);assert.equal(q.after,20.5);assert.equal(q.duration,30);
+ for(const args of [[30,5,5],[30,5,4],[30,0,30],[30,-1,5],[30,1,1.01],[Infinity,1,5],[30,NaN,5],[30,1,Infinity]])assert.throws(()=>A.videoPairTimes(...args));
+});
