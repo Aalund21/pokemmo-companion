@@ -321,13 +321,15 @@ async function pokemonWorkflow(page){
  }
  await page.evaluate(()=>go('Adventure','Route library'));
  await page.locator('[data-library-route="unova:nacrene-city"]').click();
- const a=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]'),b=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]');
+ const seedControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]'),waterControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]');
+ const a=seedControls.filter({visible:true}).first(),b=waterControls.filter({visible:true}).first();
  await a.check();
  assert.equal(await a.isChecked(),true);
+ assert.ok((await seedControls.evaluateAll(xs=>xs.map(x=>x.checked))).every(Boolean),'Mirrored item controls agree');
  page.once('dialog',d=>d.accept());
  await b.click();
  assert.equal(await b.isChecked(),false);
- await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]').uncheck();
+ await a.uncheck();
  await b.check();
  assert.equal(await b.isChecked(),true);
  await page.evaluate(()=>{remember();save()});
@@ -335,7 +337,7 @@ async function pokemonWorkflow(page){
  assert.equal(await page.evaluate(()=>sub),'Route library');
  await page.evaluate(()=>go('Adventure','Route library'));
  await page.locator('[data-library-route="unova:nacrene-city"]').click();
- assert.equal(await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').isChecked(),true);
+ assert.equal(await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').filter({visible:true}).first().isChecked(),true);
  await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.waitForTimeout(500);
  await atlasWorkflow(page);
