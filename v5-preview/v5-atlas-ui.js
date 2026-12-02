@@ -326,6 +326,14 @@ function privateReviewSelected(m){
    }else body+='<p>Existing atlas grid is protected; its confirmed alignment does not match this reconstruction.</p>'}
   }
  }
+ if(p&&p.landmarks.length){
+  let rows=[];try{rows=V5PrivateAtlasLink.landmarkRows(privateReviewBinding.binding,m,A,T)}catch(e){body+='<p>'+esc(e.message)+'</p>'}
+  const pending=rows.filter(x=>x.status==='Review interaction'),g=m.tileGrid;
+  body+='<details><summary>Private landmark review ('+rows.filter(x=>x.status==='Reviewed marker').length+' / '+rows.length+' reviewed)</summary><p>Candidate pixels are not interaction points. Verify identity and choose the actual interaction tile, on the source tile or one cardinal step away. Nothing creates a portal link, pickup completion or battle automatically.</p>';
+  if(pending.length&&g)body+=fA('privateLandmarkApply',select('key','Source candidate (one-based coordinates)',[['','Choose candidate'],...pending.slice(0,100).map(x=>[x.key,(x.index+1)+'. '+x.kind+' · C'+(x.tile.col+1)+' R'+(x.tile.row+1)])],'')+'<input type="hidden" name="revision" value="'+esc(g.revision)+'">'+grid(field('label','Observed object name','','text','required maxlength="100"')+select('kind','Verified category',[['','Choose category'],...A.privateLandmarkKinds],'')+field('col','Interaction column','','number','min="1" max="'+g.cols+'" required')+field('row','Interaction row','','number','min="1" max="'+g.rows+'" required'))+field('note','Gameplay evidence / source and timestamp','','text','required maxlength="300"')+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed identity and actual interaction position using gameplay evidence</label>','Save reviewed landmark');
+  if(pending.length>100)body+='<p>Showing first 100 pending candidates; remaining candidates become available as reviews are saved.</p>';
+  body+=rows.filter(x=>x.status!=='Review interaction').slice(0,100).map(x=>'<p>'+esc((x.index+1)+'. '+x.kind+' · '+x.status)+(x.markerIndex!==null?' <button type="button" data-atlas-marker-open="'+esc(JSON.stringify([m.id,x.markerIndex]))+'">Locate</button>':'')+'</p>').join('')+'</details>';
+ }
  return details('Private reconstruction candidates',body,'v5atlas-private-candidates');
 }
 function privateReviewOverlay(m,u){
@@ -848,7 +856,11 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  const input={left:Number(f.left)-1,top:Number(f.top)-1,right:Number(f.right)-1,bottom:Number(f.bottom)-1,label:f.label};
  const selection=V5PrivateAtlasLink.candidateSelection(privateReviewBinding.binding,m,input,A,T);
  privateCandidateDraft={owner:name,map:m,selection,input};u.mode='none';u.layers??={};u.layers['Private reconstruction']=true;rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'});return
-  }else if(k==='privateCandidateApply'){
+  }else if(k==='privateLandmarkApply'){
+ const m=selected(),b=privateReviewBinding;if(!m||b?.owner!==name||owner!==name)throw Error('Check exact source first');
+ const next=V5PrivateAtlasLink.promoteLandmark(b.binding,m,{...f,col:Number(f.col)-1,row:Number(f.row)-1,confirmed:f.confirmed===true},A,T);
+ u.mode='none';await store(next);return
+ }else if(k==='privateCandidateApply'){
  const m=selected(),d=privateCandidateDraft;if(!m||d?.owner!==name||d.map!==m||privateReviewBinding?.owner!==name)throw Error('Preview candidates on this unchanged map first');
  const indices=d.selection.indices.slice(0,100).filter(i=>f['cell'+i]===true);
  const g=V5PrivateAtlasLink.reviewedSelection(privateReviewBinding.binding,m,d,{indices,terrain:f.terrain,confirmed:f.confirmed===true},A,T);
