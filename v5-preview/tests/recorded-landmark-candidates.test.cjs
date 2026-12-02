@@ -20,3 +20,9 @@ test('landmark handoff distinguishes reviewed, relocated, duplicate and stale so
  const another=A.groundObjectRecord(q,{...f,col:(f.col+1)%q.canvas.cols});assert.equal(find([another]).state,'Different position reviewed — compare');assert.equal(find([original,another]).state,'Multiple matching observations — compare');
  const wrong=A.groundObjectRecord(q,{...f,evidence:'Different recording'});assert.equal(find([wrong]).recordKeys.length,0);assert.equal(find([{...original,signature:'outdated'}]).recordKeys.length,0);
 });
+
+
+test('editing a current object preserves its source, replaces only that record and rejects stale edits',()=>{
+ const p=A.recordedGroundGeometry('unova:relic-castle').find(x=>x.id==='rc-c-b1-revive-ground'),q=A.groundTileSingleAssembly(p,input,T),m=A.groundObjectSuggestions(q).find(x=>x.label==='Revive candidate before pickup');const f={...m.cell,kind:m.kind,label:m.label,patchId:m.patchId,evidence:'Synthetic source',note:'Initial review',confirmed:true};const old=A.groundObjectRecord(q,f),other=A.groundObjectRecord(q,{...f,label:'Another object'}),records=[old,other],edit={...f,replaceKey:old.key,replaceContext:old.context,interaction:{...m.cell},note:'Interaction reviewed'};
+ const next=A.groundObjectReplace(q,records,edit,[],T);assert.equal(next.length,2);assert.deepEqual(next[0].interaction,m.cell);assert.notEqual(next[0].key,old.key);assert.equal(next[1],other);assert.equal(records[0],old);assert.throws(()=>A.groundObjectReplace(q,next,edit,[],T));assert.throws(()=>A.groundObjectReplace(q,records,{...edit,evidence:'Different source'},[],T));assert.throws(()=>A.groundObjectReplace(q,records,{...edit,replaceContext:'stale'},[],T));assert.throws(()=>A.groundObjectReplace(q,records,{...edit,label:other.label,interaction:null},[],T));
+});
