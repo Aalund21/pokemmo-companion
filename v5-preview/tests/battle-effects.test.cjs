@@ -20,3 +20,21 @@ test('same-time switch and status observation cannot silently assign effect to i
  const q=A.reconstruct([make(0,'switch'),make(1,'switch',{label:'Dragonite'}),make(1,'status',{label:'Dragonite',value:'burn'})],scope);
  assert.equal(q.issues.length,2);assert.equal(q.state.player.label,null);assert.equal(q.state.player.status,null);
 });
+
+test('explicit item transitions distinguish activation from consumption, removal and receipt',()=>{
+ const item=(seconds,kind,value)=>make(seconds,kind,{value,note:'reviewed held item and outcome'});
+ const rows=[make(0,'switch'),item(1,'item','Sitrus Berry'),item(2,'item-consume','Sitrus Berry'),item(3,'item-receive','Life Orb'),item(4,'item-activate','Life Orb'),item(5,'item-remove','Life Orb')];
+ const q=A.reconstruct(rows,scope);assert.equal(q.issues.length,0);assert.equal(q.snapshots[2].state.player.item.value,'none');assert.equal(q.snapshots[4].state.player.item.value,'Life Orb');assert.equal(q.state.player.item.value,'none');assert.equal(q.state.player.lastItemEvent.value,'item-remove: Life Orb');
+ assert.equal(A.reconstruct([make(0,'switch'),item(1,'item','Life Orb'),item(2,'item-consume','Sitrus Berry')],scope).issues.length,1);
+ assert.equal(A.reconstruct([make(0,'switch'),item(1,'item','Life Orb'),item(2,'item-receive','Sitrus Berry')],scope).issues.length,1);
+ assert.equal(A.reconstruct([make(0,'switch'),item(1,'item-consume','Sitrus Berry'),item(1,'item-receive','Life Orb')],scope).issues.length,2);
+ assert.throws(()=>make(1,'item-consume',{value:'none',note:'reviewed'}));assert.throws(()=>make(1,'item-consume',{value:'Sitrus Berry'}));
+});
+test('ability identity is separate from suppression, restoration and replacement',()=>{
+ const action=(seconds,kind,value,extra={})=>make(seconds,kind,{value,note:'reviewed ability effect',...extra});
+ const rows=[make(0,'switch'),action(1,'ability-activate','Intimidate'),action(2,'ability-suppress','Intimidate'),action(3,'ability-restore','Intimidate'),action(4,'ability-replace','Levitate',{previousValue:'Intimidate'})];
+ const q=A.reconstruct(rows,scope);assert.equal(q.issues.length,0);assert.equal(q.snapshots[2].state.player.ability.value,'Intimidate');assert.equal(q.snapshots[2].state.player.abilitySuppression.value,'suppressed');assert.equal(q.snapshots[3].state.player.abilitySuppression.value,'not suppressed');assert.equal(q.state.player.ability.value,'Levitate');assert.equal(q.state.player.abilitySuppression.value,'unknown');
+ assert.equal(A.reconstruct([...rows.slice(0,3),action(3,'ability-activate','Intimidate')],scope).issues.length,1);
+ assert.equal(A.reconstruct([...rows.slice(0,2),action(3,'ability-replace','Levitate',{previousValue:'Blaze'})],scope).issues.length,1);
+ const switched=A.reconstruct([...rows,make(5,'switch',{label:'Dragonite'})],scope);assert.equal(switched.state.player.abilitySuppression,null);assert.equal(switched.state.player.lastAbilityEvent,null);
+});
