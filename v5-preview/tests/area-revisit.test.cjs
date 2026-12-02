@@ -13,3 +13,16 @@ test('encounter audit retains unmatched and ambiguous location groups without fu
  const routes=[route,{id:'kanto:north',region:'Kanto',name:'North'},{id:'hoenn:r',region:'Hoenn',name:'Route 1'}],species=[{id:1,locations:[{region_name:'Kanto',location_name:'Route 1',location_name_full:'North',type:'Grass'},{region_name:'Kanto',location_name:'Route 1',location_name_full:'South',type:'Surfing'},{region_name:'Kanto',location_name:'Route 10',type:'Grass'},{location_name:'Route 1'}]},{id:2,locations:[{region_name:'Kanto',location_name:'Route 10',type:'Grass'}]}];
  const q=L.areaEncounterAudit(routes,species);assert.deepEqual(q.counts,{matched:1,ambiguous:1,unmatched:1});assert.equal(q.invalid,1);assert.equal(q.rows.find(x=>x.status==='unmatched').species,2);assert.deepEqual(q.rows.find(x=>x.status==='ambiguous').candidates,['kanto:r','kanto:north']);assert.equal(L.areaEncounterAudit(routes,undefined).imported,false);
 });
+
+test('reviewed encounter link requires exact evidence and same region; ambiguous rows are not double counted',()=>{
+ const north={id:'kanto:north',region:'Kanto',name:'North',items:[],trainers:[]},other={id:'hoenn:r',region:'Hoenn',name:'Route 1',items:[],trainers:[]},routes=[route,north,other],species=[{id:7,name:'Squirtle',obtainable:true,locations:[{region_name:'Kanto',location_name:'Route 1',location_name_full:'North',type:'Surfing'}]}];
+ const audit=L.areaEncounterAudit(routes,species),key=audit.rows[0].key;assert.equal(L.encounterAssignments(routes,species).byKey.size,0);
+ assert.throws(()=>L.reviewedLocationLink(routes,audit,key,other.id,'Observed',true));assert.throws(()=>L.reviewedLocationLink(routes,audit,key,north.id,'',true));assert.throws(()=>L.reviewedLocationLink(routes,audit,key,north.id,'Observed',false));
+ const link=L.reviewedLocationLink(routes,audit,key,north.id,'Observed North area',true),a=L.encounterAssignments(routes,species,[link]);assert.equal(a.byKey.get(key),north.id);assert.equal(L.areaCollection(route,species,{},checks,A,a).pokemon.length,0);assert.equal(L.areaCollection(north,species,{},checks,A,a).pokemon[0].id,7);
+ const conflict=L.encounterAssignments(routes,species,[link,link]);assert.equal(conflict.byKey.size,0);assert.deepEqual(conflict.stale,[key]);assert.deepEqual(L.encounterAssignments(routes,[],[link]).stale,[key]);
+});
+test('revisit includes Pokémon-only areas, excludes non-obtainable entries from catch goals, and honors shared OT progress',()=>{
+ const r={id:'kanto:r2',region:'Kanto',name:'Route 2',items:[],trainers:[]},r2={...r,id:'kanto:r3',name:'Route 3'},s=[{id:1,name:'Example',obtainable:true,locations:[{region_name:'Kanto',location_name:'Route 2'},{region_name:'Kanto',location_name:'Route 3'}]},{id:2,name:'Unconfirmed',obtainable:false,locations:[{region_name:'Kanto',location_name:'Route 2'}]}];
+ const q=L.revisitAreas([r,r2],{},A,null,[],s,{});assert.equal(q.length,2);assert.equal(q[0].pokemonRemaining,1);assert.equal(q[0].pokemonReview,1);
+ const caught=L.revisitAreas([r,r2],{},A,null,[],s,{1:{ot:true}});assert.equal(caught.length,1);assert.equal(caught[0].id,r.id);assert.equal(caught[0].pokemonRemaining,0);
+});
