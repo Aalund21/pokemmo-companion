@@ -56,6 +56,41 @@ function timeline(rows,{width,step,minStable=2,minChange=3}={}){
  }
  flush();return {plateaus,changes,rejected,notice:'Candidate net HP-bar changes between sampled stable plateaus only. Not proof of an attack, healing, fainting, same opponent or settled animation. Unreadable frames break continuity. Review intermediate footage and extract exact endpoints manually.'};
 }
-return {measure,pair,videoPairTimes,scanTimes,timeline};
+// A small local appearance descriptor from a manually chosen stable identity region.
+function identitySignature(rgba){
+ if(!rgba||rgba.length!==32*16*4)throw Error('Expected 32 × 16 identity crop');
+ const out=[];let lo=255,hi=0;
+ for(let i=0;i<rgba.length;i+=4){if(rgba[i+3]!==255)throw Error('Identity crop is not opaque');const p=[rgba[i],rgba[i+1],rgba[i+2]];if(!rgb(p))throw Error('Invalid identity pixel');out.push(...p);const gray=Math.round((p[0]+p[1]+p[2])/3);lo=Math.min(lo,gray);hi=Math.max(hi,gray)}
+ if(hi-lo<24)throw Error('Identity crop has insufficient contrast; include the opponent name or a distinctive stable label');
+ return out;
+}
+function identityDistance(a,b){
+ if(!Array.isArray(a)||!Array.isArray(b)||a.length!==1536||b.length!==1536||[...a,...b].some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Invalid identity descriptor');
+ return a.reduce((n,x,i)=>n+Math.abs(x-b[i]),0)/(1536*255);
+}
+function identityTimeline(rows,{maxDistance=.065}={}){
+ if(!Array.isArray(rows)||rows.length>120||!Number.isFinite(maxDistance)||maxDistance<.005||maxDistance>.2)throw Error('Invalid identity timeline');
+ let anchor=null,previous=null,segment=0,unreadable=0,last=-1;const boundaries=[],samples=[];
+ for(const row of rows){
+  if(!Number.isFinite(row?.seconds)||row.seconds<0||row.seconds<=last)throw Error('Identity samples must be strictly increasing');last=row.seconds;
+  let signature=row.signature;
+  if(signature){try{identityDistance(signature,signature)}catch{signature=null}}
+  if(!signature){unreadable++;if(anchor){boundaries.push({seconds:row.seconds,reason:'identity region unreadable'});segment++}anchor=null;previous=null;samples.push({seconds:row.seconds,segment:null});continue}
+  if(anchor&&(identityDistance(anchor,signature)>maxDistance||identityDistance(previous,signature)>maxDistance)){segment++;boundaries.push({seconds:row.seconds,reason:'identity appearance changed'});anchor=null}
+  if(!anchor)anchor=signature;previous=signature;samples.push({seconds:row.seconds,segment});
+ }
+ return {samples,boundaries,unreadable,notice:'Appearance continuity only, not Pokémon identification. Similar names or sprites, identical species, animation, compression and missed switches can cause false matches or splits.'};
+}
+function guardedTimeline(rows,options){
+ const id=identityTimeline(rows,{maxDistance:options?.maxDistance??.065}),groups=[];let group=null;
+ for(let i=0;i<rows.length;i++){const segment=id.samples[i].segment;
+  if(segment===null){group=null;continue}
+  if(!group||group.segment!==segment){group={segment,rows:[]};groups.push(group)}
+  group.rows.push(rows[i]);
+ }
+ const reports=groups.map(g=>timeline(g.rows,options));
+ return {plateaus:reports.flatMap((r,i)=>r.plateaus.map(p=>({...p,identitySegment:groups[i].segment}))),changes:reports.flatMap((r,i)=>r.changes.map(c=>({...c,identitySegment:groups[i].segment,identityGuard:true}))),rejected:reports.reduce((n,r)=>n+r.rejected,0),identityUnreadable:id.unreadable,identityBoundaries:id.boundaries,notice:'HP changes are candidates within one sampled appearance segment. '+id.notice+' Manually verify opponent identity and all intermediate footage.'};
+}
+return {measure,pair,videoPairTimes,scanTimes,timeline,identitySignature,identityDistance,identityTimeline,guardedTimeline};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleBar;
