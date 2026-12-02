@@ -200,7 +200,7 @@ async function pokemonWorkflow(page){
  },values);
  await page.evaluate(()=>go('Workshop','Breeding'));
  const opt='form[data-optimize]';
- await submit(opt,{target:9999,generations:2,maxParents:24,selection:'diverse',budget:'',nature:'',brace:10,stone:5,gender:2,parent:1,finalGender:'',finalFee:2,useMarket:false,iv0:true,iv1:true});
+ await submit(opt,{target:9999,generations:2,maxParents:24,selection:'diverse',budget:'',nature:'',brace:10,stone:5,maleGender:2,femaleGender:2,bridgeGender:2,parent:1,finalGender:'',finalFee:2,useMarket:false,iv0:true,iv1:true});
  const optimizer=page.locator('[data-vdetails="v5optimizer"]');
  assert.ok((await optimizer.textContent()).includes('Plan 1'));
  assert.ok((await optimizer.textContent()).includes('Already owned'));
