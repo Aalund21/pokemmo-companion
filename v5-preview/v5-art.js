@@ -21,14 +21,16 @@ function itemMatch(item,reference){
  return hits.length===1&&itemPath(hits[0])?hits[0]:null;
 }
 
- function trainerSpecies(route,species,trainerId=''){
+ function trainerSpecies(route,species,trainerId='',starter=''){
  const norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase(),byName=new Map(),ids=new Set(),unknown=new Set(),unresolved=[];
  for(const p of species){const k=norm(p.name),a=byName.get(k)||[];a.push(p.id);byName.set(k,a)}
  const trainers=(route?.trainers||[]).filter(t=>!trainerId||t.id===trainerId);
  if(trainerId&&!trainers.length)throw Error('Trainer is not in this area');
- for(const t of trainers){const slots=t.team||[];for(const [i,s] of slots.entries()){if(!s.species){unresolved.push({trainer:t.id,slot:i+1});continue}const hits=byName.get(norm(s.species))||[];if(hits.length===1)ids.add(hits[0]);else unknown.add(s.species)}
- for(const v of t.teamVariants||[])for(const name of v.species||[]){const hits=byName.get(norm(name))||[];if(hits.length===1)ids.add(hits[0]);else if(name)unknown.add(name)}}
- return {ids:[...ids],unknown:[...unknown],unresolved,trainers:trainers.length};
+ for(const t of trainers){const variants=t.teamVariants||[],chosen=variants.find(v=>v.starter===starter);
+ if(starter&&variants.length&&!chosen)throw Error('Recorded starter is not supported for this trainer');
+ const teams=variants.length?(chosen?[chosen]:variants).map(v=>v.team||v.species.map((name,i)=>({species:name,level:t.team?.[i]?.level??null}))):[t.team||[]];
+ for(const team of teams)for(const [i,s] of team.entries()){if(!s.species){unresolved.push({trainer:t.id,slot:i+1});continue}const hits=byName.get(norm(s.species))||[];if(hits.length===1)ids.add(hits[0]);else unknown.add(s.species)}}
+ return {ids:[...ids],unknown:[...unknown],unresolved,trainers:trainers.length,starter:starter||null};
 }
 function sheetCells(width,height,columns=1,rows=1){
  if(![width,height,columns,rows].every(Number.isSafeInteger)||width<1||height<1||width*height>4000000||columns<1||rows<1||columns*rows>64||width%columns||height%rows)throw Error('Use an evenly divided sprite grid of up to 64 cells');
@@ -45,13 +47,13 @@ function sheetLayout(path,paths,width,height,columns,rows,confirmed){
  sheetCells(width,height,columns,rows);return {path,width,height,columns,rows,confirmed:true};
 }
 
-function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId=''}){
+function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId='',starter=''}){
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
  const push=(x)=>{if(!keys.has(x.path)||q&&!([x.label,x.path].join(' ').toLowerCase().includes(q)))return;const k=JSON.stringify([x.id,x.path]);if(!seen.has(k)){seen.add(k);out.push(x)}};
  if(kind==='npc'){for(const t of route?.trainers||[]){const m=npcLinks[JSON.stringify([route.id,t.id])];if(m?.verification==='Manually selected appearance only'&&npcSpritePaths([m.path]).length)push({id:t.id,label:t.name,path:m.path,evidence:'Reviewed appearance; shared sprite possible'})}}
  else if(kind==='item'){for(const i of route?.items||[]){const x=itemMatch(i,items);if(x)push({id:x.id,label:x.name,path:itemPath(x),evidence:'Exact item icon ID'})}}
- else {if(kind==='catalog-pokemon'&&!q)throw Error('Enter a species name or sprite filename to search the full catalog');const ids=new Set(kind==='catalog-pokemon'?species.map(x=>x.id):kind==='trainer-pokemon'?trainerSpecies(route,species,trainerId).ids:localPokemon.filter(x=>x.id!==null).map(x=>x.id)),idx=index(paths);for(const p of species.filter(x=>ids.has(x.id))){for(const path of idx.get(p.id)||[])push({id:p.id,label:p.name,path,evidence:'Filename species candidate; variant unconfirmed'});for(const m of Object.values(artLinks)){if(m?.speciesId===p.id&&m.verification==='Manually selected'&&(idx.get(p.id)||[]).includes(m.path))push({id:p.id,label:p.name,path:m.path,evidence:'Reviewed form artwork'})}}}
+ else {if(kind==='catalog-pokemon'&&!q)throw Error('Enter a species name or sprite filename to search the full catalog');const ids=new Set(kind==='catalog-pokemon'?species.map(x=>x.id):kind==='trainer-pokemon'?trainerSpecies(route,species,trainerId,starter).ids:localPokemon.filter(x=>x.id!==null).map(x=>x.id)),idx=index(paths);for(const p of species.filter(x=>ids.has(x.id))){for(const path of idx.get(p.id)||[])push({id:p.id,label:p.name,path,evidence:'Filename species candidate; variant unconfirmed'});for(const m of Object.values(artLinks)){if(m?.speciesId===p.id&&m.verification==='Manually selected'&&(idx.get(p.id)||[]).includes(m.path))push({id:p.id,label:p.name,path:m.path,evidence:'Reviewed form artwork'})}}}
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
