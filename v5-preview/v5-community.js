@@ -37,9 +37,10 @@ function event(input){
  if(!c||!size||!token(input.id)||!integer(input.version,1,1000000)||!['week','month','season','all'].includes(input.period)||!integer(input.start,1)||input.end!==null&&(!integer(input.end,1)||input.end<=input.start)||((input.period==='all')!==(input.end===null)))throw Error('Invalid versioned competition');
  if(!periodsFor(input.kind).includes(input.period))throw Error('Unsupported period for this competition');
  if(c.target&&!integer(input.speciesId,1,649))throw Error('Select a reviewed eligible species before opening event');
- if(input.nature!=null&&(!label(input.nature,30)||c.metric!=='iv'))throw Error('Invalid nature requirement');
+ if(input.nature!=null&&(!natures.includes(input.nature)||!c.target&&c.metric!=='iv'))throw Error('Invalid nature requirement');
+ if(input.gender!=null&&(!c.target||!['male','female','genderless'].includes(input.gender)))throw Error('Invalid gender requirement');
  if(input.kind==='playthrough'&&(!label(input.rulesKey,2000)||input.division!=='solo'))throw Error('Ranked playthrough needs exact solo ruleset');
- return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,rulesKey:input.kind==='playthrough'?input.rulesKey:null};
+ return {id:input.id,version:input.version,kind:input.kind,division:input.division,period:input.period,start:input.start,end:input.end,speciesId:c.target?input.speciesId:null,nature:input.nature??null,gender:input.gender??null,rulesKey:input.kind==='playthrough'?input.rulesKey:null};
 }
 
 // A future event organizer supplies a precommitted seed and reviewed eligible pool.
@@ -64,6 +65,7 @@ function registration(e,input,existing=[],now=Date.now()){
 function scoreValue(e,input){
  const c=catalog[e.kind];
  if(c.target&&input.speciesId!==e.speciesId)throw Error('Wrong target species');
+ if(e.gender!==null&&input.gender!==e.gender||e.nature!==null&&input.nature!==e.nature)throw Error('Target gender or nature does not match');
  if(c.metric==='iv'){
  if(!Array.isArray(input.ivs)||input.ivs.length!==6||!input.ivs.every(x=>integer(x,0,31))||e.nature!==null&&input.nature!==e.nature)throw Error('Exact six IVs and eligible nature required');
  return input.ivs.reduce((a,b)=>a+b,0);
@@ -85,14 +87,14 @@ function candidate(e,entry,input,existing=[],now=Date.now()){
  if(e.kind==='alpha-discovery'&&!token(input.spawnKey))throw Error('Unique spawn identity required');
  if(existing.some(x=>x.eventId===e.id&&x.version===e.version&&(x.id===input.id||x.evidenceKey===input.evidenceKey)))throw Error('Duplicate candidate or evidence');
  const value=scoreValue(e,input);
- return {id:input.id,eventId:e.id,version:e.version,entryId:entry.entryId,member:input.member,rosterSize:entry.members.length,achievedAt:input.achievedAt,evidenceKey:input.evidenceKey,spawnKey:e.kind==='alpha-discovery'?input.spawnKey:null,speciesId:e.kind==='dex'?input.speciesId:catalog[e.kind].target?e.speciesId:null,value,state:'pending',submittedAt:now};
+ return {id:input.id,eventId:e.id,version:e.version,entryId:entry.entryId,member:input.member,rosterSize:entry.members.length,achievedAt:input.achievedAt,evidenceKey:input.evidenceKey,spawnKey:e.kind==='alpha-discovery'?input.spawnKey:null,speciesId:e.kind==='dex'?input.speciesId:catalog[e.kind].target?e.speciesId:null,gender:input.gender??null,nature:input.nature??null,value,state:'pending',submittedAt:now};
 }
 // Pure ranking calculator for independently verified, server-supplied fixtures.
 // Never promote local candidates or interpret a client flag as proof.
 function rankVerified(e,entries,accepted,rosterSize){
  e=event(e);const c=catalog[e.kind],seen=new Set(),spawns=new Set(),speciesSeen=new Set(),groups=new Map();
  const validEntries=new Map(entries.filter(x=>x.eventId===e.id&&x.version===e.version&&x.members.length===rosterSize&&x.status==='verified').map(x=>[x.entryId,x]));
- const rows=accepted.filter(x=>x.eventId===e.id&&x.version===e.version&&x.state==='verified'&&validEntries.has(x.entryId)&&validEntries.get(x.entryId).members.includes(x.member)&&x.rosterSize===rosterSize&&integer(x.achievedAt,e.start,e.end===null?Number.MAX_SAFE_INTEGER:e.end-1)&&x.achievedAt>=validEntries.get(x.entryId).joinedAt&&token(x.evidenceKey)&&integer(x.value,c.metric==='money'&&e.kind==='profit'?-1e12:0,c.metric==='iv'?186:Number.MAX_SAFE_INTEGER)&&(!catalog[e.kind].target||x.speciesId===e.speciesId)).sort((a,b)=>a.achievedAt-b.achievedAt||a.id.localeCompare(b.id));
+ const rows=accepted.filter(x=>x.eventId===e.id&&x.version===e.version&&x.state==='verified'&&validEntries.has(x.entryId)&&validEntries.get(x.entryId).members.includes(x.member)&&x.rosterSize===rosterSize&&integer(x.achievedAt,e.start,e.end===null?Number.MAX_SAFE_INTEGER:e.end-1)&&x.achievedAt>=validEntries.get(x.entryId).joinedAt&&token(x.evidenceKey)&&integer(x.value,c.metric==='money'&&e.kind==='profit'?-1e12:0,c.metric==='iv'?186:Number.MAX_SAFE_INTEGER)&&(!catalog[e.kind].target||x.speciesId===e.speciesId)&&(e.gender===null||x.gender===e.gender)&&(e.nature===null||x.nature===e.nature)).sort((a,b)=>a.achievedAt-b.achievedAt||a.id.localeCompare(b.id));
  for(const x of rows){
  if(e.kind==='dex'&&(!integer(x.speciesId,1,649)||x.value!==1||speciesSeen.has(JSON.stringify([x.entryId,x.speciesId]))))continue;
  if(seen.has(x.evidenceKey)||e.kind==='alpha-discovery'&&(!token(x.spawnKey)||spawns.has(x.spawnKey)))continue;
@@ -138,7 +140,7 @@ function reportCandidate(input,history=[],now=Date.now()){
 // Permanent individual career totals are distinct from event scores. The same
 // independently verified action may appear in several seasons, but only once
 // in the career ledger for that metric. Never sum published event rankings.
-const careerKinds=['profit','sales','spending','shiny','alpha-discovery','alpha-catch','alpha-best','encounters','rematches','farming','dex','corrections'];
+const careerKinds=['profit','sales','spending','target','target-best','breeding','shiny','alpha-discovery','alpha-catch','alpha-best','encounters','rematches','farming','dex','corrections'];
 function periodsFor(kind){
  const c=catalog[kind];if(!c)throw Error('Unknown competition');
  return kind==='dex'?['month','season','all']:kind==='playthrough'?['week','month','all']:[...new Set(['week','month',...(careerKinds.includes(kind)?['all']:[])])];
@@ -228,5 +230,58 @@ function showcaseDetails(input){
  return {level:optionalInt(input.level,1,100),gender:clean(input.gender,30),ability:clean(input.ability,80),heldItem:clean(input.heldItem,80),ball:clean(input.ball,80),form:clean(input.form,80),metLocation:clean(input.metLocation,100),stats:stats?.slice()??null,evs:evs?.slice()??null,moves:list(input.moves,4),ribbons:list(input.ribbons,100)};
 }
 
-return {catalog,divisions,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,checkRules,reportCandidate};
+
+// Source-reviewed opportunities only. "available at reset" is an explicit
+// evidence property, not inferred from species existence or an old dex table.
+const WEEK=604800000;
+function availableOpportunity(row,start,end,kind){
+ if(!row||row.confirmed!==true||row.eligible!==true||!integer(row.speciesId,1,649)||!label(row.source,240)||!integer(row.availableFrom,1)||!integer(row.availableUntil,1)||row.availableFrom>=row.availableUntil||row.availableFrom>=end||row.availableUntil<=start)return false;
+ if(kind==='breeding'&&row.breedable!==true)return false;
+ if(kind==='reset' || kind==='breeding')return row.availableFrom<=start&&row.availableUntil>=end&&row.unconditional===true;
+ return true;
+}
+function eligibleDexPool(rows,start,end){
+ at(start);at(end);if(end<=start)throw Error('Invalid collection window');
+ return [...new Set(rows.filter(r=>availableOpportunity(r,start,end,'dex')&&r.directCatch===true).map(r=>r.speciesId))].sort((a,b)=>a-b);
+}
+function seededIndex(seed,salt,length){
+ let h=(seed^salt)>>>0;h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return (h>>>0)%length;
+}
+function rotationTarget(rows,history,{seed,start,end,kind='hunt',cooldownWeeks=12}){
+ at(start);at(end);
+ if(end<=start||!integer(seed,0,0xffffffff)||!['hunt','breeding'].includes(kind)||!integer(cooldownWeeks,1,52))throw Error('Invalid target rotation');
+ // A selection exactly 12 weekly boundaries ago is eligible in week 13.
+ const recent=new Set(history.filter(x=>x.kind===kind&&integer(x.start,start-cooldownWeeks*WEEK+1,start-1)).map(x=>x.speciesId));
+ const groups=new Map();
+ for(const r of rows){
+ if(!availableOpportunity(r,start,end,kind==='breeding'?'breeding':'reset')||kind==='hunt'&&r.directCatch!==true||recent.has(r.speciesId)||!Array.isArray(r.genders)||!r.genders.length||r.genders.some(g=>!['male','female','genderless'].includes(g))||!Array.isArray(r.natures)||!r.natures.length||r.natures.some(n=>!natures.includes(n)))continue;
+ const a=groups.get(r.speciesId)||[];a.push(r);groups.set(r.speciesId,a);
+ }
+ const ids=[...groups.keys()].sort((a,b)=>a-b);
+ if(!ids.length)return {state:'paused',reason:'No verified immediately available target outside cooldown',speciesId:null,pool:[]};
+ const speciesId=ids[seededIndex(seed,0,ids.length)],options=groups.get(speciesId).slice().sort((a,b)=>JSON.stringify([a.source,a.genders.slice().sort(),a.natures.slice().sort()]).localeCompare(JSON.stringify([b.source,b.genders.slice().sort(),b.natures.slice().sort()])));
+ const r=options[seededIndex(seed,101,options.length)],g=[...new Set(r.genders)].sort(),n=[...new Set(r.natures)].sort();
+ return {state:'selected',kind,start,end,seed,speciesId,gender:g.length===1&&g[0]==='genderless'?null:g[seededIndex(seed,17,g.length)],nature:n[seededIndex(seed,29,n.length)],source:r.source,pool:ids};
+}
+const longRunRotation=['full-completion','catch-everything','shinylocke','collector','battle-everyone','nuzlocke'];
+function storySchedule(now){
+ at(now);const w=windowFor('month',now),d=new Date(now),index=((d.getUTCFullYear()*12+d.getUTCMonth())%longRunRotation.length+longRunRotation.length)%longRunRotation.length;
+ return {permanent:'speedrun',active:longRunRotation[index],start:w.start,end:w.end,next:longRunRotation[(index+1)%longRunRotation.length],nextStart:w.end};
+}
+// Master Ball applause is social, never an item, currency, score or trade.
+// This pure model is for a trusted service after authentication; local preview
+// cannot create real votes. One reaction per viewer and public showcase card.
+function toggleReaction(rows,input,now=Date.now()){
+ at(now);
+ if(!token(input.viewer)||!token(input.owner)||!token(input.card)||input.viewer===input.owner||input.visible!==true||input.authenticated!==true)throw Error('Eligible authenticated viewer and visible card required');
+ const key=JSON.stringify([input.viewer,input.owner,input.card]),old=rows.find(r=>r.key===key);
+ if(old)return rows.filter(r=>r.key!==key);
+ if(rows.filter(r=>r.viewer===input.viewer&&r.at>now-3600000).length>=30)throw Error('Reaction limit reached');
+ return [...rows,{key,viewer:input.viewer,owner:input.owner,card:input.card,at:now}];
+}
+function reactionCount(rows,owner,card){
+ return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner).map(r=>r.viewer)).size;
+}
+
+return {catalog,divisions,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,checkRules,reportCandidate};
 });
