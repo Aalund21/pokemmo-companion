@@ -194,3 +194,14 @@ test('manual league checkpoints preserve unknown and zero observations and rejec
  const next=A.leagueCheckpoint(won,lock,context,values);assert.equal(A.leagueCheckpointHistory(history,next).length,2);
  let many=[];for(let i=0;i<30;i++){const a={...attempt,restarts:i},l={...lock,restarts:i};many=A.leagueCheckpointHistory(many,A.leagueCheckpoint(a,l,context,values))}assert.equal(many.length,24);assert.equal(many[0].restarts,6);
 });
+
+test('league held-item review uses actual moves, saved goals, and distinct equipment quantities',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,types:['WATER'],abilities:[]}],moves=[{id:1,name:'Hit',skill_damage_type:'Physical',base_power:60}],items=[{id:1,name:'Choice Band'},{id:2,name:'Expert Belt'},{id:3,name:'Leftovers'}];
+ const records=[{object_id:'a',species_id:1,held_item_name:'Choice Band',moves:[{move_id:1}]},{object_id:'b',species_id:1,held_item_name:'',moves:[{move_id:1}]},{object_id:'c',species_id:1,moves:[{move_id:1}]}],members=records.map((p,i)=>({id:p.object_id,name:'Mon '+i,level:50})),team={members,battles:[{rows:[{options:[{id:'a',move:{type:2}}]},{options:[{id:'b',move:{type:1}}]}]}]},goals=[{objectId:'b',speciesId:1,heldItem:'Leftovers'}];
+ const q=A.leagueHeldReview(team,records,species,moves,items,goals,P,{selected:{a:1,b:1,c:1}});
+ assert.equal(q.rows[0].equipped,true);assert.equal(q.rows[0].primary,1);assert.equal(q.rows[0].superEffective,1);assert.equal(q.rows[1].candidates.some(x=>x.name==='Leftovers'),true);
+ assert.deepEqual(q.targets,[{id:1,name:'Choice Band',needed:1,unknown:1,individuals:['b','c']}]);
+ assert.equal(A.leagueHeldReview(team,records,species,moves,items,goals,P,{startStage:1}).rows[0].primary,0);
+ assert.throws(()=>A.leagueHeldReview(team,records,species,moves,items,goals,P,{selected:{b:99}}));
+ assert.throws(()=>A.leagueHeldReview(team,records,species,moves,items,goals,P,{startStage:2}));
+});
