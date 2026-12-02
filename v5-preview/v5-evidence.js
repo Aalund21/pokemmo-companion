@@ -437,5 +437,33 @@ function reviewItemCheckpoint(event,input,routes,checks,assignments,tools){
  return {checks:next,assignments:[...assignments,{event:event.key,key:x.key}]};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint};
+
+// A log message never establishes which of several identical crops was watered.
+// Existing whole-bed care batches only; partial plot care remains in its own tracker.
+function logFarmCandidates(candidate,batches,catalog){
+ if(!candidate||!['water','harvest'].includes(candidate.kind)||!safeLabel(candidate.name))return [];
+ const name=labelKey(candidate.name);
+ return (batches||[]).filter(b=>{
+ const berry=(catalog||[]).filter(x=>labelKey(x.name)===labelKey(b.name));
+ return !b.done&&typeof b.id==='string'&&safeLabel(b.location,120)&&berry.length===1&&
+ (name===labelKey(b.name)||name===labelKey(b.name+' Berry')||name===labelKey(b.name+' Berries')||
+ candidate.kind==='water'&&name===labelKey(b.location));
+ }).map(b=>({id:b.id,name:b.name,location:b.location,plots:b.plots,start:b.start}));
+}
+function reviewFarmLog(candidate,input,batches,history,applied,catalog,personal,now=Date.now()){
+ if(input.confirmed!==true||!candidate||!['water','harvest'].includes(candidate.kind))throw Error('Confirm the actual action for the entire existing bed');
+ const at=Date.parse(input.at);
+ if(!Number.isFinite(at)||at<=0||at>now)throw Error('Enter actual action time');
+ const key=JSON.stringify([candidate.kind,labelKey(candidate.name),at,candidate.qty??null]);
+ if(applied.some(x=>x.key===key))throw Error('This reviewed log action was already assigned');
+ if(applied.length>=2000)throw Error('Log farm review limit reached');
+ const hits=logFarmCandidates(candidate,batches,catalog).filter(x=>x.id===input.batchId);
+ if(hits.length!==1)throw Error('Choose the exact matching existing bed');
+ if(candidate.kind==='harvest'&&(!Number.isSafeInteger(candidate.qty)||candidate.qty<1||gtlInteger(input.quantity)!==candidate.qty))throw Error('Harvest quantity must match the reviewed message');
+ const q=personal.farm(batches,history,catalog,{confirmed:true,kind:candidate.kind,id:input.batchId,at,checkHours:input.checkHours,quantity:input.quantity},now);
+ if(!q.applied)throw Error('This bed action is already recorded');
+ return {...q,appliedEvents:[...applied,{key,batchId:input.batchId,kind:candidate.kind,at,qty:candidate.qty??null,source:'reviewed-local-log'}]};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog};
 });
