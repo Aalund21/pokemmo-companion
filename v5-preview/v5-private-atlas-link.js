@@ -93,7 +93,7 @@ function cropPlan(binding,map,T){
  const width=c.cols*c.size,height=c.rows*c.size;
  if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||c.x<0||c.y<0||c.x+width>map.width||c.y+height>map.height||c.size<2)throw Error('Invalid crop bounds');
  T.create(c.cols,c.rows);
- const bounds=[c.x,c.y,width,height],key=JSON.stringify([p.sha256,...bounds,c.cols,c.rows,c.size]);
+ const bounds=[c.x,c.y,width,height],key=JSON.stringify([sourceKey(p),p.sha256,...bounds,c.cols,c.rows,c.size]);
  return {key,bounds,cols:c.cols,rows:c.rows,size:c.size,width,height};
 }
 function cropRecord(binding,map,preview,input,blob,T){
@@ -104,7 +104,7 @@ function cropRecord(binding,map,preview,input,blob,T){
 }
 function croppedPanel(data,map){
  const z=map.privateCrop;if(!z||!data?.panels)return null;
- const found=data.panels.filter(p=>p.sha256===z.sourceSha&&p.region===map.region&&p.area===map.title&&p.grid&&JSON.stringify([p.sha256,p.grid.x,p.grid.y,p.grid.cols*p.grid.size,p.grid.rows*p.grid.size,p.grid.cols,p.grid.rows,p.grid.size])===z.key);
+ const found=data.panels.filter(p=>p.sha256===z.sourceSha&&p.region===map.region&&p.area===map.title&&p.grid&&JSON.stringify([sourceKey(p),p.sha256,p.grid.x,p.grid.y,p.grid.cols*p.grid.size,p.grid.rows*p.grid.size,p.grid.cols,p.grid.rows,p.grid.size])===z.key);
  if(found.length!==1)return null;
  const p=found[0],g=p.grid,[x,y,w,h]=z.bounds;
  if(JSON.stringify(z.bounds)!==JSON.stringify([g.x,g.y,g.cols*g.size,g.rows*g.size])||map.width!==w||map.height!==h||z.cols!==g.cols||z.rows!==g.rows||z.size!==g.size)return null;
