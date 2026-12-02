@@ -43,6 +43,33 @@ function diff(old,next){
   const before=index(old),after=index(next);for(const id of new Set([...before.keys(),...after.keys()])){const a=before.get(id),b=after.get(id);if(!a||!b){changes.push({kind,id,name:(a||b).name??null,change:a?'removed':'added',fields:[]});continue}const changed=keys.filter(k=>JSON.stringify(canonical(a[k]))!==JSON.stringify(canonical(b[k]))||Object.hasOwn(a,k)!==Object.hasOwn(b,k));if(changed.length)changes.push({kind,id,name:b.name??a.name??null,change:'modified',fields:changed})}}
  return {before:old.version,after:next.version,changes,notice:'Selected official export fields only; absence of differences does not prove game mechanics unchanged. Array reordering may be reported. No reference or player data automatically overwritten.'};
 }
+// Conservative impact routing for official reference changes; review suggestions, never rule overrides.
+function referenceImpact(report){
+ if(!Array.isArray(report?.changes)||report.changes.length>150000)throw Error('Invalid comparison report');
+ const groups=new Map(),include=(area,row)=>{const g=groups.get(area)||[];g.push(row);groups.set(area,g)};
+ for(const row of report.changes){
+  if(!Object.hasOwn(fields,row.kind)||!Number.isInteger(row.id)||!['added','removed','modified'].includes(row.change)||!Array.isArray(row.fields))throw Error('Invalid reference change');
+  const changed=row.change==='modified'?row.fields:fields[row.kind],hit=new Set(),has=(...keys)=>keys.some(k=>changed.includes(k));
+  if(row.kind==='moves'){hit.add('combat');if(has('name','type','skill_damage_type'))hit.add('species')}
+  if(row.kind==='species'){
+   hit.add('species');
+   if(has('stats','types','abilities','moves','forms','name'))hit.add('combat');
+   if(has('locations','obtainable','forms','yields'))hit.add('encounters');
+   if(has('held_items','evolutions'))hit.add('economy');
+  }
+  if(row.kind==='items'){hit.add('economy');if(has('name','desc')){hit.add('combat');hit.add('farming');hit.add('story');hit.add('timers')}}
+  for(const area of hit)include(area,row);
+ }
+ return [...groups.entries()].map(([category,rows])=>({category,count:rows.length,examples:rows.slice(0,5).map(x=>x.kind+' #'+x.id+' '+(x.name||'')+' '+x.change+(x.fields.length?' ('+x.fields.join(', ')+')':''))}));
+}
+function queueReferenceImpact(state,report,{source,date}={}){
+ const version=clean(report?.after),before=clean(report?.before),impacts=referenceImpact(report);let next=state,added=0;
+ for(const g of impacts){const summary=('Reference export comparison '+before+' → '+version+' · '+g.count+' potentially affected records in '+areas[g.category].label+'; '+g.examples.join('; ')+'. Review full private diff before changing rules.').slice(0,2000);
+  if((next?.patches||[]).some(x=>x.version===version&&x.source===source&&x.category===g.category&&x.summary===summary))continue;
+  next=addPatch(next,{version,source,date,category:g.category,summary});added++;
+ }
+ return {state:next,added,impacts};
+}
 // Reviewed public changelog text snapshots. No polling, network requests, or executable content.
 function postIdentity(source){
  if(!official(source))throw Error('Use an official forum topic or post URL');
@@ -144,6 +171,6 @@ const initialChanges=[
   }
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
-return {areas,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
+return {areas,referenceImpact,queueReferenceImpact,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5PatchReview;
