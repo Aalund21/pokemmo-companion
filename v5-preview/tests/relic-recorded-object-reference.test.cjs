@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-atlas.js'),route=require('../routes/unova-relic-castle.json');
+test('supplemental pickups match existing item reference on exact floor without changing progress',()=>{
+ const before=JSON.stringify(route),rows=A.relicRecordedObjectReferences(route),by=new Map(rows.map(r=>[r.observationId,r]));assert.equal(by.get('rc-c-revive').items[0].itemId,'revive-4');assert.equal(by.get('rc-c-hyper').items[0].itemId,'hyper-potion-6');assert.equal(by.get('rc-d-fire-spin').items[0].itemId,'tm-fire-spin-7');assert.ok(rows.every(r=>!r.locationVerified&&!r.profileCompleted&&!r.routeEnabled));assert.equal(JSON.stringify(route),before);
+});
+test('fossil alternatives preserve exclusivity and distinguish the observed choice',()=>{
+ const r=A.relicRecordedObjectReferences(route).find(x=>x.observationId==='rc-c-fossil');assert.deepEqual(r.items.map(i=>[i.itemId,i.observedAcquisition,i.choiceGroup]),[['cover-fossil-1',false,'relic-fossil'],['plume-fossil-2',true,'relic-fossil']]);const wrong={...route,items:route.items.map(i=>i.id==='plume-fossil-2'?{...i,choiceGroup:'wrong'}:i)};assert.ok(A.relicRecordedObjectReferences(wrong).find(x=>x.observationId==='rc-c-fossil').items.every(i=>!i.itemId));
+});
+test('duplicate same-floor item references remain ambiguous and battles never assign an individual trainer',()=>{
+ const copy={...route,items:[...route.items,{...route.items.find(i=>i.id==='revive-4'),id:'another-revive'}]};const rows=A.relicRecordedObjectReferences(copy);assert.equal(rows.find(x=>x.observationId==='rc-c-revive').items[0].status,'Ambiguous item reference');for(const r of rows.filter(x=>x.observationId.includes('grunt'))){assert.equal(r.trainerCandidates.length,2);assert.equal(r.trainerIdentityVerified,false)}assert.deepEqual(A.relicRecordedObjectReferences({id:'other',items:[]}),[]);
+});
