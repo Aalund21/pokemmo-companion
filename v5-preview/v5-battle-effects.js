@@ -8,9 +8,10 @@ const itemKinds=['item',...itemActions],abilityKinds=['ability',...abilityAction
 function scope(x){const recordingRef=norm(x?.recordingRef),gameVersion=norm(x?.gameVersion);if(!recordingRef||recordingRef.length>100||!gameVersion||gameVersion.length>160)throw Error('Enter exact recording reference and game version');return {recordingRef,gameVersion}}
 function event(x){
  const w=scope(x),{seconds,turn,side,kind}=x,label=norm(x.label),note=norm(x.note);
- if(x.confirmed!==true||!Number.isFinite(seconds)||seconds<0||turn!==null&&turn!==undefined&&(!Number.isInteger(turn)||turn<1||turn>999)||![...sides,'field','all'].includes(side)||!['switch','status','ability','item','effect','weather','gap',...itemActions,...abilityActions].includes(kind)||label.length>100||note.length>500)throw Error('Confirm valid event, side, timestamp and evidence');
+ if(x.confirmed!==true||!Number.isFinite(seconds)||seconds<0||turn!==null&&turn!==undefined&&(!Number.isInteger(turn)||turn<1||turn>999)||![...sides,'field','all'].includes(side)||!['switch','status','ability','item','effect','weather','gap','turn',...itemActions,...abilityActions].includes(kind)||label.length>100||note.length>500)throw Error('Confirm valid event, side, timestamp and evidence');
  const r={...w,seconds,turn:turn??null,side,kind,label:label||null,note,method:'Manually reviewed battle effect'};
  if(kind==='gap')return r;
+ if(kind==='turn'){if(side!=='field'||r.turn===null||!note)throw Error('Record a reviewed field turn number and evidence note');return r}
  if(kind==='weather'){if(side!=='field'||!['unknown',...weather].includes(x.value))throw Error('Choose field weather or unknown');r.value=x.value}
  else if(kind==='effect'){
   if(!(side==='field'?fieldEffects:sides.includes(side)?sideEffects:[]).includes(x.effect)||!choices.includes(x.value))throw Error('Choose valid field or side effect state');
@@ -21,10 +22,29 @@ function event(x){
   if(kind==='ability'||kind==='item'){const v=norm(x.value);if(!v||v.length>120)throw Error('Enter observed name, none (item only) or unknown');if(kind==='ability'&&v.toLowerCase()==='none')throw Error('Use unknown for unconfirmed ability');r.value=v}
   if(itemActions.includes(kind)||abilityActions.includes(kind)){const v=named(x.value);if(!v||!note)throw Error('Enter the exact observed item or ability and an evidence note');r.value=v;if(kind==='ability-replace'){const old=named(x.previousValue);if(!old||equal(old,v))throw Error('Identify distinct previous and replacement abilities');r.previousValue=old}}
  }
+ if(kind==='effect'||kind==='weather'){
+  const mode=x.durationMode??'unknown';if(!['unknown','set','extend'].includes(mode))throw Error('Invalid duration review mode');
+  if(mode!=='unknown'){
+   if(r.turn===null||!Number.isInteger(x.firstInactiveTurn)||x.firstInactiveTurn<=r.turn||x.firstInactiveTurn>1000||!note||!(kind==='effect'?r.value==='active':!['none','unknown','other'].includes(r.value)))throw Error('Duration needs active effect, reviewed turn, later first inactive turn and evidence note');
+   r.durationMode=mode;r.firstInactiveTurn=x.firstInactiveTurn;
+  }
+ }
  return r;
 }
 const unknownEffects=keys=>Object.fromEntries(keys.map(k=>[k,{value:'unknown',observedAt:null,observedTurn:null}]));
 const value=(v,e)=>({value:v,observedAt:e.seconds,observedTurn:e.turn});
+function durationStatus(record,turn){
+ if(!record||!Number.isInteger(record.firstInactiveTurn)||!Number.isInteger(turn))return null;
+ return {firstInactiveTurn:record.firstInactiveTurn,turnsUntilExpectedInactive:Math.max(0,record.firstInactiveTurn-turn),overdue:turn>=record.firstInactiveTurn,source:record.durationSource};
+}
+function timedValue(prior,e){
+ const r=value(e.value,e);
+ if(e.durationMode==='extend'){
+  if(!prior||prior.value!==e.value||!Number.isInteger(prior.firstInactiveTurn)||e.turn>=prior.firstInactiveTurn||e.firstInactiveTurn<=prior.firstInactiveTurn)throw Error('Extension requires matching active effect and a later reviewed expiry before original deadline');
+ }
+ if(e.durationMode==='set'||e.durationMode==='extend'){r.firstInactiveTurn=e.firstInactiveTurn;r.durationSource=e.note;r.durationMode=e.durationMode}
+ return r;
+}
 const blankMon=()=>({label:null,status:null,ability:null,item:null,abilitySuppression:null,lastAbilityEvent:null,lastItemEvent:null});
 function reconstruct(events,input){
  const w=scope(input);if(!Array.isArray(events)||events.length>500)throw Error('Invalid effect history');
@@ -39,8 +59,9 @@ function reconstruct(events,input){
    e=event({...raw,confirmed:true});if(ambiguous.has(raw))throw Error('Switch, gap or item/ability transition shares an ambiguous timestamp; review event order');const key=JSON.stringify([e.seconds,e.side,e.kind,e.effect??null]);if(seen.has(key))throw Error('Duplicate event slot; ordering unresolved');seen.add(key);
    if(e.turn!==null&&lastTurn!==null&&e.turn<lastTurn)throw Error('Reviewed turn numbers decrease');if(e.turn!==null)lastTurn=e.turn;
    if(e.kind==='gap')invalidate(e.side);
-   else if(e.kind==='weather')state.weather=value(e.value,e);
-   else if(e.kind==='effect'){const target=e.side==='field'?state.fieldEffects:state.sideEffects[e.side];target[e.effect]=value(e.value,e)}
+   else if(e.kind==='turn'){/* Explicit clock checkpoint, no state mutation. */}
+   else if(e.kind==='weather')state.weather=timedValue(state.weather,e);
+   else if(e.kind==='effect'){const target=e.side==='field'?state.fieldEffects:state.sideEffects[e.side];target[e.effect]=timedValue(target[e.effect],e)}
    else if(e.kind==='switch'){state[e.side]={...blankMon(),label:e.label}}
    else{
     const mon=state[e.side];if(mon.label!==e.label)throw Error('Active Pokémon identity not established; record switch or identity checkpoint');
@@ -65,9 +86,10 @@ function reconstruct(events,input){
   }catch(err){error=err.message;invalidate(raw.side);issues.push({seconds:raw.seconds,side:raw.side,reason:error})}
   snapshots.push({seconds:raw.seconds,side:raw.side,kind:raw.kind,error,state:JSON.parse(JSON.stringify(state))});
  }
- return {scope:w,until:until===Infinity?null:until,lastTurn,state,snapshots,issues,notice:'Last reviewed observations, not guaranteed currently active effects. No automatic expiry or duration inference; explicit item consumption/removal records no held item, and suppression is tracked separately from ability identity. Switches clear individual evidence but retain side/field effects. Record observed expiry, gaps and changes; no effects are applied to damage predictions.'};
+ const timing=[{label:'weather',record:state.weather},...sides.flatMap(side=>sideEffects.map(k=>({label:side+' '+k,record:state.sideEffects[side][k]}))),...fieldEffects.map(k=>({label:k,record:state.fieldEffects[k]}))].flatMap(x=>{const d=durationStatus(x.record,lastTurn);return d?[{label:x.label,...d}]:[]});
+ return {scope:w,until:until===Infinity?null:until,lastTurn,state,snapshots,issues,timing,notice:'Last reviewed observations, not guaranteed currently active effects. Reviewed expected expiry turns are conditional; overdue effects remain last-observed until reviewed, never automatically inactive; explicit item consumption/removal records no held item, and suppression is tracked separately from ability identity. Switches clear individual evidence but retain side/field effects. Record observed expiry, gaps and changes; no effects are applied to damage predictions.'};
 }
 function elapsed(record,turn){if(!record||record.observedTurn===null||!Number.isInteger(turn)||turn<record.observedTurn)return null;return turn-record.observedTurn}
-return {sides,statuses,weather,effects,sideEffects,fieldEffects,scope,event,reconstruct,elapsed};
+return {sides,statuses,weather,effects,sideEffects,fieldEffects,scope,event,reconstruct,elapsed,durationStatus};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleEffects;
