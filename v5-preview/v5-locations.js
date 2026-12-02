@@ -5,12 +5,29 @@ const V5Locations=(function locations(){
  function encounters(idx,key,{method='',query='',season='',horde='all'}={}){return (idx.places.get(key)||[]).filter(x=>(!method||x.record.type===method)&&(!query||norm(x.species.name).includes(norm(query)))&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));}
  function routeProgress(route,checks){const count=(kind)=>{const a=route[kind]||[];return {total:a.length,done:a.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true).length}};return {items:count('items'),trainers:count('trainers')}}
  function checkKey(route,kind,id){if(!['items','trainers'].includes(kind)||!(route[kind]||[]).some(x=>x.id===id))throw Error('Unknown route checkpoint');return JSON.stringify([route.id,kind,id])}
- function areaCollection(route,species,dex={},checks={},tools){
+const locationClean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+const locationKey=l=>JSON.stringify([locationClean(l.region_name??l.region),locationClean(l.location_name??l.base),locationClean(l.location_name_full??l.full)]);
+function reviewedLocationLink(routes,audit,key,routeId,evidence,confirmed){
+ const row=audit.rows.find(x=>x.key===key),r=routes.find(x=>x.id===routeId);
+ if(confirmed!==true||!row||!r||locationClean(row.region)!==locationClean(r.region)||typeof evidence!=='string'||!evidence.trim()||evidence.length>300)throw Error('Confirm exact same-region area and record evidence');
+ return {key,routeId,evidence:evidence.trim(),confirmed:true};
+}
+function encounterAssignments(routes,species,links=[]){
+ const audit=areaEncounterAudit(routes,species),byKey=new Map(),byRoute=new Map(),stale=[];
+ for(const row of audit.rows){const matching=links.filter(x=>x.key===row.key),valid=matching.filter(x=>x.confirmed===true&&typeof x.evidence==='string'&&x.evidence.trim()&&routes.some(r=>r.id===x.routeId&&locationClean(r.region)===locationClean(row.region)));
+ if(matching.length){if(matching.length===1&&valid.length===1)byKey.set(row.key,valid[0].routeId);else stale.push(row.key);}
+ else if(row.candidates.length===1)byKey.set(row.key,row.candidates[0]);}
+ for(const link of links)if(!audit.rows.some(x=>x.key===link.key))stale.push(link.key);
+ for(const p of Array.isArray(species)?species:[])for(const l of p.locations||[]){const id=byKey.get(locationKey(l));if(!id)continue;const a=byRoute.get(id)||new Map(),rows=a.get(p.id)||[];rows.push(l);a.set(p.id,rows);byRoute.set(id,a);}
+ return {audit,byKey,byRoute,stale:[...new Set(stale)]};
+}
+
+ function areaCollection(route,species,dex={},checks={},tools,assignment=null){
  const clean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
  const groups=new Map(),names=new Map(),local=Array.isArray(species)?species:[];
  const group=(id,name,obtainable)=>{const k=id===null?'name:'+clean(name):'id:'+id;if(!groups.has(k))groups.set(k,{id,name,obtainable,seen:id!==null&&(dex[id]?.seen===true||dex[id]?.ot===true),ot:id!==null&&dex[id]?.ot===true,rows:[]});return groups.get(k)};
  for(const p of local){const n=clean(p.name),a=names.get(n)||[];a.push(p);names.set(n,a);
-  for(const l of p.locations||[]){if(clean(l.region_name)!==clean(route.region)||![l.location_name,l.location_name_full].some(x=>clean(x)===clean(route.name)))continue;
+  for(const l of assignment?assignment.byRoute.get(route.id)?.get(p.id)||[]:p.locations||[]){if(!assignment&&(clean(l.region_name)!==clean(route.region)||![l.location_name,l.location_name_full].some(x=>clean(x)===clean(route.name))))continue;
    group(p.id,p.name,p.obtainable??null).rows.push({source:'Imported Pokédex',location:l.location_name_full||l.location_name,method:l.type??null,levelMin:l.min_level??null,levelMax:l.max_level??null,season:l.season??null,rarity:[l.rarity_morning??null,l.rarity_day??null,l.rarity_night??null],hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],conditions:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition/i.test(k)&&!['rarity_morning','rarity_day','rarity_night'].includes(k)&&v!==null&&v!==undefined&&v!=='').map(([key,value])=>({key,value}))});
   }
  }
@@ -32,9 +49,11 @@ function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  const counts=Object.fromEntries(priority.map(k=>[k,objectives.filter(x=>x.status===k).length]));
  return {rows,objectives,counts,evaluated:snapshot!==null};
 }
-function revisitAreas(routes,checks,tools,snapshot=null,hmEntries=[]){
+function revisitAreas(routes,checks,tools,snapshot=null,hmEntries=[],species=null,dex={},assignment=null){
+ const assigned=assignment||encounterAssignments(routes,species);
  return routes.map(route=>{const q=collectionReadiness(route,checks,tools,snapshot,hmEntries),trainers=(route.trainers||[]).filter(t=>checks[JSON.stringify([route.id,'trainers',t.id])]!==true).length,remaining=q.objectives.length-q.counts.done;
- return {id:route.id,name:route.name,region:route.region,remaining,trainers,hidden:q.rows.filter(x=>x.item.kind==='hidden'&&!x.done&&!x.excluded).length,...q.counts};}).filter(x=>x.remaining||x.trainers);
+ const pok=areaCollection(route,species,dex,checks,tools,assigned),catchable=pok.pokemon.filter(p=>p.id!==null&&p.obtainable===true),unknown=pok.pokemon.filter(p=>p.id===null||p.obtainable!==true&&!p.ot).length;
+ return {id:route.id,name:route.name,region:route.region,remaining,trainers,pokemonRemaining:catchable.filter(p=>!p.ot).length,pokemonUnseen:catchable.filter(p=>!p.seen).length,pokemonReview:unknown,pokemonListed:pok.pokemon.length,pokemonImported:pok.imported,hidden:q.rows.filter(x=>x.item.kind==='hidden'&&!x.done&&!x.excluded).length,...q.counts};}).filter(x=>x.remaining||x.trainers||x.pokemonRemaining||x.pokemonReview);
 }
 function areaEncounterAudit(routes,species){
  const clean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),index=new Map(),locations=new Map();
@@ -46,7 +65,7 @@ function areaEncounterAudit(routes,species){
  const k=JSON.stringify([clean(region),clean(base),clean(full)]),x=locations.get(k)||{region,base,full,species:new Set(),rows:0,methods:new Set()};
  x.rows++;x.species.add(p.id);if(l.type)x.methods.add(l.type);locations.set(k,x);
  }
- const rows=[...locations.values()].map(x=>{const candidates=[...new Set([x.base,x.full].filter(Boolean).flatMap(n=>index.get(JSON.stringify([clean(x.region),clean(n)]))||[]))];return {...x,species:x.species.size,methods:[...x.methods].sort(),candidates,status:candidates.length===1?'matched':candidates.length?'ambiguous':'unmatched'}});
+ const rows=[...locations.entries()].map(([key,x])=>{const candidates=[...new Set([x.base,x.full].filter(Boolean).flatMap(n=>index.get(JSON.stringify([clean(x.region),clean(n)]))||[]))];return {...x,key,species:x.species.size,methods:[...x.methods].sort(),candidates,status:candidates.length===1?'matched':candidates.length?'ambiguous':'unmatched'}});
  const counts={matched:0,ambiguous:0,unmatched:0};for(const x of rows)counts[x.status]++;
  return {imported:Array.isArray(species)&&species.length>0,invalid,counts,rows:rows.sort((a,b)=>a.region.localeCompare(b.region)||(a.full||a.base).localeCompare(b.full||b.base))};
 }
@@ -67,6 +86,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon:q.pokemon.filter(p=>(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)&&(!query||norm(p.name).includes(norm(query)))&&p.rows.some(match)).map(p=>({...p,rows:p.rows.filter(match)})),items:q.items.filter(x=>(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit};
+ return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
