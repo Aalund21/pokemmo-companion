@@ -81,7 +81,7 @@ test('reviewed log catch links to one area and preserves exact event identity',(
  assert.throws(()=>C.recordCatch(q,{...route,id:'other'},species,{speciesId:16,at:now,method:'Grass',confirmed:true},now));
 });
 test('deferred optional access and encounter requirements reactivate when available without counting as completed',()=>{
- let run=make('completion',{catchMode:'area'}),blocked={...tools,objectiveAccess:()=>({status:'Missing listed access',allowed:false})};
+ let run=make('completion',{catchMode:'area'}),blocked={...tools,objectiveAccess:()=>({status:'Listed field access missing',allowed:false})};
  run=C.classify(run,route,'items','c',{status:'optional',evidence:'Verified optional',confirmed:true});
  run=C.classify(run,route,'trainers','a',{status:'required',evidence:'Verified mandatory',confirmed:true});
  const f={confirmed:true,at:now,reason:'Needs Surf',trigger:'Unlock Surf'};
@@ -107,4 +107,47 @@ test('completion summary keeps coverage and mutually exclusive choices in denomi
  run=C.exception(run,route,{key:'species:16',reason:'Explicit exception',at:now,confirmed:true},now);
  const c=C.progressSummary(run,C.areaObjectives(run,route,{[key('items','d')]:true},tools,[]),C.areaGate(run,route,species,{}));
  assert.equal(c.total,a.total);assert.equal(c.done,2);assert.equal(c.exceptions,1);assert.equal(c.percent,28);
+});
+
+test('strict progression blocks earlier deferrals and exceptions without erasing records',()=>{
+ let run=make('completion',{catchMode:'area',progression:'flexible'}),blocked={...tools,objectiveAccess:()=>({status:'Listed field access missing',allowed:false})};
+ run=C.classify(run,route,'items','c',{status:'optional',evidence:'Optional item',confirmed:true});
+ run=C.reviewAvailability(run,route,species,{speciesId:16,status:'deferred',confirmed:true,evidence:'Seasonal'});
+ const f={confirmed:true,at:now,reason:'Unavailable',trigger:'Return when available'};
+ run=C.deferObjective(run,route,species,{},blocked,[],{...f,key:key('items','c')},now);
+ run=C.deferObjective(run,route,species,{},blocked,[],{...f,key:'species:16'},now);
+ run=C.exception(run,route,{key:'species:19',reason:'Explicit exception',confirmed:true,at:now},now);
+ run=C.reviewCoverage(run,route,{confirmed:true,evidence:'Reviewed table'},species);
+ assert.equal(C.areaGate(run,route,species,{}).allowed,true);
+ const strict=C.updateRules(run,{mode:'completion',catchMode:'area',progression:'strict'});
+ assert.equal(strict.deferrals.length,2);assert.equal(strict.exceptions.length,1);
+ assert.equal(C.areaGate(strict,route,species,{}).allowed,false);
+ assert.equal(C.areaObjectives(strict,route,{},blocked,[]).rows.find(x=>x.name==='Potion').state,'access-review');
+ assert.throws(()=>C.deferObjective(strict,route,species,{},blocked,[],{...f,key:'species:16'},now));
+ assert.throws(()=>C.exception(strict,route,{key:'species:19',reason:'Waiver',confirmed:true,at:now},now));
+ const later=C.updateRules(strict,{mode:'completion',catchMode:'area',progression:'return-later'});
+ assert.equal(C.areaGate(later,route,species,{}).rows.find(x=>x.key==='species:16').state,'deferred');
+ assert.equal(C.areaGate(later,route,species,{}).rows.find(x=>x.key==='species:19').state,'review');
+ assert.equal(C.areaGate(later,route,species,{}).allowed,false);
+ assert.equal(C.areaGate(run,route,species,{}).rows.find(x=>x.key==='species:19').state,'exception');
+});
+test('return queue separates ready, waiting and resolved objectives and does not invent cross-region routes',()=>{
+ let run=make('completion',{catchMode:'area'}),blocked={...tools,objectiveAccess:()=>({status:'Listed field access missing',allowed:false})};
+ run=C.classify(run,route,'items','c',{status:'optional',evidence:'Optional item',confirmed:true});
+ run=C.reviewAvailability(run,route,species,{speciesId:16,status:'deferred',confirmed:true,evidence:'Seasonal'});
+ const f={confirmed:true,at:now,reason:'Unavailable',trigger:'Return when available'};
+ run=C.deferObjective(run,route,species,{},blocked,[],{...f,key:key('items','c')},now);
+ run=C.deferObjective(run,route,species,{},blocked,[],{...f,key:'species:16'},now);
+ const startArea={id:'start',region:route.region,name:'Start',trainers:[],items:[]};
+ const t={...tools,referencePath:(rs,from,to,opts)=>{assert.equal(from,'start');assert.equal(to,route.id);assert.equal(opts.avoidUnreviewedThrough,true);return {status:'Source-listed chain',steps:[{to}],unknownRequirements:false}}};
+ let q=C.returnQueue(run,[route,startArea],()=>species,{},t,[],{},'start');
+ assert.equal(q[0].name,'Potion');assert.equal(q[0].state,'ready');assert.equal(q[0].travel.steps.length,1);assert.equal(q[1].state,'waiting');
+ q=C.returnQueue(run,[route],()=>species,{[key('items','c')]:true},tools,[],{},route.id);
+ assert.equal(q.find(x=>x.name==='Potion').state,'done');
+ const foreign={...startArea,region:'Kanto'};
+ q=C.returnQueue(run,[route,foreign],()=>species,{},t,[],{},foreign.id);
+ assert.equal(q[0].travel,null);
+ q=C.returnQueue(run,[foreign],()=>species,{},t,[],{},foreign.id);
+ assert.equal(q[0].state,'reference-review');
+ assert.throws(()=>C.deferObjective(run,route,species,{},tools,null,{...f,key:key('items','c')},now));
 });
