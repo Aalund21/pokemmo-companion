@@ -147,9 +147,17 @@ const leagueRuns={
  Sinnoh:{area:'sinnoh:pokemon-league',battles:['Elite Four Aaron','Elite Four Bertha','Elite Four Flint','Elite Four Lucian','Champion Cynthia']},
  Unova:{area:'unova:pokemon-league',battles:['Elite Four Shauntal','Elite Four Grimsley','Elite Four Caitlin','Elite Four Marshal'],followup:['N','Team Plasma Leader Ghetsis']}
 };
+// Community wiki first-battle species and levels, reviewed 2026-12-02; no artwork or rematch inference.
+const hoennLeagueReference=[
+ ['Elite Four Sidney','Sidney',[['Mightyena',50],['Shiftry',50],['Cacturne',51],['Crawdaunt',51],['Absol',52]]],
+ ['Elite Four Phoebe','Phoebe',[['Banette',51],['Dusknoir',52],['Sableye',50],['Banette',51],['Dusclops',50]]],
+ ['Elite Four Glacia','Glacia',[['Glalie',50],['Walrein',52],['Froslass',51],['Froslass',51],['Glalie',50]]],
+ ['Elite Four Drake','Drake',[['Flygon',50],['Salamence',52],['Flygon',51],['Kingdra',51],['Altaria',50]]],
+ ['Champion Wallace','Wallace',[['Milotic',54],['Gyarados',53],['Wailord',53],['Tentacruel',52],['Whiscash',52],['Ludicolo',53]]]
+].map(([name,page,team])=>({name,team:team.map(([species,level])=>({species,level})),source:'https://pokemmo.shoutwiki.com/wiki/'+page,teamStatus:'Community first-battle reference; confirm in game'}));
 function leagueStages(routes,region){
  const run=leagueRuns[region];if(!run)throw Error('Choose league region');
- const get=(id,name)=>{const r=routes.find(x=>x.id===id),t=r?.trainers?.find(x=>x.name===name);return {id:id+':'+name,name,area:id,trainer:t||null}};
+ const get=(id,name)=>{const r=routes.find(x=>x.id===id),t=r?.trainers?.find(x=>x.name===name)||(id==='hoenn:pokemon-league'?hoennLeagueReference.find(x=>x.name===name):null);return {id:id+':'+name,name,area:id,trainer:t||null}};
  return {region,stages:run.battles.map(n=>get(run.area,n)),followup:(run.followup||[]).map(n=>get('unova:n-s-castle',n)),order:region==='Unova'?'Listed door order for planning only; confirm actual chosen battle order':'Source-listed battle sequence; confirm in game',notice:'Initial story only. Rematch rosters and healing/restart rules must be reviewed separately. Unova castle follow-up is a separate segment with documented healing and PC access, not an assumed uninterrupted champion battle.'};
 }
 function leagueTeam(stages,starter,records,species,moves,P,opts={}){
