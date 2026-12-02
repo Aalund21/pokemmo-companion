@@ -61,7 +61,7 @@ function areaGate(run,route,collection,dex={}){
  const p=run.rules,required=[],exceptions=run.exceptions.filter(x=>x.routeId===route.id),add=(key,name,state,detail='')=>required.push({key,name,state:exceptions.some(x=>x.key===key)?'exception':state,detail});
  const catches=run.catches.filter(x=>x.routeId===route.id&&x.at>=run.startedAt),catchActive=p.catchMode!=='off',shinyActive=['area','both'].includes(p.shinyMode);
  if(catchActive||shinyActive){
- if(!run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)))add('coverage','Encounter coverage','review','Reference completeness not established');
+ if(!collection.imported||!run.coverage.some(x=>x.routeId===route.id&&x.confirmed===true&&label(x.evidence)))add('coverage','Encounter coverage','review','Reference completeness not established');
  }
  if(catchActive){
  for(const s of collection.pokemon){
@@ -77,5 +77,34 @@ function teamGate(run,members){
  const rows=members.map(x=>{const eligible=x.confirmed===true&&(x.shiny===true||run.rules.starterException&&x.starter===true)&&(!x.trade||run.rules.allowTrade)&&(!x.evolution||run.rules.allowEvolution);return {id:x.id,eligible}});
  return {allowed:rows.length>0&&rows.every(x=>x.eligible),rows};
 }
-return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate};
+
+function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
+ const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
+ const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[]};
+ if(!start.current)return {...out,status:'Confirm current position on a reviewed grid'};
+ const linked=tools.mappedObjectives([route],maps,checks),targets=[];
+ for(const row of objectives.selected){
+ const hits=linked.filter(x=>x.key===row.key&&x.valid&&x.routeAllowed);
+ if(hits.length!==1){out.missingMarkers.push(row);continue}
+ const l=hits[0],m=maps.find(x=>x.id===l.mapId),marker=m?.markers[l.index];
+ if(!m?.tileGrid||!marker){out.missingMarkers.push(row);continue}
+ try{targets.push({id:row.key,label:row.name,required:row.required,point:{mapId:m.id,...T.cellAt(m.tileGrid,marker)}})}catch{out.missingMarkers.push(row)}
+ }
+ // Bounded search; never omit remaining objectives from the overall gate.
+ const candidate=targets.filter(x=>x.required),batch=(candidate.length?candidate:targets).slice(0,100),avoid=run.rules.avoid===true;
+ if(batch.length){
+ const q=T.multiFindBatch(maps.filter(m=>m.tileGrid),links,start.point,batch,access??[],avoid,settings.avoidEncounters===true,now);
+ out.unreachable=q.rows.filter(x=>x.steps===null);
+ if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Next reviewed objective — confirm completion before advancing'}}
+ return {...out,status:avoid?'No reviewed path avoiding recorded trainer sight lines; review required battle access':'No reviewed path to selected objectives'};
+ }
+ if(objectives.selected.length||objectives.unresolved.length||!gate.allowed)return {...out,status:'Progression pending objectives, map evidence or challenge review'};
+ if(['team','both'].includes(run.rules.shinyMode)&&!teamGate(run,settings.members||[]).allowed)return {...out,status:'Shiny team eligibility needs review'};
+ const end=tools.manualNavigationStatus(destination,maps,T);
+ if(!end.current||settings.exitConfirmed!==true)return {...out,status:'Confirm actual destination/exit and story access'};
+ const result=T.multiFind(maps.filter(m=>m.tileGrid),links,start.point,end.point,access??[],avoid,settings.avoidEncounters===true,now);
+ return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
+}
+
+return {presets,rules,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath};
 });
