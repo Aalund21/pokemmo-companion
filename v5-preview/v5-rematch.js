@@ -96,5 +96,43 @@ function readyOpponents(activities,records,completedRegions,filters={},now=Date.
  return {counts,rows:rows.filter(x=>!filters.state||filters.state==='all'||x.state===filters.state).sort((a,b)=>rank.indexOf(a.state)-rank.indexOf(b.state)||(a.next||0)-(b.next||0)||a.activity.region.localeCompare(b.activity.region)||String(a.activity.location||'').localeCompare(String(b.activity.location||''))||a.activity.name.localeCompare(b.activity.name))};
 }
 
-const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+
+const amount=(v,label)=>{if(v===''||v==null||!Number.isSafeInteger(Number(v))||Number(v)<0||Number(v)>1e9)throw Error('Enter a valid '+label+' (zero allowed)');return Number(v)};
+const minutes=(v,label)=>{if(v===''||v==null||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>1440)throw Error('Enter valid '+label+' minutes');return Number(v)};
+function runStart(id,name,at,bonus='none',now=Date.now()){
+ if(typeof id!=='string'||!id||!String(name||'').trim()||String(name).length>100||!Number.isFinite(at)||at<=0||at>now||!['none','amulet','other','mixed'].includes(bonus))throw Error('Invalid run details');
+ return {id,name:String(name).trim(),startedAt:at,bonus,battles:[],endedAt:null,costs:null};
+}
+function runBattle(run,activity,input,now=Date.now()){
+ if(!run||run.endedAt||!kind(activity?.id)||activity.eligible===false||run.battles.length>=300)throw Error('Choose an active run and eligible individual opponent');
+ const at=Number(input.at),previous=run.battles.at(-1)?.at??run.startedAt;
+ if(!Number.isFinite(at)||at<run.startedAt||at<=previous||at>now)throw Error('Victory time must follow the previous logged victory and be no later than now');
+ if(run.battles.some(x=>x.opponent===activity.id))throw Error('Opponent already logged in this run; start another run for repeat cycles');
+ const gross=amount(input.gross,'observed payout'),battleMinutes=minutes(input.battleMinutes,'battle duration');
+ if(battleMinutes<=0||battleMinutes*60000>at-previous+60000)throw Error('Battle duration exceeds the observed interval or is zero');
+ return {...run,battles:[...run.battles,{opponent:activity.id,name:activity.name,region:activity.region,kind:kind(activity.id),at,gross,battleMinutes}]};
+}
+function runFinish(run,input,now=Date.now()){
+ if(!run||run.endedAt||!run.battles.length)throw Error('Choose an unfinished run with at least one victory');
+ const at=Number(input.at),last=run.battles.at(-1).at;
+ if(!Number.isFinite(at)||at<last||at>now||at<=run.startedAt)throw Error('Invalid finish time');
+ const costs={travel:amount(input.travel,'travel cost'),healing:amount(input.healing,'healing cost'),bonus:amount(input.bonus,'bonus item cost'),other:amount(input.other,'other cost')};
+ return {...run,endedAt:at,costs};
+}
+function runMetrics(run){
+ const gross=run.battles.reduce((n,b)=>n+b.gross,0),battleMinutes=run.battles.reduce((n,b)=>n+b.battleMinutes,0),elapsed=run.endedAt?(run.endedAt-run.startedAt)/60000:null,cost=run.costs?Object.values(run.costs).reduce((n,x)=>n+x,0):null,net=cost===null?null:gross-cost;
+ return {gross,battleMinutes,elapsed,cost,net,perHour:elapsed>0&&net!==null?net*60/elapsed:null,overheadMinutes:elapsed!==null?Math.max(0,elapsed-battleMinutes):null};
+}
+function runHistory(runs,bonus){
+ const by=new Map();for(const run of runs||[]){if(!run.endedAt||run.bonus!==bonus)continue;for(const b of run.battles){const x=by.get(b.opponent)||{count:0,gross:0,minutes:0};x.count++;x.gross+=b.gross;x.minutes+=b.battleMinutes;by.set(b.opponent,x)}}
+ return new Map([...by].map(([id,x])=>[id,{samples:x.count,meanGross:x.gross/x.count,meanMinutes:x.minutes/x.count}]));
+}
+function runProjection(ids,runs,bonus,overhead,cost){
+ if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Choose distinct opponents');
+ const by=runHistory(runs,bonus),rows=ids.map(id=>({id,...(by.get(id)||{samples:0,meanGross:null,meanMinutes:null})})),known=rows.filter(x=>x.samples),gross=known.reduce((n,x)=>n+x.meanGross,0),battleMinutes=known.reduce((n,x)=>n+x.meanMinutes,0),complete=ids.length>0&&known.length===ids.length;
+ const elapsed=overhead===''||overhead==null?null:battleMinutes+minutes(overhead,'planned overhead'),net=cost===''||cost==null?null:gross-amount(cost,'planned cost');
+ return {rows,known:known.length,total:ids.length,gross,battleMinutes,complete,elapsed:complete?elapsed:null,net:complete?net:null,perHour:complete&&elapsed>0&&net!==null?net*60/elapsed:null};
+}
+
+const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
