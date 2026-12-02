@@ -5,6 +5,7 @@ function calculate(action,context,move,input,T,P,interactionEvidence=null){
  if(input?.confirmed!==true||typeof input.note!=='string'||!input.note.trim()||input.note.length>500)throw Error('Confirm numerical stats, fixed single hit, spread scenario, all partner effects and evidence note');
  if(!action||!context||context.warnings.length||context.changes.length)throw Error('Resolve pre-action context warnings and interval changes first');
  if(!move||move.id!==action.move.id||move.name!==action.move.name)throw Error('Imported move reference changed');
+ if(action.targets.some(t=>t.slot===action.actorSlot||['healed','support','failed'].includes(t.outcome)))throw Error('Mixed or self-targeted action requires separate damage sequence modeling');
  const target=action.targets.find(t=>t.slot===input.targetSlot),tc=context.targets.find(t=>t.slot===input.targetSlot);
  if(!target||target.outcome!=='hit'||!tc)throw Error('Select reviewed successful target');
  if(input.spreadFactor===.75&&action.targets.length<2)throw Error('Reduced spread scenario requires at least two reviewed targets; do not infer from hit count');
