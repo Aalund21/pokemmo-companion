@@ -249,3 +249,16 @@ test('combined single-hit scenario distinguishes stat, power, STAB, immunity and
  const adapted=run({useAbility:true},{...mon,ability_name:'Adaptability'});assert.equal(adapted.factors[0].where,'STAB');
  assert.throws(()=>run({power:null}));assert.throws(()=>run({opponentAbility:'Not listed'}));assert.throws(()=>run({}, {...mon,moves:[]}));
 });
+
+test('damage scenarios handle bounded stages, forced crits and appropriate screens without changing baseline',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},spec={id:1,types:['WATER'],stats,abilities:[]},foe={id:2,types:['FIRE'],stats,abilities:[]},mon={species_id:1,form_id:0,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1}]},move={id:1,name:'Hit',type:'WATER',skill_damage_type:'Physical',base_power:60,base_accuracy:90};
+ const run=(options={},m=move)=>A.leagueDamageScenario(mon,spec,m,foe,50,P,{power:60,...options});
+ assert.equal(A.battleStageMultiplier(-6),0.25);assert.equal(A.battleStageMultiplier(6),4);assert.equal(A.battleStageMultiplier(-3,true),0.5);assert.throws(()=>A.battleStageMultiplier(7));
+ const base=run(),boost=run({attackStage:2,defenseStage:-1});assert.ok(boost.estimate.min>base.estimate.min);assert.deepEqual(boost.baseline,base.baseline);
+ const screen=run({screen:'reflect'}),doubles=run({screen:'reflect',format:'doubles'});assert.ok(screen.estimate.max<doubles.estimate.max);assert.ok(doubles.estimate.max<base.estimate.max);assert.deepEqual(run({screen:'light screen'}).estimate,base.estimate);
+ const crit=run({critical:true,attackStage:-2,defenseStage:3,screen:'reflect'}),plainCrit=run({critical:true});assert.deepEqual(crit.estimate,plainCrit.estimate);assert.deepEqual(crit.appliedStages,{attack:0,defense:0,accuracy:0});assert.equal(crit.warnings.length,3);
+ const advantagedCrit=run({critical:true,attackStage:2,defenseStage:-1});assert.ok(advantagedCrit.estimate.max>plainCrit.estimate.max);assert.equal(advantagedCrit.appliedStages.attack,2);assert.equal(advantagedCrit.appliedStages.defense,-1);
+ assert.equal(run({accuracyStage:-6,evasionStage:6}).accuracy,30);assert.equal(run({accuracyStage:6,evasionStage:-6}).accuracy,100);
+ const special={...move,skill_damage_type:'Special'};assert.ok(run({screen:'light screen'},special).estimate.max<run({},special).estimate.max);
+ assert.throws(()=>run({defenseStage:7}));assert.throws(()=>run({accuracyStage:0.5}));assert.throws(()=>run({format:'unknown'}));assert.throws(()=>run({screen:'invalid'}));
+});
