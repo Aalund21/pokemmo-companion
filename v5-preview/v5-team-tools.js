@@ -220,10 +220,10 @@ function leagueHPBudget(team,records,species,P,{damagePercent=25,recovery='unkno
  return {rows,unassigned,startStage,damagePercent,recovery,useItems,healAmount,healStock,needed,shortfall:needed===null||healStock===null?null:Math.max(0,needed-healStock),risk:rows.filter(x=>x.failed).length,unknown:rows.filter(x=>x.unknown).length,notice:'Illustrative scenario: each primary neutral-or-better matchup costs the entered percentage of maximum HP, rounded up per opponent. No opponent damage is simulated. Current HP defaults to calculated full HP, not a live reading. Full recovery restores after a battle only; item mode tops up surviving members between battles using a manually confirmed fixed healing amount, with unlimited modeled items and a separate stock comparison. A zero-HP event remains a warning even if later full recovery is assumed; revives, switching, status, passive healing and in-battle items are not modeled. No guarantees of sufficient items or survival.'};
 }
 // Reassign within the same reviewed team; no storage swaps, invented moves or automatic actions.
-function leagueResourceRoute(team,records,species,moves,P,{startStage=0,uses=2,damagePercent=25,recovery='unknown',currentHP={},currentPP={},healAmount=null,healStock=null,revivePercent=null,reviveStock=null}={}){
+function leagueResourceRoute(team,records,species,moves,P,{startStage=0,uses=2,damagePercent=25,recovery='unknown',currentHP={},currentPP={},maximumPP={},healAmount=null,healStock=null,revivePercent=null,reviveStock=null,ppAmount=null,ppStock=null}={}){
  if(!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length||!Number.isInteger(uses)||uses<1||uses>20||!Number.isInteger(damagePercent)||damagePercent<0||damagePercent>100||!['unknown','full','items'].includes(recovery))throw Error('Invalid resource assumptions');
  const bounded=(n,min,max)=>n===null||Number.isInteger(n)&&n>=min&&n<=max;
- if(!bounded(healAmount,1,9999)||!bounded(healStock,0,9999)||!bounded(revivePercent,1,100)||!bounded(reviveStock,0,9999))throw Error('Invalid recovery stock or effect');
+ if(!bounded(healAmount,1,9999)||!bounded(healStock,0,9999)||!bounded(revivePercent,1,100)||!bounded(reviveStock,0,9999)||!bounded(ppAmount,1,64)||!bounded(ppStock,0,9999))throw Error('Invalid recovery stock or effect');
  const owned=new Map(records.map(p=>[p.object_id,p])),refs=new Map(species.map(p=>[p.id,p])),catalog=new Map(moves.map(m=>[m.id,m])),state=new Map();
  for(const m of team.members){
   if(state.has(m.id))throw Error('Duplicate team individual');
@@ -231,13 +231,13 @@ function leagueResourceRoute(team,records,species,moves,P,{startStage=0,uses=2,d
   try{max=P.calculatedStats(refs.get(p.species_id),{level:p.level,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats[0]}catch{}
   const hp=currentHP[m.id]??max;if(hp!==null&&(!Number.isInteger(hp)||hp<0||hp>(max??9999)))throw Error('Invalid current HP');
   const pp=new Map(),maxPP=new Map();
-  for(const id of new Set((p?.moves||[]).map(x=>x.move_id))){const base=catalog.get(id)?.base_pp,k=JSON.stringify([m.id,id]),capacity=Number.isInteger(base)&&base>0&&base<=64?base:null,v=currentPP[k]??capacity;
-   if(v!==null&&(!Number.isInteger(v)||v<0||v>64))throw Error('Invalid current PP');
-   pp.set(id,v);maxPP.set(id,capacity===null?v:Math.max(capacity,v??0));
+  for(const id of new Set((p?.moves||[]).map(x=>x.move_id))){const base=catalog.get(id)?.base_pp,k=JSON.stringify([m.id,id]),reference=Number.isInteger(base)&&base>0&&base<=64?base:null,confirmed=maximumPP[k]??null,capacity=confirmed??reference,v=currentPP[k]??capacity;
+   if(!bounded(confirmed,1,64)||confirmed!==null&&reference!==null&&confirmed<reference||!bounded(v,0,64)||confirmed!==null&&v!==null&&v>confirmed)throw Error('Invalid current or maximum PP');
+   pp.set(id,v);maxPP.set(id,capacity===null?null:Math.max(capacity,v??0));
   }
   state.set(m.id,{id:m.id,name:m.name,hp,max,pp,maxPP});
  }
- let heals=0,revives=0;const stages=[],blocked=[];
+ let heals=0,revives=0,ppItems=0;const stages=[],blocked=[];
  for(let i=startStage;i<team.battles.length;i++){
   const b=team.battles[i],actions=[],recovered=[];
   for(const o of b.rows){
@@ -256,12 +256,21 @@ function leagueResourceRoute(team,records,species,moves,P,{startStage=0,uses=2,d
     if(p.hp===0&&revivePercent!==null&&reviveStock!==null&&revives<reviveStock){p.hp=Math.max(1,Math.floor(p.max*revivePercent/100));revives++;recovered.push({id:p.id,name:p.name,kind:'Revival',count:1})}
     if(p.hp>0&&p.hp<p.max&&healAmount!==null&&healStock!==null){const n=Math.min(healStock-heals,Math.ceil((p.max-p.hp)/healAmount));if(n>0){p.hp=Math.min(p.max,p.hp+n*healAmount);heals+=n;recovered.push({id:p.id,name:p.name,kind:'Healing',count:n})}}
    }
+   // Finite, single-move recovery. Prioritize next-stage primary demand, then alternate coverage; never restore an unknown capacity.
+   if(recovery==='items'&&ppAmount!==null&&ppStock!==null&&ppItems<ppStock){
+    const demand=new Map();for(const o of team.battles[i+1].rows){
+     const hits=o.options.flatMap(x=>{const p=state.get(x.id);return p&&p.hp!==null&&p.max!==null&&p.hp>Math.ceil(p.max*damagePercent/100)?(x.hits?.length?x.hits:[x.move]).filter(h=>h&&h.type>=1&&p.pp.has(h.id)).map(h=>({p,h})):[]});
+     const seen=new Set();for(const [j,{p,h}] of hits.entries()){const k=JSON.stringify([p.id,h.id]);if(seen.has(k))continue;seen.add(k);const row=demand.get(k)||{p,h,primary:0,alternate:0};if(j===0)row.primary+=uses;else row.alternate+=uses;demand.set(k,row)}
+    }
+    const candidates=[...demand.values()].filter(({p,h})=>p.pp.get(h.id)!==null&&p.maxPP.get(h.id)!==null).sort((a,b)=>Number(b.primary>0)-Number(a.primary>0)||Math.max(0,Math.min(b.p.maxPP.get(b.h.id),b.primary||b.alternate)-b.p.pp.get(b.h.id))-Math.max(0,Math.min(a.p.maxPP.get(a.h.id),a.primary||a.alternate)-a.p.pp.get(a.h.id))||a.p.id.localeCompare(b.p.id)||a.h.id-b.h.id);
+    for(const {p,h,primary,alternate} of candidates){const before=p.pp.get(h.id),max=p.maxPP.get(h.id),need=Math.min(max,primary||alternate),n=Math.min(ppStock-ppItems,Math.ceil(Math.max(0,need-before)/ppAmount));if(n<=0)continue;const after=Math.min(max,before+n*ppAmount);p.pp.set(h.id,after);ppItems+=n;recovered.push({id:p.id,name:p.name,kind:'PP recovery',move:h.name,moveId:h.id,count:n,before,after})}
+   }
   }
   stages.push({id:b.id,name:b.name,actions,recovered,end:[...state.values()].map(p=>({id:p.id,name:p.name,hp:p.hp,pp:[...p.pp]}))});
   // A blocked opponent prevents a completed battle. Do not grant hypothetical recovery or simulate later wins.
   if(actions.some(x=>x.blocked)){stages[stages.length-1].incomplete=true;break}
  }
- return {stages,blocked,heals,revives,complete:blocked.length===0&&stages.length===team.battles.length-startStage,alternates:stages.reduce((n,s)=>n+s.actions.filter(x=>x.alternate).length,0),notice:'Greedy scenario within the same team, using actual imported known moves and entered HP/PP or base references. Each matchup consumes fixed estimated HP and PP. Zero HP is never assigned; only explicitly entered stock and recovery effects are available between completed battles. No in-battle healing, PP recovery items, actual damage, or win prediction. A blocked opponent ends the scenario; no later battle is treated as won.'};
+ return {stages,blocked,heals,revives,ppItems,ppRemaining:ppStock===null?null:ppStock-ppItems,complete:blocked.length===0&&stages.length===team.battles.length-startStage,alternates:stages.reduce((n,s)=>n+s.actions.filter(x=>x.alternate).length,0),notice:'Greedy scenario within the same team, using actual imported known moves and entered HP/PP or base references. Each matchup consumes fixed estimated HP and PP. Zero HP is never assigned; only explicitly entered stock and recovery effects are available between completed battles. Single-move PP items use confirmed fixed effects and finite stock; next-stage demand is a greedy heuristic. Base PP is a reference unless maximum PP is entered. No all-move restoration, in-battle healing, status effects, actual damage, or win prediction. A blocked opponent ends the scenario; no later battle is treated as won.'};
 }
 // Lock identities, not predicted health or stale exported moves. A restart requires a new explicit lock.
 function leagueRosterLock(attempt,team,existing=null){
