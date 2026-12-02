@@ -205,3 +205,17 @@ test('league held-item review uses actual moves, saved goals, and distinct equip
  assert.throws(()=>A.leagueHeldReview(team,records,species,moves,items,goals,P,{selected:{b:99}}));
  assert.throws(()=>A.leagueHeldReview(team,records,species,moves,items,goals,P,{startStage:2}));
 });
+
+test('league ability review separates confirmed individual abilities and hypothetical opposing immunities',()=>{
+ const assert=require('node:assert/strict');
+ const a=A.abilityDefense(['ELECTRIC'],'Levitate');assert.equal(a.rows.find(x=>x.type==='GROUND').base,2);assert.equal(a.rows.find(x=>x.type==='GROUND').conditional,0);
+ assert.equal(A.abilityDefense(['GRASS'],'Thick Fat').rows.find(x=>x.type==='FIRE').conditional,1);
+ assert.equal(A.abilityDefense(['WATER'],'Water Absorb').rows.find(x=>x.type==='WATER').conditional,0);
+ assert.equal(A.abilityDefense(['NORMAL'],null).supported,false);
+ const species=[{id:1,name:'Player',types:['ELECTRIC'],abilities:[{name:'Levitate'}]},{id:2,name:'Opponent',types:['GROUND','WATER'],abilities:[{name:'Water Absorb'},{name:'Other'}]}],moves=[{id:3,name:'Surf',type:'WATER'}],records=[{object_id:'a',species_id:1,ability_name:'Levitate'},{object_id:'b',species_id:1},{object_id:'c',species_id:1,ability_name:'Thick Fat'}],members=records.map(x=>({id:x.object_id,name:x.object_id})),team={members,battles:[{name:'First',rows:[{name:'Opponent',options:members.map(x=>({id:x.id,move:{id:3,type:1}}))}]}]};
+ const q=A.leagueAbilityReview(team,records,species,moves);
+ assert.equal(q.rows[0].listed,true);assert.equal(q.rows[0].matchups[0].incoming[0].conditional,0);assert.deepEqual(q.rows[0].matchups[0].risks[0].abilities,['Water Absorb']);
+ assert.equal(q.rows[1].actual,null);assert.equal(q.rows[1].matchups[0].incoming.length,0);assert.equal(q.rows[2].listed,false);assert.equal(q.rows[2].defense.supported,false);
+ assert.equal(A.leagueAbilityReview(team,records,species,moves,{startStage:1}).rows[0].matchups.length,0);
+ assert.throws(()=>A.leagueAbilityReview(team,records,species,moves,{startStage:2}));
+});
