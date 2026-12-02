@@ -16,12 +16,12 @@ function snapshot(source,label,needs,items,at=Date.now()){
 function setStock(input,items,at=Date.now()){
  const id=whole(input.id,0,1e9);if(!items.some(x=>x.id===id))throw Error('Unknown official item');return {id,qty:whole(input.qty,0,1e9),price:input.price===''||input.price==null?null:whole(input.price,0,1e9),at};
 }
-function shopping(stock,requests,items){
+function shopping(stock,requests,items,observed={}){
  if(!Array.isArray(stock)||stock.length>10000||!Array.isArray(requests)||requests.length>100)throw Error('Invalid supply list');
  const known=new Map(items.map(x=>[x.id,x.name])),have=new Map(),total=new Map(),sources=new Set();
  for(const s of stock){const id=whole(s.id,0,1e9);if(have.has(id))throw Error('Duplicate stock item');have.set(id,{qty:whole(s.qty,0,1e9),price:s.price==null?null:whole(s.price,0,1e9)})}
  for(const s of requests){if(sources.has(s.source)||!Array.isArray(s.needs)||s.needs.length>1000)throw Error('Duplicate or invalid supply request');sources.add(s.source);for(const x of s.needs){const id=whole(x.id,0,1e9),q=whole(x.qty,0,1e9),v=total.get(id)||{id,required:0,requests:[]};v.required=whole(v.required+q,0,1e9);v.requests.push({source:s.source,label:s.label,qty:q});total.set(id,v)}}
- let knownCost=0,unpriced=0;const rows=[...total.values()].map(v=>{const h=have.get(v.id),owned=h?.qty??0,price=h?.price??null,buy=Math.max(0,v.required-owned),cost=buy===0?0:price===null?null:whole(buy*price,0,Number.MAX_SAFE_INTEGER);if(cost===null)unpriced++;else knownCost=whole(knownCost+cost,0,Number.MAX_SAFE_INTEGER);return {...v,name:known.get(v.id)||'#'+v.id,owned,stockKnown:!!h,price,buy,cost}});
+ let knownCost=0,unpriced=0;const rows=[...total.values()].map(v=>{const h=have.get(v.id),owned=h?.qty??0,quote=observed[v.id],price=h?.price??(Number.isSafeInteger(quote?.price)&&quote.price>0&&quote.price<=1e9?quote.price:null),priceSource=h?.price!=null?{source:'manual quote',price:h.price}:price!==null?quote:null,buy=Math.max(0,v.required-owned),cost=buy===0?0:price===null?null:whole(buy*price,0,Number.MAX_SAFE_INTEGER);if(cost===null)unpriced++;else knownCost=whole(knownCost+cost,0,Number.MAX_SAFE_INTEGER);return {...v,name:known.get(v.id)||'#'+v.id,owned,stockKnown:!!h,price,priceSource,buy,cost}});
  return {rows:rows.sort((a,b)=>a.name.localeCompare(b.name)),knownCost,unpriced,total:unpriced?null:knownCost};
 }
 function incenseNeed(t){const allowed=['Sea Incense','Lax Incense','Full Incense','Odd Incense','Rock Incense','Rose Incense','Pure Incense','Luck Incense','Wave Incense'];if(!allowed.includes(t.incenseItem)||t.items.filter(i=>i===-3).length!==1)throw Error('Invalid incense requirement');return t.incenseItem}
