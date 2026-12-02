@@ -144,29 +144,40 @@ function suggestCounterTeam(review,{size=6,partyOnly=false,resilience=false,fixe
  return {members:chosen.map(({matches,...p})=>({...p,moveIds:[...new Set([...matches.values()].flatMap(x=>x.hits.map(h=>h.id)))].slice(0,4)})),rows,score:current,superEffective:rows.filter(x=>x.status==='Super-effective known move').length,neutralOrBetter:rows.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,unresolved:rows.filter(x=>x.status==='Opponent unresolved').length,considered:pool.size,partyOnly,cap:review.cap,notice:'Greedy coverage suggestion over a bounded candidate shortlist, not an exhaustive optimal team. Party-only mode filters before ranking. One individual can cover multiple opponents; no automatic leveling, moves, purchases or team changes. Unresolved and resisted-only opponents remain visible.'};
 }
 // Limited, conditional ability reference; never infer the active ability from species possibilities.
-const abilityTypeRules={
+// Companion reference revision, not an official game build. Keep prior revisions immutable.
+const battleRulesRevision='battle-reference-1';
+const freezeRules=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freezeRules);Object.freeze(x)}return x};
+const battleRuleRegistry=freezeRules({'battle-reference-1':{
+ status:'provisional',source:'Existing companion assumptions; PokeMMO gameplay verification pending',
+ stab:1.5,adaptability:2,technician:{limit:60,factor:1.5},hugePower:2,hustle:{attack:1.5,accuracy:0.8},guts:1.5,lowHP:{factor:1.5,denominator:3,types:{blaze:'FIRE',torrent:'WATER',overgrow:'GRASS',swarm:'BUG'}},solarPower:1.5,compoundEyes:1.3,burn:0.5,critical:1.5,screen:{singles:0.5,doubles:2/3},weather:{sun:{FIRE:1.5,WATER:0.5},rain:{FIRE:0.5,WATER:1.5}},items:{choiceBand:1.5,choiceSpecs:1.5,choiceScarf:1.5,lifeOrbDamage:1.3,lifeOrbRecoilDivisor:10,expertBelt:1.2,leftoversDivisor:16},
+ defense:{
  'levitate':{GROUND:0},'flash fire':{FIRE:0},'water absorb':{WATER:0},'volt absorb':{ELECTRIC:0},'sap sipper':{GRASS:0},'thick fat':{FIRE:0.5,ICE:0.5},'heatproof':{FIRE:0.5},'motor drive':{ELECTRIC:0},'lightning rod':{ELECTRIC:0},'storm drain':{WATER:0}
-};
+},
+ setup:{'swords dance':{attack:2},'dragon dance':{attack:1,speed:1},'calm mind':{spAttack:1,spDefense:1},'nasty plot':{spAttack:2},'iron defense':{defense:2},'agility':{speed:2},'rock polish':{speed:2},'shell smash':{attack:2,spAttack:2,speed:2,defense:-1,spDefense:-1},'bulk up':{attack:1,defense:1},'quiver dance':{spAttack:1,spDefense:1,speed:1},'howl':{attack:1},'work up':{attack:1,spAttack:1},'coil':{attack:1,defense:1,accuracy:1}},
+ bypass:['mold breaker','teravolt','turboblaze']
+}});
+function battleRules(revision=battleRulesRevision){if(!Object.hasOwn(battleRuleRegistry,revision))throw Error('Unknown companion battle rules revision');return battleRuleRegistry[revision]}
+const R=battleRules(),abilityTypeRules=R.defense;
 const abilityReference='https://mmoshowdown.com/dex/abilities/';
-const bypassAbilities=new Set(['mold breaker','teravolt','turboblaze']);
+const bypassAbilities=new Set(R.bypass);
 function abilityDefense(types,ability){
  const key=norm(ability),rule=Object.hasOwn(abilityTypeRules,key)?abilityTypeRules[key]:null;
  return {ability:typeof ability==='string'&&ability.trim()?ability.trim():null,supported:!!rule,rows:D.types.map(type=>{const base=D.match(type,types),factor=rule?.[type]??1;return {type,base,conditional:base*factor,changed:base!==base*factor}}),source:abilityReference};
 }
 // Separate reference factors, not a final damage multiplier. Move-specific exceptions are not inferred.
 function abilityOffense(types,ability,moves){
- const a=norm(ability),low={blaze:'FIRE',torrent:'WATER',overgrow:'GRASS',swarm:'BUG'},rows=[];
+ const a=norm(ability),low=R.lowHP.types,rows=[];
  for(const m of moves){
   if(!m||!D.types.includes(m.type)||!['Physical','Special'].includes(m.skill_damage_type)||!Number.isInteger(m.base_power)||m.base_power<=0)continue;
   const physical=m.skill_damage_type==='Physical',effects=[];
-  if(a==='adaptability'&&types.includes(m.type))effects.push({kind:'STAB',from:1.5,to:2,condition:'Same-type move; verify effective move type'});
-  if(a==='technician'&&m.base_power<=60)effects.push({kind:'Base power',from:1,to:1.5,condition:'Actual effective base power at most 60; variable-power exceptions require review'});
-  if(physical&&['huge power','pure power','hustle'].includes(a))effects.push({kind:'Attack',from:1,to:a==='hustle'?1.5:2,condition:'Physical move; normal ability operation'});
-  if(physical&&a==='hustle')effects.push({kind:'Accuracy',from:1,to:0.8,condition:'Physical accuracy modifier, not guaranteed hit chance'});
-  if(physical&&a==='guts')effects.push({kind:'Attack',from:1,to:1.5,condition:'Major status required; burn attack penalty may be bypassed'});
-  if(low[a]===m.type)effects.push({kind:'Offensive stat',from:1,to:1.5,condition:'HP at or below one third of maximum'});
-  if(a==='solar power'&&!physical)effects.push({kind:'Special Attack',from:1,to:1.5,condition:'Sun active; also causes HP loss'});
-  if(a==='compound eyes')effects.push({kind:'Accuracy',from:1,to:1.3,condition:'Normal ability operation; not guaranteed hit chance'});
+  if(a==='adaptability'&&types.includes(m.type))effects.push({kind:'STAB',from:R.stab,to:R.adaptability,condition:'Same-type move; verify effective move type'});
+  if(a==='technician'&&m.base_power<=R.technician.limit)effects.push({kind:'Base power',from:1,to:R.technician.factor,condition:'Actual effective base power at most '+R.technician.limit+'; variable-power exceptions require review'});
+  if(physical&&['huge power','pure power','hustle'].includes(a))effects.push({kind:'Attack',from:1,to:a==='hustle'?R.hustle.attack:R.hugePower,condition:'Physical move; normal ability operation'});
+  if(physical&&a==='hustle')effects.push({kind:'Accuracy',from:1,to:R.hustle.accuracy,condition:'Physical accuracy modifier, not guaranteed hit chance'});
+  if(physical&&a==='guts')effects.push({kind:'Attack',from:1,to:R.guts,condition:'Major status required; burn attack penalty may be bypassed'});
+  if(low[a]===m.type)effects.push({kind:'Offensive stat',from:1,to:R.lowHP.factor,condition:'HP at or below one third of maximum'});
+  if(a==='solar power'&&!physical)effects.push({kind:'Special Attack',from:1,to:R.solarPower,condition:'Sun active; also causes HP loss'});
+  if(a==='compound eyes')effects.push({kind:'Accuracy',from:1,to:R.compoundEyes,condition:'Normal ability operation; not guaranteed hit chance'});
   if(a==='scrappy'&&['NORMAL','FIGHTING'].includes(m.type))effects.push({kind:'Ghost typing',from:0,to:1,condition:'Ghost-type immunity component only; other type still applies'});
   if(effects.length)rows.push({id:m.id,name:m.name,type:m.type,effects});
  }
@@ -205,7 +216,7 @@ function battleStageMultiplier(stage,accuracy=false){
  const base=accuracy?3:2;return stage>=0?(base+stage)/base:base/(base-stage);
 }
 // Limited setup presets, conditional on player verification that each listed move works as shown.
-const setupPresets={'swords dance':{attack:2},'dragon dance':{attack:1,speed:1},'calm mind':{spAttack:1,spDefense:1},'nasty plot':{spAttack:2},'iron defense':{defense:2},'agility':{speed:2},'rock polish':{speed:2},'shell smash':{attack:2,spAttack:2,speed:2,defense:-1,spDefense:-1},'bulk up':{attack:1,defense:1},'quiver dance':{spAttack:1,spDefense:1,speed:1},'howl':{attack:1},'work up':{attack:1,spAttack:1},'coil':{attack:1,defense:1,accuracy:1}};
+const setupPresets=R.setup;
 function leagueSetupMoves(mon,moves){
  const ids=new Set(list(mon?.moves).map(m=>m.move_id));return moves.filter(m=>ids.has(m.id)&&m.skill_damage_type==='Status'&&Object.hasOwn(setupPresets,norm(m.name))).map(m=>({id:m.id,name:m.name,changes:{...setupPresets[norm(m.name)]},basePP:m.base_pp??null}));
 }
@@ -227,7 +238,7 @@ function leagueSetupScenario(mon,spec,attackMove,opponent,level,moves,P,{sequenc
  }
  if(!reason&&pp.get(attackMove.id)===0)reason='Insufficient confirmed PP for planned attack';
  const speedBefore=own[5],speedAfter=Math.floor(speedBefore*battleStageMultiplier(stages.speed)),targetSpeed=Math.floor(foe[5]*battleStageMultiplier(opponentSpeedStage));
- const speedWithItem=item==='choice scarf'?Math.floor(speedAfter*1.5):speedAfter,order=ownPriority!==opponentPriority?(ownPriority>opponentPriority?'attacker first':'opponent first'):speedWithItem===targetSpeed?'speed tie':(trickRoom?speedWithItem<targetSpeed:speedWithItem>targetSpeed)?'attacker first':'opponent first';
+ const speedWithItem=item==='choice scarf'?Math.floor(speedAfter*R.items.choiceScarf):speedAfter,order=ownPriority!==opponentPriority?(ownPriority>opponentPriority?'attacker first':'opponent first'):speedWithItem===targetSpeed?'speed tie':(trickRoom?speedWithItem<targetSpeed:speedWithItem>targetSpeed)?'attacker first':'opponent first';
  warnings.push('Speed comparison excludes unentered speed items, abilities, paralysis, priority exceptions and switching; target stats are hypothetical');
  return {complete:!reason,reason,turns,stages,hp,maxHP:own[0],required:[...required].map(([id,qty])=>({id,qty,current:currentPP[id]??null})),warnings,readyConfirmed:!reason&&[...required.keys()].every(id=>currentPP[id]!=null),speed:{before:speedBefore,after:speedAfter,withItem:speedWithItem,target:targetSpeed,order},notice:'Conditional setup budget only: each selected setup turn is assumed to succeed and take the same entered HP loss. No turn-order, opponent actions, interruption, changes in incoming damage or recovery are simulated during setup. The follow-up attack is not executed.'};
 }
@@ -239,7 +250,7 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  const physical=move.skill_damage_type==='Physical',own=P.calculatedStats(spec,{level:mon.level,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}).stats,foe=P.calculatedStats(opponent,{level,iv:Array(6).fill(15),ev:Array(6).fill(0),nature:'Hardy'}).stats;
  const raw=typeof mon.ability_name==='string'&&list(spec.abilities).some(x=>norm(x.name)===norm(mon.ability_name))?norm(mon.ability_name):'',a=useAbility===true?raw:'',item=norm(heldItem),defAbility=norm(opponentAbility);
  if(defAbility&&!list(opponent.abilities).some(x=>norm(x.name)===defAbility))throw Error('Choose a species-listed hypothetical opposing ability');
- let attack=own[physical?1:3],defense=foe[physical?2:4],effectivePower=power,stab=spec.types.includes(move.type)?1.5:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
+ let attack=own[physical?1:3],defense=foe[physical?2:4],effectivePower=power,stab=spec.types.includes(move.type)?R.stab:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
  const factors=[],warnings=[],add=(name,value,where)=>factors.push({name,value,where});
  const attackBoost=(name,f)=>{attack=Math.max(1,Math.floor(attack*f));add(name,f,'offensive stat')},damageBoost=(name,f)=>{modifier*=f;add(name,f,'damage')};
  const baseline=P.damagePreview({level:mon.level,power,attack,defense:foe[physical?2:4],hp:foe[0],stab,type});
@@ -251,35 +262,35 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  const netAccuracy=Math.max(-6,Math.min(6,accuracyStage-evasionStage));
  if(netAccuracy!==0){const f=battleStageMultiplier(netAccuracy,true);if(accuracy!==null)accuracy*=f;add('Net accuracy stage '+netAccuracy,f,'accuracy')}
  const screened=screen==='both'||screen===(physical?'reflect':'light screen');
- if(critical){damageBoost('Critical hit',1.5);if(screened)warnings.push('Critical scenario bypasses the relevant screen')}
- else if(screened)damageBoost(physical?'Reflect':'Light Screen',format==='singles'?0.5:2/3);
+ if(critical){damageBoost('Critical hit',R.critical);if(screened)warnings.push('Critical scenario bypasses the relevant screen')}
+ else if(screened)damageBoost(physical?'Reflect':'Light Screen',R.screen[format]);
  if(format==='doubles')warnings.push('Doubles assumes both defenders present for screen reduction; spread damage and targeting are not modeled');
  if(defAbility==='unaware'||a==='unaware'||defAbility==='simple'||a==='simple'||defAbility==='battle armor'||defAbility==='shell armor'||a==='sniper')warnings.push('Stage/critical-related ability interactions are not modeled; review the assumption');
  if(useAbility&&!raw)warnings.push('Attacker ability missing or mismatched; no ability effect applied');
- if(a==='adaptability'&&stab===1.5){stab=2;add('Adaptability',2,'STAB')}
- if(a==='technician'&&power<=60){effectivePower=Math.floor(power*1.5);add('Technician',1.5,'effective power')}
- if(physical&&['huge power','pure power','hustle'].includes(a))attackBoost(a,a==='hustle'?1.5:2);
- if(physical&&a==='hustle'){if(accuracy!==null)accuracy*=0.8;add('Hustle',0.8,'accuracy')}
- if(physical&&a==='guts'&&status!=='clear')attackBoost('Guts',1.5);
- if(physical&&status==='burn'&&a!=='guts')damageBoost('Burn',0.5);
+ if(a==='adaptability'&&stab===R.stab){stab=R.adaptability;add('Adaptability',R.adaptability,'STAB')}
+ if(a==='technician'&&power<=R.technician.limit){effectivePower=Math.floor(power*R.technician.factor);add('Technician',R.technician.factor,'effective power')}
+ if(physical&&['huge power','pure power','hustle'].includes(a))attackBoost(a,a==='hustle'?R.hustle.attack:R.hugePower);
+ if(physical&&a==='hustle'){if(accuracy!==null)accuracy*=R.hustle.accuracy;add('Hustle',R.hustle.accuracy,'accuracy')}
+ if(physical&&a==='guts'&&status!=='clear')attackBoost('Guts',R.guts);
+ if(physical&&status==='burn'&&a!=='guts')damageBoost('Burn',R.burn);
  if(['sleep','freeze','paralysis'].includes(status))warnings.push('Ability to act is not modeled; damage is conditional on the move executing');
- if(lowHP===true&&({blaze:'FIRE',torrent:'WATER',overgrow:'GRASS',swarm:'BUG'})[a]===move.type)attackBoost(a,1.5);
- if(a==='solar power'&&!physical&&weather==='sun'){attackBoost('Solar Power',1.5);warnings.push('Solar Power HP loss not modeled')}
- if(a==='compound eyes'){if(accuracy!==null)accuracy*=1.3;add('Compound Eyes',1.3,'accuracy')}
+ if(lowHP===true&&R.lowHP.types[a]===move.type)attackBoost(a,R.lowHP.factor);
+ if(a==='solar power'&&!physical&&weather==='sun'){attackBoost('Solar Power',R.solarPower);warnings.push('Solar Power HP loss not modeled')}
+ if(a==='compound eyes'){if(accuracy!==null)accuracy*=R.compoundEyes;add('Compound Eyes',R.compoundEyes,'accuracy')}
  if(a==='scrappy'&&['NORMAL','FIGHTING'].includes(move.type)&&opponent.types.includes('GHOST')){const other=opponent.types.filter(x=>x!=='GHOST');type=other.length?D.match(move.type,other):1;add('Scrappy',type,'typing after Ghost exception')}
  if(defAbility&&!bypassAbilities.has(a)){const f=Object.hasOwn(abilityTypeRules,defAbility)?abilityTypeRules[defAbility][move.type]:undefined;if(f===0){type=0;add(defAbility,0,'immunity')}else if(f!==undefined)damageBoost(defAbility,f);else warnings.push('Selected opposing ability is outside this limited numeric model')}
  if(defAbility&&bypassAbilities.has(a))warnings.push('Ability bypass assumed for supported defensive effects only');
  if(!defAbility&&list(opponent.abilities).some(x=>Object.hasOwn(abilityTypeRules,norm(x.name))&&abilityTypeRules[norm(x.name)][move.type]!==undefined))warnings.push('Possible opposing ability changes damage; choose an explicit hypothetical ability to compare');
- if(weather==='sun'&&['FIRE','WATER'].includes(move.type))damageBoost('Sun',move.type==='FIRE'?1.5:0.5);
- if(weather==='rain'&&['FIRE','WATER'].includes(move.type))damageBoost('Rain',move.type==='WATER'?1.5:0.5);
- if(item==='choice band'&&physical)attackBoost('Choice Band',1.5);
- if(item==='choice specs'&&!physical)attackBoost('Choice Specs',1.5);
+ if(weather==='sun'&&['FIRE','WATER'].includes(move.type))damageBoost('Sun',R.weather.sun[move.type]);
+ if(weather==='rain'&&['FIRE','WATER'].includes(move.type))damageBoost('Rain',R.weather.rain[move.type]);
+ if(item==='choice band'&&physical)attackBoost('Choice Band',R.items.choiceBand);
+ if(item==='choice specs'&&!physical)attackBoost('Choice Specs',R.items.choiceSpecs);
  if(['choice band','choice specs','choice scarf'].includes(item))warnings.push('Choice move lock and speed not simulated');
- if(item==='life orb'){damageBoost('Life Orb',1.3);warnings.push('Life Orb recoil not simulated')}
- if(item==='expert belt'&&type>1)damageBoost('Expert Belt',1.2);
+ if(item==='life orb'){damageBoost('Life Orb',R.items.lifeOrbDamage);warnings.push('Life Orb recoil not simulated')}
+ if(item==='expert belt'&&type>1)damageBoost('Expert Belt',R.items.expertBelt);
  if(item&&!['choice band','choice specs','choice scarf','life orb','expert belt'].includes(item))warnings.push('Held item outside this limited offensive model');
  const estimate=P.damagePreview({level:mon.level,power:effectivePower,attack,defense,hp:foe[0],stab,type,modifier});
- return {baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
+ return {rulesRevision:battleRulesRevision,baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
 }
 // Explicit per-hit powers or alternative single-hit powers; no inferred move mechanics or hit-count distribution.
 function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profile={}){
@@ -389,13 +400,13 @@ function leagueAfterAttack({maxHP,currentHP,targetHP,damageMin,damageMax,drain=0
    if(drain)heal('Draining recovery',Math.max(1,Math.floor(damage*drain/100)));
    if(recoil)hurt('Damage-based recoil',Math.max(1,Math.floor(damage*recoil/100)));
    if(fixedRecoil)hurt('Confirmed max-HP recoil',Math.max(1,Math.floor(maxHP*fixedRecoil/100)));
-   if(heldItem==='life orb'&&itemAvailable)hurt('Life Orb reference recoil',Math.max(1,Math.floor(maxHP/10)));
+   if(heldItem==='life orb'&&itemAvailable)hurt('Life Orb reference recoil',Math.max(1,Math.floor(maxHP/R.items.lifeOrbRecoilDivisor)));
   }
   berry();const afterMove=hp,opponentRemaining=targetHP-damage;
   if(includeEndTurn&&hp>0){
    if(opponentRemaining>0)hurt('Assumed opponent response',incoming);
    berry();
-   if(heldItem==='leftovers'&&itemAvailable)heal('Leftovers reference recovery',Math.max(1,Math.floor(maxHP/16)));
+   if(heldItem==='leftovers'&&itemAvailable)heal('Leftovers reference recovery',Math.max(1,Math.floor(maxHP/R.items.leftoversDivisor)));
    if(passive)heal('Confirmed other passive recovery',Math.max(1,Math.floor(maxHP*passive/100)));
   }
   outcomes.push({damage,opponentRemaining,afterMove,hp,used,events});
@@ -727,6 +738,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleRulesRevision,battleRules,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
