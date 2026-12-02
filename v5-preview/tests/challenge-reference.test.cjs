@@ -102,7 +102,7 @@ test('strict area catches do not inherit same-name route evidence, global OT, or
   // Synthetic evidence only; the data below do not claim real spawns.
   const collection = {imported:true,pokemon:[{id:16,name:'Synthetic test species',rows:[{method:'Grass'}, {method:'Sweet Scent'}]}]};
   const start = {id:'test-a',name:'Test',at:1,catchMode:'area',shinyMode:'area'};
-  const cover = (run, r) => C.reviewCoverage(run,r,{confirmed:true,evidence:'Synthetic reviewed coverage'});
+  const cover = (run, r) => C.reviewCoverage(run,r,{confirmed:true,evidence:'Synthetic reviewed coverage'},collection);
   let run = cover(cover(C.newRun(start,100),a),b);
   const input = {speciesId:16,method:'Sweet Scent',at:20,confirmed:true,ot:true,shiny:true};
   assert.throws(() => C.recordCatch(run,a,collection,{...input,confirmed:false},100));
