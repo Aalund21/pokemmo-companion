@@ -170,5 +170,31 @@ function compareRunBonuses(ids,runs,settings){
  return modes.map(bonus=>{const f=settings?.[bonus]||{};return {bonus,...runProjection(ids,runs,bonus,f.overhead??'',f.cost??'')}});
 }
 
-const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+
+function playStart(ids,activities,at=Date.now()){
+ const eligible=new Set(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>a.id));
+ if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length||ids.some(id=>!eligible.has(id))||!Number.isFinite(at)||at<=0)throw Error('Choose a valid nonempty rematch loop');
+ return {ids:ids.slice(),startedAt:at,skipped:[]};
+}
+function playReview(session,activities,records,completedRegions,now=Date.now()){
+ const by=new Map(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>[a.id,a])),eligible=eligibleOpponentIds(activities,completedRegions);
+ const rows=(session?.ids||[]).map(id=>{const a=by.get(id),last=Number(records[id]?.last)||0,won=!!a&&last>=session.startedAt&&last<=now,skipped=!won&&session.skipped.includes(id);
+ return {id,activity:a||null,won,skipped,status:!a?'Reference unavailable':won?'Victory logged during this session':skipped?'Skipped for this session':evaluate(a,records,eligible,completedRegions,now).label,eligibility:a?evaluate(a,records,eligible,completedRegions,now):null}});
+ return {rows,current:rows.find(x=>!x.won&&!x.skipped)||null,won:rows.filter(x=>x.won).length,skipped:rows.filter(x=>x.skipped).length};
+}
+function playSkip(session,id,restore=false){
+ if(!session?.ids.includes(id))throw Error('Opponent is not in the active loop');
+ return {...session,skipped:restore?session.skipped.filter(x=>x!==id):[...new Set([...session.skipped,id])]};
+}
+function travelReview(from,to,routes,tools,available=null){
+ if(!from||!to)return {status:'Area identity unresolved',required:[],steps:[]};
+ if(from.id===to.id)return {status:'Same area — local path still required',required:[],steps:[]};
+ const q=tools.referencePath(routes,from.id,to.id,{available:null});
+ if(q.status!=='Source-listed chain')return {status:'No sourced area chain',required:[],steps:[]};
+ if(available===null)return {...q,status:'Source chain — field access not evaluated'};
+ const checked=tools.referencePath(routes,from.id,to.id,{available,avoidUnreviewedThrough:true});
+ return checked.status==='Source-listed chain'?{...checked,status:'Source chain with listed field access — verify story gates'}:{...q,status:'No chain with confirmed field access / reviewed transitions'};
+}
+
+const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
