@@ -135,5 +135,10 @@ function promoteLandmark(binding,map,input,A,T){
  A.validatePrivateLandmark(map,p,T);
  return {...map,markers:[...map.markers,p]};
 }
-const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
+function recordReviewedTerrain(binding,map,draft,input,A,T){
+ const grid=reviewedSelection(binding,map,draft,input,A,T),p=current(binding,map),source=map.privateCrop?.key||map.visualReference?.key;
+ const previous=A.validatePrivateTerrainEvidence(map,T),record={id:input.id,source,sha256:p.sha256,revision:grid.revision,cols:grid.cols,rows:grid.rows,visualLabel:draft.input.label,terrain:input.terrain,indices:input.indices.slice().sort((a,b)=>a-b),method:input.method,reference:typeof input.reference==='string'?input.reference.trim():input.reference,note:typeof input.note==='string'?input.note.trim():input.note,recordedAt:input.recordedAt};
+ const next={...map,tileGrid:grid,privateTerrainEvidence:[...previous,record]};A.validatePrivateTerrainEvidence(next,T);return next;
+}
+const api={sourceKey,plan,bind,current,overlay,calibration,alignment,lines,reviewable,candidateSelection,reviewedSelection,cropPlan,cropRecord,croppedPanel,landmarkRows,promoteLandmark,recordReviewedTerrain};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateAtlasLink=api;
 })(globalThis);
