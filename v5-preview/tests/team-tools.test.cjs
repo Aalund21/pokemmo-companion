@@ -296,3 +296,16 @@ test('post-attack HP accounting caps inflicted damage and finds nonmonotonic ber
  const response=run({targetHP:40,includeEndTurn:true,incoming:30,heldItem:'leftovers',itemAvailable:true});assert.deepEqual(response.remaining,{min:46,max:76});
  assert.throws(()=>run({drain:50,recoil:50}));assert.throws(()=>run({heldItem:'leftovers',passive:6}));assert.throws(()=>run({confirmed:false}));assert.throws(()=>run({currentHP:101}));assert.throws(()=>run({damageMax:19}));
 });
+
+test('observed HP bars retain uncertainty, distinguish net loss and refuse invented exact opponent HP',()=>{
+ const assert=require('node:assert/strict'),run=o=>A.battleHPObservation({width:100,before:100,after:60,tolerance:2,beforeFull:true,isolated:true,...o});
+ const q=run();assert.deepEqual(q.damagePercent,{min:38,max:42});assert.equal(q.damageHP,null);
+ assert.deepEqual(run({maxHP:200}).damageHP,{min:76,max:84});
+ assert.deepEqual(run({beforeFull:false}).damagePercent,{min:36,max:42});
+ assert.equal(run({isolated:false}).damagePercent,null);assert.equal(run({isolated:false,maxHP:200}).damageHP,null);
+ assert.equal(run({ownBefore:100,ownAfter:75}).ownChange,25);assert.equal(run({ownBefore:100}).ownChange,null);
+ assert.deepEqual(run({after:0,afterFainted:true}).damagePercent,{min:100,max:100});
+ assert.deepEqual(run({after:0}).damagePercent,{min:98,max:100});
+ const heal=run({before:20,beforeFull:false,after:50});assert.equal(heal.damagePercent,null);assert.deepEqual(heal.netLossPercent,{min:-34,max:-26});
+ assert.throws(()=>run({width:0}));assert.throws(()=>run({tolerance:0}));assert.throws(()=>run({after:50,afterFainted:true}));assert.throws(()=>run({before:90,beforeFull:true}));
+});
