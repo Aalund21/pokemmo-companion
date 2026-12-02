@@ -148,3 +148,20 @@ test('Pokémon comparisons require complete verified exact attributes and never 
  assert.throws(()=>A.pokemonTradeAttributes(r,{...f,ability:''}));
  assert.throws(()=>A.pokemonTradeAttributes(r,{...f,confirmed:false}));
 });
+
+test('actual production lots support partial sales and explicit zero cost without becoming market quotes',()=>{
+ const items=[{id:1,name:'Leppa Berry'}],f={confirmed:true,kind:'farm',id:'batch1',reference:'Harvest A',subjectId:'1',quantity:'100',at:'2026-01-01T00:00:00Z',materials:'4000',tools:'1000',fees:'0',other:'0'},now=Date.UTC(2026,0,5),lot=A.productionLot(f,items,now);
+ const sale={source:'reviewed-local-gtl-log',kind:'item',side:'sell',key:'s',subjectId:1,name:'Leppa Berry',priceComparable:true,quantity:60,total:12000,fee:600,at:now-86400000};
+ const links=A.addTradeLink([sale],[],{buy:lot.key,sell:'s',qty:60,confirmed:true},now,[lot]),q=A.tradeLots([sale],links,now,[lot]);
+ assert.equal(q.sales[0].profit,8400);assert.equal(q.buys[0].remaining,40);assert.equal(A.tradePrices([sale]).length,1);
+ assert.throws(()=>A.tradeLots([sale],links,now,[]));
+ assert.throws(()=>A.tradeLots([sale],[],now,[lot,{...lot,key:'production:other'}]));
+ assert.throws(()=>A.productionLot({...f,materials:''},items,now));
+ const free=A.productionLot({...f,id:'free',reference:'Free output',materials:'0',tools:'0'},items,now);
+ assert.equal(A.tradeLots([],[],now,[free]).buys[0].trade.total,0);
+});
+test('daily historical prices maintain separate buy and sale buckets, omit empty days and reject out-of-window samples',()=>{
+ const now=Date.UTC(2026,0,10),day=86400000,r={source:'reviewed-local-gtl-log',kind:'item',priceComparable:true,subjectId:1,side:'buy',quantity:2,total:200,at:now-day};
+ const q=A.priceTrend([r,{...r,quantity:3,total:600},{...r,side:'sell',total:500},{...r,at:now-40*day},{...r,at:now+day},{...r,subjectId:2},{...r,source:'reviewed-production'}],1,30,now);
+ assert.equal(q.length,2);assert.equal(q[0].weighted,160);assert.equal(q[0].count,2);assert.equal(q[1].weighted,250);
+});
