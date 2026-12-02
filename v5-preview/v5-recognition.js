@@ -571,6 +571,31 @@ function rankSprites(frame,candidates,{maxDistance=.14,minMargin=.035,frameLimit
  return {status:!best?'No usable sprite':best.distance>maxDistance?'No close visual match':!second?'Single identity — cannot distinguish alternatives':second.distance-best.distance<minMargin||second.distance===best.distance?'Ambiguous visual match':'Visual candidate only',candidates:ranked.slice(0,5),identities:ranked.length,rejected};
 }
 
-return {spriteSize,spriteDistance,rankSprites,exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+function rosterObservation(input,routes,species,prior=[]){
+ const {routeId,trainerId,stage,starter='',speciesId,level=null,slot=null,seconds,sessionId,evidence,confirmed}=input;
+ const route=routes.find(r=>r.id===routeId),trainer=route?.trainers.find(t=>t.id===trainerId),hits=species.filter(p=>p.id===speciesId);
+ if(!trainer||hits.length!==1||confirmed!==true||!Number.isFinite(seconds)||seconds<0||typeof sessionId!=='string'||!sessionId||sessionId.length>150||typeof evidence!=='string'||!evidence.trim()||evidence.length>300)throw Error('Confirm the trainer, species and recording evidence');
+ if(!['initial','unknown'].includes(stage)||stage==='initial'&&trainer.stageUnresolved)throw Error('Choose an independently confirmed initial battle or unknown stage');
+ const variants=trainer.teamVariants||[];
+ if(starter&&!variants.some(x=>x.starter===starter)||stage==='unknown'&&starter)throw Error('Invalid starter context');
+ if(level!==null&&(!Number.isInteger(level)||level<1||level>100))throw Error('Invalid observed level');
+ if(slot!==null&&(!Number.isInteger(slot)||slot<1||slot>(trainer.team||[]).length||stage!=='initial'||variants.length&&!starter))throw Error('A slot requires confirmed initial stage, starter where relevant, and exact roster position');
+ const row={routeId,trainerId,stage,starter,speciesId,species:hits[0].name,level,slot,seconds,sessionId,evidence:evidence.trim(),status:'Reviewed recording observation'};
+ if(prior.some(x=>x.routeId===routeId&&x.trainerId===trainerId&&x.sessionId===sessionId&&x.seconds===seconds&&x.speciesId===speciesId&&x.stage===stage&&x.starter===starter&&x.slot===slot&&x.level===level))throw Error('This observation already exists');
+ return row;
+}
+function rosterObservationReview(route,trainer,rows){
+ const relevant=rows.filter(x=>x.routeId===route.id&&x.trainerId===trainer.id),base=trainer.team||[],variants=trainer.teamVariants||[];
+ return relevant.map(x=>{let status='Observed species; roster slot not established';
+ if(x.stage!=='initial'||trainer.stageUnresolved)status='Battle stage unresolved';
+ else if(x.slot!==null){const variant=variants.find(v=>v.starter===x.starter),entry=base[x.slot-1],name=variant?(variant.team?.[x.slot-1]?.species??variant.species?.[x.slot-1]):entry?.species,lv=variant?.team?.[x.slot-1]?.level??entry?.level;
+ if(!entry||variants.length&&!variant)status='Source context changed — review again';
+ else if(name&&String(name).toLowerCase()!==String(x.species).toLowerCase()||lv!=null&&x.level!=null&&lv!==x.level)status='Conflicts with listed roster — review';
+ else if(relevant.some(y=>y!==x&&y.stage===x.stage&&y.starter===x.starter&&y.slot===x.slot&&(y.speciesId!==x.speciesId||y.level!=null&&x.level!=null&&y.level!==x.level)))status='Conflicting observations — review';
+ else status=name?'Supports listed slot':'Candidate to resolve missing slot';}
+ return {...x,reviewStatus:status};});
+}
+
+return {rosterObservation,rosterObservationReview,spriteSize,spriteDistance,rankSprites,exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
