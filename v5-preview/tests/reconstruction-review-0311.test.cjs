@@ -13,3 +13,14 @@ test('windows partition every unresolved tile, never exceed 400 tiles, prioritiz
 test('replaced grid is never given old image review coordinates and complete coverage does not assert connectivity',()=>{
  const m=map(2,2);m.tileGrid.cells.fill('blocked');const r=A.reconstructionReview(m,T);assert.equal(r.windows.length,0);assert.ok(r.status.includes('verify connectivity'));m.tileGrid={...T.create(3,3),revision:'new'};const stale=A.reconstructionReview(m,T);assert.equal(stale.counts,null);assert.equal(stale.windows.length,0);assert.equal(stale.status,'Grid replaced — recalibration required');
 });
+
+
+test('capture queue ranks missing image pixels independently from terrain and includes classified gaps',()=>{
+ const m=map(40,20);m.reconstruction.coverage.fill(1);for(let row=0;row<20;row++)for(let col=20;col<40;col++){const i=row*40+col;m.reconstruction.coverage[i]=0;m.tileGrid.cells[i]='blocked'}
+ m.reconstruction.coverage[0]=4/9;const r=A.reconstructionReview(m,T),rows=A.reconstructionCaptureWindows(m,r);
+ assert.equal(r.windows[0].left,0);assert.equal(rows[0].left,20);assert.equal(rows[0].index,1);assert.equal(rows[0].missingPixels,3600);assert.equal(rows[0].unobservedTiles,400);assert.deepEqual(rows[0].edges,['north','east','south']);assert.equal(rows[0].anchorTiles,0);
+ assert.equal(rows[1].missingPixels,5);assert.equal(rows[1].anchorTiles,399);assert.deepEqual(rows[1].edges,['north','west']);assert.match(A.reconstructionReviewText(m,r),/3600 missing pixels/);
+});
+test('capture queue omits fully observed tiles even if terrain is unknown and refuses stale grid coordinates',()=>{
+ const m=map(2,2);const r=A.reconstructionReview(m,T);assert.equal(r.counts.readyForTerrainReview,4);assert.deepEqual(A.reconstructionCaptureWindows(m,r),[]);m.reconstruction.coverage[0]=0;const old=A.reconstructionReview(m,T);m.tileGrid.revision='changed';assert.deepEqual(A.reconstructionCaptureWindows(m,old),[]);
+});
