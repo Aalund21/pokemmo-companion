@@ -232,3 +232,19 @@ test('berry log handoffs require exact active whole-bed confirmation, preserve n
  assert.equal(A.logFarmCandidates(harvest,h.batches,catalog).length,1);
  assert.throws(()=>A.reviewFarmLog(water,{...f,confirmed:false},batches,[],[],catalog,personal,now));
 });
+
+test('battle payouts require nearby battle-specific evidence, exact verified identity and an active earnings run',()=>{
+ const rematch=require('../v5-rematch.js'),now=Date.UTC(2026,0,10),at='2026-01-09T00:05:00Z',paidAt='2026-01-09T00:05:01Z',activity={id:'npc:joey',name:'Youngster Joey',region:'Johto',eligible:true};
+ const rows=A.structuredScan('[Battle] You defeated Youngster Joey!\n[System] You received 12,345 Pokéyen for winning the battle!\n[System] You received 100 Pokéyen!\n[Battle] You defeated Youngster Ben!\n[System] You earned 500 Pokéyen from the battle!\n').rows;
+ const v=A.logTrackerEvent(rows[0]),ps=A.payoutCandidates(v,rows);assert.equal(ps.length,1);assert.equal(ps[0].amount,12345);
+ assert.equal(A.logPayout({channel:'system',text:'You received 100 Pokéyen!'}),null);
+ assert.equal(A.logPayout({channel:'global',text:'You received 123 Pokéyen for winning!'}),null);
+ const refs={activities:[activity],rematch,completedRegions:{Johto:true}},run=rematch.runStart('run1','Route',Date.parse('2026-01-09T00:00:00Z'),'none',now),existing={events:[],dex:{},records:{},run,payouts:[]},f={target:activity.id,region:'Johto',at,paidAt,gross:'12345',minutes:'2',confirmed:true};
+ const q=A.reviewRunPayout(v,ps[0],f,existing,refs,now);
+ assert.equal(q.run.battles[0].gross,12345);assert.equal(q.records[activity.id].last,Date.parse(at));assert.equal(q.payouts.length,1);assert.equal(run.battles.length,0);
+ assert.throws(()=>A.reviewRunPayout(v,ps[0],f,q,refs,now));
+ assert.throws(()=>A.reviewRunPayout(v,ps[0],{...f,gross:'12344'},existing,refs,now));
+ assert.throws(()=>A.reviewRunPayout(v,ps[0],{...f,paidAt:'2026-01-09T00:08:00Z'},existing,refs,now));
+ assert.throws(()=>A.reviewRunPayout(v,ps[0],f,{...existing,run:null},refs,now));
+ assert.throws(()=>A.reviewRunPayout(v,ps[0],f,{...existing,records:{[activity.id]:{last:Date.parse(at)}}},refs,now));
+});
