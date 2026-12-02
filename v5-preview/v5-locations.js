@@ -21,11 +21,37 @@ const V5Locations=(function locations(){
  const objectives=tools.completionSummary([route],checks);
  return {pokemon,items,objectives,imported:Array.isArray(species)&&species.length>0,seen:pokemon.filter(p=>p.seen).length,ot:pokemon.filter(p=>p.ot).length,untracked:pokemon.filter(p=>p.id===null).length,missing:pokemon.filter(p=>p.id!==null&&!p.ot).length,hidden:items.filter(x=>x.item.kind==='hidden').length,hiddenDone:items.filter(x=>x.item.kind==='hidden'&&x.done).length};
 }
-function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemStatus='all'}={}){
- const norm=v=>String(v??'').toLowerCase().trim();
- return {pokemon:q.pokemon.filter(p=>(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)&&(!query||norm(p.name).includes(norm(query)))&&(!method||p.rows.some(r=>r.method===method))).map(p=>({...p,rows:p.rows.filter(r=>!method||r.method===method)})),items:q.items.filter(x=>(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
+function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
+ const available=snapshot===null?null:snapshot.byRegion?.[route.region]||[],groups=new Map(),clean=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
+ const reference=ability=>{const k=clean(ability),actual=snapshot?.status?.find(x=>x.region===route.region&&clean(x.ability)===k),ref=hmEntries.find(x=>x.region===route.region&&clean(x.ability)===k);return {ability,missing:actual?.missing||['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null}};
+ const rows=(route.items||[]).map(item=>{const progress=tools.completion(route,'items',item,checks),access=tools.requirementStatus(item,available);
+ const status=progress.conflict?'conflict':progress.done?'done':progress.excluded?'excluded':access.status==='Requirements unknown'?'unknown':access.status==='Not evaluated'?'unevaluated':access.status==='Listed field access met'?'met':'missing';
+ const row={item,...progress,access,status,missing:access.missing.map(option=>option.map(reference))};
+ const key=item.choiceGroup?'choice:'+item.choiceGroup:'item:'+item.id,a=groups.get(key)||[];a.push(row);groups.set(key,a);return row;});
+ const priority=['conflict','done','met','unknown','unevaluated','missing','excluded'],objectives=[...groups.values()].map(rows=>({rows,status:priority.find(s=>rows.some(x=>x.status===s))||'unknown'}));
+ const counts=Object.fromEntries(priority.map(k=>[k,objectives.filter(x=>x.status===k).length]));
+ return {rows,objectives,counts,evaluated:snapshot!==null};
+}
+function revisitAreas(routes,checks,tools,snapshot=null,hmEntries=[]){
+ return routes.map(route=>{const q=collectionReadiness(route,checks,tools,snapshot,hmEntries),trainers=(route.trainers||[]).filter(t=>checks[JSON.stringify([route.id,'trainers',t.id])]!==true).length,remaining=q.objectives.length-q.counts.done;
+ return {id:route.id,name:route.name,region:route.region,remaining,trainers,hidden:q.rows.filter(x=>x.item.kind==='hidden'&&!x.done&&!x.excluded).length,...q.counts};}).filter(x=>x.remaining||x.trainers);
+}
+function encounterTags(row){
+ const tags=new Set(),method=norm(row.method);
+ if(method.includes('lure'))tags.add('lure');
+ if(row.hordes?.length)tags.add('horde');
+ if(row.season&& !['all','any','none','unknown'].includes(norm(row.season)))tags.add('season');
+ for(const c of row.conditions||[]){const k=norm(c.key),v=norm(c.value);if(c.value===false||c.value===0||['','false','none','unknown','not specified','no','0'].includes(v))continue;
+ if(k.includes('lure'))tags.add('lure');if(k.includes('weather'))tags.add('weather');if(/swarm|phenomen/.test(k))tags.add('special');if(/time/.test(k))tags.add('time');}
+ return [...tags];
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection};
+function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemStatus='all',condition='all',season='',horde='all'}={}){
+ const match=r=>(!method||r.method===method)&&(!season||r.season===season)&&(horde==='all'||r.hordes?.includes(Number(horde)))&&(condition==='all'||encounterTags(r).includes(condition));
+ const norm=v=>String(v??'').toLowerCase().trim();
+ return {pokemon:q.pokemon.filter(p=>(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)&&(!query||norm(p.name).includes(norm(query)))&&p.rows.some(match)).map(p=>({...p,rows:p.rows.filter(match)})),items:q.items.filter(x=>(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
+}
+
+ return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
