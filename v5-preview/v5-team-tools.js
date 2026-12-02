@@ -303,6 +303,19 @@ function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profil
  const scenarios=mode==='multi'?Array.from({length:powers.length-minHits+1},(_,i)=>({count:minHits+i,...summarize(numbered.slice(0,minHits+i))})):numbered.map(q=>({count:1,power:q.power,...summarize([q])}));
  return {mode,targetHP:hp,targetMaximum:maximum,assumedFull:targetHP===null,scenarios,perHit:estimates.map((q,i)=>({power:powers[i],min:q.estimate.min,max:q.estimate.max,factors:q.factors})),warnings,notice:'Conditional damage ranges only. Total damage is capped at remaining target HP; later hits after fainting are not applied. Raw totals are mathematical bounds under unchanged modifiers, not actual damage inflicted. No battle actions or PP consumption are performed; the move is one planned use, not one PP per hit.'};
 }
+// Observations of a rendered health bar are intervals, not numerical game HP.
+function battleHPObservation({width,before,after,tolerance=2,beforeFull=false,afterFainted=false,isolated=false,maxHP=null,ownBefore=null,ownAfter=null}={}){
+ const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+ if(!int(width,1,4096)||!int(before,0,width)||!int(after,0,width)||!int(tolerance,1,width)||![beforeFull,afterFainted,isolated].every(x=>typeof x==='boolean')||maxHP!==null&&!int(maxHP,1,9999)||ownBefore!==null&&!int(ownBefore,0,9999)||ownAfter!==null&&!int(ownAfter,0,9999))throw Error('Enter valid bar measurements and uncertainty');
+ if(beforeFull&&before!==width||afterFainted&&after!==0)throw Error('Full or fainted confirmation contradicts the measured bar');
+ const interval=(n,exact)=>exact?{min:n/width,max:n/width}:{min:Math.max(0,n-tolerance)/width,max:Math.min(width,n+tolerance)/width};
+ const b=interval(before,beforeFull),a=interval(after,afterFainted);
+ const change={min:b.min-a.max,max:b.max-a.min},percent=x=>({min:Math.floor(x.min*1000+1e-9)/10,max:Math.ceil(x.max*1000-1e-9)/10});
+ const damage=isolated&&change.max>=0?{min:Math.max(0,change.min),max:Math.max(0,change.max)}:null;
+ const hpRange=f=>({min:Math.max(0,Math.floor(f.min*maxHP+1e-9)),max:Math.min(maxHP,Math.ceil(f.max*maxHP-1e-9))});
+ const ownChange=ownBefore!==null&&ownAfter!==null?ownBefore-ownAfter:null;
+ return {before:percent(b),after:percent(a),netLossPercent:percent(change),damagePercent:damage?percent(damage):null,damageHP:damage&&maxHP!==null?hpRange(damage):null,ownChange,isolated,notice:'Visual estimate only: uncertainty includes each bar endpoint. Percentages refer to maximum HP, not exact damage. An optional independently known maximum gives approximate HP bounds; never substitute a hypothetical maximum as observed HP. A net change is not attributable to a move unless the same opponent is isolated before and after, with no other damage, healing, switch or animation. Own numeric change is net HP loss, not necessarily a single attack.'};
+}
 // Post-move accounting uses explicit effect definitions and only damage actually inflicted.
 function leagueAfterAttack({maxHP,currentHP,targetHP,damageMin,damageMax,drain=0,recoil=0,fixedRecoil=0,heldItem='',itemAvailable=false,berryThreshold=50,berryRestore=25,passive=0,incoming=0,includeEndTurn=false,confirmed=false}={}){
  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
@@ -660,6 +673,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
