@@ -37,3 +37,13 @@ test('owned trainer counters use actual move and stat snapshots; damage is opt-i
  const z=A.ownedTrainerCounters(trainer,'',records,s,m,P,{cap:25,scenario:true}),a=z.rows[0].candidates.find(x=>x.id==='a');assert.ok(a.best.current.min>0);assert.ok(a.best.atCap.min>=a.best.current.min);assert.equal(a.incoming,.5);
  const v=A.ownedTrainerCounters({...trainer,teamVariants:[{starter:'Grass',species:['Fire','Fire']}]},'',records,s,m,P,{cap:25,scenario:true});assert.equal(v.requiresStarter,true);assert.equal(v.rows[0].candidates.length,0);
 });
+
+test('whole roster team suggestions cover multiple opponents with distinct individuals and expose unresolved gaps',()=>{
+ const assert=require('node:assert/strict'),candidate=(id,type,inParty=true,incoming=1)=>({id,name:id,level:20,inParty,types:['WATER'],incoming,best:{id:1,name:'Move',type},hits:[{id:1}]}),row=(name,candidates)=>({name,level:20,status:'Reference type matchup',candidates});
+ const review={cap:25,rows:[row('First',[candidate('a',2),candidate('b',1,false)]),row('Second',[candidate('a',1),candidate('b',2,false)]),{name:'Unknown',status:'Species missing from local export',candidates:[]}]};
+ const q=A.suggestCounterTeam(review,{size:2});assert.equal(q.members.length,2);assert.equal(q.superEffective,2);assert.equal(q.unresolved,1);assert.equal(new Set(q.members.map(x=>x.id)).size,2);assert.equal(q.rows[2].status,'Opponent unresolved');
+ const only=A.suggestCounterTeam(review,{size:6,partyOnly:true});assert.equal(only.members.length,1);assert.equal(only.superEffective,1);assert.equal(only.neutralOrBetter,2);
+ const limited=A.suggestCounterTeam(review,{size:1});assert.equal(limited.members.length,1);assert.equal(limited.members[0].id,'a');assert.equal(limited.neutralOrBetter,2);
+ assert.equal(A.suggestCounterTeam({rows:[row('Immune',[candidate('c',0)])]}).members.length,0);
+ assert.throws(()=>A.suggestCounterTeam(review,{size:7}));
+});
