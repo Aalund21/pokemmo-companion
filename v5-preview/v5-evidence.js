@@ -259,5 +259,32 @@ function reconcileTradeStock(lots,stock){
  return [...groups.values()].map(x=>({...x,recordedStock:manual.has(x.id)?manual.get(x.id):null,difference:manual.has(x.id)?manual.get(x.id)-x.unassigned:null})).sort((a,b)=>a.name.localeCompare(b.name));
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock};
+
+// Exact attribute groups only: historical completed trades, never available parents/listings.
+function pokemonTradeAttributes(trade,input){
+ if(trade?.kind!=='pokemon'||trade.quantity!==1||input.confirmed!==true)throw Error('Confirm the exact Pokémon sold or purchased using retained transaction evidence');
+ const iv=String(input.iv??'').trim().split('/').map(x=>gtlInteger(x,31)),ev=String(input.ev??'').trim().split('/').map(x=>gtlInteger(x,252));
+ if(iv.length!==6||ev.length!==6||ev.reduce((a,b)=>a+b,0)>510)throw Error('Enter all six IVs and EVs; HP/Atk/Def/SpA/SpD/Spe');
+ const level=gtlInteger(input.level,100),form=String(input.form??'').trim(),nature=String(input.nature??'').trim(),ability=String(input.ability??'').trim(),gender=input.gender,variant=input.variant,breed=input.breed;
+ if(level<1||!safeLabel(form,80)||!safeLabel(nature,40)||!safeLabel(ability,80)||!['male','female','genderless'].includes(gender)||!['ordinary','shiny','alpha','shiny-alpha'].includes(variant)||!['eligible','ineligible'].includes(breed))throw Error('All comparison attributes must be explicitly verified');
+ return {iv,ev,level,form,nature,ability,gender,variant,breed,confirmed:true};
+}
+function pokemonTradeGroups(trades){
+ const groups=new Map();
+ for(const r of trades||[]){
+ if(r.source!=='reviewed-local-gtl-log'||r.kind!=='pokemon'||r.quantity!==1||!['buy','sell'].includes(r.side)||!Number.isSafeInteger(r.total)||r.total<=0||!Number.isFinite(r.at)||!r.attributes)continue;
+ let a;try{a=pokemonTradeAttributes(r,{...r.attributes,iv:r.attributes.iv.join('/'),ev:r.attributes.ev.join('/')})}catch{continue}
+ const key=JSON.stringify([r.subjectId,labelKey(r.name),r.side,a.iv,a.ev,a.level,labelKey(a.form),labelKey(a.nature),labelKey(a.ability),a.gender,a.variant,a.breed]),g=groups.get(key)||{name:r.name,subjectId:r.subjectId,side:r.side,attributes:a,count:0,total:0,low:Infinity,high:0,latest:null};
+ g.count++;g.total+=r.total;g.low=Math.min(g.low,r.total);g.high=Math.max(g.high,r.total);if(!g.latest||r.at>g.latest.at)g.latest={at:r.at,price:r.total};groups.set(key,g)
+ }
+ return [...groups.values()].map(x=>({...x,average:x.total/x.count})).sort((a,b)=>a.name.localeCompare(b.name)||b.latest.at-a.latest.at);
+}
+function correctTradeFee(rows,key,fee,confirmed){
+ const x=rows.find(r=>r.key===key);if(!x||confirmed!==true)throw Error('Confirm the actual gross amount and fee from transaction evidence');
+ const n=fee===''||fee==null?null:gtlInteger(fee);
+ if(x.side==='sell'&&n!==null&&n>x.total)throw Error('Fee exceeds gross sale proceeds');
+ return rows.map(r=>r.key===key?{...r,fee:n}:r);
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee};
 });
