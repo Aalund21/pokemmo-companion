@@ -370,9 +370,10 @@ function recordedMotionScale(routeId){
 // ±90px search, normalized correlation. Ground corner positions are approximate;
 // fixed screen foot reference [556,259] is an estimate, not a measured tile center.
 const relicPlatformCornerTracks=[{"at":0,"corners":[[419,194],[616,194],[628,350],[397,350]],"scores":[1,1,1,1]},{"at":0.5,"corners":[[419,194],[616,194],[628,350],[397,350]],"scores":[0.99,0.992,0.996,0.993]},{"at":0.9,"corners":[[381,194],[579,194],[585,350],[353,350]],"scores":[0.858,0.987,0.987,0.933]},{"at":1.8,"corners":[[381,194],[579,194],[585,350],[353,350]],"scores":[0.856,0.986,0.987,0.932]},{"at":2.2,"corners":[[387,167],[578,168],[584,313],[361,312]],"scores":[0.853,0.96,0.981,0.919]},{"at":4.1,"corners":[[387,167],[578,168],[584,313],[361,312]],"scores":[0.853,0.96,0.981,0.919]},{"at":4.5,"corners":[[424,167],[614,168],[625,313],[403,313]],"scores":[0.907,0.968,0.981,0.939]},{"at":5.4,"corners":[[424,167],[614,168],[625,313],[403,313]],"scores":[0.907,0.968,0.982,0.94]},{"at":5.8,"corners":[[419,194],[616,194],[628,350],[397,350]],"scores":[0.989,0.991,0.995,0.992]},{"at":6,"corners":[[419,194],[616,194],[628,350],[397,350]],"scores":[0.988,0.991,0.995,0.991]}];
-function recordedPlatformMovement(routeId){
+function recordedPlatformMovement(routeId,footOffset=[0,0]){
  if(routeId!=='unova:relic-castle')return null;
- const foot=[556,259],samples=relicPlatformCornerTracks.map(s=>({...s,corners:s.corners.map(p=>p.slice()),scores:s.scores.slice(),projected:planeTransform(s.corners)(foot)}));
+ if(!Array.isArray(footOffset)||footOffset.length!==2||!footOffset.every(v=>Number.isFinite(v)&&Math.abs(v)<=10))throw Error('Foot reference offset must be within 10 source pixels on each axis');
+ const foot=[556+footOffset[0],259+footOffset[1]],samples=relicPlatformCornerTracks.map(s=>({...s,corners:s.corners.map(p=>p.slice()),scores:s.scores.slice(),projected:planeTransform(s.corners)(foot)}));
  const intervals=[[.5,.9,0],[1.8,2.2,1],[4.1,4.5,0],[5.4,5.8,1]];
  const legs=intervals.map(([first,last,axis])=>{const a=samples.find(s=>s.at===first),b=samples.find(s=>s.at===last),delta=b.projected.map((p,i)=>p-a.projected[i]);return {first,last,axis:axis===0?'horizontal':'vertical',delta,spacing:Math.abs(delta[axis]),crossAxis:Math.abs(delta[1-axis]),tileCount:null,minCorrelation:Math.min(...a.scores,...b.scores)}});
  const mean=axis=>legs.filter(l=>l.axis===axis).reduce((s,l)=>s+l.spacing,0)/2,dx=mean('horizontal'),dy=mean('vertical');
@@ -382,8 +383,8 @@ function recordedPlatformMovement(routeId){
 }
 // Conditional movement lattice. Start-foot phase and step counts are hypotheses,
 // never accepted as measured tile intersections or usable route geometry.
-function platformLatticeCandidate(routeId,horizontalSteps,verticalSteps){
- const m=recordedPlatformMovement(routeId);if(!m)return null;
+function platformLatticeCandidate(routeId,horizontalSteps,verticalSteps,footOffset=[0,0]){
+ const m=recordedPlatformMovement(routeId,footOffset);if(!m)return null;
  if(![horizontalSteps,verticalSteps].every(n=>Number.isInteger(n)&&n>=1&&n<=3))throw Error('Choose a conditional movement count from 1 to 3 on each axis');
  const patch=recordedGroundGeometry(routeId).find(x=>x.id==='rc-b1-platform-ground'),origin=m.samples[0].projected.slice(),dx=m.dx/horizontalSteps,dy=m.dy/verticalSteps;
  const range=(o,d)=>[Math.ceil(-o/d-.5),Math.floor((1-o)/d+.5)];
@@ -397,7 +398,7 @@ function platformLatticeCandidate(routeId,horizontalSteps,verticalSteps){
  }
  const samples=m.samples.map(s=>{const x=(s.projected[0]-origin[0])/dx,y=(s.projected[1]-origin[1])/dy,col=Math.round(x),row=Math.round(y);return {at:s.at,projected:s.projected.slice(),col,row,residual:Math.hypot(x-col,y-row)}});
  const maxResidual=Math.max(...samples.map(s=>s.residual)),observedCells=[...new Set(samples.map(s=>s.col+','+s.row))];
- return {patchId:patch.id,clip:m.clip,horizontalSteps,verticalSteps,origin,dx,dy,cells,samples,maxResidual,observedCells,phaseVerified:false,tileVerified:false,walkable:false,notice:'Conditional lattice: assumes a fixed foot reference at a tile center and the chosen number of steps per leg. Residuals reuse the fitting observations and do not independently verify tile counts. Mask overlaps are conservative silhouettes. No route grid is produced.'};
+ return {patchId:patch.id,clip:m.clip,horizontalSteps,verticalSteps,footOffset:footOffset.slice(),origin,dx,dy,cells,samples,maxResidual,observedCells,phaseVerified:false,tileVerified:false,walkable:false,notice:'Conditional lattice: assumes a fixed foot reference at a tile center and the chosen number of steps per leg. Residuals reuse the fitting observations and do not independently verify tile counts. Mask overlaps are conservative silhouettes. No route grid is produced.'};
 }
 // Compare every conditional axis count without selecting a winner from fitting data.
 function platformLatticeComparison(routeId){
@@ -412,6 +413,33 @@ function platformLatticeComparison(routeId){
   rows.push({horizontal,vertical,total:q.cells.length,masked:q.cells.filter(c=>c.masked).length,partial:q.cells.filter(c=>c.partial).length,interior:q.cells.filter(c=>!c.masked&&!c.partial).length,observed:sampleCells.length,observedMasked:sampleCells.filter(c=>c.masked).length,observedPartial:sampleCells.filter(c=>c.partial).length,observedOutside:sampleCells.filter(c=>c.status==='Outside patch').length,sampleCells,maxResidual:q.maxResidual,verified:false});
  }
  return {rows,preferred:null,tileVerified:false,walkable:false,notice:'Compare all nine hypotheses. Mask and boundary counts can overlap; an unmasked interior cell is not verified walkable. Sample residuals reuse fitted data and cannot establish the true step count. No preferred hypothesis or route grid is selected.'};
+}
+// Deterministic perturbation of the estimated source-screen foot reference.
+// This is a sensitivity experiment, not a confidence interval or new observation.
+function platformLatticeSensitivity(routeId,horizontal,vertical,pixels=5){
+ if(!recordedPlatformMovement(routeId))return null;
+ if(![2,5,10].includes(pixels))throw Error('Choose a 2, 5 or 10 pixel illustrative offset');
+ const cases=[];
+ for(const y of [-pixels,0,pixels])for(const x of [-pixels,0,pixels]){
+  const q=platformLatticeCandidate(routeId,horizontal,vertical,[x,y]),by=new Map(q.cells.map(c=>[c.col+','+c.row,c]));
+  const states=q.observedCells.map(k=>{const c=by.get(k);return !c?'outside':c.masked?'mask':c.partial?'edge':'interior'});
+  cases.push({x,y,dx:q.dx,dy:q.dy,total:q.cells.length,masked:q.cells.filter(c=>c.masked).length,observedMasked:states.filter(s=>s==='mask').length,observedEdge:states.filter(s=>s==='edge').length,observedOutside:states.filter(s=>s==='outside').length,residual:q.maxResidual});
+ }
+ const range=key=>[Math.min(...cases.map(c=>c[key])),Math.max(...cases.map(c=>c[key]))];
+ return {horizontal,vertical,pixels,cases,maskRange:range('observedMasked'),edgeRange:range('observedEdge'),outsideRange:range('observedOutside'),residualRange:range('residual'),tileCountRange:range('total'),conflictCases:cases.filter(c=>c.observedMasked||c.observedEdge||c.observedOutside).length,verified:false,walkable:false,notice:'Nine illustrative screen-foot offsets, including the nominal reference. The pixel radius is a diagnostic assumption, not a measured error bound; fixed corners and silhouette masks remain approximate. No case verifies tile scale or collision.'};
+}
+// Inspect the intermediate cells implied by a conditional integer movement count.
+// Observed endpoints are sampled; intervening cells are hypotheses, not evidence.
+function platformLatticeLegReview(routeId,horizontal,vertical){
+ const q=platformLatticeCandidate(routeId,horizontal,vertical);if(!q)return null;
+ const m=recordedPlatformMovement(routeId),by=new Map(q.cells.map(c=>[c.col+','+c.row,c])),rows=m.legs.map(l=>{
+  const a=q.samples.find(s=>s.at===l.first),b=q.samples.find(s=>s.at===l.last),dc=b.col-a.col,dr=b.row-a.row,expected=l.axis==='horizontal'?horizontal:vertical;
+  const consistent=l.axis==='horizontal'?dr===0&&Math.abs(dc)===expected:dc===0&&Math.abs(dr)===expected;
+  const cells=[];
+  if(consistent)for(let i=0;i<=expected;i++){const col=a.col+i*Math.sign(dc),row=a.row+i*Math.sign(dr),c=by.get(col+','+row);cells.push({col,row,role:i===0||i===expected?'Sample endpoint':'Implied intermediate',status:!c?'Outside patch':c.masked?'Mask overlap':c.partial?'Partial boundary':'Unverified surface',terrain:'unknown'});}
+  return {first:l.first,last:l.last,axis:l.axis,expected,consistent,cells,conflicts:cells.filter(c=>c.status!=='Unverified surface').length};
+ });
+ return {rows,verified:false,walkable:false,notice:'Intermediate cells follow the assumed straight cardinal movement between recorded endpoints; they are not independently observed and cannot establish passage or collision.'};
 }
 function platformLatticeSvg(q){
  const patch=recordedGroundGeometry('unova:relic-castle').find(p=>p.id===q.patchId),base=recordedGroundSvg(patch);
@@ -1500,6 +1528,6 @@ function atlasCapacity(maps,updates,owner){
  return after;
 }
 
-return {platformLatticeComparison,platformLatticeCandidate,platformLatticeSvg,recordedPlatformMovement,recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
+return {platformLatticeSensitivity,platformLatticeLegReview,platformLatticeComparison,platformLatticeCandidate,platformLatticeSvg,recordedPlatformMovement,recordedMotionScale,groundTileCalibration,groundTileDraft,groundTileDraftSvg,groundAlignmentReview,recordedOverlapReadiness,recordedGroundComparison,planeTransform,clipGroundPolygon,recordedGroundGeometry,recordedGroundSvg,recordedGeometry,recordedGeometrySvg,repairRecordedPassage,recordedPassageDetail,recordedPassageWindows,recordedPassageLink,validateReviewDecisions,removeArchivedReview,reviewDecisionStates,reviewTaskSignature,reviewDecisionRows,saveReviewDecision,reviewDecisionExport,recordedReviewQueue,recordedZoneReadiness,recordingFloorReview,decemberRecordingEvidence,atlasLimits,atlasUsage,atlasCapacity,visualMarkerEligible,visualLandmarks,validateVisualLandmark,visualLandmarkCurrent,applyVisualLandmark,visualGridCandidates,visualGridPreview,applyVisualGrid,validateVisualCalibration,visualPackManifest,visualPackPlan,readVisualPack,visualPackRecords,visualPanelReferences,validateVisualReference,visualPanelRecord,visualCoverage,expansionPlotReview,applyExpansionPlots,expansionZoneReview,applyExpansionZones,expansionPathReview,applyExpansionPath,expansionConnectionReview,applyExpansionConnections,expansionAnnotationReview,applyExpansionAnnotations,reconstructionExpansion,reconstructionAlignments,reconstructionPatch,reconstructionInventory,reconstructionInventoryText,reconstructionReview,reconstructionReviewText,objectiveSelection,toggleObjective,selectedObjectives,atlasPage,markerPage,riskOverlayRuns,terrainOverlayRuns,screenshotLink,screenshotLinkAudit,gameplayMovementEpisodes,gameplayPuzzleObservations,nextStoryCaptureRows,nextStoryCaptureText,candidateReadiness,candidateReadinessText,candidateObjective,candidateObjectiveValid,candidateSurface,candidateRecipe,candidateRecord,validateCandidateMap,candidateSurfaces,gameplayLocalGrids,gameplayLandmarkSequences,gameplayFloorGaps,gameplayEvidenceArchive,gameplaySections,gameplaySectionPath,gameplayFieldRequirements,gameplayReviewTargets,gameplayReviewText,ownerReceiptNote,ownerCaptureRows,ownerCaptureStatus,ownerCaptureText,ownerStatuses:ownerStatuses.slice(),captureQueue,captureInstructions,captureText,landmarkRequests,sectionImageComposite,videoMarker,validateReconstruction,reconstructionRecord,audit,huntReference,encounterCoverage,services,nearestService,kinds,point,marker,path,report,samples,sightingMarker,markerStatus,destinations,encounterIndex,encounterZone,huntZones};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Atlas;
