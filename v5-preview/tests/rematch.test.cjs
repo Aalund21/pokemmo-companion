@@ -16,3 +16,24 @@ test('source trainer registration requires confirmation workflow and prevents du
  assert.equal(r.registration(route,trainer,[{...p.activity,region:'Kanto',id:'npc:custom:old'}]).status,'Not registered');
  assert.throws(()=>r.registration(route,{...trainer,rematchListed:false},[]));
 });
+
+test('mixed route checks distinct eligible opponents and never mutates records',()=>{
+ const all=[trainer,gym,...others.map(id=>({id,region:'Kanto'}))],records=log(trainer),before=JSON.stringify(records);
+ const q=r.routeReview([trainer.id,...others],all,records,{},start+6*H);
+ assert.equal(q.cycleSufficient,false); // Kanto gym region not unlocked
+ assert.equal(q.locked,1);assert.equal(q.rows[0].ready,true);assert.equal(JSON.stringify(records),before);
+ assert.equal(r.routeReview([trainer.id,...others],all,records,{Kanto:true},start+18*H).cycleSufficient,true);
+ assert.throws(()=>r.routeReview([trainer.id,trainer.id],all,records,{},start+6*H));
+ assert.throws(()=>r.routeReview(['e4:Unova'],all,records,{},start+6*H));
+});
+test('unlogged route opponents do not count as simulated victories',()=>{
+ const all=[trainer,...others.map(id=>({id,region:'Kanto'}))],records={[trainer.id]:{last:start}};
+ const q=r.routeReview([...others,trainer.id],all,records,{Kanto:true},start+18*H);
+ assert.equal(q.unknown,5);assert.equal(q.rows[5].gate,5);assert.equal(q.rows[5].ready,false);
+});
+test('recording actual victory uses explicit timestamp without shortening other timers',()=>{
+ const old=log(trainer),at=start+7*H,updated=r.recordWin(trainer,old,at,at+1);
+ assert.equal(updated[trainer.id].last,at);assert.equal(updated[trainer.id].override,0);assert.equal(old[trainer.id].last,start);
+ assert.equal(updated[others[0]],old[others[0]]);
+ assert.throws(()=>r.recordWin(trainer,old,at+2,at+1));assert.throws(()=>r.recordWin({id:'e4:Unova'},old,at,at+1));
+});
