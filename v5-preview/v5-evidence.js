@@ -313,5 +313,39 @@ function priceTrend(rows,id,days=30,now=Date.now()){
  return [...buckets.values()].map(x=>({...x,weighted:x.total/x.quantity})).sort((a,b)=>a.date.localeCompare(b.date)||a.side.localeCompare(b.side));
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend};
+
+// Completed project cash is evidence, not the total economic cost of an owned parent.
+// Require explicit additional costs, and revalidate the saved project against each sale.
+function breedingSaleBasis(project,optimizer){
+ if(!project||project.closedForRecoveryV5||!optimizer.stepProgress(project).complete)throw Error('Complete the actual breeding project before assigning sale costs');
+ const root=project.completedSteps?.find(x=>x.stepId==='root'),e=project.evolutionCompletion,c=optimizer.projectCosts(project);
+ if(!root?.offspring?.id||!Number.isSafeInteger(root.offspring.speciesId)||!Number.isFinite(root.at)||c.blocked||c.pendingIntermediateEvolutions||!Number.isSafeInteger(c.actualCash)||c.actualCash<0)throw Error('Project output or costs need review');
+ if(root.offspring.speciesId!==project.targetId&&(!e||e.offspringId!==root.offspring.id||e.speciesId!==project.targetId))throw Error('Record actual final evolution first');
+ const at=Math.max(root.at,e?.at||0,...(project.completedSteps||[]).map(x=>x.at),...(project.intermediateEvolutionsV5||[]).map(x=>x.at));
+ if(!Number.isFinite(at)||at<=0)throw Error('Invalid project completion time');
+ return {projectId:project.id,objectId:root.offspring.id,speciesId:e?.speciesId??root.offspring.speciesId,at,cash:c.actualCash,fingerprint:JSON.stringify([project.id,project.completedSteps,project.intermediateEvolutionsV5||[],e||null,project.targetId])};
+}
+function breedingSaleReview(trades,projects,links,optimizer){
+ if(!Array.isArray(links)||links.length>1000)throw Error('Invalid breeding sale links');
+ const used=new Set(),sold=new Set(),projectIds=new Set(),rows=[];
+ for(const l of links){
+ const sale=trades.find(x=>x.key===l.sale),p=projects.find(x=>x.id===l.projectId);
+ if(!sale||sale.source!=='reviewed-local-gtl-log'||sale.kind!=='pokemon'||sale.side!=='sell'||sale.quantity!==1||!Number.isSafeInteger(sale.total)||sale.total<=0||!Number.isFinite(sale.at)||l.confirmed!==true||!safeLabel(l.objectId,150)||sold.has(l.sale)||used.has(l.objectId)||projectIds.has(l.projectId))throw Error('Duplicate or invalid breeding sale assignment');
+ sold.add(l.sale);used.add(l.objectId);projectIds.add(l.projectId);
+ let basis=null;try{basis=breedingSaleBasis(p,optimizer)}catch{}
+ const extra=l.extraCost,valid=!!basis&&basis.fingerprint===l.fingerprint&&basis.objectId===l.objectId&&basis.speciesId===sale.subjectId&&basis.at<sale.at&&Number.isSafeInteger(extra)&&extra>=0&&extra<=1e9;
+ const feeKnown=Number.isSafeInteger(sale.fee)&&sale.fee>=0&&sale.fee<=sale.total;
+ rows.push({link:l,sale,basis,status:!valid?'Project changed or missing — review again':!feeKnown?'Sale fee unknown':'Reviewed cost assignment',profit:valid&&feeKnown?sale.total-sale.fee-basis.cash-extra:null});
+ }
+ return {rows,knownProfit:rows.reduce((n,x)=>n+(x.profit??0),0),unresolved:rows.filter(x=>x.profit===null).length};
+}
+function linkBreedingSale(trades,projects,links,input,optimizer){
+ if(input.confirmed!==true)throw Error('Confirm exact sold individual and all additional costs not already in project cash');
+ const p=projects.find(x=>x.id===input.projectId),s=trades.find(x=>x.key===input.sale),b=breedingSaleBasis(p,optimizer),extraCost=gtlInteger(input.extraCost);
+ if(!s||s.kind!=='pokemon'||s.side!=='sell'||s.subjectId!==b.speciesId||s.at<=b.at)throw Error('Choose the completed project for this exact later sale');
+ const next=[...links,{sale:s.key,projectId:b.projectId,objectId:b.objectId,fingerprint:b.fingerprint,extraCost,confirmed:true}];
+ const q=breedingSaleReview(trades,projects,next,optimizer);if(!q.rows.at(-1).basis||q.rows.at(-1).status.startsWith('Project changed'))throw Error('Project verification failed');return next;
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale};
 });
