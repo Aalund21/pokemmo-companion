@@ -26,6 +26,7 @@ function channelCandidate(line){
  if(channel==='system'&&/^You (?:entered|arrived at) .{1,150}?[!.]$/iu.test(body))matches.push('location');
  if(channel==='system'&&logTrade({channel,text:body}))matches.push('gtl');
  if(logPayout({channel,text:body}))matches.push('payout');
+ if(logChallenge({channel,text:body})&&!matches.includes('battle'))matches.push('battle');
  if(!matches.length)return null;
  return {channel,printedTime:m[1]||null,kinds:matches,text:body,status:'candidate'};
 }
@@ -546,5 +547,37 @@ function reviewEvolution(candidate,input,species,names,existing,personal,now=Dat
  return {dex:q.dex,history:q.history,events:[...events,{key,...hit,at,ot:input.ot===true,source:'reviewed-local-log'}],duplicate:false};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution};
+
+// Opening a reference is not a victory, an available rematch or proof of a live position.
+function logChallenge(row){
+ if(row?.channel!=='battle'||!safeLabel(row.text,2000))return null;
+ const m=/^(?:You were challenged by (.{1,120}?)|(.{1,120}?) challenged you)[!.]$/iu.exec(row.text.trim());
+ const name=m?.[1]||m?.[2];return safeLabel(name)?{kind:'challenge',name:name.trim(),line:row.line,printedTime:row.printedTime??null}:null;
+}
+function challengeMatches(candidate,routes,region='',routeId=''){
+ if(candidate?.kind!=='challenge'||!safeLabel(candidate.name))return [];
+ return routes.filter(r=>(!region||r.region===region)&&(!routeId||r.id===routeId)).flatMap(r=>(r.trainers||[]).filter(t=>!t.identityUnknown&&labelKey(t.name)===labelKey(candidate.name)).map(t=>({key:JSON.stringify([r.id,'trainers',t.id]),routeId:r.id,region:r.region,area:r.name,name:t.name,floor:t.floor||'',location:t.location||'',stageUnresolved:t.stageUnresolved===true})));
+}
+function reviewChallenge(candidate,input,routes,history,now=Date.now()){
+ const at=Date.parse(input.at),hits=challengeMatches(candidate,routes).filter(x=>x.key===input.key);
+ if(input.confirmed!==true||!Number.isFinite(at)||at<=0||at>now||hits.length!==1)throw Error('Confirm personal trainer challenge, exact area, identity and timestamp');
+ const h=hits[0],key=JSON.stringify([h.key,at]);
+ if(history.some(x=>x.key===key))return {history,duplicate:true};
+ if(history.some(x=>x.at===at&&x.checkpoint!==h.key))throw Error('Conflicting challenge at this time');
+ if(history.length>=2000)throw Error('Challenge review history limit reached');
+ return {history:[...history,{key,checkpoint:h.key,routeId:h.routeId,name:h.name,at,source:'reviewed-local-log'}].sort((a,b)=>a.at-b.at),duplicate:false};
+}
+function gameplayReference(arrivals,challenges,routes,checks,tools){
+ const arrival=latestArrival(arrivals,routes),battle=(challenges||[]).slice().sort((a,b)=>b.at-a.at)[0]||null;
+ // A later confirmed arrival supersedes older battle context. Neither is live.
+ const battleCurrent=!!battle&&(!arrival||battle.at>=arrival.at),target=battleCurrent?tools.checkpoint(routes,battle.checkpoint):null;
+ const valid=target?.kind==='trainers'&&target.route.id===battle.routeId&&labelKey(target.entry.name)===labelKey(battle.name)&&!target.entry.identityUnknown;
+ const route=battleCurrent?(valid?target.route:null):arrival?.available?routes.find(r=>r.id===arrival.routeId):null;
+ if(!route)return {arrival,battle,route:null,trainer:null,trainers:[],items:[],status:battleCurrent?'Latest trainer reference needs review':arrival?'Latest area reference needs review':'No reviewed area or trainer yet'};
+ const trainers=(route.trainers||[]).filter(t=>!tools.completion(route,'trainers',t,checks).done).map(t=>({key:JSON.stringify([route.id,'trainers',t.id]),name:t.name,floor:t.floor||'',stageUnresolved:t.stageUnresolved===true}));
+ const items=(route.items||[]).filter(x=>{const z=tools.completion(route,'items',x,checks);return !z.done&&!z.excluded&&!z.conflict&&!x.repeat}).map(x=>({key:JSON.stringify([route.id,'items',x.id]),name:x.name,kind:x.kind,location:x.location||'',floor:x.floor||''}));
+ return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
 });
