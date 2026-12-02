@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries and original location summaries; no artwork.",
+    "changes": "Selected factual entries and original location summaries; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -88,7 +88,8 @@
   "trainers": [],
   "navigationNotes": [
     "City occupies crater; access via diving or Fly as described by source. Stairs separate elevation levels.",
-    "Gym and Cave of Origin are independent interiors. Source conflicts on gym leader; not resolved from this page."
+    "Gym and Cave of Origin are independent interiors. Source conflicts on gym leader; not resolved from this page.",
+    "Gym revisit shortcut: after earning the Rain Badge, a route opens through the ice. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Five source-listed rewards reviewed; story trigger uncertain",

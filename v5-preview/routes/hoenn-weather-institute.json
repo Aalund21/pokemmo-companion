@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
+    "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
     "authority": "community wiki"
   },
   "map": {
@@ -198,5 +198,19 @@
   "coverage": {
     "items": "One conditional gift Pokémon from source; separate from ordinary item pickup",
     "trainers": "Five distinguishable story grunt cards and Shelly named team"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:weather-institute:castform-scientist",
+      "name": "Head scientist (Castform)",
+      "location": "Weather Institute",
+      "kind": "Gift",
+      "role": "Talk to the head scientist after clearing Team Aqua to receive Castform.",
+      "itemIds": [
+        "castform"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }

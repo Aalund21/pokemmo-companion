@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased location summaries; no artwork.",
+    "changes": "Selected factual data; independently phrased location summaries; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/#comment-1631132",
     "authority": "community wiki"
   },
   "map": {
@@ -212,5 +212,19 @@
   "coverage": {
     "items": "Source table and egg gift prose reviewed; exact current path unknown",
     "trainers": "Source initial table reviewed; species and patrols unknown"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-18:larvesta-giver",
+      "name": "Ranger (Larvesta Egg)",
+      "location": "Island house",
+      "kind": "Gift",
+      "role": "Talk to the Ranger in the island house for the Larvesta Egg. Exact approach requirements are not newly inferred.",
+      "itemIds": [
+        "larvesta-egg"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/#comment-1631132",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }
