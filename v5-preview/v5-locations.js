@@ -36,6 +36,21 @@ function revisitAreas(routes,checks,tools,snapshot=null,hmEntries=[]){
  return routes.map(route=>{const q=collectionReadiness(route,checks,tools,snapshot,hmEntries),trainers=(route.trainers||[]).filter(t=>checks[JSON.stringify([route.id,'trainers',t.id])]!==true).length,remaining=q.objectives.length-q.counts.done;
  return {id:route.id,name:route.name,region:route.region,remaining,trainers,hidden:q.rows.filter(x=>x.item.kind==='hidden'&&!x.done&&!x.excluded).length,...q.counts};}).filter(x=>x.remaining||x.trainers);
 }
+function areaEncounterAudit(routes,species){
+ const clean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),index=new Map(),locations=new Map();
+ for(const r of routes){const k=JSON.stringify([clean(r.region),clean(r.name)]),a=index.get(k)||[];a.push(r.id);index.set(k,a)}
+ let invalid=0;
+ for(const p of Array.isArray(species)?species:[])for(const l of p.locations||[]){
+ const region=String(l.region_name??'').trim(),base=String(l.location_name??'').trim(),full=String(l.location_name_full??'').trim();
+ if(!region||!base&&!full){invalid++;continue}
+ const k=JSON.stringify([clean(region),clean(base),clean(full)]),x=locations.get(k)||{region,base,full,species:new Set(),rows:0,methods:new Set()};
+ x.rows++;x.species.add(p.id);if(l.type)x.methods.add(l.type);locations.set(k,x);
+ }
+ const rows=[...locations.values()].map(x=>{const candidates=[...new Set([x.base,x.full].filter(Boolean).flatMap(n=>index.get(JSON.stringify([clean(x.region),clean(n)]))||[]))];return {...x,species:x.species.size,methods:[...x.methods].sort(),candidates,status:candidates.length===1?'matched':candidates.length?'ambiguous':'unmatched'}});
+ const counts={matched:0,ambiguous:0,unmatched:0};for(const x of rows)counts[x.status]++;
+ return {imported:Array.isArray(species)&&species.length>0,invalid,counts,rows:rows.sort((a,b)=>a.region.localeCompare(b.region)||(a.full||a.base).localeCompare(b.full||b.base))};
+}
+
 function encounterTags(row){
  const tags=new Set(),method=norm(row.method);
  if(method.includes('lure'))tags.add('lure');
@@ -52,6 +67,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon:q.pokemon.filter(p=>(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)&&(!query||norm(p.name).includes(norm(query)))&&p.rows.some(match)).map(p=>({...p,rows:p.rows.filter(match)})),items:q.items.filter(x=>(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags};
+ return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
