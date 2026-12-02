@@ -160,3 +160,18 @@ test('mixed HP inventory distinguishes healing from revival, respects stock, and
  assert.throws(()=>A.leagueHPInventory([{...items[0],amount:101}]));assert.throws(()=>A.leagueHPInventory([{...items[1],stock:null}]));assert.throws(()=>A.leagueHPInventory([items[0],{...items[0],name:'REVIVAL'}]));
  assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{...opts,ppInventory:[{name:'Healing',scope:'single',amount:1,stock:1}]}));
 });
+
+test('league major status recovery uses confirmed cures, combined items, and explicit initial access',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),species=[{id:1,stats:{hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80}}],records=[{object_id:'a',species_id:1,level:50,iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1}]}],moves=[{id:1,base_pp:40}],members=[{id:'a',name:'A'}],o={name:'Enemy',options:[{id:'a',incoming:1,move:{id:1,name:'Hit',type:2}}]},team={members,battles:[{id:'1',name:'First',rows:[o,o]},{id:'2',name:'Second',rows:[o]}]};
+ const combined={name:'Combined',kind:'heal',effect:'full',amount:null,cure:'all',stock:1},cure={name:'Poison cure',kind:'status',effect:'none',amount:null,cure:'poison',stock:1},opts={damagePercent:25,uses:1,recovery:'items',currentHP:{a:50},currentStatus:{a:'toxic'},hpInventory:[combined],allowInitialRecovery:true};
+ const q=A.leagueResourceRoute(team,records,species,moves,P,opts);
+ assert.equal(q.complete,true);assert.equal(q.initialRecovery.length,1);assert.equal(q.initialRecovery[0].after,150);assert.equal(q.initialRecovery[0].statusAfter,'clear');assert.equal(q.heals,1);assert.equal(q.statusCures,1);assert.equal(q.statusItems,0);assert.equal(q.hpInventory[0].remaining,0);
+ const blocked=A.leagueResourceRoute(team,records,species,moves,P,{...opts,allowInitialRecovery:false});assert.equal(blocked.complete,false);assert.equal(blocked.heals,0);assert.equal(blocked.statusCures,0);
+ const pure=A.leagueResourceRoute(team,records,species,moves,P,{...opts,currentHP:{a:150},hpInventory:[cure]});assert.equal(pure.complete,true);assert.equal(pure.statusItems,1);assert.equal(pure.initialRecovery[0].after,150);assert.equal(pure.initialRecovery[0].statusAfter,'clear');
+ const wrong=A.leagueResourceRoute(team,records,species,moves,P,{...opts,currentStatus:{a:'sleep'},hpInventory:[cure]});assert.equal(wrong.complete,false);assert.equal(wrong.statusItems,0);
+ const unknown=A.leagueResourceRoute(team,records,species,moves,P,{damagePercent:0});assert.equal(unknown.complete,true);assert.deepEqual(unknown.unknownStatuses,['a']);
+ const wait={...team,battles:[{id:'0',name:'Empty',rows:[]},...team.battles]};
+ const full=A.leagueResourceRoute(wait,records,species,moves,P,{...opts,recovery:'full',fullStatusRecovery:true});assert.equal(full.complete,true);assert.equal(full.statusCures,1);assert.equal(full.heals,0);
+ const noClear=A.leagueResourceRoute(wait,records,species,moves,P,{...opts,recovery:'full'});assert.equal(noClear.complete,false);assert.equal(noClear.statusCures,0);
+ assert.throws(()=>A.leagueHPInventory([{...cure,cure:'none'}]));assert.throws(()=>A.leagueHPInventory([{...cure,effect:'full'}]));assert.throws(()=>A.leagueHPInventory([{...combined,kind:'revive'}]));assert.throws(()=>A.leagueResourceRoute(team,records,species,moves,P,{currentStatus:{a:'invalid'}}));
+});
