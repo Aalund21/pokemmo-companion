@@ -127,3 +127,15 @@ test('recording passage queue requires exact directed endpoints and never assume
  assert.equal(R.recordingPassageQueue(maps,[],[x,x],T).length,0);
  assert.equal(R.recordingPassageQueue([a],[l],[x],T)[0].stale,1);
 });
+
+test('continuous section projection preserves map identity, cropped floor coordinates and gaps in routes',()=>{
+ const R=require('../v5-preview/v5-route-tools.js'),g={...T.create(3,2),revision:'a',cells:Array(6).fill('walk'),portals:[{col:1,row:0,kind:'Portal',label:'shared'}]},h={...T.create(3,2),revision:'b',cells:Array(6).fill('walk'),portals:[{col:0,row:0,kind:'Portal',label:'shared'}]};
+ const a={id:'a',region:'Unova',title:'Town',floor:'1F',tileGrid:g,markers:[{x:.5,y:.25,kind:'NPC',label:'Guide'}]},b={id:'b',region:'Unova',title:'Town',floor:'1F · cropped section',privateCrop:{sourceFloor:'1F'},tileGrid:h,markers:[]};
+ const l={from:T.portalRef(a,g.portals[0]),to:T.portalRef(b,h.portals[0]),requires:[],section:{dx:1,dy:0,note:'Reviewed same tile'}},plan=R.sectionNetwork([a,b],[l],a.id,T,true);
+ assert.equal(plan.grid.cols,4);
+ const route={steps:[{mapId:'a',col:0,row:0},{mapId:'a',col:1,row:0},{mapId:'b',col:0,row:0},{mapId:'b',col:1,row:0},{mapId:'outside',col:1,row:1},{mapId:'b',col:2,row:0}],crossings:[{step:2}]};
+ const p=R.sectionProjection(plan,[a,b],route,T);
+ assert.equal(p.segments.length,3);assert.equal(p.outside,1);assert.deepEqual(p.markers[0],{mapId:'a',index:0,label:'Guide',kind:'NPC',x:1.5,y:.5});assert.deepEqual(p.segments[1].points,[{x:1.5,y:.5},{x:2.5,y:.5}]);
+ assert.throws(()=>R.sectionProjection(plan,[a,{...b,tileGrid:{...h,revision:'new'}}],route,T));
+ assert.equal(T.multiFind([a,b],[l],{mapId:'b',col:0,row:0},{mapId:'a',col:0,row:0}).steps.length,0);
+});
