@@ -95,7 +95,7 @@ function passageValid(l,a,b){
  const p=l?.passage;if(p===undefined)return true;
  if(!p||!a||!b||a.id===b.id||a.region!==b.region||l.section||l.kind||!passageTypes.includes(p.type)||p.stateIndependent!==true||typeof p.source!=='string'||!p.source.trim()||p.source.length>150||typeof p.note!=='string'||!p.note.trim()||p.note.length>500||!Number.isFinite(p.first)||!Number.isFinite(p.last)||p.first<0||p.last<=p.first||p.last>86400||p.last-p.first>300)return false;
  const floor=/^(Stairs|Ladder)|floor passage$/.test(p.type);
- if(floor&&(!a.floor||!b.floor||a.floor===b.floor))return false;
+ if(floor&&(!physicalFloor(a)||!physicalFloor(b)||sameFloor(a,b)))return false;
  const allowed=p.type.startsWith('Stairs')?['Stairs']:p.type.startsWith('Ladder')?['Ladder']:['Entrance','Exit','Portal','Stairs','Ladder'];
  if(!allowed.includes(l.from?.kind)||!allowed.includes(l.to?.kind))return false;
  if(p.place!==undefined&&(typeof p.place!=='string'||!p.place.trim()||p.place.length>120))return false;
@@ -197,11 +197,20 @@ function recordedWindowValid(l,a,b){
   return actual.every((x,i)=>x===e.terrain[i]&&canTraverse(x,abilitySet(fieldAbilities)));
  }catch{return false}
 }
+// Cropped maps are coordinate sections, not new physical floors.
+function physicalFloor(m){
+ const floor=m?.floor||'';
+ if(!m?.privateCrop)return floor;
+ if(typeof m.privateCrop.sourceFloor==='string')return m.privateCrop.sourceFloor;
+ const suffix=' · cropped section',base=floor.endsWith(suffix)?floor.slice(0,-suffix.length):null;
+ return base!==null&&base.length<90?base:null;
+}
+function sameFloor(a,b){const x=physicalFloor(a),y=physicalFloor(b);return x!==null&&y!==null&&x===y}
 function sectionLinkValid(l,a,b){
  if(!recordedWindowValid(l,a,b)||!passageValid(l,a,b)||!trajectoryValid(l,a,b)||!surfaceCrossingValid(l,a,b)||!sandDropValid(l,a,b))return false;
  if(!l?.section)return true;
  const s=l.section,g=a?.tileGrid,h=b?.tileGrid;
- if(!g||!h||a.id===b.id||a.region!==b.region||a.title!==b.title||(a.floor||'')!==(b.floor||'')||l.kind||l.routeReference||!Array.isArray(l.requires)||l.requires.length||!Number.isInteger(s.dx)||!Number.isInteger(s.dy)||s.dx!==l.from.col-l.to.col||s.dy!==l.from.row-l.to.row||typeof s.note!=='string'||!s.note.trim()||s.note.length>500)return false;
+ if(!g||!h||a.id===b.id||a.region!==b.region||a.title!==b.title||!sameFloor(a,b)||l.kind||l.routeReference||!Array.isArray(l.requires)||l.requires.length||!Number.isInteger(s.dx)||!Number.isInteger(s.dy)||s.dx!==l.from.col-l.to.col||s.dy!==l.from.row-l.to.row||typeof s.note!=='string'||!s.note.trim()||s.note.length>500)return false;
  const type=g.cells[l.from.row*g.cols+l.from.col],other=h.cells[l.to.row*h.cols+l.to.col];
  if(type!==other||!['walk','grass','long-grass','cave-floor','sand','safe-sand','shallow-water','surf'].includes(type))return false;
  const left=Math.max(0,s.dx),top=Math.max(0,s.dy),right=Math.min(g.cols,s.dx+h.cols),bottom=Math.min(g.rows,s.dy+h.rows);let agree=0;
@@ -351,6 +360,6 @@ function applyReviewedTerrain(g,scan,selected,confirmed){
  return validate(next);
 }
 
-return {recordedWindowShape,applyReviewedTerrain,reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+return {physicalFloor,sameFloor,recordedWindowShape,applyReviewedTerrain,reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;
