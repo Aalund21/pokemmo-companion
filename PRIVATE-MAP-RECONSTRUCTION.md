@@ -6,6 +6,8 @@ The 154-panel initial visual review was completed separately from GitHub. Origin
 - Archive SHA-256: aea46ec464fe2fb46eaa7e6da1a1fc14079a0fef22c80cd7dde08b55ba90ad30
 - Local viewer input: private-map-review-import-v1.json (154 panels, 48 candidate grids, 17,477 cells including unknowns, 1,653 landmark candidates)
 - Open Map atlas → Regional visual map source and import queue → Open private reconstruction review. Choose the normalized JSON locally on HTTPS or localhost.
-- The viewer verifies PNG header dimensions and SHA-256 before accepting each panel, decodes the selected image, and displays candidate overlays. It does not persist or merge them into the character atlas, activate routing, or establish collision or interaction permissions.
+- The viewer verifies PNG header dimensions and SHA-256 before accepting each panel, decodes the selected image, and displays candidate overlays. The viewer saves the validated original JSON in a separate IndexedDB store, scoped to the profile opening it (standalone entry has its own scope). Reopening revalidates the saved file. Export and explicit removal are available. Invalid imports and conflicting replacements do not overwrite the saved copy. It does not yet merge candidates into character atlas records, activate routing, or establish collision or interaction permissions.
 - Retain the original archive; the normalized viewer file intentionally omits the full masks and pattern provenance, which remain in the archive.
 - Next: exact source matching to atlas records, reviewed calibration and object promotion, then verified navigation. No main branch changes or Railway deployment.
+
+Browser storage is device/origin-specific, not a cloud backup. Local profile scopes prevent accidental cross-profile mixing, not access by another person with the same browser. Keep the original private archive and JSON independently.
