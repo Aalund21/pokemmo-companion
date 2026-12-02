@@ -27,3 +27,13 @@ test('owned party swaps use individual learned moves, cap, storage and reservati
  assert.equal(above.base.above,1);assert.equal(above.rows[0].after.above,0);assert.equal(above.rows[0].outgoing.id,'a');
  assert.throws(()=>A.ownedPartySwaps(roster,s,m,{cap:0}));
 });
+
+test('owned trainer counters use actual move and stat snapshots; damage is opt-in and unknown variants stay unresolved',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js'),stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},s=[{id:1,name:'Water',types:['WATER'],stats},{id:2,name:'Fire',types:['FIRE'],stats}],m=[{id:1,name:'Water attack',type:'WATER',skill_damage_type:'Special',base_power:80,base_accuracy:100}];
+ const p=(id,level)=>({object_id:id,species_id:1,species_name:'Water',form_id:0,level,location:'party',iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:1}]});
+ const trainer={team:[{species:'Fire',level:20},{species:'Missing',level:20}]},records=[p('a',18),p('b',31),p('c',18),p('d',18)];
+ const q=A.ownedTrainerCounters(trainer,'',records,s,m,P,{cap:25,consumedIds:['c'],reservedIds:['d']});
+ assert.equal(q.considered,1);assert.equal(q.excluded.cap,1);assert.equal(q.excluded.consumed,1);assert.equal(q.excluded.reserved,1);assert.equal(q.rows[0].candidates[0].best.type,2);assert.equal(q.rows[0].candidates[0].best.current,null);assert.equal(q.rows[1].candidates.length,0);
+ const z=A.ownedTrainerCounters(trainer,'',records,s,m,P,{cap:25,scenario:true}),a=z.rows[0].candidates.find(x=>x.id==='a');assert.ok(a.best.current.min>0);assert.ok(a.best.atCap.min>=a.best.current.min);assert.equal(a.incoming,.5);
+ const v=A.ownedTrainerCounters({...trainer,teamVariants:[{starter:'Grass',species:['Fire','Fire']}]},'',records,s,m,P,{cap:25,scenario:true});assert.equal(v.requiresStarter,true);assert.equal(v.rows[0].candidates.length,0);
+});
