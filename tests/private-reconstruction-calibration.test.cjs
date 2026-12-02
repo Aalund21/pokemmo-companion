@@ -151,3 +151,15 @@ test('regional navigation readiness separates source areas, imported images, til
  assert.equal(town.linkedDirections,1);assert.equal(town.staleLinks,1);assert.equal(town.listed,2);assert.equal(town.confirmed,0);assert.equal(town.unknown,1);assert.equal(town.maps[0].out,1);
  assert.equal(region.mapped,3);assert.equal(region.gridded,2);assert.equal(region.unknown,2);assert.equal(q.rows.find(x=>x.name==='Cave').next,'Calibrate imported maps');assert.equal(q.rows.find(x=>x.name==='Missing').maps.length,0);assert.equal(q.regions.find(x=>x.region==='Kanto').mapped,0);
 });
+
+test('floor overview retains same-floor crop identity, ordered revisits, access and directional transitions',()=>{
+ const R=require('../v5-preview/v5-route-tools.js');
+ const make=(id,floor)=>({id,title:'Tower',region:'Johto',floor,tileGrid:{...T.create(2,1),revision:'r',cells:['walk','walk'],portals:[{col:0,row:0,kind:'Stairs',label:'stairs'}]}});
+ const a=make('a','1F'),b=make('b','2F'),c={...make('c','1F · cropped section'),privateCrop:{sourceFloor:'1F'}};
+ const l={from:T.portalRef(a,a.tileGrid.portals[0]),to:T.portalRef(b,b.tileGrid.portals[0]),requires:['Surf']},stale={...l,to:{...l.to,revision:'old'}};
+ const route={steps:[{mapId:'a',col:0,row:0},{mapId:'b',col:0,row:0},{mapId:'a',col:0,row:0}],crossings:[{step:1,kind:'Stairs up'},{step:2,kind:'Stairs down'}]};
+ const q=R.floorOverview([a,b,c],[l,stale],'a',T,[],route);
+ assert.equal(q.floors.length,2);assert.equal(q.floors[0].maps.length,2);assert.equal(q.links.length,1);assert.equal(q.stale.length,1);assert.equal(q.links[0].available,false);assert.equal(q.links[0].reverse,false);assert.deepEqual(q.visits.map(v=>v.mapId),['a','b','a']);
+ const unlocked=R.floorOverview([a,b,c],[l],'a',T,['Surf']);assert.equal(unlocked.links[0].available,true);
+ const reverse={from:l.to,to:l.from,requires:[]};assert.equal(R.floorOverview([a,b,c],[l,reverse],'a',T,[]).links[0].reverse,true);
+});
