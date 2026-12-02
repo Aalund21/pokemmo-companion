@@ -204,6 +204,33 @@ function battleStageMultiplier(stage,accuracy=false){
  if(!Number.isInteger(stage)||stage< -6||stage>6)throw Error('Stat stage must be an integer from -6 to +6');
  const base=accuracy?3:2;return stage>=0?(base+stage)/base:base/(base-stage);
 }
+// Limited setup presets, conditional on player verification that each listed move works as shown.
+const setupPresets={'swords dance':{attack:2},'dragon dance':{attack:1,speed:1},'calm mind':{spAttack:1,spDefense:1},'nasty plot':{spAttack:2},'iron defense':{defense:2},'agility':{speed:2},'rock polish':{speed:2},'shell smash':{attack:2,spAttack:2,speed:2,defense:-1,spDefense:-1},'bulk up':{attack:1,defense:1},'quiver dance':{spAttack:1,spDefense:1,speed:1},'howl':{attack:1},'work up':{attack:1,spAttack:1},'coil':{attack:1,defense:1,accuracy:1}};
+function leagueSetupMoves(mon,moves){
+ const ids=new Set(list(mon?.moves).map(m=>m.move_id));return moves.filter(m=>ids.has(m.id)&&m.skill_damage_type==='Status'&&Object.hasOwn(setupPresets,norm(m.name))).map(m=>({id:m.id,name:m.name,changes:{...setupPresets[norm(m.name)]},basePP:m.base_pp??null}));
+}
+function leagueSetupScenario(mon,spec,attackMove,opponent,level,moves,P,{sequence=[],currentHP,currentPP={},lossPerTurn,opponentSpeedStage=0,ownPriority=0,opponentPriority=0,trickRoom=false,heldItem='',confirmed=false}={}){
+ if(confirmed!==true||!mon||mon.species_id!==spec?.id||mon.form_id!==0||!list(mon.moves).some(x=>x.move_id===attackMove?.id)||!['Physical','Special'].includes(attackMove.skill_damage_type)||!Array.isArray(sequence)||sequence.length>6||!Number.isInteger(lossPerTurn)||lossPerTurn<0||lossPerTurn>9999||![ownPriority,opponentPriority].every(x=>Number.isInteger(x)&&x>=-7&&x<=7)||typeof trickRoom!=='boolean')throw Error('Confirm setup effects, known attack, HP loss and priority assumptions');
+ const own=P.calculatedStats(spec,{level:mon.level,iv:mon.iv,ev:mon.ev,nature:mon.nature_name}).stats,foe=P.calculatedStats(opponent,{level,iv:Array(6).fill(15),ev:Array(6).fill(0),nature:'Hardy'}).stats;
+ if(!Number.isInteger(currentHP)||currentHP<0||currentHP>own[0])throw Error('Enter current HP within the calculated maximum');
+ const valid=new Map(leagueSetupMoves(mon,moves).map(x=>[x.id,x])),steps=sequence.map(id=>{if(!valid.has(id))throw Error('Setup move not supported or not known by this individual');return valid.get(id)});
+ const stages={attack:0,defense:0,spAttack:0,spDefense:0,speed:0,accuracy:0,evasion:0},pp=new Map(),warnings=[],turns=[],item=norm(heldItem);
+ const required=new Map();for(const id of [...sequence,attackMove.id])required.set(id,(required.get(id)||0)+1);
+ for(const [id] of required){const v=currentPP[id]??null;if(v!==null&&(!Number.isInteger(v)||v<0||v>64))throw Error('Invalid current PP');pp.set(id,v);if(v===null)warnings.push('Current PP unknown for '+(moves.find(m=>m.id===id)?.name||'move '+id))}
+ if(steps.length&&['choice band','choice specs','choice scarf'].includes(item))return {complete:false,reason:'Choice item scenario prevents switching from a setup move to the planned attack without a reset or switch',turns,stages,hp:currentHP,maxHP:own[0],required:[...required].map(([id,qty])=>({id,qty,current:pp.get(id)})),warnings,readyConfirmed:false,speed:null};
+ let hp=currentHP,reason=hp===0?'Starting Pokémon has zero HP':null;
+ for(const m of steps){if(reason)break;const before=pp.get(m.id);if(before!==null&&before<1){reason='Insufficient confirmed PP for '+m.name;break}
+  const hpBefore=hp;hp=Math.max(0,hp-lossPerTurn);if(before!==null)pp.set(m.id,before-1);
+  if(hp===0){turns.push({name:m.name,hpBefore,hpAfter:hp,ppAfter:pp.get(m.id),stages:{...stages},survived:false});reason='Modeled HP depleted during setup; no later attack assumed';break}
+  for(const [key,change] of Object.entries(m.changes))stages[key]=Math.max(-6,Math.min(6,stages[key]+change));
+  turns.push({name:m.name,hpBefore,hpAfter:hp,ppAfter:pp.get(m.id),stages:{...stages},survived:true});
+ }
+ if(!reason&&pp.get(attackMove.id)===0)reason='Insufficient confirmed PP for planned attack';
+ const speedBefore=own[5],speedAfter=Math.floor(speedBefore*battleStageMultiplier(stages.speed)),targetSpeed=Math.floor(foe[5]*battleStageMultiplier(opponentSpeedStage));
+ const speedWithItem=item==='choice scarf'?Math.floor(speedAfter*1.5):speedAfter,order=ownPriority!==opponentPriority?(ownPriority>opponentPriority?'attacker first':'opponent first'):speedWithItem===targetSpeed?'speed tie':(trickRoom?speedWithItem<targetSpeed:speedWithItem>targetSpeed)?'attacker first':'opponent first';
+ warnings.push('Speed comparison excludes unentered speed items, abilities, paralysis, priority exceptions and switching; target stats are hypothetical');
+ return {complete:!reason,reason,turns,stages,hp,maxHP:own[0],required:[...required].map(([id,qty])=>({id,qty,current:currentPP[id]??null})),warnings,readyConfirmed:!reason&&[...required.keys()].every(id=>currentPP[id]!=null),speed:{before:speedBefore,after:speedAfter,withItem:speedWithItem,target:targetSpeed,order},notice:'Conditional setup budget only: each selected setup turn is assumed to succeed and take the same entered HP loss. No turn-order, opponent actions, interruption, changes in incoming damage or recovery are simulated during setup. The follow-up attack is not executed.'};
+}
 // Approximate single-hit comparison, explicitly separate from the league resource scenario.
 function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='none',status='clear',lowHP=false,heldItem='',opponentAbility='',useAbility=false,attackStage=0,defenseStage=0,accuracyStage=0,evasionStage=0,critical=false,screen='none',format='singles'}={}){
  if(!mon||mon.species_id!==spec?.id||mon.form_id!==0||!list(mon.moves).some(m=>m.move_id===move?.id)||!['Physical','Special'].includes(move.skill_damage_type)||!D.types.includes(move.type)||!Number.isInteger(power)||power<1||power>1000||!Number.isInteger(level)||level<1||level>100||!['none','sun','rain'].includes(weather)||!['clear','burn','poison','toxic','paralysis','sleep','freeze'].includes(status))throw Error('Confirm a known damaging move, effective power and valid scenario conditions');
@@ -578,6 +605,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
