@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied. Additional community roster / interaction references reviewed 2026-12-02; no artwork copied.",
     "authority": "community wiki"
   },
   "map": {
@@ -130,6 +130,32 @@
           "species": [
             "Torchic",
             "Taillow"
+          ],
+          "team": [
+            {
+              "species": "Torchic",
+              "level": 15,
+              "ability": "Blaze",
+              "moves": [
+                "Quick Attack",
+                "Peck",
+                "Flame Charge",
+                "Rock Tomb"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Taillow",
+              "level": 13,
+              "ability": "Guts",
+              "moves": [
+                "Wing Attack",
+                "Focus Energy",
+                "Quick Attack",
+                "Growl"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -137,6 +163,32 @@
           "species": [
             "Mudkip",
             "Taillow"
+          ],
+          "team": [
+            {
+              "species": "Mudkip",
+              "level": 15,
+              "ability": "Torrent",
+              "moves": [
+                "Rock Smash",
+                "Rock Tomb",
+                "Mud-Slap",
+                "Water Gun"
+              ],
+              "heldItem": "Oran Berry"
+            },
+            {
+              "species": "Taillow",
+              "level": 13,
+              "ability": "Guts",
+              "moves": [
+                "Wing Attack",
+                "Focus Energy",
+                "Quick Attack",
+                "Growl"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
@@ -144,14 +196,41 @@
           "species": [
             "Treecko",
             "Taillow"
+          ],
+          "team": [
+            {
+              "species": "Treecko",
+              "level": 15,
+              "ability": "Overgrow",
+              "moves": [
+                "Quick Attack",
+                "Leer",
+                "Mega Drain",
+                "Rock Tomb"
+              ],
+              "heldItem": null
+            },
+            {
+              "species": "Taillow",
+              "level": 13,
+              "ability": "Guts",
+              "moves": [
+                "Wing Attack",
+                "Focus Energy",
+                "Quick Attack",
+                "Growl"
+              ],
+              "heldItem": null
+            }
           ]
         }
       ],
       "listedReward": 900,
       "rematchListed": false,
       "location": "Near Mart after Devon Goods rescue",
-      "teamStatus": "Source-listed starter variants",
-      "rewardStatus": "Optional story battle reward"
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending; optional after recovering Devon Goods and rescuing Peeko",
+      "rewardStatus": "Optional story battle reward",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City"
     }
   ],
   "navigationNotes": [
@@ -164,5 +243,88 @@
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:rustboro-city:devon-employee",
+      "name": "Devon employee",
+      "location": "Devon Corporation",
+      "kind": "Story gift",
+      "role": "Great Ball after recovering Devon Goods.",
+      "itemIds": [
+        "devon-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:mr-stone",
+      "name": "Mr. Stone",
+      "location": "Devon Corporation",
+      "kind": "Story gifts",
+      "role": "Letter for Steven and PokeNav.",
+      "itemIds": [
+        "stone-letter",
+        "stone-pokenav"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:exp-share",
+      "name": "Devon staff",
+      "location": "Devon upper floor",
+      "kind": "Story reward",
+      "role": "Exp. Share after delivering the letter.",
+      "itemIds": [
+        "devon-exp"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:cutter",
+      "name": "Cutter",
+      "location": "House west of Pokémon Center",
+      "kind": "Field move gift",
+      "role": "HM Cut.",
+      "itemIds": [
+        "cutter-cut"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:teacher",
+      "name": "Trainer school teacher",
+      "location": "School east of Pokémon Center",
+      "kind": "Gift",
+      "role": "Quick Claw.",
+      "itemIds": [
+        "school-claw"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:trade-kid",
+      "name": "Child (trade)",
+      "location": "House near gym",
+      "kind": "Trade",
+      "role": "Ralts for Seedot named Dots holding Chesto Berry.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:fossil-staff",
+      "name": "Devon fossil staff",
+      "location": "Devon Corporation",
+      "kind": "Service",
+      "role": "Fossil revival service; availability and fees not independently checked.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
+      "verification": "Community reference; exact location and current gameplay pending"
+    }
+  ]
 }

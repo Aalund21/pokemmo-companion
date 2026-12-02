@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts and paraphrased notes; no artwork copied.",
+    "changes": "Selected facts and paraphrased notes; no artwork copied. Additional community roster / interaction references reviewed 2026-12-02; no artwork copied.",
     "authority": "community wiki"
   },
   "map": {
@@ -137,5 +137,41 @@
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:azalea-town:kurt",
+      "name": "Kurt",
+      "location": "Northwest house",
+      "kind": "Story / crafting",
+      "role": "Slowpoke Well progression; makes specialty balls from Apricorns. Fast Ball after Rocket event.",
+      "itemIds": [
+        "fast-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Azalea_Town",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:johto:azalea-town:kiln-apprentice",
+      "name": "Kiln apprentice",
+      "location": "Charcoal kiln near gym",
+      "kind": "Gift",
+      "role": "Charcoal according to local item reference.",
+      "itemIds": [
+        "charcoal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Azalea_Town",
+      "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:johto:azalea-town:maizie",
+      "name": "Maizie",
+      "location": "Kurt's house",
+      "kind": "Dialogue",
+      "role": "Kurt's granddaughter; associated with Slowpoke rescue story.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Azalea_Town",
+      "verification": "Community reference; exact location and current gameplay pending"
+    }
+  ]
 }

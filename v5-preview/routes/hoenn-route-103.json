@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
+    "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied. Additional community roster / interaction references reviewed 2026-12-02; no artwork copied.",
     "authority": "community wiki"
   },
   "map": {
@@ -71,29 +71,66 @@
       ],
       "listedReward": 300,
       "rematchListed": false,
-      "teamStatus": "Source-listed starter variants",
+      "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending",
       "rewardStatus": "Source-listed reward; verify actual payout",
       "teamVariants": [
         {
           "starter": "Treecko",
           "species": [
             "Torchic"
+          ],
+          "team": [
+            {
+              "species": "Torchic",
+              "level": 5,
+              "ability": "Blaze",
+              "moves": [
+                "Scratch",
+                "Growl"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Torchic",
           "species": [
             "Mudkip"
+          ],
+          "team": [
+            {
+              "species": "Mudkip",
+              "level": 5,
+              "ability": "Torrent",
+              "moves": [
+                "Tackle",
+                "Tail Whip"
+              ],
+              "heldItem": null
+            }
           ]
         },
         {
           "starter": "Mudkip",
           "species": [
             "Treecko"
+          ],
+          "team": [
+            {
+              "species": "Treecko",
+              "level": 5,
+              "ability": "Overgrow",
+              "moves": [
+                "Pound",
+                "Leer"
+              ],
+              "heldItem": null
+            }
           ]
         }
       ],
-      "location": "West"
+      "location": "West",
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_103"
     },
     {
       "id": "npc:hoenn:route-103:pete",
