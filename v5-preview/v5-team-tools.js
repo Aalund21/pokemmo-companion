@@ -134,7 +134,7 @@ function suggestCounterTeam(review,{size=6,partyOnly=false,resilience=false}={})
  while(chosen.length<size){let best=null;for(const c of pool.values()){if(chosen.some(x=>x.id===c.id))continue;const value=score([...chosen,c]),gain=value-current;if(gain<=0)continue;if(!best||gain>best.gain||gain===best.gain&&(Number(c.inParty)>Number(best.c.inParty)||c.inParty===best.c.inParty&&(c.level>best.c.level||c.level===best.c.level&&c.id.localeCompare(best.c.id)<0)))best={c,gain,value}}
   if(!best)break;chosen.push(best.c);current=best.value;
  }
- const rows=review.rows.map((o,i)=>{const options=chosen.flatMap(p=>{const c=p.matches.get(i);return c&&quality(c)>0?[{id:c.id,name:c.name,level:c.level,inParty:c.inParty,incoming:c.incoming,move:c.best}]:[]}).sort((a,b)=>b.move.type-a.move.type||a.incoming-b.incoming||Number(b.inParty)-Number(a.inParty));
+ const rows=review.rows.map((o,i)=>{const options=chosen.flatMap(p=>{const c=p.matches.get(i);return c&&quality(c)>0?[{id:c.id,name:c.name,level:c.level,inParty:c.inParty,incoming:c.incoming,move:c.best,hits:c.hits||[]}]:[]}).sort((a,b)=>b.move.type-a.move.type||a.incoming-b.incoming||Number(b.inParty)-Number(a.inParty));
   return {index:i,name:o.name,level:o.level,status:o.status!=='Reference type matchup'?'Opponent unresolved':options.some(x=>x.move.type>1)?'Super-effective known move':options.some(x=>x.move.type===1)?'Neutral known move':options.length?'Resisted moves only':'No confirmed damaging move',options};
  });
  return {members:chosen.map(({matches,...p})=>({...p,moveIds:[...new Set([...matches.values()].flatMap(x=>x.hits.map(h=>h.id)))].slice(0,4)})),rows,score:current,superEffective:rows.filter(x=>x.status==='Super-effective known move').length,neutralOrBetter:rows.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,unresolved:rows.filter(x=>x.status==='Opponent unresolved').length,considered:pool.size,partyOnly,cap:review.cap,notice:'Greedy coverage suggestion over a bounded candidate shortlist, not an exhaustive optimal team. Party-only mode filters before ranking. One individual can cover multiple opponents; no automatic leveling, moves, purchases or team changes. Unresolved and resisted-only opponents remain visible.'};
@@ -213,6 +213,50 @@ function leagueHPBudget(team,records,species,P,{damagePercent=25,recovery='unkno
  const needed=useItems?rows.reduce((n,x)=>n+x.items,0):null;
  return {rows,unassigned,startStage,damagePercent,recovery,useItems,healAmount,healStock,needed,shortfall:needed===null||healStock===null?null:Math.max(0,needed-healStock),risk:rows.filter(x=>x.failed).length,unknown:rows.filter(x=>x.unknown).length,notice:'Illustrative scenario: each primary neutral-or-better matchup costs the entered percentage of maximum HP, rounded up per opponent. No opponent damage is simulated. Current HP defaults to calculated full HP, not a live reading. Full recovery restores after a battle only; item mode tops up surviving members between battles using a manually confirmed fixed healing amount, with unlimited modeled items and a separate stock comparison. A zero-HP event remains a warning even if later full recovery is assumed; revives, switching, status, passive healing and in-battle items are not modeled. No guarantees of sufficient items or survival.'};
 }
+// Reassign within the same reviewed team; no storage swaps, invented moves or automatic actions.
+function leagueResourceRoute(team,records,species,moves,P,{startStage=0,uses=2,damagePercent=25,recovery='unknown',currentHP={},currentPP={},healAmount=null,healStock=null,revivePercent=null,reviveStock=null}={}){
+ if(!Number.isInteger(startStage)||startStage<0||startStage>team.battles.length||!Number.isInteger(uses)||uses<1||uses>20||!Number.isInteger(damagePercent)||damagePercent<0||damagePercent>100||!['unknown','full','items'].includes(recovery))throw Error('Invalid resource assumptions');
+ const bounded=(n,min,max)=>n===null||Number.isInteger(n)&&n>=min&&n<=max;
+ if(!bounded(healAmount,1,9999)||!bounded(healStock,0,9999)||!bounded(revivePercent,1,100)||!bounded(reviveStock,0,9999))throw Error('Invalid recovery stock or effect');
+ const owned=new Map(records.map(p=>[p.object_id,p])),refs=new Map(species.map(p=>[p.id,p])),catalog=new Map(moves.map(m=>[m.id,m])),state=new Map();
+ for(const m of team.members){
+  if(state.has(m.id))throw Error('Duplicate team individual');
+  const p=owned.get(m.id);let max=null;
+  try{max=P.calculatedStats(refs.get(p.species_id),{level:p.level,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats[0]}catch{}
+  const hp=currentHP[m.id]??max;if(hp!==null&&(!Number.isInteger(hp)||hp<0||hp>(max??9999)))throw Error('Invalid current HP');
+  const pp=new Map(),maxPP=new Map();
+  for(const id of new Set((p?.moves||[]).map(x=>x.move_id))){const base=catalog.get(id)?.base_pp,k=JSON.stringify([m.id,id]),capacity=Number.isInteger(base)&&base>0&&base<=64?base:null,v=currentPP[k]??capacity;
+   if(v!==null&&(!Number.isInteger(v)||v<0||v>64))throw Error('Invalid current PP');
+   pp.set(id,v);maxPP.set(id,capacity===null?v:Math.max(capacity,v??0));
+  }
+  state.set(m.id,{id:m.id,name:m.name,hp,max,pp,maxPP});
+ }
+ let heals=0,revives=0;const stages=[],blocked=[];
+ for(let i=startStage;i<team.battles.length;i++){
+  const b=team.battles[i],actions=[],recovered=[];
+  for(const o of b.rows){
+   const choices=o.options.flatMap(x=>{const p=state.get(x.id);if(!p)return [];
+    const hits=(x.hits?.length?x.hits:[x.move]).filter(h=>h&&h.type>=1&&p.pp.has(h.id));return hits.map(h=>({x,p,h,damage:p.max===null?null:Math.ceil(p.max*damagePercent/100),remaining:p.pp.get(h.id)}))
+   });
+   const viable=choices.filter(c=>c.p.hp!==null&&c.damage!==null&&c.p.hp>c.damage&&c.remaining!==null&&c.remaining>=uses).sort((a,b)=>b.h.type-a.h.type||a.x.incoming-b.x.incoming||(b.p.hp-b.damage)/b.p.max-(a.p.hp-a.damage)/a.p.max||b.remaining-a.remaining||a.p.id.localeCompare(b.p.id)||a.h.id-b.h.id);
+   const c=viable[0];if(!c){const reason=!choices.length?'No known neutral-or-better move on this team':choices.some(x=>x.p.hp===null||x.damage===null||x.remaining===null)?'HP or PP reference missing':'No counter with sufficient modeled HP and PP';const row={battle:b.name,opponent:o.name,reason};blocked.push(row);actions.push({...row,blocked:true});continue}
+   const before=c.p.hp;c.p.hp-=c.damage;c.p.pp.set(c.h.id,c.remaining-uses);
+   actions.push({opponent:o.name,id:c.p.id,name:c.p.name,move:c.h.name,moveId:c.h.id,type:c.h.type,before,after:c.p.hp,ppBefore:c.remaining,ppAfter:c.remaining-uses,alternate:c.p.id!==o.options[0]?.id||c.h.id!==o.options[0]?.move?.id,blocked:false});
+  }
+  if(i+1<team.battles.length&&!actions.some(x=>x.blocked)){
+   for(const p of state.values()){
+    if(recovery==='full'){p.hp=p.max;p.pp=new Map(p.maxPP);recovered.push({id:p.id,name:p.name,kind:'Full recovery'});continue}
+    if(recovery!=='items'||p.hp===null||p.max===null)continue;
+    if(p.hp===0&&revivePercent!==null&&reviveStock!==null&&revives<reviveStock){p.hp=Math.max(1,Math.floor(p.max*revivePercent/100));revives++;recovered.push({id:p.id,name:p.name,kind:'Revival',count:1})}
+    if(p.hp>0&&p.hp<p.max&&healAmount!==null&&healStock!==null){const n=Math.min(healStock-heals,Math.ceil((p.max-p.hp)/healAmount));if(n>0){p.hp=Math.min(p.max,p.hp+n*healAmount);heals+=n;recovered.push({id:p.id,name:p.name,kind:'Healing',count:n})}}
+   }
+  }
+  stages.push({id:b.id,name:b.name,actions,recovered,end:[...state.values()].map(p=>({id:p.id,name:p.name,hp:p.hp,pp:[...p.pp]}))});
+  // A blocked opponent prevents a completed battle. Do not grant hypothetical recovery or simulate later wins.
+  if(actions.some(x=>x.blocked)){stages[stages.length-1].incomplete=true;break}
+ }
+ return {stages,blocked,heals,revives,complete:blocked.length===0&&stages.length===team.battles.length-startStage,alternates:stages.reduce((n,s)=>n+s.actions.filter(x=>x.alternate).length,0),notice:'Greedy scenario within the same team, using actual imported known moves and entered HP/PP or base references. Each matchup consumes fixed estimated HP and PP. Zero HP is never assigned; only explicitly entered stock and recovery effects are available between completed battles. No in-battle healing, PP recovery items, actual damage, or win prediction. A blocked opponent ends the scenario; no later battle is treated as won.'};
+}
 function leagueAttempt(stages,record=null,event=null){
  const ids=stages.map(x=>x.id);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Invalid league sequence');
  const signature=JSON.stringify(ids),r=record?.signature===signature&&Array.isArray(record.won)&&record.won.length<=ids.length&&record.won.every((x,i)=>x===ids[i])&&Number.isInteger(record.restarts)&&record.restarts>=0?record:{signature,won:[],restarts:0};
@@ -238,6 +282,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;
