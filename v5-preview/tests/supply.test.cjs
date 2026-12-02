@@ -41,3 +41,19 @@ test('linked EV requests recalculate reductions from latest import and exclude m
  x=A.liveEVRequests([r],[g],g=>P.reviewEVGoal(g,[],later),items);assert.equal(x.requests.length,0);assert.equal(x.warnings.length,1);
  const alt={...g,id:'alt'},other={...r,source:A.evGoalSource(alt)};x=A.liveEVRequests([r,other],[g,alt],review,items);assert.equal(x.requests.length,1);assert.equal(x.warnings.length,1);
 });
+
+test('league shopping targets deduct shared stock once and expire on wins, restarts or roster changes',()=>{
+ const assert=require('node:assert/strict'),items=[{id:1,name:'Potion'},{id:2,name:'Ether'}],stock=[{id:1,qty:5,price:100}],source=A.leagueSupplySource('Kanto:league'),other=A.snapshot('other','Other plan',[{id:1,qty:3}],items,1);
+ const rows=[{name:'Potion',target:6,stock:4,modeled:2},{name:'Ether',target:2,stock:null,modeled:null}],preview=A.leagueSupplyPreview(rows,items,stock,[other],source);
+ assert.equal(preview.rows[0].free,2);assert.equal(preview.rows[0].buy,4);assert.equal(preview.rows[1].buy,null);assert.equal(preview.warnings.length,1);assert.deepEqual(preview.needs,[{id:1,qty:6},{id:2,qty:2}]);
+ const attempt={signature:'["a","b"]',restarts:0,won:[],complete:false},lock={signature:attempt.signature,restarts:0,ids:['one']},r=A.leagueSupplySnapshot('Kanto:league',attempt,lock,preview,items,1),draft={locks:{'Kanto:league':lock},attempts:{}};
+ assert.equal(A.liveLeagueRequests([other,r],draft).requests.length,2);
+ assert.equal(A.shopping(stock,[other,r],items).rows.find(x=>x.id===1).buy,4);
+ assert.equal(A.leagueSupplyPreview(rows,items,stock,[other,r],source).rows[0].free,2);
+ const won={...draft,attempts:{'Kanto:league':{...attempt,won:['a']}}};assert.equal(A.liveLeagueRequests([r],won).requests.length,0);assert.equal(A.liveLeagueRequests([r],won).warnings.length,1);
+ assert.equal(A.liveLeagueRequests([r],{...draft,locks:{'Kanto:league':{...lock,ids:['two']}}}).requests.length,0);
+ assert.equal(A.liveLeagueRequests([r],{...draft,locks:{}}).requests.length,0);
+ const unresolved=A.leagueSupplyPreview([{name:'Potion',target:2}], [...items,{id:3,name:'Potion'}],[],[],source);assert.equal(unresolved.unresolved,1);assert.throws(()=>A.leagueSupplySnapshot('Kanto:league',attempt,lock,unresolved,items,1));
+ assert.throws(()=>A.leagueSupplyPreview([{name:'Ether',target:-1}],items,[],[],source));assert.throws(()=>A.leagueSupplyPreview([{name:'Potion',target:1},{name:'potion',target:1}],items,[],[],source));
+ assert.throws(()=>A.leagueSupplySnapshot('Kanto:league',{...attempt,complete:true},lock,preview,items,1));
+});
