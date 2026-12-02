@@ -1,0 +1,52 @@
+/* Private, patch-scoped story opponent review; never edits bundled route references. */
+const V5StoryOpponents=(function(){
+'use strict';
+const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' '):'';
+const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+function scope(route,trainer,battle,starter,gameVersion){
+ const version=norm(gameVersion),variants=battle?.teamVariants||[];
+ if(!route?.id||!trainer?.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
+ if(!Array.isArray(battle.team)||battle.team.length>6)throw Error('Unsupported source roster size');
+ const variant=variants.length?variants.find(v=>v.starter===starter):null;
+ if(variants.length&&!variant)throw Error('Select the exact starter variant first');
+ const source=battle.team.map((t,i)=>({species:variant?variant.species?.[i]??null:t.species??null,level:t.level??null}));
+ return {routeId:route.id,trainerId:trainer.id,starter:variant?starter:null,gameVersion:version,source,sourceKey:JSON.stringify([route.source?.revision??route.source?.url??null,trainer.stageUnresolved===true,source])};
+}
+const key=w=>JSON.stringify([w.routeId,w.trainerId,w.starter,w.gameVersion,w.sourceKey]);
+function capture(w,input,species,moves){
+ if(!w||input.confirmed!==true||!integer(input.slot,0,w.source.length-1)||!norm(input.evidence)||norm(input.evidence).length>200||!norm(input.note)||norm(input.note).length>500)throw Error('Confirm exact storyline encounter, slot and evidence');
+ const spec=species.filter(x=>x.id===input.speciesId);
+ if(spec.length!==1||!integer(input.level,1,100))throw Error('Choose observed species and level');
+ const optional=(v,max)=>{if(v==null||v==='')return null;const x=norm(v);if(!x||x.length>max)throw Error('Invalid optional evidence text');return x};
+ const vector=(v,min,max)=>{if(v==null)return null;if(!Array.isArray(v)||v.length!==6||v.some(n=>n!==null&&!integer(n,min,max)))throw Error('Invalid six-stat vector');return v.map(n=>n??null)};
+ const stats=vector(input.stats,1,9999),iv=vector(input.iv,0,31),ev=vector(input.ev,0,252),nature=optional(input.nature,60),statSource=optional(input.statSource,200);
+ if(ev&&ev.reduce((s,x)=>s+(x??0),0)>510)throw Error('EV total exceeds 510');
+ if((stats||iv||ev||nature)&&!statSource)throw Error('Independently documented source required for numerical stats, IVs, EVs or nature');
+ const moveIds=input.moveIds??[];
+ if(!Array.isArray(moveIds)||moveIds.length>4||new Set(moveIds).size!==moveIds.length||moveIds.some(id=>moves.filter(m=>m.id===id).length!==1))throw Error('Choose up to four independently observed move IDs');
+ return {schema:1,scopeKey:key(w),routeId:w.routeId,trainerId:w.trainerId,starter:w.starter,gameVersion:w.gameVersion,sourceKey:w.sourceKey,slot:input.slot,speciesId:spec[0].id,species:spec[0].name,level:input.level,stats,iv,ev,nature,statSource,ability:optional(input.ability,120),item:optional(input.item,120),moveIds:[...moveIds],evidence:norm(input.evidence),note:norm(input.note),method:'Manually reviewed storyline opponent'};
+}
+function roster(w,records,species,moves){
+ if(!Array.isArray(records)||records.length>500)throw Error('Invalid opponent review collection');
+ const matching=records.filter(r=>r.scopeKey===key(w)),issues=[];
+ const rows=w.source.map((source,slot)=>{
+ const hits=matching.filter(r=>r.slot===slot);let reviewed=null;
+ if(hits.length>1)issues.push({slot,reason:'Multiple reviewed records for one slot'});
+ else if(hits.length===1)try{const r=hits[0],q=capture(w,{...r,confirmed:r.method==='Manually reviewed storyline opponent'},species,moves);if(JSON.stringify(q)!==JSON.stringify(r))throw Error('Review or reference changed');reviewed=r}catch(e){issues.push({slot,reason:e.message})}
+ return {slot,source,reviewed,effective:reviewed?{species:reviewed.species,level:reviewed.level}:source,sourceConflict:!!reviewed&&(source.species!==null&&norm(source.species).toLowerCase()!==norm(reviewed.species).toLowerCase()||source.level!==null&&source.level!==reviewed.level),status:reviewed?'Reviewed storyline roster slot':'Source listing only; not independently verified'};
+ });
+ return {rows,issues,stale:records.filter(r=>r.routeId===w.routeId&&r.trainerId===w.trainerId&&r.starter===w.starter&&r.scopeKey!==key(w)).length,notice:'Reviewed entries are private and patch/variant/source-specific. No unknown opponent data is inferred; conflicting source listings are retained separately.'};
+}
+function planner(w,battle,records,species,moves,owned,P,T,opts={}){
+ const q=roster(w,records,species,moves);
+ const reviewedBattle={...battle,team:q.rows.map(r=>r.effective),teamVariants:[]};
+ const counters=T.ownedTrainerCounters(reviewedBattle,'',owned,species,moves,P,{...opts,scenario:false});
+ return {...q,counters,notice:'Story roster preview uses reviewed slots where available and otherwise the source listing. Counters are based on known moves and species typing, not guaranteed damage, opposing attacks or victory.'};
+}
+function references(row,candidate,hit,report,gameVersion,R){
+ if(!row?.effective?.level||!candidate?.stats||!hit?.id||!candidate.speciesId||!row.speciesId) return [];
+ return R.related(report,{gameVersion,attackerSpecies:candidate.speciesId,attackerLevel:candidate.level,defenderSpecies:row.speciesId,defenderLevel:row.effective.level,moveId:hit.id,attackStat:candidate.stats[hit.category==='Physical'?1:3],buildRef:''});
+}
+return {scope,key,capture,roster,planner};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=V5StoryOpponents;
