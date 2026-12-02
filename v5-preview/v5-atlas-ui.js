@@ -332,7 +332,7 @@ function privateReviewSelected(m){
     const labels=Object.keys(c.counts).filter(l=>l!=='unknown').sort(),n=(k,l,v,max)=>field(k,l,v,'number','min="1" max="'+max+'" required');
     if(labels.length)body+=fA('privateCandidatePreview',grid(select('label','Visual label',labels,labels[0])+n('left','Left column',1,c.cols)+n('top','Top row',1,c.rows)+n('right','Right column',c.cols,c.cols)+n('bottom','Bottom row',c.rows,c.rows)),'Highlight matching unknown tiles');
     const d=privateCandidateDraft?.owner===state.current&&privateCandidateDraft.map===m?privateCandidateDraft.selection:null;
-    if(d){const ids=d.indices.slice(0,100);body+='<p>'+d.indices.length+' unknown matching cells highlighted · '+d.known+' already classified cells excluded. Review only cells with direct gameplay evidence; visual labels alone never establish traversal. Showing '+ids.length+' selectable cells; repeat preview for remaining cells.</p>'+fA('privateCandidateApply',select('terrain','Actual observed terrain (not visual label)',T.types.filter(x=>x!=='unknown').map(x=>[x,T.terrain[x]?.label||x]),'blocked')+'<div style="max-height:15rem;overflow:auto">'+ids.map(i=>'<label class="check"><input type="checkbox" name="cell'+i+'">Column '+(i%c.cols+1)+' · row '+(Math.floor(i/c.cols)+1)+'</label>').join('')+'</div><label class="check"><input type="checkbox" name="confirmed" required>Directly reviewed the exact selected cells in gameplay; all have the selected terrain behavior</label>','Save individually reviewed cells');}
+    if(d){const ids=d.indices.slice(0,100);body+='<p>'+d.indices.length+' unknown matching cells highlighted · '+d.known+' already classified cells excluded. Review only cells with direct gameplay evidence; visual labels alone never establish traversal. Showing '+ids.length+' selectable cells; repeat preview for remaining cells.</p>'+fA('privateCandidateApply',select('terrain','Actual observed terrain (not visual label)',T.types.filter(x=>x!=='unknown').map(x=>[x,T.terrain[x]?.label||x]),'blocked')+'<div style="max-height:15rem;overflow:auto">'+ids.map(i=>'<label class="check"><input type="checkbox" name="cell'+i+'">Column '+(i%c.cols+1)+' · row '+(Math.floor(i/c.cols)+1)+'</label>').join('')+'</div>'+grid(select('method','Evidence type',['Recording','Direct gameplay','Screenshot with direct movement evidence'],'Recording')+field('reference','Recording filename and timestamp / gameplay reference','','text','required maxlength="200"'))+'<label>What confirms this terrain and its movement behavior?<textarea name="note" required maxlength="500" rows="3"></textarea></label><label class="check"><input type="checkbox" name="confirmed" required>Directly reviewed the exact selected cells in gameplay; all have the selected terrain behavior</label>','Save individually reviewed cells with evidence');}
    }else body+='<p>Existing atlas grid is protected; its confirmed alignment does not match this reconstruction.</p>'}
   }
  }
@@ -344,7 +344,13 @@ function privateReviewSelected(m){
   if(pending.length>100)body+='<p>Showing first 100 pending candidates; remaining candidates become available as reviews are saved.</p>';
   body+=rows.filter(x=>x.status!=='Review interaction').slice(0,100).map(x=>'<p>'+esc((x.index+1)+'. '+x.kind+' · '+x.status)+(x.markerIndex!==null?' <button type="button" data-atlas-marker-open="'+esc(JSON.stringify([m.id,x.markerIndex]))+'">Locate</button>':'')+'</p>').join('')+'</details>';
  }
+ body+=privateTerrainEvidencePanel(m);
  return details('Private reconstruction candidates',body,'v5atlas-private-candidates');
+}
+function privateTerrainEvidencePanel(m){
+ let audit;try{audit=A.privateTerrainAudit(m,T)}catch(e){return '<p>'+esc(e.message)+'</p>'}
+ const g=m.tileGrid,format=(z,indices)=>indices.slice(0,100).map(i=>'C'+(i%z.cols+1)+' R'+(Math.floor(i/z.cols)+1)).join(' · ');
+ return details('Terrain evidence history','<p>'+audit.active.length+' distinct classified tiles match saved private evidence · '+Math.max(0,audit.classified-audit.active.length)+' classified tiles have no matching record in this history · '+audit.stale+' historical tile references need review. Other atlas evidence sources are separate. Matching notes are not independent proof of gameplay.</p>'+audit.rows.slice(-30).reverse().map(x=>{const z=x.record;return '<details><summary>'+esc(z.terrain+' · '+x.status+' · '+x.matching.length+' matching / '+x.changed.length+' changed')+'</summary><p>'+esc(z.method+' · '+z.reference)+'</p><p>'+esc(z.note)+'</p><p>'+esc('Visual label: '+z.visualLabel+' · '+timeText(z.recordedAt))+'</p>'+(x.matching.length?'<p>'+esc('Matching: '+format(z,x.matching))+'</p>':'')+(x.changed.length?'<p>'+esc('Changed: '+format(z,x.changed))+'</p>':'')+'</details>'}).join('')+(audit.rows.length>30?'<p>Latest 30 batches shown; export for full history.</p>':'')+(audit.rows.length?fA('privateTerrainExport','','Export complete terrain evidence JSON'):'')+(g&&audit.active.length?'<p>Matching evidence tiles appear in the optional Private terrain evidence layer.</p>':''),'v5atlas-private-terrain-evidence')
 }
 function privateReviewOverlay(m,u){
  if(u.layers?.['Private reconstruction']!==true||privateReviewBinding?.owner!==state.current)return '';const p=V5PrivateAtlasLink.current(privateReviewBinding.binding,m);if(!p)return '';
@@ -870,11 +876,14 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  const m=selected(),b=privateReviewBinding;if(!m||b?.owner!==name||owner!==name)throw Error('Check exact source first');
  const next=V5PrivateAtlasLink.promoteLandmark(b.binding,m,{...f,col:Number(f.col)-1,row:Number(f.row)-1,confirmed:f.confirmed===true},A,T);
  u.mode='none';await store(next);return
+ }else if(k==='privateTerrainExport'){
+ const m=selected();if(!m)throw Error('Open a map');const audit=A.privateTerrainAudit(m,T);
+ downloadText('pokemmo-private-terrain-evidence.json',JSON.stringify({region:m.region,area:m.title,floor:m.floor,revision:m.tileGrid?.revision??null,...audit},null,2),'application/json');return
  }else if(k==='privateCandidateApply'){
  const m=selected(),d=privateCandidateDraft;if(!m||d?.owner!==name||d.map!==m||privateReviewBinding?.owner!==name)throw Error('Preview candidates on this unchanged map first');
  const indices=d.selection.indices.slice(0,100).filter(i=>f['cell'+i]===true);
- const g=V5PrivateAtlasLink.reviewedSelection(privateReviewBinding.binding,m,d,{indices,terrain:f.terrain,confirmed:f.confirmed===true},A,T);
- await store({...m,tileGrid:g});privateCandidateDraft=null;rerender();return
+ const next=V5PrivateAtlasLink.recordReviewedTerrain(privateReviewBinding.binding,m,d,{indices,terrain:f.terrain,confirmed:f.confirmed===true,id:uid(),method:f.method,reference:f.reference,note:f.note,recordedAt:Date.now()},A,T);
+ await store(next);privateCandidateDraft=null;rerender();return
  }else if(k==='privateReviewLoad'){
  const scope=V5PrivateReviewStorage.scope('#profile='+encodeURIComponent(name));
  const record=await V5PrivateReviewStorage.read(indexedDB,scope.key);if(!record)throw Error('No saved reconstruction for this trainer. Open the private review viewer and import the JSON first.');
