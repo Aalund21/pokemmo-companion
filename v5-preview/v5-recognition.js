@@ -555,6 +555,22 @@ function exactTerrainScan(grid,read,rect,seed,pixels){
  return {candidates,counts,classes:[label],templates:1,skippedExamples:0,conflicts:[],exactConflicts:conflicts,exact:true,seed:{...seed,label},pixels};
 }
 
-return {exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+const spriteSize=24;
+function spritePixels(bytes){if(!(bytes instanceof Uint8Array||bytes instanceof Uint8ClampedArray)||bytes.length!==spriteSize*spriteSize*4)throw Error('Expected 24 × 24 RGBA pixels');return bytes}
+function spriteDistance(frame,template){
+ const a=spritePixels(frame),b=spritePixels(template);let weight=0,diff=0,opaque=0;
+ for(let i=0;i<b.length;i+=4){if(b[i+3]<192||a[i+3]<192)continue;const w=b[i+3]/255;weight+=w;opaque++;for(let j=0;j<3;j++)diff+=w*Math.abs(a[i+j]-b[i+j])}
+ if(opaque<spriteSize*spriteSize*.12)return null;
+ return {distance:diff/(weight*3*255),coverage:opaque/(spriteSize*spriteSize)};
+}
+function rankSprites(frame,candidates,{maxDistance=.14,minMargin=.035}={}){
+ spritePixels(frame);if(!Array.isArray(candidates)||candidates.length>120||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Narrow sprite candidate list to at most 120 images');
+ const groups=new Map();let rejected=0;
+ for(const x of candidates){if(x.id===null||x.id===undefined||typeof x.label!=='string'||typeof x.path!=='string')throw Error('Invalid sprite candidate');const score=spriteDistance(frame,x.pixels);if(!score){rejected++;continue}const k=String(x.id),row={id:x.id,label:x.label,path:x.path,evidence:x.evidence,...score},old=groups.get(k);if(!old||row.distance<old.distance)groups.set(k,row)}
+ const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance||a.label.localeCompare(b.label)),best=ranked[0],second=ranked[1];
+ return {status:!best?'No usable sprite':best.distance>maxDistance?'No close visual match':!second?'Single identity — cannot distinguish alternatives':second.distance-best.distance<minMargin||second.distance===best.distance?'Ambiguous visual match':'Visual candidate only',candidates:ranked.slice(0,5),identities:ranked.length,rejected};
+}
+
+return {spriteSize,spriteDistance,rankSprites,exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;
