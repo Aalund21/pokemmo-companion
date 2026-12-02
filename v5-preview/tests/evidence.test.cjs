@@ -207,3 +207,12 @@ test('reviewed log actions require exact unique matches and preserve newer victo
  assert.equal(got.events.at(-1).qty,5);assert.equal(got.dex,q.dex);assert.equal(got.records,q.records);
  assert.throws(()=>A.reviewTrackerEvent(rows[0],{...f,confirmed:false},refs,now));
 });
+
+test('reviewed item sources preserve one-time checkpoint choices and reject duplicate assignments',()=>{
+ const event={key:'e',kind:'item',name:'Revive',source:'reviewed-local-log'},route={id:'r',region:'Kanto',name:'Route 1',items:[{id:'a',name:'Revive',kind:'hidden'},{id:'b',name:'Revive',repeat:'daily'},{id:'c',name:'Revive',identityUnknown:true}]},routes=[route],key=JSON.stringify(['r','items','a']),tools={completion:(r,k,x,c)=>({done:!!c[key],excluded:!!c.excluded,conflict:false}),checkpoint:(rs,k)=>k===key?{route,entry:route.items[0]}:null,setCompletion:(r,k,id,c,v)=>({...c,[key]:v})};
+ assert.equal(A.itemCheckpointCandidates(event,routes,{},tools).length,1);
+ const q=A.reviewItemCheckpoint(event,{key,confirmed:true},routes,{},[],tools);assert.equal(q.checks[key],true);assert.equal(q.assignments[0].event,'e');
+ assert.throws(()=>A.reviewItemCheckpoint(event,{key,confirmed:true},routes,{},q.assignments,tools));
+ assert.throws(()=>A.reviewItemCheckpoint(event,{key,confirmed:true},routes,{excluded:true},[],tools));
+ assert.throws(()=>A.reviewItemCheckpoint(event,{key,confirmed:false},routes,{},[],tools));
+});
