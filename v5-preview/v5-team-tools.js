@@ -827,8 +827,8 @@ function leagueAttempt(stages,record=null,event=null){
 function trainerPreparation(trainer,starter,slots,species,moves){
  const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
  if(variants.length&&starter&&!chosen)throw Error('Unknown starter variant');
- const team=list(trainer.team),names=chosen?list(chosen.species):[],rows=team.map((t,i)=>{
-  const name=variants.length?(chosen?names[i]:null):t.species, matches=name?species.filter(p=>norm(p.name)===norm(name)):[];
+ const team=chosen&&Array.isArray(chosen.team)?chosen.team:list(trainer.team),names=chosen?list(chosen.species):[],rows=team.map((t,i)=>{
+  const name=variants.length?(chosen?(Array.isArray(chosen.team)?t.species:names[i]):null):t.species, matches=name?species.filter(p=>norm(p.name)===norm(name)):[];
   const p=matches.length===1?matches[0]:null,types=list(p?.types),valid=types.length>0&&types.length<=2&&types.every(x=>D.types.includes(x));
   const level=Number.isInteger(t.level)&&t.level>0?t.level:null;
   if(!valid)return {name:name||null,level,status:!name?'Opponent species unresolved':matches.length>1?'Ambiguous species name':!p?'Species missing from local export':'Type data unavailable',members:[]};
