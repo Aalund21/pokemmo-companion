@@ -26,5 +26,28 @@ function registration(route,trainer,activities){
  if(sameName.length)return {status:locationMatch.length===1?'Possible existing record':'Review same-name records',matches:sameName.map(a=>a.id),activity:null};
  return {status:'Not registered',matches:[],activity:{id:trainer.id,name:trainer.name,location:route.name,region:route.region,frequency:'6h',mode:'rolling',hours:6,eligible:true,note:route.region+' · '+route.name+' · Player-confirmed rematchable trainer',url:route.source?.url||'',routeCheckpoint:JSON.stringify([route.id,'trainers',trainer.id])}};
 }
-const api={kind,evaluate,registration};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+
+const rules={source:'https://support.pokemmo.com/knowledgebase/article/trainer-and-gym-leader-rematches',trainerHours:6,gymHours:18,otherWins:5};
+function routeReview(ids,activities,records,completedRegions,now=Date.now()){
+ if(!Array.isArray(ids)||ids.length>100||new Set(ids).size!==ids.length)throw Error('Select up to 100 distinct individual opponents');
+ const by=new Map(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>[a.id,a])),eligible=[...by.keys()];
+ if(ids.some(id=>!by.has(id)))throw Error('Route contains an unrecognized or ineligible opponent');
+ const hypothetical={...records},rows=[];
+ for(const [i,id] of ids.entries()){
+ const a=by.get(id),at=now+i*60000,z=evaluate(a,hypothetical,eligible,completedRegions,at);
+ const unknown=!z.locked&&z.gate===null;
+ rows.push({id,name:a.name,region:a.region,kind:kind(id),status:z.label,gate:z.gate,next:z.next,ready:z.ready,unknown,locked:z.locked,simulatedAt:at});
+ if(z.ready)hypothetical[id]={last:at};
+ }
+ const unlocked=ids.filter(id=>kind(id)!=='gym'||completedRegions[by.get(id).region]===true);
+ return {rows,distinct:ids.length,unlocked:unlocked.length,cycleSufficient:unlocked.length>=6,cycleHours:unlocked.some(id=>kind(id)==='gym')?18:6,ready:rows.filter(x=>x.ready).length,unknown:rows.filter(x=>x.unknown).length,locked:rows.filter(x=>x.locked).length};
+}
+function recordWin(activity,records,at,now=Date.now()){
+ if(!kind(activity?.id)||activity.eligible===false)throw Error('Choose an eligible individual opponent');
+ if(!Number.isFinite(at)||at<=0||at>now)throw Error('Use a confirmed victory time in the past');
+ const old=records[activity.id]||{};
+ return {...records,[activity.id]:{...old,last:at,override:0}};
+}
+
+const api={kind,evaluate,registration,rules,routeReview,recordWin};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
