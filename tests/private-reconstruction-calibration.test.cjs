@@ -139,3 +139,15 @@ test('continuous section projection preserves map identity, cropped floor coordi
  assert.throws(()=>R.sectionProjection(plan,[a,{...b,tileGrid:{...h,revision:'new'}}],route,T));
  assert.equal(T.multiFind([a,b],[l],{mapId:'b',col:0,row:0},{mapId:'a',col:0,row:0}).steps.length,0);
 });
+
+test('regional navigation readiness separates source areas, imported images, tile gaps and actual directed links',()=>{
+ const R=require('../v5-preview/v5-route-tools.js');
+ const make=(id,title)=>({id,region:'Unova',title,floor:'1F',markers:[],tileGrid:{...T.create(2,1),revision:'1',cells:['walk','unknown'],portals:[{col:0,row:0,kind:'Entrance',label:'door'}]}});
+ const a=make('a','Town'),b=make('b','House'),c={id:'c',region:'Unova',title:'Cave',markers:[]};
+ const routes=[{id:'town',region:'Unova',name:'Town',connections:[{name:'House',requires:[]},{name:'Cave',requires:[]}]}];
+ const inv={rows:[{region:'Unova',name:'Town',sources:['Route reference'],routes:['town']},{region:'Unova',name:'Missing',sources:['Index'],routes:[]},{region:'Kanto',name:'Other',sources:['Index'],routes:[]}]};
+ const l={from:T.portalRef(a,a.tileGrid.portals[0]),to:T.portalRef(b,b.tileGrid.portals[0]),requires:[]},bad={...l,to:{...l.to,revision:'old'}};
+ const q=R.navigationCoverage(routes,[a,b,c],[l,l,bad],inv,A,T),town=q.rows.find(x=>x.name==='Town'),region=q.regions.find(x=>x.region==='Unova');
+ assert.equal(town.linkedDirections,1);assert.equal(town.staleLinks,1);assert.equal(town.listed,2);assert.equal(town.confirmed,0);assert.equal(town.unknown,1);assert.equal(town.maps[0].out,1);
+ assert.equal(region.mapped,3);assert.equal(region.gridded,2);assert.equal(region.unknown,2);assert.equal(q.rows.find(x=>x.name==='Cave').next,'Calibrate imported maps');assert.equal(q.rows.find(x=>x.name==='Missing').maps.length,0);assert.equal(q.regions.find(x=>x.region==='Kanto').mapped,0);
+});
