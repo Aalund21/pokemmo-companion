@@ -253,7 +253,7 @@ function leagueDamageScenario(mon,spec,move,opponent,level,P,{power,weather='non
  return damageFromStats(mon.level,spec.types,move,opponent,own,foe,P,{power,weather,status,lowHP,a,item,defAbility,useAbility,raw,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format,revision:battleRulesRevision});
 }
 // Shared numerical engine; callers supply either hypothetical or independently known stats.
-function damageFromStats(level,types,move,opponent,own,foe,P,{power,weather,status,lowHP,a,item,defAbility,useAbility,raw,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format,revision,spreadFactor=null}){
+function damageFromStats(level,types,move,opponent,own,foe,P,{power,weather,status,lowHP,a,item,defAbility,useAbility,raw,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format,revision,spreadFactor=null,partnerModifiers=[]}){
  const R=battleRules(revision),physical=move.skill_damage_type==='Physical',abilityTypeRules=R.defense,bypassAbilities=new Set(R.bypass);
  let attack=own[physical?1:3],defense=foe[physical?2:4],effectivePower=power,stab=types.includes(move.type)?R.stab:1,type=D.match(move.type,opponent.types),modifier=1,accuracy=Number.isFinite(move.base_accuracy)&&move.base_accuracy>0?move.base_accuracy:null;
  const factors=[],warnings=[],add=(name,value,where)=>factors.push({name,value,where});
@@ -294,21 +294,23 @@ function damageFromStats(level,types,move,opponent,own,foe,P,{power,weather,stat
  if(item==='life orb'){damageBoost('Life Orb',R.items.lifeOrbDamage);warnings.push('Life Orb recoil not simulated')}
  if(item==='expert belt'&&type>1)damageBoost('Expert Belt',R.items.expertBelt);
  if(item&&!['choice band','choice specs','choice scarf','life orb','expert belt'].includes(item))warnings.push('Held item outside this limited offensive model');
+ for(const name of partnerModifiers){if(name==='helping hand')damageBoost('Helping Hand (reference)',1.5);else if(name==='friend guard')damageBoost('Friend Guard (reference)',.75);else throw Error('Unsupported partner modifier')}
  const estimate=P.damagePreview({level,power:effectivePower,attack,defense,hp:foe[0],stab,type,modifier});
  return {rulesRevision:revision,baseline,estimate,factors,warnings,accuracy:accuracy===null?null:Math.min(100,accuracy),opponentHP:foe[0],appliedStages:{attack:appliedAttack,defense:appliedDefense,accuracy:netAccuracy},notice:'Approximate single-hit reference only, conditional on a successful move. Opponent stats assume 15 IVs, zero EVs and Hardy nature. User-entered effective power assumes a fixed single hit; selected stages, screens and forced critical hits are reference scenarios, not actual setup actions or critical probabilities; no special moves, weather suppression, ability suppression, items on the opponent or exact game rounding. No KO guarantee or resource changes.'};
 }
 // Conditional doubles reference using independently captured numerical stats.
 function doublesDamageReference(input,P){
- const {attacker:a,target:d,move:m,power,weather,status,ability,item,defAbility,defItem,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,spreadFactor,confirmed,revision}=input||{},R=battleRules(revision);
+ const {attacker:a,target:d,move:m,power,weather,status,ability,item,defAbility,defItem,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,spreadFactor,confirmed,revision,partnerModifiers=[]}=input||{},R=battleRules(revision);
  const validTypes=x=>Array.isArray(x)&&x.length>=1&&x.length<=2&&new Set(x).size===x.length&&x.every(t=>D.types.includes(t)),validStats=x=>Array.isArray(x)&&x.length===6&&x.every(n=>Number.isInteger(n)&&n>=1&&n<=9999);
  if(confirmed!==true||revision!==battleRulesRevision||!validTypes(a?.types)||!validTypes(d?.types)||!validStats(a?.stats)||!validStats(d?.stats)||!Number.isInteger(a.level)||a.level<1||a.level>100||!Number.isInteger(a.hp)||a.hp<1||a.hp>a.stats[0]||!['Physical','Special'].includes(m?.skill_damage_type)||!D.types.includes(m.type)||!Number.isInteger(power)||power<1||power>1000)throw Error('Confirm independently known stats, types, current HP, fixed hit and matching reference rules');
  if(!['none','sun','rain'].includes(weather)||!['clear','burn','poison','toxic','paralysis','sleep','freeze'].includes(status)||!['none','reflect','light screen','both'].includes(screen)||typeof critical!=='boolean'||![.75,1].includes(spreadFactor))throw Error('Unsupported or unknown weather, status, screen, critical or spread assumption');
  for(const stage of [attackStage,defenseStage,accuracyStage,evasionStage])battleStageMultiplier(stage);
+ if(!Array.isArray(partnerModifiers)||new Set(partnerModifiers).size!==partnerModifiers.length||partnerModifiers.some(k=>!['helping hand','friend guard'].includes(k)))throw Error('Invalid reviewed partner modifiers');
  const active=norm(ability),def=norm(defAbility),held=norm(item);
  const supported=['none','adaptability','technician','huge power','pure power','hustle','guts','blaze','torrent','overgrow','swarm','solar power','compound eyes','scrappy',...R.bypass,...Object.keys(R.defense)];
  if(!supported.includes(active)||!['none',...Object.keys(R.defense)].includes(def)||!['none','choice band','choice specs','choice scarf','life orb','expert belt'].includes(held)||norm(defItem)!=='none')throw Error('Ability or item outside conditional doubles reference model');
- const q=damageFromStats(a.level,a.types,m,{types:d.types,abilities:[]},a.stats,d.stats,P,{power,weather,status,lowHP:a.hp*R.lowHP.denominator<=a.stats[0],a:active==='none'?'':active,item:held==='none'?'':held,defAbility:def==='none'?'':def,useAbility:active!=='none',raw:active,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format:'doubles',revision,spreadFactor});
- return {...q,notice:'Conditional per-target doubles reference, using independently entered stats and explicit spread factor. No partner effects, target selection, exact rounding, hit chance, or damage attribution verified.'};
+ const q=damageFromStats(a.level,a.types,m,{types:d.types,abilities:[]},a.stats,d.stats,P,{power,weather,status,lowHP:a.hp*R.lowHP.denominator<=a.stats[0],a:active==='none'?'':active,item:held==='none'?'':held,defAbility:def==='none'?'':def,useAbility:active!=='none',raw:active,attackStage,defenseStage,accuracyStage,evasionStage,critical,screen,format:'doubles',revision,spreadFactor,partnerModifiers});
+ return {...q,notice:'Conditional per-target doubles reference, using independently entered stats and explicit spread factor. Helping Hand and Friend Guard factors are provisional reference assumptions; other partner effects, target selection, exact rounding, hit chance, and damage attribution are not verified.'};
 }
 // Explicit per-hit powers or alternative single-hit powers; no inferred move mechanics or hit-count distribution.
 function leagueMultiHitScenario(mon,spec,move,opponent,level,P,options={},profile={}){
