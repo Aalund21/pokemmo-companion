@@ -92,7 +92,8 @@ function ownedPartySwaps(records,species,moves,{cap=null,consumedIds=[],reserved
  return {party,base,rows:rows.slice(0,100),considered:storage.length,comparisons:rows.length,excluded,cap,notice:'Type-only comparison using imported individual moves. Above-cap party members are excluded from coverage; unknown cap means eligibility is unverified. No live data, battle predictions, move purchases, EV training or party changes. Reserved breeding parents and consumed records are excluded; protected Pokémon may be used for battles.'};
 }
 // Individual counter review. Opponent stats are explicitly hypothetical, never inferred from a trainer listing.
-function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,consumedIds=[],reservedIds=[],scenario=false,partyOnly=false}={}){
+function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,consumedIds=[],reservedIds=[],scenario=false,partyOnly=false,candidateLimit=20}={}){
+ if(!Number.isInteger(candidateLimit)||candidateLimit<1||candidateLimit>480)throw Error('Invalid candidate limit');
  if(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>100))throw Error('Confirm regional cap');
  if(!Array.isArray(records)||records.length>20000)throw Error('Invalid imported roster');
  const base=trainerPreparation(trainer,starter,[],species,moves),by=new Map(species.map(p=>[p.id,p])),mv=new Map(moves.map(m=>[m.id,m])),used=new Set(consumedIds),reserved=new Set(reservedIds),seen=new Set(),pool=[],excluded={consumed:0,reserved:0,cap:0,reference:0,invalid:0};
@@ -118,7 +119,7 @@ function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,
    const incoming=Math.max(...o.types.map(t=>D.match(t,spec.types))),best=hits[0]||null;
    return {id:p.object_id,name:p.species_name,level:p.level,inParty,types:spec.types,incoming,best,hits,stats,projected,levelsToCap:cap===null?null:cap-p.level,speedComparison:target&&stats?stats[5]-target[5]:null};
   }).sort((a,b)=>(b.best?.type??-1)-(a.best?.type??-1)||a.incoming-b.incoming||(b.best?.current?.minPercent??-1)-(a.best?.current?.minPercent??-1)||Number(b.inParty)-Number(a.inParty)||b.level-a.level||a.id.localeCompare(b.id));
-  return {...o,target,candidates:candidates.slice(0,20),considered:candidates.length};
+  return {...o,target,candidates:candidates.slice(0,candidateLimit),considered:candidates.length};
  });
  return {rows,requiresStarter:base.requiresStarter,cap,excluded,considered:pool.length,scenario,notice:'Source-listed opponent species and level only. Type comparisons use already known moves and opposing species types, not actual opposing attacks. Optional damage scenario assumes opponent 15 IVs in every stat, zero EVs, neutral Hardy nature, no held items, abilities, weather, critical hits or other modifiers. Listed move power is treated as fixed; special move mechanics are not modeled. This is not a battle simulation or win prediction.'};
 }
@@ -136,7 +137,7 @@ function suggestCounterTeam(review,{size=6,partyOnly=false}={}){
  const rows=review.rows.map((o,i)=>{const options=chosen.flatMap(p=>{const c=p.matches.get(i);return c&&quality(c)>0?[{id:c.id,name:c.name,level:c.level,inParty:c.inParty,incoming:c.incoming,move:c.best}]:[]}).sort((a,b)=>b.move.type-a.move.type||a.incoming-b.incoming||Number(b.inParty)-Number(a.inParty));
   return {index:i,name:o.name,level:o.level,status:o.status!=='Reference type matchup'?'Opponent unresolved':options.some(x=>x.move.type>1)?'Super-effective known move':options.some(x=>x.move.type===1)?'Neutral known move':options.length?'Resisted moves only':'No confirmed damaging move',options};
  });
- return {members:chosen.map(({matches,...p})=>({...p,moveIds:[...new Set([...matches.values()].flatMap(x=>x.hits.map(h=>h.id)))].slice(0,4)})),rows,score:current,superEffective:rows.filter(x=>x.status==='Super-effective known move').length,neutralOrBetter:rows.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,unresolved:rows.filter(x=>x.status==='Opponent unresolved').length,considered:pool.size,partyOnly,cap:review.cap,notice:'Greedy coverage suggestion using at most 20 ranked candidates per opponent; not an exhaustive optimal team. Party-only mode should filter before ranking. One individual can cover multiple opponents; no automatic leveling, moves, purchases or team changes. Unresolved and resisted-only opponents remain visible.'};
+ return {members:chosen.map(({matches,...p})=>({...p,moveIds:[...new Set([...matches.values()].flatMap(x=>x.hits.map(h=>h.id)))].slice(0,4)})),rows,score:current,superEffective:rows.filter(x=>x.status==='Super-effective known move').length,neutralOrBetter:rows.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,unresolved:rows.filter(x=>x.status==='Opponent unresolved').length,considered:pool.size,partyOnly,cap:review.cap,notice:'Greedy coverage suggestion over a bounded candidate shortlist, not an exhaustive optimal team. Party-only mode filters before ranking. One individual can cover multiple opponents; no automatic leveling, moves, purchases or team changes. Unresolved and resisted-only opponents remain visible.'};
 }
 function trainerPreparation(trainer,starter,slots,species,moves){
  const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
