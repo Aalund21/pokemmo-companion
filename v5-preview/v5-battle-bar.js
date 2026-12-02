@@ -20,6 +20,10 @@ function pair(before,after){
  if(!before?.accepted||!after?.accepted||before.width!==after.width)throw Error('Require two accepted measurements of the same bar width');
  return {width:before.width,before:before.estimate,after:after.estimate,tolerance:Math.max(before.tolerance,after.tolerance),beforeFull:false,afterFainted:false,isolated:false};
 }
-return {measure,pair};
+function videoPairTimes(duration,before,after){
+ if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(before)||!Number.isFinite(after)||before<0||after>=duration||after-before<0.05)throw Error('Choose ordered video times at least 0.05 seconds apart, within the recording');
+ return {before,after,duration};
+}
+return {measure,pair,videoPairTimes};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleBar;
