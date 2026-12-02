@@ -231,6 +231,21 @@ function tradeLots(trades,links,now=Date.now(),production=[]){
  }
  // Cumulative integer apportionment conserves the original lot total to the last unit.
  const alloc=(total,qty,from,n)=>Number(BigInt(total)*BigInt(from+n)/BigInt(qty)-BigInt(total)*BigInt(from)/BigInt(qty));
+ // Reserve reviewed consumed purchases before sale allocations; included in the
+ // declared batch material cost, never added twice. Nested production is not inferred.
+ const materialRows=[];
+ for(const batch of production.slice().sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key))){
+  const inputs=batch.inputs??[];if(!Array.isArray(inputs)||inputs.length>1000)throw Error('Invalid material assignments');
+  let cost=0;const seen=new Set();
+  for(const l of inputs){
+   const b=by.get(l.buy),q=l.qty,old=used.get(l.buy)||0;
+   if(!b||b.source!=='reviewed-local-gtl-log'||b.side!=='buy'||b.at>=batch.at||b.fee===null||l.confirmed!==true||seen.has(l.buy)||!Number.isSafeInteger(q)||q<1||old+q>b.quantity)throw Error('Invalid or reused production material lot; review earlier purchase and fees');
+   seen.add(l.buy);used.set(l.buy,old+q);
+   const allocated=alloc(b.total,b.quantity,old,q)+alloc(b.fee,b.quantity,old,q);cost+=allocated;
+   materialRows.push({batch:batch.key,buy:b.key,qty:q,cost:allocated});
+  }
+  if(cost>batch.costs.materials)throw Error('Linked material cost exceeds recorded batch material costs');
+ }
  for(const l of links){
   const b=by.get(l?.buy),s=by.get(l?.sell),q=l?.qty,pair=JSON.stringify([l?.buy,l?.sell]);
   if(!b||!s||b.side!=='buy'||s.side!=='sell'||b.subjectId!==s.subjectId||labelKey(b.name)!==labelKey(s.name)||b.at>=s.at||l.confirmed!==true||pairs.has(pair)||!Number.isSafeInteger(q)||q<1)throw Error('Invalid cost-basis assignment; review matching earlier purchase and sale');
@@ -244,7 +259,7 @@ function tradeLots(trades,links,now=Date.now(),production=[]){
  const buys=[...by.values()].filter(r=>r.side==='buy').map(r=>({trade:r,assigned:used.get(r.key)||0,remaining:r.quantity-(used.get(r.key)||0)}));
  const result=[...sales.values()].map(z=>{const complete=z.matched===z.sale.quantity&&!z.costUnknown&&z.sale.fee!==null;return {...z,unmatched:z.sale.quantity-z.matched,netProceeds:z.sale.fee===null?null:z.sale.total-z.sale.fee,profit:complete?z.sale.total-z.sale.fee-z.knownCost:null}});
  let knownProfit=0;for(const z of result)if(z.profit!==null){knownProfit+=z.profit;if(!Number.isSafeInteger(knownProfit))throw Error('Profit exceeds safe calculation range')}
- return {buys,sales:result,knownProfit,unresolved:result.filter(x=>x.profit===null).length,fullyMatched:result.filter(x=>x.profit!==null).length};
+ return {buys,sales:result,materialRows,knownProfit,unresolved:result.filter(x=>x.profit===null).length,fullyMatched:result.filter(x=>x.profit!==null).length};
 }
 function addTradeLink(trades,links,input,now=Date.now(),production=[]){
  const qty=gtlInteger(input.qty,1000000);
@@ -347,5 +362,13 @@ function linkBreedingSale(trades,projects,links,input,optimizer){
  const q=breedingSaleReview(trades,projects,next,optimizer);if(!q.rows.at(-1).basis||q.rows.at(-1).status.startsWith('Project changed'))throw Error('Project verification failed');return next;
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale};
+
+function addMaterialLink(trades,sales,production,input,now=Date.now()){
+ const qty=gtlInteger(input.qty,1000000);
+ if(input.confirmed!==true||qty<1||!production.some(x=>x.key===input.batch))throw Error('Confirm material units actually consumed in this completed batch');
+ const next=production.map(x=>x.key===input.batch?{...x,inputs:[...(x.inputs||[]),{buy:input.buy,qty,confirmed:true}]}:x);
+ tradeLots(trades,sales,now,next);return next;
+}
+
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink};
 });
