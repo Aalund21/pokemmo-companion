@@ -22,7 +22,7 @@ export function createScopedExportRouter(){
    for(const p of context.profiles){if(!key(p?.accountId)||!key(p.characterId)||p.ownerReviewed!==true||characters.has(scope(p.accountId,p.characterId)))return hold("invalid-profile-registry");characters.add(scope(p.accountId,p.characterId));if(!accounts.has(p.accountId))accounts.set(p.accountId,new Set());accounts.get(p.accountId).add(p.characterId);}
    const destinations=[],seen=new Set();
    for(const part of candidate.parts){
-     const level=kinds[part?.kind];
+     const level=Object.hasOwn(kinds,part?.kind)?kinds[part.kind]:null;
      if(!level||part.schemaReviewed!==true||part.completeReviewed!==true||seen.has(part.kind))return hold("unsupported-or-ambiguous-part");seen.add(part.kind);
      if(["pokedex","story"].includes(part.kind)&&part.authoritativeProgressReviewed!==true)return hold("progress-export-not-verified");
      let account=null,character=null;
