@@ -15,17 +15,29 @@ function review(state,book,id,input,actor,now=Date.now()){
  if(input.status==='fix-proposed'&&!safeInt(input.pr))throw Error('Link corrective pull request');
  if(input.status==='verified'&&(!safeInt(old.pr)||input.testsPassed!==true))throw Error('Verify corrective PR and tests');
  if(input.status==='released'&&(!safeInt(old.pr)||typeof input.build!=='string'||!/^\d+(?:\.\d+){1,3}$/.test(input.build)))throw Error('Confirm actual release build');
- const note=clean(input.note,1000),row={status:input.status,at:now,note};
+ const note=clean(input.note,1000),row={status:input.status,at:now,note,...(input.status==='fix-proposed'?{pr:input.pr}:['verified','released'].includes(input.status)?{pr:old.pr}:{}),...(input.status==='released'?{build:input.build}:{})};
  const next={...old,status:input.status,history:[...old.history,row]};
  if(input.status==='investigating'){delete next.pr;delete next.build}
  if(input.status==='fix-proposed')next.pr=input.pr;
  if(input.status==='released')next.build=input.build;
  return {...book,reviews:{...book.reviews,[id]:next}};
 }
+function buildCompare(a,b){
+ const parts=v=>typeof v==='string'&&/^\d{1,9}(?:\.\d{1,9}){1,3}$/.test(v)?v.split('.').map(Number):null;
+ const x=parts(a),y=parts(b);if(!x||!y)return null;
+ for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}
+ return 0;
+}
+function afterRelease(observations,review){
+ if(review?.status!=='released')return false;
+ const at=review.history.findLast(x=>x.status==='released')?.at;
+ return safeInt(at)&&observations.some(x=>{const order=buildCompare(x.build,review.build);return x.at>at&&order!==null&&order>=0});
+}
+function recurrence(g,book){return afterRelease(T.observations(g),book.reviews[g.id])}
 function queue(state,book,actor){
  reviewer(actor);
- const rank=['confirmed','investigating','received','fix-proposed','verified','not-reproducible','released','rejected'];
- return state.groups.filter(g=>g.status!=='merged').map(g=>({id:g.id,status:book.reviews[g.id]?.status||'received',count:g.reporters.length,buildCount:g.builds.length,issue:g.githubIssue,publication:book.outbox[g.id]?.phase||'none'})).sort((a,b)=>rank.indexOf(a.status)-rank.indexOf(b.status)||b.count-a.count||a.id.localeCompare(b.id));
+ const rank=['recurrence-review','confirmed','investigating','received','fix-proposed','verified','not-reproducible','released','rejected'];
+ return state.groups.filter(g=>g.status!=='merged').map(g=>({id:g.id,status:recurrence(g,book)?'recurrence-review':book.reviews[g.id]?.status||'received',count:g.reporters.length,buildCount:g.builds.length,issue:g.githubIssue,publication:book.outbox[g.id]?.phase||'none'})).sort((a,b)=>rank.indexOf(a.status)-rank.indexOf(b.status)||b.count-a.count||a.id.localeCompare(b.id));
 }
 function playerStatus(state,book,id,actor){
  if(actor?.authenticated!==true||typeof actor.subject!=='string')throw Error('Authentication required');
@@ -33,7 +45,7 @@ function playerStatus(state,book,id,actor){
  while(g?.status==='merged'){if(seen.has(g.id))throw Error('Invalid group chain');seen.add(g.id);g=state.groups.find(x=>x.id===g.mergedInto)}
  if(!g||!g.reporters.includes(actor.subject))throw Error('Report not found');
  const r=book.reviews[g.id]||{status:'received'};
- return {groupId:g.id,status:r.status,issue:g.githubIssue,...(r.status==='released'?{build:r.build}:{})};
+ return {groupId:g.id,status:recurrence(g,book)?'recurrence-review':r.status,issue:g.githubIssue,...(r.status==='released'?{build:r.build}:{})};
 }
 // Coordinate grouping with review and publication in the same storage transaction.
 function mergeGroups(state,book,keepId,otherId,actor){
