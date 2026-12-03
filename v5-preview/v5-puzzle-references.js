@@ -124,6 +124,26 @@ const checkpoints={
  "unova:striaton-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Striaton_City","steps":["After gym victory, check Fennel for HM Cut."],"limit":"Exact gym puzzle and starter-specific access remain unverified."}
 };
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Existing profile milestone keys; these are manual records, not game state.
+const badgeKeys={
+ 'kanto:celadon-city':['Kanto','gym3','Erika'],
+ 'kanto:fuchsia-city':['Kanto','gym4','Koga'],
+ 'kanto:saffron-city':['Kanto','gym5','Sabrina'],
+ 'hoenn:lavaridge-town':['Hoenn','gym3','Flannery'],
+ 'hoenn:petalburg-city':['Hoenn','gym4','Norman'],
+ 'hoenn:fortree-city':['Hoenn','gym5','Winona'],
+ 'hoenn:mossdeep-city':['Hoenn','gym6','Tate & Liza'],
+ 'hoenn:sootopolis-city':['Hoenn','gym7','Juan']
+};
+function profileProgress(areaId,checks,regionData){
+ const ref=by.get(areaId),mapping=badgeKeys[areaId];
+ if(!ref?.badge||!mapping||!checks||typeof checks!=='object')return {};
+ const [region,key,leader]=mapping,index=Number(key.slice(3)),label=regionData?.[region]?.gyms?.[index];
+ if(typeof label!=='string'||label.split(' — ')[0]!==leader)return {};
+ const value=checks[region+':'+key];
+ if(value!==true&&value!==false)return {};
+ return {region:region.toLowerCase(),badges:value?[ref.badge]:[]};
+}
 function reference(areaId,progress={}){
  const r=by.get(areaId);if(!r)return null;
  const region=areaId.split(':')[0];
@@ -142,9 +162,9 @@ function catalog(routes){
  const counts=new Map();for(const r of routes)counts.set(r?.id,(counts.get(r?.id)||0)+1);
  return routes.filter(r=>counts.get(r?.id)===1&&by.has(r?.id)).map(r=>({...reference(r.id),name:r.name,region:r.region}));
 }
-function render(areaId){
- const q=reference(areaId);if(!q)return '';
- return '<section aria-label="Puzzle walkthrough references"><h3>Puzzle walkthrough references</h3><p>'+esc(q.mechanism)+' · Manual guide; no player movement detection. Walking uses only up, down, left and right.</p>'+(q.bypass?'<p><b>Return visit:</b> '+esc(q.bypass.badge)+' Badge unlocks a bypass. Exact path not yet verified. <a href="'+esc(q.bypass.source)+'" target="_blank" rel="noopener noreferrer">Official July 29, 2026 update</a></p>':'<p>No badge bypass rule recorded here; do not assume it is unavailable or unlocked.</p>')+(q.checkpoint?'<h4>Source-listed manual '+(q.id==='johto:ruins-of-alph'?'chamber objectives':'checkpoints')+'</h4><p>Not independently gameplay verified. Read as reference; no movement tracking.</p>'+U.readingChecklist(q.checkpoint,(q.id==='johto:ruins-of-alph'||q.checkpoint.unordered===true))+'<p>'+esc(q.checkpoint.limit)+'</p><a href="'+esc(q.checkpoint.source)+'" target="_blank" rel="noopener noreferrer">Area source</a>':'')+'<p>External guides are historical community references, not verified current tile-by-tile solutions. Confirm the in-game layout and use the correct visit phase.</p><ul>'+q.guides.map(g=>'<li><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'</a> · '+esc(g.phase)+'</li>').join('')+'</ul></section>';
+function render(areaId,progress={}){
+ const q=reference(areaId,progress);if(!q)return '';
+ return '<section aria-label="Puzzle walkthrough references"><h3>Puzzle walkthrough references</h3><p>'+esc(q.mechanism)+' · Manual guide; no player movement detection. Walking uses only up, down, left and right.</p>'+(q.bypass?'<p><b>Return visit:</b> '+esc(q.bypass.badge)+' Badge unlocks a bypass. '+esc(q.bypass.status==='earned'?'Badge recorded on this character; check the return-visit shortcut before replaying the puzzle.':q.bypass.status==='not-recorded'?'Badge not recorded; use the first-visit reference unless your actual game state differs.':'Badge status unknown; confirm your actual visit and badge before choosing.')+' Exact path not yet verified. <a href="'+esc(q.bypass.source)+'" target="_blank" rel="noopener noreferrer">Official July 29, 2026 update</a></p>':'<p>No badge bypass rule recorded here; do not assume it is unavailable or unlocked.</p>')+(q.checkpoint?'<h4>Source-listed manual '+(q.id==='johto:ruins-of-alph'?'chamber objectives':'checkpoints')+'</h4><p>Not independently gameplay verified. Read as reference; no movement tracking.</p>'+U.readingChecklist(q.checkpoint,(q.id==='johto:ruins-of-alph'||q.checkpoint.unordered===true))+'<p>'+esc(q.checkpoint.limit)+'</p><a href="'+esc(q.checkpoint.source)+'" target="_blank" rel="noopener noreferrer">Area source</a>':'')+'<p>External guides are historical community references, not verified current tile-by-tile solutions. Confirm the in-game layout and use the correct visit phase.</p><ul>'+q.guides.map(g=>'<li><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'</a> · '+esc(g.phase)+'</li>').join('')+'</ul></section>';
 }
-return {reference,catalog,render};
+return {reference,catalog,render,profileProgress};
 });
