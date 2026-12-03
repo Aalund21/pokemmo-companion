@@ -65,6 +65,29 @@ function confirmEvent(existing,input,moves){
  if(existing.some(x=>x.recordingRef===ref&&x.gameVersion===version&&x.seconds===seconds&&x.text===text))throw Error('Already reviewed this message at this timestamp');
  return {recordingRef:ref,gameVersion:version,seconds,text,event:q,method:'Manually confirmed visible battle message',notice:'Not a confirmed attack outcome or linked HP change. Repeated messages at different timestamps may be the same displayed event.'};
 }
-return {parse,candidates,groupSamples,confirmEvent};
+// Visible chat transcript format. Keep printed clock separate from actual date/time.
+function visibleBattleLine(line,moves){
+ if(typeof line!=='string'||line.length>700)return null;
+ const m=/^\[(0?[1-9]|1[0-2]):([0-5]\d):([0-5]\d) (AM|PM)\]\s*\[Battle\]\s*(.+)$/i.exec(line.trim());
+ if(!m)return null;
+ const q=parse(m[5],moves);if(!q||q.status!=='candidate')return null;
+ const clockSeconds=(Number(m[1])%12+(m[4].toUpperCase()==='PM'?12:0))*3600+Number(m[2])*60+Number(m[3]);
+ return {clockSeconds,event:q};
+}
+// Only exact, reviewed opponent identity and player-defeat attribution qualify.
+// The visible clock cannot establish an absolute timestamp without a reviewed date/zone.
+function alphaEncounterCandidate(line,speciesName,characterName,moves){
+ const row=visibleBattleLine(line,moves);if(!row)return null;
+ const q=row.event;
+ if(!q.wildAlphaSpecies||norm(q.wildAlphaSpecies)!==norm(speciesName))return null;
+ if(q.kind==='move')return {kind:'move',moveId:q.move.id,clockSeconds:row.clockSeconds,confirmed:false};
+ if(q.kind==='alpha-defeat-candidate'){
+  const loss=/^Alpha (.{1,80}?) has defeated (.{1,100}?)!$/i.exec(q.text);
+  if(!characterName||!loss||norm(loss[2])!==norm(characterName))return null;
+  return {kind:'finish',outcome:'player-lost',clockSeconds:row.clockSeconds,confirmed:false};
+ }
+ return {kind:q.kind,clockSeconds:row.clockSeconds,confirmed:false};
+}
+return {parse,candidates,groupSamples,confirmEvent,visibleBattleLine,alphaEncounterCandidate};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleText;
