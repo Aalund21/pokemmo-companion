@@ -64,5 +64,16 @@ function summary(g,now=Date.now()){
  const stale=now-g.lastAt>15*60000||g.report.expiresAt!==null&&g.report.expiresAt<=now;
  return {id:g.id,report:g.report,confirmations:g.subjects.length,notFound:g.absent.length,status:stale?'stale':g.absent.length?'conflicting-observations':g.subjects.length>=2?'independently-reported':'single-report'};
 }
-return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary};
+// One source of truth for Callouts, Sightings and Rotating encounters.
+function rotationRows(rows,now=Date.now()){
+ return rows.filter(r=>r.scope==='private-local'&&Number.isSafeInteger(r.observedAt)&&r.observedAt<=now).slice().sort((a,b)=>b.observedAt-a.observedAt).map(r=>({report:r,status:r.endedAt?'ended':r.expiresAt!==null&&r.expiresAt<=now?'expired':now-r.observedAt>15*60000?'stale':r.expiresAt===null?'recent-sighting-expiry-unknown':'within-reported-window'}));
+}
+function chatText(r,now=Date.now()){
+ const row=rotationRows([r],now)[0];
+ if(!row||!['recent-sighting-expiry-unknown','within-reported-window'].includes(row.status)||!valid(r.label,100)||!valid(r.area)||!E.TYPES.includes(r.kind)||!E.REGIONS.includes(r.region)||r.tile.floor&&!valid(r.tile.floor))throw Error('Review a fresh sighting before copying');
+ if(r.channel!==null&&(!Number.isInteger(r.channel)||r.channel<1||r.channel>999))throw Error('Invalid channel');
+ // Private crop coordinates are not globally comparable. Use human-readable area/floor.
+ return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
+}
+return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText};
 });
