@@ -76,3 +76,17 @@ test('connection objectives use exact connection requirement records',()=>{
  assert.equal(q.access.status,'Listed field access missing');assert.equal(q.routable,false);
  assert.equal(P.plan(ship,'connection:0',{},context([{region:'Hoenn',ability:'Surf',acquired:true,confirmed:true}])).access.status,'Listed field access met');
 });
+
+test('acquisition area uses exact regional reference identity, not guessed nearby locations',()=>{
+ const routes=[{id:'hoenn:mossdeep-city',region:'Hoenn',name:'Mossdeep City'},{id:'kanto:other',region:'Kanto',name:'Mossdeep City'},{id:'unova:celestial-tower',region:'Unova',name:'Celestial Tower'}];
+ assert.equal(P.acquisitionArea('Hoenn','Mossdeep City',routes).id,'hoenn:mossdeep-city');
+ assert.equal(P.acquisitionArea('Johto','Mossdeep City',routes),null);
+ assert.equal(P.acquisitionArea('Hoenn','Mossdeep City area',routes),null);
+ assert.equal(P.acquisitionArea('Unova','Celestial Tower rooftop',routes).id,'unova:celestial-tower');
+ assert.equal(P.acquisitionArea('Hoenn','Mossdeep City',[...routes,routes[0]]),null);
+ const ctx={...context([]),routes};
+ const q=P.plan(ship,'item:b1f-locked-rooms-scanner-6',{},ctx);
+ assert.equal(q.access.guidance[0][0].acquisitionArea.referenceOnly,true);
+ assert.equal(q.routable,false);
+ assert.equal(P.render(ship,q.target.id,{},ctx).includes('data-puzzle-acquisition="hoenn:mossdeep-city"'),true);
+});
