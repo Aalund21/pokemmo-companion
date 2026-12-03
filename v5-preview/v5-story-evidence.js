@@ -1,0 +1,43 @@
+/* Run-scoped story evidence. No live reading or inferred NPC/battle completion. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5StoryEvidence=api})(globalThis,function(){
+'use strict';
+const label=v=>typeof v==='string'&&v.trim()&&v.length<=240&&!/[\x00-\x1f\x7f]/.test(v);
+const date=(v,now)=>{const n=typeof v==='number'?v:Date.parse(v);if(!Number.isSafeInteger(n)||n<=0||n>now)throw Error('Confirm actual observation time');return n};
+function rows(history,run){if(!Array.isArray(history)||!label(run?.id))throw Error('Select a challenge run');return history.filter(x=>x.runId===run.id)}
+function checks(history,run){return Object.fromEntries(rows(history,run).filter(x=>['trainer-victory','item-collected'].includes(x.kind)).map(x=>[x.objective,true]))}
+function record(history,run,route,tools,C,input,now=Date.now()){
+ const old=rows(history,run),at=date(input.at,now);
+ if(at<date(run.startedAt,now)||input.confirmed!==true||!label(input.evidence)||!['trainer-victory','item-collected','story-action'].includes(input.kind))throw Error('Confirm the actual completed action during this run');
+ const key=input.objective;
+ let name;
+ if(input.kind==='story-action'){
+  const hit=C.areaObjectives(run,route,checks(history,run),tools,null).rows.find(x=>x.kind==='story'&&x.key===key);
+  if(!hit||input.actionCompleted!==true)throw Error('Dialogue alone does not prove a completed story action');
+  name=hit.name;
+ }else{
+  const hit=tools.checkpoint([route],key),kind=input.kind==='trainer-victory'?'trainers':'items';
+  if(!hit||hit.kind!==kind||hit.route.id!==route.id||hit.entry.identityUnknown||hit.entry.stageUnresolved||hit.entry.repeat)throw Error('Confirm exact reviewed one-time checkpoint and battle stage');
+  if(kind==='trainers'&&(input.result!=='victory'||input.stage!=='story'))throw Error('Battle start, loss or rematch is not story victory');
+  if(kind==='items'&&input.actionCompleted!==true)throw Error('Confirm actual item collection');
+  name=hit.entry.name;
+  const prior=tools.completion(route,kind,hit.entry,checks(history,run));
+  if(prior.conflict||prior.excluded)throw Error('Conflicting mutually exclusive objective');
+ }
+ const existing=old.find(x=>x.objective===key);
+ if(existing){if(existing.kind===input.kind&&existing.at===at&&existing.evidence===input.evidence.trim())return history;throw Error('Objective already recorded; review original evidence')}
+ if(history.length>=10000)throw Error('Story evidence history limit reached');
+ return [...history,{runId:run.id,areaId:route.id,objective:key,kind:input.kind,name,at,evidence:input.evidence.trim(),source:'manual-reviewed-observation'}];
+}
+function reviewedRun(history,run){
+ const story=rows(history,run).filter(x=>x.kind==='story-action').map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence}));
+ return {...run,storyReviews:story};
+}
+function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now()){
+ const effective=reviewedRun(history,run),o=C.areaObjectives(effective,route,checks(history,run),tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
+ const team=C.reviewedTeam(effective,now);
+ // Progression permission with deferrals/waivers is not full area completion.
+ const ready=summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
+ return {ready,summary,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
+}
+return {rows,checks,record,reviewedRun,readiness};
+});
