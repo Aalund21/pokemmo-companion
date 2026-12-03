@@ -55,3 +55,29 @@ test('saved instructions expire and are recomputed instead of trusting stored gu
  const fresh=S.observe(s,model,profile,visit,input('fresh','cfg-b',now+300001),now+300001);
  assert.equal(S.next(fresh,model,profile,visit,now+300001).actionId,'two');
 });
+
+test('default full walkthrough requires no per-step confirmation and never infers completion or current position',()=>{
+ const s=observe(start(),input('one','cfg-a',now-90));
+ const q=S.walkthrough(s,model,profile,visit,now);
+ assert.equal(q.steps.length,2);
+ assert.equal(q.steps[0].actionId,'one');assert.equal(q.steps[1].actionId,'two');
+ assert.equal(q.steps.every(x=>x.execution==='not-observed'&&!x.requiresObservationAfter),true);
+ assert.equal(q.positionKnown,false);assert.equal(q.observedCompletion,false);assert.equal(q.tracking,'manual-only');
+ const stale=S.walkthrough(s,model,profile,visit,now+300001);
+ assert.equal(stale.steps.length,2);assert.equal(stale.staleObservation,true);assert.equal(stale.requiresObservation,true);
+ const finish=observe(s,input('done','cfg-c',now-10));
+ assert.equal(S.walkthrough(finish,model,profile,visit,now).observedCompletion,true);
+ assert.equal(S.walkthrough(finish,model,profile,visit,now).positionKnown,false);
+});
+test('walkthrough stops variable branches at actual observation and never presents cached instructions as observed',()=>{
+ const m={...model,actions:[action('approach','a',['b']),action('switch','b',['other','c'],'observe-outcome'),action('recover','other',['c'])]};
+ let s=S.start(m,profile,visit,'c',now-100);
+ s=S.observe(s,m,profile,visit,input('one','cfg-a',now-90),now);
+ const q=S.walkthrough(s,m,profile,visit,now);
+ assert.equal(q.steps.length,0);assert.equal(q.alternatives[0].steps.length,2);
+ assert.equal(q.alternatives[0].steps[0].requiresObservationAfter,false);
+ assert.equal(q.alternatives[0].steps[1].requiresObservationAfter,true);
+ assert.equal(q.alternatives[0].possibleStates.length,2);
+ const changed=S.changeGoal(s,m,profile,visit,'b',now-80);
+ assert.equal(S.walkthrough(changed,m,profile,visit,now).requiresObservation,true);
+});
