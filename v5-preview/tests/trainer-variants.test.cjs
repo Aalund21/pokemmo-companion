@@ -48,3 +48,26 @@ test('conflicting roster cannot feed preparation',()=>assert.equal(prepare(b,[ma
 test('deleted observation cannot feed preparation',()=>assert.equal(prepare(b,[]).battle,null));
 test('other progression cannot feed preparation',()=>assert.equal(prepare({...b,badgeCount:7}).battle,null));
 test('gym and league integration deliberately unavailable',()=>assert.equal(prepare({...b,kind:'gym-rematch'}).status,'unsupported-stage'));
+
+const gyms=[{id:'gym:Unova:0',name:'Striaton',region:'Unova'},{id:'gym:Unova:1',name:'Lenora',region:'Unova'},{id:'gym:Kanto:0',name:'Brock',region:'Kanto'}];
+const targets=api.rematchTargets('Unova',gyms,[{id:'stage1',name:'Elite Four A'},{id:'stage2',name:'Elite Four B'}]);
+const gym=targets[0],league=targets.slice(1);
+const gymQuery={...b,trainerId:gym.id,kind:'gym-rematch',leagueCleared:true,partyMaxLevel:100,teamVariant:'A'};
+const gymObs=make({...gymQuery});
+const leagueQuery=league.map((t,i)=>({...gymQuery,trainerId:t.id,kind:'league-rematch',leagueTier:2,teamVariant:'rotation'+i}));
+const leagueObs=leagueQuery.map(q=>make(q));
+test('gym identities exclude unsupported gym and other regions',()=>assert.equal(targets.filter(t=>t.kind==='gym-rematch').map(t=>t.id).join(','),'gym:Unova:1'));
+test('gym and League identities distinct',()=>assert.equal(new Set(targets.map(t=>t.id)).size,3));
+test('gym match requires confirmed League unlock',()=>assert.equal(api.rematchPreparation(gymQuery,[gymObs],gym,'Unova','synthetic',false).status,'league-not-confirmed'));
+test('gym exact match allowed',()=>assert.equal(api.rematchPreparation(gymQuery,[gymObs],gym,'Unova','synthetic',true).battle.team[0].level,29));
+test('gym changed party level blocks match',()=>assert.equal(api.rematchPreparation({...gymQuery,partyMaxLevel:99},[gymObs],gym,'Unova','synthetic',true).battle,null));
+test('gym rotation mismatch blocks match',()=>assert.equal(api.rematchPreparation({...gymQuery,teamVariant:'B'},[gymObs],gym,'Unova','synthetic',true).battle,null));
+test('gym version mismatch blocks match',()=>assert.equal(api.rematchPreparation(gymQuery,[gymObs],gym,'Unova','new',true).battle,null));
+test('gym cannot be treated as League opponent',()=>assert.equal(api.rematchPreparation({...gymQuery,kind:'league-rematch'},[gymObs],gym,'Unova','synthetic',true).battle,null));
+test('shared League comparison accepts separate rotations at same tier',()=>assert.equal(api.rematchLeaguePlan(league,leagueQuery,leagueObs,'Unova','synthetic',true).stages.length,2));
+test('shared League comparison requires every stage',()=>assert.equal(api.rematchLeaguePlan(league,leagueQuery.slice(0,1),leagueObs,'Unova','synthetic',true).complete,false));
+test('shared League comparison rejects duplicate query',()=>assert.equal(api.rematchLeaguePlan(league,[...leagueQuery,leagueQuery[0]],leagueObs,'Unova','synthetic',true).complete,false));
+test('shared League comparison rejects mixed tier',()=>{const q=[leagueQuery[0],{...leagueQuery[1],leagueTier:3}];assert.equal(api.rematchLeaguePlan(league,q,q.map(x=>make(x)),'Unova','synthetic',true).status,'mixed-progression')});
+test('shared League comparison rejects mixed party level',()=>{const q=[leagueQuery[0],{...leagueQuery[1],partyMaxLevel:90}];assert.equal(api.rematchLeaguePlan(league,q,q.map(x=>make(x)),'Unova','synthetic',true).complete,false)});
+test('shared League comparison rejects incomplete observations',()=>assert.equal(api.rematchLeaguePlan(league,leagueQuery,[leagueObs[0],{...leagueObs[1],complete:false}],'Unova','synthetic',true).complete,false));
+test('shared League comparison remains locked without actual completion',()=>assert.equal(api.rematchLeaguePlan(league,leagueQuery,leagueObs,'Unova','synthetic',false).stages.length,0));
