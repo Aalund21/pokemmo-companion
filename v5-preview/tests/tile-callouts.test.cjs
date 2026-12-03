@@ -20,8 +20,8 @@ test('independent confirmations are distinct and exact-tile scoped',()=>{
  assert.equal(A.confirm(s,q.groupId,f,actor('bob'),registry,now),s);
  for(const patch of [{col:7},{channel:2},{revision:'other'}])assert.throws(()=>A.confirm(s,q.groupId,{...f,id:'other',location:{...report,...patch}},actor('charlie'),registry,now));
  assert.throws(()=>A.confirm(s,q.groupId,f,{...actor('bot'),botVerified:false},registry,now));
- s=A.confirm(s,q.groupId,{...f,id:'absent',result:'absent'},actor('bob'),registry,now);
- assert.equal(A.summary(s.groups[0],now).status,'conflicting-observations');
+ s=A.confirm(s,q.groupId,{...f,id:'absent',result:'absent',observedAt:now+1},actor('bob'),registry,now+1);
+ assert.equal(A.summary(s.groups[0],now+1).status,'conflicting-observations');
  assert.equal(A.summary(s.groups[0],now+16*60000).status,'stale');
 });
 test('rotation views and copy-only text preserve uncertainty and exclude stale sightings',()=>{
@@ -50,4 +50,38 @@ test('post-battle prompts omit known fields and keep individual details private'
  assert.throws(()=>B.details(rows,'enc1',{at:now,confirmed:true,evidence:'Conflict',capture:{nature:'Timid'}},now));
  const publicRow=B.publicObservation(rows[0],true);assert.deepEqual(publicRow.observedMoveIds,[1]);assert.ok(!Object.hasOwn(publicRow,'capture'));
  assert.throws(()=>B.publicObservation(rows[0],false));
+});
+
+test('three recent distinct absence observations close a hunt and retain it until confirmed replacement',()=>{
+ const q=A.submit(A.blank(),report,actor('alice'),registry,now);
+ const vote=(state,subject,result,at,id,groupId=q.groupId,location=report)=>A.confirm(state,groupId,{confirmed:true,id,result,observedAt:at,location},actor(subject),registry,at);
+ let s=vote(q.state,'bob','present',now,'v1');
+ s=vote(s,'alice','absent',now+1000,'v2');
+ s=vote(s,'alice','absent',now+2000,'v3');
+ assert.equal(A.summary(s.groups[0],now+2000).notFound,1);
+ s=vote(s,'charlie','absent',now+3000,'v4');
+ assert.equal(A.summary(s.groups[0],now+3000).status,'conflicting-observations');
+ s=vote(s,'david','present',now+4000,'v5');
+ assert.equal(A.summary(s.groups[0],now+4000).notFound,0);
+ s=vote(s,'alice','absent',now+5000,'v6');
+ s=vote(s,'charlie','absent',now+6000,'v7');
+ s=vote(s,'david','absent',now+7000,'v8');
+ assert.equal(A.summary(s.groups[0],now+7000).status,'inactive');
+ assert.equal(A.huntSlots(s.groups,now+3600000)[0].current.id,q.groupId);
+ assert.throws(()=>vote(s,'eve','present',now+8000,'v9'),/ended/);
+ const newReport={...report,id:'s2',label:'Dragonite',observedAt:now+9000};
+ const replacement=A.submit(s,newReport,actor('eve'),registry,now+9000);
+ assert.equal(A.huntSlots(replacement.state.groups,now+9000)[0].current.id,q.groupId);
+ s=vote(replacement.state,'frank','present',now+10000,'v10',replacement.groupId,newReport);
+ assert.equal(A.huntSlots(s.groups,now+10000)[0].current.id,replacement.groupId);
+});
+test('private local status recheck and inactive retention never become community votes',()=>{
+ const refreshed=A.localStatus(local,'present',now+16*60000);
+ assert.equal(A.rotationRows([refreshed],now+16*60000)[0].status,'recent-sighting-expiry-unknown');
+ const ended=A.localStatus(refreshed,'absent',now+17*60000);
+ assert.equal(A.localSlots([ended],now+18*60000)[0].status,'ended');
+ assert.throws(()=>A.chatText(ended,now+18*60000));
+ assert.throws(()=>A.localStatus(ended,'present',now+18*60000));
+ const replacement={...local,id:'s2',observedAt:now+18*60000,label:'New Alpha'};
+ assert.equal(A.localSlots([ended,replacement],now+18*60000)[0].report.id,'s2');
 });
