@@ -34,7 +34,7 @@ export function selectInventoryQuotes(owned,observations,policy){
    const prices=rows.map(r=>BigInt(r.price)).sort((a,b)=>a<b?-1:a>b?1:0),mid=Math.floor(prices.length/2);
    const median=prices.length%2?prices[mid]:(prices[mid-1]+prices[mid])/2n;
    // Conservative freshness timestamp: oldest observation included, not generated-at time.
-   quotes.push({scope:policy.scope,assetId:a.id,fingerprint,unitPrice:Number(median),basis:policy.basis,currency:"pokeyen",reviewed:true,comparabilityReviewed:true,observedAt:new Date(Math.min(...rows.map(r=>r.at))).toISOString(),sampleCount:rows.length,minimum:Number(prices[0]),maximum:Number(prices.at(-1)),lineageCount:new Set(rows.map(r=>r.lineage)).size,method:"median-exact-reviewed-cohort"});
+   quotes.push({scope:policy.scope,assetId:a.id,fingerprint,unitPrice:Number(median),basis:policy.basis,currency:"pokeyen",reviewed:true,comparabilityReviewed:true,observedAt:new Date(Math.min(...rows.map(r=>r.at))).toISOString(),sampleCount:rows.length,minimum:Number(prices[0]),maximum:Number(prices.at(-1)),lineageCount:new Set(rows.map(r=>r.lineage)).size,method:"median-exact-reviewed-cohort",provenanceFingerprint:JSON.stringify(rows.map(r=>[r.id,r.price,r.at,r.lineage]).sort((a,b)=>a[0].localeCompare(b[0])))});
  }
  return {quotes,unpriced,ignored,basis:policy.basis,automaticMarketAccess:false,realized:false};
 }
