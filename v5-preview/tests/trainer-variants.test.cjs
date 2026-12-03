@@ -16,3 +16,18 @@ test('gym roster requires rotation and party',()=>assert.equal(api.resolve({...b
 test('league tier required',()=>assert.equal(api.resolve({...b,kind:'league-rematch',leagueCleared:true,partyMaxLevel:100,teamVariant:'A'},[]).status,'context-incomplete'));
 test('invalid badge rejected',()=>assert.throws(()=>api.context({...b,badgeCount:9})));
 test('unconfirmed observation rejected',()=>assert.throws(()=>api.observation({...make(),confirmed:false})));
+
+const recording={...b,kind:'initial',confirmed:true,victoryConfirmed:true,routeId:'unova:test',sessionId:'synthetic-session',startSeconds:10,endSeconds:50,rosterSize:2,evidence:'synthetic review'};
+const rows=[{species:'Audino',level:29},{species:'Solosis',level:29}].map((r,i)=>({...r,slot:i+1,routeId:recording.routeId,trainerId:recording.trainerId,sessionId:recording.sessionId,stage:'initial',starter:'',seconds:20+i*10,status:'Reviewed recording observation',evidence:'synthetic fixture'}));
+test('complete initial battle assembled in slot order',()=>assert.equal(api.fromRecording(recording,rows.slice().reverse()).team[0].species,'Audino'));
+test('initial badge counts remain isolated',()=>assert.equal(api.resolve({...recording,badgeCount:7},[api.fromRecording(recording,rows)]).team,null));
+test('initial unknown progression blocked',()=>assert.equal(api.resolve({...recording,badgeCount:null},[]).status,'context-incomplete'));
+test('unconfirmed stored observations rejected',()=>assert.throws(()=>api.resolve(b,[{...make(),confirmed:false}])));
+test('missing victory blocked',()=>assert.throws(()=>api.fromRecording({...recording,victoryConfirmed:false},rows)));
+test('incomplete battle blocked',()=>assert.throws(()=>api.fromRecording(recording,rows.slice(0,1))));
+test('duplicate slot blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],slot:1}])));
+test('cross-session assembly blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],sessionId:'other'}])));
+test('out-of-window assembly blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],seconds:99}])));
+test('unresolved stage blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],stage:'unknown'}])));
+test('initial slots cannot become rematch evidence',()=>assert.throws(()=>api.fromRecording({...recording,kind:'trainer-rematch'},rows)));
+test('cross-trainer assembly blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],trainerId:'npc:other'}])));
