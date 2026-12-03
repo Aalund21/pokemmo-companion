@@ -7,6 +7,20 @@ const run=()=>V().drafts.challengeV5?.run;
 function route(){const id=sub==='Route library'?V().ui.routeLibraryV5?.id:V().drafts.challengeV5?.area;return V5Routes.find(r=>r.id===id)}
 function collection(r){const species=v5Data('species')||[],assign=V5Locations.encounterAssignments(V5Routes,species,V().drafts.areaEncounterLinksV5||[]);return V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},R,assign)}
 function access(){const f=V().drafts.atlasRegionalAccessV5;return f?.enabled?V5TilePath.regionalAccess(f.records||[],p().checks||{},f.flyMaps||[]):null}
+const leagueHistory=()=>V().drafts.leagueAttemptsV5??=[];
+function leaguePanel(r,active){
+ const L=V5LeagueAttempts,d=L.definition(r);if(!d)return '';
+ if(d.status!=='reviewed-roster')return card('Consecutive League attempt','<p>League roster or battle stage requires reference review. Do not infer completion.</p>');
+ const a=L.attempts(leagueHistory(),active,r).at(-1),ongoing=a?.status==='active',choices=L.nextOpponents(d,a);
+ const name=id=>r.trainers.find(t=>t.id===id)?.name||id;
+ const form=(kind,extra='')=>'<form data-v5-league-event="'+kind+'" data-area="'+esc(r.id)+'">'+extra+field('at','Actual event time',dt(Date.now()),'datetime-local','step="1" required')+field('note','Short non-private observation','','text','required maxlength="120"')+'<label class="check"><input type="checkbox" name="confirmed"> Confirm actual first-story attempt event.</label><button type="submit">'+esc(kind==='start'?'Start new attempt':kind==='abandon'?'Record abandonment':'Record '+kind)+'</button></form>';
+ let body='<p>One successful consecutive attempt is required. Earlier failed-attempt wins are historical only. '+(d.champion?'Champion must follow the Elite Four.':'This is the Elite Four segment only; subsequent story actions are separate.')+'</p>';
+ body+='<p>Roster/order requires actual player review before recording. '+(d.ordered?'Listed order: ':'Any order: ')+esc(d.elite.map(name).join(' → '))+'</p>';
+ if(a)body+='<p><b>'+esc(a.status)+'</b> · '+a.wins.length+'/'+(d.elite.length+Number(!!d.champion))+' wins in this attempt.</p>';
+ if(ongoing)body+=form('victory',select('opponent','Actual defeated opponent',choices.map(id=>[id,name(id)]),choices[0]))+form('loss',select('opponent','Actual opponent',choices.map(id=>[id,name(id)]),choices[0]))+form('abandon');
+ else if(a?.status!=='complete')body+=form('start','<label class="check"><input type="checkbox" name="rosterConfirmed"> I verified this roster, order policy and reset behavior for this story attempt.</label>');
+ return card('Consecutive League attempt',body);
+}
 function splitForm(r,active,q){
  if(!q.ready||typeof V5PlaythroughTiming==='undefined')return '';
  const splits=V().drafts.playthroughSplitsV5||[],old=splits.find(x=>x.runId===active.id&&x.kind==='area'&&x.targetId===r.id);
@@ -19,9 +33,9 @@ function panel(){
  try{
  const q=A.readiness(history(),active,r,collection(r),p().dex||{},R,C,access());
  const o=C.areaObjectives(A.reviewedRun(history(),active),r,A.checks(history(),active),R,access());
- const options=o.rows.filter(x=>['trainers','items','story'].includes(x.kind)&&!['done','repeatable','alternative-excluded','identity-review','choice-conflict'].includes(x.state)).map(x=>[x.key,x.kind+' · '+x.name]);
+ const options=o.rows.filter(x=>['trainers','items','story'].includes(x.kind)&&!A.leagueCheckpoint(r,x.key)&&!['done','repeatable','alternative-excluded','identity-review','choice-conflict'].includes(x.state)).map(x=>[x.key,x.kind+' · '+x.name]);
  const form=options.length?'<form data-v5-story-evidence="1">'+select('objective','Actual completed objective',[['','Choose exact objective'],...options],'')+select('outcome','Observed result',[['','Choose result'],['victory','Won required story trainer battle'],['item','Actually collected the item'],['story','Completed required NPC/story action'],['story-victory','Won required story battle without a resolved trainer marker'],['story-capture','Completed required temporary story capture']],'')+field('at','Actual completion time',dt(Date.now()),'datetime-local','step="1" required')+field('evidence','Short non-private observation or reviewed evidence','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="confirmed"> I verified the exact area, identity, actual outcome and time during this challenge run.</label><button type="submit">Record completed action</button></form>':'<p>No additional resolved listed actions to record here.</p>';
- return card('Reviewed story progression — '+esc(r.name),'<p><b>'+esc(q.status)+'</b></p><p>'+q.summary.done+'/'+q.summary.total+' listed run requirements complete · '+q.summary.remaining+' pending · '+q.summary.deferred+' deferred · '+q.summary.exceptions+' exceptions.</p><small>Battle starts, losses, rematches and conversations alone do not complete story objectives. NPC dialogue must establish the actual required action. This review does not certify complete NPC coverage, unlock exits or establish competitive eligibility.</small>'+q.sequences.map(x=>'<p>Story sequence '+esc(x.id)+' · '+x.done+'/'+x.total+' stages confirmed'+(x.stages.some(y=>y.orderConflict)?' · Review event order':'')+'</p>').join('')+q.pending.slice(0,40).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.state)+'</small></div>').join('')+(q.pending.length>40?'<p>Additional pending requirements: '+(q.pending.length-40)+'</p>':'')+form+splitForm(r,active,q)+'<details><summary>Recent evidence for this run and area</summary>'+A.rows(history(),active).filter(x=>x.areaId===r.id).slice(-20).reverse().map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.kind+' · '+timeText(x.at))+'</small></div>').join('')+'</details>');
+ return card('Reviewed story progression — '+esc(r.name),'<p><b>'+esc(q.status)+'</b></p><p>'+q.summary.done+'/'+q.summary.total+' listed run requirements complete · '+q.summary.remaining+' pending · '+q.summary.deferred+' deferred · '+q.summary.exceptions+' exceptions.</p><small>Battle starts, losses, rematches and conversations alone do not complete story objectives. NPC dialogue must establish the actual required action. This review does not certify complete NPC coverage, unlock exits or establish competitive eligibility.</small>'+q.sequences.map(x=>'<p>Story sequence '+esc(x.id)+' · '+x.done+'/'+x.total+' stages confirmed'+(x.stages.some(y=>y.orderConflict)?' · Review event order':'')+'</p>').join('')+q.pending.slice(0,40).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.state)+'</small></div>').join('')+(q.pending.length>40?'<p>Additional pending requirements: '+(q.pending.length-40)+'</p>':'')+form+leaguePanel(r,active)+splitForm(r,active,q)+'<details><summary>Recent evidence for this run and area</summary>'+A.rows(history(),active).filter(x=>x.areaId===r.id).slice(-20).reverse().map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.kind+' · '+timeText(x.at))+'</small></div>').join('')+'</details>');
  }catch(err){return card('Reviewed story progression','<p>'+esc(err.message)+'</p>')}
 }
 for(const name of ['Playthrough','Route library']){const prev=renderers[name];if(typeof prev==='function')renderers[name]=()=>prev()+panel()}
@@ -46,6 +60,16 @@ document.addEventListener('submit',e=>{
  const old=V().drafts.playthroughSplitsV5||[],next=V5PlaythroughTiming.recordSplit(old,active,V5Routes,candidate,now,V().drafts.playthroughSessionsV5||[]);
  if(next===old)return alert('Already recorded');
  V().drafts.playthroughSplitsV5=next;save();rerender();
+ }catch(err){alert(err.message)}
+});
+document.addEventListener('submit',e=>{
+ const kind=e.target.dataset.v5LeagueEvent;if(!kind)return;e.preventDefault();try{
+ const r=route(),active=run(),now=Date.now();if(!r||r.id!==e.target.dataset.area||!active)throw Error('Choose the same area and run');
+ const f=formData(e.target),L=V5LeagueAttempts,old=leagueHistory(),eventId=crypto.randomUUID?crypto.randomUUID():String(now)+'-'+Math.random().toString(36).slice(2);
+ const next=L.apply(old,active,r,{...f,kind,eventId},now);let evidence=history(),nextChecks=V().routeChecksV5||{};
+ const completed=L.completed(next,active,r);
+ if(completed){evidence=A.recordLeagueCompletion(evidence,next,active,r,now);for(const w of completed.wins)nextChecks=R.setCompletion(r,'trainers',w.id,nextChecks,true)}
+ V().drafts.leagueAttemptsV5=next;V().drafts.storyEvidenceV5=evidence;V().routeChecksV5=nextChecks;save();rerender();
  }catch(err){alert(err.message)}
 });
 })();
