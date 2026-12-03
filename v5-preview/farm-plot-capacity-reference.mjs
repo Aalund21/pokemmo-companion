@@ -33,12 +33,12 @@ export function compareRegisteredFarmPlots(plots,policy){
  }
  // Duplicate registry entries invalidate availability claims, rather than choosing which duplicate is real.
  const countsTrusted=rejected.length===0;
+ const unknownAvailable=[...available].filter(id=>!seenIds.has(id)).length;
  const byRegion=ref.regions.map(r=>{
    const entries=rows.filter(x=>x.region===r.region),registered=entries.length;
    const locations=r.locations.map(l=>{const count=entries.filter(p=>p.location===norm(l.location)).length;return {...l,registered:count,deltaFromWorking:count-l.working};});
-   return {region:r.region,working:r.working,alternative:r.alternative,registered,confirmedAvailable:countsTrusted&&policy.availabilityReviewed===true?entries.filter(p=>p.available).length:null,deltaFromWorking:r.working===null?null:registered-r.working,locations};
+   return {region:r.region,working:r.working,alternative:r.alternative,registered,confirmedAvailable:countsTrusted&&policy.availabilityReviewed===true&&unknownAvailable===0?entries.filter(p=>p.available).length:null,deltaFromWorking:r.working===null?null:registered-r.working,locations};
  });
- const unknownAvailable=[...available].filter(id=>!seenIds.has(id)).length;
  const totalAvailable=countsTrusted&&policy.availabilityReviewed===true&&unknownAvailable===0?rows.filter(p=>p.available).length:null;
  return {workingReportedTotal:ref.workingReportedTotal,completeVerifiedTotal:null,registeredTotal:rows.length,confirmedAvailableTotal:totalAvailable,regions:byRegion,rejected,unknownAvailable,countsTrusted,autoRegister:false};
 }
