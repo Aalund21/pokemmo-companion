@@ -55,7 +55,9 @@ export function reconcileTradeReceipt(manifest, before, after, receipt, policy){
    if(interval&&stable){
      const old=a.records.get(m.localId),current=b.records.get(m.localId);
      if(manifest.side==="seller"){
-       if(!old||old.fp!==m.fp||!old.attributesReviewed)warn("seller-pretrade-member-not-matched",m.token);
+       if(!old)warn("seller-pretrade-member-not-matched",m.token);
+       else if(!old.attributesReviewed)unknown("seller-attributes-unverified",m.token);
+       else if(old.fp!==m.fp)warn("seller-pretrade-member-not-matched",m.token);
        else if(m.groupId!==null&&(!old.groupReviewed||old.groupId===null))unknown("seller-box-unverified",m.token);
        else if(m.groupId!==null&&old.groupId!==m.groupId)warn("seller-box-mismatch",m.token);
        else if(current)warn("expected-seller-member-still-owned",m.token);
@@ -71,8 +73,9 @@ export function reconcileTradeReceipt(manifest, before, after, receipt, policy){
    details.push({token:m.token,status});
  }
  if(interval&&stable){
-   const unexpected=[];for(const [id,r] of (manifest.side==="seller"?a.records:b.records)){const other=manifest.side==="seller"?b.records:a.records;if(!other.has(id)&&!localIds.has(id))unexpected.push(id);}
-   if(unexpected.length)unknown("other-inventory-changes-require-review");
+   const unexpected=new Set();for(const [id,r] of a.records){if(localIds.has(id))continue;const other=b.records.get(id);if(!other||other.fp!==r.fp)unexpected.add(id);}
+   for(const id of b.records.keys())if(!localIds.has(id)&&!a.records.has(id))unexpected.add(id);
+   if(unexpected.size)unknown("other-inventory-changes-require-review");
  }
  const status=warnings.length?"discrepancy":unresolved.length?"partial":"fully-matched";
  return {scope:policy.scope,manifestId:manifest.id,status,expectedMembers:wanted.size,inventoryMatchedMembers:matched,expectedPayment:manifest.agreedPayment,reviewedActualPayment:trusted&&receipt.paymentReviewed===true&&int(receipt.actualPayment)?receipt.actualPayment:null,tradeId:trusted?receipt.tradeId:null,warnings,unresolved,details,publicFeedbackEnabled:false,automaticallySettled:false,guaranteesLegitimacy:false};
