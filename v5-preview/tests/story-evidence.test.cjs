@@ -33,3 +33,14 @@ test('unknown requirements, deferrals or unmet team eligibility cannot certify a
  const deferred={...C,progressSummary:()=>({total:1,remaining:1,done:0}),areaObjectives:()=>({rows:[{state:'deferred'}],selected:[],unresolved:[]})};
  assert.equal(A.readiness([],run,route,{}, {},tools,deferred,null,now).ready,false);
 });
+
+test('completion proposal requires complete run objectives and explicit coverage and exit evidence',()=>{
+ const finish={at:now,confirmed:true,coverageConfirmed:true,storyExitConfirmed:true,evidence:'Actual area completion'};
+ assert.throws(()=>A.completionCandidate([],run,route,{}, {},tools,C,null,finish,now),/not all complete/);
+ let h=A.record([],run,route,tools,C,input,now);
+ h=A.record(h,run,route,tools,C,{...input,kind:'story-action',objective:story,actionCompleted:true},now);
+ h=A.record(h,run,route,tools,C,{...input,kind:'item-collected',objective:item,actionCompleted:true},now);
+ for(const patch of [{coverageConfirmed:false},{storyExitConfirmed:false},{confirmed:false},{at:now-2000}])assert.throws(()=>A.completionCandidate(h,run,route,{}, {},tools,C,null,{...finish,...patch},now));
+ assert.deepEqual(A.completionCandidate(h,run,route,{}, {},tools,C,null,{...finish,confirmOpen:true},now),{kind:'area',targetId:route.id,at:now,confirmed:true,confirmOpen:true,evidence:'Actual area completion'});
+ assert.throws(()=>A.completionCandidate(h,{...run,catches:[{routeId:route.id,at:now}]},route,{}, {},tools,C,null,{...finish,at:now-500},now),/catch evidence/);
+});
