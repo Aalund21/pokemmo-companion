@@ -38,15 +38,15 @@ function projection(profile,hunt,reports,encounters,personal,receipts,now=Date.n
  if(!q)return null;
  const laterBattle=observed.some(x=>x.status==='active'||timestamp(x.endedAt,now)&&x.endedAt>(q.completedAt??latest));
  const needsReview=conflict||duplicate||q.waitForNext&&laterBattle;
- return {...q,profileId:profile.id,huntId:hunt.id,checkedAt:now,progressRevision:profile.progressRevision??null,scopeVersion:hunt.scopeVersion??null,state:needsReview?'identity-review':q.state,waitForNext:needsReview?false:q.waitForNext,linkedReports:ids.length,needsReview,competitive:false};
+ return {...q,profileId:profile.id,huntId:hunt.id,checkedAt:now,progressRevision:profile.progressRevision??null,scopeVersion:hunt.scopeVersion??null,scope:hunt.scope??null,state:needsReview?'identity-review':q.state,waitForNext:needsReview?false:q.waitForNext,linkedReports:ids.length,needsReview,competitive:false};
 }
 // These are eligibility decisions, not delivery or travel automation.
 // All inputs must originate from the trusted service, not a client payload.
 const fresh=(at,now)=>timestamp(at,now)&&now-at<=120000;
 function activeOpportunity(profile,hunt,personal,access,now){
  if(!token(profile?.id)||!token(profile.progressRevision)||!token(hunt?.id)||hunt.reviewStatus!=='accepted'||hunt.windowVerified!==true||hunt.status!=='independently-reported'||hunt.scopeVerified!==true||!['shared','channel-specific'].includes(hunt.scope)||!token(hunt.scopeVersion)||!timestamp(hunt.firstSeenAt,now)||!fresh(hunt.lastAt,now)||hunt.lastAt<hunt.firstSeenAt||!Number.isSafeInteger(hunt.activeUntil)||hunt.activeUntil<=now||hunt.endedAt!=null)return false;
- if(!personal||personal.profileId!==profile.id||personal.huntId!==hunt.id||personal.progressRevision!==profile.progressRevision||personal.scopeVersion!==hunt.scopeVersion||!fresh(personal.checkedAt,now)||personal.checkedAt<hunt.lastAt||personal.waitForNext||personal.needsReview||!['not-recorded','remaining'].includes(personal.state))return false;
- return !!access&&access.profileId===profile.id&&access.progressRevision===profile.progressRevision&&access.huntId===hunt.id&&access.scopeVersion===hunt.scopeVersion&&access.reviewStatus==='accepted'&&access.available===true&&access.opportunityAvailable===true&&fresh(access.checkedAt,now)&&access.checkedAt>=hunt.lastAt&&S.sameLocation(access.location,hunt.location,hunt.scope);
+ if(!personal||personal.profileId!==profile.id||personal.huntId!==hunt.id||personal.progressRevision!==profile.progressRevision||personal.scopeVersion!==hunt.scopeVersion||personal.scope!==hunt.scope||!fresh(personal.checkedAt,now)||personal.checkedAt<hunt.lastAt||personal.waitForNext||personal.needsReview||!['not-recorded','remaining'].includes(personal.state))return false;
+ return !!access&&access.profileId===profile.id&&access.progressRevision===profile.progressRevision&&access.huntId===hunt.id&&access.scopeVersion===hunt.scopeVersion&&access.scope===hunt.scope&&access.reviewStatus==='accepted'&&access.available===true&&access.opportunityAvailable===true&&fresh(access.checkedAt,now)&&access.checkedAt>=hunt.lastAt&&S.sameLocation(access.location,hunt.location,hunt.scope);
 }
 function notificationCandidate(profile,hunt,personal,access,preferences,seen,now=Date.now()){
  if(preferences?.enabled!==true||!Array.isArray(preferences.kinds)||!preferences.kinds.includes(hunt?.kind)||!activeOpportunity(profile,hunt,personal,access,now)||!Array.isArray(seen))return null;
@@ -62,7 +62,7 @@ function routeCandidates(profile,hunt,personal,access,routeReviews,now=Date.now(
  for(const r of routeReviews)counts.set(r?.routeId,(counts.get(r?.routeId)||0)+1);
  const result=[];
  for(const r of routeReviews){
-  if(!token(r?.routeId)||counts.get(r.routeId)!==1||r.profileId!==profile.id||r.progressRevision!==profile.progressRevision||r.huntId!==hunt.id||r.scopeVersion!==hunt.scopeVersion||r.reviewStatus!=='accepted'||r.pathVerified!==true||r.accessible!==true||!fresh(r.checkedAt,now)||r.checkedAt<hunt.lastAt||!S.sameLocation(r.destination,access.location,'channel-specific')||!Number.isSafeInteger(r.travelSeconds)||r.travelSeconds<0||r.travelSeconds>86400)continue;
+  if(!token(r?.routeId)||counts.get(r.routeId)!==1||r.profileId!==profile.id||r.progressRevision!==profile.progressRevision||r.huntId!==hunt.id||r.scopeVersion!==hunt.scopeVersion||r.scope!==hunt.scope||r.reviewStatus!=='accepted'||r.pathVerified!==true||r.accessible!==true||!fresh(r.checkedAt,now)||r.checkedAt<hunt.lastAt||!S.sameLocation(r.destination,access.location,'channel-specific')||!Number.isSafeInteger(r.travelSeconds)||r.travelSeconds<0||r.travelSeconds>86400)continue;
   const estimatedArrival=now+r.travelSeconds*1000,remainingSeconds=Math.floor((hunt.activeUntil-estimatedArrival)/1000);
   if(estimatedArrival+bufferSeconds*1000>=hunt.activeUntil)continue;
   result.push({routeId:r.routeId,profileId:profile.id,huntId:hunt.id,travelSeconds:r.travelSeconds,estimatedArrival,remainingSeconds,bufferSeconds,channel:r.destination.channel,source:'reviewed-optional-hunt-route',guaranteed:false});
