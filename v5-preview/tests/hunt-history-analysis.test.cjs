@@ -33,3 +33,14 @@ test('local history counts reports, separates grid revisions and excludes duplic
  assert.equal(q.totalReports,3);assert.equal(q.locations.length,2);assert.equal(q.locations[0].reports,2);assert.equal(q.prediction,false);
  assert.equal(A.localLocations(rows,{kind:'Swarm'},now).totalReports,0);
 });
+test('timing analysis separates rule versions and scope and never treats sighting gaps as forecasts',()=>{
+ const a=record(1),b=record(2),c=record(3,{rulesVersion:'rules2'}),d=record(4,{scope:'channel-specific',location:{...location,channel:4}});
+ const h=A.canonicalHistory([a,b,c,d],registry,now);
+ const q={kind:'Alpha',rulesVersion:'rules1',scopeVersion:'scope1',scope:'shared'};
+ const summary=A.timingSummary(h,q,now);
+ assert.equal(summary.sampleSize,2);assert.equal(summary.firstSeenGapCount,1);assert.equal(summary.medianFirstSeenGapMs,1000);assert.equal(summary.hoursUTC.reduce((a,b)=>a+b,0),2);
+ assert.equal(summary.nextSpawnAt,null);assert.equal(summary.prediction,false);
+ assert.equal(A.timingSummary(h,{...q,rulesVersion:'rules2'},now).medianFirstSeenGapMs,null);
+ assert.equal(A.timingSummary(h,{...q,scope:'channel-specific',channel:4},now).sampleSize,1);
+ assert.throws(()=>A.timingSummary(h,{...q,scope:'channel-specific'},now));
+});
