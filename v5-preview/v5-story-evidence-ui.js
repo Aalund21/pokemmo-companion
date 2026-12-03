@@ -39,6 +39,15 @@ function splitForm(r,active,q){
  const open=(V().drafts.playthroughSessionsV5||[]).at(-1)?.logoutAt===null;
  return '<form data-v5-story-split="'+esc(r.id)+'"><h3>Confirm area completion and record split</h3>'+field('at','Actual completion time',dt(Date.now()),'datetime-local','step="1" required')+field('evidence','Actual completion evidence or non-private note','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="coverageConfirmed"> I verified the listed requirements cover the actual area objectives for this run.</label><label class="check"><input type="checkbox" name="storyExitConfirmed"> I verified any required story unlock or exit action is complete.</label><label class="check"><input type="checkbox" name="confirmed"> This area is actually complete under my current run rules.</label>'+(open?'<label class="check"><input type="checkbox" name="confirmOpen"> I confirm continuous character login through this completion time.</label>':'')+'<button type="submit">Save reviewed area split</button></form>';
 }
+function returnOpportunities(r,active){
+ const A=V5StoryAvailability,all=A.returns(history(),active,V5Routes,r.id);
+ const eligible=all.filter(x=>{
+  const target=V5Routes.find(y=>y.id===x.areaId),ctx=V5StoryEvidence.routingContext(history(),active,target);
+  const o=C.areaObjectives(ctx.run,target,ctx.checks,R,access()).rows.find(y=>y.key===x.key);
+  return o&&o.wanted&&!['done','alternative-excluded','skipped-optional','repeatable'].includes(o.state);
+ });
+ return card('Newly eligible return objectives','<small>Previously recorded areas with documented prerequisites now satisfied. Review actual NPC presence, access and current conditions; this is not a live position or availability guarantee.</small>'+(eligible.length?eligible.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc(x.region+' · '+x.area)+'</small></div><button type="button" data-v5-return-story="'+esc(x.areaId)+'">Review area</button></div>').join(''):'<p>No newly eligible selected return objectives in the current evidence.</p>'));
+}
 function panel(){
  const r=route(),active=run();if(!active||!r)return '';
  try{
@@ -47,7 +56,7 @@ function panel(){
  const ctx=A.routingContext(history(),active,r),blocked=new Map(ctx.blockedObjectives.map(x=>[x.key,x]));
  const options=o.rows.filter(x=>['trainers','items','story'].includes(x.kind)&&!A.leagueCheckpoint(r,x.key)&&!['done','repeatable','alternative-excluded','identity-review','choice-conflict'].includes(x.state)).map(x=>[x.key,x.kind+' · '+x.name]);
  const form=options.length?'<form data-v5-story-evidence="1">'+select('objective','Actual completed objective',[['','Choose exact objective'],...options],'')+select('outcome','Observed result',[['','Choose result'],['victory','Won required story trainer battle'],['item','Actually collected the item'],['story','Completed required NPC/story action'],['story-victory','Won required story battle without a resolved trainer marker'],['story-capture','Completed required temporary story capture']],'')+field('at','Actual completion time',dt(Date.now()),'datetime-local','step="1" required')+field('evidence','Short non-private observation or reviewed evidence','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="confirmed"> I verified the exact area, identity, actual outcome and time during this challenge run.</label><button type="submit">Record completed action</button></form>':'<p>No additional resolved listed actions to record here.</p>';
- return card('Reviewed story progression — '+esc(r.name),'<p><b>'+esc(q.status)+'</b></p><p>'+q.summary.done+'/'+q.summary.total+' listed run requirements complete · '+q.summary.remaining+' pending · '+q.summary.deferred+' deferred · '+q.summary.exceptions+' exceptions.</p><small>Battle starts, losses, rematches and conversations alone do not complete story objectives. NPC dialogue must establish the actual required action. This review does not certify complete NPC coverage, unlock exits or establish competitive eligibility.</small>'+q.sequences.map(x=>'<p>Story sequence '+esc(x.id)+' · '+x.done+'/'+x.total+' stages confirmed'+(x.stages.some(y=>y.orderConflict)?' · Review event order':'')+'</p>').join('')+q.pending.slice(0,40).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(blocked.has(x.key)?'Story prerequisite pending':x.state)+'</small></div>').join('')+(q.pending.length>40?'<p>Additional pending requirements: '+(q.pending.length-40)+'</p>':'')+form+leaguePanel(r,active)+regionalPanel(r,active)+splitForm(r,active,q)+'<details><summary>Recent evidence for this run and area</summary>'+A.rows(history(),active).filter(x=>x.areaId===r.id).slice(-20).reverse().map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.kind+' · '+timeText(x.at))+'</small></div>').join('')+'</details>');
+ return card('Reviewed story progression — '+esc(r.name),'<p><b>'+esc(q.status)+'</b></p><p>'+q.summary.done+'/'+q.summary.total+' listed run requirements complete · '+q.summary.remaining+' pending · '+q.summary.deferred+' deferred · '+q.summary.exceptions+' exceptions.</p><small>Battle starts, losses, rematches and conversations alone do not complete story objectives. NPC dialogue must establish the actual required action. This review does not certify complete NPC coverage, unlock exits or establish competitive eligibility.</small>'+q.sequences.map(x=>'<p>Story sequence '+esc(x.id)+' · '+x.done+'/'+x.total+' stages confirmed'+(x.stages.some(y=>y.orderConflict)?' · Review event order':'')+'</p>').join('')+q.pending.slice(0,40).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(blocked.has(x.key)?'Story prerequisite pending':x.state)+'</small></div>').join('')+(q.pending.length>40?'<p>Additional pending requirements: '+(q.pending.length-40)+'</p>':'')+form+leaguePanel(r,active)+regionalPanel(r,active)+splitForm(r,active,q)+(sub==='Playthrough'?returnOpportunities(r,active):'')+'<details><summary>Recent evidence for this run and area</summary>'+A.rows(history(),active).filter(x=>x.areaId===r.id).slice(-20).reverse().map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.kind+' · '+timeText(x.at))+'</small></div>').join('')+'</details>');
  }catch(err){return card('Reviewed story progression','<p>'+esc(err.message)+'</p>')}
 }
 for(const name of ['Playthrough','Route library']){const prev=renderers[name];if(typeof prev==='function')renderers[name]=()=>prev()+panel()}
@@ -93,5 +102,11 @@ document.addEventListener('submit',e=>{
  if(next===old)return alert('Already recorded');
  V().drafts.playthroughSplitsV5=next;save();rerender();
  }catch(err){alert(err.message)}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-v5-return-story]');if(!b)return;
+ const r=route(),active=run(),id=b.dataset.v5ReturnStory;
+ if(!r||!active||!V5StoryAvailability.returns(history(),active,V5Routes,r.id).some(x=>x.areaId===id))return;
+ if(!window.v5OpenAreaReference?.(id))alert('Area reference unavailable');
 });
 })();
