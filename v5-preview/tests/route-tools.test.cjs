@@ -215,7 +215,7 @@ test('through-crossing requirements differ from entrance access and alternative 
  assert.equal(A.referencePath(routes,'A','C',{available:[]}).status,'No sourced chain');
  let q=A.referencePath(routes,'A','C',{available:['Bike']});assert.equal(q.steps.length,2);assert.deepEqual(q.required,['Bicycle']);assert.equal(q.throughWarnings[0].requirementMode,'mandatory');
  assert.deepEqual(A.travelRequirements(routes),['Bike']);
- assert.equal(A.referencePath(routes,'A','C',{available:['Bike'],avoidUnreviewedThrough:true}).status,'No sourced chain');
+ const strict=A.referencePath(routes,'A','C',{available:['Bike'],avoidUnreviewedThrough:true});assert.equal(strict.status,'Source-listed chain');assert.deepEqual(strict.required,['Bicycle']);assert.equal(strict.throughWarnings.length,1);assert.equal(A.referencePath(routes,'A','C',{available:[],avoidUnreviewedThrough:true}).status,'No sourced chain');assert.equal(A.referencePath(routes,'A','C',{avoidUnreviewedThrough:true}).status,'No sourced chain');
  const alt=[routes[0],r('B',['C'],[{...rule,requirementMode:'alternative'}]),routes[2]];
  q=A.referencePath(alt,'A','C',{available:[]});assert.equal(q.steps.length,2);assert.deepEqual(q.required,[]);assert.equal(q.unknownRequirements,true);
  const unresolved=[routes[0],r('B',['C'],[{...rule,requirementMode:'unresolved'}]),routes[2]];
