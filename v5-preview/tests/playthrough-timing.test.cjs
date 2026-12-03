@@ -60,3 +60,28 @@ test('reviewed chat activity never invents session boundaries',()=>{
  assert.equal(logout.sessions[0].logoutAt,start+2*3600000);
  assert.equal(T.sessionTime(logout.sessions,start,now,now).elapsedMs,2*3600000);
 });
+
+test('live clock counts only recorded login windows, freezes on logout and resumes without offline time',()=>{
+ const h=3600000,first=[{loginAt:start,logoutAt:start+h}],from=start+60000;
+ const paused=T.clock(first,from,start+3*h);
+ assert.deepEqual(paused,{confirmedMs:h-60000,openAt:null,estimatedMs:h-60000,status:'paused'});
+ assert.equal(T.clockValue(paused,now),h-60000);
+ const open=T.login(first,{at:start+4*h,confirmed:true},now);
+ const snap=T.clock(open,from,start+5*h);
+ assert.equal(snap.confirmedMs,h-60000);assert.equal(snap.estimatedMs,2*h-60000);assert.equal(snap.status,'provisional');
+ assert.equal(T.clockValue(snap,start+5*h+1000),2*h-59000);
+ assert.equal(T.clockValue(snap,start+3*h),h-60000);
+ const stopped=T.logout(open,{at:start+5*h,confirmed:true},now);
+ assert.equal(T.clockValue(T.clock(stopped,from,now),now+10*h),2*h-60000);
+ assert.equal(T.clock([],from,now).estimatedMs,0);
+ assert.throws(()=>T.clockValue({confirmedMs:-1,openAt:null},now));
+});
+test('clock clips a session already open at run start and keeps independent character histories',()=>{
+ const h=3600000,open=[{loginAt:start,logoutAt:null}],from=start+2*h;
+ const snap=T.clock(open,from,start+3*h);
+ assert.equal(snap.openAt,from);assert.equal(snap.confirmedMs,0);assert.equal(snap.estimatedMs,h);
+ const other=T.clock([],from,start+3*h);
+ assert.equal(other.status,'paused');assert.equal(T.clockValue(other,now),0);
+ assert.equal(T.clockValue(snap,start+4*h),2*h);
+ assert.equal(open[0].logoutAt,null);
+});
