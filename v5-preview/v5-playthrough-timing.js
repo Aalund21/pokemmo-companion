@@ -60,6 +60,16 @@ function sessionTime(sessions,from,to,now=Date.now(),includeOpen=false){
  }
  return {elapsedMs,sessionCount,finishCovered,openPending};
 }
+// Render a confirmed baseline and a provisional open-session anchor. Never save ticking time.
+function clock(sessions,from,now=Date.now()){
+ const start=stamp(from,now),closed=sessionTime(sessions,start,now,now),last=sessions.at(-1);
+ const openAt=last?.logoutAt===null?Math.max(start,last.loginAt):null;
+ return {confirmedMs:closed.elapsedMs,openAt,estimatedMs:closed.elapsedMs+(openAt===null?0:Math.max(0,now-openAt)),status:openAt===null?'paused':'provisional'};
+}
+function clockValue(snapshot,now=Date.now()){
+ if(!snapshot||!Number.isSafeInteger(snapshot.confirmedMs)||snapshot.confirmedMs<0||!(snapshot.openAt===null||Number.isSafeInteger(snapshot.openAt)&&snapshot.openAt>0)||!Number.isSafeInteger(now))throw Error('Invalid timer snapshot');
+ return snapshot.confirmedMs+(snapshot.openAt===null?0:Math.max(0,now-snapshot.openAt));
+}
 function record(history,run,input,now=Date.now(),sessions=[]){
  if(!Array.isArray(history)||!validLabel(run?.id)||!validLabel(run?.name)||input.confirmed!==true||!GOALS.includes(input.goal)||!REGIONS.includes(input.region)||!validLabel(input.evidence))throw Error('Confirm a specific regional completion or custom goal and describe the actual milestone');
  const runStarted=stamp(run.startedAt,now),startedAt=stamp(input.startedAt,now),finishedAt=stamp(input.finishedAt,now);
@@ -74,5 +84,5 @@ function record(history,run,input,now=Date.now(),sessions=[]){
  return [...history,row];
 }
 function elapsed(ms){if(!Number.isSafeInteger(ms)||ms<0)return 'Unknown';let s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+'h '+String(m).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s'}
-return {REGIONS,GOALS,login,logout,reviewLogObservation,sessionTime,record,elapsed};
+return {REGIONS,GOALS,login,logout,reviewLogObservation,sessionTime,clock,clockValue,record,elapsed};
 });
