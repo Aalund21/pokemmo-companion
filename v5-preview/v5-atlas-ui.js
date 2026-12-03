@@ -316,7 +316,7 @@ const allPlayCandidates=f=>playCandidates({...f,region:''});
 const playSaved=f=>f.selectionV5??=[];
 
 let challengePreview=null;
-function challengeSignature(c){return JSON.stringify([c?.run,c?.route.id,c?.collection&&V5Challenge.encounterSignature(c.collection),routeChecks(),p().dex,manualNav(),accessForRoute(),prefs().avoidEncounters,cross().links,maps.map(m=>[m.id,m.tileGrid?.revision,m.markers,m.encounterZones])])}
+function challengeSignature(c){return JSON.stringify([c?.run,c?.route.id,c?.collection&&V5Challenge.encounterSignature(c.collection),c?.checks??routeChecks(),c?.exitBlock??null,p().dex,manualNav(),accessForRoute(),prefs().avoidEncounters,cross().links,maps.map(m=>[m.id,m.tileGrid?.revision,m.markers,m.encounterZones])])}
 function refreshChallengePath(force=false,exitConfirmed=false){
  const c=window.v5ChallengeContext?.();if(!c){challengePreview=null;if(crossResult?.challenge)crossResult=null;return}
  const signature=challengeSignature(c),position=manualNav().position;
@@ -326,7 +326,8 @@ function refreshChallengePath(force=false,exitConfirmed=false){
  if(!force&&prior?.positionAt===position?.at){
  challengePreview={owner:state.current,signature,positionAt:position?.at,status:'Progress or route evidence changed. Confirm your current position again before recalculating.'};if(crossResult?.challenge)crossResult=null;return;
  }
- const q=V5Challenge.nextAreaPath(c.run,c.route,c.collection,p().dex||{},routeChecks(),maps,cross().links,position,manualNav().destination,accessForRoute(),V5RouteTools,T,{avoidEncounters:prefs().avoidEncounters===true,exitConfirmed:force&&exitConfirmed,atlas:A,encounterIndex:encounterData()},Date.now());
+ const q=V5Challenge.nextAreaPath(c.run,c.route,c.collection,p().dex||{},c.checks??routeChecks(),maps,cross().links,position,manualNav().destination,accessForRoute(),V5RouteTools,T,{avoidEncounters:prefs().avoidEncounters===true,exitConfirmed:force&&exitConfirmed&&!c.exitBlock,atlas:A,encounterIndex:encounterData()},Date.now());
+ if(c.exitBlock&&q.status==='Confirm actual destination/exit and story access')q.status=c.exitBlock;
  challengePreview={owner:state.current,signature,positionAt:position?.at,status:q.status,q};
  crossResult=q.route?{owner:state.current,result:q.route,challenge:true}:null;playResult=null;
 }
