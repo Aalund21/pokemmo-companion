@@ -10,6 +10,18 @@ function moveIndex(moves){
 function parse(line,moves){
  if(typeof line!=='string'||line.length>500)throw Error('Enter a single reviewed battle message up to 500 characters');
  const text=normalize(line);if(!text)return null;
+ // Alpha battle wording reviewed from visible gameplay. These are candidates only.
+ const wild=/^The wild Alpha (.{1,80}?) used (.{1,120}?)!$/i.exec(text);
+ if(wild){const hits=moveIndex(moves).get(norm(wild[2]))||[];return {kind:'move',text,actor:'The wild Alpha '+wild[1],wildAlphaSpecies:wild[1],moveText:wild[2],move:hits.length===1?hits[0]:null,status:hits.length===1?'candidate':hits.length?'ambiguous':'unmatched',notice:'Explicit wild Alpha actor; still link to the reviewed encounter.'}}
+ const might=/^The Alpha (.{1,80}?) is filled with wild might!$/i.exec(text);
+ if(might)return {kind:'alpha-wild-might',text,wildAlphaSpecies:might[1],status:'candidate'};
+ const boost=/^The wild Alpha (.{1,80}?)'s Attack, Defense, Sp\. Attack, Sp\. Defense, and Speed rose!$/i.exec(text);
+ if(boost)return {kind:'alpha-multi-stat-rise',text,wildAlphaSpecies:boost[1],stats:['atk','def','spa','spd','spe'],status:'candidate'};
+ const loss=/^Alpha (.{1,80}?) has defeated (.{1,100}?)!$/i.exec(text);
+ if(loss)return {kind:'alpha-defeat-candidate',text,wildAlphaSpecies:loss[1],status:'candidate',notice:'Confirm defeated participant is the current character before recording player loss.'};
+ const turn=/^Turn (\d{1,4}) started!$/i.exec(text);
+ if(turn&&Number(turn[1])>0)return {kind:'turn-start',text,turn:Number(turn[1]),status:'candidate'};
+ if(norm(text)==="oh, no! the pokémon broke free!")return {kind:'capture-break-free',text,status:'candidate'};
  const used=/^(.{1,100}?) used (.{1,120}?)!$/i.exec(text);
  if(used){const hits=moveIndex(moves).get(norm(used[2]))||[];return {kind:'move',text,actor:used[1],moveText:used[2],move:hits.length===1?hits[0]:null,status:hits.length===1?'candidate':hits.length?'ambiguous':'unmatched',notice:'Actor label may be a nickname or opponent prefix; no individual or damage attribution inferred.'}}
  const exact={"a critical hit!":'critical',"critical hit!":'critical',"it's super effective!":'super-effective',"it's not very effective…":'not-very-effective',"it's not very effective...":'not-very-effective',"it's not very effective!":'not-very-effective',"but it failed!":'failed',"but nothing happened!":'failed'};
@@ -22,8 +34,8 @@ function parse(line,moves){
  ['recoil',/^(.{1,100}?) is hit with recoil!$/i],
  ['burn',/^(.{1,100}?) was hurt by its burn!$/i],
  ['poison',/^(.{1,100}?) is hurt by poison!$/i],
- ['stat-rise',/^(.{1,100}?)'s (Attack|Defense|Special Attack|Special Defense|Speed|accuracy|evasiveness) (rose|sharply rose|rose drastically)!$/i],
- ['stat-fall',/^(.{1,100}?)'s (Attack|Defense|Special Attack|Special Defense|Speed|accuracy|evasiveness) (fell|harshly fell|severely fell)!$/i]
+ ['stat-rise',/^(.{1,100}?)'s (Attack|Defense|Special Attack|Special Defense|Speed|accuracy|evasiveness) (rose|sharply rose|rose sharply|rose drastically)!$/i],
+ ['stat-fall',/^(.{1,100}?)'s (Attack|Defense|Special Attack|Special Defense|Speed|accuracy|evasiveness) (fell|harshly fell|fell harshly|severely fell|fell severely)!$/i]
  ];
  for(const [kind,re] of patterns){const m=re.exec(text);if(m)return {kind,text,actor:m[1],stat:m[2]??null,wording:m[3]??null,status:'candidate'}}
  return {kind:'unknown',text,status:'unmatched'};
