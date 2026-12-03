@@ -31,6 +31,27 @@ function movement(a,states){
  if(!sameTile(from,m.tiles[0])||!sameTile(to,m.tiles.at(-1)))throw Error('Walking tiles must match the reviewed puzzle states');
  return runs;
 }
+const directions=Object.freeze({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]});
+const crossingKinds=['ice-slide','spinner','cannon','warp','ledge','drop','stairs','elevator','current'];
+const mechanismKinds=['switch','boulder','door','panel','npc','item','reset'];
+const position=p=>tile(p)&&token(p.mapId)&&token(p.mapRevision);
+const samePosition=(a,b)=>position(a)&&position(b)&&a.mapId===b.mapId&&a.mapRevision===b.mapRevision&&sameTile(a,b);
+function manualAction(a,states){
+ if(a.manualAction===undefined)return null;
+ const x=a.manualAction,from=states.get(a.from)?.position;
+ if(a.movement!==undefined||!x||!position(from)||!position(x.target)||from.mapId!==x.target.mapId||from.mapRevision!==x.target.mapRevision||!label(x.landmark)||!['step-on','interact'].includes(x.trigger)||!Object.hasOwn(directions,x.direction)||!Array.isArray(x.outcomes)||x.outcomes.length!==a.to.length||new Set(x.outcomes.map(o=>o?.stateId)).size!==a.to.length)throw Error('Reviewed manual action needs exact trigger, cardinal direction and every outcome');
+ const isCrossing=crossingKinds.includes(x.kind),isMechanism=mechanismKinds.includes(x.kind);
+ if(!isCrossing&&!isMechanism||isMechanism&&x.trigger!=='interact')throw Error('Unknown or unsupported manual action type');
+ const [dx,dy]=directions[x.direction];
+ if(x.target.col-from.col!==dx||x.target.row-from.row!==dy)throw Error('Trigger must be one adjacent tile in the specified cardinal direction');
+ const outcomes=x.outcomes.map(o=>{
+  if(!a.to.includes(o?.stateId)||!samePosition(o.landing,states.get(o.stateId)?.position))throw Error('Landing must match the exact reviewed outcome state');
+  if(isMechanism&&x.kind!=='boulder'&&x.kind!=='reset'&&!samePosition(from,o.landing))throw Error('Stationary mechanism cannot imply an unreviewed crossing');
+  if(x.kind==='boulder'&&!samePosition(from,o.landing)&&!samePosition(x.target,o.landing))throw Error('Boulder interaction must remain at the start or advance to the adjacent target');
+  return {stateId:o.stateId,landing:{mapId:o.landing.mapId,mapRevision:o.landing.mapRevision,col:o.landing.col,row:o.landing.row},description:states.get(o.stateId).description};
+ });
+ return {kind:x.kind,trigger:x.trigger,direction:x.direction,landmark:x.landmark,target:{mapId:x.target.mapId,mapRevision:x.target.mapRevision,col:x.target.col,row:x.target.row},outcomes,forcedCrossing:isCrossing,manualOnly:true,requiresObservationAfter:a.kind==='observe-outcome'};
+}
 function validate(model){
  if(!model||!token(model.id)||!token(model.revision)||!token(model.areaId)||!token(model.rulesVersion)||!label(model.title)||model.reviewStatus!=='accepted'||!Array.isArray(model.states)||model.states.length<1||model.states.length>statesMax||!Array.isArray(model.actions)||model.actions.length>actionsMax||!Array.isArray(model.goals)||!model.goals.length)throw Error('Reviewed versioned puzzle required');
  const states=new Map(),signatures=new Set(),actions=new Set(),goals=new Set(model.goals);
@@ -43,7 +64,7 @@ function validate(model){
  const adj=new Map();
  for(const a of model.actions){
   if(!token(a?.id)||actions.has(a.id)||!states.has(a.from)||!label(a.instruction)||a.reviewStatus!=='accepted'||!token(a.evidenceId)||!['deterministic','observe-outcome'].includes(a.kind)||!Array.isArray(a.to)||!a.to.length||a.to.length>30||new Set(a.to).size!==a.to.length||a.to.some(t=>!states.has(t))||a.kind==='deterministic'&&a.to.length!==1||!Array.isArray(a.requires)||a.requires.length>20||new Set(a.requires).size!==a.requires.length||a.requires.some(r=>!token(r)))throw Error('Invalid reviewed puzzle action');
-  movement(a,states);
+  movement(a,states);manualAction(a,states);
   actions.add(a.id);const rows=adj.get(a.from)||[];rows.push(a);adj.set(a.from,rows);
  }
  return {states,adj,goals};
@@ -70,7 +91,7 @@ function solve(model,observation,profile,now=Date.now(),goalId=null){
   }
   return null;
  }
- const format=a=>({actionId:a.id,instruction:a.instruction,expectedState:a.kind==='deterministic'?a.to[0]:null,expectedConfiguration:a.kind==='deterministic'?g.states.get(a.to[0]).description:null,missing:missing(a),observeBeforeContinuing:a.kind==='observe-outcome',movement:movement(a,g.states),movementVerified:a.movement!==undefined});
+ const format=a=>({actionId:a.id,instruction:a.instruction,expectedState:a.kind==='deterministic'?a.to[0]:null,expectedConfiguration:a.kind==='deterministic'?g.states.get(a.to[0]).description:null,missing:missing(a),observeBeforeContinuing:a.kind==='observe-outcome',movement:movement(a,g.states),movementVerified:a.movement!==undefined,manualAction:manualAction(a,g.states)});
  const direct=paths(false);
  if(direct)return {status:'verified-solution',stateId:start,steps:direct.map(format),alternatives:[],competitive:false,automatic:false};
  // A nondeterministic action is only a reviewed observation option, never a
