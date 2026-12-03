@@ -52,5 +52,17 @@ function next(session,model,profile,visit,now=Date.now()){
  const step=verified.steps?.[0]||verified.alternatives?.[0]?.steps?.[0]||null;
  return step?{...step,requiresObservation:true,automatic:false}:null;
 }
-return {start,observe,changeGoal,next};
+// Default guide view: a conditional reference sequence, not live position.
+// It stays readable after the last observation ages; only the claim that
+// the first action matches the player's CURRENT state becomes stale.
+function walkthrough(session,model,profile,visit,now=Date.now()){
+ check(session,model,profile,visit);
+ const last=session.history.at(-1),base={tracking:'manual-only',positionKnown:false,observedCompletion:false,steps:[],alternatives:[],lockedSteps:[],automatic:false};
+ if(!session.guide||!last||last.at!==session.lastAt||!stamp(last.at,now))return {...base,status:'choose-current-configuration',requiresObservation:true};
+ const q=P.solve(model,{profileId:profile.id,progressRevision:profile.progressRevision,puzzleId:model.id,revision:model.revision,rulesVersion:model.rulesVersion,areaId:model.areaId,configuration:last.configuration,reviewStatus:'accepted',evidenceId:last.id,checkedAt:last.at},profile,now,session.goalId);
+ const stale=now-last.at>maxObservationAge;
+ const annotate=steps=>steps.map((s,i)=>({...s,number:i+1,execution:'not-observed',requiresObservationAfter:s.observeBeforeContinuing===true}));
+ return {...base,status:q.status,lastObservedState:q.stateId??null,lastObservedAt:last.at,staleObservation:stale,observedCompletion:q.status==='solved',steps:annotate(q.steps||[]),alternatives:(q.alternatives||[]).map(a=>({steps:annotate(a.steps),possibleStates:a.possibleStates})),lockedSteps:annotate(q.lockedSteps||[]),requiresObservation:q.status==='observe-current-state'||stale,notice:'Reference from last manually confirmed configuration. Follow in game; confirm actual state if you deviate, reach a variable outcome, or want to record completion. No live movement is detected.'};
+}
+return {start,observe,changeGoal,next,walkthrough};
 });
