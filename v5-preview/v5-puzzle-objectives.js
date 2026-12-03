@@ -37,18 +37,47 @@ function choices(route){
  for(let n=0;n<cs.length;n++){const x=cs[n];if(typeof x?.name==='string')rows.push({id:'connection:'+n,kind:'connection',name:x.name,floor:null,location:x.direction||null,requires:Array.isArray(x.requires)?x.requires.slice():null,choiceGroup:null});}
  return rows;
 }
-function plan(route,id){
+// A checkpoint is a previously recorded acquisition, not proof that the key
+// is still in the bag, a door is open, or the character is in that room.
+const acquisitionSteps={
+ 'hoenn:abandoned-ship':{2:'b1f-locked-rooms-room-1-key-2',3:'b1f-locked-rooms-room-4-key-4',4:'b1f-locked-rooms-room-6-key-5',5:'b1f-locked-rooms-room-2-key-3',6:'b1f-locked-rooms-scanner-6'},
+ 'kanto:silph-co':{0:'5f-card-key'},
+ 'kanto:pokemon-mansion':{2:'secret-key-14'},
+ 'johto:ice-path':{1:'waterfall'},
+ 'johto:ilex-forest':{1:'cut'}
+};
+function progress(route,target,checks){
+ if(target.kind==='connection')return 'not-tracked';
+ const kind=target.kind==='item'?'items':'trainers',id=target.id.slice(target.kind.length+1);
+ const entries=(route[kind]||[]).filter(x=>x.id===id);
+ if(entries.length!==1)return 'unknown';
+ const entry=entries[0],read=x=>checks?.[JSON.stringify([route.id,kind,x.id])]===true;
+ if(kind==='items'&&entry.choiceGroup){
+  const chosen=route.items.filter(x=>x.choiceGroup===entry.choiceGroup&&read(x));
+  if(chosen.length>1)return 'conflicting-choice';
+  if(chosen.length===1&&chosen[0].id!==id)return 'alternative-recorded';
+ }
+ if(read(entry))return kind==='items'&&entry.repeat?'previously-collected-repeatable':'recorded-complete';
+ return 'not-recorded';
+}
+function plan(route,id,checks={}){
  const ref=R.reference(route?.id),target=choices(route).find(x=>x.id===id);
  if(!ref||!target)return null;
  const indices=bindings[route.id]?.[id],cp=ref.checkpoint;
  const valid=Array.isArray(indices)&&cp&&indices.every(n=>Number.isInteger(n)&&n>=0&&n<cp.steps.length);
  const steps=valid?indices.map(n=>cp.steps[n]):[];
- return {target,steps,status:steps.length?'source-checkpoints':'target-location-only',source:steps.length?cp.source:route.source?.url||null,limit:steps.length?cp.limit:'No target-specific puzzle path established. Use the area reference and confirm access in game.',exactPathVerified:false,routable:false,automatic:false};
+ const targetStatus=progress(route,target,checks);
+ const details=valid?indices.map(n=>{
+  const itemId=acquisitionSteps[route.id]?.[n],entries=itemId?(route.items||[]).filter(x=>x.id===itemId):[];
+  const recorded=entries.length===1&&checks?.[JSON.stringify([route.id,'items',itemId])]===true;
+  return {instruction:cp.steps[n],acquisitionId:entries.length===1?itemId:null,recordedAcquisition:recorded,requiresRecheck:recorded};
+ }):[];
+ return {target,steps,details,targetStatus,recordedAcquisitions:details.filter(x=>x.recordedAcquisition).length,status:steps.length?'source-checkpoints':'target-location-only',source:steps.length?cp.source:route.source?.url||null,limit:steps.length?cp.limit:'No target-specific puzzle path established. Use the area reference and confirm access in game.',exactPathVerified:false,routable:false,automatic:false};
 }
-function render(route,selected=''){
+function render(route,selected='',checks={}){
  const rows=choices(route);if(!rows.length)return '';
- const q=plan(route,selected);
- return '<details '+(q?'open':'')+'><summary>Choose puzzle objective</summary><p>Choose an item, battle or connection. This selects reference guidance only, not a live route or completion.</p><form data-puzzle-objective="1"><input type="hidden" name="area" value="'+esc(route.id)+'"><label>Target<select name="objective"><option value="">General area reference</option>'+['item','trainer','connection'].map(k=>'<optgroup label="'+esc(k==='item'?'Items':k==='trainer'?'Battles':'Connections')+'">'+rows.filter(x=>x.kind===k).map(x=>'<option value="'+esc(x.id)+'" '+(q?.target.id===x.id?'selected':'')+'>'+esc(x.name+(x.floor?' · '+x.floor:''))+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Show objective</button></form>'+(q?'<h4>'+esc(q.target.name)+'</h4><p>'+esc([q.target.floor,q.target.location,q.target.requires===null?'Requirements unknown':q.target.requires.length?'Listed requirements: '+q.target.requires.join(', '):'No requirements listed'].filter(Boolean).join(' · '))+'</p>'+(q.target.choiceGroup?'<p>Alternative reward; check your previous choice. Do not assume both rewards are obtainable.</p>':'')+(q.steps.length?'<ol>'+q.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>':'')+'<p>'+esc(q.limit)+'</p><small>Exact tile path not verified.</small>':'')+'</details>';
+ const q=plan(route,selected,checks);
+ return '<details '+(q?'open':'')+'><summary>Choose puzzle objective</summary><p>Choose an item, battle or connection. This selects reference guidance only, not a live route or completion.</p><form data-puzzle-objective="1"><input type="hidden" name="area" value="'+esc(route.id)+'"><label>Target<select name="objective"><option value="">General area reference</option>'+['item','trainer','connection'].map(k=>'<optgroup label="'+esc(k==='item'?'Items':k==='trainer'?'Battles':'Connections')+'">'+rows.filter(x=>x.kind===k).map(x=>'<option value="'+esc(x.id)+'" '+(q?.target.id===x.id?'selected':'')+'>'+esc(x.name+(x.floor?' · '+x.floor:''))+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Show objective</button></form>'+(q?'<h4>'+esc(q.target.name)+'</h4><p>'+esc([q.target.floor,q.target.location,q.target.requires===null?'Requirements unknown':q.target.requires.length?'Listed requirements: '+q.target.requires.join(', '):'No requirements listed'].filter(Boolean).join(' · '))+'</p>'+(q.target.choiceGroup?'<p>Alternative reward; check your previous choice. Do not assume both rewards are obtainable.</p>':'')+(q.targetStatus==='recorded-complete'?'<p>Objective already marked complete in this character’s records. Reference retained for revisits.</p>':q.targetStatus==='previously-collected-repeatable'?'<p>Previously collected; current repeat availability is unknown.</p>':q.targetStatus==='alternative-recorded'?'<p>Another reward in this choice group is already recorded. Review the choice before attempting this target.</p>':q.targetStatus==='conflicting-choice'?'<p>Conflicting reward choices recorded. Resolve the existing collection records before planning.</p>':'')+(q.details.length?'<ol>'+q.details.map(s=>'<li>'+esc(s.instruction)+(s.recordedAcquisition?'<small> · Acquisition recorded; confirm current possession or access. Walking and door access are not inferred.</small>':'')+'</li>').join('')+'</ol>':'')+'<p>'+esc(q.limit)+'</p><small>Exact tile path not verified.</small>':'')+'</details>';
 }
-return {choices,plan,render};
+return {choices,plan,render,progress};
 });
