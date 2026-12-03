@@ -83,6 +83,29 @@ function record(history,run,input,now=Date.now(),sessions=[]){
  if(history.length>=500)throw Error('Completion history limit reached');
  return [...history,row];
 }
+// Split milestones measure elapsed online time between confirmations, not time physically spent in an area.
+function runSplits(history,run){
+ if(!Array.isArray(history)||!validLabel(run?.id))throw Error('Choose a valid challenge run');
+ return history.filter(x=>x.runId===run.id).sort((a,b)=>a.at-b.at);
+}
+function recordSplit(history,run,routes,input,now=Date.now(),sessions=[]){
+ if(!Array.isArray(history)||!validLabel(run?.id)||input.confirmed!==true||!validLabel(input.evidence)||!['area','region'].includes(input.kind))throw Error('Confirm an actual completed milestone');
+ const matches=input.kind==='area'&&Array.isArray(routes)?routes.filter(r=>r.id===input.targetId):[];
+ if(input.kind==='area'&&(matches.length!==1||!validLabel(matches[0].name)||!REGIONS.includes(matches[0].region)))throw Error('Choose an exact reviewed area');
+ if(input.kind==='region'&&!REGIONS.includes(input.targetId))throw Error('Choose an exact region');
+ const at=stamp(input.at,now),start=stamp(run.startedAt,now),key=JSON.stringify([run.id,input.kind,input.targetId]),rules=rulesSnapshot(run);
+ const old=runSplits(history,run),prior=old.find(x=>x.key===key);
+ if(prior){if(prior.at===at&&prior.evidence===input.evidence.trim()&&JSON.stringify(prior.rules)===JSON.stringify(rules))return history;throw Error('Milestone already recorded; retain the original split')}
+ if(history.length>=2000)throw Error('Split history limit reached');
+ const last=old.at(-1),from=last?.at??start;
+ if(at<=from)throw Error('Split must follow the previous milestone or run start');
+ const total=sessionTime(sessions,start,at,now,input.confirmOpen===true),segment=sessionTime(sessions,from,at,now,input.confirmOpen===true);
+ if(total.openPending||segment.openPending)throw Error('Confirm continuous login through this split');
+ if(!total.finishCovered||segment.elapsedMs<=0)throw Error('Confirm actual logged-in play through the milestone');
+ if(last&&total.elapsedMs-segment.elapsedMs!==last.elapsedMs)throw Error('Earlier session timing changed; review prior splits before continuing');
+ const region=input.kind==='area'?matches[0].region:input.targetId,name=input.kind==='area'?matches[0].name:region+' storyline';
+ return [...history,{key,runId:run.id,kind:input.kind,targetId:input.targetId,region,name,at,from,elapsedMs:total.elapsedMs,segmentMs:segment.elapsedMs,rules,evidence:input.evidence.trim(),status:'self-reported',ranked:false}];
+}
 function elapsed(ms){if(!Number.isSafeInteger(ms)||ms<0)return 'Unknown';let s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+'h '+String(m).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s'}
-return {REGIONS,GOALS,login,logout,reviewLogObservation,sessionTime,clock,clockValue,record,elapsed};
+return {REGIONS,GOALS,login,logout,reviewLogObservation,sessionTime,clock,clockValue,record,runSplits,recordSplit,elapsed};
 });
