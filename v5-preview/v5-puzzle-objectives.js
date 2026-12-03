@@ -139,6 +139,66 @@ function dependencyHTML(review){
  };
  return '<details><summary>Review prerequisite dependencies</summary><p>Each candidate starts at the objective area. A circular candidate does not prove every approach is blocked. No ability is granted by this analysis.</p><ul>'+render(review.root)+'</ul>'+(review.truncated?'<p>Review limit reached; additional dependencies remain unresolved.</p>':'')+'</details>';
 }
+// Compare bounded, hypothetical acquisition itineraries. Future field use is
+// assumed ONLY for comparison after the corresponding stop, never persisted.
+function prerequisiteItinerary(route,option,context){
+ const base={status:'unresolved',plans:[],searched:0,truncated:false,routable:false,automatic:false};
+ if(!Array.isArray(option)||!option.length||!context?.snapshot||typeof context.tools?.referencePath!=='function'||!Array.isArray(context.routes)||context.routes.length>2000)return base;
+ const rows=context.routes.filter(x=>x.region===route.region),ids=new Set(rows.map(x=>x.id));
+ if(ids.size!==rows.length||!ids.has(route.id))return base;
+ const available=context.snapshot.byRegion?.[route.region]||[],initial=new Set(available.map(clean)),refs=Array.isArray(context.hmEntries)?context.hmEntries:[];
+ const roots=[...new Map(option.map(x=>[clean(x.ability),x.ability])).values()].filter(x=>!initial.has(clean(x)));
+ if(!roots.length)return {...base,status:'no-missing-listed-abilities'};
+ const names=new Map(roots.map(x=>[clean(x),x]));
+ // Include potential earlier abilities exposed by the existing dependency
+ // review, but do not assume that every branch's prerequisites are mandatory.
+ function collect(node){if(!node)return;if(node.status!=='candidate-cycle'&&!initial.has(clean(node.ability)))names.set(clean(node.ability),node.ability);for(const o of node.options||[])for(const d of o.dependencies||[])collect(d)}
+ for(const x of option)collect(x.dependencies?.root);
+ if(names.size>6)return {...base,status:'review-limit',truncated:true};
+ const candidates=[];
+ for(const [key,name] of names){
+  const matches=refs.filter(x=>x.region===route.region&&clean(x.ability)===key),ref=matches.length===1?matches[0]:null,area=acquisitionArea(route.region,ref?.location,rows);
+  if(area)candidates.push({key,name,area,referenceStatus:ref.status||'unverified',badge:ref.badgeName||null});
+ }
+ if(roots.some(x=>!candidates.some(c=>c.key===clean(x))))return {...base,status:'acquisition-unresolved'};
+ const cache=new Map();let searched=0,truncated=false;
+ function leg(from,to,assumed){
+  if(from===to)return {areas:[from],names:[rows.find(x=>x.id===from).name],hops:0};
+  const key=JSON.stringify([from,to,[...assumed].sort()]);if(cache.has(key))return cache.get(key);
+  if(searched>=48){truncated=true;return null}
+  searched++;
+  const access=[...available,...candidates.filter(c=>assumed.has(c.key)).map(c=>c.name)];
+  const q=context.tools.referencePath(rows,from,to,{available:access,avoidUnreviewedThrough:true});
+  const value=q.status==='Source-listed chain'&&!q.unknownRequirements?{areas:[from,...q.steps.map(x=>x.to)],names:[rows.find(x=>x.id===from).name,...q.steps.map(x=>rows.find(y=>y.id===x.to).name)],hops:q.steps.length}:null;
+  cache.set(key,value);return value;
+ }
+ const goals=new Set(roots.map(clean)),queue=[{at:route.id,assumed:new Set(),stops:[],hops:0}],plans=[];
+ for(let i=0;i<queue.length&&i<96;i++){
+  const state=queue[i];
+  if([...goals].every(k=>state.assumed.has(k))){
+   const back=leg(state.at,route.id,state.assumed);
+   if(back)plans.push({stops:state.stops,returnLeg:back,hops:state.hops+back.hops,conditional:true,routable:false});
+   continue;
+  }
+  if(state.stops.length>=4){truncated=true;continue}
+  const areas=[...new Set(candidates.filter(c=>!state.assumed.has(c.key)).map(c=>c.area.id))];
+  for(const id of areas){
+   const stop=candidates.filter(c=>c.area.id===id&&!state.assumed.has(c.key));
+   const path=leg(state.at,id,state.assumed);if(!path)continue;
+   // Co-located references are grouped for convenience, not proof that
+   // all acquisitions or badge/story conditions can be completed together.
+   const assumed=new Set([...state.assumed,...stop.map(c=>c.key)]);
+   if(queue.length>=96){truncated=true;break}
+   queue.push({at:id,assumed,stops:[...state.stops,{area:stop[0].area,abilities:stop.map(c=>({name:c.name,badge:c.badge,referenceStatus:c.referenceStatus})),leg:path,requiresActualConfirmation:true}],hops:state.hops+path.hops});
+  }
+ }
+ plans.sort((a,b)=>a.hops-b.hops||a.stops.length-b.stops.length);
+ return {...base,status:plans.length?'conditional-itineraries':'no-complete-source-itinerary',plans:plans.slice(0,3),searched,truncated};
+}
+function itineraryHTML(q){
+ if(!q)return '';
+ return '<details><summary>Compare combined prerequisite stops</summary><p>Conditional reference itinerary from the objective area and back. Future abilities are hypothetical until acquired and field use is confirmed; this is not a verified route or a time estimate.</p>'+(q.plans.length?q.plans.map((p,i)=>'<h5>Candidate '+(i+1)+' · '+p.hops+' listed area connections</h5><ol>'+p.stops.map(s=>'<li>'+esc(s.leg.names.join(' → '))+'<small> · Check acquisition and field eligibility for '+esc(s.abilities.map(a=>a.name+(a.badge?' ('+a.badge+')':'')).join(', '))+'</small></li>').join('')+'<li>Return reference: '+esc(p.returnLeg.names.join(' → '))+'</li></ol>').join(''):'<p>No complete conditional itinerary established; use individual acquisition references.</p>')+(q.truncated?'<p>Search limit reached; other approaches may exist.</p>':'')+'</details>';
+}
 function accessFor(route,target,context){
  const tools=context?.tools;
  if(typeof tools?.requirementStatus!=='function')return null;
@@ -155,7 +215,8 @@ function accessFor(route,target,context){
   if(area&&approaches.has(area.id)&&!dependencies.has(k)&&dependencies.size<6)dependencies.set(k,dependencyReview(route,ability,context,approaches.get(area.id)));
   return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[],acquisitionArea:area,approaches:area?approaches.get(area.id)||null:null,dependencies:dependencies.get(k)||null};
  };
- return {...access,guidance:access.status==='Listed field access missing'?access.missing.map(option=>option.map(guidance)):[],routable:false};
+ const options=access.status==='Listed field access missing'?access.missing.map(option=>option.map(guidance)):[];
+ return {...access,guidance:options,itineraries:options.map((o,i)=>i<3&&o.length>1?prerequisiteItinerary(route,o,context):null),routable:false};
 }
 function approachesHTML(q){
  if(!q)return '';
@@ -166,7 +227,7 @@ function approachesHTML(q){
 function accessHTML(q){
  if(!q)return '';
  const explanation=q.status==='Listed field access met'?'Listed field requirements met; exact path and other story gates are not verified.':q.status==='Listed field access missing'?'Listed requirements not yet met in the current regional access records.':q.status==='Not evaluated'?'Regional field access evaluation is disabled.':'Requirements unresolved; verify the actual conditions.';
- return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'') +approachesHTML(x.approaches)+dependencyHTML(x.dependencies)+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
+ return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'') +approachesHTML(x.approaches)+dependencyHTML(x.dependencies)+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul>'+itineraryHTML(q.itineraries?.[n])+'</div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
 }
 function plan(route,id,checks={},context=null){
  const ref=R.reference(route?.id),target=choices(route).find(x=>x.id===id);
@@ -187,5 +248,5 @@ function render(route,selected='',checks={},context=null){
  const q=plan(route,selected,checks,context);
  return '<details '+(q?'open':'')+'><summary>Choose puzzle objective</summary><p>Choose an item, battle or connection. This selects reference guidance only, not a live route or completion.</p><form data-puzzle-objective="1"><input type="hidden" name="area" value="'+esc(route.id)+'"><label>Target<select name="objective"><option value="">General area reference</option>'+['item','trainer','connection'].map(k=>'<optgroup label="'+esc(k==='item'?'Items':k==='trainer'?'Battles':'Connections')+'">'+rows.filter(x=>x.kind===k).map(x=>'<option value="'+esc(x.id)+'" '+(q?.target.id===x.id?'selected':'')+'>'+esc(x.name+(x.floor?' · '+x.floor:''))+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Show objective</button></form>'+(q?'<h4>'+esc(q.target.name)+'</h4><p>'+esc([q.target.floor,q.target.location,q.target.requires===null?'Requirements unknown':q.target.requires.length?'Listed requirements: '+q.target.requires.join(', '):'No requirements listed'].filter(Boolean).join(' · '))+'</p>'+(q.target.choiceGroup?'<p>Alternative reward; check your previous choice. Do not assume both rewards are obtainable.</p>':'')+(q.targetStatus==='recorded-complete'?'<p>Objective already marked complete in this character’s records. Reference retained for revisits.</p>':q.targetStatus==='previously-collected-repeatable'?'<p>Previously collected; current repeat availability is unknown.</p>':q.targetStatus==='alternative-recorded'?'<p>Another reward in this choice group is already recorded. Review the choice before attempting this target.</p>':q.targetStatus==='conflicting-choice'?'<p>Conflicting reward choices recorded. Resolve the existing collection records before planning.</p>':'')+(q.details.length?'<ol>'+q.details.map(s=>'<li>'+esc(s.instruction)+(s.recordedAcquisition?'<small> · Acquisition recorded; confirm current possession or access. Walking and door access are not inferred.</small>':'')+'</li>').join('')+'</ol>':'') +accessHTML(q.access)+'<p>'+esc(q.limit)+'</p><small>Exact tile path not verified.</small>':'')+'</details>';
 }
-return {choices,plan,render,progress,accessFor,acquisitionArea,acquisitionApproaches,dependencyReview};
+return {choices,plan,render,progress,accessFor,acquisitionArea,acquisitionApproaches,dependencyReview,prerequisiteItinerary};
 });
