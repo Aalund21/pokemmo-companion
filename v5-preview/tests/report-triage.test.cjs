@@ -45,3 +45,14 @@ test('the shared timer groups the same symptom across screens without combining 
  const c=T.submit(b.state,envelope({id:'r3',target,description:'Timer starts late'}),bob,now+2);
  assert.notEqual(c.groupId,a.groupId);assert.equal(T.similar(c.state,a.groupId)[0].id,c.groupId);
 });
+
+test('known features group across layout changes and suggest cross-build matches without collapsing distinct symptoms',()=>{
+ const target={module:'Workshop',page:'Farming',kind:'control',path:[1,2],feature:'berry-schedule'};
+ const a=T.submit(T.blank(),envelope({target,component:'Berry schedule',description:'Wrong watering time'}),alice,now);
+ const b=T.submit(a.state,envelope({id:'r2',target:{...target,path:[4,9]},component:'Schedule',description:'Wrong watering time'}),bob,now+1);
+ assert.equal(a.groupId,b.groupId);
+ const c=T.submit(b.state,envelope({id:'r3',target,build:'0.317',description:'Wrong watering time'}),bob,now+2);
+ assert.notEqual(c.groupId,a.groupId);assert.equal(T.similar(c.state,a.groupId)[0].id,c.groupId);
+ const d=T.submit(c.state,envelope({id:'r4',target:{...target,feature:'berry-comparison'},description:'Wrong watering time'}),alice,now+3);
+ assert.notEqual(d.groupId,a.groupId);
+});
