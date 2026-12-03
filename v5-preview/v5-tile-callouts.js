@@ -148,7 +148,7 @@ function saveLocalSighting(rows,candidate,input,now=Date.now()){
   return {rows:rows.map(x=>x===r?localStatus(r,'present',candidate.observedAt):x),sightingId:r.id,reused:true};
  }
  if(rows.some(r=>r.id===candidate.id)||rows.length>=500)throw Error('Duplicate sighting ID or local report limit');
- if(matches.some(r=>!r.endedAt&&(r.expiresAt==null||r.expiresAt>candidate.observedAt)))throw Error('An open matching hunt already exists. Recheck it or review its end before recording a new occurrence');
+ if(rows.some(r=>localIdentity(r)===localIdentity(candidate)&&(r.observedAt>candidate.observedAt||Math.max(r.endedAt??0,r.localCheckedAt??0)>candidate.observedAt||(!r.endedAt&&(r.expiresAt==null||r.expiresAt>candidate.observedAt)))))throw Error('An open or later matching hunt already exists. Recheck it or review its end before recording a new occurrence');
  return {rows:[...rows,candidate],sightingId:candidate.id,reused:false};
 }
 function localSlots(rows,now=Date.now()){
