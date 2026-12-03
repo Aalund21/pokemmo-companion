@@ -57,12 +57,14 @@ function reviewedRun(history,run){
 }
 // Shared challenge/atlas view: character-wide checkmarks are not run evidence.
 // Exit permission still depends on the existing objective, encounter and access gates.
-function routingContext(history,run,route){
+function routingContext(history,run,route,now=Date.now()){
  const S=typeof V5StorySequences!=='undefined'?V5StorySequences:typeof module==='object'&&module.exports?require('./v5-story-sequences.js'):null;
  const sequences=S?S.areaStatus(history,run,route):[];
  const d=league()?.definition(route),leagueReady=!d||(d.status==='reviewed-roster'&&rows(history,run).some(x=>x.areaId===route.id&&x.kind==='league-attempt'&&x.source==='reviewed-league-attempt'));
  const exitBlock=!leagueReady?'Complete one reviewed consecutive League attempt (or verify the missing roster)':sequences.some(x=>!x.ready)?'Review required story sequence before routing to the exit':null;
- return {run:reviewedRun(history,run),checks:checks(history,run),sequences,leagueReady,exitBlock,blockedObjectives:S?S.blockedObjectives(history,run,route):[]};
+ const A=typeof V5StoryAvailability!=='undefined'?V5StoryAvailability:typeof module==='object'&&module.exports?require('./v5-story-availability.js'):null;
+ const availability=A?A.status(history,run,route,now):[],blockedObjectives=[...(S?S.blockedObjectives(history,run,route):[]),...(A?A.blocked(history,run,route,now):[])];
+ return {run:reviewedRun(history,run),checks:checks(history,run),sequences,leagueReady,exitBlock,blockedObjectives,availability};
 }
 // Temporary wins determine navigation only. Permanent completion checks stay unchanged.
 function leagueNavigation(attemptHistory,run,route){
@@ -94,7 +96,7 @@ function leaguePath(nav,route,checks,maps,links,position,access,tools,T,settings
  return {...out,target:targets.find(x=>x.id===q.best.id),route:q.best.result,status:'Next eligible League opponent — confirm actual victory before continuing'};
 }
 function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now()){
- const ctx=routingContext(history,run,route),effective=ctx.run,o=C.areaObjectives(effective,route,ctx.checks,tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
+ const ctx=routingContext(history,run,route,now),effective=ctx.run,o=C.areaObjectives(effective,route,ctx.checks,tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
  const team=C.reviewedTeam(effective,now),{sequences,leagueReady}=ctx;
  // Progression permission with deferrals/waivers is not full area completion.
  const ready=!ctx.exitBlock&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
