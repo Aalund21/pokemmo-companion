@@ -13,7 +13,7 @@ function start(rows,sighting,input,species,now=Date.now()){
  if(at<sighting.observedAt||sighting.endedAt&&at>=sighting.endedAt||sighting.expiresAt!==null&&sighting.expiresAt!==undefined&&at>=sighting.expiresAt)throw Error('Encounter start is outside the reviewed sighting window');
  if(rows.some(x=>x.status==='active'||x.id===input.id))throw Error('Finish existing encounter or use a new identifier');
  if(input.level!==null&&input.level!==undefined&&!fieldInt(input.level,1,100))throw Error('Invalid observed encounter level');
- return [...rows,{id:input.id,sightingId:sighting.id,speciesId:input.speciesId,level:input.level??null,startedAt:at,status:'active',moves:[],outcome:null,endedAt:null,capture:{},source:'reviewed-local-observation'}];
+ return [...rows,{id:input.id,sightingId:sighting.id,speciesId:input.speciesId,level:input.level??null,startedAt:at,status:'active',moves:[],outcome:null,endedAt:null,capture:{},source:'reviewed-local-observation',competitiveStatus:'not-verified'}];
 }
 function update(rows,id,fn){const i=rows.findIndex(x=>x.id===id);if(i<0)throw Error('Unknown encounter');const n=fn(rows[i]);return n===rows[i]?rows:rows.map((x,j)=>j===i?n:x)}
 function move(rows,id,input,moves,now=Date.now()){
@@ -48,7 +48,7 @@ function details(rows,id,input,now=Date.now()){
  return update(rows,id,x=>{
   if(x.status!=='ended'||input.confirmed!==true||!text(input.evidence))throw Error('Confirm actual post-battle details');
   time(input.at,now);if(input.at<x.endedAt)throw Error('Review must follow battle end');
-  const next={...x,capture:{...x.capture,ivs:{...x.capture.ivs}}};
+  const next={...x,competitiveStatus:'not-verified',capture:{...x.capture,ivs:{...x.capture.ivs}},captureDetailsSource:'personal-unranked-notes'};
   if(input.level!==undefined){if(!fieldInt(input.level,1,100)||x.level!==null&&x.level!==input.level)throw Error('Level conflict');next.level=input.level}
   const data=input.capture||{},allowed=['nature','ability','gender','shiny','alpha','ivs'];
   if(Object.keys(data).some(k=>!allowed.includes(k))||Object.keys(data).length&&x.outcome!=='caught')throw Error('Individual details require an actual catch');
