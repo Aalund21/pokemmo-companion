@@ -1,0 +1,69 @@
+/* Private encounter observations, linked to a reviewed sighting.
+ * Raw logs, actor names and private individual records are never shared. */
+(function(root,factory){const a=factory();if(typeof module==='object'&&module.exports)module.exports=a;else root.V5EncounterReview=a})(globalThis,function(){
+'use strict';
+const natures=['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky'];
+const statKeys=['hp','atk','def','spa','spd','spe'],genders=['male','female','genderless'];
+const text=(v,n=120)=>typeof v==='string'&&v.trim()&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
+const time=(at,now)=>{if(!Number.isSafeInteger(at)||at<=0||at>now)throw Error('Invalid reviewed observation time');return at};
+const fieldInt=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+function start(rows,sighting,input,species,now=Date.now()){
+ if(!Array.isArray(rows)||rows.length>=1000||!sighting?.id||!text(input.id)||input.confirmed!==true||!text(input.evidence)||!Number.isInteger(input.speciesId)||species.filter(x=>x.id===input.speciesId).length!==1)throw Error('Confirm the exact encountered Pokémon and sighting');
+ const at=time(input.at,now);
+ if(at<sighting.observedAt||sighting.endedAt&&at>=sighting.endedAt||sighting.expiresAt!==null&&sighting.expiresAt!==undefined&&at>=sighting.expiresAt)throw Error('Encounter start is outside the reviewed sighting window');
+ if(rows.some(x=>x.status==='active'||x.id===input.id))throw Error('Finish existing encounter or use a new identifier');
+ if(input.level!==null&&input.level!==undefined&&!fieldInt(input.level,1,100))throw Error('Invalid observed encounter level');
+ return [...rows,{id:input.id,sightingId:sighting.id,speciesId:input.speciesId,level:input.level??null,startedAt:at,status:'active',moves:[],outcome:null,endedAt:null,capture:{},source:'reviewed-local-observation'}];
+}
+function update(rows,id,fn){const i=rows.findIndex(x=>x.id===id);if(i<0)throw Error('Unknown encounter');const n=fn(rows[i]);return n===rows[i]?rows:rows.map((x,j)=>j===i?n:x)}
+function move(rows,id,input,moves,now=Date.now()){
+ return update(rows,id,x=>{
+  const at=time(input.at,now);
+  if(x.status!=='active'||at<x.startedAt||input.confirmed!==true||input.actorConfirmed!==true||!text(input.evidence)||!Number.isInteger(input.moveId)||moves.filter(m=>m.id===input.moveId).length!==1)throw Error('Confirm move used by this exact encountered Pokémon');
+  if(x.moves.some(m=>m.id===input.moveId))return x;
+  if(x.moves.length>=64)throw Error('Move observation limit reached');
+  return {...x,moves:[...x.moves,{id:input.moveId,at,source:'reviewed-opponent-move'}]};
+ });
+}
+function finish(rows,id,input,now=Date.now()){
+ return update(rows,id,x=>{
+  const at=time(input.at,now);
+  if(x.status!=='active'||input.confirmed!==true||!text(input.evidence)||!['caught','fainted','escaped','player-lost','other-ended'].includes(input.outcome)||at<x.startedAt||x.moves.some(m=>m.at>at))throw Error('Confirm actual battle ending and outcome');
+  return {...x,status:'ended',endedAt:at,outcome:input.outcome};
+ });
+}
+function catchCandidate(event,encounter){
+ return event?.source==='reviewed-local-log'&&event.kind==='catch'&&String(event.targetId)===String(encounter.speciesId)&&Number.isSafeInteger(event.at)&&event.at>=encounter.startedAt&&encounter.status==='active'?{at:event.at,outcome:'caught',confirmed:false,evidence:'Reviewed catch event; confirm same encounter'}:null;
+}
+function missing(x){
+ if(x.status!=='ended')return [];
+ const out=[];if(x.level===null)out.push('level');
+ if(x.outcome==='caught'){
+  for(const k of ['nature','ability','gender','shiny','alpha'])if(!Object.hasOwn(x.capture,k))out.push(k);
+  for(const k of statKeys)if(!Object.hasOwn(x.capture.ivs||{},k))out.push('iv:'+k);
+ }
+ return out;
+}
+function details(rows,id,input,now=Date.now()){
+ return update(rows,id,x=>{
+  if(x.status!=='ended'||input.confirmed!==true||!text(input.evidence))throw Error('Confirm actual post-battle details');
+  time(input.at,now);if(input.at<x.endedAt)throw Error('Review must follow battle end');
+  const next={...x,capture:{...x.capture,ivs:{...x.capture.ivs}}};
+  if(input.level!==undefined){if(!fieldInt(input.level,1,100)||x.level!==null&&x.level!==input.level)throw Error('Level conflict');next.level=input.level}
+  const data=input.capture||{},allowed=['nature','ability','gender','shiny','alpha','ivs'];
+  if(Object.keys(data).some(k=>!allowed.includes(k))||Object.keys(data).length&&x.outcome!=='caught')throw Error('Individual details require an actual catch');
+  for(const k of allowed.filter(k=>k!=='ivs'&&Object.hasOwn(data,k))){
+   const v=data[k];if(k==='nature'&&!natures.includes(v)||k==='ability'&&!text(v)||k==='gender'&&!genders.includes(v)||['shiny','alpha'].includes(k)&&typeof v!=='boolean')throw Error('Invalid '+k);
+   if(Object.hasOwn(x.capture,k)&&x.capture[k]!==v)throw Error('Conflicting '+k+' evidence');next.capture[k]=v;
+  }
+  for(const [k,v] of Object.entries(data.ivs||{})){if(!statKeys.includes(k)||!fieldInt(v,0,31)||Object.hasOwn(next.capture.ivs,k)&&next.capture.ivs[k]!==v)throw Error('Invalid or conflicting IV');next.capture.ivs[k]=v}
+  return next;
+ });
+}
+function publicObservation(x,explicitShare){
+ if(explicitShare!==true||x.status!=='ended')throw Error('Review and consent required');
+ // Species/observed move facts only; never individual nature, IVs, gender, raw logs or private sighting IDs.
+ return {speciesId:x.speciesId,observedLevel:x.level,observedMoveIds:x.moves.map(m=>m.id),outcome:x.outcome,observedAt:x.endedAt};
+}
+return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation};
+});
