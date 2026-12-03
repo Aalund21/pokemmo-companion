@@ -5,6 +5,7 @@ const label=v=>typeof v==='string'&&v.trim()&&v.length<=240&&!/[\x00-\x1f\x7f]/.
 const date=(v,now)=>{const n=typeof v==='number'?v:Date.parse(v);if(!Number.isSafeInteger(n)||n<=0||n>now)throw Error('Confirm actual observation time');return n};
 function rows(history,run){if(!Array.isArray(history)||!label(run?.id))throw Error('Select a challenge run');return history.filter(x=>x.runId===run.id)}
 function checks(history,run){return Object.fromEntries(rows(history,run).filter(x=>['trainer-victory','item-collected'].includes(x.kind)).map(x=>[x.objective,true]))}
+function storyKind(C,route,key){return C.sourceNotes?.(route)?.objectives?.find(x=>JSON.stringify([route.id,'story',x.id])===key)?.kind||'story-action'}
 function record(history,run,route,tools,C,input,now=Date.now()){
  const old=rows(history,run),at=date(input.at,now);
  if(at<date(run.startedAt,now)||input.confirmed!==true||!label(input.evidence)||!['trainer-victory','item-collected','story-action'].includes(input.kind))throw Error('Confirm the actual completed action during this run');
@@ -13,6 +14,9 @@ function record(history,run,route,tools,C,input,now=Date.now()){
  if(input.kind==='story-action'){
   const hit=C.areaObjectives(run,route,checks(history,run),tools,null).rows.find(x=>x.kind==='story'&&x.key===key);
   if(!hit||input.actionCompleted!==true)throw Error('Dialogue alone does not prove a completed story action');
+  const kind=storyKind(C,route,key);
+  if(['battle','battle-all'].includes(kind)&&(input.result!=='victory'||input.stage!=='story'))throw Error('Confirm actual required story victory, not dialogue alone');
+  if(kind==='temporary-capture'&&input.result!=='capture')throw Error('Confirm actual temporary story capture, not dialogue alone');
   name=hit.name;
  }else{
   const hit=tools.checkpoint([route],key),kind=input.kind==='trainer-victory'?'trainers':'items';
@@ -36,8 +40,10 @@ function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now(
  const effective=reviewedRun(history,run),o=C.areaObjectives(effective,route,checks(history,run),tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
  const team=C.reviewedTeam(effective,now);
  // Progression permission with deferrals/waivers is not full area completion.
- const ready=summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
- return {ready,summary,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
+ const S=typeof V5StorySequences!=='undefined'?V5StorySequences:typeof module==='object'&&module.exports?require('./v5-story-sequences.js'):null;
+ const sequences=S?S.areaStatus(history,run,route):[];
+ const ready=sequences.every(x=>x.ready)&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
+ return {ready,summary,sequences,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
 }
 // Explicit completion review is separate from ordinary readiness. The resulting
 // proposal is suitable for the timing engine, not an automatic story unlock.
@@ -52,5 +58,5 @@ function completionCandidate(history,run,route,collection,dex,tools,C,access,inp
  if(!q.ready)throw Error('Listed run requirements are not all complete');
  return {kind:'area',targetId:route.id,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
 }
-return {rows,checks,record,reviewedRun,readiness,completionCandidate};
+return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind};
 });
