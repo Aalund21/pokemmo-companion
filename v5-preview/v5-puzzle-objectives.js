@@ -78,6 +78,30 @@ function acquisitionArea(region,location,routes){
  const rows=exact.length?exact:alias?routes.filter(r=>r?.region===region&&r.id===alias):[];
  return rows.length===1&&routes.filter(r=>r?.id===rows[0].id).length===1?{id:rows[0].id,name:rows[0].name,region,referenceOnly:true}:null;
 }
+// These are hypothetical area-to-area reference chains. They cannot establish
+// actual player location, walkability, story access, travel time or reversibility.
+function acquisitionApproaches(route,destination,context){
+ if(!destination||typeof context?.tools?.referencePath!=='function'||!Array.isArray(context.routes)||context.routes.length>2000)return null;
+ const rows=context.routes.filter(x=>x.region===route.region);
+ const ids=new Set(rows.map(x=>x.id));
+ if(ids.size!==rows.length||!ids.has(route.id)||!ids.has(destination.id)||destination.region!==route.region)return null;
+ if(route.id===destination.id)return {status:'same-area-reference',outbound:[],returning:[],routable:false};
+ const available=context.snapshot==null?null:context.snapshot.byRegion?.[route.region]||[];
+ const list=(from,to)=>{
+  const result=[],seen=new Set();
+  function add(q,mode){
+   if(q.status!=='Source-listed chain')return;
+   const key=JSON.stringify(q.steps.map(x=>[x.from,x.to,x.direction,x.requires]));
+   if(seen.has(key))return;seen.add(key);
+   const access=new Set((available||[]).map(clean));
+   result.push({mode,areas:[from,...q.steps.map(x=>x.to)],names:[rows.find(x=>x.id===from).name,...q.steps.map(x=>rows.find(y=>y.id===x.to).name)],required:q.required.slice(),missing:available===null?null:q.required.filter(x=>!access.has(clean(x))),unknownRequirements:q.unknownRequirements,throughWarnings:q.throughWarnings.map(x=>({area:x.area,note:x.note})),routable:false});
+  }
+  if(available!==null)add(context.tools.referencePath(rows,from,to,{available,avoidUnreviewedThrough:true}),'field-filtered-reference');
+  add(context.tools.referencePath(rows,from,to,{available:null}),'unrestricted-reference');
+  return result;
+ };
+ return {status:'reference-only',outbound:list(route.id,destination.id),returning:list(destination.id,route.id),routable:false};
+}
 function accessFor(route,target,context){
  const tools=context?.tools;
  if(typeof tools?.requirementStatus!=='function')return null;
@@ -86,16 +110,25 @@ function accessFor(route,target,context){
  const snapshot=context.snapshot??null,available=snapshot===null?null:snapshot.byRegion?.[route.region]||[];
  const access=tools.requirementStatus(entries[0],available);
  const refs=Array.isArray(context.hmEntries)?context.hmEntries:[];
+ const approaches=new Map();
  const guidance=ability=>{
   const k=clean(ability),matches=refs.filter(x=>x.region===route.region&&clean(x.ability)===k),actual=snapshot?.status?.filter(x=>x.region===route.region&&clean(x.ability)===k)||[],ref=matches.length===1?matches[0]:null;
-  return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[],acquisitionArea:acquisitionArea(route.region,ref?.location,context.routes)};
+  const area=acquisitionArea(route.region,ref?.location,context.routes);
+  if(area&&!approaches.has(area.id)&&approaches.size<6)approaches.set(area.id,acquisitionApproaches(route,area,context));
+  return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[],acquisitionArea:area,approaches:area?approaches.get(area.id)||null:null};
  };
  return {...access,guidance:access.status==='Listed field access missing'?access.missing.map(option=>option.map(guidance)):[],routable:false};
+}
+function approachesHTML(q){
+ if(!q)return '';
+ if(q.status==='same-area-reference')return '<small>Acquisition is listed in this area; exact internal path unknown.</small>';
+ const rows=(title,options)=>'<h5>'+title+'</h5>'+(options.length?options.map(o=>'<p><b>'+esc(o.mode==='field-filtered-reference'?'Field-filtered source chain':'Unrestricted source chain')+'</b>: '+esc(o.names.join(' → '))+(o.missing?.length?' · Missing listed access: '+esc(o.missing.join(', ')):'')+(o.unknownRequirements?' · Unresolved requirements':'')+'</p>').join(''):'<p>No directed source chain established.</p>');
+ return '<details><summary>Compare source-listed approaches</summary><p>Hypothetical start at the objective area, not your current position. Field-filtered chains still need story and tile review.</p>'+rows('Objective area to acquisition',q.outbound)+rows('Acquisition back to objective area',q.returning)+'</details>';
 }
 function accessHTML(q){
  if(!q)return '';
  const explanation=q.status==='Listed field access met'?'Listed field requirements met; exact path and other story gates are not verified.':q.status==='Listed field access missing'?'Listed requirements not yet met in the current regional access records.':q.status==='Not evaluated'?'Regional field access evaluation is disabled.':'Requirements unresolved; verify the actual conditions.';
- return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'')+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
+ return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'') +approachesHTML(x.approaches)+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
 }
 function plan(route,id,checks={},context=null){
  const ref=R.reference(route?.id),target=choices(route).find(x=>x.id===id);
@@ -116,5 +149,5 @@ function render(route,selected='',checks={},context=null){
  const q=plan(route,selected,checks,context);
  return '<details '+(q?'open':'')+'><summary>Choose puzzle objective</summary><p>Choose an item, battle or connection. This selects reference guidance only, not a live route or completion.</p><form data-puzzle-objective="1"><input type="hidden" name="area" value="'+esc(route.id)+'"><label>Target<select name="objective"><option value="">General area reference</option>'+['item','trainer','connection'].map(k=>'<optgroup label="'+esc(k==='item'?'Items':k==='trainer'?'Battles':'Connections')+'">'+rows.filter(x=>x.kind===k).map(x=>'<option value="'+esc(x.id)+'" '+(q?.target.id===x.id?'selected':'')+'>'+esc(x.name+(x.floor?' · '+x.floor:''))+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Show objective</button></form>'+(q?'<h4>'+esc(q.target.name)+'</h4><p>'+esc([q.target.floor,q.target.location,q.target.requires===null?'Requirements unknown':q.target.requires.length?'Listed requirements: '+q.target.requires.join(', '):'No requirements listed'].filter(Boolean).join(' · '))+'</p>'+(q.target.choiceGroup?'<p>Alternative reward; check your previous choice. Do not assume both rewards are obtainable.</p>':'')+(q.targetStatus==='recorded-complete'?'<p>Objective already marked complete in this character’s records. Reference retained for revisits.</p>':q.targetStatus==='previously-collected-repeatable'?'<p>Previously collected; current repeat availability is unknown.</p>':q.targetStatus==='alternative-recorded'?'<p>Another reward in this choice group is already recorded. Review the choice before attempting this target.</p>':q.targetStatus==='conflicting-choice'?'<p>Conflicting reward choices recorded. Resolve the existing collection records before planning.</p>':'')+(q.details.length?'<ol>'+q.details.map(s=>'<li>'+esc(s.instruction)+(s.recordedAcquisition?'<small> · Acquisition recorded; confirm current possession or access. Walking and door access are not inferred.</small>':'')+'</li>').join('')+'</ol>':'') +accessHTML(q.access)+'<p>'+esc(q.limit)+'</p><small>Exact tile path not verified.</small>':'')+'</details>';
 }
-return {choices,plan,render,progress,accessFor,acquisitionArea};
+return {choices,plan,render,progress,accessFor,acquisitionArea,acquisitionApproaches};
 });
