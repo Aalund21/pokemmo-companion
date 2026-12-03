@@ -37,3 +37,11 @@ test('reviewed GitHub draft excludes raw reports, reporter identifiers and priva
  assert.deepEqual(T.issueDraft(linked,a.groupId,input,reviewer),{existingIssue:42});
  assert.throws(()=>T.linkIssue(linked,a.groupId,43,reviewer),/conflict/);
 });
+
+test('the shared timer groups the same symptom across screens without combining different symptoms',()=>{
+ const a=T.submit(T.blank(),envelope(),alice,now),target={module:'Dashboard',page:'Overview',kind:'timer',path:[2]};
+ const b=T.submit(a.state,envelope({id:'r2',target,component:'Clock'}),bob,now+1);
+ assert.equal(b.groupId,a.groupId);assert.equal(b.state.groups[0].reporters.length,2);
+ const c=T.submit(b.state,envelope({id:'r3',target,description:'Timer starts late'}),bob,now+2);
+ assert.notEqual(c.groupId,a.groupId);assert.equal(T.similar(c.state,a.groupId)[0].id,c.groupId);
+});
