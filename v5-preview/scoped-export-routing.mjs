@@ -13,7 +13,7 @@ export function createScopedExportRouter(){
  }
  function route(candidate,context){
    const hold=reason=>({status:"hold",reason,destinations:[],writes:false});
-   if(!candidate||!key(candidate.sourceId)||!key(candidate.fileId)||!hash(candidate.digest)||!int(candidate.exportedAt)||!int(context?.now)||candidate.exportedAt>context.now||candidate.completeReadReviewed!==true||!Array.isArray(candidate.parts)||!candidate.parts.length||candidate.parts.length>12)return hold("invalid-or-incomplete-export");
+   if(!candidate||!key(candidate.sourceId)||!key(candidate.fileId)||!hash(candidate.digest)||!int(candidate.exportedAt)||!int(context?.now)||candidate.exportedAt>context.now||candidate.completeReadReviewed!==true||candidate.exportTimestampReviewed!==true||!Array.isArray(candidate.parts)||!candidate.parts.length||candidate.parts.length>12)return hold("invalid-or-incomplete-export");
    if(!Array.isArray(context.profiles)||!Array.isArray(context.sources)||!Array.isArray(context.checkpoints)||!Array.isArray(context.approvals))return hold("routing-context-unavailable");
    const source=context.sources.filter(s=>s?.id===candidate.sourceId&&s.folderApproved===true);
    if(source.length!==1||source[0].exportReadApproved!==true||context.importAuthorized!==true)return hold("source-not-approved");
@@ -48,8 +48,9 @@ export function createScopedExportRouter(){
      destinations.push({destination,kind:part.kind,action:"import",expectedRevision:last?.revision??0});
    }
    // An owned dump's character and account sections must agree; never combine scopes from one file.
-   const accountOwners=destinations.filter(d=>d.kind==="owned-account"||d.kind==="owned-character").map(d=>JSON.parse(d.destination)[0]);
-   if(new Set(accountOwners).size>1)return hold("mixed-account-ownership");
+   const privateOwners=destinations.filter(d=>d.destination!=="reference").map(d=>JSON.parse(d.destination));
+   if(new Set(privateOwners.map(x=>x[0])).size>1)return hold("mixed-account-ownership");
+   if(new Set(privateOwners.filter(x=>x[1]!==null).map(x=>x[1])).size>1)return hold("mixed-character-ownership");
    return {status:destinations.every(d=>d.action==="duplicate")?"duplicate":"ready-for-atomic-import",digest:candidate.digest,exportedAt:candidate.exportedAt,destinations,writes:false};
  }
  function commitPlan(plan,current,context){
