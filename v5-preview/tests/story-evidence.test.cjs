@@ -60,3 +60,13 @@ test('reviewed area completion feeds the actual split engine without counting of
  assert.equal(splits[0].ranked,false);
  assert.equal(T.recordSplit(splits,fullRun,[area],candidate,now,sessions),splits);
 });
+
+test('unbound mandatory battle and temporary capture require the actual outcome',()=>{
+ const observed={...input,kind:'story-action',objective:story,actionCompleted:true,result:null,stage:null};
+ const battle={...C,sourceNotes:()=>({objectives:[{id:'unlock',kind:'battle'}]})};
+ assert.throws(()=>A.record([],run,route,tools,battle,observed,now),/actual required story victory/);
+ assert.equal(A.record([],run,route,tools,battle,{...observed,result:'victory',stage:'story'},now).length,1);
+ const capture={...C,sourceNotes:()=>({objectives:[{id:'unlock',kind:'temporary-capture'}]})};
+ assert.throws(()=>A.record([],run,route,tools,capture,observed,now),/temporary story capture/);
+ assert.equal(A.record([],run,route,tools,capture,{...observed,result:'capture'},now).length,1);
+});
