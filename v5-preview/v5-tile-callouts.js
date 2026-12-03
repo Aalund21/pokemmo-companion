@@ -170,6 +170,16 @@ function localSlots(rows,now=Date.now()){
 function rotationRows(rows,now=Date.now()){
  return rows.filter(r=>r.scope==='private-local'&&Number.isSafeInteger(r.observedAt)&&r.observedAt<=now).slice().sort((a,b)=>b.observedAt-a.observedAt).map(r=>({report:r,status:r.endedAt?'ended':r.expiresAt!==null&&r.expiresAt<=now?'expired':now-(r.localCheckedAt??r.observedAt)>15*60000?'stale':r.expiresAt===null?'recent-sighting-expiry-unknown':'within-reported-window'}));
 }
+// Bounded, searchable historical sightings; do not infer that a replaced report ended.
+function localHistory(rows,query={},now=Date.now()){
+ const current=new Set(localSlots(rows,now).map(x=>x.report.id)),kind=query.kind||'all',region=query.region||'all';
+ const term=typeof query.term==='string'?query.term.normalize('NFKC').trim().toLowerCase().slice(0,100):'';
+ const filtered=rotationRows(rows,now).filter(x=>{
+  const r=x.report;return !current.has(r.id)&&(kind==='all'||r.kind===kind)&&(region==='all'||r.region===region)&&(!term||[r.label,r.area,r.tile?.floor].some(v=>typeof v==='string'&&v.normalize('NFKC').toLowerCase().includes(term)));
+ });
+ const pageSize=20,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)),page=Math.max(0,Math.min(pageCount-1,Number.isInteger(query.page)?query.page:0));
+ return {rows:filtered.slice(page*pageSize,(page+1)*pageSize),total:filtered.length,page,pageCount};
+}
 function chatText(r,now=Date.now()){
  const row=rotationRows([r],now)[0];
  if(!row||!['recent-sighting-expiry-unknown','within-reported-window'].includes(row.status)||!valid(r.label,100)||!valid(r.area)||!E.TYPES.includes(r.kind)||!E.REGIONS.includes(r.region)||r.tile.floor&&!valid(r.tile.floor))throw Error('Review a fresh sighting before copying');
@@ -177,5 +187,5 @@ function chatText(r,now=Date.now()){
  // Private crop coordinates are not globally comparable. Use human-readable area/floor.
  return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.localCheckedAt??r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
 }
-return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots,localStatus,localSlots,localMatches,saveLocalSighting};
+return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots,localStatus,localSlots,localMatches,saveLocalSighting,localHistory};
 });
