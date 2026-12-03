@@ -31,38 +31,75 @@ function publicReport(r,registry,now=Date.now()){
  return Object.fromEntries(fields.map(k=>[k,k==='label'?r[k].trim():r[k]]));
 }
 const locationKey=r=>JSON.stringify([r.kind,r.region,r.areaId,r.gridId,r.revision,r.floor,r.col,r.row,r.channel,r.label.normalize('NFKC').toLowerCase().replace(/\s+/g,' ')]);
+// Service-owned policy; these defaults are product choices, not game rules.
+const defaultPolicy=Object.freeze({goneThreshold:3,presentThreshold:2,freshMs:15*60000});
+function policy(p=defaultPolicy){
+ if(!Number.isInteger(p.goneThreshold)||p.goneThreshold<2||p.goneThreshold>20||!Number.isInteger(p.presentThreshold)||p.presentThreshold<2||p.presentThreshold>20||!Number.isSafeInteger(p.freshMs)||p.freshMs<60000||p.freshMs>30*60000)throw Error('Invalid trusted hunt policy');
+ return p;
+}
+function votes(g){return g.votes||[...g.subjects.map(subject=>({subject,result:'present',at:g.lastAt})),...g.absent.map(subject=>({subject,result:'absent',at:g.lastAt}))]}
+function withVote(g,subject,result,at,p=defaultPolicy){
+ p=policy(p);const old=votes(g),prior=old.find(v=>v.subject===subject);
+ if(prior&&at<prior.at)throw Error('Cannot replace a newer observation with an older one');
+ if(prior&&at===prior.at&&prior.result!==result)throw Error('Conflicting observation at same time');
+ const next=[...old.filter(v=>v.subject!==subject),{subject,result,at}],lastAt=result==='present'?Math.max(g.lastAt,at):g.lastAt;
+ // Absences must be recent and at or after the latest positive sighting.
+ const gone=next.filter(v=>v.result==='absent'&&v.at>=lastAt&&v.at>=at-p.freshMs);
+ const endedAt=gone.length>=p.goneThreshold?Math.max(...gone.map(v=>v.at)):null;
+ return {...g,votes:next,lastAt,everConfirmed:g.everConfirmed===true||next.filter(v=>v.result==='present'&&Math.abs(at-v.at)<=p.freshMs).length>=p.presentThreshold,subjects:next.filter(v=>v.result==='present').map(v=>v.subject),absent:next.filter(v=>v.result==='absent').map(v=>v.subject),endedAt,endedReason:endedAt?'community-not-found':null};
+}
 const blank=()=>({groups:[],receipts:[]});
-function submit(state,input,actor,registry,now=Date.now()){
+function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy){
+ policy(p);
  if(actor?.authenticated!==true||actor.botVerified!==true||!id(actor.subject))throw Error('Verified independent account required');
  const r=publicReport(input,registry,now),recent=state.receipts.filter(x=>now-x.at<86400000),subject=actor.subject,signature=JSON.stringify(r);
  const old=recent.find(x=>x.subject===subject&&x.id===r.id);
  if(old){if(old.signature!==signature)throw Error('Conflicting replay');return {state,groupId:old.groupId,replayed:true}}
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Sighting rate limit reached');
- const key=locationKey(r),candidates=state.groups.filter(g=>g.key===key&&now-g.lastAt<=15*60000&&Math.abs(r.observedAt-g.firstAt)<=15*60000&&g.report.expiresAt!==null&&g.report.expiresAt>now);
+ const key=locationKey(r),candidates=state.groups.filter(g=>g.key===key&&!g.endedAt&&now-g.lastAt<=p.freshMs&&Math.abs(r.observedAt-g.firstAt)<=15*60000&&g.report.expiresAt!==null&&g.report.expiresAt>now);
  // Unknown expiry sightings can be independently confirmed by explicit group ID, not silently coalesced.
  const target=candidates.length===1?candidates[0]:null;
  if(!target&&state.groups.length>=5000)throw Error('Community group limit');
  const groupId=target?.id||'tile-'+(state.groups.length+1);
- const next=target?{...target,lastAt:Math.max(target.lastAt,r.observedAt),subjects:[...new Set([...target.subjects,subject])]}:{id:groupId,key,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[]};
+ const next=target?withVote(target,subject,'present',r.observedAt,p):{id:groupId,key,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
  return {state:{groups:target?state.groups.map(g=>g===target?next:g):[...state.groups,next],receipts:[...recent,{subject,id:r.id,signature,at:now,groupId}]},groupId,replayed:false};
 }
-function confirm(state,groupId,input,actor,registry,now=Date.now()){
+function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPolicy){
+ policy(p);
  if(actor?.authenticated!==true||actor.botVerified!==true||!id(actor.subject)||input.confirmed!==true||!['present','absent'].includes(input.result)||!id(input.id))throw Error('Independent reviewed confirmation required');
  const g=state.groups.find(x=>x.id===groupId);if(!g)throw Error('Unknown sighting');
- const at=clock(input.observedAt,now);if(at<g.firstAt||now-at>15*60000||now-g.lastAt>15*60000||g.report.expiresAt!==null&&g.report.expiresAt<=now)throw Error('Sighting needs a new observation');
+ const at=clock(input.observedAt,now);if(at<g.firstAt||now-at>p.freshMs||now-g.lastAt>p.freshMs||g.report.expiresAt!==null&&g.report.expiresAt<=now)throw Error('Sighting needs a new observation');
  const expected=publicReport({...g.report,id:input.id,observedAt:at},registry,now);
  if(locationKey(input.location)!==locationKey(expected))throw Error('Confirm the same event, tile, revision and channel');
  const recent=state.receipts.filter(x=>now-x.at<86400000),subject=actor.subject,signature=JSON.stringify([groupId,input.result,at,locationKey(expected)]);
  const prior=recent.find(x=>x.subject===subject&&x.id===input.id);
  if(prior){if(prior.signature!==signature)throw Error('Conflicting replay');return state}
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Confirmation rate limit reached');
- const n={...g,lastAt:input.result==='present'?Math.max(g.lastAt,at):g.lastAt,subjects:g.subjects.filter(x=>x!==subject),absent:g.absent.filter(x=>x!==subject)};
- (input.result==='present'?n.subjects:n.absent).push(subject);
+ if(g.endedAt)throw Error('Hunt ended; report a new sighting instead');
+ const n=withVote(g,subject,input.result,at,p);
  return {groups:state.groups.map(x=>x===g?n:x),receipts:[...recent,{subject,id:input.id,signature,at:now,groupId}]};
 }
-function summary(g,now=Date.now()){
- const stale=now-g.lastAt>15*60000||g.report.expiresAt!==null&&g.report.expiresAt<=now;
- return {id:g.id,report:g.report,confirmations:g.subjects.length,notFound:g.absent.length,status:stale?'stale':g.absent.length?'conflicting-observations':g.subjects.length>=2?'independently-reported':'single-report'};
+function summary(g,now=Date.now(),p=defaultPolicy){
+ p=policy(p);
+ const recent=votes(g).filter(v=>v.at<=now&&now-v.at<=p.freshMs),present=recent.filter(v=>v.result==='present'),absent=recent.filter(v=>v.result==='absent'&&v.at>=g.lastAt);
+ const expired=g.report.expiresAt!==null&&g.report.expiresAt<=now,stale=now-g.lastAt>p.freshMs||expired;
+ return {id:g.id,report:g.report,firstAt:g.firstAt,lastAt:g.lastAt,endedAt:g.endedAt??null,confirmations:present.length,notFound:absent.length,goneThreshold:p.goneThreshold,status:g.endedAt?'inactive':stale?'stale':absent.length?'conflicting-observations':present.length>=p.presentThreshold?'independently-reported':'single-report'};
+}
+// Retain the most recent independently confirmed Alpha until another one is
+// independently confirmed. Other event types can have multiple concurrent slots.
+function huntSlots(groups,now=Date.now(),p=defaultPolicy){
+ const slots=new Map();
+ for(const g of groups){
+  const r=g.report,key=r.kind==='Alpha'?'Alpha':JSON.stringify([r.kind,r.region,r.areaId,r.floor,r.channel,r.label.toLowerCase()]);
+  const a=slots.get(key)||[];a.push(g);slots.set(key,a);
+ }
+ return [...slots].map(([slot,a])=>{
+  a.sort((x,y)=>y.firstAt-x.firstAt||y.id.localeCompare(x.id));
+  // A previously confirmed hunt remains a valid historical card after votes age.
+  const confirmed=a.filter(g=>g.everConfirmed===true||votes(g).filter(v=>v.result==='present').length>=p.presentThreshold||g.endedAt);
+  const current=confirmed[0]||a[0];
+  return {slot,current:summary(current,now,p),pending:a.filter(g=>g.firstAt>=current.firstAt&&g!==current).map(g=>summary(g,now,p)),historyCount:a.length-1};
+ });
 }
 // One source of truth for Callouts, Sightings and Rotating encounters.
 function rotationRows(rows,now=Date.now()){
@@ -75,5 +112,5 @@ function chatText(r,now=Date.now()){
  // Private crop coordinates are not globally comparable. Use human-readable area/floor.
  return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
 }
-return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText};
+return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots};
 });
