@@ -45,15 +45,15 @@ function encounterPanel(){
  const d=store(),active=d.encounters.find(x=>x.status==='active'),rows=d.reports.slice().reverse();
  let body='<p>Private battle review. Imported, reviewed catch events can suggest an outcome, but must be linked to the same encounter. Manual notes and IVs never qualify for competitive scoring. Unknown fields remain unknown; no live chat reading.</p>';
  body+=rows.slice(0,30).map(r=>'<div class="vrow"><span>'+esc(r.kind+' · '+r.label+' · '+r.region+' · '+r.area+' · '+(r.tile.floor||'floor unspecified')+' · tile '+(r.tile.col+1)+','+(r.tile.row+1))+'</span></div>').join('');
- const available=rows.filter(r=>!B.personalHunt(r,d.encounters,d.personalHunts||[])?.waitForNext&&!r.endedAt&&(r.expiresAt==null||r.expiresAt>Date.now()));
- if(!active&&available.length&&sp().length)body+=form('start',select('sightingId','Reviewed tile sighting',available.map(r=>[r.id,r.label+' · '+r.area]),available[0].id)+select('speciesId','Exact encountered species',[['','Choose species'],...sp().map(x=>[String(x.id),x.name])],'')+number('level','Observed level (optional)')+at()+note()+check('confirmed','I entered this specific encounter'),'Start reviewed encounter');
+ const available=rows.filter(r=>!B.personalHunt(r,d.encounters,d.personalHunts||[])?.waitForNext&&B.personalHunt(r,d.encounters,d.personalHunts||[])?.state!=='retry-cooldown'&&!r.endedAt&&(r.expiresAt==null||r.expiresAt>Date.now()));
+ if(!active&&available.length&&sp().length)body+=form('start',select('sightingId','Reviewed tile sighting',available.map(r=>[r.id,r.label+' · '+r.area]),available[0].id)+select('speciesId','Exact encountered species',[['','Choose species'],...sp().map(x=>[String(x.id),x.name])],'')+number('level','Observed level (optional)')+at()+note()+check('confirmed','I entered this specific encounter')+check('alphaTargetConfirmed','If this is an Alpha sighting, I verified the actual Alpha itself (not an accompanying swarm Pokémon)'),'Start reviewed encounter');
  if(active){
   body+='<h3>'+esc(speciesName(active.speciesId))+' — battle review</h3><p>'+active.moves.length+' distinct observed moves; not a complete moveset.</p>';
   if(moves().length)body+=form('move',select('moveId','Exact observed opponent move',[['','Choose move'],...moves().map(m=>[String(m.id),m.name])],'')+at()+note()+check('actorConfirmed','This move was used by this exact opponent')+check('confirmed','Confirmed actual move'),'Record move');
   if(d.reports.find(r=>r.id===active.sightingId)?.kind==='Alpha')body+=form('alpha-line',field('line','Exact visible timestamped Battle line','','text','maxlength="700" autocomplete="off" required')+field('character','Your character name (only needed for defeat line)','','text','maxlength="100" autocomplete="off"')+at('at','Reviewed actual date and time, including seconds')+check('confirmed','I verified this line belongs to this encounter and the displayed time matches my reviewed local date/time'),'Apply reviewed Alpha move or defeat')+'<small>Only the exact wild Alpha move or a matching character defeat is applied. Other battle text stays reference-only. The pasted line and character name are not saved.</small>';
   const hints=(V().drafts.appliedLogTrackerEventsV5||[]).map(e=>B.catchCandidate(e,active)).filter(Boolean);
   body+=hints.length?'<p>Matching reviewed catch event(s): '+hints.length+'. Verify the same encounter and actual end time.</p>':'';
-  body+=form('finish',select('outcome','Actual battle outcome',['caught','fainted','escaped','player-lost','other-ended'],'caught')+at()+note()+check('confirmed','I confirmed the actual battle ended and its outcome'),'Record battle end');
+  body+=form('finish',select('outcome','Actual battle outcome',['caught','fainted','escaped','player-lost','player-fled','other-ended'],'caught')+at()+note()+check('confirmed','I confirmed the actual battle ended and its outcome'),'Record battle end');
  }
  for(const x of d.encounters.filter(x=>x.status==='ended').slice(-10).reverse()){
   const missing=B.missing(x);body+='<h3>'+esc(speciesName(x.speciesId)+' · '+x.outcome)+'</h3><p>'+esc(missing.length?'Missing: '+missing.join(', '):'All requested individual fields reviewed')+'</p>';
@@ -73,8 +73,8 @@ function encounterPanel(){
 function personalStatus(r){
  const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);
  if(!q)return '';
- const labels={remaining:'Available — remaining opportunities confirmed',completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
- return '<small style="font-weight:600;'+(q.waitForNext?'color:var(--good,#5ed995)':'')+'">'+esc(labels[q.state])+'</small>';
+ const labels={'retry-available':'Retry available if the Alpha is still present','retry-cooldown':'Flee cooldown — wait before retrying','retry-check':'Check Alpha availability after fainting it',remaining:'Available — remaining opportunities confirmed',completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
+ return '<small style="font-weight:600;'+(q.waitForNext?'color:var(--good,#5ed995)':'')+'">'+esc(labels[q.state]||q.state)+(q.state==='retry-cooldown'&&q.retryAt?' · retry after '+esc(timeText(q.retryAt)):'')+'</small>';
 }
 function personalPanel(r){
  const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);if(!q)return '';
