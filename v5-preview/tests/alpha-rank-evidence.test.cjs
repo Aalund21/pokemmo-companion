@@ -36,3 +36,11 @@ test('cross-channel catches require reviewed shared scope and same actual encoun
  assert.equal(A.evaluate(event,entry,shared,battle,proof,now).eligible,false);
  assert.equal(A.evaluate(event,entry,{...shared,scopeVerified:false},battle,capture,now).eligible,false);
 });
+
+test('earlier reviewed closure and leaderboard deadlines remain strict even for continuing battles',()=>{
+ assert.equal(A.evaluate(event,entry,{...sighting,endedAt:5000,endVerified:true},encounter,proof,now).eligible,false);
+ assert.equal(A.evaluate(event,entry,{...sighting,endedAt:6000,endVerified:true},encounter,proof,now).eligible,true);
+ assert.equal(A.evaluate(event,entry,{...sighting,endedAt:6000},encounter,proof,now).eligible,false);
+ assert.equal(A.evaluate(event,entry,{...sighting,activeUntil:5000}, {...encounter,continuityVerified:true}, {...proof,continuityVerified:true},now).eligible,false);
+ assert.equal(A.evaluate({...event,end:5000},entry,sighting,encounter,proof,now).eligible,false);
+});
