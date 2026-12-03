@@ -334,7 +334,7 @@ function rematchReviewPanel(){
  let body='<p>Rematch observations and comparisons do not alter initial League wins, locks, timers or recovery rules. League stage identities are reference candidates; verify actual rematch opponents and order in game.</p>'+selectTarget+'<p>'+esc(c.unlocked?'Regional League completion confirmed':'Regional League completion not confirmed — comparison locked')+'</p>';
  if(c.target){
  const t=c.target,identity={trainerId:t.id,region:c.region},query=q(t);
- body+=V5TrainerVariantUI.render(identity,c.version,null,records,query);
+ body+=V5TrainerVariantUI.render(identity,c.version,null,records,query,t.kind);
  if(query){const z=V5TrainerVariants.rematchPreparation(query,records,t,c.region,c.version,c.unlocked);
  body+='<p>'+esc(z.status)+'</p>';
  if(z.battle){const species=v5Data('species')||[],moves=v5Data('moves')||[],owned=v5Data('owned')?.records||[];
@@ -477,6 +477,7 @@ function trainerVariantPanel(r,t,starter){
 function currentVariantIdentity(encoded){const decoded=JSON.parse(encoded);if(decoded.trainerId?.startsWith('gym:')||decoded.trainerId?.startsWith('league-rematch:')){const c=rematchReviewContext();if(!c.target||decoded.trainerId!==c.target.id||decoded.region!==c.region)throw Error('Rematch opponent changed; reopen review');return {trainerId:c.target.id,region:c.region}}const u=prefs(),r=rs.find(x=>x.id===u.id),t=r?.trainers.find(x=>x.id===u.prepTrainer);if(!t)throw Error('Select a trainer');const identity=trainerVariantIdentity(r,t);if(JSON.stringify(identity)!==encoded)throw Error('Trainer changed; reopen review');return identity}
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerVariant)return;e.preventDefault();try{
  const identity=currentVariantIdentity(e.target.dataset.identity),profile=state.current,f=formData(e.target),query=V5TrainerVariantUI.parse(f,identity);
+ if((identity.trainerId.startsWith('gym:')||identity.trainerId.startsWith('league-rematch:'))&&query.kind!==rematchReviewContext().target?.kind)throw Error('Select the matching rematch type');
  if(e.submitter?.value==='save'){V5TrainerVariantUI.append(localStorage,profile,{...query,team:V5TrainerVariantUI.roster(f),complete:f.complete===true,confirmed:f.confirmed===true,reward:f.reward===''||f.reward==null?null:Number(f.reward),bonus:f.bonus||null,evidence:String(f.evidence||'').trim()})}
  reviewedPrepSelections.delete(trainerVariantKey(identity));trainerVariantQueries.set(trainerVariantKey(identity),query);rerender();
  }catch(err){alert(err.message)}});
