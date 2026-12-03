@@ -69,6 +69,31 @@ function preparation(query,records,trainer,region,currentVersion,currentStarter)
  // Construct only the reviewed species and levels. No inherited moves, stats, abilities or reward.
  return {...z,battle:{id:trainer.id,name:trainer.name,team:z.team.map(x=>({...x})),teamVariants:[],listedReward:null,battleStage:"Reviewed "+c.kind,battleStageId:"observed:"+c.kind},context:c};
 }
-return {context,observation,resolve,key,fromRecording,preparation};
+/* Distinct rematch planning identities: gym activity IDs and League stage IDs.
+   Initial story stages, timers and attempt state are never modified. */
+function rematchTargets(region,activities,stages){
+ if(!regions.includes(region)||!Array.isArray(activities)||!Array.isArray(stages))throw Error("Invalid rematch references");
+ const gyms=activities.filter(a=>a.region===region&&typeof a.id==="string"&&a.id.startsWith("gym:"+region+":")&&a.eligible!==false&&!["gym:Unova:0","gym:Kanto:7"].includes(a.id)).map(a=>({id:a.id,name:a.name,kind:"gym-rematch"}));
+ const league=stages.filter(s=>s&&nonempty(s.id)&&nonempty(s.name)).map(s=>({id:"league-rematch:"+s.id,name:s.name,kind:"league-rematch"}));
+ const all=[...gyms,...league];if(new Set(all.map(x=>x.id)).size!==all.length)throw Error("Duplicate rematch target");
+ return all;
+}
+function rematchPreparation(query,records,target,region,currentVersion,unlocked){
+ const c=context(query);
+ if(!target||c.trainerId!==target.id||c.region!==region||c.kind!==target.kind||!["gym-rematch","league-rematch"].includes(c.kind))return {status:"target-mismatch",battle:null};
+ if(unlocked!==true)return {status:"league-not-confirmed",battle:null};
+ if(!nonempty(currentVersion)||c.gameVersion!==currentVersion)return {status:"version-mismatch",battle:null};
+ const z=resolve(c,records);
+ if(z.status!=="observed-match")return {...z,battle:null};
+ return {...z,battle:{id:target.id,name:target.name,team:z.team.map(x=>({...x})),teamVariants:[],listedReward:null,battleStage:"Reviewed "+c.kind},context:c};
+}
+function rematchLeaguePlan(targets,queries,records,region,currentVersion,unlocked){
+ if(!Array.isArray(targets)||!targets.length||targets.length>8||targets.some(t=>t.kind!=="league-rematch")||new Set(targets.map(t=>t.id)).size!==targets.length||!Array.isArray(queries))throw Error("Invalid rematch segment");
+ const rows=targets.map(t=>{const hits=queries.filter(q=>q.trainerId===t.id);return {target:t,...(hits.length===1?rematchPreparation(hits[0],records,t,region,currentVersion,unlocked):{status:hits.length?"ambiguous-context":"context-missing",battle:null})}});
+ const matched=rows.filter(x=>x.battle),scopes=new Set(matched.map(x=>JSON.stringify([x.context.gameVersion,x.context.partyMaxLevel,x.context.leagueTier,x.context.starter])));
+ const complete=matched.length===targets.length&&scopes.size===1;
+ return {rows,complete,status:scopes.size>1?"mixed-progression":complete?"ready":"incomplete",stages:complete?rows.map(x=>({id:x.target.id,name:x.target.name,trainer:x.battle})):[]};
+}
+return {context,observation,resolve,key,fromRecording,preparation,rematchTargets,rematchPreparation,rematchLeaguePlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TrainerVariants;
