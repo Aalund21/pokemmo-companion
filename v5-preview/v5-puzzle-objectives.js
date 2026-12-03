@@ -102,6 +102,43 @@ function acquisitionApproaches(route,destination,context){
  };
  return {status:'reference-only',outbound:list(route.id,destination.id),returning:list(destination.id,route.id),routable:false};
 }
+// Bounded analysis of candidate outbound chains, not a global reachability proof.
+// In particular a missing ability on the RETURN leg is not a prerequisite
+// for obtaining that same ability on the outbound leg.
+function dependencyReview(route,ability,context,initialApproaches=null){
+ const refs=Array.isArray(context?.hmEntries)?context.hmEntries:[],rows=[],memo=new Map(),maxNodes=12,maxDepth=4;
+ let truncated=false;
+ function visit(name,ancestors,depth,provided){
+  const key=clean(name);
+  if(ancestors.some(x=>clean(x)===key))return {ability:name,status:'candidate-cycle',cycle:[...ancestors,name],options:[]};
+  if(depth>=maxDepth||rows.length>=maxNodes){truncated=true;return {ability:name,status:'review-limit',options:[]};}
+  const matches=refs.filter(x=>x.region===route.region&&clean(x.ability)===key),ref=matches.length===1?matches[0]:null,area=acquisitionArea(route.region,ref?.location,context?.routes);
+  const node={ability:name,area:area?.name??null,status:'acquisition-unresolved',options:[]};rows.push(node);
+  if(!area)return node;
+  if(!memo.has(area.id))memo.set(area.id,provided||acquisitionApproaches(route,area,context));
+  const q=memo.get(area.id);
+  if(q?.status==='same-area-reference'){node.status='internal-path-unresolved';return node}
+  if(!q?.outbound.length){node.status='no-source-chain';return node}
+  node.status='candidate-approaches';
+  for(const option of q.outbound){
+   const missing=option.missing,unique=[...new Map((missing||[]).map(x=>[clean(x),x])).values()];
+   const children=unique.map(x=>visit(x,[...ancestors,name],depth+1,null));
+   const cyclic=children.some(x=>x.status==='candidate-cycle'||x.options?.some(y=>y.candidateCycle));
+   node.options.push({mode:option.mode,missing,unknownRequirements:option.unknownRequirements,candidateCycle:cyclic,dependencies:children,fieldClear:missing!==null&&missing.length===0&&!option.unknownRequirements});
+  }
+  return node;
+ }
+ const root=visit(ability,[],0,initialApproaches);
+ return {root,reviewedNodes:rows.length,truncated,routable:false};
+}
+function dependencyHTML(review){
+ if(!review)return '';
+ const render=(node,depth=0)=>{
+  const status=node.status==='candidate-cycle'?'Circular prerequisite on this candidate chain: '+node.cycle.join(' → '):node.status==='acquisition-unresolved'?'Acquisition reference unresolved':node.status==='no-source-chain'?'No outbound source chain established':node.status==='internal-path-unresolved'?'Internal acquisition path unverified':node.status==='review-limit'?'Further dependency review needed':'Candidate acquisition approaches';
+  return '<li><b>'+esc(node.ability)+'</b> · '+esc(status)+(node.area?' · '+esc(node.area):'')+(node.options.length?'<ul>'+node.options.map(o=>'<li>'+esc(o.mode==='field-filtered-reference'?'Field-filtered approach':'Unrestricted approach')+(o.fieldClear?' · No missing listed field requirements':o.missing?.length?' · Requires before acquisition: '+esc(o.missing.join(', ')):' · Requirements not fully evaluated')+(o.candidateCycle?' · Candidate dependency cycle':'')+(o.dependencies.length?'<ul>'+o.dependencies.map(x=>render(x,depth+1)).join('')+'</ul>':'')+'</li>').join('')+'</ul>':'')+'</li>';
+ };
+ return '<details><summary>Review prerequisite dependencies</summary><p>Each candidate starts at the objective area. A circular candidate does not prove every approach is blocked. No ability is granted by this analysis.</p><ul>'+render(review.root)+'</ul>'+(review.truncated?'<p>Review limit reached; additional dependencies remain unresolved.</p>':'')+'</details>';
+}
 function accessFor(route,target,context){
  const tools=context?.tools;
  if(typeof tools?.requirementStatus!=='function')return null;
@@ -110,12 +147,13 @@ function accessFor(route,target,context){
  const snapshot=context.snapshot??null,available=snapshot===null?null:snapshot.byRegion?.[route.region]||[];
  const access=tools.requirementStatus(entries[0],available);
  const refs=Array.isArray(context.hmEntries)?context.hmEntries:[];
- const approaches=new Map();
+ const approaches=new Map(),dependencies=new Map();
  const guidance=ability=>{
   const k=clean(ability),matches=refs.filter(x=>x.region===route.region&&clean(x.ability)===k),actual=snapshot?.status?.filter(x=>x.region===route.region&&clean(x.ability)===k)||[],ref=matches.length===1?matches[0]:null;
   const area=acquisitionArea(route.region,ref?.location,context.routes);
   if(area&&!approaches.has(area.id)&&approaches.size<6)approaches.set(area.id,acquisitionApproaches(route,area,context));
-  return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[],acquisitionArea:area,approaches:area?approaches.get(area.id)||null:null};
+  if(area&&approaches.has(area.id)&&!dependencies.has(k)&&dependencies.size<6)dependencies.set(k,dependencyReview(route,ability,context,approaches.get(area.id)));
+  return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[],acquisitionArea:area,approaches:area?approaches.get(area.id)||null:null,dependencies:dependencies.get(k)||null};
  };
  return {...access,guidance:access.status==='Listed field access missing'?access.missing.map(option=>option.map(guidance)):[],routable:false};
 }
@@ -128,7 +166,7 @@ function approachesHTML(q){
 function accessHTML(q){
  if(!q)return '';
  const explanation=q.status==='Listed field access met'?'Listed field requirements met; exact path and other story gates are not verified.':q.status==='Listed field access missing'?'Listed requirements not yet met in the current regional access records.':q.status==='Not evaluated'?'Regional field access evaluation is disabled.':'Requirements unresolved; verify the actual conditions.';
- return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'') +approachesHTML(x.approaches)+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
+ return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'') +approachesHTML(x.approaches)+dependencyHTML(x.dependencies)+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
 }
 function plan(route,id,checks={},context=null){
  const ref=R.reference(route?.id),target=choices(route).find(x=>x.id===id);
@@ -149,5 +187,5 @@ function render(route,selected='',checks={},context=null){
  const q=plan(route,selected,checks,context);
  return '<details '+(q?'open':'')+'><summary>Choose puzzle objective</summary><p>Choose an item, battle or connection. This selects reference guidance only, not a live route or completion.</p><form data-puzzle-objective="1"><input type="hidden" name="area" value="'+esc(route.id)+'"><label>Target<select name="objective"><option value="">General area reference</option>'+['item','trainer','connection'].map(k=>'<optgroup label="'+esc(k==='item'?'Items':k==='trainer'?'Battles':'Connections')+'">'+rows.filter(x=>x.kind===k).map(x=>'<option value="'+esc(x.id)+'" '+(q?.target.id===x.id?'selected':'')+'>'+esc(x.name+(x.floor?' · '+x.floor:''))+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Show objective</button></form>'+(q?'<h4>'+esc(q.target.name)+'</h4><p>'+esc([q.target.floor,q.target.location,q.target.requires===null?'Requirements unknown':q.target.requires.length?'Listed requirements: '+q.target.requires.join(', '):'No requirements listed'].filter(Boolean).join(' · '))+'</p>'+(q.target.choiceGroup?'<p>Alternative reward; check your previous choice. Do not assume both rewards are obtainable.</p>':'')+(q.targetStatus==='recorded-complete'?'<p>Objective already marked complete in this character’s records. Reference retained for revisits.</p>':q.targetStatus==='previously-collected-repeatable'?'<p>Previously collected; current repeat availability is unknown.</p>':q.targetStatus==='alternative-recorded'?'<p>Another reward in this choice group is already recorded. Review the choice before attempting this target.</p>':q.targetStatus==='conflicting-choice'?'<p>Conflicting reward choices recorded. Resolve the existing collection records before planning.</p>':'')+(q.details.length?'<ol>'+q.details.map(s=>'<li>'+esc(s.instruction)+(s.recordedAcquisition?'<small> · Acquisition recorded; confirm current possession or access. Walking and door access are not inferred.</small>':'')+'</li>').join('')+'</ol>':'') +accessHTML(q.access)+'<p>'+esc(q.limit)+'</p><small>Exact tile path not verified.</small>':'')+'</details>';
 }
-return {choices,plan,render,progress,accessFor,acquisitionArea,acquisitionApproaches};
+return {choices,plan,render,progress,accessFor,acquisitionArea,acquisitionApproaches,dependencyReview};
 });
