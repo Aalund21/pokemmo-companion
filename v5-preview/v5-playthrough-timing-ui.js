@@ -9,7 +9,7 @@ const splits=()=>V().drafts.playthroughSplitsV5??=[];
 function splitPanel(){
  const run=active();if(!run)return '';
  const rows=T.runSplits(splits(),run),last=rows.at(-1),now=Date.now(),open=sessions().at(-1)?.logoutAt===null;
- const routeId=sub==='Route library'?V().ui.routeLibraryV5?.id:V().drafts.challengeV5?.areaId;
+ const routeId=sub==='Route library'?V().ui.routeLibraryV5?.id:V().drafts.challengeV5?.area;
  const routes=typeof V5Routes!=='undefined'?V5Routes:[];
  const opts=routes.map(r=>[r.id,r.region+' — '+r.name]);
  const area=routes.find(r=>r.id===routeId);
