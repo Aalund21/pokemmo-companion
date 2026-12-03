@@ -110,3 +110,29 @@ test('unknown field requirements are not promoted into filtered acquisition chai
  assert.equal(P.acquisitionApproaches(start,{id:'goal',region:'Hoenn'},{...ctx,snapshot:null}).outbound[0].missing,null);
  assert.equal(P.acquisitionApproaches(start,{id:'goal',region:'Hoenn'},{...ctx,routes:[start,goal,goal]}),null);
 });
+
+test('self-requiring acquisition candidate is flagged without declaring every approach impossible',()=>{
+ const start={id:'s',name:'Start',region:'Hoenn',connections:[{name:'Goal',requires:['Dive']},{name:'Middle',requires:[]}]},middle={id:'m',name:'Middle',region:'Hoenn',connections:[{name:'Goal',requires:[]}]},goal={id:'g',name:'Goal',region:'Hoenn',connections:[]};
+ const ctx={tools:Tools,routes:[start,middle,goal],snapshot:{byRegion:{Hoenn:[]}},hmEntries:[{region:'Hoenn',ability:'Dive',location:'Goal'}]};
+ const q=P.dependencyReview(start,'Dive',ctx);
+ assert.equal(q.root.options.length,2);assert.equal(q.root.options[0].fieldClear,true);
+ assert.equal(q.root.options[1].candidateCycle,true);assert.equal(q.root.options[1].dependencies[0].cycle.join(','),'Dive,Dive');assert.equal(q.routable,false);
+});
+test('indirect dependencies flag candidate cycles, return-only access never becomes an acquisition dependency',()=>{
+ const area=(id,name,connections)=>({id,name,region:'Hoenn',connections});
+ const start=area('s','Start',[{name:'Dive Town',requires:['Surf']},{name:'Surf Town',requires:['Dive']}]),d=area('d','Dive Town',[{name:'Start',requires:['Dive']}]),s=area('b','Surf Town',[]);
+ const ctx={tools:Tools,routes:[start,d,s],snapshot:{byRegion:{Hoenn:[]}},hmEntries:[{region:'Hoenn',ability:'Dive',location:'Dive Town'},{region:'Hoenn',ability:'Surf',location:'Surf Town'}]};
+ const q=P.dependencyReview(start,'Dive',ctx);
+ assert.equal(q.root.options[0].dependencies[0].ability,'Surf');
+ assert.equal(q.root.options[0].dependencies[0].options[0].dependencies[0].cycle.join(','),'Dive,Surf,Dive');
+ const clear=P.dependencyReview(start,'Dive',{...ctx,snapshot:{byRegion:{Hoenn:['Surf']}}});
+ assert.equal(clear.root.options[0].fieldClear,true);assert.equal(clear.root.options[0].dependencies.length,0);
+});
+test('dependency search is bounded and missing acquisition references stay unresolved',()=>{
+ const start={id:'s',name:'Start',region:'Hoenn',connections:[]},ctx={tools:Tools,routes:[start],snapshot:{byRegion:{Hoenn:[]}},hmEntries:[]};
+ assert.equal(P.dependencyReview(start,'Unknown',ctx).root.status,'acquisition-unresolved');
+ const names=Array.from({length:8},(_,i)=>'Ability'+i),dest=names.map((n,i)=>({id:'d'+i,name:'Town'+i,region:'Hoenn',connections:[]}));
+ const origin={...start,connections:dest.map((d,i)=>({name:d.name,requires:[names[(i+1)%names.length]]}))};
+ const q=P.dependencyReview(origin,names[0],{...ctx,routes:[origin,...dest],hmEntries:names.map((n,i)=>({region:'Hoenn',ability:n,location:dest[i].name}))});
+ assert.equal(q.truncated,true);assert.equal(q.reviewedNodes,4);
+});
