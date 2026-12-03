@@ -50,3 +50,18 @@ test('explicit player fleeing waits two minutes but ambiguous escape and ordinar
  assert.equal(B.personalHunt(hunt,finish('fainted'),[],now).state,'retry-check');
  assert.equal(B.personalHunt({...hunt,kind:'Swarm'},rows,[],now).state,'check-remaining');
 });
+
+test('a battle already recorded before expiry is not automatically ended by sighting closure',()=>{
+ const hunt={...r,kind:'Alpha',label:'Crobat',expiresAt:5000},species=[{id:169,name:'Crobat'}],input={id:'late',at:2000,speciesId:169,confirmed:true,alphaTargetConfirmed:true,evidence:'Reviewed Alpha'};
+ const rows=B.start([],hunt,input,species,now);
+ assert.equal(B.personalHunt(hunt,rows,[],4999).state,'in-battle');
+ assert.equal(B.personalHunt(hunt,rows,[],5000).state,'in-battle-after-end');
+ assert.equal(B.encounterWindow(hunt,rows[0],now).state,'battle-open-after-sighting-end');
+ assert.throws(()=>B.start([],hunt,{...input,at:5000},species,now));
+ const caught=B.finish(rows,'late',{at:6000,outcome:'caught',confirmed:true,evidence:'Reviewed actual capture'},now);
+ assert.equal(B.encounterWindow(hunt,caught[0],now).state,'finished-after-sighting-end');
+ assert.equal(B.personalHunt(hunt,caught,[],now).state,'completed');
+ assert.equal(B.encounterWindow(hunt,caught[0],now).rankStatus,'not-verified');
+ const lost=B.finish(rows,'late',{at:6000,outcome:'player-lost',confirmed:true,evidence:'Reviewed loss'},now);
+ assert.equal(B.personalHunt(hunt,lost,[],now).state,'hunt-ended');
+});
