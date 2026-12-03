@@ -1,0 +1,34 @@
+/* Reviewed progression handoff for the currently selected character. */
+(function(){
+'use strict';
+const A=V5StoryEvidence,C=V5Challenge,R=V5RouteTools;
+const history=()=>V().drafts.storyEvidenceV5??=[];
+const run=()=>V().drafts.challengeV5?.run;
+function route(){const id=sub==='Route library'?V().ui.routeLibraryV5?.id:V().drafts.challengeV5?.area;return V5Routes.find(r=>r.id===id)}
+function collection(r){const species=v5Data('species')||[],assign=V5Locations.encounterAssignments(V5Routes,species,V().drafts.areaEncounterLinksV5||[]);return V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},R,assign)}
+function access(){const f=V().drafts.atlasRegionalAccessV5;return f?.enabled?V5TilePath.regionalAccess(f.records||[],p().checks||{},f.flyMaps||[]):null}
+function panel(){
+ const r=route(),active=run();if(!active||!r)return '';
+ try{
+ const q=A.readiness(history(),active,r,collection(r),p().dex||{},R,C,access());
+ const o=C.areaObjectives(A.reviewedRun(history(),active),r,A.checks(history(),active),R,access());
+ const options=o.rows.filter(x=>['trainers','items','story'].includes(x.kind)&&!['done','repeatable','alternative-excluded','identity-review','choice-conflict'].includes(x.state)).map(x=>[x.key,x.kind+' · '+x.name]);
+ const form=options.length?'<form data-v5-story-evidence="1">'+select('objective','Actual completed objective',[['','Choose exact objective'],...options],'')+select('outcome','Observed result',[['','Choose result'],['victory','Won required story trainer battle'],['item','Actually collected the item'],['story','Completed required NPC/story action']],'')+field('at','Actual completion time',dt(Date.now()),'datetime-local','step="1" required')+field('evidence','Short non-private observation or reviewed evidence','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="confirmed"> I verified the exact area, identity, actual outcome and time during this challenge run.</label><button type="submit">Record completed action</button></form>':'<p>No additional resolved listed actions to record here.</p>';
+ return card('Reviewed story progression — '+esc(r.name),'<p><b>'+esc(q.status)+'</b></p><p>'+q.summary.done+'/'+q.summary.total+' listed run requirements complete · '+q.summary.remaining+' pending · '+q.summary.deferred+' deferred · '+q.summary.exceptions+' exceptions.</p><small>Battle starts, losses, rematches and conversations alone do not complete story objectives. NPC dialogue must establish the actual required action. This review does not certify complete NPC coverage, unlock exits or establish competitive eligibility.</small>'+q.pending.slice(0,40).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.state)+'</small></div>').join('')+(q.pending.length>40?'<p>Additional pending requirements: '+(q.pending.length-40)+'</p>':'')+form+'<details><summary>Recent evidence for this run and area</summary>'+A.rows(history(),active).filter(x=>x.areaId===r.id).slice(-20).reverse().map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.kind+' · '+timeText(x.at))+'</small></div>').join('')+'</details>');
+ }catch(err){return card('Reviewed story progression','<p>'+esc(err.message)+'</p>')}
+}
+for(const name of ['Playthrough','Route library']){const prev=renderers[name];if(typeof prev==='function')renderers[name]=()=>prev()+panel()}
+document.addEventListener('submit',e=>{
+ if(e.target.dataset.v5StoryEvidence!=='1')return;e.preventDefault();try{
+ const f=formData(e.target),r=route(),active=run(),now=Date.now();
+ if(!r||!active)throw Error('Choose exact area and active run');
+ const input={...f,kind:{victory:'trainer-victory',item:'item-collected',story:'story-action'}[f.outcome],result:f.outcome==='victory'?'victory':null,stage:f.outcome==='victory'?'story':null,actionCompleted:['item','story'].includes(f.outcome)};
+ const old=history(),next=A.record(old,active,r,R,C,input,now);if(next===old)return alert('Already recorded');
+ // Update the existing character-wide checklist only after the exact run-scoped evidence passes validation.
+ let nextRun=active,nextChecks=V().routeChecksV5||{};
+ if(input.kind==='story-action')nextRun=C.reviewStory(active,r,{key:input.objective,at:input.at,confirmed:true,evidence:input.evidence},now);
+ else {const hit=R.checkpoint([r],input.objective);nextChecks=R.setCompletion(r,hit.kind,hit.entry.id,nextChecks,true)}
+ V().drafts.storyEvidenceV5=next;V().drafts.challengeV5.run=nextRun;V().routeChecksV5=nextChecks;save();rerender();
+ }catch(err){alert(err.message)}
+});
+})();
