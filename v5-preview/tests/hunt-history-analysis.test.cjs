@@ -44,3 +44,27 @@ test('timing analysis separates rule versions and scope and never treats sightin
  assert.equal(A.timingSummary(h,{...q,scope:'channel-specific',channel:4},now).sampleSize,1);
  assert.throws(()=>A.timingSummary(h,{...q,scope:'channel-specific'},now));
 });
+
+test('reviewed early closure makes history available immediately without extending the original window',()=>{
+ const closed=record(1,{activeUntil:now+5000,endedAt:now-1,endVerified:true});
+ const h=A.canonicalHistory([closed],registry,now);
+ assert.equal(h.rows.length,1);
+ assert.equal(h.rows[0].activeUntil,now-1);
+ assert.equal(h.rows[0].reportedActiveUntil,now+5000);
+ assert.equal(h.rows[0].endedAt,now-1);
+ assert.equal(A.historicalLocations(h,{},now).totalReviewedOccurrences,1);
+ const late=record(2,{endedAt:now-1,endVerified:true});
+ assert.equal(A.canonicalHistory([late],registry,now).rows[0].activeUntil,late.activeUntil);
+});
+test('unverified, impossible and conflicting closure claims do not silently enter history',()=>{
+ const closed=record(1,{endedAt:now-100,endVerified:true});
+ for(const patch of [{endVerified:false},{endedAt:now+1},{endedAt:closed.firstSeenAt},{endedAt:'invalid'}]){
+  assert.equal(A.canonicalHistory([{...closed,...patch}],registry,now).rows.length,0);
+ }
+ const alias={...closed,id:'alias',endedAt:now-200};
+ const h=A.canonicalHistory([closed,alias],registry,now);
+ assert.equal(h.rows.length,0);assert.equal(h.conflicts,1);
+ const active=record(3,{activeUntil:now+1});
+ assert.equal(A.canonicalHistory([active],registry,now).rows.length,0);
+ assert.equal(A.canonicalHistory([{...active,endedAt:now,endVerified:true}],registry,now).rows.length,1);
+});
