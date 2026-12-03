@@ -43,3 +43,30 @@ test('client rejects malformed metadata and unexpected ciphertext',async()=>{
  }
  client.disconnect();await assert.rejects(client.snapshotStatus(),e=>e.code==='UNAUTHORIZED');
 });
+
+test('matching session preflight uses only metadata and cannot authorize upload',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'companion-preflight-'));fs.chmodSync(dir,0o700);
+ const s=openSync(path.join(dir,'test.db'),{clock:()=>1234}),server=createSyncHttp(s);
+ const p={format:'pokemmo-v5-profile',version:1,trainer:'Synthetic',createdAt:'2026-01-01T00:00:00Z',profile:{checks:{},dex:{},custom:[]},official:{}},pass='synthetic test passphrase';
+ try{
+  const root=s.provision('A');
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+  const origin='http://127.0.0.1:'+server.address().port,calls=[];
+  const c=localClient(origin,{token:root.token,fetcher:(url,opts)=>{calls.push(new URL(url).pathname);return fetch(url,opts)}});
+  assert.deepEqual(await c.checkReviewedSnapshot(p),{state:'full-review-required',reason:'no-matching-review'});assert.equal(calls.length,0);
+  const initial=await c.review(p,pass);await c.upload(p,pass,initial,true);
+  const matched=await c.review(p,pass);assert.equal(matched.plan,'matching');
+  calls.length=0;
+  const result=await c.checkReviewedSnapshot(p);
+  assert.deepEqual(result,{state:'matching-at-check',version:1});
+  assert.deepEqual(calls,['/v1/snapshot/status']);
+  await assert.rejects(c.upload(p,pass,result,true),{code:'INVALID'});
+  const changed={...p,profile:{...p.profile,checks:{new:true}}};calls.length=0;
+  assert.deepEqual(await c.checkReviewedSnapshot(changed),{state:'full-review-required',reason:'local-changed'});
+  assert.equal(calls.length,0);
+  s.write(root.token,1,null);
+  assert.deepEqual(await c.checkReviewedSnapshot(p),{state:'full-review-required',reason:'remote-changed',version:2});
+  assert.deepEqual(await c.checkReviewedSnapshot(p),{state:'full-review-required',reason:'no-matching-review'});
+  c.disconnect();await assert.rejects(c.checkReviewedSnapshot(p),{code:'UNAUTHORIZED'});
+ }finally{await new Promise(resolve=>server.close(resolve));s.close();fs.rmSync(dir,{recursive:true,force:true})}
+});
