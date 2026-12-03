@@ -27,3 +27,12 @@ test('reused proof and second credit for same member and sighting are rejected',
  assert.equal(A.evaluate({...event,nature:'Jolly'},entry,sighting,encounter,{...proof,nature:'Jolly'},now).eligible,false);
  assert.equal(A.evaluate({...event,nature:'Jolly'},entry,sighting,encounter,{...proof,nature:'Jolly',natureVerified:true},now).eligible,true);
 });
+
+test('cross-channel catches require reviewed shared scope and same actual encounter channel',()=>{
+ const other={...location,channel:5},capture={...proof,location:other},battle={...encounter,location:other};
+ assert.equal(A.evaluate(event,entry,sighting,battle,capture,now).eligible,false);
+ const shared={...sighting,scope:'shared',scopeVerified:true,scopeVersion:'scope-v1'};
+ assert.equal(A.evaluate(event,entry,shared,battle,capture,now).eligible,true);
+ assert.equal(A.evaluate(event,entry,shared,battle,proof,now).eligible,false);
+ assert.equal(A.evaluate(event,entry,{...shared,scopeVerified:false},battle,capture,now).eligible,false);
+});
