@@ -66,7 +66,28 @@ function encounterPanel(){
  }
  return card('Encounter review and missing details',body);
 }
-const prev=renderers['Community callouts'];renderers['Community callouts']=()=>prev()+tilePanel()+encounterPanel();
+function rotationPanel(){
+ const all=A.rotationRows(store().reports),rows=all.filter(x=>!['ended','expired','stale'].includes(x.status));
+ return card('Recent tile callouts','<p>Local sightings feed this list automatically. Unknown expiry is not a confirmed active spawn. Each player decides whether to copy, paste and send the callout manually.</p>'+rows.map(({report:r,status})=>{
+ let message='';try{message=A.chatText(r)}catch{}
+ return '<div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+(r.tile.floor?' · '+r.tile.floor:'')+' · CH '+(r.channel??'unknown'))+'</small><small>'+esc(status+' · '+timeText(r.observedAt))+'</small>'+(message?'<textarea readonly rows="2" aria-label="Manual chat callout">'+esc(message)+'</textarea>':'')+'</div>'+(message?'<button type="button" data-tile-chat-copy="'+esc(r.id)+'">Copy for in-game chat</button>':'')+'<button type="button" data-tile-end="'+esc(r.id)+'">Mark sighting ended</button></div>';
+ }).join('')+(rows.length?'':'<p>No recent local tile reports.</p>')+'<p>'+ (all.length-rows.length)+' older, expired or ended reports retained in history.</p>'+btn('go','Open community callouts','World|Community callouts')+'<p role="status" id="v5-tile-copy-status"></p>');
+}
+const prev=renderers['Community callouts'];renderers['Community callouts']=()=>prev()+tilePanel()+rotationPanel()+encounterPanel();
+for(const name of ['Rotating encounters','Sightings','Reviewed events']){
+ const old=renderers[name];if(typeof old==='function')renderers[name]=()=>rotationPanel()+old();
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-tile-chat-copy],[data-tile-end]');if(!b)return;
+ const d=store(),r=d.reports.find(x=>x.id===(b.dataset.tileChatCopy??b.dataset.tileEnd));if(!r)return;
+ try{
+  if(b.dataset.tileChatCopy!==undefined){
+   const message=A.chatText(r);if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable; select the displayed text and copy manually');
+   const who=state.current;await navigator.clipboard.writeText(message);
+   if(who===state.current){const status=document.getElementById('v5-tile-copy-status');if(status)status.textContent='Copied. Paste and send manually in PokeMMO if desired.'}
+  }else if(confirm('Confirm this sighting has ended?')){d.reports=d.reports.map(x=>x===r?{...x,endedAt:Date.now()}:x);save();rerender()}
+ }catch(err){alert(err.message)}
+});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-tile-load],[data-tile-pick]');if(!b||sub!=='Community callouts')return;
  try{if(b.dataset.tileLoad){load();return}const m=selected();if(!m)throw Error('Reload current map');const [col,row]=b.dataset.tilePick.split(',').map(Number);T.validate(m.tileGrid);if(col<0||row<0||col>=m.tileGrid.cols||row>=m.tileGrid.rows)throw Error('Tile outside map');prefs().point={col,row,revision:m.tileGrid.revision};save();rerender()}catch(err){alert(err.message)}
