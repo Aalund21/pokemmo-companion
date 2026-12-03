@@ -49,10 +49,41 @@ function move(rows,id,input,moves,now=Date.now()){
   return {...x,moves:[...x.moves,{id:input.moveId,at,source:'reviewed-opponent-move'}]};
  });
 }
+// Battle-only observations. An incomplete transcript cannot establish an
+// absolute stage. A reviewed snapshot is exact only at its observation time.
+const stageKeys=['atk','def','spa','spd','spe','acc','eva'];
+function battleObservation(rows,id,input,now=Date.now()){
+ return update(rows,id,x=>{
+  const at=time(input.at,now);
+  if(x.status!=='active'||x.alphaTarget!==true||at<x.startedAt||input.confirmed!==true||input.actorConfirmed!==true||!text(input.evidence))throw Error('Confirm observation of this exact active Alpha');
+  const old=x.battleObservations||[];
+  let event={kind:input.kind,at,source:'reviewed-alpha-battle'};
+  if(input.kind==='stat-change'){
+   if(!Array.isArray(input.stats)||!input.stats.length||input.stats.length>stageKeys.length||new Set(input.stats).size!==input.stats.length||input.stats.some(k=>!stageKeys.includes(k))||!fieldInt(input.delta,-3,3)||input.delta===0)throw Error('Invalid observed stat-stage change');
+   event={...event,stats:stageKeys.filter(k=>input.stats.includes(k)),delta:input.delta};
+  }else if(input.kind==='stage-snapshot'){
+   if(!input.stages||!Object.keys(input.stages).length||Object.entries(input.stages).some(([k,v])=>!stageKeys.includes(k)||!fieldInt(v,-6,6)))throw Error('Only explicitly visible stages between -6 and +6 can be reviewed');
+   event={...event,stages:Object.fromEntries(stageKeys.filter(k=>Object.hasOwn(input.stages,k)).map(k=>[k,input.stages[k]]))};
+  }else if(!['alpha-wild-might','capture-break-free'].includes(input.kind))throw Error('Unknown Alpha battle observation');
+  // Identical text at the same displayed second is conservatively deduplicated.
+  if(old.some(v=>JSON.stringify(v)===JSON.stringify(event)))return x;
+  if(old.length>=300)throw Error('Battle observation limit reached');
+  if(old.some(v=>v.at===at&&v.kind==='stage-snapshot'&&event.kind==='stage-snapshot'&&Object.keys(v.stages).some(k=>Object.hasOwn(event.stages,k)&&v.stages[k]!==event.stages[k])))throw Error('Conflicting stage snapshots');
+  return {...x,battleObservations:[...old,event].sort((a,b)=>a.at-b.at)};
+ });
+}
+function battleSummary(x){
+ const rows=x.battleObservations||[],reportedChanges=Object.fromEntries(stageKeys.map(k=>[k,0])),lastObserved={};
+ for(const q of rows){
+  if(q.kind==='stat-change')for(const k of q.stats){reportedChanges[k]+=q.delta;if(lastObserved[k]&&q.at>=lastObserved[k].at)lastObserved[k]={...lastObserved[k],subsequentChange:true};}
+  if(q.kind==='stage-snapshot')for(const [k,v] of Object.entries(q.stages))lastObserved[k]={value:v,at:q.at,subsequentChange:rows.some(t=>t.kind==='stat-change'&&t.at>=q.at&&t.stats.includes(k))};
+ }
+ return {reportedChanges,lastObserved,failedCaptureMessages:rows.filter(q=>q.kind==='capture-break-free').length,wildMightMessages:rows.filter(q=>q.kind==='alpha-wild-might').length,observations:rows.length,currentStagesKnown:false,notice:'Observed messages may be incomplete. Net reported changes are not absolute stages or IVs.'};
+}
 function finish(rows,id,input,now=Date.now()){
  return update(rows,id,x=>{
   const at=time(input.at,now);
-  if(x.status!=='active'||input.confirmed!==true||!text(input.evidence)||!['caught','fainted','escaped','player-lost','player-fled','other-ended'].includes(input.outcome)||at<x.startedAt||x.moves.some(m=>m.at>at))throw Error('Confirm actual battle ending and outcome');
+  if(x.status!=='active'||input.confirmed!==true||!text(input.evidence)||!['caught','fainted','escaped','player-lost','player-fled','other-ended'].includes(input.outcome)||at<x.startedAt||x.moves.some(m=>m.at>at)||(x.battleObservations||[]).some(m=>m.at>at))throw Error('Confirm actual battle ending and outcome');
   return {...x,status:'ended',endedAt:at,outcome:input.outcome};
  });
 }
@@ -110,5 +141,5 @@ function reviewPersonalHunt(records,sighting,encounters,input,now=Date.now()){
  if(!old&&records.length>=1000)throw Error('Personal hunt history limit reached');
  return [...records.filter(x=>x.sightingId!==sighting.id),{sightingId:sighting.id,result:input.result,at,source:'personal-unranked-review'}];
 }
-return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation,personalHunt,reviewPersonalHunt,alphaRuleSource};
+return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation,personalHunt,reviewPersonalHunt,alphaRuleSource,battleObservation,battleSummary,stageKeys};
 });
