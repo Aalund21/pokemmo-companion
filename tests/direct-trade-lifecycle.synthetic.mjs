@@ -41,6 +41,7 @@ function runLifecycleTests(factory){
  ["visible active only",()=>v(a,{...c,ownershipCurrent:true})&&!v(pending,{...c,ownershipCurrent:true})],
  ["visibility expires",()=>!v(a,{...c,now:expiresAt,ownershipCurrent:true})],
  ["visibility revocation",()=>!v(a,{...c,sellerConsent:false,ownershipCurrent:true})],
+ ["impossible calendar expiry",()=>!t({...l,expiresAt:"2027-02-30T12:00:00Z"},{type:"activate",expectedRevision:0},c).ok],
  ["immutable input",()=>l.status==="draft"&&l.revision===0&&a.status==="active"]
  ];
  for(const [n,f] of tests)if(!f())throw Error(n);return tests.length;
