@@ -39,7 +39,7 @@ export function createInventoryWealth(){
        const amount=quote?BigInt(quote.unitPrice)*BigInt(quantity):null;
        if(amount===null)missing++;else{known+=amount;priced++;}
        const status=policy.protectedIds.includes(id)?"protected":policy.reservedIds.includes(id)?"reserved":a.tradeable!==true?"tradeability-unconfirmed":"eligible";
-       return {id,status,quantity,unitPrice:quote?.unitPrice??null,total:str(amount),basis:quote?.basis??null,observedAt:quote?.observedAt??null,attributes:pokemon?a.attributes:null,itemKey:pokemon?null:a.itemKey};
+       return {id,status,quantity,unitPrice:quote?.unitPrice??null,total:str(amount),basis:quote?.basis??null,observedAt:quote?.observedAt??null,quoteProvenance:quote?JSON.stringify([quote.basis,quote.observedAt,quote.unitPrice,quote.fingerprint,quote.provenanceFingerprint??null,quote.method??null,quote.sampleCount??null]):null,attributes:pokemon?a.attributes:null,itemKey:pokemon?null:a.itemKey};
      });
      total+=known;unknown+=missing;knownRows+=priced;
      return {id:g.id,kind:g.kind,entries,priced,unpriced:missing,completeMembership:g.completeMembership===true,knownEstimatedValue:str(known),totalEstimatedValue:g.completeMembership===true&&!missing?str(known):null};
