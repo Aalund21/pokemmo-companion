@@ -27,3 +27,15 @@ test('a reused review receipt cannot establish two different encounters',()=>{
  const q=summarize([row,{...row,encounterKey:'enc2',captureKey:'capture2'}]);
  assert.equal(q.reviewedEncounters,0);assert.equal(q.verifiedCaptures,0);assert.equal(q.conflictingRecords,2);
 });
+
+test('late battle history requires verified continuous encounter begun before closure',()=>{
+ const late={...row,endedAt:90000};
+ assert.equal(summarize([late]).reviewedEncounters,0);
+ const q=summarize([{...late,continuityVerified:true}]);
+ assert.equal(q.reviewedEncounters,1);assert.equal(q.reviewedLateEncounters,1);assert.equal(q.verifiedLateCaptures,1);assert.equal(q.rankEligible,false);
+ assert.equal(summarize([{...late,continuityVerified:true,startedAt:90000}]).reviewedEncounters,0);
+ assert.throws(()=>summarize([row],{...hunt,endedAt:2500}));
+ const early={...hunt,endedAt:2500,endVerified:true};
+ assert.equal(summarize([row],early).reviewedEncounters,0);
+ assert.equal(summarize([{...row,continuityVerified:true}],early).verifiedLateCaptures,1);
+});
