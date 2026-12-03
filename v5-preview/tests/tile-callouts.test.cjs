@@ -1,0 +1,53 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-tile-callouts.js'),B=require('../v5-encounter-review.js');
+const now=Date.UTC(2026,11,3,15),map={id:'private-map',region:'Unova',title:'Test area',floor:'1F',tileGrid:{revision:'local-v1',cols:10,rows:10}},registry=[{id:'public-grid',revision:'r1',areaId:'unova:test',region:'Unova',floor:'1F',cols:20,rows:20,approved:true}],binding={reviewed:true,mapId:map.id,localRevision:'local-v1',gridId:'public-grid',gridRevision:'r1',offsetCol:2,offsetRow:3};
+const actor=subject=>({subject,authenticated:true,botVerified:true});
+const local=A.localReport(map,{col:4,row:5},{id:'s1',kind:'Alpha',label:'Pikachu',channel:1,observedAt:now-1000,confirmed:true},now);
+const report=A.canonical(local,binding,registry,now);
+test('canonical grid alignment never exposes the local map identifier',()=>{
+ assert.equal(report.col,6);assert.equal(report.row,8);assert.equal(report.floor,'1F');assert.ok(!JSON.stringify(report).includes('private-map'));
+ assert.throws(()=>A.canonical(local,{...binding,localRevision:'old'},registry,now));
+ assert.throws(()=>A.canonical(local,{...binding,offsetCol:100},registry,now));
+ assert.throws(()=>A.publicReport({...report,channel:null},registry,now));
+ assert.throws(()=>A.publicReport({...report,rawLog:'private'},registry,now));
+});
+test('independent confirmations are distinct and exact-tile scoped',()=>{
+ const q=A.submit(A.blank(),report,actor('alice'),registry,now);
+ const f={confirmed:true,id:'confirm1',result:'present',observedAt:now,location:report};
+ let s=A.confirm(q.state,q.groupId,f,actor('alice'),registry,now);
+ assert.equal(A.summary(s.groups[0],now).confirmations,1);
+ s=A.confirm(s,q.groupId,f,actor('bob'),registry,now);
+ assert.equal(A.summary(s.groups[0],now).status,'independently-reported');
+ assert.equal(A.confirm(s,q.groupId,f,actor('bob'),registry,now),s);
+ for(const patch of [{col:7},{channel:2},{revision:'other'}])assert.throws(()=>A.confirm(s,q.groupId,{...f,id:'other',location:{...report,...patch}},actor('charlie'),registry,now));
+ assert.throws(()=>A.confirm(s,q.groupId,f,{...actor('bot'),botVerified:false},registry,now));
+ s=A.confirm(s,q.groupId,{...f,id:'absent',result:'absent'},actor('bob'),registry,now);
+ assert.equal(A.summary(s.groups[0],now).status,'conflicting-observations');
+ assert.equal(A.summary(s.groups[0],now+16*60000).status,'stale');
+});
+test('rotation views and copy-only text preserve uncertainty and exclude stale sightings',()=>{
+ assert.equal(A.rotationRows([local],now)[0].status,'recent-sighting-expiry-unknown');
+ const msg=A.chatText(local,now);assert.match(msg,/Alpha: Pikachu/);assert.match(msg,/Test area \(1F\)/);assert.match(msg,/CH 1/);assert.match(msg,/Expiry unknown/);
+ assert.ok(!msg.includes('private-map'));assert.ok(!msg.includes('local-v1'));
+ assert.throws(()=>A.chatText(local,now+16*60000));
+ assert.throws(()=>A.chatText({...local,endedAt:now},now));
+ assert.throws(()=>A.chatText({...local,expiresAt:now-1},now));
+ const raid=A.localReport(map,{col:1,row:1},{id:'raid1',kind:'Raid',label:'Raid boss',channel:2,observedAt:now,confirmed:true},now);
+ assert.match(A.chatText(raid,now),/^Raid:/);
+});
+test('post-battle prompts omit known fields and keep individual details private',()=>{
+ const species=[{id:25,name:'Pikachu'}],moves=[{id:1,name:'Test move'}];
+ let rows=B.start([],local,{id:'enc1',speciesId:25,level:50,at:now-900,confirmed:true,evidence:'Reviewed encounter'},species,now);
+ assert.deepEqual(B.missing(rows[0]),[]);
+ assert.throws(()=>B.move(rows,'enc1',{moveId:1,at:now-800,confirmed:true,actorConfirmed:false,evidence:'Move'},moves,now));
+ rows=B.move(rows,'enc1',{moveId:1,at:now-800,confirmed:true,actorConfirmed:true,evidence:'Move'},moves,now);
+ const candidate=B.catchCandidate({source:'reviewed-local-log',kind:'catch',targetId:'25',at:now-100},rows[0]);
+ assert.equal(candidate.confirmed,false);
+ assert.equal(B.catchCandidate({source:'reviewed-local-log',kind:'catch',targetId:'26',at:now-100},rows[0]),null);
+ rows=B.finish(rows,'enc1',{...candidate,confirmed:true},now);
+ assert.ok(B.missing(rows[0]).includes('nature'));assert.ok(!B.missing(rows[0]).includes('level'));
+ rows=B.details(rows,'enc1',{at:now,confirmed:true,evidence:'Reviewed summary',capture:{nature:'Jolly',ivs:{hp:31}}},now);
+ assert.ok(!B.missing(rows[0]).includes('nature'));assert.ok(!B.missing(rows[0]).includes('iv:hp'));
+ assert.throws(()=>B.details(rows,'enc1',{at:now,confirmed:true,evidence:'Conflict',capture:{nature:'Timid'}},now));
+ const publicRow=B.publicObservation(rows[0],true);assert.deepEqual(publicRow.observedMoveIds,[1]);assert.ok(!Object.hasOwn(publicRow,'capture'));
+ assert.throws(()=>B.publicObservation(rows[0],false));
+});
