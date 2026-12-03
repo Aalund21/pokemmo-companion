@@ -23,19 +23,21 @@ function validate(model){
  }
  return {states,adj,goals};
 }
-function solve(model,observation,profile,now=Date.now()){
+function solve(model,observation,profile,now=Date.now(),goalId=null){
  const g=validate(model),empty=(status,extra={})=>({status,steps:[],alternatives:[],competitive:false,automatic:false,...extra});
  if(!token(profile?.id)||!token(profile.progressRevision)||!observation||observation.profileId!==profile.id||observation.progressRevision!==profile.progressRevision||observation.puzzleId!==model.id||observation.revision!==model.revision||observation.rulesVersion!==model.rulesVersion||observation.areaId!==model.areaId||observation.reviewStatus!=='accepted'||!stamp(observation.checkedAt,now)||!token(observation.evidenceId))return empty('observe-current-state');
  const starts=[...g.states.values()].filter(s=>s.configuration===observation.configuration);
  if(starts.length!==1)return empty('observe-current-state');
+ if(goalId!==null&&!g.goals.has(goalId))return empty('choose-reviewed-goal');
+ const isGoal=id=>goalId===null?g.goals.has(id):id===goalId;
  const start=starts[0].id;
- if(g.goals.has(start))return empty('solved',{stateId:start});
+ if(isGoal(start))return empty('solved',{stateId:start});
  const unlocked=new Set(Array.isArray(profile.unlocked)?profile.unlocked:[]);
  const missing=a=>a.requires.filter(r=>!unlocked.has(r));
  function paths(relaxed){
   const q=[{id:start,path:[]}],seen=new Set([start]);
   for(let i=0;i<q.length;i++){
-   const n=q[i];if(g.goals.has(n.id))return n.path;
+   const n=q[i];if(isGoal(n.id))return n.path;
    for(const a of g.adj.get(n.id)||[]){
     if(a.kind!=='deterministic'||!relaxed&&missing(a).length||seen.has(a.to[0]))continue;
     seen.add(a.to[0]);q.push({id:a.to[0],path:[...n.path,a]});
@@ -64,8 +66,8 @@ function solve(model,observation,profile,now=Date.now()){
 }
 // The next instruction is recalculated from the player's actual reviewed
 // configuration. An unexpected state never advances the old sequence.
-function resume(model,previous,observation,profile,now=Date.now()){
- const result=solve(model,observation,profile,now);
+function resume(model,previous,observation,profile,now=Date.now(),goalId=null){
+ const result=solve(model,observation,profile,now,goalId);
  const expected=previous?.steps?.[0]?.expectedState??null;
  return {...result,replanned:expected!==null&&result.stateId!==expected,expectedState:expected};
 }
