@@ -32,3 +32,18 @@ test('staircase locations never become diagonal movement instructions',()=>{
  assert.equal(P.render(q.id).includes('not diagonal movement commands'),true);
  assert.equal(P.render(q.id).includes('only up, down, left and right'),true);
 });
+
+test('all five Victory Roads are indexed with distinct source requirements and no exact route claims',()=>{
+ for(const region of ['kanto','johto','hoenn','sinnoh','unova']){
+  const r=P.reference(region+':victory-road');assert.equal(r.type,'dungeon');assert.equal(r.checkpoint.gameplayVerified,false);assert.equal(r.routable,false);assert.equal(r.guides.some(g=>g.phase==='revisit'),false);
+ }
+ assert.equal(P.reference('hoenn:victory-road').checkpoint.steps.some(s=>s.includes('Flash is helpful but optional')),true);
+ assert.equal(P.reference('johto:victory-road').checkpoint.steps.some(s=>s.includes('eight Johto badges')),true);
+});
+test('key chain, alternate objectives and missing geometry are clearly distinguished',()=>{
+ const ship=P.reference('hoenn:abandoned-ship');assert.equal(ship.checkpoint.steps.length,7);assert.equal(ship.checkpoint.limit.includes('inferred'),true);
+ assert.equal(ship.checkpoint.steps[6].includes('Scanner'),true);assert.equal(P.reference('sinnoh:mt-coronet').checkpoint.unordered,true);
+ assert.equal(P.render('sinnoh:mt-coronet').includes('<ul>'),true);
+ for(const id of ['sinnoh:turnback-cave','unova:chargestone-cave','sinnoh:hearthome-city','hoenn:mauville-city'])assert.equal(P.reference(id).checkpoint,null);
+ assert.equal(P.reference('hoenn:mirage-tower').checkpoint.steps.some(s=>s.includes('not both')),true);
+});
