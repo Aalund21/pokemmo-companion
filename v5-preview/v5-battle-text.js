@@ -79,7 +79,19 @@ function visibleBattleLine(line,moves){
 function alphaEncounterCandidate(line,speciesName,characterName,moves){
  const row=visibleBattleLine(line,moves);if(!row)return null;
  const q=row.event;
+ // Break-free has no species label; require explicit encounter attribution in review.
+ if(q.kind==='capture-break-free')return {kind:q.kind,clockSeconds:row.clockSeconds,confirmed:false,requiresEncounterConfirmation:true};
+ if(['stat-rise','stat-fall'].includes(q.kind)){
+  const actor=/^The wild Alpha (.{1,80})$/i.exec(q.actor);
+  if(!actor||norm(actor[1])!==norm(speciesName))return null;
+  const statNames={'attack':'atk','defense':'def','special attack':'spa','special defense':'spd','speed':'spe','accuracy':'acc','evasiveness':'eva'};
+  const stat=statNames[norm(q.stat)],word=norm(q.wording);
+  if(!stat)return null;
+  const magnitude=/drastically|severely/.test(word)?3:/sharply|harshly/.test(word)?2:1;
+  return {kind:'stat-change',stats:[stat],delta:q.kind==='stat-rise'?magnitude:-magnitude,clockSeconds:row.clockSeconds,confirmed:false};
+ }
  if(!q.wildAlphaSpecies||norm(q.wildAlphaSpecies)!==norm(speciesName))return null;
+ if(q.kind==='alpha-multi-stat-rise')return {kind:'stat-change',stats:q.stats,delta:1,clockSeconds:row.clockSeconds,confirmed:false};
  if(q.kind==='move')return {kind:'move',moveId:q.move.id,clockSeconds:row.clockSeconds,confirmed:false};
  if(q.kind==='alpha-defeat-candidate'){
   const loss=/^Alpha (.{1,80}?) has defeated (.{1,100}?)!$/i.exec(q.text);
