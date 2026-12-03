@@ -116,18 +116,16 @@ function mixedSeedSupply(target,berries,input){
 }
 
 // Calendar fitting is a bounded, conditional plan. No changes to actual crops or tasks.
-function scheduledSeedSupply(target,berries,input,settings,overrides={}){
- const result=mixedSeedSupply(target,berries,input),M=60000,H=3600000;
+function calendarSeedFitter(target,berries,input,settings,overrides={},budget=45){
+ const M=60000,H=3600000;
  const start=settings.start,horizon=settings.horizon??7,end=start+horizon*24*H,prep=Number(settings.prepMinutes??15);
  if(!Number.isFinite(start)||start<=0||!Number.isFinite(horizon)||horizon<1||horizon>7||!Number.isInteger(prep)||prep<1||prep>120)throw Error('Check calendar horizon and seed preparation duration');
  const week=A.availability(settings.week),blocked=settings.blocked||[];
  if(!Array.isArray(blocked)||blocked.length>1900||blocked.some(b=>!Array.isArray(b)||b.length!==2||!b.every(Number.isFinite)||b[0]>=b[1]))throw Error('Invalid reservations');
  const by=new Map(berries.map(b=>[b.name,b]));
- const priced=result.rows.filter(r=>r.total!==null),direct=priced.find(r=>r.parts.length===0);
- const candidates=priced.slice(0,4);if(direct&&!candidates.includes(direct))candidates.push(direct);
  const block=(tasks)=>tasks.map(t=>[t.at,t.at+t.minutes*M]);
  const complete=tasks=>Math.max(...tasks.map(t=>t.at+t.minutes*M));
- let calls=0;const budget=45;
+ let calls=0;
  function crop(b,from,reserved){
   if(!b||from>=end)return null;
   const opts=Object.hasOwn(overrides,b.name)?[{...overrides[b.name],id:'custom'}]:strategies(b);
@@ -146,15 +144,14 @@ function scheduledSeedSupply(target,berries,input,settings,overrides={}){
    if(available)return t;
   }return null;
  }
- const output=[];
- for(const r of candidates){
+ function fit(r,from=start,postHarvest=false){
   const sources=r.parts.filter(p=>p.strategy==='grow-and-crush');
   const orders=sources.length===2?[sources,sources.slice().reverse()]:[sources];
   let best=null;
   for(const order of orders){
-   let tasks=[],reserved=blocked.slice(),sourceFinish=start,valid=true;
+   let tasks=[],reserved=blocked.slice(),sourceFinish=from,valid=true;
    // Source planting seeds must be obtained before planting; no assumed stock.
-   if(order.length){const p=prepare(start,reserved,'Prepare source crop seeds');if(!p)continue;tasks.push(p);reserved.push(...block([p]));sourceFinish=complete([p]);}
+   if(order.length){const p=prepare(from,reserved,'Prepare source crop seeds');if(!p)continue;tasks.push(p);reserved.push(...block([p]));sourceFinish=complete([p]);}
    const sourceStart=sourceFinish;
    for(const p of order){
     const q=crop(by.get(p.source),sourceStart,reserved);if(!q){valid=false;break;}
@@ -165,14 +162,21 @@ function scheduledSeedSupply(target,berries,input,settings,overrides={}){
    tasks.push(p);reserved.push(...block([p]));
    const q=crop(target,complete([p]),reserved);if(!q)continue;
    tasks.push(...q.tasks.map(t=>({...t,name:t.name+' ('+input.plots+' target plots)'})));
-   tasks.sort((a,b)=>a.at-b.at);const finish=complete(tasks),elapsed=(finish-start)/H;
+   if(postHarvest){const after=prepare(complete(tasks),[...reserved,...block(q.tasks)],'Process target harvest / extract seeds / prepare sales');if(!after)continue;tasks.push(after);}
+   tasks.sort((a,b)=>a.at-b.at);const finish=complete(tasks),elapsed=(finish-from)/H;
    const row={...r,tasks,finish,elapsedHours:elapsed,scheduledNetPerDay:r.net===null?null:r.net*24/elapsed,scheduled:true};
    if(!best||finish<best.finish)best=row;
   }
-  output.push(best||{...r,scheduled:false,tasks:[],finish:null,scheduledNetPerDay:null});
+  return best||{...r,scheduled:false,tasks:[],finish:null,scheduledNetPerDay:null};
  }
+ return {fit,get calls(){return calls},end,budget};
+}
+function scheduledSeedSupply(target,berries,input,settings,overrides={}){
+ const result=mixedSeedSupply(target,berries,input),f=calendarSeedFitter(target,berries,input,settings,overrides),priced=result.rows.filter(r=>r.total!==null),direct=priced.find(r=>!r.parts.length),candidates=priced.slice(0,4);
+ if(direct&&!candidates.includes(direct))candidates.push(direct);
+ const output=candidates.map(r=>f.fit(r));
  output.sort((a,b)=>Number(b.scheduled)-Number(a.scheduled)||(b.scheduledNetPerDay??-Infinity)-(a.scheduledNetPerDay??-Infinity)||a.total-b.total);
- return {rows:output,calls,bounded:true,checked:candidates.length,totalCandidates:result.totalCandidates,horizonEnd:end};
+ return {rows:output,calls:f.calls,bounded:true,checked:candidates.length,totalCandidates:result.totalCandidates,horizonEnd:f.end};
 }
 
 // Repeat a fixed candidate allocation; carry only whole modeled seeds, never real stock.
@@ -208,7 +212,33 @@ function recurringSeedSupply(target,berries,input,{cycles=3,stock=Array(10).fill
   rows.push({...candidate,cycles,history,startingStock:stock.slice(),endingStock:inv.slice(),allBought,totalCash,totalRevenue,netCash:net,elapsedHours,netCashPerDay:net===null||!elapsedHours?null:net*24/elapsedHours,firstPurchase,lastPurchase:history.at(-1).bought.reduce((n,v)=>n+v,0),totalPurchased:used});
  }
  rows.sort((a,b)=>Number(a.totalCash===null)-Number(b.totalCash===null)||(a.totalCash??0)-(b.totalCash??0)||a.elapsedHours-b.elapsedHours);
- return {rows:rows.slice(0,20),checked:rows.length,bounded:true,cycles,targetYield:yieldMid,targetCrushed:crushTarget,targetSample:crushTarget?matches[0].crushed:null};
+ const shortlist=rows.slice(0,20),direct=rows.find(r=>!r.parts.length);if(direct&&!shortlist.includes(direct))shortlist.push(direct);
+ return {rows:shortlist,checked:rows.length,bounded:true,cycles,targetYield:yieldMid,targetCrushed:crushTarget,targetSample:crushTarget?matches[0].crushed:null};
+}
+
+// Schedule only completed cycles; repeat a fixed allocation with the matching
+// inventory history. Each candidate uses an independent calendar search budget.
+function scheduledRecurringSeedSupply(target,berries,input,settings,overrides={},rotation={}){
+ const sim=recurringSeedSupply(target,berries,input,rotation),priced=sim.rows.filter(r=>r.totalCash!==null),candidates=priced.slice(0,2),direct=priced.find(r=>!r.parts.length);
+ if(direct&&!candidates.includes(direct))candidates.push(direct);
+ const rows=[];let calls=0;
+ for(const r of candidates){
+  const fitter=calendarSeedFitter(target,berries,input,settings,overrides,24),history=[],tasks=[];
+  let from=settings.start,reason='All requested cycles scheduled',cash=0,revenue=0,knownRevenue=true;
+  for(const cycle of r.history){
+   if(from>=fitter.end){reason='Calendar horizon reached';break;}
+   if(fitter.calls>=fitter.budget){reason='Search budget reached';break;}
+   const fit=fitter.fit(r,from,true);
+   if(!fit.scheduled){reason=fitter.calls>=fitter.budget?'Search budget reached':'No modeled fit for next complete cycle';break;}
+   const visits=fit.tasks.map(t=>({...t,cycle:cycle.cycle}));tasks.push(...visits);history.push({...cycle,tasks:visits,finish:fit.finish});from=fit.finish;
+   cash+=cycle.cash;if(cycle.revenue===null)knownRevenue=false;else revenue+=cycle.revenue;
+  }
+  calls+=fitter.calls;
+  const count=history.length,finish=count?from:null,net=knownRevenue?revenue-cash:null,elapsed=finish===null?null:(finish-settings.start)/3600000;
+  rows.push({parts:r.parts,recipe:r.recipe,requested:sim.cycles,completed:count,reason,history,tasks,finish,totalCash:cash,totalRevenue:knownRevenue?revenue:null,netCash:net,endingStock:count?history.at(-1).after.slice():r.startingStock.slice(),scheduledNetPerDay:count&&net!==null?net*24/elapsed:null,windowNetPerDay:count&&net!==null?net*24/((fitter.end-settings.start)/3600000):null});
+ }
+ rows.sort((a,b)=>Number(b.completed>0)-Number(a.completed>0)||(b.windowNetPerDay??-Infinity)-(a.windowNetPerDay??-Infinity)||b.completed-a.completed||a.totalCash-b.totalCash);
+ return {rows,calls,bounded:true,checked:candidates.length,requested:sim.cycles};
 }
 function berryAudit(berries,items){
  if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
@@ -231,6 +261,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
+return {scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
