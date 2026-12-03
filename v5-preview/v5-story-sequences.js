@@ -22,5 +22,18 @@ function evaluate(chain,history,run){
 }
 // Do not prevent recording a legitimate late-reviewed earlier action; validate chronology of the final evidence.
 function areaStatus(history,run,route){return chains.filter(c=>c.areaId===route.id).map(c=>evaluate(c,history,run))}
-return {chains,evaluate,areaStatus};
+// Preserve incomplete downstream objectives, but do not send players to them yet.
+function blockedObjectives(history,run,route){
+ const out=[];
+ for(const c of chains.filter(x=>x.areaId===route.id&&x.ordered)){
+  const seen=new Set(history.filter(x=>x.runId===run.id&&x.areaId===route.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt).map(x=>x.objective));
+  const pending=[];
+  for(const stage of c.stages){
+   for(const key of stage)if(!seen.has(key)&&pending.length)out.push({key,requires:[...pending],reason:'Earlier required story action not yet recorded',chainId:c.id});
+   pending.push(...stage.filter(key=>!seen.has(key)));
+  }
+ }
+ return out;
+}
+return {chains,evaluate,areaStatus,blockedObjectives};
 });
