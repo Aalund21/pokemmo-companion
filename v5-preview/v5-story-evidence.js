@@ -55,14 +55,20 @@ function reviewedRun(history,run){
  const story=rows(history,run).filter(x=>x.kind==='story-action').map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence}));
  return {...run,storyReviews:story};
 }
-function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now()){
- const effective=reviewedRun(history,run),o=C.areaObjectives(effective,route,checks(history,run),tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
- const team=C.reviewedTeam(effective,now);
- // Progression permission with deferrals/waivers is not full area completion.
+// Shared challenge/atlas view: character-wide checkmarks are not run evidence.
+// Exit permission still depends on the existing objective, encounter and access gates.
+function routingContext(history,run,route){
  const S=typeof V5StorySequences!=='undefined'?V5StorySequences:typeof module==='object'&&module.exports?require('./v5-story-sequences.js'):null;
  const sequences=S?S.areaStatus(history,run,route):[];
  const d=league()?.definition(route),leagueReady=!d||(d.status==='reviewed-roster'&&rows(history,run).some(x=>x.areaId===route.id&&x.kind==='league-attempt'&&x.source==='reviewed-league-attempt'));
- const ready=leagueReady&&sequences.every(x=>x.ready)&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
+ const exitBlock=!leagueReady?'Complete one reviewed consecutive League attempt (or verify the missing roster)':sequences.some(x=>!x.ready)?'Review required story sequence before routing to the exit':null;
+ return {run:reviewedRun(history,run),checks:checks(history,run),sequences,leagueReady,exitBlock};
+}
+function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now()){
+ const ctx=routingContext(history,run,route),effective=ctx.run,o=C.areaObjectives(effective,route,ctx.checks,tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
+ const team=C.reviewedTeam(effective,now),{sequences,leagueReady}=ctx;
+ // Progression permission with deferrals/waivers is not full area completion.
+ const ready=!ctx.exitBlock&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
  return {ready,summary,sequences,leagueReady,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
 }
 // Explicit completion review is separate from ordinary readiness. The resulting
@@ -78,5 +84,5 @@ function completionCandidate(history,run,route,collection,dex,tools,C,access,inp
  if(!q.ready)throw Error('Listed run requirements are not all complete');
  return {kind:'area',targetId:route.id,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
 }
-return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion};
+return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion,routingContext};
 });
