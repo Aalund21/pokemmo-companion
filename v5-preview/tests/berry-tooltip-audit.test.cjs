@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),C=require('../v5-catalog.js');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),start=html.indexOf('const berryRows='),end=html.indexOf('BERRIES.splice',start);
 const rows=new Function(html.slice(start,end)+"return berryRows.map(([name,hours,min,max,d])=>{let degrees=String(d).padStart(5,'0').split('').map(Number);return {name,hours,min,max,degrees,alternatives:recipeAlternatives(degrees)}})")();
-test('45 newly reviewed descriptions match the full catalog without converting flavor labels to seed totals',()=>{
- const q=C.berryAudit(rows);assert.equal(q.counts.rows,64);assert.equal(q.counts.tooltipVerified,45);assert.equal(q.counts.growthConflicts,0);assert.equal(q.counts.flavorConflicts,0);assert.equal(q.rows.filter(x=>x.verification).length,47);
+test('58 newly reviewed descriptions match the full catalog without converting flavor labels to seed totals',()=>{
+ const q=C.berryAudit(rows);assert.equal(q.counts.rows,64);assert.equal(q.counts.tooltipVerified,58);assert.equal(q.counts.growthConflicts,0);assert.equal(q.counts.flavorConflicts,0);assert.equal(q.rows.filter(x=>x.verification).length,60);
  assert.equal(q.rows.find(x=>x.name==='Leppa').verification.thirst,'Thirsty');assert.equal(q.rows.find(x=>x.name==='Shuca').verification.thirst,'Not very thirsty');
  assert.equal(q.rows.find(x=>x.name==='Micle').verification.sellPrice,700);
 });
