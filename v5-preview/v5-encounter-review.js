@@ -72,13 +72,13 @@ function personalHunt(sighting,encounters=[],records=[],now=Date.now()){
  const rows=encounters.filter(x=>x.sightingId===sighting.id&&Number.isSafeInteger(x.startedAt)&&x.startedAt>=sighting.observedAt&&x.startedAt<=now);
  const mark=records.find(x=>x.sightingId===sighting.id&&x.source==='personal-unranked-review'&&Number.isSafeInteger(x.at)&&x.at>=sighting.observedAt&&x.at<=now);
  const catches=rows.filter(x=>x.status==='ended'&&x.outcome==='caught'&&Number.isSafeInteger(x.endedAt)&&x.endedAt<=now).length;
- const state=mark?.result==='exhausted'?'completed':rows.some(x=>x.status==='active')?'in-battle':sighting.endedAt||sighting.expiresAt!=null&&sighting.expiresAt<=now?'hunt-ended':rows.some(x=>x.status==='ended')?'check-remaining':'not-recorded';
+ const state=mark?.result==='exhausted'?'completed':rows.some(x=>x.status==='active')?'in-battle':sighting.endedAt||sighting.expiresAt!=null&&sighting.expiresAt<=now?'hunt-ended':mark?.result==='remaining'&&rows.every(x=>!x.endedAt||x.endedAt<=mark.at)?'remaining':rows.some(x=>x.status==='ended')?'check-remaining':'not-recorded';
  return {state,catches,attempts:rows.length,completedAt:state==='completed'?mark.at:null,waitForNext:state==='completed',competitive:false};
 }
 function reviewPersonalHunt(records,sighting,encounters,input,now=Date.now()){
  if(!Array.isArray(records)||!sighting||!personalKinds.includes(sighting.kind)||input.confirmed!==true||!['exhausted','remaining'].includes(input.result))throw Error('Confirm your actual remaining encounter opportunities');
  const at=time(input.at,now);
- if(at<sighting.observedAt||encounters.some(x=>x.sightingId===sighting.id&&x.status==='active'))throw Error('Finish the battle and review the correct hunt first');
+ if(at<sighting.observedAt||encounters.some(x=>x.sightingId===sighting.id&&(x.status==='active'||Number.isSafeInteger(x.endedAt)&&x.endedAt>at)))throw Error('Finish the battle and review the correct hunt first');
  const old=records.find(x=>x.sightingId===sighting.id);
  if(old&&at<old.at)throw Error('Cannot overwrite a newer personal observation');
  if(old&&at===old.at){if(old.result===input.result)return records;throw Error('Conflicting personal observation')}
