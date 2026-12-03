@@ -27,6 +27,8 @@ function filteredTests(factory){
  ["changed snapshot rejected",()=>throws(()=>t.draft(v,s,request,{...p,snapshotId:"new"}))],
  ["selection confirmation",()=>throws(()=>t.draft(v,s,request,{...p,selectionReviewed:false}))],
  ["duplicate selection rejected",()=>throws(()=>t.draft(v,s,{...request,ids:["b","b"]},p))],
+ ["same price changed basis",()=>throws(()=>t.draft({...v,groups:[{...groups[0],entries:groups[0].entries.map(e=>e.id==="b"?{...e,basis:"confirmed-comparable"}:e)},groups[1]]},s,request,p))],
+ ["same price changed quote identity",()=>throws(()=>t.draft({...v,groups:[{...groups[0],entries:groups[0].entries.map(e=>e.id==="b"?{...e,quoteProvenance:"new-observation"}:e)},groups[1]]},s,request,p))],
  ["no actual box mutation",()=>v.groups[0].entries.length===3]
  ];for(const [n,f] of tests)if(!f())throw Error(n);return tests.length;
 }
