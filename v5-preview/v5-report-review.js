@@ -1,0 +1,61 @@
+/* Private review/publication state machine. Persist every transition transactionally before external actions. */
+'use strict';
+const T=require('./v5-report-triage.js');
+const allowed={received:['investigating','rejected'],investigating:['confirmed','not-reproducible','rejected'],confirmed:['fix-proposed','investigating'], 'fix-proposed':['verified','investigating'],verified:['released','investigating'],released:['investigating'],'not-reproducible':['investigating'],rejected:[]};
+function reviewer(actor){if(actor?.authenticated!==true||actor?.reviewer!==true)throw Error('Developer review required')}
+function group(state,id){const g=state.groups.find(x=>x.id===id);if(!g||g.status==='merged')throw Error('Unknown active group');return g}
+function init(){return {reviews:{},outbox:{}}}
+function safeInt(n){return Number.isSafeInteger(n)&&n>0}
+function clean(v,max){if(typeof v!=='string'||!v.trim()||v.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v))throw Error('Review note required');return v.trim()}
+function review(state,book,id,input,actor,now=Date.now()){
+ reviewer(actor);group(state,id);
+ const old=book.reviews[id]||{status:'received',history:[]};
+ if(!safeInt(now)||!allowed[old.status]?.includes(input.status))throw Error('Invalid review transition');
+ if(old.history.length>=100)throw Error('Review history limit reached');
+ if(input.status==='fix-proposed'&&!safeInt(input.pr))throw Error('Link corrective pull request');
+ if(input.status==='verified'&&(!safeInt(old.pr)||input.testsPassed!==true))throw Error('Verify corrective PR and tests');
+ if(input.status==='released'&&(!safeInt(old.pr)||typeof input.build!=='string'||!/^\d+(?:\.\d+){1,3}$/.test(input.build)))throw Error('Confirm actual release build');
+ const note=clean(input.note,1000),row={status:input.status,at:now,note};
+ const next={...old,status:input.status,history:[...old.history,row]};
+ if(input.status==='investigating'){delete next.pr;delete next.build}
+ if(input.status==='fix-proposed')next.pr=input.pr;
+ if(input.status==='released')next.build=input.build;
+ return {...book,reviews:{...book.reviews,[id]:next}};
+}
+function queue(state,book,actor){
+ reviewer(actor);
+ const rank=['confirmed','investigating','received','fix-proposed','verified','not-reproducible','released','rejected'];
+ return state.groups.filter(g=>g.status!=='merged').map(g=>({id:g.id,status:book.reviews[g.id]?.status||'received',count:g.reporters.length,buildCount:g.builds.length,issue:g.githubIssue,publication:book.outbox[g.id]?.phase||'none'})).sort((a,b)=>rank.indexOf(a.status)-rank.indexOf(b.status)||b.count-a.count||a.id.localeCompare(b.id));
+}
+function playerStatus(state,book,id,actor){
+ if(actor?.authenticated!==true||typeof actor.subject!=='string')throw Error('Authentication required');
+ let g=state.groups.find(x=>x.id===id),seen=new Set();
+ while(g?.status==='merged'){if(seen.has(g.id))throw Error('Invalid group chain');seen.add(g.id);g=state.groups.find(x=>x.id===g.mergedInto)}
+ if(!g||!g.reporters.includes(actor.subject))throw Error('Report not found');
+ const r=book.reviews[g.id]||{status:'received'};
+ return {groupId:g.id,status:r.status,issue:g.githubIssue,...(r.status==='released'?{build:r.build}:{})};
+}
+function reserve(state,book,id,input,actor){
+ reviewer(actor);const g=group(state,id);
+ if(g.githubIssue!==null||book.outbox[id])throw Error('Existing publication reservation or issue');
+ if(book.reviews[id]?.status!=='confirmed')throw Error('Confirm problem before issue publication');
+ const draft=T.issueDraft(state,id,input,actor);
+ const item={phase:'reserved',marker:'<!-- v5-report-group:'+id+' -->',title:draft.title,body:draft.body+'\n\n<!-- v5-report-group:'+id+' -->'};
+ return {...book,outbox:{...book.outbox,[id]:item}};
+}
+function begin(book,id,actor){
+ reviewer(actor);const x=book.outbox[id];if(x?.phase!=='reserved')throw Error('Do not repeat an attempted publication');
+ return {...book,outbox:{...book.outbox,[id]:{...x,phase:'attempted'}}};
+}
+function reconcile(state,book,id,result,actor){
+ reviewer(actor);group(state,id);const x=book.outbox[id];
+ if(x?.phase!=='attempted'&&x?.phase!=='uncertain')throw Error('No attempted publication to reconcile');
+ if(result?.marker!==x.marker||!safeInt(result.issue)||result.verified!==true)throw Error('Require verified GitHub issue marker; do not retry blindly');
+ const nextState=T.linkIssue(state,id,result.issue,actor);
+ return {state:nextState,book:{...book,outbox:{...book.outbox,[id]:{...x,phase:'linked',issue:result.issue}}}};
+}
+function uncertain(book,id,actor){
+ reviewer(actor);const x=book.outbox[id];if(x?.phase!=='attempted')throw Error('No attempted publication');
+ return {...book,outbox:{...book.outbox,[id]:{...x,phase:'uncertain'}}};
+}
+module.exports={init,review,queue,playerStatus,reserve,begin,reconcile,uncertain};
