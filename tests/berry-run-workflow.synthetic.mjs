@@ -37,7 +37,10 @@ function workflowTests(compile,advance,evidence){
  ["canonical copy replay",()=>r({...chat,importId:"copy"}, {...r(chat).state,records:[]}).reason==="canonical-event-review"],
  ["no raw chat snapshot",()=>!JSON.stringify(r(chat).state).includes("You harvested")],
  ["missing historical prerequisite",()=>r(base,null,{...plan,tasks:[plan.tasks[2]]}).reason==="missing-prerequisite"],
- ["no game action",()=>plan.automaticGameActions===false]
+ ["no game action",()=>plan.automaticGameActions===false],
+ ["dependent timestamp",()=>r(action("p-new","manual",{at:start}),first.state).reason==="action-before-prerequisite"],
+ ["invalid completed history",()=>r(base,{...second.state,records:second.state.records.slice(1)}).reason==="invalid-prerequisite-history"],
+ ["event history duplication",()=>r(base,{...first.state,events:["e","e"]}).reason==="invalid-event-history"]
  ];for(const [name,f] of tests)if(!f())throw Error(name);return tests.length;
 }
 console.log('Berry workflow: '+workflowTests(compileBerryWorkflow,advanceBerryWorkflow,evidence)+' checks passed');
