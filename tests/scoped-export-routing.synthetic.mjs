@@ -5,7 +5,7 @@ function routingTests(factory){
  const dpol={metadataDiscoveryApproved:true,automaticExportReadAuthorized:true,quietMs:1000};
  const id=(accountId,characterId)=>({authority:"reviewed-official-export-identity",verified:true,accountId,characterId});
  const part=(kind,identity)=>({kind,identity,schemaReviewed:true,completeReviewed:true});
- const file={sourceId:"folder",fileId:"file",digest,exportedAt:4000,completeReadReviewed:true,readMode:"automatic",parts:[part("owned-character",id("a","c1")),part("owned-account",id("a",null))]};
+ const file={sourceId:"folder",fileId:"file",digest,exportedAt:4000,completeReadReviewed:true,exportTimestampReviewed:true,readMode:"automatic",parts:[part("owned-character",id("a","c1")),part("owned-account",id("a",null))]};
  const ctx={now:5000,profiles:[{accountId:"a",characterId:"c1",ownerReviewed:true},{accountId:"a",characterId:"c2",ownerReviewed:true},{accountId:"b",characterId:"c1",ownerReviewed:true}],sources:[source],importAuthorized:true,automaticExportReadAuthorized:true,checkpoints:[],approvals:[],activeProfile:"b"};
  const r=(f=file,c=ctx)=>t.route(f,c),good=r(),committed=t.commitPlan(good,[],{atomicStoreAuthorized:true}).checkpoints;
  const approve={digest,sourceId:"folder",fileId:"file",kind:"owned-character",confirmed:true,expiresAt:6000,accountId:"a",characterId:"c2"};
@@ -36,6 +36,8 @@ function routingTests(factory){
  ["atomic commit revision",()=>committed.length===2&&committed.every(x=>x.revision===1)],
  ["race conflict",()=>throws(()=>t.commitPlan(good,committed,{atomicStoreAuthorized:true}))],
  ["no unauthorized commit",()=>throws(()=>t.commitPlan(good,[],{}))],
+ ["mixed character progress held",()=>r({...file,parts:[file.parts[0],part("encounters",id("a","c2"))]}).reason==="mixed-character-ownership"],
+ ["unreviewed export time held",()=>r({...file,exportTimestampReviewed:false}).status==="hold"],
  ["no write from route",()=>!good.writes],
  ["mixed unsupported atomic hold",()=>r({...file,parts:[file.parts[0],part("unknown",null)]}).destinations.length===0]
  ];for(const [n,f] of tests)if(!f())throw Error(n);return tests.length;
