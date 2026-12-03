@@ -90,3 +90,23 @@ test('acquisition area uses exact regional reference identity, not guessed nearb
  assert.equal(q.routable,false);
  assert.equal(P.render(ship,q.target.id,{},ctx).includes('data-puzzle-acquisition="hoenn:mossdeep-city"'),true);
 });
+
+test('acquisition chains compare field-filtered and unrestricted directional references independently',()=>{
+ const area=(id,name,connections=[])=>({id,name,region:'Hoenn',connections,throughReview:[]});
+ const edge=(name,requires)=>({name,requires});
+ const start=area('start','Start',[edge('Goal',['Dive']),edge('Middle',[])]),middle=area('middle','Middle',[edge('Goal',[])]),goal=area('goal','Goal');
+ const ctx={tools:Tools,routes:[start,middle,goal],snapshot:{byRegion:{Hoenn:[]}}};
+ const q=P.acquisitionApproaches(start,{id:'goal',region:'Hoenn'},ctx);
+ assert.equal(q.outbound.length,2);assert.equal(q.outbound[0].areas.join(','),'start,middle,goal');
+ assert.equal(q.outbound[1].missing.join(','),'Dive');assert.equal(q.returning.length,0);assert.equal(q.routable,false);
+ assert.equal(P.acquisitionApproaches(start,{id:'start',region:'Hoenn'},ctx).status,'same-area-reference');
+ assert.equal(P.acquisitionApproaches(start,{id:'goal',region:'Kanto'},ctx),null);
+});
+test('unknown field requirements are not promoted into filtered acquisition chains',()=>{
+ const start={id:'start',name:'Start',region:'Hoenn',connections:[{name:'Goal',requires:null}]},goal={id:'goal',name:'Goal',region:'Hoenn',connections:[]};
+ const ctx={tools:Tools,routes:[start,goal],snapshot:{byRegion:{Hoenn:[]}}};
+ const q=P.acquisitionApproaches(start,{id:'goal',region:'Hoenn'},ctx);
+ assert.equal(q.outbound.length,1);assert.equal(q.outbound[0].mode,'unrestricted-reference');assert.equal(q.outbound[0].unknownRequirements,true);
+ assert.equal(P.acquisitionApproaches(start,{id:'goal',region:'Hoenn'},{...ctx,snapshot:null}).outbound[0].missing,null);
+ assert.equal(P.acquisitionApproaches(start,{id:'goal',region:'Hoenn'},{...ctx,routes:[start,goal,goal]}),null);
+});
