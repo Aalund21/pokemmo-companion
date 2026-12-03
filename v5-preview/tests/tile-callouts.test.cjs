@@ -123,3 +123,21 @@ test('reviewed shared hunts accept another channel but unknown scopes never do',
  assert.equal(A.summary(a.state.groups[0],now).scope,'unknown');
  assert.throws(()=>A.confirm(q.state,q.groupId,input,actor('bob'),unknown,now,A.defaultPolicy,p),/scope changed/);
 });
+
+test('re-observing a local hunt preserves its ID and personal completion',()=>{
+ const candidate={...local,id:'new-observation',observedAt:now};
+ const recorded=B.reviewPersonalHunt([],local,[],{result:'exhausted',confirmed:true,at:now-500},now);
+ const q=A.saveLocalSighting([local],candidate,{confirmed:true,occurrence:'same',previousId:local.id},now);
+ assert.equal(q.rows.length,1);assert.equal(q.reused,true);assert.equal(q.sightingId,local.id);assert.equal(q.rows[0].observedAt,local.observedAt);assert.equal(q.rows[0].localCheckedAt,now);
+ assert.equal(B.personalHunt(q.rows[0],[],recorded,now).waitForNext,true);
+ assert.throws(()=>A.saveLocalSighting([local],candidate,{confirmed:true,occurrence:'new'},now),/open or later matching hunt/);
+ for(const patch of [{channel:3},{tile:{...local.tile,col:5}},{tile:{...local.tile,revision:'different'}},{label:'Dragonite'}]){
+  assert.throws(()=>A.saveLocalSighting([local],{...candidate,...patch},{confirmed:true,occurrence:'same',previousId:local.id},now));
+ }
+ assert.throws(()=>A.saveLocalSighting([local],candidate,{confirmed:true,occurrence:'same',previousId:'unknown'},now));
+ const ended=A.localStatus(local,'absent',now);
+ const newer={...candidate,observedAt:now+1000};
+ const n=A.saveLocalSighting([ended],newer,{confirmed:true,occurrence:'new'},now+1000);
+ assert.equal(n.rows.length,2);assert.equal(n.reused,false);assert.equal(B.personalHunt(n.rows[1],[],recorded,now+1000).waitForNext,false);
+ assert.throws(()=>A.saveLocalSighting([ended],{...candidate,observedAt:now-1},{confirmed:true,occurrence:'new'},now));
+});
