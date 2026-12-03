@@ -85,3 +85,31 @@ test('clock clips a session already open at run start and keeps independent char
  assert.equal(T.clockValue(snap,start+4*h),2*h);
  assert.equal(open[0].logoutAt,null);
 });
+
+test('area and regional splits accumulate only online time and retain exact milestone identity',()=>{
+ const h=3600000,routes=[{id:'kanto:route-1',name:'Route 1',region:'Kanto'},{id:'unova:route-1',name:'Route 1',region:'Unova'}];
+ const a={kind:'area',targetId:routes[0].id,at:start+h,confirmed:true,evidence:'Actual completed objectives'};
+ let rows=T.recordSplit([],run,routes,a,now,sessions);
+ assert.equal(rows[0].elapsedMs,h);assert.equal(rows[0].segmentMs,h);
+ assert.equal(T.recordSplit(rows,run,routes,a,now,sessions),rows);
+ const b={...a,targetId:routes[1].id,at:start+5*h};
+ rows=T.recordSplit(rows,run,routes,b,now,sessions);
+ assert.equal(rows[1].elapsedMs,3*h);assert.equal(rows[1].segmentMs,2*h);assert.equal(rows[1].region,'Unova');
+ rows=T.recordSplit(rows,run,routes,{...b,kind:'region',targetId:'Unova',at:now},now,sessions);
+ assert.equal(rows[2].elapsedMs,4*h);assert.equal(rows[2].segmentMs,h);assert.equal(rows[2].ranked,false);
+ assert.equal(T.runSplits(rows,{...run,id:'other'}).length,0);
+ assert.throws(()=>T.recordSplit(rows,run,routes,{...a,at:start+2*h},now,sessions),/already recorded/);
+ assert.throws(()=>T.recordSplit(rows,run,routes,{...a,kind:'region',targetId:'Kanto',at:start+3*h},now,sessions),/previous/);
+});
+test('split validation rejects offline milestones, unreviewed targets and changed session history',()=>{
+ const h=3600000,routes=[{id:'kanto:route-1',region:'Kanto',name:'Route 1'}],a={kind:'area',targetId:routes[0].id,at:start+h,confirmed:true,evidence:'Reviewed'};
+ assert.throws(()=>T.recordSplit([],run,routes,{...a,at:start+3*h},now,sessions),/logged-in/);
+ assert.throws(()=>T.recordSplit([],run,routes,{...a,targetId:'unknown'},now,sessions),/reviewed area/);
+ assert.throws(()=>T.recordSplit([],run,routes,{...a,confirmed:false},now,sessions),/Confirm/);
+ const rows=T.recordSplit([],run,routes,a,now,sessions);
+ const changed=[{loginAt:start+60000,logoutAt:start+2*h},sessions[1]];
+ assert.throws(()=>T.recordSplit(rows,run,routes,{...a,kind:'region',targetId:'Kanto',at:now},now,changed),/Earlier session/);
+ const open=[{loginAt:start,logoutAt:null}];
+ assert.throws(()=>T.recordSplit([],run,routes,a,now,open),/continuous login/);
+ assert.equal(T.recordSplit([],run,routes,{...a,confirmOpen:true},now,open)[0].elapsedMs,h);
+});
