@@ -1,6 +1,6 @@
 /* Reviewed local tile reports and a pure, server-side community confirmation policy.
  * No network, game access, private map export, or live ingestion. */
-(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-events.js'):V5Events);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5TileCallouts=a})(globalThis,function(E){
+(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-events.js'):V5Events,typeof module==='object'&&module.exports?require('./v5-hunt-scope.js'):V5HuntScope);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5TileCallouts=a})(globalThis,function(E,S){
 'use strict';
 const valid=(v,n=120)=>typeof v==='string'&&v.trim().length>0&&v.length<=n&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(v);
 const id=v=>typeof v==='string'&&/^[A-Za-z0-9:_-]{1,120}$/.test(v);
@@ -30,7 +30,7 @@ function publicReport(r,registry,now=Date.now()){
  if(now-r.observedAt>30*60000||r.expiresAt!==null&&(!Number.isSafeInteger(r.expiresAt)||r.expiresAt<=now||r.expiresAt<r.observedAt))throw Error('Sighting stale or expired');
  return Object.fromEntries(fields.map(k=>[k,k==='label'?r[k].trim():r[k]]));
 }
-const locationKey=r=>JSON.stringify([r.kind,r.region,r.areaId,r.gridId,r.revision,r.floor,r.col,r.row,r.channel,r.label.normalize('NFKC').toLowerCase().replace(/\s+/g,' ')]);
+const locationKey=(r,scope='unknown')=>S.eventKey(r,scope);
 // Service-owned policy; these defaults are product choices, not game rules.
 const defaultPolicy=Object.freeze({goneThreshold:7,presentThreshold:2,freshMs:15*60000});
 function policy(p=defaultPolicy){
@@ -43,6 +43,7 @@ function requirePresence(context,actor,report,actionId,groupId,result,at,registr
  const rows=Array.isArray(context?.records)?context.records:[],hits=rows.filter(x=>x.id===context?.receiptId);
  const q=hits[0];
  if(hits.length!==1||!id(q.id)||q.status!=='accepted'||!['reviewed-screenshot','reviewed-official-export','reviewed-authorized-observation'].includes(q.source)||!id(q.reviewerId)||q.reviewerId===actor.subject||q.subject!==actor.subject||q.actionId!==actionId||q.groupId!==groupId||q.result!==result||q.observedAt!==at||!Number.isSafeInteger(q.reviewedAt)||q.reviewedAt<at||q.reviewedAt>now||now-at>120000||q.identityVerified!==true||q.targetTileChecked!==true)throw Error('Fresh independently reviewed in-zone evidence required');
+ if(result==='absent'&&q.personalOpportunityAvailable!==true)throw Error('A completed, exhausted or inaccessible personal encounter cannot establish hunt disappearance');
  const keys=['region','areaId','gridId','revision','floor','channel'];
  if(!q.position||!keys.every(k=>q.position[k]===report[k])||!q.target||locationKey(q.target)!==locationKey(report))throw Error('Presence evidence must match the exact area, floor, channel, grid revision and sighting tile');
  const m=registry.filter(x=>x.approved===true&&x.id===report.gridId&&x.revision===report.revision&&x.areaId===report.areaId&&x.region===report.region&&x.floor===report.floor);
@@ -70,12 +71,12 @@ function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy,presen
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Sighting rate limit reached');
  const receiptId=requirePresence(presence,actor,r,r.id,null,'present',r.observedAt,registry,now);
  if(recent.some(x=>x.presenceReceiptId===receiptId))throw Error('Presence receipt already used');
- const key=locationKey(r),candidates=state.groups.filter(g=>g.key===key&&!g.endedAt&&now-g.lastAt<=p.freshMs&&Math.abs(r.observedAt-g.firstAt)<=15*60000&&g.report.expiresAt!==null&&g.report.expiresAt>now);
+ const scope=S.scopeFor(r,registry),key=locationKey(r,scope.scope),candidates=state.groups.filter(g=>g.key===key&&g.scope===scope.scope&&g.scopeVersion===scope.version&&!g.endedAt&&now-g.lastAt<=p.freshMs&&Math.abs(r.observedAt-g.firstAt)<=15*60000&&g.report.expiresAt!==null&&g.report.expiresAt>now);
  // Unknown expiry sightings can be independently confirmed by explicit group ID, not silently coalesced.
  const target=candidates.length===1?candidates[0]:null;
  if(!target&&state.groups.length>=5000)throw Error('Community group limit');
  const groupId=target?.id||'tile-'+(state.groups.length+1);
- const next=target?withVote(target,subject,'present',r.observedAt,p,now):{id:groupId,key,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
+ const next=target?withVote(target,subject,'present',r.observedAt,p,now):{id:groupId,key,scope:scope.scope,scopeVersion:scope.version,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
  return {state:{groups:target?state.groups.map(g=>g===target?next:g):[...state.groups,next],receipts:[...recent,{subject,id:r.id,signature,at:now,groupId,presenceReceiptId:receiptId}]},groupId,replayed:false};
 }
 function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPolicy,presence=null){
@@ -83,8 +84,10 @@ function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPoli
  if(actor?.authenticated!==true||actor.botVerified!==true||!id(actor.subject)||input.confirmed!==true||!['present','absent'].includes(input.result)||!id(input.id))throw Error('Independent reviewed confirmation required');
  const g=state.groups.find(x=>x.id===groupId);if(!g)throw Error('Unknown sighting');
  const at=clock(input.observedAt,now);if(at<g.firstAt||now-at>p.freshMs||now-g.lastAt>p.freshMs||g.report.expiresAt!==null&&g.report.expiresAt<=now)throw Error('Sighting needs a new observation');
- const expected=publicReport({...g.report,id:input.id,observedAt:at},registry,now);
- if(locationKey(input.location)!==locationKey(expected))throw Error('Confirm the same event, tile, revision and channel');
+ const scope=S.scopeFor(g.report,registry);
+ if((g.scope??'unknown')!==scope.scope||(g.scopeVersion??null)!==scope.version)throw Error('Hunt scope changed; review new sighting');
+ const expected=publicReport({...g.report,id:input.id,observedAt:at,channel:scope.scope==='shared'?input.location?.channel:g.report.channel},registry,now);
+ if(!input.location||locationKey(input.location,scope.scope)!==locationKey(expected,scope.scope)||input.location.channel!==expected.channel)throw Error('Confirm the same event, tile and reviewed channel scope');
  const recent=state.receipts.filter(x=>now-x.at<86400000),subject=actor.subject,signature=JSON.stringify([groupId,input.result,at,locationKey(expected)]);
  const prior=recent.find(x=>x.subject===subject&&x.id===input.id);
  if(prior){if(prior.signature!==signature)throw Error('Conflicting replay');return state}
@@ -99,14 +102,14 @@ function summary(g,now=Date.now(),p=defaultPolicy){
  p=policy(p);
  const recent=votes(g).filter(v=>v.at<=now&&now-v.at<=p.freshMs),present=recent.filter(v=>v.result==='present'),absent=recent.filter(v=>v.result==='absent'&&v.at>=g.lastAt);
  const expired=g.report.expiresAt!==null&&g.report.expiresAt<=now,stale=now-g.lastAt>p.freshMs||expired;
- return {id:g.id,report:g.report,firstAt:g.firstAt,lastAt:g.lastAt,endedAt:g.endedAt??null,confirmations:present.length,notFound:absent.length,goneThreshold:p.goneThreshold,status:g.endedAt?'inactive':stale?'stale':absent.length?'conflicting-observations':present.length>=p.presentThreshold?'independently-reported':'single-report'};
+ return {id:g.id,report:g.report,scope:g.scope??'unknown',scopeVersion:g.scopeVersion??null,firstAt:g.firstAt,lastAt:g.lastAt,endedAt:g.endedAt??null,confirmations:present.length,notFound:absent.length,goneThreshold:p.goneThreshold,status:g.endedAt?(g.scope==='shared'?'inactive':g.scope==='channel-specific'?'inactive-on-channel':'inactive-on-reported-channel-scope-unverified'):stale?'stale':absent.length?'conflicting-observations':present.length>=p.presentThreshold?'independently-reported':'single-report'};
 }
 // Retain the most recent independently confirmed Alpha until another one is
 // independently confirmed. Other event types can have multiple concurrent slots.
 function huntSlots(groups,now=Date.now(),p=defaultPolicy){
  const slots=new Map();
  for(const g of groups){
-  const r=g.report,key=r.kind==='Alpha'?'Alpha':JSON.stringify([r.kind,r.region,r.areaId,r.floor,r.channel,r.label.toLowerCase()]);
+  const r=g.report,key=r.kind==='Alpha'&&g.scope==='shared'?'Alpha':JSON.stringify([r.kind,r.kind==='Alpha'?null:r.region,r.kind==='Alpha'?null:r.areaId,r.kind==='Alpha'?null:r.floor,g.scope==='shared'?null:r.channel,r.kind==='Alpha'?null:r.label.toLowerCase()]);
   const a=slots.get(key)||[];a.push(g);slots.set(key,a);
  }
  return [...slots].map(([slot,a])=>{
