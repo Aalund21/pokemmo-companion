@@ -32,10 +32,22 @@ function publicReport(r,registry,now=Date.now()){
 }
 const locationKey=r=>JSON.stringify([r.kind,r.region,r.areaId,r.gridId,r.revision,r.floor,r.col,r.row,r.channel,r.label.normalize('NFKC').toLowerCase().replace(/\s+/g,' ')]);
 // Service-owned policy; these defaults are product choices, not game rules.
-const defaultPolicy=Object.freeze({goneThreshold:3,presentThreshold:2,freshMs:15*60000});
+const defaultPolicy=Object.freeze({goneThreshold:7,presentThreshold:2,freshMs:15*60000});
 function policy(p=defaultPolicy){
- if(!Number.isInteger(p.goneThreshold)||p.goneThreshold<2||p.goneThreshold>20||!Number.isInteger(p.presentThreshold)||p.presentThreshold<2||p.presentThreshold>20||!Number.isSafeInteger(p.freshMs)||p.freshMs<60000||p.freshMs>30*60000)throw Error('Invalid trusted hunt policy');
+ if(!Number.isInteger(p.goneThreshold)||p.goneThreshold<4||p.goneThreshold>20||!Number.isInteger(p.presentThreshold)||p.presentThreshold<2||p.presentThreshold>20||!Number.isSafeInteger(p.freshMs)||p.freshMs<60000||p.freshMs>30*60000)throw Error('Invalid trusted hunt policy');
  return p;
+}
+// The service must resolve this context from its private reviewed-evidence store.
+// Never populate records from the client body. Selecting a map tile is not presence.
+function requirePresence(context,actor,report,actionId,groupId,result,at,registry,now){
+ const rows=Array.isArray(context?.records)?context.records:[],hits=rows.filter(x=>x.id===context?.receiptId);
+ const q=hits[0];
+ if(hits.length!==1||!id(q.id)||q.status!=='accepted'||!['reviewed-screenshot','reviewed-official-export','reviewed-authorized-observation'].includes(q.source)||!id(q.reviewerId)||q.reviewerId===actor.subject||q.subject!==actor.subject||q.actionId!==actionId||q.groupId!==groupId||q.result!==result||q.observedAt!==at||!Number.isSafeInteger(q.reviewedAt)||q.reviewedAt<at||q.reviewedAt>now||now-at>120000||q.identityVerified!==true||q.targetTileChecked!==true)throw Error('Fresh independently reviewed in-zone evidence required');
+ const keys=['region','areaId','gridId','revision','floor','channel'];
+ if(!q.position||!keys.every(k=>q.position[k]===report[k])||!q.target||locationKey(q.target)!==locationKey(report))throw Error('Presence evidence must match the exact area, floor, channel, grid revision and sighting tile');
+ const m=registry.filter(x=>x.approved===true&&x.id===report.gridId&&x.revision===report.revision&&x.areaId===report.areaId&&x.region===report.region&&x.floor===report.floor);
+ if(m.length!==1)throw Error('Unknown reviewed zone');grid(m[0],q.position);
+ return q.id;
 }
 function votes(g){return g.votes||[...g.subjects.map(subject=>({subject,result:'present',at:g.lastAt})),...g.absent.map(subject=>({subject,result:'absent',at:g.lastAt}))]}
 function withVote(g,subject,result,at,p=defaultPolicy,now=at){
@@ -49,22 +61,24 @@ function withVote(g,subject,result,at,p=defaultPolicy,now=at){
  return {...g,votes:next,lastAt,everConfirmed:g.everConfirmed===true||next.filter(v=>v.result==='present'&&v.at>=now-p.freshMs).length>=p.presentThreshold,subjects:next.filter(v=>v.result==='present').map(v=>v.subject),absent:next.filter(v=>v.result==='absent').map(v=>v.subject),endedAt,endedReason:endedAt?'community-not-found':null};
 }
 const blank=()=>({groups:[],receipts:[]});
-function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy){
+function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy,presence=null){
  policy(p);
  if(actor?.authenticated!==true||actor.botVerified!==true||!id(actor.subject))throw Error('Verified independent account required');
  const r=publicReport(input,registry,now),recent=state.receipts.filter(x=>now-x.at<86400000),subject=actor.subject,signature=JSON.stringify(r);
  const old=recent.find(x=>x.subject===subject&&x.id===r.id);
  if(old){if(old.signature!==signature)throw Error('Conflicting replay');return {state,groupId:old.groupId,replayed:true}}
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Sighting rate limit reached');
+ const receiptId=requirePresence(presence,actor,r,r.id,null,'present',r.observedAt,registry,now);
+ if(recent.some(x=>x.presenceReceiptId===receiptId))throw Error('Presence receipt already used');
  const key=locationKey(r),candidates=state.groups.filter(g=>g.key===key&&!g.endedAt&&now-g.lastAt<=p.freshMs&&Math.abs(r.observedAt-g.firstAt)<=15*60000&&g.report.expiresAt!==null&&g.report.expiresAt>now);
  // Unknown expiry sightings can be independently confirmed by explicit group ID, not silently coalesced.
  const target=candidates.length===1?candidates[0]:null;
  if(!target&&state.groups.length>=5000)throw Error('Community group limit');
  const groupId=target?.id||'tile-'+(state.groups.length+1);
  const next=target?withVote(target,subject,'present',r.observedAt,p,now):{id:groupId,key,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
- return {state:{groups:target?state.groups.map(g=>g===target?next:g):[...state.groups,next],receipts:[...recent,{subject,id:r.id,signature,at:now,groupId}]},groupId,replayed:false};
+ return {state:{groups:target?state.groups.map(g=>g===target?next:g):[...state.groups,next],receipts:[...recent,{subject,id:r.id,signature,at:now,groupId,presenceReceiptId:receiptId}]},groupId,replayed:false};
 }
-function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPolicy){
+function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPolicy,presence=null){
  policy(p);
  if(actor?.authenticated!==true||actor.botVerified!==true||!id(actor.subject)||input.confirmed!==true||!['present','absent'].includes(input.result)||!id(input.id))throw Error('Independent reviewed confirmation required');
  const g=state.groups.find(x=>x.id===groupId);if(!g)throw Error('Unknown sighting');
@@ -76,8 +90,10 @@ function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPoli
  if(prior){if(prior.signature!==signature)throw Error('Conflicting replay');return state}
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Confirmation rate limit reached');
  if(g.endedAt)throw Error('Hunt ended; report a new sighting instead');
+ const receiptId=requirePresence(presence,actor,expected,input.id,groupId,input.result,at,registry,now);
+ if(recent.some(x=>x.presenceReceiptId===receiptId))throw Error('Presence receipt already used');
  const n=withVote(g,subject,input.result,at,p,now);
- return {groups:state.groups.map(x=>x===g?n:x),receipts:[...recent,{subject,id:input.id,signature,at:now,groupId}]};
+ return {groups:state.groups.map(x=>x===g?n:x),receipts:[...recent,{subject,id:input.id,signature,at:now,groupId,presenceReceiptId:receiptId}]};
 }
 function summary(g,now=Date.now(),p=defaultPolicy){
  p=policy(p);
