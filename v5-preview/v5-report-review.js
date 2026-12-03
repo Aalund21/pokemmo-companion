@@ -37,7 +37,18 @@ function recurrence(g,book){return afterRelease(T.observations(g),book.reviews[g
 function queue(state,book,actor){
  reviewer(actor);
  const rank=['recurrence-review','confirmed','investigating','received','fix-proposed','verified','not-reproducible','released','rejected'];
- return state.groups.filter(g=>g.status!=='merged').map(g=>({id:g.id,status:recurrence(g,book)?'recurrence-review':book.reviews[g.id]?.status||'received',count:g.reporters.length,buildCount:g.builds.length,issue:g.githubIssue,publication:book.outbox[g.id]?.phase||'none'})).sort((a,b)=>rank.indexOf(a.status)-rank.indexOf(b.status)||b.count-a.count||a.id.localeCompare(b.id));
+ const active=state.groups.filter(g=>g.status!=='merged'),released=new Map();
+ for(const g of active)if(book.reviews[g.id]?.status==='released')for(const key of new Set((g.reports||[]).map(x=>T.symptomKey(x.report)))){
+  const rows=released.get(key)||[];rows.push(g.id);released.set(key,rows);
+ }
+ return active.map(g=>{
+  const observed=T.observations(g),base=book.reviews[g.id]?.status||'received',related=[];
+  if(['received','investigating'].includes(base)){
+   const keys=new Set((g.reports||[]).map(x=>T.symptomKey(x.report)));
+   for(const key of keys)for(const id of released.get(key)||[])if(id!==g.id&&!related.includes(id)&&afterRelease(observed,book.reviews[id]))related.push(id);
+  }
+  return {id:g.id,status:recurrence(g,book)||related.length?'recurrence-review':base,count:g.reporters.length,buildCount:g.builds.length,issue:g.githubIssue,publication:book.outbox[g.id]?.phase||'none',...(related.length?{possibleRecurrenceOf:related}: {})};
+ }).sort((a,b)=>rank.indexOf(a.status)-rank.indexOf(b.status)||b.count-a.count||a.id.localeCompare(b.id));
 }
 function playerStatus(state,book,id,actor){
  if(actor?.authenticated!==true||typeof actor.subject!=='string')throw Error('Authentication required');
