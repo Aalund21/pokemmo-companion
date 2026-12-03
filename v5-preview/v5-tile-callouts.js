@@ -38,15 +38,15 @@ function policy(p=defaultPolicy){
  return p;
 }
 function votes(g){return g.votes||[...g.subjects.map(subject=>({subject,result:'present',at:g.lastAt})),...g.absent.map(subject=>({subject,result:'absent',at:g.lastAt}))]}
-function withVote(g,subject,result,at,p=defaultPolicy){
+function withVote(g,subject,result,at,p=defaultPolicy,now=at){
  p=policy(p);const old=votes(g),prior=old.find(v=>v.subject===subject);
  if(prior&&at<prior.at)throw Error('Cannot replace a newer observation with an older one');
  if(prior&&at===prior.at&&prior.result!==result)throw Error('Conflicting observation at same time');
  const next=[...old.filter(v=>v.subject!==subject),{subject,result,at}],lastAt=result==='present'?Math.max(g.lastAt,at):g.lastAt;
  // Absences must be recent and at or after the latest positive sighting.
- const gone=next.filter(v=>v.result==='absent'&&v.at>=lastAt&&v.at>=at-p.freshMs);
+ const gone=next.filter(v=>v.result==='absent'&&v.at>=lastAt&&v.at>=now-p.freshMs);
  const endedAt=gone.length>=p.goneThreshold?Math.max(...gone.map(v=>v.at)):null;
- return {...g,votes:next,lastAt,everConfirmed:g.everConfirmed===true||next.filter(v=>v.result==='present'&&Math.abs(at-v.at)<=p.freshMs).length>=p.presentThreshold,subjects:next.filter(v=>v.result==='present').map(v=>v.subject),absent:next.filter(v=>v.result==='absent').map(v=>v.subject),endedAt,endedReason:endedAt?'community-not-found':null};
+ return {...g,votes:next,lastAt,everConfirmed:g.everConfirmed===true||next.filter(v=>v.result==='present'&&v.at>=now-p.freshMs).length>=p.presentThreshold,subjects:next.filter(v=>v.result==='present').map(v=>v.subject),absent:next.filter(v=>v.result==='absent').map(v=>v.subject),endedAt,endedReason:endedAt?'community-not-found':null};
 }
 const blank=()=>({groups:[],receipts:[]});
 function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy){
@@ -61,7 +61,7 @@ function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy){
  const target=candidates.length===1?candidates[0]:null;
  if(!target&&state.groups.length>=5000)throw Error('Community group limit');
  const groupId=target?.id||'tile-'+(state.groups.length+1);
- const next=target?withVote(target,subject,'present',r.observedAt,p):{id:groupId,key,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
+ const next=target?withVote(target,subject,'present',r.observedAt,p,now):{id:groupId,key,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
  return {state:{groups:target?state.groups.map(g=>g===target?next:g):[...state.groups,next],receipts:[...recent,{subject,id:r.id,signature,at:now,groupId}]},groupId,replayed:false};
 }
 function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPolicy){
@@ -76,7 +76,7 @@ function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPoli
  if(prior){if(prior.signature!==signature)throw Error('Conflicting replay');return state}
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Confirmation rate limit reached');
  if(g.endedAt)throw Error('Hunt ended; report a new sighting instead');
- const n=withVote(g,subject,input.result,at,p);
+ const n=withVote(g,subject,input.result,at,p,now);
  return {groups:state.groups.map(x=>x===g?n:x),receipts:[...recent,{subject,id:input.id,signature,at:now,groupId}]};
 }
 function summary(g,now=Date.now(),p=defaultPolicy){
@@ -96,7 +96,7 @@ function huntSlots(groups,now=Date.now(),p=defaultPolicy){
  return [...slots].map(([slot,a])=>{
   a.sort((x,y)=>y.firstAt-x.firstAt||y.id.localeCompare(x.id));
   // A previously confirmed hunt remains a valid historical card after votes age.
-  const confirmed=a.filter(g=>g.everConfirmed===true||votes(g).filter(v=>v.result==='present').length>=p.presentThreshold||g.endedAt);
+  const confirmed=a.filter(g=>g.everConfirmed===true||!g.votes&&votes(g).filter(v=>v.result==='present').length>=p.presentThreshold);
   const current=confirmed[0]||a[0];
   return {slot,current:summary(current,now,p),pending:a.filter(g=>g.firstAt>=current.firstAt&&g!==current).map(g=>summary(g,now,p)),historyCount:a.length-1};
  });
@@ -124,7 +124,7 @@ function chatText(r,now=Date.now()){
  if(!row||!['recent-sighting-expiry-unknown','within-reported-window'].includes(row.status)||!valid(r.label,100)||!valid(r.area)||!E.TYPES.includes(r.kind)||!E.REGIONS.includes(r.region)||r.tile.floor&&!valid(r.tile.floor))throw Error('Review a fresh sighting before copying');
  if(r.channel!==null&&(!Number.isInteger(r.channel)||r.channel<1||r.channel>999))throw Error('Invalid channel');
  // Private crop coordinates are not globally comparable. Use human-readable area/floor.
- return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
+ return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.localCheckedAt??r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
 }
 return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots,localStatus,localSlots};
 });
