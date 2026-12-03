@@ -23,3 +23,7 @@ test('conflicting battle records and reused captured individuals cannot inflate 
  q=summarize([row,{...row,encounterKey:'enc2',receiptId:'receipt2'}]);assert.equal(q.verifiedCaptures,0);assert.equal(q.conflictingRecords,1);
  q=summarize([{...row,captureVerified:false,levelVerified:false,movesVerified:false}]);assert.equal(q.reviewedEncounters,1);assert.equal(q.verifiedCaptures,0);assert.deepEqual(q.observedLevels,[]);assert.deepEqual(q.observedMoveIds,[]);
 });
+test('a reused review receipt cannot establish two different encounters',()=>{
+ const q=summarize([row,{...row,encounterKey:'enc2',captureKey:'capture2'}]);
+ assert.equal(q.reviewedEncounters,0);assert.equal(q.verifiedCaptures,0);assert.equal(q.conflictingRecords,2);
+});
