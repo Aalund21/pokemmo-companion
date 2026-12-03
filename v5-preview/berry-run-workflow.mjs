@@ -40,9 +40,11 @@ export function advanceBerryWorkflow(plan,snapshot,input,evidence){
  }
  const completed=id=>records.get(id)?.status==="completed";
  const remaining=plan.tasks.filter(t=>!records.has(t.id));
- const active=remaining.find(t=>t.requires.every(completed))??null;
+ const active=remaining[0]?.requires.every(completed)?remaining[0]:null;
  // A replan may omit prior tasks, but cannot silently omit prerequisites or count historical actions as current work.
  if(plan.tasks.some(t=>t.requires.some(id=>!tasks.has(id)&&!completed(id))))return deny("missing-prerequisite");
+ if(plan.tasks.some(t=>completed(t.id)&&t.requires.some(id=>!completed(id)||records.get(id).at>records.get(t.id).at)))return deny("invalid-prerequisite-history");
+ if(state.events.some(x=>typeof x!=="string")||new Set(state.events).size!==state.events.length)return deny("invalid-event-history");
  const present=()=>({completed:plan.tasks.filter(t=>completed(t.id)).length,skipped:plan.tasks.filter(t=>records.get(t.id)?.status==="skipped").length,total:plan.tasks.length});
  const view=(status,extra={})=>({status,state,nextTask:active,counts:present(),done:remaining.length===0,blockedTasks:remaining.filter(t=>t.requires.some(id=>records.get(id)?.status==="skipped")).map(t=>t.id),...extra});
  if(input.type==="inspect")return view(active?"ready":remaining.length?"dependency-blocked":"finished");
@@ -50,6 +52,7 @@ export function advanceBerryWorkflow(plan,snapshot,input,evidence){
  if(!active||input.taskId!==active.id)return deny("review-active-task");
  if(input.type==="skip"&&input.confirmed!==true)return deny("confirm-skip");
  if(input.type!=="skip"){
+   if(input.type!=="chat-candidate"&&active.requires.some(id=>records.get(id).at>input.at))return deny("action-before-prerequisite");
    // Reuse existing evidence guards, mapping only the current occurrence, never all similar plots.
    const mini={scope:plan.scope,start:state.startedAt,route:[{id:active.stopId,action:active.action,targetIds:[active.id]}]};
    const result=berryRunProgress(mini,{scope:plan.scope,runId:plan.runId,completed:[],skipped:[],events:state.events},{...input,stopId:active.stopId,targetId:active.id,targetReferences:[{id:active.id,reviewed:true,labels:active.labels}]},evidence);
@@ -57,7 +60,7 @@ export function advanceBerryWorkflow(plan,snapshot,input,evidence){
    if(input.type==="chat-candidate")return view("candidate",{candidate:result.candidate});
    if(result.status!=="reviewed")return deny("action-not-reviewed");
    if(input.type==="review-chat"){
-     if(typeof input.canonicalEventId!=="string"||!input.canonicalEventId||input.canonicalEventReviewed!==true||state.events.includes("canonical:"+input.canonicalEventId))return deny("canonical-event-review");
+     if(typeof input.canonicalEventId!=="string"||!input.canonicalEventId||input.canonicalEventId.length>128||input.canonicalEventReviewed!==true||state.events.includes("canonical:"+input.canonicalEventId))return deny("canonical-event-review");
      input={...input,eventKeys:[result.reviewedEvent.key,"canonical:"+input.canonicalEventId]};
    }
  }
