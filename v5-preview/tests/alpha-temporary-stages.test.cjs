@@ -12,7 +12,8 @@ test('exact Alpha changes are parsed without confusing player moves or counting 
  assert.equal(line("The wild Alpha Golbat's Attack rose!"),null);
  assert.equal(line('Oh, no! The Pokémon broke free!').requiresEncounterConfirmation,true);
  let rows=record(initial(),{kind:'alpha-wild-might'});
- rows=record(rows,boost);rows=record(rows,boost);
+ assert.throws(()=>record(rows,boost));
+ rows=record(rows,{...boost,confirmed:true});rows=record(rows,{...boost,confirmed:true});
  const q=B.battleSummary(rows[0]);assert.equal(q.wildMightMessages,1);assert.equal(q.reportedChanges.atk,1);assert.equal(q.currentStagesKnown,false);
 });
 test('incomplete transcript stays uncertain; snapshots and changes are battle-only and chronological',()=>{
