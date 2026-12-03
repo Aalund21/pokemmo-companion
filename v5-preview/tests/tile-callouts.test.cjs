@@ -169,6 +169,6 @@ test('local history retains replaced sightings, filters area and paginates witho
  assert.equal(A.localHistory(rows,{region:'Hoenn'},now).total,0);
  assert.equal(A.localHistory(rows,{term:'Test area'},now).total,44);
  assert.equal(A.localHistory(rows,{term:'Alpha 15'},now).total,1);
- assert.equal(page.rows[0].report.endedAt,undefined);
+ assert.equal(page.rows[0].report.endedAt,null);
  assert.equal(page.rows[0].status,'recent-sighting-expiry-unknown');
 });
