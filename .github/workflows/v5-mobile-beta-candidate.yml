@@ -1,0 +1,43 @@
+name: v5 mobile beta candidate tests
+on:
+  push:
+    branches: ['chatgpt/v5-tile-callouts']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and unit tests
+        working-directory: v5-preview
+        run: |
+          for file in *.js tests/*.cjs; do node --check "$file" || exit 1; done
+          node --test tests/*.test.cjs
+      - name: Install isolated browser dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/v5-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Mobile puzzle regression
+        if: ${{ !cancelled() }}
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/puzzle-mobile-browser.cjs
+      - name: Existing browser smoke
+        if: ${{ !cancelled() }}
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/browser-smoke.cjs
+      - name: Playthrough regression
+        if: ${{ !cancelled() }}
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/playthrough-browser.cjs
