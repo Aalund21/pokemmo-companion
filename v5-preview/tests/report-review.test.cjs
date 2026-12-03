@@ -48,3 +48,37 @@ test('duplicate merges cannot discard an active review or outstanding publicatio
  assert.equal(merged.state.groups[1].status,'merged');
  assert.deepEqual(merged.state.groups[0].reporters,['a','b']);
 });
+
+test('post-release reports are flagged without treating old builds as regressions',()=>{
+ const T=require('../v5-report-triage.js'),at=Date.UTC(2026,11,3,12),actor={...alice,botVerified:true};
+ const report={id:'r1',at,build:'0.316',target:{module:'Adventure',page:'Playthrough',kind:'timer',path:[1]},component:'Clock',category:'Timer or progression',description:'Timer continues after logout'};
+ const submit=(s,patch,when)=>T.submit(s,{format:'pokemmo-v5-context-feedback-v1',report:{...report,...patch}},actor,when).state;
+ let s=submit(T.blank(),{},at),b=R.init();
+ for(const [status,extra] of [['investigating',{}],['confirmed',{}],['fix-proposed',{pr:42}],['verified',{testsPassed:true}],['released',{build:'0.317'}]])b=R.review(s,b,'report-1',{status,note:'Reviewed',...extra},dev,at+10);
+ s=submit(s,{id:'r2'},at+20);
+ assert.equal(R.queue(s,b,dev)[0].status,'released');
+ s=submit(s,{id:'r3',build:'0.317'},at+30);
+ const q=R.queue(s,b,dev);
+ assert.equal(q[0].status,'recurrence-review');assert.deepEqual(q[0].possibleRecurrenceOf,['report-1']);
+ assert.equal(s.groups.length,2);
+ const merged=R.mergeGroups(s,b,'report-1','report-2',dev);
+ assert.equal(merged.state.groups[0].reporters.length,1);
+ assert.equal(merged.state.groups[0].reports.length,2);
+ assert.equal(R.playerStatus(merged.state,b,'report-1',alice).status,'recurrence-review');
+ b=R.review(merged.state,b,'report-1',{status:'investigating',note:'Reopened after release'},dev,at+40);
+ assert.equal(b.reviews['report-1'].history.find(x=>x.status==='released').pr,42);
+ assert.equal(b.reviews['report-1'].history.find(x=>x.status==='released').build,'0.317');
+ assert.equal(R.queue(merged.state,b,dev)[0].status,'investigating');
+});
+test('same-build recurrence is detected on a new report from a previously counted player',()=>{
+ const T=require('../v5-report-triage.js'),at=Date.UTC(2026,11,3,12),actor={...alice,botVerified:true};
+ const report={id:'r1',at,build:'0.317',target:{module:'Adventure',page:'Playthrough',kind:'timer',path:[1]},component:'Clock',category:'Timer or progression',description:'Wrong time'};
+ const envelope={format:'pokemmo-v5-context-feedback-v1',report};
+ let s=T.submit(T.blank(),envelope,actor,at).state,b=R.init();
+ for(const [status,extra] of [['investigating',{}],['confirmed',{}],['fix-proposed',{pr:42}],['verified',{testsPassed:true}],['released',{build:'0.317'}]])b=R.review(s,b,'report-1',{status,note:'Reviewed',...extra},dev,at+10);
+ assert.equal(R.queue(s,b,dev)[0].status,'released');
+ const replay=T.submit(s,envelope,actor,at+20);assert.equal(replay.status,'replayed');assert.equal(R.queue(replay.state,b,dev)[0].status,'released');
+ s=T.submit(s,{...envelope,report:{...report,id:'r2'}},actor,at+30).state;
+ assert.equal(s.groups[0].reporters.length,1);assert.equal(s.groups[0].reports.length,1);
+ assert.equal(R.playerStatus(s,b,'report-1',alice).status,'recurrence-review');
+});
