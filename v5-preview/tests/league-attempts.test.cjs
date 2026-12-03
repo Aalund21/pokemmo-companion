@@ -44,3 +44,35 @@ test('route context isolates a completed League from a new run and blocks an unf
  assert.equal(next.leagueReady,false);assert.match(next.exitBlock,/consecutive League/);assert.deepEqual(next.checks,{});
  assert.match(A.routingContext([],run,{id:'hoenn:ever-grande-city',trainers:[]}).exitBlock,/missing roster/);
 });
+
+test('league navigation advances after victory, resets on defeat and never grants permanent credit',()=>{
+ const d=L.definition(route),key=x=>JSON.stringify([id,'trainers',x]);
+ assert.equal(A.leagueNavigation([],run,route).targets.length,0);
+ let h=apply([],'start',2000);
+ assert.deepEqual(A.leagueNavigation(h,run,route).targets.map(x=>x.key),[key(d.elite[0])]);
+ h=apply(h,'victory',3000,d.elite[0]);
+ assert.deepEqual(A.leagueNavigation(h,run,route).targets.map(x=>x.key),[key(d.elite[1])]);
+ assert.deepEqual(A.routingContext([],run,route).checks,{});
+ h=apply(h,'loss',4000,d.elite[1]);
+ assert.match(A.leagueNavigation(h,run,route).status,/new reviewed/);
+ assert.equal(A.leagueNavigation(h,run,route).targets.length,0);
+ h=apply(h,'start',5000);
+ assert.deepEqual(A.leagueNavigation(h,run,route).targets.map(x=>x.key),[key(d.elite[0])]);
+ let at=6000;for(const opponent of [...d.elite,d.champion])h=apply(h,'victory',at++,opponent);
+ assert.equal(A.leagueNavigation(h,run,route),null);
+ assert.equal(A.leagueNavigation(h,{...run,id:'other'},route).targets.length,0);
+});
+test('league path selects only eligible reviewed markers and preserves navigation restrictions',()=>{
+ const d=L.definition(route),h=apply(apply([],'start',2000),'victory',3000,d.elite[0]),nav=A.leagueNavigation(h,run,route);
+ const key=x=>JSON.stringify([id,'trainers',x]),maps=[{id:'map',tileGrid:{},markers:[{col:1,row:2},{col:3,row:4},{col:5,row:6}]}];
+ const linked=d.elite.slice(0,3).map((x,index)=>({key:key(x),mapId:'map',index,valid:true,routeAllowed:true}));
+ let calls=0;
+ const tools={manualNavigationStatus:()=>({current:true,point:{mapId:'map',col:0,row:0}}),mappedObjectives:()=>linked};
+ const T={cellAt:(grid,marker)=>marker,multiFindBatch:(m,l,start,targets,access,avoid,encounters)=>{calls++;assert.deepEqual(targets.map(x=>x.id),[key(d.elite[1])]);assert.deepEqual(access,['Surf']);assert.equal(avoid,true);assert.equal(encounters,true);return {rows:[],best:{id:targets[0].id,result:{steps:[start,targets[0].point]}}}}};
+ const args=[nav,route,{},maps,[],{},['Surf'],tools,T,{avoid:true,avoidEncounters:true},now];
+ const q=A.leaguePath(...args);assert.equal(q.target.id,key(d.elite[1]));assert.equal(calls,1);
+ linked[1].valid=false;
+ assert.match(A.leaguePath(...args).status,/no reviewed interaction marker/);assert.equal(calls,1);
+ tools.manualNavigationStatus=()=>({current:false});
+ assert.match(A.leaguePath(...args).status,/Confirm current position/);assert.equal(calls,1);
+});
