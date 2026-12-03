@@ -22,3 +22,10 @@ test('invalid targets, unconfirmed reports, duplicate IDs and excessive input ar
  assert.throws(()=>A.create(base,Array(500).fill({id:'other'}),now),/limit/);
  assert.throws(()=>A.exportReport({}));
 });
+
+test('multiline descriptions retain useful details without hidden control characters',()=>{
+ const description='First step\nSecond step';
+ assert.equal(A.create({...base,description},[],now)[0].description,description);
+ assert.throws(()=>A.create({...base,description:'Bad\u0000entry'},[],now));
+ assert.throws(()=>A.context({...base.target,path:[]}));
+});
