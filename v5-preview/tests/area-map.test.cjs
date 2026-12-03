@@ -21,3 +21,14 @@ test('reviewed item log changes only the matching marker',()=>{const q=E.reviewI
 test('unconfirmed log event cannot mark map',()=>assert.throws(()=>E.reviewItemCheckpoint(event,{key:k('items','a'),confirmed:false},[route],{},[],R)));
 test('stale position not displayed',()=>assert.equal(M.position(map,{mapId:'other'},{manualNavigationStatus:()=>({current:false})},{}),null));
 test('manual position uses confirmed tile center',()=>{const p=M.position({...map,tileGrid:{}},{},{manualNavigationStatus:()=>({current:true,mapId:'map',point:{at:100}})},{center:()=>({x:.2,y:.3})});assert.equal(p.x,.2);assert.equal(p.at,100)});
+
+test('original glyph stays identical in every state',()=>{for(const kind of ['Item','Hidden item','Trainer','NPC']){const glyph=M.appearance({kind,status:'remaining'}).symbol;for(const status of ['done','excluded','review'])assert.equal(M.appearance({kind,status}).symbol,glyph)}});
+test('completed marker is green with distinct border',()=>{const a=M.appearance({kind:'Item',status:'done'});assert.equal(a.color,'#15803d');assert.equal(a.borderStyle,'double')});
+test('all marker types remain distinguishable',()=>assert.equal(new Set(['Item','Hidden item','Trainer','NPC'].map(kind=>M.appearance({kind,status:'done'}).symbol)).size,4));
+test('existing report includes exact checkpoint and excludes private map identifiers',()=>{const report=M.reportReference(route,{...map,id:'private-map-id',title:'private-title',owner:'private-owner'},markers()[0]);assert.ok(report.includes(k('items','a')));assert.ok(report.includes('Ether'));assert.ok(!report.includes('private-'))});
+test('missing feature report needs no marker',()=>{const report=M.missingReference(route,{...map,markers:[],owner:'private-owner',title:'private-title'}, {x:.25,y:.5},'Entrance / exit','Unlisted cave entrance');assert.ok(report.includes('25.0%, 50.0%'));assert.ok(report.includes('Unlisted cave entrance'));assert.ok(report.includes('Unverified report'));assert.ok(!report.includes('private-'))});
+test('missing report includes local grid and floor',()=>{const report=M.missingReference(route,{...map,floor:'1F',tileGrid:{cols:20,rows:10}}, {x:1,y:1},'Item','Missing item');assert.ok(report.includes('column 20, row 10'));assert.ok(report.includes('Map floor: 1F'))});
+test('missing report rejects invalid coordinate',()=>assert.throws(()=>M.missingReference(route,map,{x:1.01,y:0},'Item','Missing')));
+test('missing report rejects wrong region',()=>assert.throws(()=>M.missingReference(route,{...map,region:'Kanto'},{x:.1,y:.1},'Item','Missing')));
+test('missing report rejects empty or multiline description',()=>{for(const note of ['','line\nline'])assert.throws(()=>M.missingReference(route,map,{x:.1,y:.1},'Item',note))});
+test('missing report rejects unknown feature type',()=>assert.throws(()=>M.missingReference(route,map,{x:.1,y:.1},'invalid','Missing')));
