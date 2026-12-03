@@ -25,6 +25,7 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  'PUT /v1/reminders/schedule':{auth:true,body:['expectedVersion','rows','confirmed'],limit:65536,run:(t,b)=>storage.replaceReminders(t,b.expectedVersion,b.rows,b.confirmed)},
  'GET /v1/reminders/pending':{auth:true,run:t=>storage.pendingReminders(t)},
  'POST /v1/reminders/acknowledge':{auth:true,body:['version','key','confirmed'],run:(t,b)=>storage.acknowledgeReminder(t,b.version,b.key,b.confirmed)},
+ 'GET /v1/snapshot/status':{auth:true,run:t=>storage.snapshotStatus(t)},
  'GET /v1/snapshot':{auth:true,run:t=>storage.get(t)},
  'PUT /v1/snapshot':{auth:true,body:['expectedVersion','snapshot'],large:true,run:(t,b)=>storage.write(t,b.expectedVersion,b.snapshot)},
  'GET /v1/devices':{auth:true,run:t=>storage.listDevices(t)},
