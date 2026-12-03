@@ -38,6 +38,10 @@ function receiptTests(reconcile){
  ["wrong snapshot scope blocked",()=>throws(()=>r(m,{...a,scope:"other"}))],
  ["duplicate local identity blocked",()=>throws(()=>r({...m,members:[...m.members,{...m.members[0],token:"another"}]}))],
  ["private no guarantee",()=>!r().publicFeedbackEnabled&&!r().automaticallySettled&&!r().guaranteesLegitimacy],
+ ["seller unknown attributes partial",()=>r(m,{...a,records:[{...row,attributesReviewed:false}]}).status==="partial"],
+ ["unrelated incoming asset partial",()=>r(m,a,{...b,records:[{...row,id:"extra"}]}).status==="partial"],
+ ["full sixty member receipt",()=>{const members=Array.from({length:60},(_,i)=>({...m.members[0],token:"member-"+i,localId:"p-"+i}));const records=members.map(x=>({...row,id:x.localId}));const rm=members.map(x=>({...receipt.members[0],token:x.token}));const z=r({...m,members},{...a,records},b,{...receipt,members:rm});return z.status==="fully-matched"&&z.inventoryMatchedMembers===60;}],
+ ["one substitution in sixty flags discrepancy",()=>{const members=Array.from({length:60},(_,i)=>({...m.members[0],token:"member-"+i,localId:"p-"+i}));const records=members.map(x=>({...row,id:x.localId}));const rm=members.map((x,i)=>({...receipt.members[0],token:i===59?"unexpected":x.token}));const z=r({...m,members},{...a,records},b,{...receipt,members:rm});return z.status==="discrepancy"&&z.warnings.length===2;}],
  ["no raw local ID in result",()=>!JSON.stringify(r()).includes('"localId"')]
  ];for(const [name,f] of tests)if(!f())throw Error(name);return tests.length;
 }
