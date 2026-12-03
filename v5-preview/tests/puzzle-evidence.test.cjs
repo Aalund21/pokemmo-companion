@@ -29,3 +29,17 @@ test('unvalidated observations cannot become solutions',()=>{
  const changed={...icirrus,gameplayEvidence:{...icirrus.gameplayEvidence,puzzleObservations:[{...p,section:'unknown'}],movementEpisodes:[]}};
  assert.equal(P.guide(changed).observationCount,0);assert.equal(P.catalog([changed]).length,0);
 });
+
+test('private puzzle reference renders phase, section, unknown state and escaped evidence without source clip names',()=>{
+ const html=P.renderGuide(icirrus);
+ assert.equal(html.includes('Puzzle guide — reviewed observations'),true);
+ assert.equal(html.includes('Ice section C'),true);
+ assert.equal(html.includes('Approach observed; rotation not established'),true);
+ assert.equal(html.includes('not a complete solution'),true);
+ assert.equal(html.includes('After gym completion'),false);
+ assert.equal(html.includes(icirrus.gameplayEvidence.puzzleObservations[0].clip),false);
+ const p=icirrus.gameplayEvidence.puzzleObservations[0];
+ const changed={...icirrus,gameplayEvidence:{...icirrus.gameplayEvidence,puzzleObservations:[{...p,position:'<img src=x onerror=alert(1)>'}],movementEpisodes:[]}};
+ const escaped=P.renderGuide(changed);assert.equal(escaped.includes('<img src=x'),false);assert.equal(escaped.includes('&lt;img src=x'),true);
+ assert.equal(P.renderGuide({...icirrus,gameplayEvidence:{...icirrus.gameplayEvidence,puzzleObservations:[],movementEpisodes:[]}}),'');
+});
