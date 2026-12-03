@@ -65,6 +65,55 @@ function seedSupply(target,berries,{plots,prices,sales={},recovery=[],toolCost,s
  }
  return rows.sort((a,b)=>Number(a.total===null)-Number(b.total===null)||(a.total??0)-(b.total??0)||a.sourceHours-b.sourceHours||a.quantity-b.quantity);
 }
+
+// Bounded two-source allocations. Source crops are assumed to grow concurrently on
+// distinct plots before target planting. No calendar feasibility or recurrence inferred.
+function mixedSeedSupply(target,berries,input){
+ const baseline=seedSupply(target,berries,input),cap=input.sourcePlots??0,rows=[],seen=new Set();
+ const money=a=>a.some((v,i)=>v>0&&quote(input.prices[i])===null)?null:a.reduce((n,v,i)=>n+(v>0?v*quote(input.prices[i]):0),0);
+ const price=quote(input.sales?.[target.name]),fee=quote(input.fee??0);
+ if(fee===null||fee>100)throw Error('Invalid sales fee');
+ const yieldMid=Number.isFinite(target.min)&&Number.isFinite(target.max)&&target.min>=0&&target.max>=target.min?(target.min+target.max)/2:null;
+ const targetGrowth=Number.isFinite(target.hours)&&target.hours>0?target.hours:null;
+ const revenue=price===null||yieldMid===null?null:yieldMid*input.plots*price*(1-fee/100);
+ const enrich=(recipe,need,parts)=>{
+  const plots=parts.reduce((n,p)=>n+(p.strategy==='grow-and-crush'?p.quantity:0),0);
+  if(plots>cap)return;
+  const key=JSON.stringify([recipe,parts.map(p=>[p.strategy,p.source,p.quantity]).sort()]);
+  if(seen.has(key))return;seen.add(key);
+  const outputs=need.map((_,i)=>parts.reduce((n,p)=>n+p.outputs[i],0)),deficit=need.map((n,i)=>Math.max(0,n-outputs[i])),excess=need.map((n,i)=>Math.max(0,outputs[i]-n));
+  const sourceCost=parts.reduce((n,p)=>n+p.sourceCost,0),buy=money(deficit),total=buy===null?null:sourceCost+buy;
+  const sourceHours=parts.reduce((n,p)=>n+p.sourceHours,0),leadHours=Math.max(0,...parts.map(p=>p.strategy==='grow-and-crush'?p.sourceHours/p.quantity:0));
+  const net=total===null||revenue===null?null:revenue-total,elapsedHours=targetGrowth===null?null:leadHours+targetGrowth;
+  rows.push({recipe,need,parts,plots,outputs,deficit,excess,sourceCost,buy,total,sourceHours,leadHours,revenue,net,elapsedHours,netPerDay:net===null||!elapsedHours?null:net*24/elapsedHours});
+ };
+ for(const r of baseline)enrich(r.recipe,r.need,r.strategy==='buy-seeds'?[]:[r]);
+ // Evaluate split allocations at quarter increments plus single plot. Small caps
+ // are exhaustively sampled. Candidate pairs are bounded by per-recipe shortlist.
+ const caps=cap<=12?Array.from({length:cap},(_,i)=>i+1):[1,Math.floor(cap/4),Math.floor(cap/2),Math.floor(cap*3/4),cap];
+ const groups=new Map(),push=r=>{
+  if(r.strategy==='buy-seeds'||r.sourceCost===null||!r.outputs.some((v,i)=>v>0&&r.need[i]>0))return;
+  const k=JSON.stringify(r.recipe),g=groups.get(k)||new Map(),id=JSON.stringify([r.strategy,r.source,r.quantity]);g.set(id,r);groups.set(k,g);
+ };
+ baseline.forEach(push);
+ for(const n of new Set(caps))if(n>0&&n!==cap)seedSupply(target,berries,{...input,sourcePlots:n}).forEach(push);
+ let evaluated=0,truncated=cap>12;
+ for(const g of groups.values()){
+  const candidates=[...g.values()];
+  // Prioritize contributions to distinct needed flavors, not solely standalone net cost.
+  const score=(r,i)=>Math.min(r.need[i],r.outputs[i])/(1+r.sourceCost);
+  const selected=new Set();
+  for(let i=0;i<10;i++)if(candidates[0]?.need[i]>0)for(const r of candidates.filter(r=>r.outputs[i]>0).sort((a,b)=>score(b,i)-score(a,i)).slice(0,10))selected.add(r);
+  for(const r of candidates.slice().sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)).slice(0,16))selected.add(r);
+  const shortlist=[...selected].slice(0,48);if(shortlist.length<candidates.length)truncated=true;
+  for(let i=0;i<shortlist.length;i++)for(let j=i+1;j<shortlist.length;j++){
+   const a=shortlist[i],b=shortlist[j];if(a.source===b.source)continue;
+   evaluated++;enrich(a.recipe,a.need,[a,b]);
+  }
+ }
+ rows.sort((a,b)=>Number(a.total===null)-Number(b.total===null)||(a.total??0)-(b.total??0)||a.leadHours-b.leadHours||a.sourceHours-b.sourceHours);
+ return {rows:rows.slice(0,100),evaluated,truncated,totalCandidates:rows.length};
+}
 function berryAudit(berries,items){
  if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
  const norm=x=>String(x??'').trim().toLowerCase().replace(/ berry$/,'');
@@ -86,6 +135,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
+return {mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
