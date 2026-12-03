@@ -50,6 +50,7 @@ function encounterPanel(){
  if(active){
   body+='<h3>'+esc(speciesName(active.speciesId))+' — battle review</h3><p>'+active.moves.length+' distinct observed moves; not a complete moveset.</p>';
   if(moves().length)body+=form('move',select('moveId','Exact observed opponent move',[['','Choose move'],...moves().map(m=>[String(m.id),m.name])],'')+at()+note()+check('actorConfirmed','This move was used by this exact opponent')+check('confirmed','Confirmed actual move'),'Record move');
+  if(d.reports.find(r=>r.id===active.sightingId)?.kind==='Alpha')body+=form('alpha-line',field('line','Exact visible timestamped Battle line','','text','maxlength="700" autocomplete="off" required')+field('character','Your character name (only needed for defeat line)','','text','maxlength="100" autocomplete="off"')+at('at','Reviewed actual date and time, including seconds')+check('confirmed','I verified this line belongs to this encounter and the displayed time matches my reviewed local date/time'),'Apply reviewed Alpha move or defeat')+'<small>Only the exact wild Alpha move or a matching character defeat is applied. Other battle text stays reference-only. The pasted line and character name are not saved.</small>';
   const hints=(V().drafts.appliedLogTrackerEventsV5||[]).map(e=>B.catchCandidate(e,active)).filter(Boolean);
   body+=hints.length?'<p>Matching reviewed catch event(s): '+hints.length+'. Verify the same encounter and actual end time.</p>':'';
   body+=form('finish',select('outcome','Actual battle outcome',['caught','fainted','escaped','player-lost','other-ended'],'caught')+at()+note()+check('confirmed','I confirmed the actual battle ended and its outcome'),'Record battle end');
@@ -155,6 +156,14 @@ document.addEventListener('submit',e=>{
  else if(kind==='history-filter'){if(!['all',...E.TYPES].includes(f.kind)||!['all',...E.REGIONS].includes(f.region))throw Error('Invalid history filter');p.historyFilter={kind:f.kind,region:f.region,term:String(f.term||'').slice(0,100),page:0}}
  else if(kind==='personal-hunt'){const r=d.reports.find(x=>x.id===f.sightingId);d.personalHunts=B.reviewPersonalHunt(d.personalHunts||[],r,d.encounters,{...f,at:time('at')},now)}
  else if(kind==='start'){const r=d.reports.find(x=>x.id===f.sightingId);if(B.personalHunt(r,d.encounters,d.personalHunts||[],now)?.waitForNext)throw Error('Personal hunt completed; review remaining opportunities before recording another battle');d.encounters=B.start(d.encounters,r,{...f,id:uid(),speciesId:Number(f.speciesId),level:optional('level'),at:time('at')},sp(),now)}
+ else if(kind==='alpha-line'){
+  if(!active||d.reports.find(r=>r.id===active.sightingId)?.kind!=='Alpha'||f.confirmed!==true)throw Error('Review the active Alpha encounter first');
+  const q=V5BattleText.alphaEncounterCandidate(f.line,speciesName(active.speciesId),f.character,moves()),t=time('at'),date=new Date(t),seconds=date.getHours()*3600+date.getMinutes()*60+date.getSeconds();
+  if(!q||!['move','finish'].includes(q.kind)||!Number.isSafeInteger(t)||seconds!==q.clockSeconds)throw Error('Exact Alpha move or current-character defeat and matching reviewed local timestamp required');
+  const evidence='Reviewed visible Battle-tab message';
+  if(q.kind==='move')d.encounters=B.move(d.encounters,active.id,{moveId:q.moveId,at:t,confirmed:true,actorConfirmed:true,evidence},moves(),now);
+  else d.encounters=B.finish(d.encounters,active.id,{outcome:q.outcome,at:t,confirmed:true,evidence},now);
+ }
  else if(kind==='move'){d.encounters=B.move(d.encounters,active?.id,{...f,moveId:Number(f.moveId),at:time('at')},moves(),now)}
  else if(kind==='finish'){d.encounters=B.finish(d.encounters,active?.id,{...f,at:time('at')},now)}
  else if(kind==='details'){const capture={},ivs={};for(const k of ['nature','gender','ability'])if(f[k])capture[k]=f[k];for(const k of ['shiny','alpha'])if(f[k])capture[k]=f[k]==='yes';for(const k of B.statKeys)if(f['iv-'+k]!==undefined&&f['iv-'+k]!=='')ivs[k]=Number(f['iv-'+k]);if(Object.keys(ivs).length)capture.ivs=ivs;d.encounters=B.details(d.encounters,f.encounterId,{...f,at:time('at'),level:f.level===undefined||f.level===''?undefined:Number(f.level),capture},now)}
