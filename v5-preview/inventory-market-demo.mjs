@@ -1,3 +1,4 @@
+import { mountBuyerBulkDemo } from './buyer-bulk-demo-panel.mjs';
 import { createInventoryWealth } from './inventory-wealth-reference.mjs';
 import { createWealthHistory } from './inventory-wealth-history.mjs';
 import { mountWealthDashboard } from './inventory-wealth-dashboard.mjs';
@@ -19,7 +20,7 @@ export function demoInventory(){
  const inventory=owned.map(a=>({id:a.id,scope,quantity:a.quantity??1,fingerprint:fingerprint(a),reviewed:true,tradeable:true,protected:protectedIds.includes(a.id)}));
  return {scope,now,expiresAt,view,history:snapshots,inventory,labels};
 }
-export function mountDemoPreferences(panel,scope,doc){
+export function mountDemoPreferences(panel,scope,doc,onChange=()=>{}){
  const api=createPrivateTraderPreferences();let state=api.initial(scope);
  const traders=[{traderId:"fictional-a",alias:"Example seller A",identityReviewed:true},{traderId:"fictional-b",alias:"Example buyer B",identityReviewed:true}];
  const context={scope,localOwnerReviewed:true,traderIdentityReviewed:true,selfId:"demo-self"};
@@ -31,7 +32,7 @@ export function mountDemoPreferences(panel,scope,doc){
      row.append(el("p",trader.alias+" · "+(hidden?"Hidden privately":favorite?"Favorite":"Visible")));
      const action=hidden?"unhide":favorite?"unfavorite":"favorite";
      for(const [type,label] of [[action,hidden?"Show again":favorite?"Remove favorite":"Favorite"],...(!hidden?[["hide","Hide privately"]]:[])]){
-       const b=el("button",label);b.type="button";b.addEventListener("click",()=>{const r=api.update(state,{type,traderId:trader.traderId,expectedRevision:state.revision},context);if(r.ok){state=r.state;render()}});row.append(b);
+       const b=el("button",label);b.type="button";b.addEventListener("click",()=>{const r=api.update(state,{type,traderId:trader.traderId,expectedRevision:state.revision},context);if(r.ok){state=r.state;render();onChange()}});row.append(b);
      }
      panel.append(row);
    }
@@ -42,5 +43,6 @@ if(typeof document!=="undefined"){
  const data=demoInventory();
  mountWealthDashboard(document.getElementById("wealth"),{view:data.view,history:data.history,labels:data.labels,document});
  mountPrivateLotDemo(document.getElementById("lots"),{...data,document});
- mountDemoPreferences(document.getElementById("preferences"),data.scope,document);
+ let buyer;const prefs=mountDemoPreferences(document.getElementById("preferences"),data.scope,document,()=>buyer?.refresh());
+ buyer=mountBuyerBulkDemo(document.getElementById("buyer"),{scope:data.scope,now:data.now,document,preferences:prefs.state});
 }
