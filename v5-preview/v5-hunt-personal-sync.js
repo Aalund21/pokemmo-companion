@@ -13,7 +13,7 @@ function linksFor(profile,hunt,reports,receipts,now=Date.now()){
   const accepted=receipts.filter(q=>q.localId===r.id&&q.profileId===profile.id&&q.reviewStatus==='accepted');
   if(accepted.length!==1)continue;
   const q=accepted[0];
-  if(q.huntId!==hunt.id||!token(q.id)||!token(q.reviewerId)||q.reviewerId===profile.id||q.occurrenceVerified!==true||q.alignmentVerified!==true||!timestamp(q.reviewedAt,now)||q.reviewedAt<r.observedAt||q.observedAt!==r.observedAt||q.localMapId!==r.tile?.mapId||q.localRevision!==r.tile?.revision||q.localCol!==r.tile?.col||q.localRow!==r.tile?.row||q.localFloor!==r.tile?.floor||q.location?.channel!==r.channel||q.location?.region!==r.region||!S.sameLocation(q.location,hunt.location,scope))continue;
+  if(q.huntId!==hunt.id||!token(q.id)||!token(q.reviewerId)||q.reviewerId===profile.id||q.occurrenceVerified!==true||q.alignmentVerified!==true||!timestamp(q.reviewedAt,now)||q.reviewedAt<r.observedAt||q.observedAt!==r.observedAt||q.localMapId!==r.tile?.mapId||q.localRevision!==r.tile?.revision||q.localCol!==r.tile?.col||q.localRow!==r.tile?.row||q.localFloor!==r.tile?.floor||q.localLabel!==r.label||q.localKind!==r.kind||q.location?.channel!==r.channel||q.location?.region!==r.region||!S.sameLocation(q.location,hunt.location,scope))continue;
   if(receipts.filter(x=>x.id===q.id).length!==1||reports.filter(x=>x.id===r.id).length!==1)continue;
   out.push(r.id);
  }
@@ -30,13 +30,13 @@ function projection(profile,hunt,reports,encounters,personal,receipts,now=Date.n
  if(!q)return null;
  const laterBattle=observed.some(x=>x.status==='active'||timestamp(x.endedAt,now)&&x.endedAt>latest);
  const needsReview=conflict||duplicate||q.waitForNext&&laterBattle;
- return {...q,state:needsReview?'identity-review':q.state,waitForNext:needsReview?false:q.waitForNext,linkedReports:ids.length,needsReview,competitive:false};
+ return {...q,profileId:profile.id,huntId:hunt.id,state:needsReview?'identity-review':q.state,waitForNext:needsReview?false:q.waitForNext,linkedReports:ids.length,needsReview,competitive:false};
 }
 // Notification eligibility, not delivery. An authoritative availability check
 // must confirm that the character can access this event and has opportunity.
 function notificationCandidate(profile,hunt,personal,access,preferences,seen,now=Date.now()){
  if(!token(profile?.id)||!token(hunt?.id)||preferences?.enabled!==true||!Array.isArray(preferences.kinds)||!preferences.kinds.includes(hunt.kind)||hunt.reviewStatus!=='accepted'||hunt.windowVerified!==true||hunt.status!=='independently-reported'||hunt.scopeVerified!==true||!['shared','channel-specific'].includes(hunt.scope)||!token(hunt.scopeVersion)||!timestamp(hunt.firstSeenAt,now)||!timestamp(hunt.lastAt,now)||hunt.lastAt<hunt.firstSeenAt||now-hunt.lastAt>120000||!Number.isSafeInteger(hunt.activeUntil)||hunt.activeUntil<=now||hunt.endedAt!=null)return null;
- if(!personal||personal.waitForNext||personal.needsReview||!['not-recorded','remaining'].includes(personal.state))return null;
+ if(!personal||personal.profileId!==profile.id||personal.huntId!==hunt.id||personal.waitForNext||personal.needsReview||!['not-recorded','remaining'].includes(personal.state))return null;
  if(access?.profileId!==profile.id||access.huntId!==hunt.id||access.reviewStatus!=='accepted'||access.available!==true||access.opportunityAvailable!==true||!timestamp(access.checkedAt,now)||now-access.checkedAt>120000)return null;
  const key=JSON.stringify([profile.id,hunt.id,'new-hunt']);
  if(seen.some(x=>x.key===key))return null;
