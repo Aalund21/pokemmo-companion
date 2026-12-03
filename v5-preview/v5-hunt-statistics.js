@@ -5,7 +5,7 @@
 'use strict';
 const token=v=>typeof v==='string'&&/^[A-Za-z0-9:_-]{1,120}$/.test(v);
 const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-const outcomes=['caught','fainted','escaped','player-lost','other-ended'];
+const outcomes=['caught','fainted','escaped','player-lost','player-fled','other-ended'];
 function summarize(hunt,records,moveIds,now=Date.now()){
  if(!hunt||hunt.reviewStatus!=='accepted'||!token(hunt.id)||!int(hunt.speciesId,1,649)||hunt.windowVerified!==true||!int(hunt.firstSeenAt,1,now)||!int(hunt.activeUntil,hunt.firstSeenAt+1,Number.MAX_SAFE_INTEGER))throw Error('A reviewed hunt identity and sighting window are required');
  const scope=hunt.scope==='shared'&&hunt.scopeVerified===true&&token(hunt.scopeVersion)?'shared':'unknown';
