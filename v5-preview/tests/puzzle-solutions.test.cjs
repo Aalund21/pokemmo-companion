@@ -43,3 +43,21 @@ test('separate puzzle goals can guide a player to the leader, an item or an exit
  assert.equal(P.solve(m,obs(),profile,now,'other').status,'choose-reviewed-goal');
  assert.equal(P.resume(m,P.solve(m,obs(),profile,now,'goal'),obs('b'),profile,now,'goal').steps.length,2);
 });
+
+test('reviewed walking steps use four cardinal inputs and compress consecutive steps',()=>{
+ const points=[{col:0,row:0},{col:1,row:0},{col:2,row:0},{col:2,row:1},{col:1,row:1},{col:1,row:0}];
+ assert.equal(JSON.stringify(P.cardinalMoves(points)),JSON.stringify([{direction:'right',count:2},{direction:'down',count:1},{direction:'left',count:1},{direction:'up',count:1}]));
+ for(const bad of [[{col:0,row:0},{col:1,row:1}],[{col:0,row:0},{col:2,row:0}],[{col:0,row:0},{col:0,row:0}],[{col:0,row:0},{col:-1,row:0}],[{col:0,row:0},{col:0,row:0.5}]])assert.throws(()=>P.cardinalMoves(bad));
+});
+test('structured puzzle walking must match reviewed states and one map revision; no invented diagonal detour',()=>{
+ const position=(col,row)=>({mapId:'gym-map',mapRevision:'map1',col,row});
+ const m={...model,states:model.states.map(s=>s.id==='a'?{...s,position:position(0,0)}:s.id==='goal'?{...s,position:position(1,1)}:s),actions:[{...action('walk','a',['goal']),movement:{kind:'walk',mapId:'gym-map',mapRevision:'map1',tiles:[{col:0,row:0},{col:1,row:0},{col:1,row:1}]}}]};
+ const q=P.solve(m,obs(),profile,now);
+ assert.equal(q.steps[0].movementVerified,true);
+ assert.equal(JSON.stringify(q.steps[0].movement),JSON.stringify([{direction:'right',count:1},{direction:'down',count:1}]));
+ for(const patch of [{tiles:[{col:0,row:0},{col:1,row:1}]},{mapRevision:'wrong'},{mapId:'other'},{tiles:[{col:1,row:0},{col:1,row:1}]},{kind:'warp'}]){
+  assert.throws(()=>P.validate({...m,actions:[{...m.actions[0],movement:{...m.actions[0].movement,...patch}}]}));
+ }
+ assert.equal(P.solve(model,obs(),profile,now).steps[0].movementVerified,false);
+ assert.equal(P.solve(model,obs(),profile,now).steps[0].movement,null);
+});
