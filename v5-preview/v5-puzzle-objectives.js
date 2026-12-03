@@ -63,6 +63,21 @@ function progress(route,target,checks){
 // Access guidance consumes the same regional field-rule snapshot as the atlas.
 // Unknown requirements and unconfirmed item/story conditions never unlock a route.
 const clean=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
+// Exact source location names, plus reviewed explicit qualifiers. Do not
+// fuzzy-match a nearby town when the actual acquisition area is missing.
+const aliases={
+ 'Kanto|Pokémon Tower, Lavender Town, 1F':'kanto:pokemon-tower',
+ 'Unova|Celestial Tower rooftop':'unova:celestial-tower',
+ 'Unova|Pinwheel Forest area':'unova:pinwheel-forest',
+ 'Kanto|S.S. Anne':'kanto:s-s-anne'
+};
+function acquisitionArea(region,location,routes){
+ if(typeof location!=='string'||!location.trim()||!Array.isArray(routes)||routes.length>2000)return null;
+ const exact=routes.filter(r=>r?.region===region&&r.name===location);
+ const alias=aliases[region+'|'+location];
+ const rows=exact.length?exact:alias?routes.filter(r=>r?.region===region&&r.id===alias):[];
+ return rows.length===1&&routes.filter(r=>r?.id===rows[0].id).length===1?{id:rows[0].id,name:rows[0].name,region,referenceOnly:true}:null;
+}
 function accessFor(route,target,context){
  const tools=context?.tools;
  if(typeof tools?.requirementStatus!=='function')return null;
@@ -73,14 +88,14 @@ function accessFor(route,target,context){
  const refs=Array.isArray(context.hmEntries)?context.hmEntries:[];
  const guidance=ability=>{
   const k=clean(ability),matches=refs.filter(x=>x.region===route.region&&clean(x.ability)===k),actual=snapshot?.status?.filter(x=>x.region===route.region&&clean(x.ability)===k)||[],ref=matches.length===1?matches[0]:null;
-  return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[]};
+  return {ability,kind:ref||actual.length===1?'regional-field':'other-requirement',missing:actual.length===1?actual[0].missing.slice():['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null,note:ref?.note??null,sourceKeys:ref?.sources?.slice()||[],acquisitionArea:acquisitionArea(route.region,ref?.location,context.routes)};
  };
  return {...access,guidance:access.status==='Listed field access missing'?access.missing.map(option=>option.map(guidance)):[],routable:false};
 }
 function accessHTML(q){
  if(!q)return '';
  const explanation=q.status==='Listed field access met'?'Listed field requirements met; exact path and other story gates are not verified.':q.status==='Listed field access missing'?'Listed requirements not yet met in the current regional access records.':q.status==='Not evaluated'?'Regional field access evaluation is disabled.':'Requirements unresolved; verify the actual conditions.';
- return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
+ return '<h4>Objective access</h4><p>'+esc(explanation)+'</p>'+(q.options.length>1?'<p>Alternative requirement sets (any one listed set): '+esc(q.options.map(x=>x.join(' + ')||'None listed').join(' OR '))+'</p>':'')+q.guidance.map((option,n)=>'<div><b>'+esc(q.guidance.length>1?'Option '+(n+1):'Missing or unconfirmed requirements')+'</b><ul>'+option.map(x=>'<li>'+esc(x.ability+' · '+x.missing.join(', '))+(x.location?'<small> · Candidate acquisition: '+esc(x.location)+(x.badge?' · Listed badge: '+esc(x.badge):'')+(x.referenceStatus?' · '+esc(x.referenceStatus):'')+'</small>':'')+(x.acquisitionArea?'<button type="button" data-puzzle-acquisition="'+esc(x.acquisitionArea.id)+'">Open acquisition area: '+esc(x.acquisitionArea.name)+'</button><small>Reference navigation only; travel not verified.</small>':'')+(x.note?'<small> · '+esc(x.note)+'</small>':'')+(x.kind==='other-requirement'?'<small> · Check item, equipment or story condition separately; not an HM unlock.</small>':'')+'</li>').join('')+'</ul></div>').join('')+'<small>Access records are manual; references alone never unlock abilities.</small>';
 }
 function plan(route,id,checks={},context=null){
  const ref=R.reference(route?.id),target=choices(route).find(x=>x.id===id);
@@ -101,5 +116,5 @@ function render(route,selected='',checks={},context=null){
  const q=plan(route,selected,checks,context);
  return '<details '+(q?'open':'')+'><summary>Choose puzzle objective</summary><p>Choose an item, battle or connection. This selects reference guidance only, not a live route or completion.</p><form data-puzzle-objective="1"><input type="hidden" name="area" value="'+esc(route.id)+'"><label>Target<select name="objective"><option value="">General area reference</option>'+['item','trainer','connection'].map(k=>'<optgroup label="'+esc(k==='item'?'Items':k==='trainer'?'Battles':'Connections')+'">'+rows.filter(x=>x.kind===k).map(x=>'<option value="'+esc(x.id)+'" '+(q?.target.id===x.id?'selected':'')+'>'+esc(x.name+(x.floor?' · '+x.floor:''))+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Show objective</button></form>'+(q?'<h4>'+esc(q.target.name)+'</h4><p>'+esc([q.target.floor,q.target.location,q.target.requires===null?'Requirements unknown':q.target.requires.length?'Listed requirements: '+q.target.requires.join(', '):'No requirements listed'].filter(Boolean).join(' · '))+'</p>'+(q.target.choiceGroup?'<p>Alternative reward; check your previous choice. Do not assume both rewards are obtainable.</p>':'')+(q.targetStatus==='recorded-complete'?'<p>Objective already marked complete in this character’s records. Reference retained for revisits.</p>':q.targetStatus==='previously-collected-repeatable'?'<p>Previously collected; current repeat availability is unknown.</p>':q.targetStatus==='alternative-recorded'?'<p>Another reward in this choice group is already recorded. Review the choice before attempting this target.</p>':q.targetStatus==='conflicting-choice'?'<p>Conflicting reward choices recorded. Resolve the existing collection records before planning.</p>':'')+(q.details.length?'<ol>'+q.details.map(s=>'<li>'+esc(s.instruction)+(s.recordedAcquisition?'<small> · Acquisition recorded; confirm current possession or access. Walking and door access are not inferred.</small>':'')+'</li>').join('')+'</ol>':'') +accessHTML(q.access)+'<p>'+esc(q.limit)+'</p><small>Exact tile path not verified.</small>':'')+'</details>';
 }
-return {choices,plan,render,progress,accessFor};
+return {choices,plan,render,progress,accessFor,acquisitionArea};
 });
