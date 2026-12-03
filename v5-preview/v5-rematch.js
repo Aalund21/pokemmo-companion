@@ -144,36 +144,72 @@ function runProjection(ids,runs,bonus,overhead,cost,context=null){
 
 
 /* Bounded greedy planning: no assumed map reachability or payout. Costs and travel are player inputs. */
+/* Optional conservative source-chain mode. Distances remain user-entered
+   minutes per connection, never inferred from area count as actual travel. */
+function areaTravelPlanner(routes,tools,region,startLocation,available){
+ if(!region||!Array.isArray(routes)||!Array.isArray(available)||!tools?.referencePath)throw Error('Choose one region and enable reviewed field access');
+ const norm=x=>String(x??'').trim().toLowerCase(),regional=routes.filter(r=>r.region===region);
+ const starts=regional.filter(r=>r.id===startLocation||norm(r.name)===norm(startLocation));
+ if(starts.length!==1)throw Error('Choose an exact sourced starting area');
+ const start=starts[0],cache=new Map(),areas=new Map();
+ function area(a){
+  if(!a)return start;
+  if(a.region!==region)return null;
+  if(!areas.has(a.id)){
+   const r=opponentReference(a,regional,tools).area;
+   areas.set(a.id,r||null);
+  }
+  return areas.get(a.id);
+ }
+ return (from,to)=>{
+  const a=area(from),b=area(to);
+  if(!a||!b)return {allowed:false,status:'Area identity unresolved',connections:null,steps:[],required:[]};
+  const k=JSON.stringify([a.id,b.id]);if(cache.has(k))return cache.get(k);
+  let z;
+  if(a.id===b.id)z={allowed:true,status:'Same area; local path unverified',connections:0,steps:[],required:[]};
+  else{
+   const q=tools.referencePath(regional,a.id,b.id,{available,avoidUnreviewedThrough:true});
+   const ok=q.status==='Source-listed chain'&&!q.unknownRequirements&&q.steps.length>0;
+   z={allowed:ok,status:ok?'Source chain; story and local access unverified':'No chain with confirmed listed field requirements',connections:ok?q.steps.length:null,steps:ok?q.steps:[],required:ok?q.required:[]};
+  }
+  cache.set(k,z);return z;
+ };
+}
 function recommendRun(activities,records,completedRegions,runs,options={},now=Date.now()){
- const {region='',type='',bonus='none',budgetMinutes,changeMinutes,reserveMinutes,expenses,maxOpponents=30,startLocation='',context=null,perStopExpense=0,perAreaExpense=0}=options;
+ const {region='',type='',bonus='none',budgetMinutes,changeMinutes,reserveMinutes,expenses,maxOpponents=30,startLocation='',context=null,perStopExpense=0,perAreaExpense=0,travelPlanner=null}=options;
  if(!['none','amulet','other','mixed'].includes(bonus)||!['','trainer','gym'].includes(type))throw Error('Choose a valid payout condition and opponent type');
  const budget=minutes(budgetMinutes,'available'),change=minutes(changeMinutes,'per-area-change'),reserve=minutes(reserveMinutes,'start/end and recovery'),cost=amount(expenses,'total planned expenses'),limit=Number(maxOpponents);
  if(budget<=0||reserve>=budget||!Number.isInteger(limit)||limit<1||limit>100)throw Error('Choose a positive time budget, reserve below budget, and 1–100 opponents');
+ if(travelPlanner!==null&&(typeof travelPlanner!=='function'||!region))throw Error('Source-chain travel requires one region');
  if(context!==null&&!region)throw Error('Choose one region for progression-specific recommendations');
  const stopCost=amount(perStopExpense,'per-battle expense'),areaCost=amount(perAreaExpense,'per-area-change expense');
  const samples=runHistory(runs,bonus,context),eligible=eligibleOpponentIds(activities,completedRegions),unique=new Map();
  for(const a of activities){if(!eligible.includes(a.id)||region&&a.region!==region||type&&kind(a.id)!==type||unique.has(a.id))continue;unique.set(a.id,a)}
  const key=a=>a.location?JSON.stringify([a.region,String(a.location).trim().toLowerCase()]):JSON.stringify([a.region,'unknown',a.id]);
- const unobserved=[...unique.values()].filter(a=>!samples.has(a.id)).map(a=>a.id),remaining=[...unique.values()].filter(a=>samples.has(a.id)),hyp={...records},rows=[];
- let elapsed=0,gross=0,variableCost=0,current=startLocation&&region?JSON.stringify([region,startLocation.trim().toLowerCase()]):null;
+ const unobserved=[...unique.values()].filter(a=>!samples.has(a.id)).map(a=>a.id),remaining=[...unique.values()].filter(a=>samples.has(a.id)),hyp={...records},rows=[],travelExcluded=new Map();
+ let previous=null,elapsed=0,gross=0,variableCost=0,current=startLocation&&region?JSON.stringify([region,startLocation.trim().toLowerCase()]):null;
  while(rows.length<limit){
   const candidates=[];
   for(const a of remaining){
-   const z=samples.get(a.id),area=key(a),changed=current!==area,travel=changed?change:0,expense=stopCost+(changed?areaCost:0),finish=elapsed+travel+z.meanMinutes;
+   const z=samples.get(a.id),area=key(a),changed=current!==area,leg=travelPlanner?travelPlanner(previous,a):null;
+   if(leg&&!leg.allowed){travelExcluded.set(a.id,leg.status);continue}travelExcluded.delete(a.id);
+   const count=leg?leg.connections:changed?1:0;
+   if(!Number.isInteger(count)||count<0)throw Error('Invalid travel connection count');
+   const travel=count*change,expense=stopCost+count*areaCost,finish=elapsed+travel+z.meanMinutes;
    if(!(z.meanMinutes>0)||finish+reserve>budget||z.meanGross<=expense)continue;
    // Require readiness at the estimated start, not the finish; simulated wins only unlock subsequent battles.
    const state=evaluate(a,hyp,eligible,completedRegions,now+(elapsed+travel)*60000);
    if(!state.ready)continue;
-   candidates.push({a,z,area,travel,expense,finish,score:(z.meanGross-expense)/(z.meanMinutes+travel)});
+   candidates.push({a,z,area,travel,expense,finish,leg,score:(z.meanGross-expense)/(z.meanMinutes+travel)});
   }
   candidates.sort((a,b)=>b.score-a.score||a.travel-b.travel||a.a.name.localeCompare(b.a.name)||a.a.id.localeCompare(b.a.id));
   const x=candidates[0];if(!x)break;
-  elapsed=x.finish;gross+=x.z.meanGross;variableCost+=x.expense;current=x.area;
+  elapsed=x.finish;gross+=x.z.meanGross;variableCost+=x.expense;current=x.area;previous=x.a;
   hyp[x.a.id]={last:now+elapsed*60000};
-  rows.push({id:x.a.id,name:x.a.name,region:x.a.region,location:x.a.location||null,samples:x.z.samples,gross:x.z.meanGross,battleMinutes:x.z.meanMinutes,travelMinutes:x.travel,variableExpense:x.expense,finishMinutes:elapsed});
+  rows.push({id:x.a.id,name:x.a.name,region:x.a.region,location:x.a.location||null,samples:x.z.samples,gross:x.z.meanGross,battleMinutes:x.z.meanMinutes,travelMinutes:x.travel,variableExpense:x.expense,finishMinutes:elapsed,...(x.leg?{travelReference:x.leg}:{})});
   remaining.splice(remaining.findIndex(a=>a.id===x.a.id),1);
  }
- return {rows,unobserved,considered:unique.size,unselected:remaining.length,gross,elapsed:rows.length?elapsed+reserve:null,fixedCost:cost,variableCost,net:rows.length?gross-cost-variableCost:null,perHour:rows.length?(gross-cost-variableCost)*60/(elapsed+reserve):null,cycleSufficient:rows.length>=6,notice:'Greedy proposal using same-bonus observations, selected progression filter and entered overhead/costs; actual access, travel and battle outcomes are not verified.'};
+ return {rows,unobserved,travelExcluded:[...travelExcluded].map(([id,status])=>({id,status})),considered:unique.size,unselected:remaining.length,gross,elapsed:rows.length?elapsed+reserve:null,fixedCost:cost,variableCost,net:rows.length?gross-cost-variableCost:null,perHour:rows.length?(gross-cost-variableCost)*60/(elapsed+reserve):null,cycleSufficient:rows.length>=6,notice:'Greedy proposal using same-bonus observations, selected progression filter and entered overhead/costs; actual access, travel and battle outcomes are not verified.'};
 }
 function compareRunBonuses(ids,runs,settings){
  const modes=['none','amulet','other','mixed'];
@@ -206,5 +242,5 @@ function travelReview(from,to,routes,tools,available=null){
  return checked.status==='Source-listed chain'?{...checked,status:'Source chain with listed field access — verify story gates'}:{...q,status:'No chain with confirmed field access / reviewed transitions'};
 }
 
-const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,earningsContext,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,earningsContext,areaTravelPlanner,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
