@@ -8,6 +8,7 @@ function blank(){return {next:1,groups:[],receipts:[]}}
 // The timer strip represents one shared feature on multiple pages; generic DOM positions are not stable across layouts.
 function feature(r){return r.target.kind==='timer'?'playthrough-clock':r.target.feature||null}
 function scope(r){const key=feature(r);return key?JSON.stringify([key,r.category]):JSON.stringify([r.target.module,r.target.page,r.target.kind,r.category])}
+function symptomKey(r){const key=feature(r);return JSON.stringify([scope(r),key?[]:r.target.path,key?'':norm(r.component),norm(r.description)])}
 function fingerprint(r){const key=feature(r);return JSON.stringify([scope(r),r.build,key?[]:r.target.path,key?'':norm(r.component),norm(r.description)])}
 function verifiedActor(actor){if(!actor||actor.authenticated!==true||actor.botVerified!==true||!id(actor.subject))throw Error('Verified account and anti-bot check required');return actor.subject}
 function submit(state,envelope,actor,now=Date.now()){
@@ -37,7 +38,9 @@ function merge(state,keepId,otherId,actor){
  reviewer(actor);const keep=state.groups.find(x=>x.id===keepId),other=state.groups.find(x=>x.id===otherId);
  if(!keep||!other||keep===other||keep.status==='merged'||other.status==='merged'||other.githubIssue!==null||keep.scope!==other.scope)throw Error('Review compatible unlinked duplicate groups');
  const reporters=[...new Set([...keep.reporters,...other.reporters])];if(reporters.length>500)throw Error('Group review capacity reached');
- const combined={...keep,reporters,builds:[...new Set([...keep.builds,...other.builds])],fingerprints:[...new Set([...keep.fingerprints,...other.fingerprints])],reports:[...keep.reports,...other.reports.filter(x=>!keep.reporters.includes(x.subject))]};
+ const reports=[...keep.reports,...other.reports.filter(x=>!keep.reports.some(y=>y.subject===x.subject&&y.report.id===x.report.id))];
+ if(reports.length>500)throw Error('Group evidence capacity reached');
+ const combined={...keep,reporters,builds:[...new Set([...keep.builds,...other.builds])],fingerprints:[...new Set([...keep.fingerprints,...other.fingerprints])],reports};
  const groups=state.groups.map(x=>x.id===keepId?combined:x.id===otherId?{...x,status:'merged',mergedInto:keepId,reports:[],reporters:[],fingerprints:[]}:x);
  return {...state,groups,receipts:state.receipts.map(x=>x.groupId===otherId?{...x,groupId:keepId}:x)};
 }
@@ -55,4 +58,4 @@ function linkIssue(state,groupId,number,actor){
  if(!g||g.status==='merged'||(g.githubIssue!==null&&g.githubIssue!==number)||state.groups.some(x=>x.id!==groupId&&x.githubIssue===number))throw Error('Issue link conflict');
  return {...state,groups:state.groups.map(x=>x.id===groupId?{...x,githubIssue:number,status:'linked'}:x)};
 }
-module.exports={blank,submit,similar,merge,issueDraft,linkIssue};
+module.exports={blank,submit,similar,merge,issueDraft,linkIssue,symptomKey};
