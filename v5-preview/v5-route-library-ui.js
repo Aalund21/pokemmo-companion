@@ -442,16 +442,42 @@ function currentVariantIdentity(encoded){const u=prefs(),r=rs.find(x=>x.id===u.i
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerVariant)return;e.preventDefault();try{
  const identity=currentVariantIdentity(e.target.dataset.identity),profile=state.current,f=formData(e.target),query=V5TrainerVariantUI.parse(f,identity);
  if(e.submitter?.value==='save'){V5TrainerVariantUI.append(localStorage,profile,{...query,team:V5TrainerVariantUI.roster(f),complete:f.complete===true,confirmed:f.confirmed===true,reward:f.reward===''||f.reward==null?null:Number(f.reward),bonus:f.bonus||null,evidence:String(f.evidence||'').trim()})}
- trainerVariantQueries.set(trainerVariantKey(identity),query);rerender();
+ reviewedPrepSelections.delete(trainerVariantKey(identity));trainerVariantQueries.set(trainerVariantKey(identity),query);rerender();
  }catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trainer-variant-remove]');if(!b)return;try{
  const identity=currentVariantIdentity(b.dataset.identity),record=JSON.parse(b.dataset.trainerVariantRemove);
  if(record.trainerId!==identity.trainerId||record.region!==identity.region)throw Error('Trainer changed; reopen review');
- if(confirm('Remove this local observation only?')){V5TrainerVariantUI.remove(localStorage,state.current,record);rerender()}
+ if(confirm('Remove this local observation only?')){V5TrainerVariantUI.remove(localStorage,state.current,record);reviewedPrepSelections.delete(trainerVariantKey(identity));rerender()}
+ }catch(err){alert(err.message)}});
+const reviewedPrepSelections=new Map();
+function reviewedPrepState(r,t){
+ const identity=trainerVariantIdentity(r,t),k=trainerVariantKey(identity),query=trainerVariantQueries.get(k);
+ if(!query)return {k,status:'no-query',battle:null};
+ const z=V5TrainerVariants.preparation(query,V5TrainerVariantUI.read(localStorage,state.current),t,r.region,V().drafts.patchReviewV5?.currentVersion,selectedStarter(r.region,t));
+ return {...z,k,token:z.battle?JSON.stringify([V5TrainerVariants.key(query),z.battle.team]):null};
+}
+function reviewedPrepPanel(r,t,s,m){
+ try{
+ const z=reviewedPrepState(r,t);if(z.status==='no-query')return '';
+ if(!z.battle)return '<p>Reviewed team preparation unavailable: '+esc(z.status)+'. Check battle type, current version, starter and exact progression.</p>';
+ const enabled=reviewedPrepSelections.get(z.k)===z.token;
+ const action='<button type="button" data-reviewed-prep-toggle="'+esc(z.token)+'" data-identity="'+esc(JSON.stringify(trainerVariantIdentity(r,t)))+'">'+(enabled?'Close reviewed team comparison':'Compare team against reviewed roster')+'</button>';
+ if(!enabled)return action;
+ const owned=v5Data('owned')?.records||[],q=V5TeamTools.trainerPreparation(z.battle,'',V().drafts.coverageV5?.slots||[],s,m);
+ const rows=q.rows.map(x=>'<p>'+esc((x.name||'Unknown')+' · Lv '+(x.level??'?')+' · '+x.status)+'</p>').join('');
+ const suggestion=owned.length?counterTeamData(r,z.battle,'',s,m):null;
+ const members=suggestion?.members.map(x=>'<p>'+esc(x.name+' · Lv '+x.level+' · '+(x.inParty?'Party':'Storage'))+'</p>').join('')||'';
+ return '<section><h3>Reviewed roster comparison</h3><p>Separate from the source roster. '+esc(z.context.kind+' · '+z.context.gameVersion+' · badges '+(z.context.badgeCount??'unknown'))+'. Check that this is your actual battle context.</p>'+rows+action+'<p>'+q.known+' resolved opponents · '+q.unknown+' unresolved · '+q.teamSize+' planned team members.</p>'+(suggestion?'<h4>Suggested owned Pokémon</h4>'+members+'<p>'+suggestion.superEffective+'/'+suggestion.rows.length+' opponents covered by known super-effective moves. '+esc(suggestion.notice)+'</p>'+suggestion.rows.map(x=>'<p>'+esc((x.name||'Unknown opponent')+' · Lv '+(x.level??'?')+' · '+x.status+(x.options.length?' · '+x.options[0].name+' / '+x.options[0].move.name:''))+'</p>').join(''):'<p>Import owned Pokémon to compare your party and storage.</p>')+'<small>Type-based recommendation only; opponent IVs, EVs, abilities and moves are not assumed.</small></section>';
+ }catch(err){return '<p>'+esc('Reviewed preparation unavailable: '+err.message)+'</p>'}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reviewed-prep-toggle]');if(!b)return;try{
+ currentVariantIdentity(b.dataset.identity);const u=prefs(),r=rs.find(x=>x.id===u.id),t=r?.trainers.find(x=>x.id===u.prepTrainer),z=reviewedPrepState(r,t);
+ if(!z.battle||b.dataset.reviewedPrepToggle!==z.token)throw Error('Reviewed roster changed; look up the exact context again');
+ if(reviewedPrepSelections.get(z.k)===z.token)reviewedPrepSelections.delete(z.k);else reviewedPrepSelections.set(z.k,z.token);rerender();
  }catch(err){alert(err.message)}});
 function prepPanel(r,t){
  const u=prefs(),s=v5Data('species')||[],m=v5Data('moves')||[],slots=V().drafts.coverageV5?.slots||[],stages=A.battleStages(t),stage=stages.some(x=>x.id===u.prepStage)?u.prepStage:'initial',battle=A.selectBattleStage(t,stage),variants=battle.teamVariants||[],starter=selectedStarter(r.region,battle),q=V5TeamTools.trainerPreparation(battle,starter,slots,s,m),show=v=>v===null?'Unknown':v+'×';
- return card('Battle preparation: '+esc(t.name),'<p>Source-listed battle only; not a verified current team or rematch. Uses your separately planned team from Workshop. Type multipliers ignore abilities, held items, opposing moves, speed, stats and battle conditions.</p>'+'<p>'+esc(battle.battleStage+' · '+(battle.listedReward===null?'Reward unknown':money(battle.listedReward)+' listed'))+'</p>'+(stages.length>1?'<form data-library-stage="1">'+select('stage','Source-listed battle stage',stages.map(x=>[x.id,x.stage]),stage)+'<button type="submit">Select stage</button></form>':'')+(variants.length?regionalStarterForm(r.region):'')+(q.requiresStarter?'<p>Choose your starter before interpreting the opposing roster.</p>':'')+'<p>'+q.known+' resolved opponent slots · '+q.unknown+' unresolved · '+q.teamSize+' planned members.</p>'+q.rows.map(x=>'<div class="vrow"><div><b>'+esc((x.name||'Unknown opponent')+' · Lv '+(x.level??'?'))+'</b><small>'+esc(x.status+(x.types?' · '+x.types.join('/') :''))+'</small>'+x.members.map(y=>'<small>'+esc('Slot '+y.slot+' · '+y.name+' · best selected hit '+show(y.bestHit)+' · worst opposing STAB-type multiplier '+show(y.incoming))+'</small>').join('')+'</div></div>').join('')+selectedVariantDetails(r,t,battle)+(stage==='initial'?observedGroupPrep(r,t):'')+trainerVariantPanel(r,t,starter)+recordedRosterPanel(r,t)+storyPanel(r,t,battle,starter,s,m)+counterTeamPanel(r,battle,starter,s,m)+ownedCounterPanel(r,battle,starter,s,m)+rematchRegistration(r,t)+btn('go','Edit planned team','Workshop|Team coverage')+(!s.length?btn('go','Import reference data','Settings|Game exports'):''));
+ return card('Battle preparation: '+esc(t.name),'<p>Source-listed battle only; not a verified current team or rematch. Uses your separately planned team from Workshop. Type multipliers ignore abilities, held items, opposing moves, speed, stats and battle conditions.</p>'+'<p>'+esc(battle.battleStage+' · '+(battle.listedReward===null?'Reward unknown':money(battle.listedReward)+' listed'))+'</p>'+(stages.length>1?'<form data-library-stage="1">'+select('stage','Source-listed battle stage',stages.map(x=>[x.id,x.stage]),stage)+'<button type="submit">Select stage</button></form>':'')+(variants.length?regionalStarterForm(r.region):'')+(q.requiresStarter?'<p>Choose your starter before interpreting the opposing roster.</p>':'')+'<p>'+q.known+' resolved opponent slots · '+q.unknown+' unresolved · '+q.teamSize+' planned members.</p>'+q.rows.map(x=>'<div class="vrow"><div><b>'+esc((x.name||'Unknown opponent')+' · Lv '+(x.level??'?'))+'</b><small>'+esc(x.status+(x.types?' · '+x.types.join('/') :''))+'</small>'+x.members.map(y=>'<small>'+esc('Slot '+y.slot+' · '+y.name+' · best selected hit '+show(y.bestHit)+' · worst opposing STAB-type multiplier '+show(y.incoming))+'</small>').join('')+'</div></div>').join('')+selectedVariantDetails(r,t,battle)+(stage==='initial'?observedGroupPrep(r,t):'')+trainerVariantPanel(r,t,starter)+reviewedPrepPanel(r,t,s,m)+recordedRosterPanel(r,t)+storyPanel(r,t,battle,starter,s,m)+counterTeamPanel(r,battle,starter,s,m)+ownedCounterPanel(r,battle,starter,s,m)+rematchRegistration(r,t)+btn('go','Edit planned team','Workshop|Team coverage')+(!s.length?btn('go','Import reference data','Settings|Game exports'):''));
 }
 function connectionPanel(){
  const u=prefs(),g=A.connections(rs),options=rs.map(r=>[r.id,r.region+' · '+r.name]),moves=A.travelRequirements(rs),f=u.travel||{},result=f.from&&f.to?A.referencePath(rs,f.from,f.to,{available:f.strict?f.available:null,avoidUnreviewedThrough:f.avoidUnreviewedThrough===true}):null;
