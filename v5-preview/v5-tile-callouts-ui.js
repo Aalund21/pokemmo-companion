@@ -36,7 +36,8 @@ function tilePanel(){
  }
  body+='</div><small>Tiles are selected by column and row; unknown terrain does not establish traversability.</small>';
  if(f.point?.revision===g.revision){
-  body+='<p>Selected tile: column '+(f.point.col+1)+', row '+(f.point.row+1)+'</p>'+form('report',select('kind','Event type',E.TYPES,'Alpha')+field('label','Observed species or event','','text','maxlength="100" required')+number('channel','Channel (optional locally)', '',1,999)+at('observedAt')+check('confirmed','I observed this event on this exact tile and floor'),'Save private tile report');
+  const prior=store().reports.filter(r=>r.tile?.mapId===m.id&&r.tile?.revision===g.revision&&r.tile.col===f.point.col&&r.tile.row===f.point.row&&!r.endedAt&&(r.expiresAt==null||r.expiresAt>Date.now()));
+  body+='<p>Selected tile: column '+(f.point.col+1)+', row '+(f.point.row+1)+'</p>'+form('report',select('kind','Event type',E.TYPES,'Alpha')+field('label','Observed species or event','','text','maxlength="100" required')+number('channel','Channel (optional locally)', '',1,999)+at('observedAt')+select('occurrence','Occurrence',[['','Choose occurrence'],['same','Same existing hunt — recheck'],['new','Genuinely new hunt']],'')+select('previousId','Existing hunt (if rechecking)',[['','Choose existing hunt'],...prior.map(r=>[r.id,r.kind+' · '+r.label+' · CH '+(r.channel??'unknown')+' · '+timeText(r.observedAt)])],'')+check('confirmed','I observed this event on this exact tile and floor'),'Save private tile report')+'<small>Rechecking preserves personal completion and encounter history. A new report needs a distinct occurrence; end an old matching hunt only after reviewing its actual status.</small>';
  }
  return card('Exact tile callout',body);
 }
@@ -122,7 +123,7 @@ document.addEventListener('submit',e=>{
  try{const f=formData(e.target),d=store(),p=prefs(),m=selected(),active=d.encounters.find(x=>x.status==='active'),now=Date.now(),time=k=>Date.parse(f[k]),optional=k=>f[k]===''?null:Number(f[k]),uid=()=>crypto.randomUUID();
  if(kind==='map'){if(!maps.some(x=>x.id===f.mapId&&owner===state.current))throw Error('Reload current atlas');Object.assign(p,{mapId:f.mapId,x:0,y:0,point:null})}
  else if(kind==='window'){if(!m)throw Error('Choose map');Object.assign(p,{x:Number(f.x)-1,y:Number(f.y)-1,point:null})}
- else if(kind==='report'){if(!m||p.point?.revision!==m.tileGrid.revision||d.reports.length>=500)throw Error('Confirm current tile or review report limit');d.reports=[...d.reports,A.localReport(m,p.point,{...f,id:uid(),observedAt:time('observedAt')},now)]}
+ else if(kind==='report'){if(!m||p.point?.revision!==m.tileGrid.revision)throw Error('Confirm current tile');const candidate=A.localReport(m,p.point,{...f,id:uid(),observedAt:time('observedAt')},now),q=A.saveLocalSighting(d.reports,candidate,f,now);d.reports=q.rows;p.huntDetailId=q.sightingId}
  else if(kind==='personal-hunt'){const r=d.reports.find(x=>x.id===f.sightingId);d.personalHunts=B.reviewPersonalHunt(d.personalHunts||[],r,d.encounters,{...f,at:time('at')},now)}
  else if(kind==='start'){const r=d.reports.find(x=>x.id===f.sightingId);if(B.personalHunt(r,d.encounters,d.personalHunts||[],now)?.waitForNext)throw Error('Personal hunt completed; review remaining opportunities before recording another battle');d.encounters=B.start(d.encounters,r,{...f,id:uid(),speciesId:Number(f.speciesId),level:optional('level'),at:time('at')},sp(),now)}
  else if(kind==='move'){d.encounters=B.move(d.encounters,active?.id,{...f,moveId:Number(f.moveId),at:time('at')},moves(),now)}
