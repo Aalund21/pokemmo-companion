@@ -34,6 +34,18 @@ function logout(sessions,input,now=Date.now()){
  if(!last||last.logoutAt!==null||at<=last.loginAt)throw Error('Confirm logout after the open session started');
  return [...sessions.slice(0,-1),{...last,logoutAt:at}];
 }
+// A future approved log adapter may submit explicit, reviewed character boundary events.
+ // Ordinary chat is only evidence of activity at that instant; never infer login or logout.
+function reviewLogObservation(sessions,input,now=Date.now()){
+ checkedSessions(sessions,now);
+ if(input.confirmed!==true||!['login','logout','activity'].includes(input.kind)||!validLabel(input.evidence))throw Error('Review the exact character and observed log evidence');
+ const at=stamp(input.at,now);
+ if(input.kind==='activity')return {sessions,observedAt:at,status:'activity-only'};
+ if(input.explicitBoundary!==true)throw Error('An explicit login or logout boundary is required');
+ const next=input.kind==='login'?login(sessions,{at,confirmed:true},now):logout(sessions,{at,confirmed:true},now);
+ const last=next.at(-1),key=input.kind==='login'?'loginEvidence':'logoutEvidence';
+ return {sessions:[...next.slice(0,-1),{...last,[key]:input.evidence.trim()}],observedAt:at,status:'reviewed-boundary'};
+}
 function sessionTime(sessions,from,to,now=Date.now(),includeOpen=false){
  checkedSessions(sessions,now);
  const a=stamp(from,now),b=stamp(to,now);
@@ -62,5 +74,5 @@ function record(history,run,input,now=Date.now(),sessions=[]){
  return [...history,row];
 }
 function elapsed(ms){if(!Number.isSafeInteger(ms)||ms<0)return 'Unknown';let s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+'h '+String(m).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s'}
-return {REGIONS,GOALS,login,logout,sessionTime,record,elapsed};
+return {REGIONS,GOALS,login,logout,reviewLogObservation,sessionTime,record,elapsed};
 });
