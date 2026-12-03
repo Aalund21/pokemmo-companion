@@ -7,6 +7,30 @@ const token=v=>typeof v==='string'&&/^[A-Za-z0-9:_-]{1,120}$/.test(v);
 const label=(v,n=240)=>typeof v==='string'&&v.trim().length>0&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
 const stamp=(v,now)=>Number.isSafeInteger(v)&&v>0&&v<=now;
 const statesMax=500,actionsMax=2000;
+const tile=p=>p&&Number.isSafeInteger(p.col)&&Number.isSafeInteger(p.row)&&p.col>=0&&p.row>=0&&p.col<200&&p.row<200;
+const sameTile=(a,b)=>a.col===b.col&&a.row===b.row;
+// Movement instructions are generated only from reviewed contiguous tiles.
+// This is not a shortcut finder: never split a diagonal into an invented path.
+function cardinalMoves(points){
+ if(!Array.isArray(points)||points.length<2||points.length>20001||!points.every(tile))throw Error('Reviewed contiguous tile sequence required');
+ const runs=[];
+ for(let i=1;i<points.length;i++){
+  const dx=points[i].col-points[i-1].col,dy=points[i].row-points[i-1].row;
+  if(Math.abs(dx)+Math.abs(dy)!==1)throw Error('Each walking step must move exactly one tile up, down, left or right');
+  const direction=dx===1?'right':dx===-1?'left':dy===1?'down':'up';
+  if(runs.at(-1)?.direction===direction)runs.at(-1).count++;
+  else runs.push({direction,count:1});
+ }
+ return runs;
+}
+function movement(a,states){
+ if(a.movement===undefined)return null;
+ const m=a.movement,from=states.get(a.from)?.position,to=states.get(a.to[0])?.position;
+ if(!m||m.kind!=='walk'||a.kind!=='deterministic'||!token(m.mapId)||!token(m.mapRevision)||!from||!to||!tile(from)||!tile(to)||from.mapId!==m.mapId||to.mapId!==m.mapId||from.mapRevision!==m.mapRevision||to.mapRevision!==m.mapRevision)throw Error('Walking instructions require matching reviewed endpoints on one map revision');
+ const runs=cardinalMoves(m.tiles);
+ if(!sameTile(from,m.tiles[0])||!sameTile(to,m.tiles.at(-1)))throw Error('Walking tiles must match the reviewed puzzle states');
+ return runs;
+}
 function validate(model){
  if(!model||!token(model.id)||!token(model.revision)||!token(model.areaId)||!token(model.rulesVersion)||!label(model.title)||model.reviewStatus!=='accepted'||!Array.isArray(model.states)||model.states.length<1||model.states.length>statesMax||!Array.isArray(model.actions)||model.actions.length>actionsMax||!Array.isArray(model.goals)||!model.goals.length)throw Error('Reviewed versioned puzzle required');
  const states=new Map(),signatures=new Set(),actions=new Set(),goals=new Set(model.goals);
@@ -19,6 +43,7 @@ function validate(model){
  const adj=new Map();
  for(const a of model.actions){
   if(!token(a?.id)||actions.has(a.id)||!states.has(a.from)||!label(a.instruction)||a.reviewStatus!=='accepted'||!token(a.evidenceId)||!['deterministic','observe-outcome'].includes(a.kind)||!Array.isArray(a.to)||!a.to.length||a.to.length>30||new Set(a.to).size!==a.to.length||a.to.some(t=>!states.has(t))||a.kind==='deterministic'&&a.to.length!==1||!Array.isArray(a.requires)||a.requires.length>20||new Set(a.requires).size!==a.requires.length||a.requires.some(r=>!token(r)))throw Error('Invalid reviewed puzzle action');
+  movement(a,states);
   actions.add(a.id);const rows=adj.get(a.from)||[];rows.push(a);adj.set(a.from,rows);
  }
  return {states,adj,goals};
@@ -45,7 +70,7 @@ function solve(model,observation,profile,now=Date.now(),goalId=null){
   }
   return null;
  }
- const format=a=>({actionId:a.id,instruction:a.instruction,expectedState:a.kind==='deterministic'?a.to[0]:null,expectedConfiguration:a.kind==='deterministic'?g.states.get(a.to[0]).description:null,missing:missing(a),observeBeforeContinuing:a.kind==='observe-outcome'});
+ const format=a=>({actionId:a.id,instruction:a.instruction,expectedState:a.kind==='deterministic'?a.to[0]:null,expectedConfiguration:a.kind==='deterministic'?g.states.get(a.to[0]).description:null,missing:missing(a),observeBeforeContinuing:a.kind==='observe-outcome',movement:movement(a,g.states),movementVerified:a.movement!==undefined});
  const direct=paths(false);
  if(direct)return {status:'verified-solution',stateId:start,steps:direct.map(format),alternatives:[],competitive:false,automatic:false};
  // A nondeterministic action is only a reviewed observation option, never a
@@ -71,5 +96,5 @@ function resume(model,previous,observation,profile,now=Date.now(),goalId=null){
  const expected=previous?.steps?.[0]?.expectedState??null;
  return {...result,replanned:expected!==null&&result.stateId!==expected,expectedState:expected};
 }
-return {validate,solve,resume};
+return {validate,solve,resume,cardinalMoves};
 });
