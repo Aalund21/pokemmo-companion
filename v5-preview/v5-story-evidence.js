@@ -62,7 +62,7 @@ function routingContext(history,run,route){
  const sequences=S?S.areaStatus(history,run,route):[];
  const d=league()?.definition(route),leagueReady=!d||(d.status==='reviewed-roster'&&rows(history,run).some(x=>x.areaId===route.id&&x.kind==='league-attempt'&&x.source==='reviewed-league-attempt'));
  const exitBlock=!leagueReady?'Complete one reviewed consecutive League attempt (or verify the missing roster)':sequences.some(x=>!x.ready)?'Review required story sequence before routing to the exit':null;
- return {run:reviewedRun(history,run),checks:checks(history,run),sequences,leagueReady,exitBlock};
+ return {run:reviewedRun(history,run),checks:checks(history,run),sequences,leagueReady,exitBlock,blockedObjectives:S?S.blockedObjectives(history,run,route):[]};
 }
 // Temporary wins determine navigation only. Permanent completion checks stay unchanged.
 function leagueNavigation(attemptHistory,run,route){
