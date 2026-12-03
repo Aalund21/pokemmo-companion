@@ -114,6 +114,66 @@ function mixedSeedSupply(target,berries,input){
  rows.sort((a,b)=>Number(a.total===null)-Number(b.total===null)||(a.total??0)-(b.total??0)||a.leadHours-b.leadHours||a.sourceHours-b.sourceHours);
  return {rows:rows.slice(0,100),evaluated,truncated,totalCandidates:rows.length};
 }
+
+// Calendar fitting is a bounded, conditional plan. No changes to actual crops or tasks.
+function scheduledSeedSupply(target,berries,input,settings,overrides={}){
+ const result=mixedSeedSupply(target,berries,input),M=60000,H=3600000;
+ const start=settings.start,horizon=settings.horizon??7,end=start+horizon*24*H,prep=Number(settings.prepMinutes??15);
+ if(!Number.isFinite(start)||start<=0||!Number.isFinite(horizon)||horizon<1||horizon>7||!Number.isInteger(prep)||prep<1||prep>120)throw Error('Check calendar horizon and seed preparation duration');
+ const week=A.availability(settings.week),blocked=settings.blocked||[];
+ if(!Array.isArray(blocked)||blocked.length>1900||blocked.some(b=>!Array.isArray(b)||b.length!==2||!b.every(Number.isFinite)||b[0]>=b[1]))throw Error('Invalid reservations');
+ const by=new Map(berries.map(b=>[b.name,b]));
+ const priced=result.rows.filter(r=>r.total!==null),direct=priced.find(r=>r.parts.length===0);
+ const candidates=priced.slice(0,4);if(direct&&!candidates.includes(direct))candidates.push(direct);
+ const block=(tasks)=>tasks.map(t=>[t.at,t.at+t.minutes*M]);
+ const complete=tasks=>Math.max(...tasks.map(t=>t.at+t.minutes*M));
+ let calls=0;const budget=45;
+ function crop(b,from,reserved){
+  if(!b||from>=end)return null;
+  const opts=Object.hasOwn(overrides,b.name)?[{...overrides[b.name],id:'custom'}]:strategies(b);
+  const best=[];
+  for(const opt of opts){if(calls>=budget)break;calls++;
+   const q=A.plan({...settings,...opt,start:from,horizon:Math.max(1,Math.min(7,(end-from)/(24*H))),growth:b.hours,blocked:reserved,order:'completion',limit:2});
+   for(const choice of q.choices){const tasks=A.visitTasks(choice,b.name);if(complete(tasks)<=end&&!A.conflicts(tasks,reserved.map(([start,end])=>({start,end}))))best.push({choice,tasks,finish:complete(tasks),strategy:opt.id});}
+  }
+  return best.sort((a,b)=>a.finish-b.finish||a.choice.plant-b.choice.plant)[0]||null;
+ }
+ function prepare(from,reserved,label){
+  for(let at=Math.ceil(from/(15*M))*15*M;at+prep*M<=end;at+=15*M){
+   const t={name:label,at,minutes:prep};
+   if(A.conflicts([t],reserved.map(([start,end])=>({start,end}))))continue;
+   let available=true;for(let i=0;i<prep;i++)if(!A.active(at+i*M,week)){available=false;break;}
+   if(available)return t;
+  }return null;
+ }
+ const output=[];
+ for(const r of candidates){
+  const sources=r.parts.filter(p=>p.strategy==='grow-and-crush');
+  const orders=sources.length===2?[sources,sources.slice().reverse()]:[sources];
+  let best=null;
+  for(const order of orders){
+   let tasks=[],reserved=blocked.slice(),sourceFinish=start,valid=true;
+   // Source planting seeds must be obtained before planting; no assumed stock.
+   if(order.length){const p=prepare(start,reserved,'Prepare source crop seeds');if(!p)continue;tasks.push(p);reserved.push(...block([p]));sourceFinish=complete([p]);}
+   const sourceStart=sourceFinish;
+   for(const p of order){
+    const q=crop(by.get(p.source),sourceStart,reserved);if(!q){valid=false;break;}
+    const visits=q.tasks.map(t=>({...t,name:t.name+' ('+p.quantity+' source plots)'}));tasks.push(...visits);reserved.push(...block(visits));sourceFinish=Math.max(sourceFinish,q.finish);
+   }
+   if(!valid)continue;
+   const p=prepare(sourceFinish,reserved,r.parts.length?'Prepare target seeds / crush / purchase shortages':'Prepare target seeds');if(!p)continue;
+   tasks.push(p);reserved.push(...block([p]));
+   const q=crop(target,complete([p]),reserved);if(!q)continue;
+   tasks.push(...q.tasks.map(t=>({...t,name:t.name+' ('+input.plots+' target plots)'})));
+   tasks.sort((a,b)=>a.at-b.at);const finish=complete(tasks),elapsed=(finish-start)/H;
+   const row={...r,tasks,finish,elapsedHours:elapsed,scheduledNetPerDay:r.net===null?null:r.net*24/elapsed,scheduled:true};
+   if(!best||finish<best.finish)best=row;
+  }
+  output.push(best||{...r,scheduled:false,tasks:[],finish:null,scheduledNetPerDay:null});
+ }
+ output.sort((a,b)=>Number(b.scheduled)-Number(a.scheduled)||(b.scheduledNetPerDay??-Infinity)-(a.scheduledNetPerDay??-Infinity)||a.total-b.total);
+ return {rows:output,calls,bounded:true,checked:candidates.length,totalCandidates:result.totalCandidates,horizonEnd:end};
+}
 function berryAudit(berries,items){
  if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
  const norm=x=>String(x??'').trim().toLowerCase().replace(/ berry$/,'');
@@ -135,6 +195,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
+return {scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
