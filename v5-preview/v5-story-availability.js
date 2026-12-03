@@ -20,8 +20,9 @@ function status(history,run,route,now=Date.now()){
  const observed=evidence(history,run,now),seen=new Set(observed.map(x=>x.objective));
  return definitions.filter(x=>x.areaId===route.id).map(x=>{
   const target=JSON.parse(x.objective)[2],known=route.items?.filter(y=>y.id===target&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat).length===1;
-  const missing=x.requires.filter(k=>!seen.has(k)),done=seen.has(x.objective);
-  return {...x,key:x.objective,state:!known?'reference-review':done?'done':missing.length?'prerequisite-pending':'eligible-for-review',missing};
+  const missing=x.requires.filter(k=>!seen.has(k)),done=seen.has(x.objective),targetEvidence=observed.filter(y=>y.objective===x.objective);
+  const chronologyReview=done&&x.requires.some(k=>{const matches=observed.filter(y=>y.objective===k);return matches.length>0&&!matches.some(y=>y.at<=targetEvidence[0].at)});
+  return {...x,key:x.objective,state:!known?'reference-review':chronologyReview?'order-review':done?'done':missing.length?'prerequisite-pending':'eligible-for-review',missing};
  });
 }
 function blocked(history,run,route,now=Date.now()){return status(history,run,route,now).filter(x=>['reference-review','prerequisite-pending'].includes(x.state)).map(x=>({key:x.key,requires:x.missing,reason:x.state==='reference-review'?'Objective reference requires review':x.reason,chainId:x.id}))}
