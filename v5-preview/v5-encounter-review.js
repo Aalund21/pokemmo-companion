@@ -7,13 +7,37 @@ const statKeys=['hp','atk','def','spa','spd','spe'],genders=['male','female','ge
 const text=(v,n=120)=>typeof v==='string'&&v.trim()&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
 const time=(at,now)=>{if(!Number.isSafeInteger(at)||at<=0||at>now)throw Error('Invalid reviewed observation time');return at};
 const fieldInt=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+const ALPHA_FLEE_MS=120000;
+// Official Oct 15/20 2022 changelog: retry after loss; fleeing incurs 2 min,
+// not whiteout. Do not equate unspecified escape or ordinary swarm with fleeing.
+const alphaRuleSource='https://forums.pokemmo.com/index.php?/topic/150494-changelog-15102022-pokemmos-10th-anniversary-part-3/';
+const alphaTarget=(sighting,row)=>sighting.kind==='Alpha'&&row.alphaTarget===true;
+function alphaRetry(sighting,rows,now){
+ if(sighting.kind!=='Alpha')return null;
+ const ended=rows.filter(x=>alphaTarget(sighting,x)&&x.status==='ended'&&Number.isSafeInteger(x.endedAt)&&x.endedAt<=now).sort((a,b)=>b.endedAt-a.endedAt);
+ if(ended.some(x=>x.outcome==='caught'))return {state:'alpha-caught',completedAt:ended.find(x=>x.outcome==='caught').endedAt};
+ const last=ended[0];if(!last)return null;
+ if(last.outcome==='player-fled'){
+  const retryAt=last.endedAt+ALPHA_FLEE_MS;
+  return {state:now<retryAt?'retry-cooldown':'retry-available',retryAt};
+ }
+ if(last.outcome==='player-lost')return {state:'retry-available',retryAt:last.endedAt};
+ if(last.outcome==='fainted')return {state:'retry-check',retryAt:null};
+ return null;
+}
 function start(rows,sighting,input,species,now=Date.now()){
  if(!Array.isArray(rows)||rows.length>=1000||!sighting?.id||!text(input.id)||input.confirmed!==true||!text(input.evidence)||!Number.isInteger(input.speciesId)||species.filter(x=>x.id===input.speciesId).length!==1)throw Error('Confirm the exact encountered Pokémon and sighting');
  const at=time(input.at,now);
  if(at<sighting.observedAt||sighting.endedAt&&at>=sighting.endedAt||sighting.expiresAt!==null&&sighting.expiresAt!==undefined&&at>=sighting.expiresAt)throw Error('Encounter start is outside the reviewed sighting window');
  if(rows.some(x=>x.status==='active'||x.id===input.id))throw Error('Finish existing encounter or use a new identifier');
+ const sameRows=rows.filter(x=>x.sightingId===sighting.id);
+ if(sameRows.some(x=>x.endedAt>at))throw Error('Encounter overlaps a later recorded battle');
+ const retry=alphaRetry(sighting,sameRows,at);
+ if(retry?.state==='alpha-caught'||retry?.state==='retry-cooldown')throw Error('Alpha already captured or retry cooldown not finished');
  if(input.level!==null&&input.level!==undefined&&!fieldInt(input.level,1,100))throw Error('Invalid observed encounter level');
- return [...rows,{id:input.id,sightingId:sighting.id,speciesId:input.speciesId,level:input.level??null,startedAt:at,status:'active',moves:[],outcome:null,endedAt:null,capture:{},source:'reviewed-local-observation',competitiveStatus:'not-verified'}];
+ const exactAlpha=sighting.kind==='Alpha'&&input.alphaTargetConfirmed===true&&String(sighting.label||'').normalize('NFKC').trim().replace(/^Alpha\s+/i,'').toLowerCase()===species.find(x=>x.id===input.speciesId).name.normalize('NFKC').trim().toLowerCase();
+ if(sighting.kind==='Alpha'&&input.alphaTargetConfirmed===true&&!exactAlpha)throw Error('Alpha identity does not match sighting');
+ return [...rows,{id:input.id,sightingId:sighting.id,alphaTarget:exactAlpha,speciesId:input.speciesId,level:input.level??null,startedAt:at,status:'active',moves:[],outcome:null,endedAt:null,capture:{},source:'reviewed-local-observation',competitiveStatus:'not-verified'}];
 }
 function update(rows,id,fn){const i=rows.findIndex(x=>x.id===id);if(i<0)throw Error('Unknown encounter');const n=fn(rows[i]);return n===rows[i]?rows:rows.map((x,j)=>j===i?n:x)}
 function move(rows,id,input,moves,now=Date.now()){
@@ -28,7 +52,7 @@ function move(rows,id,input,moves,now=Date.now()){
 function finish(rows,id,input,now=Date.now()){
  return update(rows,id,x=>{
   const at=time(input.at,now);
-  if(x.status!=='active'||input.confirmed!==true||!text(input.evidence)||!['caught','fainted','escaped','player-lost','other-ended'].includes(input.outcome)||at<x.startedAt||x.moves.some(m=>m.at>at))throw Error('Confirm actual battle ending and outcome');
+  if(x.status!=='active'||input.confirmed!==true||!text(input.evidence)||!['caught','fainted','escaped','player-lost','player-fled','other-ended'].includes(input.outcome)||at<x.startedAt||x.moves.some(m=>m.at>at))throw Error('Confirm actual battle ending and outcome');
   return {...x,status:'ended',endedAt:at,outcome:input.outcome};
  });
 }
@@ -72,8 +96,9 @@ function personalHunt(sighting,encounters=[],records=[],now=Date.now()){
  const rows=encounters.filter(x=>x.sightingId===sighting.id&&Number.isSafeInteger(x.startedAt)&&x.startedAt>=sighting.observedAt&&x.startedAt<=now);
  const mark=records.find(x=>x.sightingId===sighting.id&&x.source==='personal-unranked-review'&&Number.isSafeInteger(x.at)&&x.at>=sighting.observedAt&&x.at<=now);
  const catches=rows.filter(x=>x.status==='ended'&&x.outcome==='caught'&&Number.isSafeInteger(x.endedAt)&&x.endedAt<=now).length;
- const state=mark?.result==='exhausted'?'completed':rows.some(x=>x.status==='active')?'in-battle':sighting.endedAt||sighting.expiresAt!=null&&sighting.expiresAt<=now?'hunt-ended':mark?.result==='remaining'&&rows.every(x=>!x.endedAt||x.endedAt<=mark.at)?'remaining':rows.some(x=>x.status==='ended')?'check-remaining':'not-recorded';
- return {state,catches,attempts:rows.length,completedAt:state==='completed'?mark.at:null,waitForNext:state==='completed',competitive:false};
+ const retry=alphaRetry(sighting,rows,now);
+ const state=retry?.state==='alpha-caught'?'completed':rows.some(x=>x.status==='active')?'in-battle':mark?.result==='exhausted'?'completed':sighting.endedAt||sighting.expiresAt!=null&&sighting.expiresAt<=now?'hunt-ended':retry?.state|| (mark?.result==='remaining'&&rows.every(x=>!x.endedAt||x.endedAt<=mark.at)?'remaining':rows.some(x=>x.status==='ended')?'check-remaining':'not-recorded');
+ return {state,catches,attempts:rows.length,completedAt:state==='completed'?(retry?.completedAt??mark?.at??null):null,retryAt:['retry-available','retry-cooldown'].includes(state)?retry.retryAt:null,waitForNext:state==='completed',competitive:false};
 }
 function reviewPersonalHunt(records,sighting,encounters,input,now=Date.now()){
  if(!Array.isArray(records)||!sighting||!personalKinds.includes(sighting.kind)||input.confirmed!==true||!['exhausted','remaining'].includes(input.result))throw Error('Confirm your actual remaining encounter opportunities');
@@ -85,5 +110,5 @@ function reviewPersonalHunt(records,sighting,encounters,input,now=Date.now()){
  if(!old&&records.length>=1000)throw Error('Personal hunt history limit reached');
  return [...records.filter(x=>x.sightingId!==sighting.id),{sightingId:sighting.id,result:input.result,at,source:'personal-unranked-review'}];
 }
-return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation,personalHunt,reviewPersonalHunt};
+return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation,personalHunt,reviewPersonalHunt,alphaRuleSource};
 });
