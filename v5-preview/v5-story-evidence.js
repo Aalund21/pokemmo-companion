@@ -6,10 +6,29 @@ const date=(v,now)=>{const n=typeof v==='number'?v:Date.parse(v);if(!Number.isSa
 function rows(history,run){if(!Array.isArray(history)||!label(run?.id))throw Error('Select a challenge run');return history.filter(x=>x.runId===run.id)}
 function checks(history,run){return Object.fromEntries(rows(history,run).filter(x=>['trainer-victory','item-collected'].includes(x.kind)).map(x=>[x.objective,true]))}
 function storyKind(C,route,key){return C.sourceNotes?.(route)?.objectives?.find(x=>JSON.stringify([route.id,'story',x.id])===key)?.kind||'story-action'}
+function league(){return typeof V5LeagueAttempts!=='undefined'?V5LeagueAttempts:typeof module==='object'&&module.exports?require('./v5-league-attempts.js'):null}
+function leagueCheckpoint(route,key){
+ const d=league()?.definition(route);
+ if(d?.status!=='reviewed-roster')return false;
+ return [...d.elite,...(d.champion?[d.champion]:[])].some(id=>key===JSON.stringify([route.id,'trainers',id]));
+}
+function recordLeagueCompletion(history,attemptHistory,run,route,now=Date.now()){
+ const a=league()?.completed(attemptHistory,run,route);
+ if(!a||a.endedAt>now)throw Error('Complete one consecutive reviewed league attempt first');
+ const old=rows(history,run),marker=JSON.stringify([route.id,'league-attempt',a.id]);
+ if(old.some(x=>x.objective===marker))return history;
+ const additions=a.wins.map(w=>{
+  const t=route.trainers.find(x=>x.id===w.id);
+  return {runId:run.id,areaId:route.id,objective:JSON.stringify([route.id,'trainers',w.id]),kind:'trainer-victory',name:t.name,at:w.at,evidence:'Completed league attempt '+a.id,source:'reviewed-league-attempt'};
+ });
+ if(history.length+additions.length+1>10000)throw Error('Story evidence history limit reached');
+ return [...history,...additions,{runId:run.id,areaId:route.id,objective:marker,kind:'league-attempt',name:'Consecutive league attempt',at:a.endedAt,evidence:'Completed league attempt '+a.id,source:'reviewed-league-attempt'}];
+}
 function record(history,run,route,tools,C,input,now=Date.now()){
  const old=rows(history,run),at=date(input.at,now);
  if(at<date(run.startedAt,now)||input.confirmed!==true||!label(input.evidence)||!['trainer-victory','item-collected','story-action'].includes(input.kind))throw Error('Confirm the actual completed action during this run');
  const key=input.objective;
+ if(leagueCheckpoint(route,key))throw Error('Use consecutive league attempt tracking for this opponent');
  let name;
  if(input.kind==='story-action'){
   const hit=C.areaObjectives(run,route,checks(history,run),tools,null).rows.find(x=>x.kind==='story'&&x.key===key);
@@ -42,8 +61,9 @@ function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now(
  // Progression permission with deferrals/waivers is not full area completion.
  const S=typeof V5StorySequences!=='undefined'?V5StorySequences:typeof module==='object'&&module.exports?require('./v5-story-sequences.js'):null;
  const sequences=S?S.areaStatus(history,run,route):[];
- const ready=sequences.every(x=>x.ready)&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
- return {ready,summary,sequences,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
+ const d=league()?.definition(route),leagueReady=!d||(d.status==='reviewed-roster'&&rows(history,run).some(x=>x.areaId===route.id&&x.kind==='league-attempt'&&x.source==='reviewed-league-attempt'));
+ const ready=leagueReady&&sequences.every(x=>x.ready)&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
+ return {ready,summary,sequences,leagueReady,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
 }
 // Explicit completion review is separate from ordinary readiness. The resulting
 // proposal is suitable for the timing engine, not an automatic story unlock.
@@ -58,5 +78,5 @@ function completionCandidate(history,run,route,collection,dex,tools,C,access,inp
  if(!q.ready)throw Error('Listed run requirements are not all complete');
  return {kind:'area',targetId:route.id,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
 }
-return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind};
+return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion};
 });
