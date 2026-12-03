@@ -41,6 +41,15 @@ function tilePanel(){
  }
  return card('Exact tile callout',body);
 }
+function alphaBattlePanel(x){
+ const q=B.battleSummary(x),labels={atk:'Attack',def:'Defense',spa:'Special Attack',spd:'Special Defense',spe:'Speed',acc:'Accuracy',eva:'Evasion'};
+ let body='<p>Battle-only observations: '+q.failedCaptureMessages+' break-free messages · '+q.wildMightMessages+' wild might messages.</p><p>Reported changes (not current absolute stages or IVs):</p>';
+ for(const k of B.stageKeys){
+  const last=q.lastObserved[k],n=q.reportedChanges[k];if(!n&&!last)continue;
+  body+='<div class="vrow"><span>'+esc(labels[k])+'</span><span>'+esc((n>=0?'+':'')+n+' reported'+(last?' · snapshot '+(last.value>=0?'+':'')+last.value+' at '+timeText(last.at)+(last.subsequentChange?' (later change observed)':''):''))+'</span></div>';
+ }
+ return '<div class="card"><b>Temporary battle modifiers</b>'+body+'<small>Missing messages may change the actual stages. All modifiers are scoped to this battle; a new encounter starts with no carried-over observations.</small>'+form('alpha-stage-snapshot',B.stageKeys.map(k=>field('stage-'+k,labels[k]+' (only if visible)','','number','min="-6" max="6" step="1"')).join('')+at()+check('confirmed','I verified the visible stat stages of this exact Alpha'),'Record visible stage snapshot')+'</div>';
+}
 function encounterPanel(){
  const d=store(),active=d.encounters.find(x=>x.status==='active'),rows=d.reports.slice().reverse();
  let body='<p>Private battle review. Imported, reviewed catch events can suggest an outcome, but must be linked to the same encounter. Manual notes and IVs never qualify for competitive scoring. Unknown fields remain unknown; no live chat reading.</p>';
@@ -50,7 +59,7 @@ function encounterPanel(){
  if(active){
   body+='<h3>'+esc(speciesName(active.speciesId))+' — battle review</h3><p>'+active.moves.length+' distinct observed moves; not a complete moveset.</p>';
   if(moves().length)body+=form('move',select('moveId','Exact observed opponent move',[['','Choose move'],...moves().map(m=>[String(m.id),m.name])],'')+at()+note()+check('actorConfirmed','This move was used by this exact opponent')+check('confirmed','Confirmed actual move'),'Record move');
-  if(d.reports.find(r=>r.id===active.sightingId)?.kind==='Alpha')body+=form('alpha-line',field('line','Exact visible timestamped Battle line','','text','maxlength="700" autocomplete="off" required')+field('character','Your character name (only needed for defeat line)','','text','maxlength="100" autocomplete="off"')+at('at','Reviewed actual date and time, including seconds')+check('confirmed','I verified this line belongs to this encounter and the displayed time matches my reviewed local date/time'),'Apply reviewed Alpha move or defeat')+'<small>Only the exact wild Alpha move or a matching character defeat is applied. Other battle text stays reference-only. The pasted line and character name are not saved.</small>';
+  if(active.alphaTarget===true)body+=alphaBattlePanel(active)+form('alpha-line',field('line','Exact visible timestamped Battle line','','text','maxlength="700" autocomplete="off" required')+field('character','Your character name (only needed for defeat line)','','text','maxlength="100" autocomplete="off"')+at('at','Reviewed actual date and time, including seconds')+check('confirmed','I verified this line belongs to this encounter and the displayed time matches my reviewed local date/time'),'Apply reviewed Alpha battle message')+'<small>Recognizes exact opponent moves, stat changes, wild might, explicitly attributed break-free messages and matching player defeat. The pasted line and character name are not saved.</small>';
   const hints=(V().drafts.appliedLogTrackerEventsV5||[]).map(e=>B.catchCandidate(e,active)).filter(Boolean);
   body+=hints.length?'<p>Matching reviewed catch event(s): '+hints.length+'. Verify the same encounter and actual end time.</p>':'';
   body+=form('finish',select('outcome','Actual battle outcome',['caught','fainted','escaped','player-lost','player-fled','other-ended'],'caught')+at()+note()+check('confirmed','I confirmed the actual battle ended and its outcome'),'Record battle end');
@@ -165,13 +174,15 @@ document.addEventListener('submit',e=>{
  else if(kind==='personal-hunt'){const r=d.reports.find(x=>x.id===f.sightingId);d.personalHunts=B.reviewPersonalHunt(d.personalHunts||[],r,d.encounters,{...f,at:time('at')},now)}
  else if(kind==='start'){const r=d.reports.find(x=>x.id===f.sightingId);if(B.personalHunt(r,d.encounters,d.personalHunts||[],now)?.waitForNext)throw Error('Personal hunt completed; review remaining opportunities before recording another battle');d.encounters=B.start(d.encounters,r,{...f,id:uid(),speciesId:Number(f.speciesId),level:optional('level'),at:time('at')},sp(),now)}
  else if(kind==='alpha-line'){
-  if(!active||d.reports.find(r=>r.id===active.sightingId)?.kind!=='Alpha'||f.confirmed!==true)throw Error('Review the active Alpha encounter first');
+  if(!active||active.alphaTarget!==true||f.confirmed!==true)throw Error('Review the active Alpha encounter first');
   const q=V5BattleText.alphaEncounterCandidate(f.line,speciesName(active.speciesId),f.character,moves()),t=time('at'),date=new Date(t),seconds=date.getHours()*3600+date.getMinutes()*60+date.getSeconds();
-  if(!q||!['move','finish'].includes(q.kind)||!Number.isSafeInteger(t)||seconds!==q.clockSeconds)throw Error('Exact Alpha move or current-character defeat and matching reviewed local timestamp required');
+  if(!q||!['move','finish','stat-change','alpha-wild-might','capture-break-free'].includes(q.kind)||!Number.isSafeInteger(t)||seconds!==q.clockSeconds)throw Error('Exact reviewed Alpha battle message and matching local timestamp required');
   const evidence='Reviewed visible Battle-tab message';
   if(q.kind==='move')d.encounters=B.move(d.encounters,active.id,{moveId:q.moveId,at:t,confirmed:true,actorConfirmed:true,evidence},moves(),now);
-  else d.encounters=B.finish(d.encounters,active.id,{outcome:q.outcome,at:t,confirmed:true,evidence},now);
+  else if(q.kind==='finish')d.encounters=B.finish(d.encounters,active.id,{outcome:q.outcome,at:t,confirmed:true,evidence},now);
+  else d.encounters=B.battleObservation(d.encounters,active.id,{...q,at:t,confirmed:true,actorConfirmed:true,evidence},now);
  }
+ else if(kind==='alpha-stage-snapshot'){const stages={};for(const k of B.stageKeys)if(f['stage-'+k]!==undefined&&f['stage-'+k]!=='')stages[k]=Number(f['stage-'+k]);d.encounters=B.battleObservation(d.encounters,active?.id,{kind:'stage-snapshot',stages,at:time('at'),confirmed:f.confirmed,actorConfirmed:f.confirmed,evidence:'Reviewed visible battle stage snapshot'},now)}
  else if(kind==='move'){d.encounters=B.move(d.encounters,active?.id,{...f,moveId:Number(f.moveId),at:time('at')},moves(),now)}
  else if(kind==='finish'){d.encounters=B.finish(d.encounters,active?.id,{...f,at:time('at')},now)}
  else if(kind==='details'){const capture={},ivs={};for(const k of ['nature','gender','ability'])if(f[k])capture[k]=f[k];for(const k of ['shiny','alpha'])if(f[k])capture[k]=f[k]==='yes';for(const k of B.statKeys)if(f['iv-'+k]!==undefined&&f['iv-'+k]!=='')ivs[k]=Number(f['iv-'+k]);if(Object.keys(ivs).length)capture.ivs=ivs;d.encounters=B.details(d.encounters,f.encounterId,{...f,at:time('at'),level:f.level===undefined||f.level===''?undefined:Number(f.level),capture},now)}
