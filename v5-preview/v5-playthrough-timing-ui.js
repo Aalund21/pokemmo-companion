@@ -3,18 +3,25 @@
 'use strict';
 const T=V5PlaythroughTiming;
 const history=()=>V().drafts.playthroughTimingV5??=[];
+const sessions=()=>V().drafts.playthroughSessionsV5??=[];
 const active=()=>V().drafts.challengeV5?.run;
 const localTime=t=>{const d=new Date(t),pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const timestamp=(name,label,at)=>field(name,label,localTime(at),'datetime-local','step="1" required');
 function timingPanel(){
- const run=active(),rows=history();
- let body='<p>Record actual regional storyline or custom-goal completion. Wall-clock elapsed time includes breaks and offline time. These are private self-reported records, not proof of challenge eligibility, a certified speedrun, or a story unlock.</p>';
+ const run=active(),rows=history(),log=sessions(),now=Date.now(),open=log.at(-1)?.logoutAt===null;
+ let body='<p>Only time logged into this character counts, including idle time while still logged in. Offline gaps do not count. Record actual login/logout times, not companion app open/close times. Automatic game session detection is not enabled. A chat message may establish observed activity, but silence does not establish logout.</p>';
+ body+='<p><b>'+ (open?'Open session — actual logout not yet confirmed':'No open session')+'</b></p>';
+ body+='<form data-playthrough-timing="'+(open?'logout':'login')+'">'+timestamp('at',open?'Actual logout time':'Actual login time',now)+'<label class="check"><input type="checkbox" name="confirmed"> I confirm this character '+(open?'logged out':'logged in')+' at this time</label><button type="submit">'+(open?'Record logout':'Record login')+'</button></form>';
  if(run){
- body+='<p>Run started '+esc(timeText(run.startedAt))+' · '+esc(T.elapsed(Math.max(0,Date.now()-run.startedAt)))+' elapsed as of this view.</p><form data-playthrough-timing="record">'+grid(select('region','Region',T.REGIONS,'')+select('goal','Completion goal',[['regional-story','Regional storyline'],['custom-challenge','Custom challenge goal']],'regional-story')+field('startedAt','Actual regional / goal start',localTime(run.startedAt),'datetime-local','step="1" required')+field('finishedAt','Actual completion time',localTime(Date.now()),'datetime-local','step="1" required'))+field('evidence','Actual milestone / review note','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="confirmed"> I completed this exact goal during this run</label><button type="submit">Save completion time</button></form>';
+ let total;try{total=T.sessionTime(log,run.startedAt,now,now)}catch(err){body+='<p>'+esc(err.message)+'</p>'}
+ if(total)body+='<p>Confirmed closed-session time since run start: '+esc(T.elapsed(total.elapsedMs))+(open?' · Open session time pending confirmation':'')+'</p>';
+ body+='<form data-playthrough-timing="record">'+grid(select('region','Region',T.REGIONS,'')+select('goal','Completion goal',[['regional-story','Regional storyline'],['custom-challenge','Custom challenge goal']],'regional-story')+timestamp('startedAt','Actual regional / goal start',run.startedAt)+timestamp('finishedAt','Actual completion time',now))+field('evidence','Actual milestone / review note','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="confirmed"> I completed this exact goal and recorded all character sessions in this interval</label>'+(open?'<label class="check"><input type="checkbox" name="confirmOpen"> I confirm this open session remained logged in through the entered completion time</label>':'')+'<button type="submit">Save completion time</button></form>';
  }else body+='<p>Start a playthrough run before recording completion.</p>';
- body+=rows.length?rows.slice().sort((a,b)=>b.finishedAt-a.finishedAt).map(x=>'<div class="vrow"><div><b>'+esc(x.region+' · '+x.goal+' · '+x.runName)+'</b><small>'+esc(timeText(x.startedAt)+' → '+timeText(x.finishedAt))+'</small><small>'+esc(x.rules.mode+' · '+x.evidence+' · Self-reported')+'</small></div><span>'+esc(T.elapsed(x.elapsedMs))+'</span></div>').join(''):'<p>No saved completion times.</p>';
- return details('Playthrough completion history',body,'v5playthrough-timing');
+ body+='<details><summary>Recent character sessions</summary>'+log.slice(-20).reverse().map(x=>'<div class="vrow"><span>'+esc(timeText(x.loginAt)+' → '+(x.logoutAt===null?'Unconfirmed logout':timeText(x.logoutAt)))+'</span><span>'+esc(x.logoutAt===null?'Pending':T.elapsed(x.logoutAt-x.loginAt))+'</span></div>').join('')+'</details>';
+ body+=rows.length?rows.slice().sort((a,b)=>b.finishedAt-a.finishedAt).map(x=>'<div class="vrow"><div><b>'+esc(x.region+' · '+x.goal+' · '+x.runName)+'</b><small>'+esc(timeText(x.startedAt)+' → '+timeText(x.finishedAt))+'</small><small>'+esc(x.rules.mode+' · '+x.evidence+' · Self-reported')+'</small></div><span>'+esc(x.clock==='login-sessions-v1'?T.elapsed(x.elapsedMs)+' · '+x.sessionCount+' sessions':'Legacy wall-clock time — not comparable')+'</span></div>').join(''):'<p>No saved completion times.</p>';
+ return details('Character sessions and playthrough completion history',body,'v5playthrough-timing');
 }
 const previous=renderers.Playthrough;
 if(typeof previous==='function')renderers.Playthrough=()=>previous()+timingPanel();
-document.addEventListener('submit',e=>{if(e.target.dataset.playthroughTiming!=='record')return;e.preventDefault();try{const old=history(),next=T.record(old,active(),formData(e.target));if(next===old)return alert('Already recorded');V().drafts.playthroughTimingV5=next;save();rerender()}catch(err){alert(err.message)}});
+document.addEventListener('submit',e=>{const action=e.target.dataset.playthroughTiming;if(!action)return;e.preventDefault();try{const input=formData(e.target),now=Date.now();if(action==='login'||action==='logout'){V().drafts.playthroughSessionsV5=T[action](sessions(),input,now)}else if(action==='record'){const old=history(),next=T.record(old,active(),input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughTimingV5=next}else throw Error('Unknown timing action');save();rerender()}catch(err){alert(err.message)}});
 })();
