@@ -3,6 +3,13 @@ const now=Date.UTC(2026,11,3,15),map={id:'private-map',region:'Unova',title:'Tes
 const actor=subject=>({subject,authenticated:true,botVerified:true});
 const local=A.localReport(map,{col:4,row:5},{id:'s1',kind:'Alpha',label:'Pikachu',channel:1,observedAt:now-1000,confirmed:true},now);
 const report=A.canonical(local,binding,registry,now);
+const proof=(subject,actionId,groupId,result,at,target=report,patch={})=>{
+ const receipt={id:'proof-'+subject+'-'+actionId,subject,actionId,groupId,result,observedAt:at,reviewedAt:at,status:'accepted',source:'reviewed-screenshot',reviewerId:'independent-reviewer',identityVerified:true,targetTileChecked:true,position:{...target,col:target.col,row:target.row},target,...patch};
+ return {receiptId:receipt.id,records:[receipt]};
+};
+const submit=(state,r,a,t)=>A.submit(state,r,a,registry,t,A.defaultPolicy,proof(a.subject,r.id,null,'present',r.observedAt,r));
+const confirmVote=(state,groupId,input,a,t)=>A.confirm(state,groupId,input,a,registry,t,A.defaultPolicy,proof(a.subject,input.id,groupId,input.result,input.observedAt,input.location));
+
 test('canonical grid alignment never exposes the local map identifier',()=>{
  assert.equal(report.col,6);assert.equal(report.row,8);assert.equal(report.floor,'1F');assert.ok(!JSON.stringify(report).includes('private-map'));
  assert.throws(()=>A.canonical(local,{...binding,localRevision:'old'},registry,now));
@@ -11,16 +18,16 @@ test('canonical grid alignment never exposes the local map identifier',()=>{
  assert.throws(()=>A.publicReport({...report,rawLog:'private'},registry,now));
 });
 test('independent confirmations are distinct and exact-tile scoped',()=>{
- const q=A.submit(A.blank(),report,actor('alice'),registry,now);
+ const q=submit(A.blank(),report,actor('alice'),now);
  const f={confirmed:true,id:'confirm1',result:'present',observedAt:now,location:report};
- let s=A.confirm(q.state,q.groupId,f,actor('alice'),registry,now);
+ let s=confirmVote(q.state,q.groupId,f,actor('alice'),now);
  assert.equal(A.summary(s.groups[0],now).confirmations,1);
- s=A.confirm(s,q.groupId,f,actor('bob'),registry,now);
+ s=confirmVote(s,q.groupId,f,actor('bob'),now);
  assert.equal(A.summary(s.groups[0],now).status,'independently-reported');
- assert.equal(A.confirm(s,q.groupId,f,actor('bob'),registry,now),s);
- for(const patch of [{col:7},{channel:2},{revision:'other'}])assert.throws(()=>A.confirm(s,q.groupId,{...f,id:'other',location:{...report,...patch}},actor('charlie'),registry,now));
+ assert.equal(confirmVote(s,q.groupId,f,actor('bob'),now),s);
+ for(const patch of [{col:7},{channel:2},{revision:'other'}])assert.throws(()=>confirmVote(s,q.groupId,{...f,id:'other',location:{...report,...patch}},actor('charlie'),now));
  assert.throws(()=>A.confirm(s,q.groupId,f,{...actor('bot'),botVerified:false},registry,now));
- s=A.confirm(s,q.groupId,{...f,id:'absent',result:'absent',observedAt:now+1},actor('bob'),registry,now+1);
+ s=confirmVote(s,q.groupId,{...f,id:'absent',result:'absent',observedAt:now+1},actor('bob'),now+1);
  assert.equal(A.summary(s.groups[0],now+1).status,'conflicting-observations');
  assert.equal(A.summary(s.groups[0],now+16*60000).status,'stale');
 });
@@ -52,9 +59,9 @@ test('post-battle prompts omit known fields and keep individual details private'
  assert.throws(()=>B.publicObservation(rows[0],false));
 });
 
-test('three recent distinct absence observations close a hunt and retain it until confirmed replacement',()=>{
- const q=A.submit(A.blank(),report,actor('alice'),registry,now);
- const vote=(state,subject,result,at,id,groupId=q.groupId,location=report)=>A.confirm(state,groupId,{confirmed:true,id,result,observedAt:at,location},actor(subject),registry,at);
+test('seven recent distinct absence observations close a hunt and retain it until confirmed replacement',()=>{
+ const q=submit(A.blank(),report,actor('alice'),now);
+ const vote=(state,subject,result,at,id,groupId=q.groupId,location=report)=>confirmVote(state,groupId,{confirmed:true,id,result,observedAt:at,location},actor(subject),at);
  let s=vote(q.state,'bob','present',now,'v1');
  s=vote(s,'alice','absent',now+1000,'v2');
  s=vote(s,'alice','absent',now+2000,'v3');
@@ -66,11 +73,13 @@ test('three recent distinct absence observations close a hunt and retain it unti
  s=vote(s,'alice','absent',now+5000,'v6');
  s=vote(s,'charlie','absent',now+6000,'v7');
  s=vote(s,'david','absent',now+7000,'v8');
- assert.equal(A.summary(s.groups[0],now+7000).status,'inactive');
+ assert.equal(A.summary(s.groups[0],now+7000).status,'conflicting-observations');
+ for(const [i,subject] of ['p4','p5','p6','p7'].entries())s=vote(s,subject,'absent',now+7100+i*100,'g'+i);
+ assert.equal(A.summary(s.groups[0],now+7500).status,'inactive');
  assert.equal(A.huntSlots(s.groups,now+3600000)[0].current.id,q.groupId);
  assert.throws(()=>vote(s,'eve','present',now+8000,'v9'),/ended/);
  const newReport={...report,id:'s2',label:'Dragonite',observedAt:now+9000};
- const replacement=A.submit(s,newReport,actor('eve'),registry,now+9000);
+ const replacement=submit(s,newReport,actor('eve'),now+9000);
  assert.equal(A.huntSlots(replacement.state.groups,now+9000)[0].current.id,q.groupId);
  s=vote(replacement.state,'frank','present',now+10000,'v10',replacement.groupId,newReport);
  assert.equal(A.huntSlots(s.groups,now+10000)[0].current.id,replacement.groupId);
@@ -84,4 +93,19 @@ test('private local status recheck and inactive retention never become community
  assert.throws(()=>A.localStatus(ended,'present',now+18*60000));
  const replacement={...local,id:'s2',observedAt:now+18*60000,label:'New Alpha'};
  assert.equal(A.localSlots([ended,replacement],now+18*60000)[0].report.id,'s2');
+});
+
+test('all shared reports and votes require fresh independently reviewed presence in the matching zone',()=>{
+ const a=actor('alice'),bob=actor('bob');
+ assert.equal(A.defaultPolicy.goneThreshold,7);
+ assert.throws(()=>A.submit(A.blank(),report,a,registry,now),/in-zone evidence/);
+ const q=submit(A.blank(),report,a,now),input={id:'vote-zone',confirmed:true,result:'absent',observedAt:now,location:report};
+ assert.throws(()=>A.confirm(q.state,q.groupId,input,bob,registry,now),/in-zone evidence/);
+ const run=patch=>A.confirm(q.state,q.groupId,input,bob,registry,now,A.defaultPolicy,proof('bob',input.id,q.groupId,'absent',now,report,patch));
+ for(const patch of [{subject:'alice'},{status:'pending'},{reviewerId:'bob'},{identityVerified:false},{targetTileChecked:false},{result:'present'},{groupId:'different'},{actionId:'other'},{position:{...report,channel:2}},{position:{...report,areaId:'other'}},{position:{...report,floor:'2F'}},{position:{...report,revision:'other'}},{target:{...report,col:7}}])assert.throws(()=>run(patch));
+ const late=now+120001;
+ assert.throws(()=>A.confirm(q.state,q.groupId,input,bob,registry,late,A.defaultPolicy,proof('bob',input.id,q.groupId,'absent',now)),/in-zone evidence/);
+ const valid=run({});assert.equal(A.summary(valid.groups[0],now).notFound,1);
+ assert.equal(A.summary(valid.groups[0],now).status,'conflicting-observations');
+ assert.throws(()=>A.confirm(q.state,q.groupId,{...input,result:'present'},bob,registry,now,A.defaultPolicy,proof('bob',input.id,q.groupId,'absent',now)),/in-zone evidence/);
 });
