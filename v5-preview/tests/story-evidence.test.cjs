@@ -44,3 +44,19 @@ test('completion proposal requires complete run objectives and explicit coverage
  assert.deepEqual(A.completionCandidate(h,run,route,{}, {},tools,C,null,{...finish,confirmOpen:true},now),{kind:'area',targetId:route.id,at:now,confirmed:true,confirmOpen:true,evidence:'Actual area completion'});
  assert.throws(()=>A.completionCandidate(h,{...run,catches:[{routeId:route.id,at:now}]},route,{}, {},tools,C,null,{...finish,at:now-500},now),/catch evidence/);
 });
+
+const timingPath=require('node:path').join(__dirname,'../v5-playthrough-timing.js');
+test('reviewed area completion feeds the actual split engine without counting offline gaps',{skip:!require('node:fs').existsSync(timingPath)&&'Requires timing PR #30'},()=>{
+ const T=require(timingPath),fullRun={...run,name:'Reviewed run',rules:{mode:'story',trainers:'required',items:'required',catchMode:'off',shinyMode:'off',progression:'strict'}},area={...route,region:'Kanto'};
+ let h=A.record([],fullRun,area,tools,C,{...input,at:start+10000},now);
+ h=A.record(h,fullRun,area,tools,C,{...input,kind:'story-action',objective:story,actionCompleted:true,at:start+15000},now);
+ h=A.record(h,fullRun,area,tools,C,{...input,kind:'item-collected',objective:item,actionCompleted:true,at:now-1000},now);
+ const finish={at:now,confirmed:true,coverageConfirmed:true,storyExitConfirmed:true,evidence:'Reviewed completed area'};
+ const candidate=A.completionCandidate(h,fullRun,area,{}, {},tools,C,null,finish,now);
+ const sessions=[{loginAt:start,logoutAt:start+20000},{loginAt:start+40000,logoutAt:now}];
+ const splits=T.recordSplit([],fullRun,[area],candidate,now,sessions);
+ assert.equal(splits[0].elapsedMs,40000);
+ assert.equal(splits[0].segmentMs,40000);
+ assert.equal(splits[0].ranked,false);
+ assert.equal(T.recordSplit(splits,fullRun,[area],candidate,now,sessions),splits);
+});
