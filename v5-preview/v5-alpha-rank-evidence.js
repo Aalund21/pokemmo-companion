@@ -21,7 +21,9 @@ function evaluate(event,entry,sighting,encounter,proof,now=Date.now()){
  const caught=proof?.caughtAt,start=encounter?.startedAt;
  need(int(caught,1,now)&&int(start,1,caught)&&encounter?.endedAt===caught&&start>=sighting?.firstSeenAt&&caught<sighting?.activeUntil,'Catch must occur during verified sighting window');
  need(int(event?.start,1,now)&&int(entry?.joinedAt,1,now)&&caught>=Math.max(event?.start,entry?.joinedAt)&& (event?.end===null||int(event?.end,event.start+1,Number.MAX_SAFE_INTEGER)&&caught<event.end),'Catch outside registered leaderboard window');
- need(sameLocation(proof?.location,sighting?.location)&&sameLocation(encounter?.location,sighting?.location)&&int(sighting?.location?.channel,1,999),'Verify exact region, area, floor, grid revision, tile and channel');
+ const shared=sighting?.scope==='shared'&&sighting.scopeVerified===true&&token(sighting.scopeVersion);
+ const reference=shared?{...sighting.location,channel:encounter?.location?.channel}:sighting?.location;
+ need(sameLocation(proof?.location,reference)&&sameLocation(encounter?.location,reference)&&int(reference?.channel,1,999),'Verify exact region, area, floor, grid revision, tile and the encounter channel; cross-channel credit requires reviewed shared scope');
  need(proof?.captureLinkVerified===true,'Evidence must link the captured individual to this battle, not just a matching species');
  const ivs=stats.map(k=>proof?.ivs?.[k]);
  if(event?.kind==='alpha-best')need(ivs.every(x=>int(x,0,31))&&proof?.ivsVerified===true,'All six IVs require reviewed screenshot or official export evidence');
