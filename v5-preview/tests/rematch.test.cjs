@@ -156,3 +156,18 @@ test('travel review distinguishes same area, missing access, unresolved chains a
  assert.equal(r.travelReview(a,b,routes,tools,[]).status,'No chain with confirmed field access / reviewed transitions');
  assert.equal(r.travelReview(a,b,routes,tools,['Surf']).status,'Source chain with listed field access — verify story gates');
 });
+
+test('historical rematch logging cannot replace a newer timer without explicit correction',()=>{
+ const at=start+7*H,old={...log(trainer),[trainer.id]:{last:at,override:at+24*H,note:'keep'}},earlier=at-H,now=at+1;
+ assert.equal(r.recordWin(trainer,old,at,now),old);
+ assert.throws(()=>r.recordWin(trainer,old,earlier,now),/newer victory/);
+ assert.throws(()=>r.recordWin(trainer,old,earlier,now,{confirmCorrection:true,expectedLast:earlier}),/newer victory/);
+ assert.throws(()=>r.recordWin(trainer,old,earlier,now,{expectedLast:at}),/newer victory/);
+ const fixed=r.recordWin(trainer,old,earlier,now,{confirmCorrection:true,expectedLast:at});
+ assert.equal(fixed[trainer.id].last,earlier);
+ assert.equal(fixed[trainer.id].override,0);
+ assert.equal(fixed[trainer.id].note,'keep');
+ assert.equal(fixed[others[0]],old[others[0]]);
+ assert.equal(old[trainer.id].last,at);
+ assert.equal(old[trainer.id].override,at+24*H);
+});
