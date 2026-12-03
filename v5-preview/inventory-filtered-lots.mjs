@@ -23,7 +23,7 @@ export function createFilteredLots(){
        if(query.pricing==="priced"&&e.total===null||query.pricing==="unpriced"&&e.total!==null||query.minQuantity!==undefined&&e.quantity<query.minQuantity)continue;
        if((query.minEstimatedUnit!==undefined||query.maxEstimatedUnit!==undefined)&&(e.unitPrice===null||e.unitPrice<(query.minEstimatedUnit??0)||e.unitPrice>(query.maxEstimatedUnit??Number.MAX_SAFE_INTEGER)))continue;
        if(e.status!=="eligible"){excluded.push({id:e.id,groupId:g.id,reason:e.status});continue;}
-       matches.push({id:e.id,groupId:g.id,quantity:e.quantity,total:e.total,fingerprint:query.kind==="pokemon"?wealth.attrsKey(e.attributes):e.itemKey});
+       matches.push({id:e.id,groupId:g.id,quantity:e.quantity,total:e.total,basis:e.basis??null,observedAt:e.observedAt??null,quoteProvenance:e.quoteProvenance??null,fingerprint:query.kind==="pokemon"?wealth.attrsKey(e.attributes):e.itemKey});
      }
    }
    const subtotal=matches.reduce((s,e)=>s+BigInt(e.total??0),0n);
