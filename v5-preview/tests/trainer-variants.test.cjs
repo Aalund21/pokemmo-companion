@@ -31,3 +31,20 @@ test('out-of-window assembly blocked',()=>assert.throws(()=>api.fromRecording(re
 test('unresolved stage blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],stage:'unknown'}])));
 test('initial slots cannot become rematch evidence',()=>assert.throws(()=>api.fromRecording({...recording,kind:'trainer-rematch'},rows)));
 test('cross-trainer assembly blocked',()=>assert.throws(()=>api.fromRecording(recording,[rows[0],{...rows[1],trainerId:'npc:other'}])));
+
+const trainer={id:b.trainerId,name:'Synthetic trainer',rematchListed:true,team:[{species:'Solosis',level:21,ability:'unverified'}],listedReward:1288};
+const prepare=(query=b,records=[make()],t=trainer,region='Unova',version='synthetic',starter=null)=>api.preparation(query,records,t,region,version,starter);
+test('exact reviewed team is usable without mutating source',()=>{const z=prepare();assert.equal(z.battle.team[0].species,'Audino');assert.equal(z.battle.team[0].level,29);assert.equal(trainer.team[0].level,21);assert.equal(z.battle.listedReward,null);assert.equal(z.battle.team[0].ability,undefined)});
+test('stale game version blocked',()=>assert.equal(prepare(b,[make()],trainer,'Unova','next').status,'version-mismatch'));
+test('no current version blocked',()=>assert.equal(prepare(b,[make()],trainer,'Unova',null).battle,null));
+test('different trainer blocked',()=>assert.equal(prepare(b,[make()],{...trainer,id:'other'}).battle,null));
+test('different region blocked',()=>assert.equal(prepare(b,[make()],trainer,'Kanto').battle,null));
+test('unlisted rematch blocked',()=>assert.equal(prepare(b,[make()],{...trainer,rematchListed:false}).battle,null));
+test('ambiguous source stage blocked',()=>assert.equal(prepare(b,[make()],{...trainer,stageUnresolved:true}).battle,null));
+test('missing starter blocked when trainer has variants',()=>assert.equal(prepare(b,[make()],{...trainer,teamVariants:[{starter:'Tepig'}]}).status,'starter-mismatch'));
+test('different starter blocked',()=>assert.equal(prepare({...b,starter:'Tepig'},[make({starter:'Tepig'})],{...trainer,teamVariants:[{starter:'Tepig'},{starter:'Snivy'}]},'Unova','synthetic','Snivy').battle,null));
+test('matching starter allowed',()=>assert.equal(prepare({...b,starter:'Tepig'},[make({starter:'Tepig'})],{...trainer,teamVariants:[{starter:'Tepig'}]},'Unova','synthetic','Tepig').status,'observed-match'));
+test('conflicting roster cannot feed preparation',()=>assert.equal(prepare(b,[make(),make({team:[{species:'Audino',level:30}]})]).battle,null));
+test('deleted observation cannot feed preparation',()=>assert.equal(prepare(b,[]).battle,null));
+test('other progression cannot feed preparation',()=>assert.equal(prepare({...b,badgeCount:7}).battle,null));
+test('gym and league integration deliberately unavailable',()=>assert.equal(prepare({...b,kind:'gym-rematch'}).status,'unsupported-stage'));
