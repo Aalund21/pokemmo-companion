@@ -141,3 +141,21 @@ test('re-observing a local hunt preserves its ID and personal completion',()=>{
  assert.equal(n.rows.length,2);assert.equal(n.reused,false);assert.equal(B.personalHunt(n.rows[1],[],recorded,now+1000).waitForNext,false);
  assert.throws(()=>A.saveLocalSighting([ended],{...candidate,observedAt:now-1},{confirmed:true,occurrence:'new'},now));
 });
+
+test('shared reports across channels reuse the group only with an independently reviewed occurrence link',()=>{
+ const q=submit(A.blank(),report,actor('alice'),now);
+ const next={...report,id:'cross-report',channel:4,observedAt:now+1000};
+ const send=(state,patch={},reg=registry)=>A.submit(state,next,actor('bob'),reg,now+1000,A.defaultPolicy,proof('bob',next.id,null,'present',next.observedAt,next,patch));
+ assert.throws(()=>send(q.state),/Matching open hunt/);
+ assert.throws(()=>send(q.state,{sameOccurrenceGroupId:q.groupId}),/Matching open hunt/);
+ assert.throws(()=>send(q.state,{occurrenceLinkVerified:true,sameOccurrenceGroupId:'other'}),/unresolved/);
+ const x=send(q.state,{occurrenceLinkVerified:true,sameOccurrenceGroupId:q.groupId});
+ assert.equal(x.groupId,q.groupId);assert.equal(x.state.groups.length,1);
+ assert.deepEqual(A.summary(x.state.groups[0],now+1000).observedChannels,[1,4]);
+ assert.equal(A.summary(x.state.groups[0],now+1000).confirmations,2);
+ assert.equal(send(x.state,{occurrenceLinkVerified:true,sameOccurrenceGroupId:q.groupId}).replayed,true);
+ const unknown=registry.map(x=>({...x,eventScopes:[]}));
+ const u=A.submit(A.blank(),report,actor('alice'),unknown,now,A.defaultPolicy,proof('alice',report.id,null,'present',report.observedAt));
+ assert.throws(()=>send(u.state,{occurrenceLinkVerified:true,sameOccurrenceGroupId:u.groupId},unknown),/unresolved/);
+ assert.equal(send(u.state,{},unknown).state.groups.length,2);
+});
