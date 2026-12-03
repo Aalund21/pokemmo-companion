@@ -28,3 +28,16 @@ test('same-area story action unlocks charm eligibility; unknown reference stays 
  assert.equal(A.status([psyduck],run,routes[3],now)[0].state,'eligible-for-review');
  assert.equal(A.status([psyduck],run,{...routes[3],items:[]},now)[0].state,'reference-review');
 });
+
+test('gym-dependent rewards distinguish prerequisite evidence from actual collection',()=>{
+ const pet='hoenn:petalburg-city',dew='hoenn:dewford-town',mau='hoenn:mauville-city',flower='hoenn:route-104';
+ const petalburg=route(pet,['wally-surf','norman-facade']),dewford=route(dew,['sludge-bomb']),mauville=route(mau,['basement','shock-wave']),flowers=route(flower,['white-herb']);
+ const facade=record(pet,'items','norman-facade'),shock=record(mau,'items','shock-wave');
+ for(const r of [petalburg,dewford]){assert.equal(A.status([],run,r,now)[0].state,'prerequisite-pending');assert.equal(A.status([facade],run,r,now)[0].state,'eligible-for-review')}
+ for(const r of [mauville,flowers]){assert.equal(A.status([],run,r,now)[0].state,'prerequisite-pending');assert.equal(A.status([shock],run,r,now)[0].state,'eligible-for-review')}
+ assert.equal(E.routingContext([facade],run,petalburg,now).checks[key(pet,'items','wally-surf')],undefined);
+ const surf=record(pet,'items','wally-surf',3000);
+ assert.equal(A.status([surf,facade],run,petalburg,now)[0].state,'done');
+ assert.equal(A.status([surf,{...facade,at:4000}],run,petalburg,now)[0].state,'order-review');
+ assert.equal(A.status([surf],run,petalburg,now)[0].state,'done');
+});
