@@ -18,9 +18,17 @@ test('directory renders sources only for exact known areas and excludes ambiguou
 test('dungeon reference cards expose source-listed manual checkpoints without claiming verified routes',()=>{
  const ids=['kanto:silph-co','kanto:rocket-game-corner','johto:ice-path','johto:team-rocket-hq','johto:ruins-of-alph','sinnoh:solaceon-ruins','unova:victory-road'];
  for(const id of ids){const q=P.reference(id);assert.equal(q.type,'dungeon');assert.equal(q.checkpoint.gameplayVerified,false);assert.equal(q.routable,false);assert.equal(q.guides.some(g=>g.phase==='revisit'),false);assert.equal(P.render(id).includes('Source-listed manual'),true);}
- const q=P.reference('sinnoh:solaceon-ruins');assert.equal(q.checkpoint.steps.length,7);assert.equal(q.checkpoint.steps[1],'Take the upper-right staircase.');
+ const q=P.reference('sinnoh:solaceon-ruins');assert.equal(q.checkpoint.steps.length,7);assert.equal(q.checkpoint.steps[1],'Use the staircase located in the upper-right part of the room.');
  assert.equal(P.reference('sinnoh:distortion-world').checkpoint,null);
  assert.equal(P.reference('hoenn:sky-pillar').checkpoint,null);
  assert.equal(P.reference('kanto:seafoam-islands').checkpoint,null);
  assert.equal(P.render('johto:ruins-of-alph').includes('separate chamber objectives'),true);
+});
+
+test('staircase locations never become diagonal movement instructions',()=>{
+ const q=P.reference('sinnoh:solaceon-ruins');
+ assert.equal(q.checkpoint.landmarks.map(x=>x.label).join(','),'upper-right,lower-left,upper-right,upper-left,upper-left,lower-left');
+ assert.equal(q.checkpoint.landmarks.every(x=>x.kind==='room-landmark'&&x.movement===null),true);
+ assert.equal(P.render(q.id).includes('not diagonal movement commands'),true);
+ assert.equal(P.render(q.id).includes('only up, down, left and right'),true);
 });
