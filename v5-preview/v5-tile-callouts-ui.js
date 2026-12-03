@@ -67,26 +67,35 @@ function encounterPanel(){
  }
  return card('Encounter review and missing details',body);
 }
+function huntDetail(r,status){
+ const encounters=store().encounters.filter(x=>x.sightingId===r.id),observed=encounters.flatMap(x=>x.moves||[]),moveIds=[...new Set(observed.map(x=>x.id))],speciesIds=[...new Set(encounters.map(x=>x.speciesId))],levels=[...new Set(encounters.map(x=>x.level).filter(Number.isInteger))];
+ const active=!['ended','expired'].includes(status),message=(()=>{try{return A.chatText(r)}catch{return ''}})();
+ let body='<p><b>'+esc(r.kind+' · '+r.label)+'</b> · '+esc(status==='ended'?'Inactive — reported gone locally':status)+'</p><p>'+esc(r.region+' · '+r.area+(r.tile.floor?' · '+r.tile.floor:'')+' · CH '+(r.channel??'unknown')+' · private tile '+(r.tile.col+1)+', '+(r.tile.row+1))+'</p><p>First observed '+esc(timeText(r.observedAt))+' · Last local check '+esc(timeText(r.localCheckedAt??r.observedAt))+'</p>';
+ body+='<p>Estimated expiry: '+esc(r.expiresAt===null?'Unknown':timeText(r.expiresAt))+(r.endedAt?' · Ended '+esc(timeText(r.endedAt)):'')+'</p>';
+ body+='<p>Encountered species: '+esc(speciesIds.length?speciesIds.map(speciesName).join(', '):'Not reviewed')+' · Observed levels: '+esc(levels.join(', ')||'Unknown')+'</p><p>Observed moves: '+esc(moveIds.length?moveIds.map(id=>moves().find(m=>m.id===id)?.name||'Move #'+id).join(', '):'Not reviewed')+'</p><p>Private encounter records: '+encounters.length+' · Recorded catches: '+encounters.filter(x=>x.outcome==='caught').length+' (unranked)</p>';
+ body+='<p>Community confirmations require the future authenticated service. These buttons save only your local observation; catching an Alpha does not automatically mark the shared hunt gone.</p>';
+ if(active)body+='<button type="button" data-tile-present="'+esc(r.id)+'">Still active</button> <button type="button" data-tile-end="'+esc(r.id)+'">It’s gone</button>';
+ if(message)body+='<textarea readonly rows="2" aria-label="Manual chat callout">'+esc(message)+'</textarea><button type="button" data-tile-chat-copy="'+esc(r.id)+'">Copy for in-game chat</button>';
+ return body;
+}
 function rotationPanel(){
- const all=A.rotationRows(store().reports),rows=all.filter(x=>!['ended','expired','stale'].includes(x.status));
- return card('Recent tile callouts','<p>Local sightings feed this list automatically. Unknown expiry is not a confirmed active spawn. Each player decides whether to copy, paste and send the callout manually.</p>'+rows.map(({report:r,status})=>{
- let message='';try{message=A.chatText(r)}catch{}
- return '<div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+(r.tile.floor?' · '+r.tile.floor:'')+' · CH '+(r.channel??'unknown'))+'</small><small>'+esc(status+' · '+timeText(r.observedAt))+'</small>'+(message?'<textarea readonly rows="2" aria-label="Manual chat callout">'+esc(message)+'</textarea>':'')+'</div>'+(message?'<button type="button" data-tile-chat-copy="'+esc(r.id)+'">Copy for in-game chat</button>':'')+'<button type="button" data-tile-end="'+esc(r.id)+'">Mark sighting ended</button></div>';
- }).join('')+(rows.length?'':'<p>No recent local tile reports.</p>')+'<p>'+ (all.length-rows.length)+' older, expired or ended reports retained in history.</p>'+btn('go','Open community callouts','World|Community callouts')+'<p role="status" id="v5-tile-copy-status"></p>');
+ const all=A.rotationRows(store().reports),rows=A.localSlots(store().reports),open=prefs().huntDetailId;
+ return card('Current hunts — local review','<p>Most recent sighting stays visible even after it ends, until replaced. Other event categories may have multiple locations. Unknown expiry is not a confirmed active spawn.</p>'+rows.map(({report:r,status})=>'<div class="card"><div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+' · CH '+(r.channel??'unknown'))+'</small><small>'+esc(status==='ended'?'Inactive · reported gone locally':status)+'</small></div><button type="button" data-tile-detail="'+esc(r.id)+'">'+(open===r.id?'Hide hunt details':'Open hunt details')+'</button></div>'+(open===r.id?huntDetail(r,status):'')+'</div>').join('')+(rows.length?'':'<p>No local tile sightings yet.</p>')+'<p>'+(all.length-rows.length)+' replaced sightings retained in history.</p>'+btn('go','Open community callouts','World|Community callouts')+'<p role="status" id="v5-tile-copy-status"></p>');
 }
 const prev=renderers['Community callouts'];renderers['Community callouts']=()=>prev()+tilePanel()+rotationPanel()+encounterPanel();
 for(const name of ['Rotating encounters','Sightings','Reviewed events']){
  const old=renderers[name];if(typeof old==='function')renderers[name]=()=>rotationPanel()+old();
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-tile-chat-copy],[data-tile-end]');if(!b)return;
- const d=store(),r=d.reports.find(x=>x.id===(b.dataset.tileChatCopy??b.dataset.tileEnd));if(!r)return;
+ const b=e.target.closest('[data-tile-chat-copy],[data-tile-end],[data-tile-present],[data-tile-detail]');if(!b)return;
+ const d=store(),r=d.reports.find(x=>x.id===(b.dataset.tileChatCopy??b.dataset.tileEnd??b.dataset.tilePresent??b.dataset.tileDetail));if(!r)return;
  try{
+  if(b.dataset.tileDetail!==undefined){prefs().huntDetailId=prefs().huntDetailId===r.id?null:r.id;save();rerender();return}
   if(b.dataset.tileChatCopy!==undefined){
    const message=A.chatText(r);if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable; select the displayed text and copy manually');
    const who=state.current;await navigator.clipboard.writeText(message);
    if(who===state.current){const status=document.getElementById('v5-tile-copy-status');if(status)status.textContent='Copied. Paste and send manually in PokeMMO if desired.'}
-  }else if(confirm('Confirm this sighting has ended?')){d.reports=d.reports.map(x=>x===r?{...x,endedAt:Date.now()}:x);save();rerender()}
+  }else if(confirm(b.dataset.tilePresent!==undefined?'Confirm you personally observed this exact sighting still present?':'Confirm you checked the exact location and channel and it is gone locally?')){d.reports=d.reports.map(x=>x===r?A.localStatus(x,b.dataset.tilePresent!==undefined?'present':'absent'):x);save();rerender()}
  }catch(err){alert(err.message)}
 });
 document.addEventListener('click',e=>{
