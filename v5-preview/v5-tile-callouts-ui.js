@@ -94,6 +94,16 @@ function huntDetail(r,status){
  if(message)body+='<textarea readonly rows="2" aria-label="Manual chat callout">'+esc(message)+'</textarea><button type="button" data-tile-chat-copy="'+esc(r.id)+'">Copy for in-game chat</button>';
  return body;
 }
+function historicalLocationsPanel(){
+ const d=store(),f=prefs().historyFilter||{},q=V5HuntHistoryAnalysis.localLocations(d.reports,{...f,days:90});
+ let body='<p>Most frequently reported tiles in your last 90 days, filtered with the hunt history above. These are private historical observations, not predicted spawn locations. Different channels and grid revisions are not silently combined.</p><p>'+q.totalReports+' reports · '+q.locations.length+' distinct local tile groups</p>';
+ for(const x of q.locations.slice(0,12)){
+  body+='<div class="vrow"><div><b>'+esc(x.kind+' · '+x.label)+'</b><small>'+esc(x.region+' · '+x.area+(x.floor?' · '+x.floor:'')+' · CH '+(x.channel??'unknown'))+'</small><small>'+esc('Tile '+(x.col+1)+', '+(x.row+1)+' · last reported '+timeText(x.lastSeenAt))+'</small></div><b>'+x.reports+' reports</b></div>';
+ }
+ if(q.locations.length>12)body+='<small>Showing the 12 most frequently reported locations. Narrow the history filter for other tiles.</small>';
+ if(!q.locations.length)body+='<p>No historical tile observations for this selection.</p>';
+ return card('Historical spawn locations — not a forecast',body);
+}
 function historyPanel(){
  const d=store(),p=prefs(),f=p.historyFilter||{},q=A.localHistory(d.reports,f);
  let body=form('history-filter',select('kind','Event category',[['all','All categories'],...E.TYPES.map(x=>[x,x])],f.kind||'all')+select('region','Region',[['all','All regions'],...E.REGIONS.map(x=>[x,x])],f.region||'all')+field('term','Species, area or floor',f.term||'','search','maxlength="100"'),'Filter history');
@@ -111,9 +121,9 @@ function rotationPanel(){
  const all=A.rotationRows(store().reports),rows=A.localSlots(store().reports),open=prefs().huntDetailId;
  return card('Current hunts — local review','<p>Most recent sighting stays visible even after it ends, until replaced. Other event categories may have multiple locations. Unknown expiry is not a confirmed active spawn.</p>'+rows.map(({report:r,status})=>'<div class="card"><div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+' · CH '+(r.channel??'unknown'))+'</small><small>'+esc(status==='ended'?'Inactive · reported gone locally':status)+'</small>'+personalStatus(r)+'</div><button type="button" data-tile-detail="'+esc(r.id)+'">'+(open===r.id?'Hide hunt details':'Open hunt details')+'</button></div>'+(open===r.id?huntDetail(r,status):'')+'</div>').join('')+(rows.length?'':'<p>No local tile sightings yet.</p>')+'<p>'+(all.length-rows.length)+' replaced sightings retained in history.</p>'+btn('go','Open community callouts','World|Community callouts')+'<p role="status" id="v5-tile-copy-status"></p>');
 }
-const prev=renderers['Community callouts'];renderers['Community callouts']=()=>prev()+tilePanel()+rotationPanel()+historyPanel()+encounterPanel();
+const prev=renderers['Community callouts'];renderers['Community callouts']=()=>prev()+tilePanel()+rotationPanel()+historyPanel()+historicalLocationsPanel()+encounterPanel();
 for(const name of ['Rotating encounters','Sightings','Reviewed events']){
- const old=renderers[name];if(typeof old==='function')renderers[name]=()=>rotationPanel()+historyPanel()+old();
+ const old=renderers[name];if(typeof old==='function')renderers[name]=()=>rotationPanel()+historyPanel()+historicalLocationsPanel()+old();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-v5-hunt-history-page]');if(!b)return;
