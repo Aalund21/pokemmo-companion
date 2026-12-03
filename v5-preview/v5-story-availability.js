@@ -1,0 +1,28 @@
+/* Cross-area story reward prerequisites from existing reviewed area reference records.
+ * These are evidence conditions, not proof that an NPC is physically present now. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5StoryAvailability=api})(globalThis,function(){
+'use strict';
+const key=(area,kind,id)=>JSON.stringify([area,kind,id]);
+const rust='hoenn:rustboro-city',tunnel='hoenn:rusturf-tunnel',cave='hoenn:granite-cave',route210='sinnoh:route-210';
+const definitions=Object.freeze([
+ {id:'devon-recovery-reward',areaId:rust,objective:key(rust,'items','devon-ball'),requires:[key(tunnel,'items','goods')],sourceAreas:[rust,tunnel],reason:'Recover Devon Goods first'},
+ {id:'steven-letter-reward',areaId:cave,objective:key(cave,'items','steel-wing'),requires:[key(rust,'items','stone-letter')],sourceAreas:[rust,cave],reason:'Obtain the letter for Steven first'},
+ {id:'devon-delivery-reward',areaId:rust,objective:key(rust,'items','devon-exp'),requires:[key(cave,'items','steel-wing')],sourceAreas:[rust,cave],reason:'Review letter delivery to Steven (Steel Wing reward evidence)'},
+ {id:'cynthia-charm',areaId:route210,objective:key(route210,'items','charm'),requires:[key(route210,'story','route-210-psyduck')],sourceAreas:[route210],reason:'Complete the Psyduck medicine story action first'}
+].map(x=>Object.freeze({...x,requires:Object.freeze(x.requires),sourceAreas:Object.freeze(x.sourceAreas)})));
+function evidence(history,run,now){return history.filter(x=>x.runId===run.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&['trainer-victory','item-collected','story-action'].includes(x.kind)&&(()=>{try{const [a,k]=JSON.parse(x.objective);return a===x.areaId&&({trainers:'trainer-victory',items:'item-collected',story:'story-action'})[k]===x.kind}catch{return false}})())}
+function status(history,run,route,now=Date.now()){
+ const observed=evidence(history,run,now),seen=new Set(observed.map(x=>x.objective));
+ return definitions.filter(x=>x.areaId===route.id).map(x=>{
+  const target=JSON.parse(x.objective)[2],known=route.items?.filter(y=>y.id===target&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat).length===1;
+  const missing=x.requires.filter(k=>!seen.has(k)),done=seen.has(x.objective);
+  return {...x,key:x.objective,state:!known?'reference-review':done?'done':missing.length?'prerequisite-pending':'eligible-for-review',missing};
+ });
+}
+function blocked(history,run,route,now=Date.now()){return status(history,run,route,now).filter(x=>['reference-review','prerequisite-pending'].includes(x.state)).map(x=>({key:x.key,requires:x.missing,reason:x.state==='reference-review'?'Objective reference requires review':x.reason,chainId:x.id}))}
+function returns(history,run,routes,currentId,now=Date.now()){
+ const observed=evidence(history,run,now),visited=new Set(observed.map(x=>x.areaId));
+ return routes.filter(r=>r.id!==currentId&&visited.has(r.id)).flatMap(r=>status(history,run,r,now).filter(x=>x.state==='eligible-for-review').map(x=>({key:x.key,areaId:r.id,area:r.name,region:r.region,name:r.items.find(y=>y.id===JSON.parse(x.key)[2]).name,reason:x.reason})));
+}
+return {definitions,status,blocked,returns};
+});
