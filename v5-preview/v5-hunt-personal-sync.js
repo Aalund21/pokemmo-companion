@@ -28,7 +28,7 @@ function projection(profile,hunt,reports,encounters,personal,receipts,now=Date.n
  const canonical={id:hunt.id,kind:hunt.kind,observedAt:hunt.firstSeenAt,expiresAt:hunt.activeUntil,endedAt:hunt.endedAt??null};
  const q=B.personalHunt(canonical,observed.map(x=>({...x,sightingId:hunt.id})),conflict?[]:latestRows.slice(0,1).map(x=>({...x,sightingId:hunt.id})),now);
  if(!q)return null;
- const laterBattle=observed.some(x=>x.status==='active'||timestamp(x.endedAt,now)&&x.endedAt>latest);
+ const laterBattle=observed.some(x=>x.status==='active'||timestamp(x.endedAt,now)&&x.endedAt>(q.completedAt??latest));
  const needsReview=conflict||duplicate||q.waitForNext&&laterBattle;
  return {...q,profileId:profile.id,huntId:hunt.id,state:needsReview?'identity-review':q.state,waitForNext:needsReview?false:q.waitForNext,linkedReports:ids.length,needsReview,competitive:false};
 }
