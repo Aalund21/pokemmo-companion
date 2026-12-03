@@ -1,7 +1,7 @@
 /* Private puzzle evidence projection. This is a reference guide, not a
  * deterministic solver input. Never infer world directions or switch rules
  * from screen-relative observations. No clip names or raw footage exported. */
-(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-atlas.js'):root.V5Atlas);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5PuzzleEvidence=a})(globalThis,function(A){
+(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-atlas.js'):typeof V5Atlas!=='undefined'?V5Atlas:root.V5Atlas);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5PuzzleEvidence=a})(globalThis,function(A){
 'use strict';
 const phases=['Before gym completion','After gym completion'];
 const categories=['gym','dungeon','other'];
