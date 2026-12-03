@@ -1,0 +1,35 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-story-evidence.js');
+const now=Date.UTC(2026,11,3,12),start=now-60000,run={id:'run-1',startedAt:start},route={id:'kanto:test',name:'Test',trainers:[{id:'trainer',name:'Trainer'},{id:'ambiguous',name:'Unknown stage',stageUnresolved:true}],items:[{id:'gift',name:'Gift'},{id:'repeat',name:'Repeat',repeat:true}]};
+const key=(kind,id)=>JSON.stringify([route.id,kind,id]),trainer=key('trainers','trainer'),item=key('items','gift'),story=key('story','unlock');
+const tools={checkpoint:(routes,k)=>{const v=JSON.parse(k),r=routes.find(r=>r.id===v[0]),entry=r?.[v[1]]?.find(x=>x.id===v[2]);return entry?{route:r,kind:v[1],entry}:null},completion:()=>({conflict:false,excluded:false})};
+const C={areaObjectives:(r,area,checks)=>{const rows=[{key:trainer,kind:'trainers',name:'Trainer',state:checks[trainer]?'done':'selected'},{key:item,kind:'items',name:'Gift',state:checks[item]?'done':'selected'},{key:story,kind:'story',name:'Unlock',state:r.storyReviews?.some(x=>x.key===story)?'done':'story-review'}];return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>x.state==='story-review')}},
+areaGate:()=>({allowed:true,rows:[]}),progressSummary:(r,o)=>({total:o.rows.length,done:o.rows.filter(x=>x.state==='done').length,remaining:o.rows.filter(x=>x.state!=='done').length}),reviewedTeam:()=>({allowed:true})};
+const input={kind:'trainer-victory',objective:trainer,at:now-1000,confirmed:true,evidence:'Reviewed outcome',result:'victory',stage:'story'};
+test('exact story victories count only in the current challenge run',()=>{
+ const history=A.record([],run,route,tools,C,input,now);
+ assert.deepEqual(A.checks(history,run),{[trainer]:true});
+ assert.deepEqual(A.checks(history,{...run,id:'other'}),{});
+ assert.equal(A.record(history,run,route,tools,C,input,now),history);
+ assert.throws(()=>A.record(history,run,route,tools,C,{...input,evidence:'Changed'},now),/already recorded/);
+});
+test('challenge starts, losses, rematches and ambiguous battle stages are rejected',()=>{
+ for(const patch of [{result:'start'},{result:'loss'},{stage:'rematch'},{objective:key('trainers','ambiguous')},{at:start-1},{confirmed:false}])assert.throws(()=>A.record([],run,route,tools,C,{...input,...patch},now));
+});
+test('NPC dialogue requires a completed story action and items require actual collection',()=>{
+ let h=A.record([],run,route,tools,C,input,now);
+ const s={...input,kind:'story-action',objective:story,actionCompleted:false};
+ assert.throws(()=>A.record(h,run,route,tools,C,s,now),/Dialogue alone/);
+ h=A.record(h,run,route,tools,C,{...s,actionCompleted:true},now);
+ assert.equal(A.reviewedRun(h,run).storyReviews[0].key,story);
+ assert.equal(A.readiness(h,run,route,{}, {},tools,C,null,now).ready,false);
+ assert.throws(()=>A.record(h,run,route,tools,C,{...input,kind:'item-collected',objective:item},now));
+ h=A.record(h,run,route,tools,C,{...input,kind:'item-collected',objective:item,actionCompleted:true},now);
+ assert.equal(A.readiness(h,run,route,{}, {},tools,C,null,now).ready,true);
+ assert.equal(A.readiness(h,{...run,id:'other'},route,{}, {},tools,C,null,now).ready,false);
+});
+test('unknown requirements, deferrals or unmet team eligibility cannot certify area readiness',()=>{
+ const empty={...C,areaObjectives:()=>({rows:[],selected:[],unresolved:[]})};
+ assert.equal(A.readiness([],run,route,{}, {},tools,empty,null,now).ready,false);
+ const deferred={...C,progressSummary:()=>({total:1,remaining:1,done:0}),areaObjectives:()=>({rows:[{state:'deferred'}],selected:[],unresolved:[]})};
+ assert.equal(A.readiness([],run,route,{}, {},tools,deferred,null,now).ready,false);
+});
