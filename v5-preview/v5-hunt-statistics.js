@@ -9,7 +9,7 @@ const outcomes=['caught','fainted','escaped','player-lost','other-ended'];
 function summarize(hunt,records,moveIds,now=Date.now()){
  if(!hunt||hunt.reviewStatus!=='accepted'||!token(hunt.id)||!int(hunt.speciesId,1,649)||hunt.windowVerified!==true||!int(hunt.firstSeenAt,1,now)||!int(hunt.activeUntil,hunt.firstSeenAt+1,Number.MAX_SAFE_INTEGER))throw Error('A reviewed hunt identity and sighting window are required');
  const scope=hunt.scope==='shared'&&hunt.scopeVerified===true&&token(hunt.scopeVersion)?'shared':'unknown';
- const groups=new Map(),knownMoves=new Set(moveIds);
+ const groups=new Map(),receipts=new Map(),knownMoves=new Set(moveIds);
  let rejected=0;
  for(const x of records){
   if(x?.sightingId!==hunt.id)continue;
@@ -19,11 +19,13 @@ function summarize(hunt,records,moveIds,now=Date.now()){
   const capture=x.outcome==='caught'&&x.captureVerified===true&&x.originalTrainer===true&&token(x.captureKey)&&(hunt.kind!=='Alpha'||x.alpha===true)?x.captureKey:null;
   const value={member:x.member,startedAt:x.startedAt,endedAt:x.endedAt,outcome:x.outcome,channel:x.location.channel,level,moves,capture};
   const a=groups.get(x.encounterKey)||[];a.push(value);groups.set(x.encounterKey,a);
+  const keys=receipts.get(x.receiptId)||new Set();keys.add(x.encounterKey);receipts.set(x.receiptId,keys);
  }
  const accepted=[],conflicted=[];
- for(const a of groups.values()){
+ const reused=new Set([...receipts.values()].filter(keys=>keys.size>1).flatMap(keys=>[...keys]));
+ for(const [key,a] of groups){
   const first=a[0],signature=JSON.stringify(first);
-  if(a.some(x=>JSON.stringify(x)!==signature)){conflicted.push(a);continue}
+  if(reused.has(key)||a.some(x=>JSON.stringify(x)!==signature)){conflicted.push(a);continue}
   accepted.push(first);
  }
  // A captured individual cannot appear in multiple distinct battle records.
