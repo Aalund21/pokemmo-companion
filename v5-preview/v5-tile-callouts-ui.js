@@ -44,7 +44,8 @@ function encounterPanel(){
  const d=store(),active=d.encounters.find(x=>x.status==='active'),rows=d.reports.slice().reverse();
  let body='<p>Private battle review. Imported, reviewed catch events can suggest an outcome, but must be linked to the same encounter. Manual notes and IVs never qualify for competitive scoring. Unknown fields remain unknown; no live chat reading.</p>';
  body+=rows.slice(0,30).map(r=>'<div class="vrow"><span>'+esc(r.kind+' · '+r.label+' · '+r.region+' · '+r.area+' · '+(r.tile.floor||'floor unspecified')+' · tile '+(r.tile.col+1)+','+(r.tile.row+1))+'</span></div>').join('');
- if(!active&&rows.length&&sp().length)body+=form('start',select('sightingId','Reviewed tile sighting',rows.map(r=>[r.id,r.label+' · '+r.area]),rows[0].id)+select('speciesId','Exact encountered species',[['','Choose species'],...sp().map(x=>[String(x.id),x.name])],'')+number('level','Observed level (optional)')+at()+note()+check('confirmed','I entered this specific encounter'),'Start reviewed encounter');
+ const available=rows.filter(r=>!B.personalHunt(r,d.encounters,d.personalHunts||[])?.waitForNext&&!r.endedAt&&(r.expiresAt==null||r.expiresAt>Date.now()));
+ if(!active&&available.length&&sp().length)body+=form('start',select('sightingId','Reviewed tile sighting',available.map(r=>[r.id,r.label+' · '+r.area]),available[0].id)+select('speciesId','Exact encountered species',[['','Choose species'],...sp().map(x=>[String(x.id),x.name])],'')+number('level','Observed level (optional)')+at()+note()+check('confirmed','I entered this specific encounter'),'Start reviewed encounter');
  if(active){
   body+='<h3>'+esc(speciesName(active.speciesId))+' — battle review</h3><p>'+active.moves.length+' distinct observed moves; not a complete moveset.</p>';
   if(moves().length)body+=form('move',select('moveId','Exact observed opponent move',[['','Choose move'],...moves().map(m=>[String(m.id),m.name])],'')+at()+note()+check('actorConfirmed','This move was used by this exact opponent')+check('confirmed','Confirmed actual move'),'Record move');
@@ -67,6 +68,18 @@ function encounterPanel(){
  }
  return card('Encounter review and missing details',body);
 }
+function personalStatus(r){
+ const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);
+ if(!q)return '';
+ const labels={completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
+ return '<small style="font-weight:600;'+(q.waitForNext?'color:var(--good,#5ed995)':'')+'">'+esc(labels[q.state])+'</small>';
+}
+function personalPanel(r){
+ const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);if(!q)return '';
+ return '<div class="card">'+personalStatus(r)+'<p>'+q.attempts+' personal encounters · '+q.catches+' recorded catches (unranked)</p>'+(q.completedAt?'<p>Completion reviewed '+esc(timeText(q.completedAt))+'</p>':'')+
+ '<p>Only mark completed after all of your opportunities for this specific sighting are exhausted. One catch does not necessarily finish a swarm. This does not end the community hunt or grant leaderboard credit.</p>'+
+ (q.state==='in-battle'?'':form('personal-hunt','<input type="hidden" name="sightingId" value="'+esc(r.id)+'">'+select('result','Your remaining opportunities',[['exhausted','All used — wait for next hunt'],['remaining','Still have opportunities']],'')+at()+check('confirmed','I confirmed my own remaining encounters for this exact sighting'),'Save personal hunt status'))+'</div>';
+}
 function huntDetail(r,status){
  const encounters=store().encounters.filter(x=>x.sightingId===r.id),observed=encounters.flatMap(x=>x.moves||[]),moveIds=[...new Set(observed.map(x=>x.id))],speciesIds=[...new Set(encounters.map(x=>x.speciesId))],levels=[...new Set(encounters.map(x=>x.level).filter(Number.isInteger))];
  const active=!['ended','expired'].includes(status),message=(()=>{try{return A.chatText(r)}catch{return ''}})();
@@ -75,13 +88,14 @@ function huntDetail(r,status){
  body+='<p>Estimated expiry: '+esc(r.expiresAt===null?'Unknown':timeText(r.expiresAt))+(r.endedAt?' · Ended '+esc(timeText(r.endedAt)):'')+'</p>';
  body+='<p>Encountered species: '+esc(speciesIds.length?speciesIds.map(speciesName).join(', '):'Not reviewed')+' · Observed levels: '+esc(levels.join(', ')||'Unknown')+'</p><p>Observed moves: '+esc(moveIds.length?moveIds.map(id=>moves().find(m=>m.id===id)?.name||'Move #'+id).join(', '):'Not reviewed')+'</p><p>Private encounter records: '+encounters.length+' · Recorded catches: '+encounters.filter(x=>x.outcome==='caught').length+' (unranked)</p>';
  body+='<p>Community voting is locked until the trusted service verifies fresh evidence of your character checking the exact reported tile. Channel matching depends on reviewed event scope: shared hunts may accept different channels, unknown scope stays channel-local. Seven independent recent gone votes are required by default. An exhausted personal encounter is not evidence of global disappearance. These buttons save only private local observations.</p>';
+ body+=personalPanel(r);
  if(active)body+='<button type="button" data-tile-present="'+esc(r.id)+'">Still active</button> <button type="button" data-tile-end="'+esc(r.id)+'">It’s gone</button>';
  if(message)body+='<textarea readonly rows="2" aria-label="Manual chat callout">'+esc(message)+'</textarea><button type="button" data-tile-chat-copy="'+esc(r.id)+'">Copy for in-game chat</button>';
  return body;
 }
 function rotationPanel(){
  const all=A.rotationRows(store().reports),rows=A.localSlots(store().reports),open=prefs().huntDetailId;
- return card('Current hunts — local review','<p>Most recent sighting stays visible even after it ends, until replaced. Other event categories may have multiple locations. Unknown expiry is not a confirmed active spawn.</p>'+rows.map(({report:r,status})=>'<div class="card"><div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+' · CH '+(r.channel??'unknown'))+'</small><small>'+esc(status==='ended'?'Inactive · reported gone locally':status)+'</small></div><button type="button" data-tile-detail="'+esc(r.id)+'">'+(open===r.id?'Hide hunt details':'Open hunt details')+'</button></div>'+(open===r.id?huntDetail(r,status):'')+'</div>').join('')+(rows.length?'':'<p>No local tile sightings yet.</p>')+'<p>'+(all.length-rows.length)+' replaced sightings retained in history.</p>'+btn('go','Open community callouts','World|Community callouts')+'<p role="status" id="v5-tile-copy-status"></p>');
+ return card('Current hunts — local review','<p>Most recent sighting stays visible even after it ends, until replaced. Other event categories may have multiple locations. Unknown expiry is not a confirmed active spawn.</p>'+rows.map(({report:r,status})=>'<div class="card"><div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+' · CH '+(r.channel??'unknown'))+'</small><small>'+esc(status==='ended'?'Inactive · reported gone locally':status)+'</small>'+personalStatus(r)+'</div><button type="button" data-tile-detail="'+esc(r.id)+'">'+(open===r.id?'Hide hunt details':'Open hunt details')+'</button></div>'+(open===r.id?huntDetail(r,status):'')+'</div>').join('')+(rows.length?'':'<p>No local tile sightings yet.</p>')+'<p>'+(all.length-rows.length)+' replaced sightings retained in history.</p>'+btn('go','Open community callouts','World|Community callouts')+'<p role="status" id="v5-tile-copy-status"></p>');
 }
 const prev=renderers['Community callouts'];renderers['Community callouts']=()=>prev()+tilePanel()+rotationPanel()+encounterPanel();
 for(const name of ['Rotating encounters','Sightings','Reviewed events']){
@@ -109,7 +123,8 @@ document.addEventListener('submit',e=>{
  if(kind==='map'){if(!maps.some(x=>x.id===f.mapId&&owner===state.current))throw Error('Reload current atlas');Object.assign(p,{mapId:f.mapId,x:0,y:0,point:null})}
  else if(kind==='window'){if(!m)throw Error('Choose map');Object.assign(p,{x:Number(f.x)-1,y:Number(f.y)-1,point:null})}
  else if(kind==='report'){if(!m||p.point?.revision!==m.tileGrid.revision||d.reports.length>=500)throw Error('Confirm current tile or review report limit');d.reports=[...d.reports,A.localReport(m,p.point,{...f,id:uid(),observedAt:time('observedAt')},now)]}
- else if(kind==='start'){const r=d.reports.find(x=>x.id===f.sightingId);d.encounters=B.start(d.encounters,r,{...f,id:uid(),speciesId:Number(f.speciesId),level:optional('level'),at:time('at')},sp(),now)}
+ else if(kind==='personal-hunt'){const r=d.reports.find(x=>x.id===f.sightingId);d.personalHunts=B.reviewPersonalHunt(d.personalHunts||[],r,d.encounters,{...f,at:time('at')},now)}
+ else if(kind==='start'){const r=d.reports.find(x=>x.id===f.sightingId);if(B.personalHunt(r,d.encounters,d.personalHunts||[],now)?.waitForNext)throw Error('Personal hunt completed; review remaining opportunities before recording another battle');d.encounters=B.start(d.encounters,r,{...f,id:uid(),speciesId:Number(f.speciesId),level:optional('level'),at:time('at')},sp(),now)}
  else if(kind==='move'){d.encounters=B.move(d.encounters,active?.id,{...f,moveId:Number(f.moveId),at:time('at')},moves(),now)}
  else if(kind==='finish'){d.encounters=B.finish(d.encounters,active?.id,{...f,at:time('at')},now)}
  else if(kind==='details'){const capture={},ivs={};for(const k of ['nature','gender','ability'])if(f[k])capture[k]=f[k];for(const k of ['shiny','alpha'])if(f[k])capture[k]=f[k]==='yes';for(const k of B.statKeys)if(f['iv-'+k]!==undefined&&f['iv-'+k]!=='')ivs[k]=Number(f['iv-'+k]);if(Object.keys(ivs).length)capture.ivs=ivs;d.encounters=B.details(d.encounters,f.encounterId,{...f,at:time('at'),level:f.level===undefined||f.level===''?undefined:Number(f.level),capture},now)}
