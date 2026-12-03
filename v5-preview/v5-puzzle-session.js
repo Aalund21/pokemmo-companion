@@ -1,0 +1,52 @@
+/* Private manual puzzle-guide session. No game inputs, automatic position
+ * detection, trusted competitive receipt, or story completion writes. */
+(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-puzzle-solutions.js'):root.V5PuzzleSolutions);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5PuzzleSession=a})(globalThis,function(P){
+'use strict';
+const token=v=>typeof v==='string'&&/^[A-Za-z0-9:_-]{1,120}$/.test(v);
+const stamp=(t,now)=>Number.isSafeInteger(t)&&t>0&&t<=now;
+const phases=['first-visit','revisit'];
+const maxHistory=500;
+function context(model,profile,visit){
+ P.validate(model);
+ if(!token(profile?.id)||!token(profile.progressRevision)||!token(visit?.id)||visit.profileId!==profile.id||visit.areaId!==model.areaId||!phases.includes(visit.phase)||model.phase!==visit.phase||!token(visit.mapRevision)||model.mapRevision!==visit.mapRevision)throw Error('Exact character, puzzle phase, visit and map revision required');
+ return {profileId:profile.id,progressRevision:profile.progressRevision,visitId:visit.id,phase:visit.phase,areaId:model.areaId,puzzleId:model.id,revision:model.revision,rulesVersion:model.rulesVersion,mapRevision:visit.mapRevision};
+}
+function start(model,profile,visit,goalId,now=Date.now()){
+ const keys=context(model,profile,visit);
+ if(!model.goals.includes(goalId)||!stamp(now,now))throw Error('Choose an exact reviewed goal');
+ return {...keys,goalId,startedAt:now,lastAt:now,history:[],current:null,guide:null,complete:false,status:'observe-current-state',competitive:false,automatic:false};
+}
+function check(session,model,profile,visit){
+ const keys=context(model,profile,visit);
+ if(!session||Object.keys(keys).some(k=>session[k]!==keys[k])||!model.goals.includes(session.goalId)||!Array.isArray(session.history)||session.history.length>maxHistory)throw Error('Puzzle session context changed; start a fresh reviewed visit');
+}
+function observe(session,model,profile,visit,input,now=Date.now()){
+ check(session,model,profile,visit);
+ if(input?.confirmed!==true||!token(input.id)||!stamp(input.at,now)||input.at<session.startedAt||input.at<session.lastAt||!(input.configuration===null||token(input.configuration)))throw Error('Confirm an actual current configuration and observation time');
+ const prior=session.history.find(x=>x.id===input.id);
+ if(prior){if(prior.at===input.at&&prior.configuration===input.configuration)return session;throw Error('Conflicting observation replay')}
+ if(session.history.length&&input.at===session.lastAt)throw Error('Conflicting simultaneous observation');
+ if(session.history.length>=maxHistory)throw Error('Observation limit; start a fresh session');
+ const previous=session.guide?.steps?.[0]||session.guide?.alternatives?.[0]?.steps?.[0]||null;
+ const q=P.solve(model,{profileId:profile.id,progressRevision:profile.progressRevision,puzzleId:model.id,revision:model.revision,rulesVersion:model.rulesVersion,areaId:model.areaId,configuration:input.configuration,reviewStatus:'accepted',evidenceId:input.id,checkedAt:input.at},profile,now,session.goalId);
+ // "accepted" here is a personal manual observation against the reviewed
+ // model, not independent approval or proof of game activity.
+ const state=q.stateId??null,expected=previous?.expectedState??null;
+ const history=[...session.history,{id:input.id,at:input.at,configuration:input.configuration,stateId:state,expectedState:expected,matchedExpected:expected===null?null:state===expected}];
+ return {...session,lastAt:input.at,history,current:state,guide:q,complete:q.status==='solved',status:q.status,replanned:expected!==null&&state!==expected,competitive:false,automatic:false};
+}
+function changeGoal(session,model,profile,visit,goalId,now=Date.now()){
+ check(session,model,profile,visit);
+ if(!model.goals.includes(goalId)||!stamp(now,now)||now<session.lastAt)throw Error('Choose a reviewed goal and reconfirm your location');
+ return {...session,goalId,lastAt:now,current:null,guide:null,complete:false,status:'observe-current-state',replanned:false};
+}
+function next(session,model,profile,visit){
+ check(session,model,profile,visit);
+ if(!session.guide||session.complete)return null;
+ // Only one action is displayed as ready. Every action requires a fresh
+ // manual observation; clicking "done" never advances configuration.
+ const step=session.guide.steps?.[0]||session.guide.alternatives?.[0]?.steps?.[0]||null;
+ return step?{...step,requiresObservation:true,automatic:false}:null;
+}
+return {start,observe,changeGoal,next};
+});
