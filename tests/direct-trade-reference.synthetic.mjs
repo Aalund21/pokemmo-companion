@@ -38,15 +38,18 @@ function runDirectTests(factory){
  ["seller consent gate",()=>t.publicListingPreview(draft,{...policy,sellerConsent:false})===null],
  ["preview excludes raw identifiers",()=>!JSON.stringify(preview).includes("private-")&&!JSON.stringify(preview).includes(scope)],
  ["no auto publication",()=>preview.status==="preview"],
- ["actual sale not ask",()=>t.recordCompletedTrade(draft,ev,{scope}).transaction.total===180000],
- ["manual proof pending",()=>t.recordCompletedTrade(draft,{...ev,independentlyReviewed:false},{scope}).status==="pending-review"],
- ["unknown fee not zero",()=>t.recordCompletedTrade(draft,{...ev,feeReviewed:false},{scope}).transaction.fee===null],
- ["confirmed zero fee",()=>t.recordCompletedTrade(draft,ev,{scope}).transaction.fee===0],
- ["duplicate sale blocked",()=>t.recordCompletedTrade(draft,ev,{scope,previousTradeIds:[ev.tradeId]}).status==="duplicate-review"],
- ["listing reuse blocked",()=>t.recordCompletedTrade(draft,ev,{scope,completedListingIds:[draft.id]}).status==="duplicate-review"],
- ["mismatched specimen blocked",()=>t.recordCompletedTrade(draft,{...ev,privateSpecimenId:"other"},{scope}).status==="invalid-evidence"],
- ["different currency blocked",()=>t.recordCompletedTrade(draft,{...ev,currency:"usd"},{scope}).status==="invalid-evidence"],
- ["sale not confirmed by listing disappearance",()=>t.recordCompletedTrade(draft,{...ev,completed:false},{scope}).status==="pending-review"]
+ ["actual sale not ask",()=>t.recordCompletedTrade(draft,ev,{scope,now:"2026-12-02T14:00:00Z"}).transaction.total===180000],
+ ["manual proof pending",()=>t.recordCompletedTrade(draft,{...ev,independentlyReviewed:false},{scope,now:"2026-12-02T14:00:00Z"}).status==="pending-review"],
+ ["unknown fee not zero",()=>t.recordCompletedTrade(draft,{...ev,feeReviewed:false},{scope,now:"2026-12-02T14:00:00Z"}).transaction.fee===null],
+ ["confirmed zero fee",()=>t.recordCompletedTrade(draft,ev,{scope,now:"2026-12-02T14:00:00Z"}).transaction.fee===0],
+ ["duplicate sale blocked",()=>t.recordCompletedTrade(draft,ev,{scope,now:"2026-12-02T14:00:00Z",previousTradeIds:[ev.tradeId]}).status==="duplicate-review"],
+ ["listing reuse blocked",()=>t.recordCompletedTrade(draft,ev,{scope,now:"2026-12-02T14:00:00Z",completedListingIds:[draft.id]}).status==="duplicate-review"],
+ ["mismatched specimen blocked",()=>t.recordCompletedTrade(draft,{...ev,privateSpecimenId:"other"},{scope,now:"2026-12-02T14:00:00Z"}).status==="invalid-evidence"],
+ ["different currency blocked",()=>t.recordCompletedTrade(draft,{...ev,currency:"usd"},{scope,now:"2026-12-02T14:00:00Z"}).status==="invalid-evidence"],
+ ["future sale blocked",()=>t.recordCompletedTrade(draft,ev,{scope,now}).status==="invalid-evidence"],
+ ["draft initial revision",()=>draft.revision===0],
+ ["impossible calendar expiry",()=>throws(()=>t.listingDraft(owned,100,{...ctx,expiresAt:"2027-02-30T12:00:00Z"}))],
+ ["sale not confirmed by listing disappearance",()=>t.recordCompletedTrade(draft,{...ev,completed:false},{scope,now:"2026-12-02T14:00:00Z"}).status==="pending-review"]
  ];
  for(const [n,c] of tests)if(!c())throw Error(n);return tests.length;
 }
