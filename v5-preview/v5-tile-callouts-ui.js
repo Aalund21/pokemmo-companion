@@ -42,7 +42,7 @@ function tilePanel(){
 }
 function encounterPanel(){
  const d=store(),active=d.encounters.find(x=>x.status==='active'),rows=d.reports.slice().reverse();
- let body='<p>Private battle review. Imported, reviewed catch events can suggest an outcome, but must be linked to the same encounter. Unknown fields remain unknown; no live chat reading.</p>';
+ let body='<p>Private battle review. Imported, reviewed catch events can suggest an outcome, but must be linked to the same encounter. Manual notes and IVs never qualify for competitive scoring. Unknown fields remain unknown; no live chat reading.</p>';
  body+=rows.slice(0,30).map(r=>'<div class="vrow"><span>'+esc(r.kind+' · '+r.label+' · '+r.region+' · '+r.area+' · '+(r.tile.floor||'floor unspecified')+' · tile '+(r.tile.col+1)+','+(r.tile.row+1))+'</span></div>').join('');
  if(!active&&rows.length&&sp().length)body+=form('start',select('sightingId','Reviewed tile sighting',rows.map(r=>[r.id,r.label+' · '+r.area]),rows[0].id)+select('speciesId','Exact encountered species',[['','Choose species'],...sp().map(x=>[String(x.id),x.name])],'')+number('level','Observed level (optional)')+at()+note()+check('confirmed','I entered this specific encounter'),'Start reviewed encounter');
  if(active){
@@ -54,6 +54,7 @@ function encounterPanel(){
  }
  for(const x of d.encounters.filter(x=>x.status==='ended').slice(-10).reverse()){
   const missing=B.missing(x);body+='<h3>'+esc(speciesName(x.speciesId)+' · '+x.outcome)+'</h3><p>'+esc(missing.length?'Missing: '+missing.join(', '):'All requested individual fields reviewed')+'</p>';
+  if(x.outcome==='caught')body+='<p><b>Leaderboard: not verified.</b> Competitive credit requires independently reviewed screenshot or official export evidence of the same individual, original capture, exact sighting location and time, and competition window. Screenshot/export submission and trusted review service are not enabled.</p>';
   if(!missing.length)continue;
   let fields='<input type="hidden" name="encounterId" value="'+esc(x.id)+'">';
   if(missing.includes('level'))fields+=number('level','Actual level');
@@ -62,7 +63,7 @@ function encounterPanel(){
    if(missing.includes('ability'))fields+=field('ability','Actual ability','','text','maxlength="120"');
    for(const k of B.statKeys)if(missing.includes('iv:'+k))fields+=number('iv-'+k,k.toUpperCase()+' IV','',0,31);
   }
-  body+=form('details',fields+at('at','Review time')+note()+check('confirmed','These are actual observed details, not estimates'),'Save available details');
+  body+=form('details',fields+at('at','Review time')+note()+check('confirmed','These are actual observed details, not estimates'),'Save personal notes (unranked)');
  }
  return card('Encounter review and missing details',body);
 }
