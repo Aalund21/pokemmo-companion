@@ -179,3 +179,24 @@ test('unlinked mandatory temporary story capture requires its own confirmation a
  const done=C.reviewStory(run,r,{key:q.rows[0].key,at:now,evidence:'Completed mandatory temporary story catch',confirmed:true},now);
  assert.equal(C.areaObjectives(done,r,{},tools,[]).unresolved.length,0);assert.equal(done.catches.length,0);
 });
+
+test('story-locked targets remain incomplete and cannot be routed to before prerequisite evidence',()=>{
+ const area={...route,trainers:[route.trainers[0]],items:[route.items[0]]};
+ let run=make('completion');
+ run=C.classify(run,area,'trainers','a',{status:'required',evidence:'Reviewed first stage',confirmed:true});
+ run=C.classify(run,area,'items','c',{status:'required',evidence:'Reviewed later stage',confirmed:true});
+ const a=key('trainers','a'),c=key('items','c'),pos={mapId:'m',col:0,row:0};
+ const map={id:'m',tileGrid:{},markers:[{x:2,y:0},{x:1,y:0}]};
+ const t={...tools,manualNavigationStatus:p=>({current:!!p,point:p}),mappedObjectives:()=>[{key:a,mapId:'m',index:0,valid:true,routeAllowed:true},{key:c,mapId:'m',index:1,valid:true,routeAllowed:true}]};
+ const T={cellAt:(g,p)=>({col:p.x,row:p.y}),multiFindBatch:(maps,links,from,targets)=>({rows:[],best:{id:targets.at(-1).id,result:{status:'Connected',steps:[from,targets.at(-1).point]}}}),multiFind:()=>({status:'Connected',steps:[]})};
+ const blockedObjectives=[{key:c,requires:[a],reason:'Story prerequisite'}];
+ const find=(checks,blocked)=>C.nextAreaPath(run,area,species,{},checks,[map],[],pos,pos,[],t,T,{exitConfirmed:true,blockedObjectives:blocked},now);
+ let q=find({},blockedObjectives);
+ assert.equal(q.target.id,a);assert.equal(q.storyBlocked.length,1);assert.equal(q.objectives.selected.length,2);
+ q=find({[a]:true},blockedObjectives);
+ assert.equal(q.route,null);assert.match(q.status,/Earlier story actions/);assert.equal(q.storyBlocked[0].key,c);
+ q=find({[a]:true},[]);
+ assert.equal(q.target.id,c);assert.equal(q.storyBlocked.length,0);
+ q=find({[a]:true,[c]:true},[]);
+ assert.equal(q.route.status,'Connected');assert.equal(q.target,null);
+});
