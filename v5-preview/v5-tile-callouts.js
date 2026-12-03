@@ -51,11 +51,11 @@ function requirePresence(context,actor,report,actionId,groupId,result,at,registr
  return q.id;
 }
 function votes(g){return g.votes||[...g.subjects.map(subject=>({subject,result:'present',at:g.lastAt})),...g.absent.map(subject=>({subject,result:'absent',at:g.lastAt}))]}
-function withVote(g,subject,result,at,p=defaultPolicy,now=at){
+function withVote(g,subject,result,at,p=defaultPolicy,now=at,channel=null){
  p=policy(p);const old=votes(g),prior=old.find(v=>v.subject===subject);
  if(prior&&at<prior.at)throw Error('Cannot replace a newer observation with an older one');
  if(prior&&at===prior.at&&prior.result!==result)throw Error('Conflicting observation at same time');
- const next=[...old.filter(v=>v.subject!==subject),{subject,result,at}],lastAt=result==='present'?Math.max(g.lastAt,at):g.lastAt;
+ const next=[...old.filter(v=>v.subject!==subject),{subject,result,at,channel}],lastAt=result==='present'?Math.max(g.lastAt,at):g.lastAt;
  // Absences must be recent and at or after the latest positive sighting.
  const gone=next.filter(v=>v.result==='absent'&&v.at>=lastAt&&v.at>=now-p.freshMs);
  const endedAt=gone.length>=p.goneThreshold?Math.max(...gone.map(v=>v.at)):null;
@@ -71,12 +71,20 @@ function submit(state,input,actor,registry,now=Date.now(),p=defaultPolicy,presen
  if(recent.filter(x=>x.subject===subject&&now-x.at<3600000).length>=10||recent.filter(x=>x.subject===subject).length>=40||recent.length>=10000)throw Error('Sighting rate limit reached');
  const receiptId=requirePresence(presence,actor,r,r.id,null,'present',r.observedAt,registry,now);
  if(recent.some(x=>x.presenceReceiptId===receiptId))throw Error('Presence receipt already used');
- const scope=S.scopeFor(r,registry),key=locationKey(r,scope.scope),candidates=state.groups.filter(g=>g.key===key&&g.scope===scope.scope&&g.scopeVersion===scope.version&&!g.endedAt&&now-g.lastAt<=p.freshMs&&Math.abs(r.observedAt-g.firstAt)<=15*60000&&g.report.expiresAt!==null&&g.report.expiresAt>now);
- // Unknown expiry sightings can be independently confirmed by explicit group ID, not silently coalesced.
- const target=candidates.length===1?candidates[0]:null;
+ const scope=S.scopeFor(r,registry),key=locationKey(r,scope.scope);
+ const receipt=presence.records.find(x=>x.id===receiptId);
+ // A shared channel scope establishes spatial equivalence, not spawn identity.
+ // Do not infer a new occurrence just because the previous sighting became stale.
+ const candidates=state.groups.filter(g=>g.key===key&&g.scope===scope.scope&&g.scopeVersion===scope.version&&!g.endedAt&&(g.report.expiresAt===null||g.report.expiresAt>r.observedAt));
+ const linked=receipt.occurrenceLinkVerified===true&&id(receipt.sameOccurrenceGroupId);
+ const target=linked?candidates.find(g=>g.id===receipt.sameOccurrenceGroupId):null;
+ if(linked&&(!target||r.observedAt<target.firstAt||now-target.lastAt>p.freshMs))throw Error('Same occurrence link is unresolved or stale; review before merging');
+ if(!target&&candidates.length)throw Error('Matching open hunt exists; confirm the same occurrence or review its end before creating another');
+ if(target&&candidates.length!==1)throw Error('Ambiguous matching hunt records require independent reconciliation');
+ if(state.groups.some(g=>g.key===key&&g.scope===scope.scope&&g.scopeVersion===scope.version&&(g.firstAt>r.observedAt||g.endedAt&&g.endedAt>r.observedAt)))throw Error('Observation predates a later hunt or its confirmed end');
  if(!target&&state.groups.length>=5000)throw Error('Community group limit');
  const groupId=target?.id||'tile-'+(state.groups.length+1);
- const next=target?withVote(target,subject,'present',r.observedAt,p,now):{id:groupId,key,scope:scope.scope,scopeVersion:scope.version,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt}],endedAt:null,endedReason:null};
+ const next=target?withVote(target,subject,'present',r.observedAt,p,now,r.channel):{id:groupId,key,scope:scope.scope,scopeVersion:scope.version,report:r,firstAt:r.observedAt,lastAt:r.observedAt,subjects:[subject],absent:[],votes:[{subject,result:'present',at:r.observedAt,channel:r.channel}],endedAt:null,endedReason:null};
  return {state:{groups:target?state.groups.map(g=>g===target?next:g):[...state.groups,next],receipts:[...recent,{subject,id:r.id,signature,at:now,groupId,presenceReceiptId:receiptId}]},groupId,replayed:false};
 }
 function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPolicy,presence=null){
@@ -95,14 +103,14 @@ function confirm(state,groupId,input,actor,registry,now=Date.now(),p=defaultPoli
  if(g.endedAt)throw Error('Hunt ended; report a new sighting instead');
  const receiptId=requirePresence(presence,actor,expected,input.id,groupId,input.result,at,registry,now);
  if(recent.some(x=>x.presenceReceiptId===receiptId))throw Error('Presence receipt already used');
- const n=withVote(g,subject,input.result,at,p,now);
+ const n=withVote(g,subject,input.result,at,p,now,expected.channel);
  return {groups:state.groups.map(x=>x===g?n:x),receipts:[...recent,{subject,id:input.id,signature,at:now,groupId,presenceReceiptId:receiptId}]};
 }
 function summary(g,now=Date.now(),p=defaultPolicy){
  p=policy(p);
  const recent=votes(g).filter(v=>v.at<=now&&now-v.at<=p.freshMs),present=recent.filter(v=>v.result==='present'),absent=recent.filter(v=>v.result==='absent'&&v.at>=g.lastAt);
  const expired=g.report.expiresAt!==null&&g.report.expiresAt<=now,stale=now-g.lastAt>p.freshMs||expired;
- return {id:g.id,report:g.report,scope:g.scope??'unknown',scopeVersion:g.scopeVersion??null,firstAt:g.firstAt,lastAt:g.lastAt,endedAt:g.endedAt??null,confirmations:present.length,notFound:absent.length,goneThreshold:p.goneThreshold,status:g.endedAt?(g.scope==='shared'?'inactive':g.scope==='channel-specific'?'inactive-on-channel':'inactive-on-reported-channel-scope-unverified'):stale?'stale':absent.length?'conflicting-observations':present.length>=p.presentThreshold?'independently-reported':'single-report'};
+ return {id:g.id,report:g.report,scope:g.scope??'unknown',scopeVersion:g.scopeVersion??null,firstAt:g.firstAt,lastAt:g.lastAt,endedAt:g.endedAt??null,observedChannels:[...new Set(present.map(v=>v.channel).filter(Number.isInteger))].sort((a,b)=>a-b),confirmations:present.length,notFound:absent.length,goneThreshold:p.goneThreshold,status:g.endedAt?(g.scope==='shared'?'inactive':g.scope==='channel-specific'?'inactive-on-channel':'inactive-on-reported-channel-scope-unverified'):stale?'stale':absent.length?'conflicting-observations':present.length>=p.presentThreshold?'independently-reported':'single-report'};
 }
 // Retain the most recent independently confirmed Alpha until another one is
 // independently confirmed. Other event types can have multiple concurrent slots.
