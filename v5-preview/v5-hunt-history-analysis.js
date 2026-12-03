@@ -57,6 +57,22 @@ function scoutingOptions(analysis,routeReviews,profileId,now=Date.now()){
  }
  return result.sort((a,b)=>b.observationsPerTravelMinute-a.observationsPerTravelMinute||a.travelSeconds-b.travelSeconds||a.location.key.localeCompare(b.location.key));
 }
+// First-seen times are not exact spawn times. Observed intervals may contain
+// unreported occurrences. Keep timing descriptive until coverage can be audited.
+function timingSummary(history,query,now=Date.now()){
+ if(!query||!str(query.kind)||!token(query.rulesVersion)||!token(query.scopeVersion)||!['shared','channel-specific'].includes(query.scope))throw Error('Choose one reviewed event, rules version and scope');
+ if(query.scope==='channel-specific'&&!integer(query.channel,1,999))throw Error('Choose the reviewed channel');
+ const days=integer(query.days,1,365)?query.days:90;
+ const rows=history.rows.filter(r=>r.kind===query.kind&&r.rulesVersion===query.rulesVersion&&r.scope===query.scope&&r.scopeVersion===query.scopeVersion&&(query.scope==='shared'||r.point.channel===query.channel)&&r.firstSeenAt>=now-days*day&&r.firstSeenAt<=now&&(!query.speciesId||r.speciesId===query.speciesId)).sort((a,b)=>a.firstSeenAt-b.firstSeenAt);
+ const hoursUTC=Array(24).fill(0),gaps=[];
+ for(let i=0;i<rows.length;i++){
+  hoursUTC[new Date(rows[i].firstSeenAt).getUTCHours()]++;
+  if(i>0)gaps.push(rows[i].firstSeenAt-rows[i-1].firstSeenAt);
+ }
+ gaps.sort((a,b)=>a-b);
+ const median=gaps.length?(gaps[Math.floor((gaps.length-1)/2)]+gaps[Math.floor(gaps.length/2)])/2:null;
+ return {sampleSize:rows.length,days,hoursUTC,firstSeenGapCount:gaps.length,medianFirstSeenGapMs:median,minFirstSeenGapMs:gaps[0]??null,maxFirstSeenGapMs:gaps.at(-1)??null,lastFirstSeenAt:rows.at(-1)?.firstSeenAt??null,coverage:'unknown completeness; first-seen times only',prediction:false,nextSpawnAt:null};
+}
 function localLocations(reports,query={},now=Date.now()){
  const days=integer(query.days,1,365)?query.days:90,kind=query.kind||'all',region=query.region||'all',term=typeof query.term==='string'?normalize(query.term).slice(0,100):'';
  const grouped=new Map(),ids=new Set(),seenIds=new Map();
@@ -70,5 +86,5 @@ function localLocations(reports,query={},now=Date.now()){
  }
  return {days,totalReports:ids.size,locations:[...grouped.values()].sort((a,b)=>b.reports-a.reports||b.lastSeenAt-a.lastSeenAt||a.key.localeCompare(b.key)),coverage:'private reports; duplicates across channels or map revisions may remain',prediction:false};
 }
-return {canonicalHistory,historicalLocations,scoutingOptions,localLocations};
+return {canonicalHistory,historicalLocations,scoutingOptions,localLocations,timingSummary};
 });
