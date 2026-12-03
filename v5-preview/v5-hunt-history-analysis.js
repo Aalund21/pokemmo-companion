@@ -13,11 +13,14 @@ function canonicalHistory(records,registry,now=Date.now()){
  const byId=new Map(),byOccurrence=new Map();let rejected=0;
  for(const r of records){
   const l=r?.location;
+  const ended=r?.endedAt;
+  const closureValid=ended==null||r?.endVerified===true&&integer(ended,r.firstSeenAt+1,now);
+  const effectiveEnd=ended==null?r?.activeUntil:Math.min(r?.activeUntil,ended);
   const matches=registry.filter(g=>g.approved===true&&g.id===l?.gridId&&g.revision===l?.revision&&g.areaId===l?.areaId&&g.region===l?.region&&g.floor===l?.floor);
-  if(r?.reviewStatus!=='accepted'||r.occurrenceVerified!==true||r.windowVerified!==true||r.scopeVerified!==true||!['shared','channel-specific'].includes(r.scope)||!token(r.scopeVersion)||!token(r.id)||!token(r.occurrenceKey)||!token(r.rulesVersion)||!['Alpha','Swarm','Phenomenon','Raid','Safari','Seasonal','Other'].includes(r.kind)||!integer(r.speciesId,1,649)||!integer(r.firstSeenAt,1,now)||!integer(r.activeUntil,r.firstSeenAt+1,now)||matches.length!==1||!integer(l.col,0,matches[0].cols-1)||!integer(l.row,0,matches[0].rows-1)||!integer(l.channel,1,999)){rejected++;continue}
+  if(r?.reviewStatus!=='accepted'||r.occurrenceVerified!==true||r.windowVerified!==true||r.scopeVerified!==true||!['shared','channel-specific'].includes(r.scope)||!token(r.scopeVersion)||!token(r.id)||!token(r.occurrenceKey)||!token(r.rulesVersion)||!['Alpha','Swarm','Phenomenon','Raid','Safari','Seasonal','Other'].includes(r.kind)||!integer(r.speciesId,1,649)||!integer(r.firstSeenAt,1,now)||!integer(r.activeUntil,r.firstSeenAt+1,Number.MAX_SAFE_INTEGER)||!closureValid||!integer(effectiveEnd,r.firstSeenAt+1,now)||matches.length!==1||!integer(l.col,0,matches[0].cols-1)||!integer(l.row,0,matches[0].rows-1)||!integer(l.channel,1,999)){rejected++;continue}
   // Channel is retained in identity only for independently reviewed channel-local hunts.
   const point={region:l.region,areaId:l.areaId,gridId:l.gridId,revision:l.revision,floor:l.floor,col:l.col,row:l.row,channel:r.scope==='shared'?null:l.channel};
-  const item={id:r.id,occurrenceKey:r.occurrenceKey,kind:r.kind,speciesId:r.speciesId,rulesVersion:r.rulesVersion,scope:r.scope,scopeVersion:r.scopeVersion,firstSeenAt:r.firstSeenAt,activeUntil:r.activeUntil,point};
+  const item={id:r.id,occurrenceKey:r.occurrenceKey,kind:r.kind,speciesId:r.speciesId,rulesVersion:r.rulesVersion,scope:r.scope,scopeVersion:r.scopeVersion,firstSeenAt:r.firstSeenAt,activeUntil:effectiveEnd,reportedActiveUntil:r.activeUntil,endedAt:ended??null,point};
   const a=byId.get(r.id)||[];a.push(item);byId.set(r.id,a);
   const b=byOccurrence.get(r.occurrenceKey)||[];b.push(item);byOccurrence.set(r.occurrenceKey,b);
  }
