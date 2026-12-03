@@ -49,7 +49,8 @@
   "navigationNotes": [
     "Flower shop daily berry and watering-tool mechanics require PokeMMO-specific verification; source may reflect original game.",
     "Meadow initially gated by Galactic storyline; verify before routing.",
-    "Partial source; item and trainer tables inaccessible."
+    "Partial source; item and trainer tables inaccessible.",
+    "Exit south for the northern half of Route 204. This approach can reach the north entrance of Ravaged Path. Entering from Floaroma is not the same as crossing the cave to reach the Jubilife side; the full crossing is listed as requiring Rock Smash. Exact return tiles are not verified."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
