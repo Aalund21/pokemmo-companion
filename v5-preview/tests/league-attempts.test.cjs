@@ -33,3 +33,14 @@ test('missing Hoenn or unresolved roster stays explicitly unverified',()=>{
  assert.equal(L.definition({...route,trainers:route.trainers.slice(1)}).status,'reference-review');
  assert.equal(L.definition({id:'other',trainers:[]}),null);
 });
+
+test('route context isolates a completed League from a new run and blocks an unfinished exit',()=>{
+ const d=L.definition(route);let h=apply([],'start',2000),at=3000;
+ for(const opponent of [...d.elite,d.champion])h=apply(h,'victory',at++,opponent);
+ const evidence=A.recordLeagueCompletion([],h,run,route,now);
+ const done=A.routingContext(evidence,run,route);
+ assert.equal(done.exitBlock,null);assert.equal(done.leagueReady,true);assert.equal(Object.keys(done.checks).length,5);
+ const next=A.routingContext(evidence,{...run,id:'other'},route);
+ assert.equal(next.leagueReady,false);assert.match(next.exitBlock,/consecutive League/);assert.deepEqual(next.checks,{});
+ assert.match(A.routingContext([],run,{id:'hoenn:ever-grande-city',trainers:[]}).exitBlock,/missing roster/);
+});
