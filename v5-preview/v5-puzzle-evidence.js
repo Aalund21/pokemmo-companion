@@ -39,5 +39,11 @@ function catalog(routes,phase='Before gym completion'){
  for(const r of routes)counts.set(r?.id,(counts.get(r?.id)||0)+1);
  return routes.filter(r=>r&&counts.get(r.id)===1&&text(r.id)&&text(r.region)&&text(r.name)&&r.gameplayEvidence&&(r.gameplayEvidence.puzzleObservations?.length||r.gameplayEvidence.movementEpisodes?.length)).map(r=>guide(r,phase)).filter(r=>r.observationCount>0).sort((a,b)=>a.region.localeCompare(b.region)||a.title.localeCompare(b.title));
 }
-return {guide,catalog,phases};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderGuide(route){
+ const guides=phases.map(phase=>guide(route,phase)).filter(q=>q.observationCount>0);
+ if(!guides.length)return '';
+ return '<section aria-label="Puzzle reference"><h3>Puzzle guide — reviewed observations</h3><p>Partial evidence only. This is not a complete solution or a tile route. Follow actual in-game configuration; no movement or switch inputs are inferred.</p>'+guides.map(q=>'<details open><summary>'+esc(q.phase)+' · '+q.observationCount+' observations</summary>'+q.sections.map(s=>'<details><summary>'+esc(s.section)+' · '+s.observationCount+' observations · '+s.rotationsObserved+' observed rotations</summary>'+s.sequences.map((seq,index)=>'<h4>Recording group '+(index+1)+'</h4><p>Order within this group only; observations can overlap.</p><ol>'+seq.map(x=>'<li>'+(x.type==='mechanism-observation'?'<b>'+esc(x.position)+'</b><p>'+esc(x.rotationObserved?'Observed rotation: '+x.observedBefore+' → '+x.observedAfter:'Approach observed; rotation not established')+'</p><p>'+esc(x.followUp)+'</p>':'<b>Sampled movement landmarks</b><ol>'+x.landmarks.map(l=>'<li>'+esc(l.motion+' · '+l.position)+'</li>').join('')+'</ol>')+'<small>'+esc(x.limit)+'</small></li>').join('')+'</ol>').join('')+'</details>').join('')+'<h4>Still needs verification</h4><ul>'+q.missing.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul></details>').join('')+'</section>';
+}
+return {guide,catalog,phases,renderGuide};
 });
