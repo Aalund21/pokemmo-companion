@@ -25,6 +25,20 @@ function position(map,point,tools,T){
  if(!z.current||z.mapId!==map.id)return null;
  return {...T.center(map.tileGrid,z.point),at:z.point.at};
 }
-return {mapsFor,markers,position};
+const symbols=Object.freeze({'Item':'●','Hidden item':'◆','Trainer':'▲','NPC':'■'});
+const colors=Object.freeze({remaining:'#dc2626',done:'#15803d',excluded:'#64748b',review:'#b45309'});
+function appearance(marker){
+ const status=marker.status;
+ if(!Object.hasOwn(colors,status))throw Error('Unknown marker status');
+ return {symbol:Object.hasOwn(symbols,marker.kind)?symbols[marker.kind]:'•',color:colors[status],borderStyle:status==='done'?'double':status==='excluded'?'dashed':status==='review'?'dotted':'solid',statusLabel:status==='done'?'Completed':status==='excluded'?'Alternative excluded':status==='review'?'Needs review':'Remaining'};
+}
+function reportReference(route,map,marker){
+ let key;try{key=JSON.parse(marker.key)}catch{throw Error('Invalid checkpoint')}
+ if(!Array.isArray(key)||key.length!==3||key[0]!==route.id||!['items','trainers'].includes(key[1])||!Number.isFinite(marker.x)||!Number.isFinite(marker.y)||marker.x<0||marker.x>1||marker.y<0||marker.y>1)throw Error('Invalid checkpoint');
+ const entry=route[key[1]]?.find(x=>x.id===key[2]);if(!entry)throw Error('Checkpoint unavailable');
+ const grid=map.tileGrid,position=grid&&Number.isInteger(grid.cols)&&grid.cols>0&&Number.isInteger(grid.rows)&&grid.rows>0?'Local grid column '+Math.min(grid.cols,Math.floor(marker.x*grid.cols)+1)+', row '+Math.min(grid.rows,Math.floor(marker.y*grid.rows)+1)+' ('+grid.cols+' × '+grid.rows+' grid)':'Local map position '+(marker.x*100).toFixed(1)+'%, '+(marker.y*100).toFixed(1)+'%';
+ return ['PokeMMO Companion — map checkpoint report','Region: '+route.region,'Area: '+route.name,'Checkpoint: '+marker.key,'Reference: '+entry.name,'Type: '+marker.kind,'Status: '+appearance(marker).statusLabel,'Reference floor: '+(entry.floor||'Unspecified'),position,'Issue: '].join('\n');
+}
+return {mapsFor,markers,position,appearance,reportReference};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaMap;
