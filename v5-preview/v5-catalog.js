@@ -34,6 +34,37 @@ const berryAuditSource={url:'https://pokemmo.shoutwiki.com/w/index.php?title=Ber
 // Values transcribed from tooltips, not GTL quotes. Flavor codes are qualitative
 // displayed labels only: 0 unlisted, 1 plain, 2 very. NOT recipe seed totals.
 const berryTooltipEvidence=Object.freeze(Object.fromEntries([["Leppa",20,600,"20110"],["Watmel",42,700,"00210"],["Rawst",16,400,"00020"],["Chesto",16,400,"02000"],["Wacan",42,700,"00202"],["Nanab",16,500,"00210"],["Persim",16,400,"11100"],["Oran",16,400,"01011"],["Wiki",20,600,"02000"],["Razz",16,500,"12000"],["Starf",67,600,"02220"],["Petaya",67,550,"20021"],["Babiri",42,700,"22000"],["Micle",44,700,"02200"],["Ganlon",67,550,"02120"],["Jaboca",44,700,"00022"],["Pinap",16,500,"10002"],["Apicot",67,550,"12002"],["Chople",42,700,"20020"],["Rindo",42,700,"20020"],["Tamato",44,600,"21000"],["Bluk",16,500,"01200"],["Charti",42,700,"22000"],["Cheri",16,400,"20000"],["Aspear",16,400,"00002"],["Kelpsy",44,600,"02001"],["Iapapa",20,600,"00002"],["Qualot",44,600,"10200"],["Sitrus",44,800,"00222"],["Liechi",67,550,"21200"],["Kasib",42,700,"02200"],["Enigma",42,700,"22000"],["Custap",44,700,"00220"],["Nomel",20,600,"10002"],["Chilan",42,700,"02200"],["Shuca",42,700,"20200"],["Pomeg",44,600,"20010"],["Durin",42,700,"00021"],["Spelon",42,700,"21000"],["Hondew",44,600,"01020"],["Figy",20,600,"20000"],["Mago",20,600,"00200"],["Lum",44,800,"22200"],["Lansat",67,600,"20202"],["Rabuta",20,600,"00021"],["Salac",67,550,"00212"],["Coba",42,700,"02020"],["Payapa",42,700,"00202"],["Wepear",16,500,"00012"],["Magost",20,600,"00210"],["Pamtre",42,700,"02100"],["Tanga",42,700,"20002"],["Pecha",16,400,"00200"],["Haban",42,700,"00220"],["Aguav",20,600,"00020"],["Grepa",44,600,"00102"],["Colbur",42,700,"20002"],["Occa",42,700,"20200"],["Kebia",42,700,"02002"],["Passho",42,700,"02020"],["Yache",42,700,"02002"],["Cornn",20,600,"02100"],["Rowap",44,700,"20002"],["Belue",42,700,"10002"]].map(([name,growth,sellPrice,flavor])=>[name,Object.freeze({growth,wiltHours:8,sellPrice,thirst:growth<=20?'Thirsty':'Not very thirsty',flavor:Object.freeze([...flavor].map(Number)),source:'Owner in-game item description review, 2026-12-03',scope:'Displayed tooltip facts only; exact moisture interval, yields, seed totals and GTL prices not verified'})])));
+
+// One-cycle expected seed supply; no recursive/free seed assumptions.
+function seedSupply(target,berries,{plots,prices,sales={},recovery=[],toolCost,sourcePlots=0}){
+ if(!Number.isSafeInteger(plots)||plots<1||plots>100000||!Number.isSafeInteger(sourcePlots)||sourcePlots<0||sourcePlots>100000||!Array.isArray(prices)||prices.length!==10||!Array.isArray(berries)||berries.length>500)throw Error('Check seed supply inputs');
+ const recipes=b=>(b?.alternatives||[]).filter(r=>Array.isArray(r)&&r.length>=2&&r.length<=3&&r.every(i=>Number.isInteger(i)&&i>=0&&i<10));
+ const req=(r,n)=>Array.from({length:10},(_,i)=>r.filter(j=>j===i).length*n);
+ const cost=a=>a.some((n,i)=>n>0&&quote(prices[i])===null)?null:a.reduce((v,n,i)=>v+(n>0?n*quote(prices[i]):0),0);
+ const rates=new Map();
+ for(const r of recovery||[])if(typeof r.name==='string'&&Number.isSafeInteger(r.crushed)&&r.crushed>0&&Array.isArray(r.seedPerBerry)&&r.seedPerBerry.length===10&&r.seedPerBerry.every(n=>Number.isFinite(n)&&n>=0&&n<=100))rates.set(r.name.toLowerCase(),r);
+ const tool=quote(toolCost),rows=[];
+ function push(strategy,recipe,need,source,quantity,outputs,sourceCost,sourceHours,sample){
+  const deficit=need.map((n,i)=>Math.max(0,n-outputs[i])),excess=need.map((n,i)=>Math.max(0,outputs[i]-n)),buy=cost(deficit);
+  rows.push({strategy,recipe,need,source,quantity,outputs,deficit,excess,sourceCost,buy,total:sourceCost===null||buy===null?null:sourceCost+buy,sourceHours,sample,expected:true});
+ }
+ for(const recipe of recipes(target)){
+  const need=req(recipe,plots);push('buy-seeds',recipe,need,null,0,Array(10).fill(0),0,0,null);
+  if(tool===null)continue;
+  for(const b of berries){
+   const r=rates.get(String(b.name).toLowerCase());if(!r)continue;
+   const counts=[...new Set(need.map((n,i)=>n>0&&r.seedPerBerry[i]>0?Math.ceil(n/r.seedPerBerry[i]):0).filter(n=>n>0&&n<=100000))];
+   if(!counts.length)continue;
+   const price=quote(sales[b.name]),out=n=>r.seedPerBerry.map(v=>Math.floor(v*n+1e-9));
+   if(price!==null)for(const n of counts)push('buy-and-crush',recipe,need,b.name,n,out(n),n*(price+tool),0,r.crushed);
+   if(!sourcePlots||!Number.isFinite(b.min)||!Number.isFinite(b.max)||!Number.isFinite(b.hours)||b.min<0||b.max<b.min||b.hours<=0)continue;
+   const y=(b.min+b.max)/2;if(y<=0)continue;
+   const best=recipes(b).map(r=>cost(req(r,1))).filter(v=>v!==null).sort((a,b)=>a-b)[0];if(best===undefined)continue;
+   for(const n of new Set([sourcePlots,...counts.map(n=>Math.min(sourcePlots,Math.ceil(n/y)))])){const crushed=Math.floor(n*y);if(crushed>0)push('grow-and-crush',recipe,need,b.name,n,out(crushed),n*best+crushed*tool,n*b.hours,r.crushed)}
+  }
+ }
+ return rows.sort((a,b)=>Number(a.total===null)-Number(b.total===null)||(a.total??0)-(b.total??0)||a.sourceHours-b.sourceHours||a.quantity-b.quantity);
+}
 function berryAudit(berries,items){
  if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
  const norm=x=>String(x??'').trim().toLowerCase().replace(/ berry$/,'');
@@ -55,6 +86,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
+return {seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
