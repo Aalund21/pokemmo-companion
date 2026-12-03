@@ -20,7 +20,7 @@ function setCompletion(route,kind,id,checks,value){
 }
 function completionSummary(routes,checks){
  const totals={itemObjectives:0,itemObjectivesDone:0,choiceGroups:0,choiceConflicts:0,repeatable:0,repeatableCollected:0,trainers:0,trainersDone:0};
- for(const r of routes){const groups=new Map();for(const x of r.items){const z=completion(r,'items',x,checks);if(x.repeat){totals.repeatable++;if(z.done)totals.repeatableCollected++}
+ for(const r of routes){const groups=new Map();for(const x of r.items){const z=completion(r,'items',x,checks);if(z.repeatable){totals.repeatable++;if(z.done)totals.repeatableCollected++;continue}
  if(x.choiceGroup){const g=groups.get(x.choiceGroup)||[];g.push(z.done);groups.set(x.choiceGroup,g)}else{totals.itemObjectives++;if(z.done)totals.itemObjectivesDone++}}
  for(const g of groups.values()){totals.choiceGroups++;totals.itemObjectives++;const n=g.filter(Boolean).length;if(n===1)totals.itemObjectivesDone++;if(n>1)totals.choiceConflicts++}
  for(const x of r.trainers){totals.trainers++;if(completion(r,'trainers',x,checks).done)totals.trainersDone++}}
