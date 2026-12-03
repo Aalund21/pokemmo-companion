@@ -6,8 +6,9 @@ const id=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,120}$/.test(v);
 const norm=v=>String(v).normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
 function blank(){return {next:1,groups:[],receipts:[]}}
 // The timer strip represents one shared feature on multiple pages; generic DOM positions are not stable across layouts.
-function scope(r){return r.target.kind==='timer'?JSON.stringify(['playthrough-clock',r.category]):JSON.stringify([r.target.module,r.target.page,r.target.kind,r.category])}
-function fingerprint(r){return JSON.stringify([scope(r),r.build,r.target.kind==='timer'?[]:r.target.path,r.target.kind==='timer'?'':norm(r.component),norm(r.description)])}
+function feature(r){return r.target.kind==='timer'?'playthrough-clock':r.target.feature||null}
+function scope(r){const key=feature(r);return key?JSON.stringify([key,r.category]):JSON.stringify([r.target.module,r.target.page,r.target.kind,r.category])}
+function fingerprint(r){const key=feature(r);return JSON.stringify([scope(r),r.build,key?[]:r.target.path,key?'':norm(r.component),norm(r.description)])}
 function verifiedActor(actor){if(!actor||actor.authenticated!==true||actor.botVerified!==true||!id(actor.subject))throw Error('Verified account and anti-bot check required');return actor.subject}
 function submit(state,envelope,actor,now=Date.now()){
  const subject=verifiedActor(actor);
