@@ -35,6 +35,14 @@ function playerStatus(state,book,id,actor){
  const r=book.reviews[g.id]||{status:'received'};
  return {groupId:g.id,status:r.status,issue:g.githubIssue,...(r.status==='released'?{build:r.build}:{})};
 }
+// Coordinate grouping with review and publication in the same storage transaction.
+function mergeGroups(state,book,keepId,otherId,actor){
+ reviewer(actor);group(state,keepId);group(state,otherId);
+ const keep=book.outbox[keepId],other=book.outbox[otherId];
+ if(other||keep&&keep.phase!=='linked')throw Error('Resolve publication reservations before merging');
+ if(book.reviews[otherId]&&book.reviews[otherId].status!=='received')throw Error('Resolve duplicate review history before merging');
+ return {state:T.merge(state,keepId,otherId,actor),book};
+}
 function reserve(state,book,id,input,actor){
  reviewer(actor);const g=group(state,id);
  if(g.githubIssue!==null||book.outbox[id])throw Error('Existing publication reservation or issue');
@@ -58,4 +66,4 @@ function uncertain(book,id,actor){
  reviewer(actor);const x=book.outbox[id];if(x?.phase!=='attempted')throw Error('No attempted publication');
  return {...book,outbox:{...book.outbox,[id]:{...x,phase:'uncertain'}}};
 }
-module.exports={init,review,queue,playerStatus,reserve,begin,reconcile,uncertain};
+module.exports={init,review,queue,playerStatus,mergeGroups,reserve,begin,reconcile,uncertain};
