@@ -159,3 +159,16 @@ test('shared reports across channels reuse the group only with an independently 
  assert.throws(()=>send(u.state,{occurrenceLinkVerified:true,sameOccurrenceGroupId:u.groupId},unknown),/unresolved/);
  assert.equal(send(u.state,{},unknown).state.groups.length,2);
 });
+
+test('local history retains replaced sightings, filters area and paginates without inventing closure',()=>{
+ const rows=Array.from({length:45},(_,i)=>({...local,id:'history-'+i,observedAt:now-45000+i*1000,label:'Alpha '+i}));
+ const page=A.localHistory(rows,{},now);
+ assert.equal(page.total,44);assert.equal(page.rows.length,20);assert.equal(page.pageCount,3);assert.equal(page.rows[0].report.id,'history-43');
+ assert.equal(A.localHistory(rows,{page:999},now).rows.length,4);
+ assert.equal(A.localHistory(rows,{kind:'Raid'},now).total,0);
+ assert.equal(A.localHistory(rows,{region:'Hoenn'},now).total,0);
+ assert.equal(A.localHistory(rows,{term:'Test area'},now).total,44);
+ assert.equal(A.localHistory(rows,{term:'Alpha 15'},now).total,1);
+ assert.equal(page.rows[0].report.endedAt,undefined);
+ assert.equal(page.rows[0].status,'recent-sighting-expiry-unknown');
+});
