@@ -14,3 +14,13 @@ test('directory renders sources only for exact known areas and excludes ambiguou
  const x={id:'kanto:saffron-city',name:'Saffron City',region:'Kanto'};assert.equal(P.catalog([x,x]).length,0);assert.equal(P.catalog([x]).length,1);
  const html=P.render(x.id);assert.equal(html.includes('Marsh'),true);assert.equal(html.includes('no player movement detection'),true);assert.equal(html.includes('Official July 29, 2026 update'),true);
 });
+
+test('dungeon reference cards expose source-listed manual checkpoints without claiming verified routes',()=>{
+ const ids=['kanto:silph-co','kanto:rocket-game-corner','johto:ice-path','johto:team-rocket-hq','johto:ruins-of-alph','sinnoh:solaceon-ruins','unova:victory-road'];
+ for(const id of ids){const q=P.reference(id);assert.equal(q.type,'dungeon');assert.equal(q.checkpoint.gameplayVerified,false);assert.equal(q.routable,false);assert.equal(q.guides.some(g=>g.phase==='revisit'),false);assert.equal(P.render(id).includes('Source-listed manual'),true);}
+ const q=P.reference('sinnoh:solaceon-ruins');assert.equal(q.checkpoint.steps.length,7);assert.equal(q.checkpoint.steps[1],'Take the upper-right staircase.');
+ assert.equal(P.reference('sinnoh:distortion-world').checkpoint,null);
+ assert.equal(P.reference('hoenn:sky-pillar').checkpoint,null);
+ assert.equal(P.reference('kanto:seafoam-islands').checkpoint,null);
+ assert.equal(P.render('johto:ruins-of-alph').includes('separate chamber objectives'),true);
+});
