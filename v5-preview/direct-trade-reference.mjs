@@ -4,7 +4,7 @@ export function createDirectTradeTools(){
  const pos=n=>Number.isSafeInteger(n)&&n>0;
  const int=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  const key=s=>typeof s==="string"&&/^[a-zA-Z0-9_.:-]{1,128}$/.test(s);
- const stamp=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(s)?Date.parse(s):NaN;
+ const stamp=x=>{if(typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(x))return NaN;const n=Date.parse(x),canonical=x.includes(".")?x.replace(/\.(\d{1,3})Z$/,(_,v)=>"."+v.padEnd(3,"0")+"Z"):x.replace("Z",".000Z");return Number.isFinite(n)&&new Date(n).toISOString()===canonical?n:NaN};
  const vector=(v,max)=>Array.isArray(v)&&v.length===6&&Array.from(v).every(n=>int(n,0,max));
  const fields=["form","nature","ability","gender","shiny","alpha","hiddenAbility","eggGroup","level","tier","moves","particles"];
  const normalizeExtras=x=>{
@@ -36,7 +36,7 @@ export function createDirectTradeTools(){
  }
  function listingDraft(owned,price,context){
    if(!owned||owned.scope!==context?.scope||owned.tradeable!==true||!pos(price)||!key(context?.listingId)||!Number.isFinite(stamp(context?.now))||!Number.isFinite(stamp(context?.expiresAt))||stamp(context.expiresAt)<=stamp(context.now))throw TypeError("Listing requires confirmed tradeability, price, scope and expiry");
-   return {id:context.listingId,scope:owned.scope,privateSpecimenId:owned.privateSpecimenId,attributes:JSON.parse(JSON.stringify(owned.attributes)),currency:"pokeyen",ask:price,createdAt:context.now,expiresAt:context.expiresAt,status:"draft",channel:"direct"};
+   return {id:context.listingId,scope:owned.scope,privateSpecimenId:owned.privateSpecimenId,attributes:JSON.parse(JSON.stringify(owned.attributes)),currency:"pokeyen",ask:price,createdAt:context.now,expiresAt:context.expiresAt,status:"draft",revision:0,channel:"direct"};
  }
  function publicListingPreview(draft,policy){
    if(!draft||draft.status!=="draft"||policy?.staffAuthorized!==true||policy?.sellerConsent!==true||policy?.sellerIdentityReviewed!==true||!key(policy?.publicSellerAlias)||!Number.isFinite(stamp(policy?.now))||stamp(policy.now)>=stamp(draft.expiresAt))return null;
@@ -83,7 +83,7 @@ export function createDirectTradeTools(){
  function recordCompletedTrade(draft,evidence,context){
    const out=(status,transaction=null)=>({status,transaction});
    if(!draft||draft.scope!==context?.scope||!["draft","active"].includes(draft.status)||draft.channel!=="direct")return out("invalid-listing");
-   if(!evidence||evidence.scope!==context.scope||evidence.listingId!==draft.id||evidence.privateSpecimenId!==draft.privateSpecimenId||!key(evidence.tradeId)||!pos(evidence.actualTotal)||evidence.currency!=="pokeyen"||!Number.isFinite(stamp(evidence.occurredAt))||stamp(evidence.occurredAt)<stamp(draft.createdAt))return out("invalid-evidence");
+   if(!evidence||evidence.scope!==context.scope||evidence.listingId!==draft.id||evidence.privateSpecimenId!==draft.privateSpecimenId||!key(evidence.tradeId)||!pos(evidence.actualTotal)||evidence.currency!=="pokeyen"||!Number.isFinite(stamp(evidence.occurredAt))||stamp(evidence.occurredAt)<stamp(draft.createdAt)||!Number.isFinite(stamp(context.now))||stamp(evidence.occurredAt)>stamp(context.now))return out("invalid-evidence");
    if(context?.previousTradeIds?.includes(evidence.tradeId)||context?.completedListingIds?.includes(draft.id))return out("duplicate-review");
    if(evidence.independentlyReviewed!==true||evidence.completed!==true)return out("pending-review");
    return out("reviewed",{channel:"direct",kind:"sale",currency:"pokeyen",total:evidence.actualTotal,quantity:1,occurredAt:evidence.occurredAt,tradeId:evidence.tradeId,fee:evidence.feeReviewed===true&&int(evidence.fee,0,evidence.actualTotal)?evidence.fee:null,scope:context.scope,privateSpecimenId:draft.privateSpecimenId});
