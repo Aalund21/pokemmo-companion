@@ -9,3 +9,18 @@ test('watering and harvest use action-specific availability and rank completion 
  const mature={...batch,start:now-20*H};assert.equal(api.inspect(mature,settings,now).state,'Harvest at risk');
  const cfg={...settings,week:Array(7).fill('00:00-24:00')},candidate={name:'A',strategy:'leppa',plots:10,low:4,expected:6,price:100,seedCost:100,fee:0,other:0},r=api.rank([candidate],cfg,now)[0];assert.equal(r.elapsedHours,(r.best.harvest+20*M-now)/H);
 });
+
+test('profit comparison respects reservations and chooses earliest completion without shared mutable plan data',()=>{
+ const assert=require('node:assert/strict'),H=3600000,now=new Date(2026,10,29,8).getTime();
+ const settings={week:Array(7).fill('00:00-24:00'),duration:10,buffer:30,horizon:1,blocked:[[now,now+24*H]]};
+ const candidate={name:'A',strategy:'leppa',plots:12,low:4,expected:6,price:100,seedCost:100,fee:0,other:0};
+ const r=api.rank([candidate,{...candidate,name:'B'}],settings,now);
+ assert.ok(r.every(x=>x.best&&x.best.plant>=now+24*H));
+ const expected=A.plan({...settings,...A.presets.leppa,start:now,limit:1,order:'completion'}).choices[0];
+ assert.deepEqual(r[0].best,expected);
+ assert.deepEqual(r[1].best,expected);
+ assert.notEqual(r[0].best,r[1].best);
+ assert.notEqual(r[0].best.water,r[1].best.water);
+ assert.notEqual(r[0].best.durations,r[1].best.durations);
+ assert.ok(api.rank([candidate],{...settings,blocked:[[now,now+25*H]]},now)[0].best===null);
+});
