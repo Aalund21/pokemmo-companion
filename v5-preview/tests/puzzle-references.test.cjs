@@ -47,3 +47,17 @@ test('key chain, alternate objectives and missing geometry are clearly distingui
  for(const id of ['sinnoh:turnback-cave','unova:chargestone-cave','sinnoh:hearthome-city','hoenn:mauville-city'])assert.equal(P.reference(id).checkpoint,null);
  assert.equal(P.reference('hoenn:mirage-tower').checkpoint.steps.some(s=>s.includes('not both')),true);
 });
+
+test('mansion drops are directional references, and Ilex bird puzzle remains manual',()=>{
+ const m=P.reference('kanto:pokemon-mansion');
+ assert.equal(m.checkpoint.steps.some(s=>s.includes('east drop on 3F returns to 2F; the west drop leads to the 1F')),true);
+ assert.equal(m.checkpoint.steps.some(s=>s.includes('Secret Key')),true);
+ const i=P.reference('johto:ilex-forest');assert.equal(i.checkpoint.steps.some(s=>s.includes('approach from behind')),true);
+ assert.equal(i.checkpoint.gameplayVerified,false);assert.equal(i.routable,false);
+});
+test('tides and alternative entrances are separate conditions, not a guessed movement route',()=>{
+ const s=P.reference('hoenn:shoal-cave');assert.equal(s.checkpoint.unordered,true);assert.equal(s.checkpoint.steps.some(x=>x.includes('current in-game tide')),true);
+ const w=P.reference('sinnoh:wayward-cave');assert.equal(w.checkpoint.unordered,true);assert.equal(w.checkpoint.steps.some(x=>x.includes('Flash is optional')),true);
+ for(const id of ['sinnoh:snowpoint-city','sinnoh:pastoria-city','unova:castelia-city'])assert.equal(P.reference(id).checkpoint,null);
+ assert.equal(P.reference('unova:nacrene-city').checkpoint.steps.some(s=>s.includes('library clues')),true);
+});
