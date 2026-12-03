@@ -1,5 +1,6 @@
+import { renderWealthPlot } from './inventory-wealth-plot.mjs';
 import { createWealthHistory } from './inventory-wealth-history.mjs';
-// Read-only local dashboard; scoped reviewed view, snapshot history and display labels supplied by caller. No network, persistence or public listing. History uses a table rather than inferring missing chart points.
+// Read-only local dashboard; scoped reviewed view, snapshot history and display labels supplied by caller. No network, persistence or public listing. History includes an accessible chart and table; missing complete estimates are not inferred.
 export function mountWealthDashboard(panel,{view,history,labels={},document:doc=panel.ownerDocument}){
  if(!panel||!doc||!view||!Array.isArray(view.groups))throw Error("Missing wealth view");
  const api=createWealthHistory(),series=api.series(history??[],view.scope);
@@ -32,6 +33,7 @@ export function mountWealthDashboard(panel,{view,history,labels={},document:doc=
    const hist=el("section");hist.append(el("h3","Wealth history"));
    if(!series.length)hist.append(el("p","No reviewed snapshots yet."));
    else{
+     if(typeof doc.createElementNS==='function'){hist.append(renderWealthPlot(doc,series),el('p','Dashed: known subtotal. Solid: complete estimate. Gaps indicate incomplete pricing.'));}
      const table=el("table"),head=el("tr");for(const text of ["Snapshot (UTC)","Known estimate","Complete estimate","Priced"])head.append(el("th",text));table.append(head);
      for(const point of series){const row=el("tr");for(const text of [point.at,money(point.knownEstimatedValue),money(point.totalEstimatedValue),`${point.priced}/${point.priced+point.unpriced}`])row.append(el("td",text));table.append(row);}
      hist.append(table);
