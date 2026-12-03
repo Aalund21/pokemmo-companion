@@ -1,0 +1,18 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const api=require('../v5-trainer-variants.js');
+const b={trainerId:'npc:unova:test',region:'Unova',kind:'trainer-rematch',gameVersion:'synthetic',badgeCount:6,leagueCleared:false};
+const make=(o={})=>api.observation({...b,confirmed:true,evidence:'synthetic fixture',team:[{species:'Audino',level:29}],complete:true,...o});
+test('exact badge context matches',()=>assert.equal(api.resolve(b,[make()]).status,'observed-match'));
+test('different badge counts never interpolated',()=>assert.equal(api.resolve({...b,badgeCount:7},[make()]).team,null));
+test('unknown badge count blocked',()=>assert.equal(api.resolve({...b,badgeCount:null},[make()]).status,'context-incomplete'));
+test('unknown stage not used',()=>assert.equal(api.resolve(b,[make({kind:'unknown'})]).team,null));
+test('initial and rematch separate',()=>assert.equal(api.resolve({...b,kind:'initial'},[make()]).team,null));
+test('patch isolation',()=>assert.equal(api.resolve({...b,gameVersion:'later'},[make()]).team,null));
+test('post-league isolation',()=>assert.equal(api.resolve({...b,leagueCleared:true},[make()]).team,null));
+test('incomplete team excluded',()=>assert.equal(api.resolve(b,[make({complete:false})]).team,null));
+test('conflicting teams withheld',()=>assert.equal(api.resolve(b,[make(),make({team:[{species:'Audino',level:30}]})]).status,'conflicting'));
+test('duplicate supporting samples',()=>assert.equal(api.resolve(b,[make(),make()]).matchingSamples,2));
+test('gym roster requires rotation and party',()=>assert.equal(api.resolve({...b,kind:'gym-rematch',leagueCleared:true,partyMaxLevel:100},[]).status,'context-incomplete'));
+test('league tier required',()=>assert.equal(api.resolve({...b,kind:'league-rematch',leagueCleared:true,partyMaxLevel:100,teamVariant:'A'},[]).status,'context-incomplete'));
+test('invalid badge rejected',()=>assert.throws(()=>api.context({...b,badgeCount:9})));
+test('unconfirmed observation rejected',()=>assert.throws(()=>api.observation({...make(),confirmed:false})));
