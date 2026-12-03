@@ -3,7 +3,7 @@ export function parseRows(raw,columns){
  if(typeof raw!=="string")throw Error("Enter comma-separated rows");
  return raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>{const values=line.split(",").map(x=>x.trim());if(values.length!==columns||values.some(x=>!x))throw Error("Invalid comma-separated row: "+line);return values;});
 }
-export function mountFarmPreview(doc,scheduler,run){
+export function mountFarmPreview(doc,scheduler,run,FormDataClass=FormData){
  const form=doc.getElementById("planner"),crops=doc.getElementById("crops"),results=doc.getElementById("results"),add=doc.getElementById("add"),week=doc.getElementById("week");
  const el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n};
  const field=(parent,name,label,value,type="text",min,max)=>{
@@ -35,7 +35,7 @@ export function mountFarmPreview(doc,scheduler,run){
  }
  add.addEventListener("click",()=>{addCrop();results.replaceChildren(el("h2","Results"),el("p","Candidates changed. Run comparison again."));});addCrop();
  function collect(){
-   const data=new FormData(form),n=k=>{const v=data.get(k);if(typeof v!=="string"||v.trim()==="")throw Error("Missing "+k);return Number(v)};
+   const data=new FormDataClass(form),n=k=>{const v=data.get(k);if(typeof v!=="string"||v.trim()==="")throw Error("Missing "+k);return Number(v)};
    const stock=parseRows(String(data.get("stock")??""),2).map(([assetKey,quantity])=>({assetKey,quantity:Number(quantity)}));
    const list=[...crops.children].map(fs=>{
      const f=k=>fs.querySelector('[name="'+k+'"]').value,num=k=>{const v=f(k);if(v.trim()==="")throw Error("Missing "+k);return Number(v)};
