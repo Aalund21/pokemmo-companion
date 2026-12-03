@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-patch-review.js'),H=require('../v5-hm-reference.js');
 test('official patch intake is idempotent and verification requires a commit and evidence',()=>{
- const d=A.seed(null);assert.equal(d.patches.length,9);assert.deepEqual(A.seed(d),d);assert.equal(d.currentVersion,null);
+ const d=A.seed(null);assert.equal(d.patches.length,17);assert.ok(d.patches.every(p=>p.status==='pending'));assert.ok(d.patches.some(p=>p.source.includes('201616')&&p.category==='timers'));assert.ok(d.patches.some(p=>p.source.includes('199536')&&p.category==='encounters'));assert.deepEqual(A.seed(d),d);assert.equal(d.currentVersion,null);
  assert.equal(A.versionReview(d,null).combatPending,true);const v=A.setVersion(d,'build 123 hotfix 2');assert.equal(A.versionReview(v,'build 123').status,'historical');assert.equal(A.versionReview(v,'build 123 hotfix 2').status,'current');
  assert.throws(()=>A.reviewPatch(d,1,'verified','abc','test'));assert.throws(()=>A.reviewPatch(d,1,'verified','1234567',''));
  const done=A.reviewPatch(d,1,'verified','1234567','In-game check');assert.equal(done.patches[0].status,'verified');assert.equal(d.patches[0].status,'pending');
@@ -38,7 +38,7 @@ test('reference changes route to multiple affected systems and queue tasks idemp
 
 test('release reviews require complete version-matched verification and preserve historical snapshots',()=>{
  const sha='a'.repeat(40),v=A.setVersion(A.seed(null),'build-hotfix-1'),input={version:'build-hotfix-1',commit:sha,date:'2026-12-02',verification:'Reviewed all required checks',confirmed:true};
- const plan=A.releasePlan(v,v.currentVersion);assert.equal(plan.pending.length,9);assert.equal(plan.fullSuiteRequired,true);assert.ok(plan.files.includes('v5-team-tools.js'));assert.equal(plan.readyForAttestation,false);
+ const plan=A.releasePlan(v,v.currentVersion);assert.equal(plan.pending.length,17);assert.equal(plan.fullSuiteRequired,true);assert.ok(plan.files.includes('v5-team-tools.js'));assert.equal(plan.readyForAttestation,false);
  assert.throws(()=>A.recordRelease(v,input));let ready=v;for(const p of ready.patches)ready=A.reviewPatch(ready,p.id,'verified',sha,'Test evidence');
  assert.equal(A.releasePlan(ready,ready.currentVersion).readyForAttestation,true);
  assert.throws(()=>A.recordRelease(ready,{...input,confirmed:false}));assert.throws(()=>A.recordRelease(ready,{...input,commit:'a'.repeat(7)}));assert.throws(()=>A.recordRelease(ready,{...input,version:'old'}));
