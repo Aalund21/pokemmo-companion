@@ -1,10 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-tile-callouts.js'),B=require('../v5-encounter-review.js');
-const now=Date.UTC(2026,11,3,15),map={id:'private-map',region:'Unova',title:'Test area',floor:'1F',tileGrid:{revision:'local-v1',cols:10,rows:10}},registry=[{id:'public-grid',revision:'r1',areaId:'unova:test',region:'Unova',floor:'1F',cols:20,rows:20,approved:true}],binding={reviewed:true,mapId:map.id,localRevision:'local-v1',gridId:'public-grid',gridRevision:'r1',offsetCol:2,offsetRow:3};
+const now=Date.UTC(2026,11,3,15),map={id:'private-map',region:'Unova',title:'Test area',floor:'1F',tileGrid:{revision:'local-v1',cols:10,rows:10}},registry=[{id:'public-grid',revision:'r1',areaId:'unova:test',region:'Unova',floor:'1F',cols:20,rows:20,approved:true,eventScopes:[{kind:'Alpha',scope:'shared',reviewStatus:'accepted',source:'Synthetic reviewed fixture',version:'test-v1'}]}],binding={reviewed:true,mapId:map.id,localRevision:'local-v1',gridId:'public-grid',gridRevision:'r1',offsetCol:2,offsetRow:3};
 const actor=subject=>({subject,authenticated:true,botVerified:true});
 const local=A.localReport(map,{col:4,row:5},{id:'s1',kind:'Alpha',label:'Pikachu',channel:1,observedAt:now-1000,confirmed:true},now);
 const report=A.canonical(local,binding,registry,now);
 const proof=(subject,actionId,groupId,result,at,target=report,patch={})=>{
- const receipt={id:'proof-'+subject+'-'+actionId,subject,actionId,groupId,result,observedAt:at,reviewedAt:at,status:'accepted',source:'reviewed-screenshot',reviewerId:'independent-reviewer',identityVerified:true,targetTileChecked:true,position:{...target,col:target.col,row:target.row},target,...patch};
+ const receipt={id:'proof-'+subject+'-'+actionId,subject,actionId,groupId,result,observedAt:at,reviewedAt:at,status:'accepted',source:'reviewed-screenshot',reviewerId:'independent-reviewer',identityVerified:true,targetTileChecked:true,personalOpportunityAvailable:true,position:{...target,col:target.col,row:target.row},target,...patch};
  return {receiptId:receipt.id,records:[receipt]};
 };
 const submit=(state,r,a,t)=>A.submit(state,r,a,registry,t,A.defaultPolicy,proof(a.subject,r.id,null,'present',r.observedAt,r));
@@ -25,7 +25,7 @@ test('independent confirmations are distinct and exact-tile scoped',()=>{
  s=confirmVote(s,q.groupId,f,actor('bob'),now);
  assert.equal(A.summary(s.groups[0],now).status,'independently-reported');
  assert.equal(confirmVote(s,q.groupId,f,actor('bob'),now),s);
- for(const patch of [{col:7},{channel:2},{revision:'other'}])assert.throws(()=>confirmVote(s,q.groupId,{...f,id:'other',location:{...report,...patch}},actor('charlie'),now));
+ for(const patch of [{col:7},{revision:'other'}])assert.throws(()=>confirmVote(s,q.groupId,{...f,id:'other',location:{...report,...patch}},actor('charlie'),now));
  assert.throws(()=>A.confirm(s,q.groupId,f,{...actor('bot'),botVerified:false},registry,now));
  s=confirmVote(s,q.groupId,{...f,id:'absent',result:'absent',observedAt:now+1},actor('bob'),now+1);
  assert.equal(A.summary(s.groups[0],now+1).status,'conflicting-observations');
@@ -102,10 +102,24 @@ test('all shared reports and votes require fresh independently reviewed presence
  const q=submit(A.blank(),report,a,now),input={id:'vote-zone',confirmed:true,result:'absent',observedAt:now,location:report};
  assert.throws(()=>A.confirm(q.state,q.groupId,input,bob,registry,now),/in-zone evidence/);
  const run=patch=>A.confirm(q.state,q.groupId,input,bob,registry,now,A.defaultPolicy,proof('bob',input.id,q.groupId,'absent',now,report,patch));
- for(const patch of [{subject:'alice'},{status:'pending'},{reviewerId:'bob'},{identityVerified:false},{targetTileChecked:false},{result:'present'},{groupId:'different'},{actionId:'other'},{position:{...report,channel:2}},{position:{...report,areaId:'other'}},{position:{...report,floor:'2F'}},{position:{...report,revision:'other'}},{target:{...report,col:7}}])assert.throws(()=>run(patch));
+ for(const patch of [{subject:'alice'},{status:'pending'},{reviewerId:'bob'},{identityVerified:false},{targetTileChecked:false},{personalOpportunityAvailable:false},{result:'present'},{groupId:'different'},{actionId:'other'},{position:{...report,channel:2}},{position:{...report,areaId:'other'}},{position:{...report,floor:'2F'}},{position:{...report,revision:'other'}},{target:{...report,col:7}}])assert.throws(()=>run(patch));
  const late=now+120001;
  assert.throws(()=>A.confirm(q.state,q.groupId,input,bob,registry,late,A.defaultPolicy,proof('bob',input.id,q.groupId,'absent',now)),/in-zone evidence/);
  const valid=run({});assert.equal(A.summary(valid.groups[0],now).notFound,1);
  assert.equal(A.summary(valid.groups[0],now).status,'conflicting-observations');
  assert.throws(()=>A.confirm(q.state,q.groupId,{...input,result:'present'},bob,registry,now,A.defaultPolicy,proof('bob',input.id,q.groupId,'absent',now)),/in-zone evidence/);
+});
+
+test('reviewed shared hunts accept another channel but unknown scopes never do',()=>{
+ const q=submit(A.blank(),report,actor('alice'),now);
+ const location={...report,channel:3},input={id:'cross',confirmed:true,result:'present',observedAt:now,location};
+ const p=proof('bob',input.id,q.groupId,'present',now,location);
+ const next=A.confirm(q.state,q.groupId,input,actor('bob'),registry,now,A.defaultPolicy,p);
+ assert.equal(A.summary(next.groups[0],now).confirmations,2);
+ assert.equal(A.summary(next.groups[0],now).scope,'shared');
+ const unknown=registry.map(x=>({...x,eventScopes:[]}));
+ const a=A.submit(A.blank(),report,actor('alice'),unknown,now,A.defaultPolicy,proof('alice',report.id,null,'present',report.observedAt));
+ assert.throws(()=>A.confirm(a.state,a.groupId,input,actor('bob'),unknown,now,A.defaultPolicy,p));
+ assert.equal(A.summary(a.state.groups[0],now).scope,'unknown');
+ assert.throws(()=>A.confirm(q.state,q.groupId,input,actor('bob'),unknown,now,A.defaultPolicy,p),/scope changed/);
 });
