@@ -25,3 +25,9 @@ Status: tested policy prototype on PR #31; no public endpoint, automated GitHub 
 - Independent reviewer moderation, explicit approval of redacted text, and capability to reject abusive or unsupported reports. Existing issue gets aggregate updates on an appropriate cadence rather than one comment per report. Public issue reports only aggregate count and reviewer-written context.
 - Verify cross-account authorization, replay after restarts and beyond 24h, concurrency, duplicate submission, bot challenge expiry, API failure recovery, status linkage, privacy, and browser accessibility before enabling.
 - Keep submission disabled until approved hosting, authentication, privacy and security review. Existing local report export remains available.
+
+## Review and publication policy implementation
+
+The Node-only v5-report-review.js module now provides reviewer-only queue ordering, private per-reporter status (including merged group aliases), explicit review history, corrective PR and test confirmation, and a specific release-build transition. It provides a publication reservation, a unique group marker, an attempted/uncertain phase, and verified issue reconciliation. An ambiguous request must not be blindly retried. Use mergeGroups instead of calling the lower-level triage merge directly when review/outbox state exists; it refuses to discard an active review or publication reservation.
+
+These are pure state transitions, not a database, API endpoint, actual GitHub worker, authentication mechanism, or independent verification of PR/CI/release claims. The future server must validate trusted reviewer assertions against GitHub, serialize state transitions and persist them before external operations. A stopped or ambiguous worker requires explicit reconciliation, not a new issue. Production request concurrency, persistence and restart recovery remain outstanding.
