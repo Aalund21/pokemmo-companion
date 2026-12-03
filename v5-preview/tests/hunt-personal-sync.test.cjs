@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),S=require('../v5-hunt-personal-sync.js');
-const now=100000,profile={id:'character-1'},location={region:'Unova',areaId:'unova:test',gridId:'canonical',revision:'r1',floor:'1F',col:5,row:6,channel:1};
-const hunt={id:'hunt1',kind:'Swarm',reviewStatus:'accepted',windowVerified:true,firstSeenAt:1000,activeUntil:200000,lastAt:now-1000,status:'independently-reported',scope:'shared',scopeVerified:true,scopeVersion:'scope-v1',location};
+const now=300000,profile={id:'character-1'},location={region:'Unova',areaId:'unova:test',gridId:'canonical',revision:'r1',floor:'1F',col:5,row:6,channel:1};
+const hunt={id:'hunt1',kind:'Swarm',reviewStatus:'accepted',windowVerified:true,firstSeenAt:1000,activeUntil:400000,lastAt:now-1000,status:'independently-reported',scope:'shared',scopeVerified:true,scopeVersion:'scope-v1',location};
 const local=(id,observedAt,channel,revision)=>({id,kind:'Swarm',scope:'private-local',region:'Unova',area:'Test',label:'Pikachu',observedAt,channel,tile:{mapId:'private',revision,col:2,row:3,floor:'1F'}});
 const a=local('local1',2000,1,'v1'),b=local('local2',6000,5,'v2'),reports=[a,b];
-const receipt=r=>({id:'receipt-'+r.id,profileId:profile.id,localId:r.id,huntId:hunt.id,reviewStatus:'accepted',reviewerId:'reviewer',occurrenceVerified:true,alignmentVerified:true,reviewedAt:8000,observedAt:r.observedAt,localMapId:r.tile.mapId,localRevision:r.tile.revision,localCol:r.tile.col,localRow:r.tile.row,localFloor:r.tile.floor,location:{...location,channel:r.channel}});
+const receipt=r=>({id:'receipt-'+r.id,profileId:profile.id,localId:r.id,huntId:hunt.id,reviewStatus:'accepted',reviewerId:'reviewer',occurrenceVerified:true,alignmentVerified:true,reviewedAt:8000,observedAt:r.observedAt,localMapId:r.tile.mapId,localRevision:r.tile.revision,localCol:r.tile.col,localRow:r.tile.row,localFloor:r.tile.floor,localLabel:r.label,localKind:r.kind,location:{...location,channel:r.channel}});
 const receipts=reports.map(receipt),completion={sightingId:a.id,result:'exhausted',at:5000,source:'personal-unranked-review'};
 const battle={id:'enc1',sightingId:a.id,startedAt:3000,endedAt:4000,status:'ended',outcome:'caught'};
 const project=(h=hunt,rr=receipts,pp=[completion],ee=[battle],p=profile)=>S.projection(p,h,reports,ee,pp,rr,now);
@@ -15,7 +15,7 @@ test('canonical character history preserves completion across reviewed channels 
  assert.equal(corrected.state,'remaining');assert.equal(corrected.waitForNext,false);
 });
 test('canonical links fail closed on mismatched scope, location, profile, window or conflicting receipts',()=>{
- for(const patch of [{profileId:'other'},{localRevision:'wrong'},{occurrenceVerified:false},{alignmentVerified:false},{reviewStatus:'pending'},{location:{...location,col:99}},{reviewedAt:1000},{huntId:'other'}]){
+ for(const patch of [{profileId:'other'},{localRevision:'wrong'},{localLabel:'Other species'},{localKind:'Alpha'},{occurrenceVerified:false},{alignmentVerified:false},{reviewStatus:'pending'},{location:{...location,col:99}},{reviewedAt:1000},{huntId:'other'}]){
   const rr=[{...receipts[0],...patch},receipts[1]];assert.equal(project(hunt,rr).waitForNext,false);
  }
  assert.equal(project(hunt,[...receipts,{...receipts[0],id:'second'}]).linkedReports,1);
@@ -30,6 +30,8 @@ test('notification candidates require opt-in, current confirmed hunt, verified a
  const candidate=(h=hunt,q=available,a=access,prefs=p,seen=[])=>S.notificationCandidate(profile,h,q,a,prefs,seen,now);
  const first=candidate();assert.equal(first.huntId,hunt.id);
  assert.equal(candidate(hunt,project()),null);
+ assert.equal(candidate(hunt,{...available,profileId:'other'}),null);
+ assert.equal(candidate(hunt,{...available,huntId:'other'}),null);
  assert.equal(candidate(hunt,available,access,p,[first]),null);
  assert.equal(candidate(hunt,available,{...access,opportunityAvailable:false}),null);
  assert.equal(candidate(hunt,available,{...access,profileId:'other'}),null);
