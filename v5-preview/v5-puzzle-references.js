@@ -51,7 +51,30 @@ const rows=[
  ["sinnoh:eterna-city","Galactic building Cut gate",null,"gym"],
  ["sinnoh:hearthome-city","Gym lighting and door choices",null,"gym"],
  ["hoenn:mauville-city","Gym switches and electric dividers",null,"gym"],
- ["johto:blackthorn-city","Gym access and Dragon's Den progression",null,"gym"]
+ ["johto:blackthorn-city","Gym access and Dragon's Den progression",null,"gym"],
+ ["kanto:pokemon-mansion","Statue switches and directed floor drops",null,"dungeon"],
+ ["kanto:icefall-cave","Ice puzzles and floor drops",null,"dungeon"],
+ ["kanto:rocket-warehouse","Directional floor puzzle and Sapphire",null,"dungeon"],
+ ["kanto:pokemon-tower","Silph Scope and ghost story gate",null,"dungeon"],
+ ["hoenn:seafloor-cavern","Strength and Rock Smash puzzles",null,"dungeon"],
+ ["hoenn:shoal-cave","Tide-dependent floor access",null,"dungeon"],
+ ["hoenn:dewford-town","Gym darkness and trainer-dependent visibility",null,"gym"],
+ ["johto:ilex-forest","Farfetch'd and noisy sticks",null,"dungeon"],
+ ["johto:goldenrod-radio-tower","Story takeover and floor access",null,"dungeon"],
+ ["johto:azalea-town","Kurt story gate and lower well access",null,"gym"],
+ ["johto:ecruteak-city","Dark gym path and trainer-dependent layout",null,"gym"],
+ ["johto:cianwood-city","Gym and post-gym reward",null,"gym"],
+ ["sinnoh:wayward-cave","Hidden entrance and field-move routes",null,"dungeon"],
+ ["sinnoh:snowpoint-temple","Ice sliding and basement floors",null,"dungeon"],
+ ["sinnoh:snowpoint-city","Gym layout verification",null,"gym"],
+ ["sinnoh:pastoria-city","Gym layout verification",null,"gym"],
+ ["sinnoh:veilstone-city","Galactic locked doors and story access",null,"gym"],
+ ["sinnoh:sunyshore-city","Lighthouse and gym story access",null,"gym"],
+ ["unova:nimbasa-city","Roller coaster gym and Strength gift",null,"gym"],
+ ["unova:driftveil-city","Cold Storage story gate",null,"gym"],
+ ["unova:nacrene-city","Library clue puzzle",null,"gym"],
+ ["unova:castelia-city","Gym and building navigation coverage",null,"gym"],
+ ["unova:striaton-city","Gym and post-gym Cut gift",null,"gym"]
 ];
 const by=new Map(rows.map(([id,mechanism,badge,type])=>[id,{id,mechanism,badge,type:type|| (id==='johto:goldenrod-city'?'dungeon':'gym')}]));
 // Source facts from the existing reviewed area records, not new tile geometry.
@@ -78,7 +101,27 @@ const checkpoints={
  "unova:relic-castle":{"source":"https://pokemmo.shoutwiki.com/wiki/Relic_Castle","steps":["Walk along the outer edges of the sand traps; the source warns that running or crossing the center causes a drop.","Check Dragonspiral Tower story completion for lower-floor access.","The final maze is a separate post-story objective.","Choose only one of the two fossil alternatives on the first floor."],"limit":"Exact trap entry tiles, safe walking routes and current maze gates require verification."},
  "sinnoh:canalave-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Canalave_City","steps":["The gym has four levels of lifts and moving platforms according to the area source.","Check the Mine Badge and field Strength progression after the gym battle."],"limit":"No exact lift sequence or platform geometry verified."},
  "sinnoh:eterna-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Eterna_City","steps":["Locate Cynthia for the source-listed Cut gift.","Check regional Cut access before the Galactic building.","The cycle shop reward follows the rescue story."],"limit":"Exact gym puzzle mechanics and HQ interior path remain unverified."},
- "johto:blackthorn-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Blackthorn_City","steps":["Check completion of the Rocket storyline for gym access.","Defeat Clair, then check the Dragon's Den story requirement for the badge.","Approach Dragon's Den behind the gym with Surf access."],"limit":"Exact gym puzzle and badge handoff need gameplay verification."}
+ "johto:blackthorn-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Blackthorn_City","steps":["Check completion of the Rocket storyline for gym access.","Defeat Clair, then check the Dragon's Den story requirement for the badge.","Approach Dragon's Den behind the gym with Surf access."],"limit":"Exact gym puzzle and badge handoff need gameplay verification."},
+ "kanto:pokemon-mansion":{"source":"https://pokemmo.shoutwiki.com/wiki/Pokémon_Mansion","steps":["Statue switches change door access; check the current configuration before continuing.","The east drop on 3F returns to 2F; the west drop leads to the 1F basement approach.","Locate the Secret Key in the northwest sector of B1F.","The southeast exit on 1F returns to the front; the Secret Key unlocks Cinnabar Gym."],"limit":"Source-listed landmarks and directed drops; exact switch positions and paths remain unverified."},
+ "kanto:icefall-cave":{"source":"https://pokemmo.shoutwiki.com/wiki/Icefall_Cave","steps":["Locate HM Waterfall in the southeast sector of 1F, beyond the ice puzzles.","Treat the Rocket story battle and ice-floor navigation as separate checkpoints."],"limit":"Ice inputs, floor-drop destinations and climb requirements remain unverified."},
+ "kanto:rocket-warehouse":{"source":"https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse","steps":["Locate the path to Scientist Gideon through the directional floor puzzle.","Check the Sapphire reward after the Gideon battle."],"limit":"Exact spinner directions and landing locations are not established."},
+ "kanto:pokemon-tower":{"source":"https://pokemmo.shoutwiki.com/wiki/Pokémon_Tower","steps":["Obtain the Silph Scope before attempting to reveal the disguised ghosts.","A safe healing area is listed on 5F.","The story Marowak is not a catch objective according to the source.","Rescue Mr. Fuji; the Poké Flute reward is tracked separately in Lavender Town."],"limit":"Floor routes and exact story triggers are unverified."},
+ "hoenn:seafloor-cavern":{"source":"https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern","steps":["Check completion of the Mossdeep Space Center story before passing the entrance guard.","Prepare Strength and Rock Smash for the interior puzzles.","Proceed through the reviewed room references toward the deepest room and Archie."],"limit":"Exact boulder pushes, reset behavior and connections between rooms remain unverified."},
+ "hoenn:shoal-cave":{"source":"https://pokemmo.shoutwiki.com/wiki/Shoal_Cave","steps":["At high tide the source lists the entrance and inner room as accessible.","At low tide additional stairs, lower room and Ice Room become accessible.","Check the current in-game tide rather than assuming a real-time schedule.","The Shell Bell exchange is optional: four Shoal Salt plus four Shoal Shell."],"limit":"Separate tide configurations; exact schedule and floor paths are unverified.","unordered":true},
+ "hoenn:dewford-town":{"source":"https://pokemmo.shoutwiki.com/wiki/Dewford_Town","steps":["The source describes the gym as a dark maze that becomes brighter after battles.","Recheck visible paths after defeating a trainer."],"limit":"Initial layout, exact path and visibility changes need in-game verification."},
+ "johto:ilex-forest":{"source":"https://pokemmo.shoutwiki.com/wiki/Ilex_Forest","steps":["Use the stick sounds to change the birds' facing, then approach from behind.","Return both Farfetch'd to the charcoal maker for the source-listed HM Cut reward.","Through passage requires Cut; entry from either end is possible without it according to the source."],"limit":"Exact bird positions, stick routes and reset behavior remain unverified."},
+ "johto:goldenrod-radio-tower":{"source":"https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower","steps":["The source lists the takeover after seven badges; confirm the event is active before planning.","Keep 1F through 5F and the Observation Deck separate."],"limit":"Current takeover trigger, locked doors and floor progression need verification."},
+ "johto:azalea-town":{"source":"https://pokemmo.shoutwiki.com/wiki/Azalea_Town","steps":["Speak to Kurt to open the well story access, then resolve the Rocket event.","Surf and Strength are source-listed for the lower well, not universal requirements for the gym."],"limit":"Exact well and gym puzzle paths are not established."},
+ "johto:ecruteak-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Ecruteak_City","steps":["Check the Burned Tower event before attempting Morty's gym.","The source reports that the dark path changes as trainers are defeated.","HM Surf is a separate Dance Theater reward after the Rocket Grunt."],"limit":"Exact safe path and trainer-triggered changes require verification."},
+ "johto:cianwood-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Cianwood_City","steps":["After defeating Chuck, check his wife for the source-listed HM Fly gift."],"limit":"No current gym mechanism sequence established."},
+ "sinnoh:wayward-cave":{"source":"https://pokemmo.shoutwiki.com/wiki/Wayward_Cave","steps":["Check Cut access for the approach under Cycling Road.","The hidden entrance is west of the visible main entrance.","Rock Smash is listed for the main sector; Strength and bicycle are listed for the hidden basement sector.","Flash is optional for the dark 1F area."],"limit":"Main and hidden sectors are different objectives; exact bicycle turns and boulder paths remain unverified.","unordered":true},
+ "sinnoh:snowpoint-temple":{"source":"https://pokemmo.shoutwiki.com/wiki/Snowpoint_Temple","steps":["Use separate references for 1F and B1F through B5F.","The current area source describes the ruins as explorable but Regigigas as unavailable; do not treat it as a confirmed catch objective."],"limit":"Exact slide and portal inputs remain unverified."},
+ "sinnoh:veilstone-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Veilstone_City","steps":["After the gym, check the story involving Dawn or Lucas and the missing Pokédex.","The Warehouse/HQ sources list Storage Key and Galactic Key for locked doors.","Fly and Dusk Stone are reported in the Warehouse; Master Ball from Cyrus in HQ."],"limit":"Exact key order, gym puzzle and internal door links are unverified."},
+ "sinnoh:sunyshore-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Sunyshore_City","steps":["Check Volkner at Vista Lighthouse before attempting the gym.","Use the elevator and observation deck in the far southeast as location references.","After Volkner's defeat, check Jasmine at the beach for HM Waterfall."],"limit":"Exact gym mechanisms and routes are unverified."},
+ "unova:nimbasa-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Nimbasa_City","steps":["Locate the roller coaster gym separately from the subway and stadiums.","HM Strength is listed from an Ace Trainer in the northwest residential building."],"limit":"Exact coaster boarding order, switches and return paths are unverified."},
+ "unova:driftveil-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Driftveil_City","steps":["Check the Cold Storage storyline before attempting gym access.","HM Fly is a separate source-listed Bianca battle reward."],"limit":"Exact gym lift or floor mechanism is not established."},
+ "unova:nacrene-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Nacrene_City","steps":["Read the library clues in the gym before selecting the next bookshelf.","Treat the museum fossil restoration service separately from the gym puzzle."],"limit":"Exact clue text, bookshelf sequence and trainer prerequisites remain unverified."},
+ "unova:striaton-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Striaton_City","steps":["After gym victory, check Fennel for HM Cut."],"limit":"Exact gym puzzle and starter-specific access remain unverified."}
 };
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reference(areaId,progress={}){
