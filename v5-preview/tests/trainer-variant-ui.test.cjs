@@ -22,4 +22,4 @@ test('duplicate blocked',()=>{const {storage,row}=fixture();assert.throws(()=>ui
 test('empty roster slot rejected',()=>assert.throws(()=>ui.roster({species2:'Audino',level2:'29'})));
 test('exact local removal',()=>{const {storage}=fixture();ui.remove(storage,'A',ui.read(storage,'A')[0]);assert.equal(ui.read(storage,'A').length,0)});
 test('dependency script order',()=>{const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');const a=index.indexOf('src="v5-trainer-variants.js"'),b=index.indexOf('src="v5-trainer-variant-ui.js"'),c=index.indexOf('src="v5-route-library-ui.js"');assert.ok(a>=0&&a<b&&b<c)});
-test('battle preparation panel hook',()=>assert.ok(fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8').includes('+trainerVariantPanel(r,t,starter)+recordedRosterPanel')));
+test('battle preparation panel hook',()=>assert.ok(fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8').includes('+trainerVariantPanel(r,t,starter)+reviewedPrepPanel(r,t,s,m)+recordedRosterPanel')));
