@@ -64,6 +64,35 @@ function routingContext(history,run,route){
  const exitBlock=!leagueReady?'Complete one reviewed consecutive League attempt (or verify the missing roster)':sequences.some(x=>!x.ready)?'Review required story sequence before routing to the exit':null;
  return {run:reviewedRun(history,run),checks:checks(history,run),sequences,leagueReady,exitBlock};
 }
+// Temporary wins determine navigation only. Permanent completion checks stay unchanged.
+function leagueNavigation(attemptHistory,run,route){
+ const L=league(),d=L?.definition(route);if(!d)return null;
+ if(d.status!=='reviewed-roster')return {status:'League roster requires review',targets:[],attemptId:null,wins:0};
+ const a=L.attempts(attemptHistory,run,route).at(-1);
+ if(a?.status==='complete'&&L.completed(attemptHistory,run,route))return null;
+ if(a?.status!=='active')return {status:a?.status==='failed'?'Start a new reviewed League attempt; earlier wins do not carry over':'Start a reviewed League attempt',targets:[],attemptId:a?.id??null,wins:0};
+ const targets=L.nextOpponents(d,a).map(id=>({key:JSON.stringify([route.id,'trainers',id]),name:route.trainers.find(t=>t.id===id).name}));
+ return {status:targets.length?'Choose next eligible League opponent':'Review current League attempt',targets,attemptId:a.id,wins:a.wins.length};
+}
+function leaguePath(nav,route,checks,maps,links,position,access,tools,T,settings={},now=Date.now()){
+ if(!nav)return null;
+ const out={status:nav.status,route:null,target:null,missingMarkers:[],unreachable:[]};
+ if(!nav.targets.length)return out;
+ const start=tools.manualNavigationStatus(position,maps,T);
+ if(!start.current)return {...out,status:'Confirm current position before routing to the next League opponent'};
+ const linked=tools.mappedObjectives([route],maps,checks),targets=[];
+ for(const row of nav.targets){
+  const hits=linked.filter(x=>x.key===row.key&&x.valid&&x.routeAllowed);
+  const hit=hits.length===1?hits[0]:null,m=hit&&maps.find(x=>x.id===hit.mapId),marker=m?.markers[hit?.index];
+  if(!m?.tileGrid||!marker){out.missingMarkers.push(row);continue}
+  try{targets.push({id:row.key,label:row.name,point:{mapId:m.id,...T.cellAt(m.tileGrid,marker)}})}catch{out.missingMarkers.push(row)}
+ }
+ if(!targets.length)return {...out,status:'Next League opponent has no reviewed interaction marker'};
+ const q=T.multiFindBatch(maps.filter(m=>m.tileGrid),links,start.point,targets,access??[],settings.avoid===true,settings.avoidEncounters===true,now);
+ out.unreachable=q.rows.filter(x=>x.steps===null);
+ if(!q.best)return {...out,status:'No reviewed path to an eligible League opponent'};
+ return {...out,target:targets.find(x=>x.id===q.best.id),route:q.best.result,status:'Next eligible League opponent — confirm actual victory before continuing'};
+}
 function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now()){
  const ctx=routingContext(history,run,route),effective=ctx.run,o=C.areaObjectives(effective,route,ctx.checks,tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
  const team=C.reviewedTeam(effective,now),{sequences,leagueReady}=ctx;
@@ -84,5 +113,5 @@ function completionCandidate(history,run,route,collection,dex,tools,C,access,inp
  if(!q.ready)throw Error('Listed run requirements are not all complete');
  return {kind:'area',targetId:route.id,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
 }
-return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion,routingContext};
+return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion,routingContext,leagueNavigation,leaguePath};
 });
