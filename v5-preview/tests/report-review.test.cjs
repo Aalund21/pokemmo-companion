@@ -35,3 +35,16 @@ test('merged report status follows canonical group without exposing another grou
  assert.deepEqual(R.playerStatus(merged,R.init(),'report-1',alice),{groupId:'report-2',status:'received',issue:12});
  assert.throws(()=>R.playerStatus(merged,R.init(),'report-1',{authenticated:true,subject:'c'}));
 });
+
+test('duplicate merges cannot discard an active review or outstanding publication',()=>{
+ const s={...state,receipts:[],groups:state.groups.map(g=>({...g,scope:'same',fingerprints:[],reports:[]}))};
+ let b=R.review(s,R.init(),'report-2',{status:'investigating',note:'Review'},dev,100);
+ assert.throws(()=>R.mergeGroups(s,b,'report-1','report-2',dev),/review history/);
+ b=step(step(R.init(),'investigating'),'confirmed');
+ b=R.reserve(s,b,'report-1',{approved:true,title:'Timer',summary:'Review'},dev);
+ assert.throws(()=>R.mergeGroups(s,b,'report-1','report-2',dev),/publication/);
+ assert.throws(()=>R.mergeGroups(s,b,'report-2','report-1',dev),/publication/);
+ const merged=R.mergeGroups(s,R.init(),'report-1','report-2',dev);
+ assert.equal(merged.state.groups[1].status,'merged');
+ assert.deepEqual(merged.state.groups[0].reporters,['a','b']);
+});
