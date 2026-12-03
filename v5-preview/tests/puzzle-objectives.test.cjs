@@ -136,3 +136,24 @@ test('dependency search is bounded and missing acquisition references stay unres
  const q=P.dependencyReview(origin,names[0],{...ctx,routes:[origin,...dest],hmEntries:names.map((n,i)=>({region:'Hoenn',ability:n,location:dest[i].name}))});
  assert.equal(q.truncated,true);assert.equal(q.reviewedNodes,4);
 });
+
+test('combined prerequisite itinerary sequences acquisitions before dependent travel and evaluates return',()=>{
+ const area=(id,name,connections)=>({id,name,region:'Hoenn',connections});
+ const start=area('s','Start',[{name:'Surf Town',requires:[]},{name:'Dive Town',requires:['Surf']}]),surf=area('a','Surf Town',[{name:'Dive Town',requires:['Surf']}]),dive=area('b','Dive Town',[{name:'Start',requires:['Dive']}]);
+ const ctx={tools:Tools,routes:[start,surf,dive],snapshot:{byRegion:{Hoenn:[]}},hmEntries:[{region:'Hoenn',ability:'Dive',location:'Dive Town'},{region:'Hoenn',ability:'Surf',location:'Surf Town'}]};
+ const q=P.prerequisiteItinerary(start,[{ability:'Dive'},{ability:'Surf'}],ctx);
+ assert.equal(q.status,'conditional-itineraries');assert.equal(q.plans[0].stops.map(s=>s.area.name).join(','),'Surf Town,Dive Town');assert.equal(q.plans[0].hops,3);assert.equal(q.plans[0].conditional,true);assert.equal(q.routable,false);assert.equal(ctx.snapshot.byRegion.Hoenn.length,0);
+ const blocked=P.prerequisiteItinerary(start,[{ability:'Dive'},{ability:'Unknown'}],ctx);assert.equal(blocked.status,'acquisition-unresolved');
+});
+test('co-located prerequisites are grouped; missing return connections stay unresolved',()=>{
+ const start={id:'s',name:'Start',region:'Hoenn',connections:[{name:'Town',requires:[]}]},town={id:'t',name:'Town',region:'Hoenn',connections:[{name:'Start',requires:['Dive']}]};
+ const ctx={tools:Tools,routes:[start,town],snapshot:{byRegion:{Hoenn:[]}},hmEntries:[{region:'Hoenn',ability:'Dive',location:'Town'},{region:'Hoenn',ability:'Surf',location:'Town'}]};
+ const q=P.prerequisiteItinerary(start,[{ability:'Dive'},{ability:'Surf'}],ctx);
+ assert.equal(q.plans[0].stops.length,1);assert.equal(q.plans[0].stops[0].abilities.length,2);assert.equal(q.plans[0].stops[0].requiresActualConfirmation,true);
+ assert.equal(P.prerequisiteItinerary(start,[{ability:'Dive'},{ability:'Surf'}],{...ctx,routes:[start,{...town,connections:[]}]}).status,'no-complete-source-itinerary');
+});
+test('alternative requirement sets are kept separate in itinerary analysis',()=>{
+ const item={...ship.items[0],requires:[],alternativeRequires:[['Dive','Surf'],['Card Key']]},route={...ship,items:[item,...ship.items.slice(1)]};
+ const q=P.plan(route,'item:'+item.id,{},context([]));
+ assert.equal(q.access.itineraries.length,2);assert.equal(q.access.itineraries[0].status,'unresolved');assert.equal(q.access.itineraries[1],null);
+});
