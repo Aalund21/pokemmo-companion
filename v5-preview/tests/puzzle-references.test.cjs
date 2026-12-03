@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert/strict'),P=require('../v5-puzzle-references.js');
+test('official eight bypass rules require the correct regional badge and never promise exact geometry',()=>{
+ const rows=[['kanto:celadon-city','Rainbow'],['kanto:saffron-city','Marsh'],['kanto:fuchsia-city','Soul'],['hoenn:petalburg-city','Balance'],['hoenn:lavaridge-town','Heat'],['hoenn:mossdeep-city','Mind'],['hoenn:sootopolis-city','Rain'],['hoenn:fortree-city','Feather']];
+ for(const [id,badge] of rows){const r=P.reference(id,{region:id.split(':')[0],badges:[badge]});assert.equal(r.bypass.status,'earned');assert.equal(r.bypass.exactPathVerified,false);assert.equal(r.routable,false);assert.equal(P.reference(id,{region:'Sinnoh',badges:[badge]}).bypass.status,'unknown');assert.equal(P.reference(id,{region:id.split(':')[0],badges:[]}).bypass.status,'not-recorded');}
+});
+test('historical community sources are distinct from confirmed paths and visit phases',()=>{
+ for(const id of ['kanto:vermilion-city','unova:mistralton-city','unova:icirrus-city','unova:opelucid-city','johto:mahogany-town','johto:goldenrod-city']){
+ const r=P.reference(id);assert.equal(r.bypass,null);assert.equal(r.solutionVerified,false);assert.equal(r.guides.every(x=>!x.exactSolutionVerified&&x.authority==='community'),true);assert.equal(r.tracking,'manual-only');
+ }
+ assert.equal(P.reference('johto:goldenrod-city').guides.some(g=>g.phase==='revisit'),false);
+});
+test('directory renders sources only for exact known areas and excludes ambiguous duplicate IDs',()=>{
+ assert.equal(P.render('not-a-puzzle'),'');assert.equal(P.reference('unknown'),null);
+ const x={id:'kanto:saffron-city',name:'Saffron City',region:'Kanto'};assert.equal(P.catalog([x,x]).length,0);assert.equal(P.catalog([x]).length,1);
+ const html=P.render(x.id);assert.equal(html.includes('Marsh'),true);assert.equal(html.includes('no player movement detection'),true);assert.equal(html.includes('Official July 29, 2026 update'),true);
+});
