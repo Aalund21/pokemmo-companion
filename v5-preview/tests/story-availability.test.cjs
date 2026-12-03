@@ -41,3 +41,21 @@ test('gym-dependent rewards distinguish prerequisite evidence from actual collec
  assert.equal(A.status([surf,{...facade,at:4000}],run,petalburg,now)[0].state,'order-review');
  assert.equal(A.status([surf],run,petalburg,now)[0].state,'done');
 });
+
+test('direct reviewed milestones unlock rewards without requiring unrelated item collection',()=>{
+ const pet=route('hoenn:petalburg-city',['wally-surf','norman-facade']),elm=route('johto:new-bark-town',['elm-master-ball','elm-ticket']);
+ const form={factId:'hoenn-norman-defeated',at:2000,confirmed:true,evidence:'Reviewed actual gym victory'};
+ const next=A.reviewFact(run,form,now);
+ assert.equal(A.reviewFact(next,form,now),next);
+ assert.throws(()=>A.reviewFact(next,{...form,at:3000},now));
+ for(const patch of [{factId:'unknown'},{confirmed:false},{at:999},{at:now+1}])assert.throws(()=>A.reviewFact(run,{...form,...patch},now));
+ assert.equal(A.status([],next,pet,now)[0].state,'eligible-for-review');
+ assert.equal(A.status([],{...next,id:'other'},pet,now)[0].state,'prerequisite-pending');
+ assert.deepEqual(A.status([],run,elm,now).map(x=>x.state),['prerequisite-pending','prerequisite-pending']);
+ const badges=A.reviewFact(next,{...form,factId:'johto-eight-badges'},now);
+ assert.deepEqual(A.status([],badges,elm,now).map(x=>x.state),['eligible-for-review','prerequisite-pending']);
+ const hall=A.reviewFact(badges,{...form,factId:'johto-hall-of-fame',at:3000},now);
+ assert.deepEqual(A.status([],hall,elm,now).map(x=>x.state),['eligible-for-review','eligible-for-review']);
+ assert.deepEqual(E.routingContext([],hall,elm,now).checks,{});
+ assert.equal(A.status([record(elm.id,'items','elm-ticket',2500)],hall,elm,now)[1].state,'order-review');
+});
