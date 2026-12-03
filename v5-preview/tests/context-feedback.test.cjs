@@ -29,3 +29,12 @@ test('multiline descriptions retain useful details without hidden control charac
  assert.throws(()=>A.create({...base,description:'Bad\u0000entry'},[],now));
  assert.throws(()=>A.context({...base.target,path:[]}));
 });
+
+test('stable feature identifiers are fixed and cannot contain private values',()=>{
+ const target={module:'Workshop',page:'Farming',kind:'control',path:[2,1],feature:'berry-schedule'};
+ assert.deepEqual(A.context(target),target);
+ assert.throws(()=>A.context({...target,feature:'personal-character-name'}));
+ assert.throws(()=>A.context({...target,kind:'page',path:[]}));
+ assert.throws(()=>A.context({...target,feature:'playthrough-clock'}));
+ assert.ok(A.features.every(x=>Object.isFrozen(x)));
+});
