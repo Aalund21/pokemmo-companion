@@ -44,9 +44,9 @@ function seedSupply(target,berries,{plots,prices,sales={},recovery=[],toolCost,s
  const rates=new Map();
  for(const r of recovery||[])if(typeof r.name==='string'&&Number.isSafeInteger(r.crushed)&&r.crushed>0&&Array.isArray(r.seedPerBerry)&&r.seedPerBerry.length===10&&r.seedPerBerry.every(n=>Number.isFinite(n)&&n>=0&&n<=100))rates.set(r.name.toLowerCase(),r);
  const tool=quote(toolCost),rows=[];
- function push(strategy,recipe,need,source,quantity,outputs,sourceCost,sourceHours,sample){
+ function push(strategy,recipe,need,source,quantity,outputs,sourceCost,sourceHours,sample,plantingNeed=Array(10).fill(0),nonSeedCost=sourceCost){
   const deficit=need.map((n,i)=>Math.max(0,n-outputs[i])),excess=need.map((n,i)=>Math.max(0,outputs[i]-n)),buy=cost(deficit);
-  rows.push({strategy,recipe,need,source,quantity,outputs,deficit,excess,sourceCost,buy,total:sourceCost===null||buy===null?null:sourceCost+buy,sourceHours,sample,expected:true});
+  rows.push({strategy,recipe,need,source,quantity,outputs,deficit,excess,sourceCost,plantingNeed,nonSeedCost,buy,total:sourceCost===null||buy===null?null:sourceCost+buy,sourceHours,sample,expected:true});
  }
  for(const recipe of recipes(target)){
   const need=req(recipe,plots);push('buy-seeds',recipe,need,null,0,Array(10).fill(0),0,0,null);
@@ -59,8 +59,8 @@ function seedSupply(target,berries,{plots,prices,sales={},recovery=[],toolCost,s
    if(price!==null)for(const n of counts)push('buy-and-crush',recipe,need,b.name,n,out(n),n*(price+tool),0,r.crushed);
    if(!sourcePlots||!Number.isFinite(b.min)||!Number.isFinite(b.max)||!Number.isFinite(b.hours)||b.min<0||b.max<b.min||b.hours<=0)continue;
    const y=(b.min+b.max)/2;if(y<=0)continue;
-   const best=recipes(b).map(r=>cost(req(r,1))).filter(v=>v!==null).sort((a,b)=>a-b)[0];if(best===undefined)continue;
-   for(const n of new Set([sourcePlots,...counts.map(n=>Math.min(sourcePlots,Math.ceil(n/y)))])){const crushed=Math.floor(n*y);if(crushed>0)push('grow-and-crush',recipe,need,b.name,n,out(crushed),n*best+crushed*tool,n*b.hours,r.crushed)}
+   const best=recipes(b).map(r=>({recipe:r,cost:cost(req(r,1))})).filter(v=>v.cost!==null).sort((a,b)=>a.cost-b.cost)[0];if(best===undefined)continue;
+   for(const n of new Set([sourcePlots,...counts.map(n=>Math.min(sourcePlots,Math.ceil(n/y)))])){const crushed=Math.floor(n*y);if(crushed>0)push('grow-and-crush',recipe,need,b.name,n,out(crushed),n*best.cost+crushed*tool,n*b.hours,r.crushed,req(best.recipe,n),crushed*tool)}
   }
  }
  return rows.sort((a,b)=>Number(a.total===null)-Number(b.total===null)||(a.total??0)-(b.total??0)||a.sourceHours-b.sourceHours||a.quantity-b.quantity);
@@ -174,6 +174,42 @@ function scheduledSeedSupply(target,berries,input,settings,overrides={}){
  output.sort((a,b)=>Number(b.scheduled)-Number(a.scheduled)||(b.scheduledNetPerDay??-Infinity)-(a.scheduledNetPerDay??-Infinity)||a.total-b.total);
  return {rows:output,calls,bounded:true,checked:candidates.length,totalCandidates:result.totalCandidates,horizonEnd:end};
 }
+
+// Repeat a fixed candidate allocation; carry only whole modeled seeds, never real stock.
+// Cash flow counts purchases and tools, not the opportunity value of initial or final stock.
+function recurringSeedSupply(target,berries,input,{cycles=3,stock=Array(10).fill(0),crushTarget=0}={}){
+ if(!Number.isSafeInteger(cycles)||cycles<1||cycles>12||!Array.isArray(stock)||stock.length!==10||stock.some(v=>!Number.isSafeInteger(v)||v<0||v>10000000)||!Number.isSafeInteger(crushTarget)||crushTarget<0)throw Error('Check cycle count, whole starting seeds, and berries reserved for extraction');
+ const result=mixedSeedSupply(target,berries,input),fee=quote(input.fee??0),price=quote(input.sales?.[target.name]),tool=quote(input.toolCost);
+ const yieldMid=Number.isFinite(target.min)&&Number.isFinite(target.max)&&target.min>=0&&target.max>=target.min?Math.floor((target.min+target.max)/2*input.plots):null;
+ if(yieldMid===null||crushTarget>yieldMid)throw Error('Target extraction cannot exceed modeled whole-berry harvest');
+ const matches=(input.recovery||[]).filter(r=>typeof r.name==='string'&&r.name.toLowerCase()===target.name.toLowerCase()&&Number.isSafeInteger(r.crushed)&&r.crushed>0&&Array.isArray(r.seedPerBerry)&&r.seedPerBerry.length===10&&r.seedPerBerry.every(v=>Number.isFinite(v)&&v>=0&&v<=100));
+ if(crushTarget&&(matches.length!==1||tool===null))throw Error('Target extraction requires one personal recovery estimate and a known tool cost');
+ const targetOutputs=crushTarget?matches[0].seedPerBerry.map(v=>Math.floor(v*crushTarget+1e-9)):Array(10).fill(0);
+ const targetCost=crushTarget?crushTarget*tool:0,rev=price===null?null:(yieldMid-crushTarget)*price*(1-fee/100);
+ const rows=[];
+ for(const candidate of result.rows){
+  let inv=stock.slice(),cash=0,cashKnown=true,used=0,firstPurchase=null,history=[],allBought=Array(10).fill(0);
+  // Seed crops require planting inputs before any source crop output becomes available.
+  const sourceNeed=Array.from({length:10},(_,i)=>candidate.parts.reduce((n,p)=>n+p.plantingNeed[i],0));
+  const fixed=candidate.parts.reduce((n,p)=>n+p.nonSeedCost,0)+targetCost;
+  for(let k=0;k<cycles;k++){
+   let before=inv.slice(),bought=Array(10).fill(0),cost=fixed,known=true;
+   function consume(need){for(let i=0;i<10;i++){const n=Math.max(0,need[i]-inv[i]);if(n){const p=quote(input.prices[i]);if(p===null)known=false;else cost+=n*p;bought[i]+=n;}inv[i]=Math.max(0,inv[i]-need[i]);}}
+   consume(sourceNeed);
+   for(let i=0;i<10;i++)inv[i]+=candidate.outputs[i];
+   consume(candidate.need);
+   for(let i=0;i<10;i++){inv[i]+=targetOutputs[i];allBought[i]+=bought[i];}
+   const cycleCash=known?cost:null;cashKnown=cashKnown&&known;if(known)cash+=cost;
+   if(k===0)firstPurchase=bought.reduce((n,v)=>n+v,0);
+   used+=bought.reduce((n,v)=>n+v,0);
+   history.push({cycle:k+1,before,bought,after:inv.slice(),cash:cycleCash,harvest:yieldMid,crushed:crushTarget,sold:yieldMid-crushTarget,revenue:rev});
+  }
+  const totalCash=cashKnown?cash:null,totalRevenue=rev===null?null:rev*cycles,net=totalCash===null||totalRevenue===null?null:totalRevenue-totalCash,elapsedHours=candidate.elapsedHours===null?null:candidate.elapsedHours*cycles;
+  rows.push({...candidate,cycles,history,startingStock:stock.slice(),endingStock:inv.slice(),allBought,totalCash,totalRevenue,netCash:net,elapsedHours,netCashPerDay:net===null||!elapsedHours?null:net*24/elapsedHours,firstPurchase,lastPurchase:history.at(-1).bought.reduce((n,v)=>n+v,0),totalPurchased:used});
+ }
+ rows.sort((a,b)=>Number(a.totalCash===null)-Number(b.totalCash===null)||(a.totalCash??0)-(b.totalCash??0)||a.elapsedHours-b.elapsedHours);
+ return {rows:rows.slice(0,20),checked:rows.length,bounded:true,cycles,targetYield:yieldMid,targetCrushed:crushTarget,targetSample:crushTarget?matches[0].crushed:null};
+}
 function berryAudit(berries,items){
  if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
  const norm=x=>String(x??'').trim().toLowerCase().replace(/ berry$/,'');
@@ -195,6 +231,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
+return {recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
