@@ -58,6 +58,7 @@ function encounterPanel(){
  if(!active&&available.length&&sp().length)body+=form('start',select('sightingId','Reviewed tile sighting',available.map(r=>[r.id,r.label+' · '+r.area]),available[0].id)+select('speciesId','Exact encountered species',[['','Choose species'],...sp().map(x=>[String(x.id),x.name])],'')+number('level','Observed level (optional)')+at()+note()+check('confirmed','I entered this specific encounter')+check('alphaTargetConfirmed','If this is an Alpha sighting, I verified the actual Alpha itself (not an accompanying swarm Pokémon)'),'Start reviewed encounter');
  if(active){
   body+='<h3>'+esc(speciesName(active.speciesId))+' — battle review</h3><p>'+active.moves.length+' distinct observed moves; not a complete moveset.</p>';
+  const window=B.encounterWindow(d.reports.find(r=>r.id===active.sightingId),active);if(window?.afterWindow)body+='<p><b>Sighting window ended.</b> Record the actual outcome of this existing battle. This does not reopen the hunt or award leaderboard credit.</p>';
   if(moves().length)body+=form('move',select('moveId','Exact observed opponent move',[['','Choose move'],...moves().map(m=>[String(m.id),m.name])],'')+at()+note()+check('actorConfirmed','This move was used by this exact opponent')+check('confirmed','Confirmed actual move'),'Record move');
   if(active.alphaTarget===true)body+=alphaBattlePanel(active)+form('alpha-line',field('line','Exact visible timestamped Battle line','','text','maxlength="700" autocomplete="off" required')+field('character','Your character name (only needed for defeat line)','','text','maxlength="100" autocomplete="off"')+at('at','Reviewed actual date and time, including seconds')+check('confirmed','I verified this line belongs to this encounter and the displayed time matches my reviewed local date/time'),'Apply reviewed Alpha battle message')+'<small>Recognizes exact opponent moves, stat changes, wild might, explicitly attributed break-free messages and matching player defeat. The pasted line and character name are not saved.</small>';
   const hints=(V().drafts.appliedLogTrackerEventsV5||[]).map(e=>B.catchCandidate(e,active)).filter(Boolean);
@@ -66,6 +67,7 @@ function encounterPanel(){
  }
  for(const x of d.encounters.filter(x=>x.status==='ended').slice(-10).reverse()){
   const missing=B.missing(x);body+='<h3>'+esc(speciesName(x.speciesId)+' · '+x.outcome)+'</h3><p>'+esc(missing.length?'Missing: '+missing.join(', '):'All requested individual fields reviewed')+'</p>';
+  const window=B.encounterWindow(d.reports.find(r=>r.id===x.sightingId),x);if(window?.state==='finished-after-sighting-end')body+='<p>Battle ended after the recorded sighting window. Saved as personal history; competitive eligibility requires separate review.</p>';
   if(x.outcome==='caught')body+='<p><b>Leaderboard: not verified.</b> Competitive credit requires independently reviewed screenshot or official export evidence of the same individual, original capture, exact sighting location and time, and competition window. Screenshot/export submission and trusted review service are not enabled.</p>';
   if(!missing.length)continue;
   let fields='<input type="hidden" name="encounterId" value="'+esc(x.id)+'">';
@@ -90,14 +92,14 @@ function alphaCapturePanel(r){
 function personalStatus(r){
  const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);
  if(!q)return '';
- const labels={'retry-available':'Retry available if the Alpha is still present','retry-cooldown':'Flee cooldown — wait before retrying','retry-check':'Check Alpha availability after fainting it',remaining:'Available — remaining opportunities confirmed',completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
+ const labels={'in-battle-after-end':'Sighting ended — finish reviewing your existing battle','retry-available':'Retry available if the Alpha is still present','retry-cooldown':'Flee cooldown — wait before retrying','retry-check':'Check Alpha availability after fainting it',remaining:'Available — remaining opportunities confirmed',completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
  return '<small style="font-weight:600;'+(q.waitForNext?'color:var(--good,#5ed995)':'')+'">'+esc(labels[q.state]||q.state)+(q.state==='retry-cooldown'&&q.retryAt?' · retry after '+esc(timeText(q.retryAt)):'')+'</small>';
 }
 function personalPanel(r){
  const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);if(!q)return '';
  return '<div class="card">'+personalStatus(r)+'<p>'+q.attempts+' personal encounters · '+q.catches+' recorded catches (unranked)</p>'+(q.completedAt?'<p>Completion reviewed '+esc(timeText(q.completedAt))+'</p>':'')+
  '<p>Only mark completed after all of your opportunities for this specific sighting are exhausted. One catch does not necessarily finish a swarm. This does not end the community hunt or grant leaderboard credit.</p>'+
- (q.state==='in-battle'?'':form('personal-hunt','<input type="hidden" name="sightingId" value="'+esc(r.id)+'">'+select('result','Your remaining opportunities',[['exhausted','All used — wait for next hunt'],['remaining','Still have opportunities']],'')+at()+check('confirmed','I confirmed my own remaining encounters for this exact sighting'),'Save personal hunt status'))+'</div>';
+ (['in-battle','in-battle-after-end'].includes(q.state)?'':form('personal-hunt','<input type="hidden" name="sightingId" value="'+esc(r.id)+'">'+select('result','Your remaining opportunities',[['exhausted','All used — wait for next hunt'],['remaining','Still have opportunities']],'')+at()+check('confirmed','I confirmed my own remaining encounters for this exact sighting'),'Save personal hunt status'))+'</div>';
 }
 function huntDetail(r,status){
  const encounters=store().encounters.filter(x=>x.sightingId===r.id),observed=encounters.flatMap(x=>x.moves||[]),moveIds=[...new Set(observed.map(x=>x.id))],speciesIds=[...new Set(encounters.map(x=>x.speciesId))],levels=[...new Set(encounters.map(x=>x.level).filter(Number.isInteger))];
