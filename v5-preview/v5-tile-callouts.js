@@ -127,6 +127,30 @@ function localStatus(r,result,now=Date.now()){
  if(r.endedAt||r.expiresAt!==null&&r.expiresAt<=now)throw Error('Ended or expired sighting requires a new report');
  return {...r,localCheckedAt:now,localResult:result,endedAt:result==='absent'?now:null};
 }
+// A repeated local observation is not a new spawn. Never infer a reset
+// from a time gap, a channel change, or matching species alone.
+function localIdentity(r){
+ const t=r?.tile;if(!t||r.scope!=='private-local'||!valid(r.label,100))return null;
+ return JSON.stringify([r.kind,r.region,r.area,t.mapId,t.revision,t.floor,t.col,t.row,r.channel,r.label.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')]);
+}
+function localMatches(rows,candidate){
+ const key=localIdentity(candidate);
+ return key===null?[]:rows.filter(r=>localIdentity(r)===key&&r.observedAt<=candidate.observedAt);
+}
+function saveLocalSighting(rows,candidate,input,now=Date.now()){
+ if(!Array.isArray(rows)||!id(candidate?.id)||localIdentity(candidate)===null||input?.confirmed!==true||!['same','new'].includes(input.occurrence))throw Error('Confirm whether this is the same hunt or a genuinely new occurrence');
+ clock(candidate.observedAt,now);
+ const matches=localMatches(rows,candidate);
+ if(input.occurrence==='same'){
+  const hits=matches.filter(r=>r.id===input.previousId),r=hits[0];
+  if(hits.length!==1||r.endedAt||r.expiresAt!=null&&candidate.observedAt>=r.expiresAt)throw Error('Choose the same open hunt with matching tile, grid, species and channel');
+  if(candidate.observedAt<(r.localCheckedAt??r.observedAt))throw Error('Observation predates the latest check');
+  return {rows:rows.map(x=>x===r?localStatus(r,'present',candidate.observedAt):x),sightingId:r.id,reused:true};
+ }
+ if(rows.some(r=>r.id===candidate.id)||rows.length>=500)throw Error('Duplicate sighting ID or local report limit');
+ if(matches.some(r=>!r.endedAt&&(r.expiresAt==null||r.expiresAt>candidate.observedAt)))throw Error('An open matching hunt already exists. Recheck it or review its end before recording a new occurrence');
+ return {rows:[...rows,candidate],sightingId:candidate.id,reused:false};
+}
 function localSlots(rows,now=Date.now()){
  const current=new Map();
  for(const x of rotationRows(rows,now)){
@@ -145,5 +169,5 @@ function chatText(r,now=Date.now()){
  // Private crop coordinates are not globally comparable. Use human-readable area/floor.
  return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.localCheckedAt??r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
 }
-return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots,localStatus,localSlots};
+return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots,localStatus,localSlots,localMatches,saveLocalSighting};
 });
