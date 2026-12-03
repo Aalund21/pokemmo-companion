@@ -55,6 +55,20 @@ function fromRecording(input,rows){
  if(team.some(x=>!x))throw Error("Incomplete roster");
  return observation({...input,team,complete:true,evidence:input.evidence});
 }
-return {context,observation,resolve,key,fromRecording};
+/* Explicit preparation input: never substitutes an observed team into the source reference. */
+function preparation(query,records,trainer,region,currentVersion,currentStarter){
+ const c=context(query);
+ if(!trainer||c.trainerId!==trainer.id||c.region!==region)return {status:"trainer-changed",battle:null};
+ if(!nonempty(currentVersion)||c.gameVersion!==currentVersion)return {status:"version-mismatch",battle:null};
+ if(!["initial","trainer-rematch"].includes(c.kind)||c.kind==="trainer-rematch"&&trainer.rematchListed!==true)return {status:"unsupported-stage",battle:null};
+ if(trainer.stageUnresolved===true)return {status:"source-stage-unresolved",battle:null};
+ const variants=trainer.teamVariants||[];
+ if(variants.length&&(!currentStarter||c.starter!==currentStarter||!variants.some(x=>x.starter===currentStarter)))return {status:"starter-mismatch",battle:null};
+ const z=resolve(c,records);
+ if(z.status!=="observed-match")return {...z,battle:null};
+ // Construct only the reviewed species and levels. No inherited moves, stats, abilities or reward.
+ return {...z,battle:{id:trainer.id,name:trainer.name,team:z.team.map(x=>({...x})),teamVariants:[],listedReward:null,battleStage:"Reviewed "+c.kind,battleStageId:"observed:"+c.kind},context:c};
+}
+return {context,observation,resolve,key,fromRecording,preparation};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TrainerVariants;
