@@ -21,7 +21,30 @@ function timingPanel(){
  body+=rows.length?rows.slice().sort((a,b)=>b.finishedAt-a.finishedAt).map(x=>'<div class="vrow"><div><b>'+esc(x.region+' · '+x.goal+' · '+x.runName)+'</b><small>'+esc(timeText(x.startedAt)+' → '+timeText(x.finishedAt))+'</small><small>'+esc(x.rules.mode+' · '+x.evidence+' · Self-reported')+'</small></div><span>'+esc(x.clock==='login-sessions-v1'?T.elapsed(x.elapsedMs)+' · '+x.sessionCount+' sessions':'Legacy wall-clock time — not comparable')+'</span></div>').join(''):'<p>No saved completion times.</p>';
  return details('Character sessions and playthrough completion history',body,'v5playthrough-timing');
 }
+// Compact readout stays visible at the top of gameplay reference pages.
+function timerStrip(){
+ const run=active();if(!run)return '';
+ try{
+ const now=Date.now(),snap=T.clock(sessions(),run.startedAt,now),running=snap.status==='provisional';
+ const status=running?'Running estimate — confirm logout':'Paused — no open session';
+ return '<div class="card" data-playthrough-clock-strip><div class="spread"><div><small>'+esc(run.name)+' · '+esc(run.rules.mode)+'</small><div style="font-size:1.65rem;font-variant-numeric:tabular-nums;font-weight:700" data-playthrough-clock="'+snap.confirmedMs+'" data-open-at="'+(snap.openAt??'')+'">'+esc(T.elapsed(snap.estimatedMs))+'</div></div>'+pill(status,running?'waiting':'neutral')+'</div><small>Confirmed: '+esc(T.elapsed(snap.confirmedMs))+' · Offline gaps excluded'+(running?' · Open session time provisional':'')+'</small><div>'+btn('go','Session controls & completion history','Adventure|Playthrough')+'</div></div>';
+ }catch(err){return card('Playthrough timer','<p>'+esc(err.message)+'</p>')}
+}
 const previous=renderers.Playthrough;
-if(typeof previous==='function')renderers.Playthrough=()=>previous()+timingPanel();
+if(typeof previous==='function')renderers.Playthrough=()=>timerStrip()+previous()+timingPanel();
+for(const name of ['Map atlas','Map','Area reference','Routes','Overview']){
+ const renderPage=renderers[name];if(typeof renderPage==='function')renderers[name]=()=>timerStrip()+renderPage();
+}
+// One foreground display update, no re-render, storage writes, game access or network.
+function tick(){
+ const nodes=document.querySelectorAll('[data-playthrough-clock]');
+ if(!nodes.length||document.hidden)return;
+ const now=Date.now();
+ for(const node of nodes){const snap={confirmedMs:Number(node.dataset.playthroughClock),openAt:node.dataset.openAt===''?null:Number(node.dataset.openAt)};
+ try{node.textContent=T.elapsed(T.clockValue(snap,now))}catch{node.textContent='Timing needs review'}
+ }
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',tick);
 document.addEventListener('submit',e=>{const action=e.target.dataset.playthroughTiming;if(!action)return;e.preventDefault();try{const input=formData(e.target),now=Date.now();if(action==='login'||action==='logout'){V().drafts.playthroughSessionsV5=T[action](sessions(),input,now)}else if(action==='record'){const old=history(),next=T.record(old,active(),input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughTimingV5=next}else throw Error('Unknown timing action');save();rerender()}catch(err){alert(err.message)}});
 })();
