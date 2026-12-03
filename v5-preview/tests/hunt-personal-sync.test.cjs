@@ -25,7 +25,7 @@ test('canonical links fail closed on mismatched scope, location, profile, window
  assert.equal(project(hunt,receipts,[completion],[battle,{...battle,sightingId:b.id,startedAt:7000,endedAt:8000}]).state,'identity-review');
 });
 test('notification candidates require opt-in, current confirmed hunt, verified access and uncompleted character',()=>{
- const p={enabled:true,kinds:['Swarm']},access={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now-1000};
+ const p={enabled:true,kinds:['Swarm']},access={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,scope:hunt.scope,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now-1000};
  const available=project(hunt,receipts,[],[]);
  const candidate=(h=hunt,q=available,a=access,prefs=p,seen=[])=>S.notificationCandidate(profile,h,q,a,prefs,seen,now);
  const first=candidate();assert.equal(first.huntId,hunt.id);
@@ -57,7 +57,7 @@ test('reviewed closure excludes late reports and late battle starts but preserve
 
 test('notifications reject obsolete character progress, personal projections, access and destination revisions',()=>{
  const p={enabled:true,kinds:['Swarm']},q=project(hunt,receipts,[],[]);
- const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
+ const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,scope:hunt.scope,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
  const n=(h=hunt,personal=q,access=a,who=profile)=>S.notificationCandidate(who,h,personal,access,p,[],now);
  assert.ok(n());
  for(const patch of [{progressRevision:'old'},{scopeVersion:'old'},{checkedAt:now-1001},{checkedAt:now+1},{location:{...location,col:8}},{location:{...location,revision:'old'}}])assert.equal(n(hunt,q,{...a,...patch}),null);
@@ -68,8 +68,8 @@ test('notifications reject obsolete character progress, personal projections, ac
 });
 test('optional verified routes fit the remaining hunt window, match access and retain alternatives',()=>{
  const q=project(hunt,receipts,[],[]);
- const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
- const r={routeId:'walk',profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,destination:location,reviewStatus:'accepted',pathVerified:true,accessible:true,checkedAt:now,travelSeconds:20};
+ const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,scope:hunt.scope,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
+ const r={routeId:'walk',profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,scope:hunt.scope,destination:location,reviewStatus:'accepted',pathVerified:true,accessible:true,checkedAt:now,travelSeconds:20};
  const routes=(rr,h=hunt,personal=q,access=a)=>S.routeCandidates(profile,h,personal,access,rr,now);
  const result=routes([r,{...r,routeId:'fly',travelSeconds:10},{...r,routeId:'slow',travelSeconds:40}]);
  assert.equal(result.length,2);assert.equal(result[0].routeId,'fly');assert.equal(result[0].remainingSeconds,90);assert.equal(result[0].guaranteed,false);
@@ -78,4 +78,13 @@ test('optional verified routes fit the remaining hunt window, match access and r
  assert.equal(routes([r],{...hunt,endedAt:now-1,endVerified:true}).length,0);
  assert.equal(routes([r],hunt,project()).length,0);
  assert.equal(routes([r],hunt,q,{...a,opportunityAvailable:false}).length,0);
+});
+
+test('scope changes with the same version still invalidate cached access and personal state',()=>{
+ const q=project(hunt,receipts,[],[]);
+ const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,scope:hunt.scope,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
+ const p={enabled:true,kinds:['Swarm']},changed={...hunt,scope:'channel-specific'};
+ assert.equal(S.notificationCandidate(profile,changed,q,a,p,[],now),null);
+ assert.equal(S.notificationCandidate(profile,changed,project(changed,receipts,[],[]),a,p,[],now),null);
+ assert.ok(S.notificationCandidate(profile,changed,project(changed,receipts,[],[]),{...a,scope:changed.scope},p,[],now));
 });
