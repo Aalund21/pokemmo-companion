@@ -19,7 +19,11 @@ function evaluate(event,entry,sighting,encounter,proof,now=Date.now()){
  need(sighting?.firstSeenAt!=null&&int(sighting.firstSeenAt,1,now)&&int(sighting?.activeUntil,sighting.firstSeenAt+1,Number.MAX_SAFE_INTEGER)&&sighting.windowVerified===true,'Verified sighting window required; unknown expiry is not proof');
  need(encounter?.status==='ended'&&encounter.outcome==='caught'&&encounter.id===proof?.encounterId&&encounter.sightingId===sighting?.id&&encounter.speciesId===proof?.speciesId&&encounter.member===proof?.member,'Link actual catch to the same encounter and member');
  const caught=proof?.caughtAt,start=encounter?.startedAt;
- need(int(caught,1,now)&&int(start,1,caught)&&encounter?.endedAt===caught&&start>=sighting?.firstSeenAt&&caught<sighting?.activeUntil,'Catch must occur during verified sighting window');
+ // A verified earlier closure takes precedence over an estimated end.
+ const ended=sighting?.endedAt,closureValid=ended==null||sighting?.endVerified===true&&int(ended,sighting.firstSeenAt+1,now);
+ const deadline=ended==null?sighting?.activeUntil:Math.min(sighting?.activeUntil,ended);
+ need(closureValid,'Earlier sighting closure requires independent review');
+ need(int(caught,1,now)&&int(start,1,caught)&&encounter?.endedAt===caught&&start>=sighting?.firstSeenAt&&caught<deadline,'Catch must occur during verified sighting window');
  need(int(event?.start,1,now)&&int(entry?.joinedAt,1,now)&&caught>=Math.max(event?.start,entry?.joinedAt)&& (event?.end===null||int(event?.end,event.start+1,Number.MAX_SAFE_INTEGER)&&caught<event.end),'Catch outside registered leaderboard window');
  const shared=sighting?.scope==='shared'&&sighting.scopeVerified===true&&token(sighting.scopeVersion);
  const reference=shared?{...sighting.location,channel:encounter?.location?.channel}:sighting?.location;
