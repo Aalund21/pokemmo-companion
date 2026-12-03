@@ -66,7 +66,33 @@ function openSync(file,{clock=Date.now,maxAccounts=100,maxDevices=10,tokenLifeti
  function setReminderDispatch(token,enabled,confirmed){return tx(()=>{const d=auth(token);if(typeof enabled!=='boolean'||confirmed!==true)fail('INVALID','Confirm device reminder preference');db.prepare('INSERT INTO reminder_dispatch_settings(device_id,enabled) VALUES(?,?) ON CONFLICT(device_id) DO UPDATE SET enabled=excluded.enabled').run(d.id,enabled?1:0);if(!enabled)db.prepare("UPDATE reminder_dispatch SET lease=NULL,lease_until=NULL WHERE device_id=? AND state='pending'").run(d.id);return {enabled}})}
  function dispatchPreference(token){return tx(()=>{const d=auth(token);return {enabled:db.prepare('SELECT enabled FROM reminder_dispatch_settings WHERE device_id=?').get(d.id)?.enabled===1}})}
  function currentDispatch(deviceId,key,version,t){const d=db.prepare('SELECT d.id,d.account_id,d.expires_at,s.enabled FROM devices d JOIN reminder_dispatch_settings s ON s.device_id=d.id WHERE d.id=?').get(deviceId);if(!d||d.enabled!==1||d.expires_at<=t)return null;const sched=db.prepare('SELECT version,rows FROM reminder_schedules WHERE account_id=?').get(d.account_id);if(!sched||sched.version!==version)return null;const row=Reminders.due(JSON.parse(sched.rows),t).find(x=>x.key===key);if(!row||db.prepare('SELECT 1 FROM reminder_receipts WHERE account_id=? AND device_id=? AND event_key=? AND expires_at>?').get(d.account_id,d.id,key,t))return null;return row}
- function claimReminderDispatch(limit=20){return tx(()=>{if(!Number.isInteger(limit)||limit<1||limit>100)fail('INVALID','Invalid dispatch limit');const t=now(),jobs=[];db.prepare('DELETE FROM reminder_dispatch WHERE expires_at<=?').run(t);const devices=db.prepare('SELECT d.id,d.account_id,r.version,r.rows FROM devices d JOIN reminder_dispatch_settings s ON s.device_id=d.id JOIN reminder_schedules r ON r.account_id=d.account_id WHERE s.enabled=1 AND d.expires_at>? ORDER BY d.id').all(t);for(const d of devices){for(const row of Reminders.due(JSON.parse(d.rows),t)){if(jobs.length>=limit)return jobs;if(!currentDispatch(d.id,row.key,d.version,t))continue;const prior=db.prepare('SELECT * FROM reminder_dispatch WHERE device_id=? AND event_key=?').get(d.id,row.key);if(prior&&(prior.state!=='pending'||prior.attempts>=3||prior.next_at>t||prior.lease_until>t))continue;if(!prior&&db.prepare('SELECT count(*) AS n FROM reminder_dispatch WHERE device_id=?').get(d.id).n>=1000)continue;const lease=opaque(),leaseUntil=Math.min(t+60000,row.expiresAt),attempts=(prior?.attempts??0)+1;db.prepare("INSERT INTO reminder_dispatch(device_id,event_key,schedule_version,attempts,next_at,lease,lease_until,expires_at,state) VALUES(?,?,?,?,?,?,?,?,'pending') ON CONFLICT(device_id,event_key) DO UPDATE SET schedule_version=excluded.schedule_version,attempts=excluded.attempts,next_at=excluded.next_at,lease=excluded.lease,lease_until=excluded.lease_until,expires_at=excluded.expires_at").run(d.id,row.key,d.version,attempts,t,lease,leaseUntil,row.expiresAt);jobs.push({deviceId:d.id,key:row.key,category:row.category,version:d.version,lease,expiresAt:row.expiresAt,attempt:attempts})}}return jobs})}
+ function claimReminderDispatch(limit=20){return tx(()=>{
+  if(!Number.isInteger(limit)||limit<1||limit>100)fail('INVALID','Invalid dispatch limit');
+  const t=now(),jobs=[];
+  db.prepare('DELETE FROM reminder_dispatch WHERE expires_at<=?').run(t);
+  const devices=db.prepare('SELECT d.id,d.account_id,r.version,r.rows FROM devices d JOIN reminder_dispatch_settings s ON s.device_id=d.id JOIN reminder_schedules r ON r.account_id=d.account_id WHERE s.enabled=1 AND d.expires_at>? ORDER BY d.id').all(t);
+  for(const d of devices){
+   if(jobs.length>=limit)return jobs;
+   // BEGIN IMMEDIATE protects the joined device, schedule and receipt state for this claim transaction.
+   // The worker must still independently recheck each lease against currentDispatch before sending.
+   const due=Reminders.due(JSON.parse(d.rows),t);if(!due.length)continue;
+   const seen=new Set(db.prepare('SELECT event_key FROM reminder_receipts WHERE account_id=? AND device_id=? AND expires_at>?').all(d.account_id,d.id,t).map(x=>x.event_key));
+   let dispatchCount=null;
+   for(const row of due){
+    if(jobs.length>=limit)return jobs;if(seen.has(row.key))continue;
+    const prior=db.prepare('SELECT * FROM reminder_dispatch WHERE device_id=? AND event_key=?').get(d.id,row.key);
+    if(prior&&(prior.state!=='pending'||prior.attempts>=3||prior.next_at>t||prior.lease_until>t))continue;
+    if(!prior){
+     if(dispatchCount===null)dispatchCount=db.prepare('SELECT count(*) AS n FROM reminder_dispatch WHERE device_id=?').get(d.id).n;
+     if(dispatchCount>=1000)continue;
+    }
+    const lease=opaque(),leaseUntil=Math.min(t+60000,row.expiresAt),attempts=(prior?.attempts??0)+1;
+    db.prepare("INSERT INTO reminder_dispatch(device_id,event_key,schedule_version,attempts,next_at,lease,lease_until,expires_at,state) VALUES(?,?,?,?,?,?,?,?,'pending') ON CONFLICT(device_id,event_key) DO UPDATE SET schedule_version=excluded.schedule_version,attempts=excluded.attempts,next_at=excluded.next_at,lease=excluded.lease,lease_until=excluded.lease_until,expires_at=excluded.expires_at").run(d.id,row.key,d.version,attempts,t,lease,leaseUntil,row.expiresAt);
+    if(!prior)dispatchCount++;
+    jobs.push({deviceId:d.id,key:row.key,category:row.category,version:d.version,lease,expiresAt:row.expiresAt,attempt:attempts});
+   }
+  }return jobs;
+ })}
  function validClaim(job,t){if(!job||typeof job.deviceId!=='string'||!Reminders.keyOk(job.key)||typeof job.lease!=='string')return null;const r=db.prepare('SELECT * FROM reminder_dispatch WHERE device_id=? AND event_key=?').get(job.deviceId,job.key);return r&&r.state==='pending'&&r.lease===job.lease&&r.lease_until>t&&r.schedule_version===job.version?r:null}
  function recheckReminderDispatch(job){return tx(()=>{const t=now(),r=validClaim(job,t);return !!(r&&currentDispatch(job.deviceId,job.key,job.version,t))})}
  function finishReminderDispatch(job,outcome){return tx(()=>{const t=now(),r=validClaim(job,t);if(!r)fail('CONFLICT','Dispatch claim expired or changed');if(!['accepted','transient','permanent'].includes(outcome))fail('INVALID','Invalid provider outcome');const next=t+Math.pow(2,r.attempts-1)*60000,state=outcome==='accepted'?'accepted':outcome==='permanent'||r.attempts>=3||next>=r.expires_at?'failed':'pending';db.prepare('UPDATE reminder_dispatch SET state=?,next_at=?,lease=NULL,lease_until=NULL WHERE device_id=? AND event_key=?').run(state,next,job.deviceId,job.key);return {state,attempts:r.attempts}})}
