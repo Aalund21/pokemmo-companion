@@ -46,3 +46,17 @@ test('confirmed character sessions survive multiple logins without counting gaps
  assert.throws(()=>T.record([],run,{...input,finishedAt:start+3*h},now,log),/login sessions/);
  assert.throws(()=>T.sessionTime([{loginAt:start,logoutAt:start+2*h},{loginAt:start+h,logoutAt:now}],start,now,now),/overlap/);
 });
+
+test('reviewed chat activity never invents session boundaries',()=>{
+ const input={at:start,confirmed:true,evidence:'Synthetic reviewed observation'};
+ const activity=T.reviewLogObservation([],{...input,kind:'activity'},now);
+ assert.equal(activity.status,'activity-only');assert.equal(activity.sessions.length,0);
+ assert.throws(()=>T.reviewLogObservation([],{...input,kind:'login'},now),/explicit/);
+ const login=T.reviewLogObservation([],{...input,kind:'login',explicitBoundary:true},now);
+ assert.equal(login.sessions[0].loginAt,start);
+ const chat=T.reviewLogObservation(login.sessions,{...input,kind:'activity',at:start+3600000},now);
+ assert.equal(chat.sessions,login.sessions);assert.equal(chat.sessions[0].logoutAt,null);
+ const logout=T.reviewLogObservation(chat.sessions,{...input,kind:'logout',explicitBoundary:true,at:start+2*3600000},now);
+ assert.equal(logout.sessions[0].logoutAt,start+2*3600000);
+ assert.equal(T.sessionTime(logout.sessions,start,now,now).elapsedMs,2*3600000);
+});
