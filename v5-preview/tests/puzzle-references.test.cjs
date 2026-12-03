@@ -61,3 +61,15 @@ test('tides and alternative entrances are separate conditions, not a guessed mov
  for(const id of ['sinnoh:snowpoint-city','sinnoh:pastoria-city','unova:castelia-city'])assert.equal(P.reference(id).checkpoint,null);
  assert.equal(P.reference('unova:nacrene-city').checkpoint.steps.some(s=>s.includes('library clues')),true);
 });
+
+test('badge bypass checks use the correct region and named gym index, never infer a recorded badge from another region',()=>{
+ const rd={Kanto:{gyms:['Brock — Pewter','Misty — Cerulean','Lt. Surge — Vermilion','Erika — Celadon','Koga — Fuchsia','Sabrina — Saffron']},Hoenn:{gyms:['Roxanne — Rustboro','Brawly — Dewford','Wattson — Mauville','Flannery — Lavaridge','Norman — Petalburg','Winona — Fortree','Tate & Liza — Mossdeep','Juan — Sootopolis']}};
+ const id='kanto:saffron-city',p=P.profileProgress(id,{'Kanto:gym5':true},rd);
+ assert.equal(P.reference(id,p).bypass.status,'earned');
+ assert.equal(P.reference(id,P.profileProgress(id,{'Hoenn:gym5':true},rd)).bypass.status,'unknown');
+ assert.equal(P.reference(id,P.profileProgress(id,{'Kanto:gym5':false},rd)).bypass.status,'not-recorded');
+ assert.equal(P.reference(id,P.profileProgress(id,{'Kanto:gym5':true},{Kanto:{gyms:['','','','','','Different leader']}})).bypass.status,'unknown');
+ assert.equal(P.render(id,p).includes('Badge recorded on this character'),true);
+ assert.equal(P.reference(id,p).routable,false);
+ for(const [i,area] of [[3,'lavaridge-town'],[4,'petalburg-city'],[5,'fortree-city'],[6,'mossdeep-city'],[7,'sootopolis-city']])assert.equal(P.reference('hoenn:'+area,P.profileProgress('hoenn:'+area,{['Hoenn:gym'+i]:true},rd)).bypass.status,'earned');
+});
