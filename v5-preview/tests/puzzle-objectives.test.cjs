@@ -20,3 +20,29 @@ test('choices remain alternative and connections do not become verified exits',(
  assert.equal(P.plan(ship,'item:unknown'),null);
  assert.equal(P.choices({...ship,items:[ship.items[0],ship.items[0]]}).some(x=>x.id==='item:'+ship.items[0].id),false);
 });
+
+test('recorded key acquisitions annotate exact checkpoints without inferring room access or removing movement',()=>{
+ const k=id=>JSON.stringify([ship.id,'items',id]);
+ const checks={[k('b1f-locked-rooms-room-1-key-2')]:true,[k('b1f-locked-rooms-room-4-key-4')]:true};
+ const q=P.plan(ship,'item:b1f-locked-rooms-scanner-6',checks);
+ assert.equal(q.steps.length,7);assert.equal(q.recordedAcquisitions,2);
+ assert.equal(q.details[2].recordedAcquisition,true);assert.equal(q.details[3].requiresRecheck,true);assert.equal(q.details[0].recordedAcquisition,false);
+ assert.equal(q.targetStatus,'not-recorded');assert.equal(q.routable,false);
+ assert.equal(P.render(ship,q.target.id,checks).includes('confirm current possession or access'),true);
+ assert.equal(P.plan(ship,'item:b1f-locked-rooms-room-1-key-2',checks).targetStatus,'recorded-complete');
+ assert.equal(P.plan(ship,q.target.id,{[JSON.stringify(['other-area','items','b1f-locked-rooms-room-1-key-2'])]:true}).recordedAcquisitions,0);
+});
+test('alternate reward records and conflicts are distinct from completion',()=>{
+ const claw=JSON.stringify([tower.id,'items','4f-claw-fossil']),root=JSON.stringify([tower.id,'items','4f-root-fossil']);
+ assert.equal(P.plan(tower,'item:4f-root-fossil',{[claw]:true}).targetStatus,'alternative-recorded');
+ assert.equal(P.plan(tower,'item:4f-root-fossil',{[claw]:true,[root]:true}).targetStatus,'conflicting-choice');
+ assert.equal(P.plan(tower,'item:4f-root-fossil',{[root]:true}).targetStatus,'recorded-complete');
+ assert.equal(P.plan(tower,'connection:0',{[root]:true}).targetStatus,'not-tracked');
+ assert.equal(P.render(tower,'item:4f-root-fossil',{[claw]:true}).includes('Another reward in this choice group'),true);
+});
+test('previously collected repeatable targets and trainer records do not imply current access',()=>{
+ const item={...ship.items[0],repeat:'daily'},r={...ship,items:[item,...ship.items.slice(1)]};
+ assert.equal(P.plan(r,'item:'+item.id,{[JSON.stringify([r.id,'items',item.id])]:true}).targetStatus,'previously-collected-repeatable');
+ const id='npc:kanto:silph-co:11f-boss-giovanni';
+ assert.equal(P.plan(silph,'trainer:'+id,{[JSON.stringify([silph.id,'trainers',id])]:true}).targetStatus,'recorded-complete');
+});
