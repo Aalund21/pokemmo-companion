@@ -122,13 +122,24 @@ function publicObservation(x,explicitShare){
 }
 // Personal availability is separate from public hunt status and competitive credit.
 const personalKinds=['Alpha','Swarm','Phenomenon'];
+// Sighting closure is not a recorded battle outcome. Preserve an actual
+// ongoing encounter even if the estimated or reviewed spawn window ends.
+function encounterWindow(sighting,encounter,now=Date.now()){
+ if(!sighting||encounter?.sightingId!==sighting.id||!Number.isSafeInteger(encounter.startedAt)||encounter.startedAt<sighting.observedAt||encounter.startedAt>now)return null;
+ const bounds=[sighting.expiresAt,sighting.endedAt].filter(t=>Number.isSafeInteger(t)&&t>0);
+ const end=bounds.length?Math.min(...bounds):null;
+ const finish=encounter.status==='ended'&&Number.isSafeInteger(encounter.endedAt)&&encounter.endedAt>=encounter.startedAt&&encounter.endedAt<=now?encounter.endedAt:null;
+ const startedInWindow=end===null?null:encounter.startedAt<end;
+ const afterWindow=end!==null&&(finish??now)>=end;
+ return {end,startedInWindow,afterWindow,state:startedInWindow===false?'start-needs-review':encounter.status==='active'?(afterWindow?'battle-open-after-sighting-end':'battle-open'):finish===null?'outcome-needs-review':afterWindow?'finished-after-sighting-end':'finished',rankStatus:'not-verified'};
+}
 function personalHunt(sighting,encounters=[],records=[],now=Date.now()){
  if(!sighting||!personalKinds.includes(sighting.kind))return null;
  const rows=encounters.filter(x=>x.sightingId===sighting.id&&Number.isSafeInteger(x.startedAt)&&x.startedAt>=sighting.observedAt&&x.startedAt<=now);
  const mark=records.find(x=>x.sightingId===sighting.id&&x.source==='personal-unranked-review'&&Number.isSafeInteger(x.at)&&x.at>=sighting.observedAt&&x.at<=now);
  const catches=rows.filter(x=>x.status==='ended'&&x.outcome==='caught'&&Number.isSafeInteger(x.endedAt)&&x.endedAt<=now).length;
- const retry=alphaRetry(sighting,rows,now);
- const state=retry?.state==='alpha-caught'?'completed':rows.some(x=>x.status==='active')?'in-battle':mark?.result==='exhausted'?'completed':sighting.endedAt||sighting.expiresAt!=null&&sighting.expiresAt<=now?'hunt-ended':retry?.state|| (mark?.result==='remaining'&&rows.every(x=>!x.endedAt||x.endedAt<=mark.at)?'remaining':rows.some(x=>x.status==='ended')?'check-remaining':'not-recorded');
+ const retry=alphaRetry(sighting,rows,now),active=rows.find(x=>x.status==='active'),window=active?encounterWindow(sighting,active,now):null;
+ const state=retry?.state==='alpha-caught'?'completed':active?(window?.afterWindow?'in-battle-after-end':'in-battle'):mark?.result==='exhausted'?'completed':sighting.endedAt||sighting.expiresAt!=null&&sighting.expiresAt<=now?'hunt-ended':retry?.state|| (mark?.result==='remaining'&&rows.every(x=>!x.endedAt||x.endedAt<=mark.at)?'remaining':rows.some(x=>x.status==='ended')?'check-remaining':'not-recorded');
  return {state,catches,attempts:rows.length,completedAt:state==='completed'?(retry?.completedAt??mark?.at??null):null,retryAt:['retry-available','retry-cooldown'].includes(state)?retry.retryAt:null,waitForNext:state==='completed',competitive:false};
 }
 function reviewPersonalHunt(records,sighting,encounters,input,now=Date.now()){
@@ -141,5 +152,5 @@ function reviewPersonalHunt(records,sighting,encounters,input,now=Date.now()){
  if(!old&&records.length>=1000)throw Error('Personal hunt history limit reached');
  return [...records.filter(x=>x.sightingId!==sighting.id),{sightingId:sighting.id,result:input.result,at,source:'personal-unranked-review'}];
 }
-return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation,personalHunt,reviewPersonalHunt,alphaRuleSource,battleObservation,battleSummary,stageKeys};
+return {natures,statKeys,genders,start,move,finish,catchCandidate,missing,details,publicObservation,personalHunt,reviewPersonalHunt,alphaRuleSource,battleObservation,battleSummary,stageKeys,encounterWindow};
 });
