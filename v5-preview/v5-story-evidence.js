@@ -39,5 +39,18 @@ function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now(
  const ready=summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
  return {ready,summary,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
 }
-return {rows,checks,record,reviewedRun,readiness};
+// Explicit completion review is separate from ordinary readiness. The resulting
+// proposal is suitable for the timing engine, not an automatic story unlock.
+function completionCandidate(history,run,route,collection,dex,tools,C,access,input,now=Date.now()){
+ const at=date(input.at,now),start=date(run.startedAt,now);
+ if(at<=start||input.confirmed!==true||input.coverageConfirmed!==true||input.storyExitConfirmed!==true||!label(input.evidence))throw Error('Confirm actual area completion, reference coverage and required story exit');
+ const area=rows(history,run).filter(x=>x.areaId===route.id);
+ if(area.some(x=>x.at>at))throw Error('Completion predates recorded area evidence');
+ if((run.catches||[]).some(x=>x.routeId===route.id&&x.at>at))throw Error('Completion predates recorded catch evidence');
+ if(run.party?.at>at&&['team','both'].includes(run.rules?.shinyMode))throw Error('Completion predates reviewed team evidence');
+ const q=readiness(history,run,route,collection,dex,tools,C,access,now);
+ if(!q.ready)throw Error('Listed run requirements are not all complete');
+ return {kind:'area',targetId:route.id,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
+}
+return {rows,checks,record,reviewedRun,readiness,completionCandidate};
 });
