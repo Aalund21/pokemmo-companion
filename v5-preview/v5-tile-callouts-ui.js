@@ -70,6 +70,14 @@ function encounterPanel(){
  }
  return card('Encounter review and missing details',body);
 }
+function alphaCapturePanel(r){
+ if(r.kind!=='Alpha')return '';
+ const matching=sp().filter(x=>x.name.normalize('NFKC').trim().toLowerCase()===String(r.label).normalize('NFKC').trim().replace(/^Alpha\s+/i,'').toLowerCase());
+ const q=matching.length===1?V5AlphaCaptureReference.reference(matching[0].id):null;
+ if(!q)return '<small>No reviewed species-specific Alpha catch-rate estimate yet.</small>';
+ const labels={'poke':'Poké Ball','ultra':'Ultra Ball','timer-max':'Timer Ball (maximum multiplier)'};
+ return card('Alpha capture reference','<p>Calculated Wiki estimates. Not measured probabilities or guaranteed results.</p>'+q.examples.map(x=>'<div class="vrow"><div>'+esc(labels[x.ball])+'<small>'+esc(x.hp==='full'?'Full HP':'1% HP')+' · '+esc(x.status==='none'?'No status':'Asleep or frozen')+'</small></div><div><b>'+x.alpha.toFixed(2)+'% Alpha</b><small>'+x.normal.toFixed(2)+'% normal</small></div></div>').join('')+'<p>'+esc(q.notes)+'</p>'+L(q.source,'Source: PokeMMO Wiki'));
+}
 function personalStatus(r){
  const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);
  if(!q)return '';
@@ -90,7 +98,7 @@ function huntDetail(r,status){
  body+='<p>Estimated expiry: '+esc(r.expiresAt===null?'Unknown':timeText(r.expiresAt))+(r.endedAt?' · Ended '+esc(timeText(r.endedAt)):'')+'</p>';
  body+='<p>Encountered species: '+esc(speciesIds.length?speciesIds.map(speciesName).join(', '):'Not reviewed')+' · Observed levels: '+esc(levels.join(', ')||'Unknown')+'</p><p>Observed moves: '+esc(moveIds.length?moveIds.map(id=>moves().find(m=>m.id===id)?.name||'Move #'+id).join(', '):'Not reviewed')+'</p><p>Private encounter records: '+encounters.length+' · Recorded catches: '+encounters.filter(x=>x.outcome==='caught').length+' (unranked)</p>';
  body+='<p>Community voting is locked until the trusted service verifies fresh evidence of your character checking the exact reported tile. Channel matching depends on reviewed event scope: shared hunts may accept different channels, unknown scope stays channel-local. Seven independent recent gone votes are required by default. An exhausted personal encounter is not evidence of global disappearance. These buttons save only private local observations.</p>';
- body+=personalPanel(r);
+ body+=personalPanel(r)+alphaCapturePanel(r);
  if(active)body+='<button type="button" data-tile-present="'+esc(r.id)+'">Still active</button> <button type="button" data-tile-end="'+esc(r.id)+'">It’s gone</button>';
  if(message)body+='<textarea readonly rows="2" aria-label="Manual chat callout">'+esc(message)+'</textarea><button type="button" data-tile-chat-copy="'+esc(r.id)+'">Copy for in-game chat</button>';
  return body;
