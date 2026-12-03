@@ -6,6 +6,8 @@ const token=v=>typeof v==='string'&&/^[A-Za-z0-9:_-]{1,120}$/.test(v);
 const stamp=(t,now)=>Number.isSafeInteger(t)&&t>0&&t<=now;
 const phases=['first-visit','revisit'];
 const maxHistory=500;
+// Product safeguard, not an in-game reset timer.
+const maxObservationAge=5*60*1000;
 function context(model,profile,visit){
  P.validate(model);
  if(!token(profile?.id)||!token(profile.progressRevision)||!token(visit?.id)||visit.profileId!==profile.id||visit.areaId!==model.areaId||!phases.includes(visit.phase)||model.phase!==visit.phase||!token(visit.mapRevision)||model.mapRevision!==visit.mapRevision)throw Error('Exact character, puzzle phase, visit and map revision required');
@@ -40,12 +42,14 @@ function changeGoal(session,model,profile,visit,goalId,now=Date.now()){
  if(!model.goals.includes(goalId)||!stamp(now,now)||now<session.lastAt)throw Error('Choose a reviewed goal and reconfirm your location');
  return {...session,goalId,lastAt:now,current:null,guide:null,complete:false,status:'observe-current-state',replanned:false};
 }
-function next(session,model,profile,visit){
+function next(session,model,profile,visit,now=Date.now()){
  check(session,model,profile,visit);
- if(!session.guide||session.complete)return null;
+ const last=session.history.at(-1);
+ if(!session.guide||session.complete||!last||last.at!==session.lastAt||!stamp(last.at,now)||now-last.at>maxObservationAge)return null;
  // Only one action is displayed as ready. Every action requires a fresh
  // manual observation; clicking "done" never advances configuration.
- const step=session.guide.steps?.[0]||session.guide.alternatives?.[0]?.steps?.[0]||null;
+ const verified=P.solve(model,{profileId:profile.id,progressRevision:profile.progressRevision,puzzleId:model.id,revision:model.revision,rulesVersion:model.rulesVersion,areaId:model.areaId,configuration:last.configuration,reviewStatus:'accepted',evidenceId:last.id,checkedAt:last.at},profile,now,session.goalId);
+ const step=verified.steps?.[0]||verified.alternatives?.[0]?.steps?.[0]||null;
  return step?{...step,requiresObservation:true,automatic:false}:null;
 }
 return {start,observe,changeGoal,next};
