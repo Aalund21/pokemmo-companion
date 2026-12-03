@@ -39,6 +39,7 @@ function routingTests(factory){
  ["mixed character progress held",()=>r({...file,parts:[file.parts[0],part("encounters",id("a","c2"))]}).reason==="mixed-character-ownership"],
  ["unreviewed export time held",()=>r({...file,exportTimestampReviewed:false}).status==="hold"],
  ["no write from route",()=>!good.writes],
+ ["inherited kind held",()=>r({...file,parts:[part("constructor",id("a","c1"))]}).reason==="unsupported-or-ambiguous-part"],
  ["mixed unsupported atomic hold",()=>r({...file,parts:[file.parts[0],part("unknown",null)]}).destinations.length===0]
  ];for(const [n,f] of tests)if(!f())throw Error(n);return tests.length;
 }
