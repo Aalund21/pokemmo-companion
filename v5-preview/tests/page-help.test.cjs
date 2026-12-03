@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),H=require('../v5-page-help.js');
+const fs=require('node:fs'),path=require('node:path');
+const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+test('every original page has dedicated instructions',()=>{for(const page of ['Overview','Timers','To-do','Calendar','Guide','Regions','Pokédex','Collections','Farming','Breeding','Pokémon','Teams','Sightings','Reference','Market','Backup','Preferences','Sources'])assert.equal(H.guide(page).exact,true)});
+test('area map and playthrough help dedicated',()=>{for(const page of ['Route library','Map atlas','Playthrough','Regional travel','Offline log review','Video review','Team coverage','Advanced Dex','Linked reference','Game exports','Import center','Beta testing'])assert.equal(H.guide(page).exact,true)});
+test('route help identifies original symbols and manual position',()=>{const text=H.guide('Route library').steps.join(' ');assert.ok(text.includes('original symbol'));assert.ok(text.includes('manually confirmed'));assert.ok(text.includes('disabled pending permission'))});
+test('unknown page uses explicitly generic orientation',()=>{const g=H.guide('New page',['One','Two']);assert.equal(g.exact,false);assert.equal(g.title,'New page');assert.equal(g.sections.length,2)});
+test('headings trimmed and deduplicated',()=>{const g=H.guide('Guide',[' One ','One','',null,'Two']);assert.equal(g.sections.join(','),'One,Two')});
+test('headings capped for compact display',()=>assert.equal(H.guide('Guide',Array.from({length:20},(_,i)=>'Heading '+i)).sections.length,8));
+test('guide does not mutate registry',()=>{const g=H.guide('Guide');g.steps.length=0;assert.equal(H.guide('Guide').steps.length,3)});
+test('help button outside replaced content',()=>{const html=read('index.html');assert.ok(html.indexOf('id="v5-page-help-button"')>html.indexOf('</main>'));assert.ok(html.includes('aria-haspopup="dialog"'));assert.ok(html.includes('env(safe-area-inset-bottom)'))});
+test('modal has accessible label and close control',()=>{const html=read('index.html');assert.ok(html.includes('<dialog id="v5-page-help-dialog" aria-labelledby="v5-page-help-title">'));assert.ok(html.includes('method="dialog"'));assert.ok(html.includes('id="v5-page-help-close"'))});
+test('help registry loads before UI',()=>{const html=read('index.html');assert.ok(html.indexOf('src="v5-page-help.js"')<html.indexOf('src="v5-page-help-ui.js"'))});
+test('UI uses text content and does not navigate or save',()=>{const ui=read('v5-page-help-ui.js');assert.ok(ui.includes('textContent'));assert.ok(ui.includes('dialog.showModal()'));assert.ok(!/\b(?:go|save|rerender)\s*\(/.test(ui));assert.ok(!ui.includes('innerHTML'))});
