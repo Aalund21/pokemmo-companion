@@ -27,7 +27,7 @@ Reviewed 2026-12-03 against v5-development `6fe6318` and open PRs #1, #36, #38, 
 | Berry uses | October allows EV-lowering berries to raise happiness even when that EV is already zero. [October notes][oct] | Treat use effect separately from planting tooltip, watering interval, seed yield and prices. #45 owns crop data and the estimator; an observed growth time does not establish an exact moisture model. |
 
 ## What to do next
-1. In Settings → Game update review, use the seeded issues as leads. They stay pending until implemented and verified. Start the fresh Pokédex with an evidence pack for exact encounter fields and known gaps, not a bulk stale import.
+1. In Settings → Game update review, select Load reviewed official changelog entries to add the seeded issues. They stay pending until implemented and verified. Start the fresh Pokédex with an evidence pack for exact encounter fields and known gaps, not a bulk stale import.
 2. Keep the client out of integration. For data not in official notes, use authorized, current local exports with source version and explicit missing fields. Compare old/new exports privately, then write derived, permission-safe facts separately.
 3. Add targeted regression cases for Hail/Snowscape, special Dusk Ball areas, transition anchors and source-specific shiny credit. Test both mobile and desktop layouts before approval.
 4. Separately monitor official production notes and staff hotfix replies. Compare topic/post IDs and meaningful revisions; don't promote public-test notes, seasonal bonuses, rumors or screenshots to production defaults. The companion's existing Patch review is a manual, local ledger, not an automatic feed importer.
