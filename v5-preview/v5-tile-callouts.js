@@ -102,8 +102,22 @@ function huntSlots(groups,now=Date.now(),p=defaultPolicy){
  });
 }
 // One source of truth for Callouts, Sightings and Rotating encounters.
+// Local observations are private, never counted as independent community votes.
+function localStatus(r,result,now=Date.now()){
+ if(r.scope!=='private-local'||!['present','absent'].includes(result)||!Number.isSafeInteger(now)||now<r.observedAt||now<(r.localCheckedAt??r.observedAt))throw Error('Confirm actual local observation');
+ if(r.endedAt||r.expiresAt!==null&&r.expiresAt<=now)throw Error('Ended or expired sighting requires a new report');
+ return {...r,localCheckedAt:now,localResult:result,endedAt:result==='absent'?now:null};
+}
+function localSlots(rows,now=Date.now()){
+ const current=new Map();
+ for(const x of rotationRows(rows,now)){
+  const r=x.report,k=r.kind==='Alpha'?'Alpha':JSON.stringify([r.kind,r.region,r.area,r.tile.floor,r.channel,r.label.toLowerCase()]);
+  if(!current.has(k))current.set(k,x);
+ }
+ return [...current.values()];
+}
 function rotationRows(rows,now=Date.now()){
- return rows.filter(r=>r.scope==='private-local'&&Number.isSafeInteger(r.observedAt)&&r.observedAt<=now).slice().sort((a,b)=>b.observedAt-a.observedAt).map(r=>({report:r,status:r.endedAt?'ended':r.expiresAt!==null&&r.expiresAt<=now?'expired':now-r.observedAt>15*60000?'stale':r.expiresAt===null?'recent-sighting-expiry-unknown':'within-reported-window'}));
+ return rows.filter(r=>r.scope==='private-local'&&Number.isSafeInteger(r.observedAt)&&r.observedAt<=now).slice().sort((a,b)=>b.observedAt-a.observedAt).map(r=>({report:r,status:r.endedAt?'ended':r.expiresAt!==null&&r.expiresAt<=now?'expired':now-(r.localCheckedAt??r.observedAt)>15*60000?'stale':r.expiresAt===null?'recent-sighting-expiry-unknown':'within-reported-window'}));
 }
 function chatText(r,now=Date.now()){
  const row=rotationRows([r],now)[0];
@@ -112,5 +126,5 @@ function chatText(r,now=Date.now()){
  // Private crop coordinates are not globally comparable. Use human-readable area/floor.
  return [r.kind+': '+r.label,r.region+' - '+r.area+(r.tile.floor?' ('+r.tile.floor+')':''),r.channel===null?'CH unknown':'CH '+r.channel,'Seen '+new Date(r.observedAt).toISOString().slice(11,16)+' UTC',r.expiresAt===null?'Expiry unknown':'Est. ends '+new Date(r.expiresAt).toISOString().slice(11,16)+' UTC'].join(' | ');
 }
-return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots};
+return {localReport,canonical,publicReport,locationKey,blank,submit,confirm,summary,rotationRows,chatText,defaultPolicy,huntSlots,localStatus,localSlots};
 });
