@@ -71,7 +71,7 @@ function encounterPanel(){
 function personalStatus(r){
  const d=store(),q=B.personalHunt(r,d.encounters,d.personalHunts||[]);
  if(!q)return '';
- const labels={completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
+ const labels={remaining:'Available — remaining opportunities confirmed',completed:'✓ Completed for this character — wait for the next hunt','in-battle':'Encounter in progress','hunt-ended':'Hunt ended','check-remaining':'Encounter recorded — check remaining opportunities','not-recorded':'Not yet recorded for this character'};
  return '<small style="font-weight:600;'+(q.waitForNext?'color:var(--good,#5ed995)':'')+'">'+esc(labels[q.state])+'</small>';
 }
 function personalPanel(r){
