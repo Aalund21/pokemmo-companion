@@ -40,3 +40,17 @@ test('notification candidates require opt-in, current confirmed hunt, verified a
  const next={...hunt,id:'new-hunt'};
  assert.ok(candidate(next,project(next),{...access,huntId:next.id},p,[first]));
 });
+
+test('reviewed closure excludes late reports and late battle starts but preserves legitimate ongoing battles',()=>{
+ const closed={...hunt,endedAt:4500,endVerified:true};
+ const q=project(closed);
+ assert.equal(q.linkedReports,1);assert.equal(q.state,'completed');assert.equal(q.catches,1);
+ const active={...battle,status:'active',endedAt:null,outcome:null};
+ assert.equal(project(closed,receipts,[],[active]).state,'in-battle-after-end');
+ const late={...battle,startedAt:4500,endedAt:5000};
+ const rejected=project(closed,receipts,[],[late]);
+ assert.equal(rejected.attempts,0);assert.equal(rejected.state,'hunt-ended');
+ for(const patch of [{endVerified:false},{endedAt:now+1},{endedAt:hunt.firstSeenAt}]){
+  assert.throws(()=>project({...closed,...patch}));
+ }
+});
