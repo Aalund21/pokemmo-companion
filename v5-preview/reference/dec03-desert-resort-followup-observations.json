@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "status": "review-candidate-not-runtime",
+  "source": {
+    "type": "manual gameplay recording review",
+    "date": "2026-12-03",
+    "clips": [
+      {
+        "id": "C",
+        "durationSeconds": 460.8
+      },
+      {
+        "id": "D",
+        "durationSeconds": 421.1
+      }
+    ],
+    "rawEvidencePublished": false
+  },
+  "area": "unova:desert-resort",
+  "section": "Inner",
+  "trainers": [
+    {
+      "trainerId": "npc:unova:desert-resort:pokemon-ranger-mylene",
+      "name": "Pokémon Ranger Mylene",
+      "clip": "C",
+      "challengeSeconds": 39,
+      "victorySeconds": 63,
+      "rewardSeconds": 65,
+      "reward": 1344,
+      "team": [
+        {
+          "species": "Ducklett",
+          "level": 24
+        }
+      ],
+      "complete": true,
+      "stage": "unknown",
+      "badgeCount": null,
+      "gameVersion": null,
+      "bonus": null,
+      "landmark": "East edge of reddish C-shaped rock near hidden Stardust niche"
+    },
+    {
+      "trainerId": "npc:unova:desert-resort:pokemon-ranger-jaden",
+      "name": "Pokémon Ranger Jaden",
+      "clip": "C",
+      "challengeSeconds": 98,
+      "victorySeconds": 173,
+      "rewardSeconds": 178,
+      "reward": 1288,
+      "team": [
+        {
+          "species": "Darumaka",
+          "level": 23
+        },
+        {
+          "species": "Blitzle",
+          "level": 23
+        }
+      ],
+      "complete": true,
+      "stage": "unknown",
+      "badgeCount": null,
+      "gameVersion": null,
+      "bonus": null,
+      "landmark": "Southwest side of same reddish rock, adjacent to western cliff corridor",
+      "interruption": "Move-learning prompt during battle; observed elapsed time is not representative farming duration"
+    }
+  ],
+  "items": [
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "quantity": 1,
+      "clip": "C",
+      "seconds": 24,
+      "landmark": "Inside C-shaped rock recess approached from east; dowsing used"
+    },
+    {
+      "id": "tm-sand-tomb",
+      "name": "TM - Sand Tomb",
+      "quantity": 1,
+      "clip": "C",
+      "seconds": 204,
+      "landmark": "Southwest passage south of Jaden, west of low elongated red rock"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "quantity": 1,
+      "clip": "C",
+      "seconds": 290,
+      "landmark": "Open sand east of circular blue-gray ruin near north shoreline; dowsing used"
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "quantity": 1,
+      "clip": "D",
+      "seconds": 84,
+      "landmark": "Northeast corner beside western face of eastern cliff, below shoreline; dowsing used"
+    }
+  ],
+  "interactions": [
+    {
+      "clip": "C",
+      "seconds": 315,
+      "type": "raid-den",
+      "status": "Dormant at observation",
+      "landmark": "Round raised den southeast of circular ruin"
+    },
+    {
+      "clip": "D",
+      "seconds": 58,
+      "type": "npc-dialogue",
+      "reference": "Soft Sand",
+      "fact": "Black-clothed NPC explains held Soft Sand boosts Ground-type moves",
+      "giftConfirmed": false,
+      "landmark": "Small square of patterned sand near eastern side"
+    }
+  ],
+  "transitions": [
+    {
+      "clip": "C",
+      "seconds": 335,
+      "from": "Desert Resort (Inner)",
+      "to": "Relic Castle (1F)",
+      "landmark": "Southern opening of circular blue-gray ruin",
+      "observed": true
+    },
+    {
+      "clip": "C",
+      "seconds": 360,
+      "from": "Relic Castle (1F)",
+      "to": "Desert Resort (Inner)",
+      "landmark": "Return through same ruin",
+      "observed": true
+    }
+  ],
+  "wild": [
+    {
+      "clip": "D",
+      "seconds": 24,
+      "species": "Darumaka",
+      "level": 20,
+      "outcome": "not established"
+    },
+    {
+      "clip": "D",
+      "seconds": 108,
+      "species": "Sigilyph",
+      "level": 21,
+      "outcome": "caught",
+      "captureSeconds": 302,
+      "dexAddedSeconds": 304,
+      "observedMoves": [
+        "Psybeam",
+        "Psywave"
+      ]
+    }
+  ],
+  "weather": [
+    {
+      "clip": "C",
+      "seconds": 24,
+      "season": "Winter",
+      "weather": "Clear"
+    },
+    {
+      "clip": "D",
+      "seconds": 84,
+      "season": "Winter",
+      "weather": "Clear"
+    }
+  ],
+  "limitations": [
+    "No exact map tiles or collision verified; reference landmarks only.",
+    "Guide checkmarks do not establish item pickup; Heart Scale, Super Potion, Fresh Water, BlackGlasses and Soft Sand acquisition remain unverified in sampled evidence.",
+    "Weather Clear contrasts earlier Sandstorm observation; do not treat either as permanently fixed.",
+    "Trainer roster levels/rewards match existing listed numbers; species previously null. Stage, badge context, exact patch and payout modifier remain unknown.",
+    "No raw video, private notification, player name, account data, private chat or individual Pokémon stats published."
+  ]
+}
