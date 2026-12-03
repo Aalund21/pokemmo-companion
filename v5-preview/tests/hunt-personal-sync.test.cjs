@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),S=require('../v5-hunt-personal-sync.js');
-const now=300000,profile={id:'character-1'},location={region:'Unova',areaId:'unova:test',gridId:'canonical',revision:'r1',floor:'1F',col:5,row:6,channel:1};
+const now=300000,profile={id:'character-1',progressRevision:'progress-1'},location={region:'Unova',areaId:'unova:test',gridId:'canonical',revision:'r1',floor:'1F',col:5,row:6,channel:1};
 const hunt={id:'hunt1',kind:'Swarm',reviewStatus:'accepted',windowVerified:true,firstSeenAt:1000,activeUntil:400000,lastAt:now-1000,status:'independently-reported',scope:'shared',scopeVerified:true,scopeVersion:'scope-v1',location};
 const local=(id,observedAt,channel,revision)=>({id,kind:'Swarm',scope:'private-local',region:'Unova',area:'Test',label:'Pikachu',observedAt,channel,tile:{mapId:'private',revision,col:2,row:3,floor:'1F'}});
 const a=local('local1',2000,1,'v1'),b=local('local2',6000,5,'v2'),reports=[a,b];
@@ -25,7 +25,7 @@ test('canonical links fail closed on mismatched scope, location, profile, window
  assert.equal(project(hunt,receipts,[completion],[battle,{...battle,sightingId:b.id,startedAt:7000,endedAt:8000}]).state,'identity-review');
 });
 test('notification candidates require opt-in, current confirmed hunt, verified access and uncompleted character',()=>{
- const p={enabled:true,kinds:['Swarm']},access={profileId:profile.id,huntId:hunt.id,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now-1000};
+ const p={enabled:true,kinds:['Swarm']},access={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now-1000};
  const available=project(hunt,receipts,[],[]);
  const candidate=(h=hunt,q=available,a=access,prefs=p,seen=[])=>S.notificationCandidate(profile,h,q,a,prefs,seen,now);
  const first=candidate();assert.equal(first.huntId,hunt.id);
@@ -53,4 +53,29 @@ test('reviewed closure excludes late reports and late battle starts but preserve
  for(const patch of [{endVerified:false},{endedAt:now+1},{endedAt:hunt.firstSeenAt}]){
   assert.throws(()=>project({...closed,...patch}));
  }
+});
+
+test('notifications reject obsolete character progress, personal projections, access and destination revisions',()=>{
+ const p={enabled:true,kinds:['Swarm']},q=project(hunt,receipts,[],[]);
+ const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
+ const n=(h=hunt,personal=q,access=a,who=profile)=>S.notificationCandidate(who,h,personal,access,p,[],now);
+ assert.ok(n());
+ for(const patch of [{progressRevision:'old'},{scopeVersion:'old'},{checkedAt:now-1001},{checkedAt:now+1},{location:{...location,col:8}},{location:{...location,revision:'old'}}])assert.equal(n(hunt,q,{...a,...patch}),null);
+ for(const patch of [{progressRevision:'old'},{scopeVersion:'old'},{checkedAt:now-1001},{checkedAt:now+1},{state:'in-battle'}])assert.equal(n(hunt,{...q,...patch}),null);
+ assert.equal(n(hunt,q,a,{...profile,progressRevision:'new'}),null);
+ assert.ok(n(hunt,q,{...a,location:{...location,channel:5}}));
+ assert.equal(n({...hunt,scope:'channel-specific'},q,{...a,location:{...location,channel:5}}),null);
+});
+test('optional verified routes fit the remaining hunt window, match access and retain alternatives',()=>{
+ const q=project(hunt,receipts,[],[]);
+ const a={profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,location,reviewStatus:'accepted',available:true,opportunityAvailable:true,checkedAt:now};
+ const r={routeId:'walk',profileId:profile.id,progressRevision:profile.progressRevision,huntId:hunt.id,scopeVersion:hunt.scopeVersion,destination:location,reviewStatus:'accepted',pathVerified:true,accessible:true,checkedAt:now,travelSeconds:20};
+ const routes=(rr,h=hunt,personal=q,access=a)=>S.routeCandidates(profile,h,personal,access,rr,now);
+ const result=routes([r,{...r,routeId:'fly',travelSeconds:10},{...r,routeId:'slow',travelSeconds:40}]);
+ assert.equal(result.length,2);assert.equal(result[0].routeId,'fly');assert.equal(result[0].remainingSeconds,90);assert.equal(result[0].guaranteed,false);
+ for(const patch of [{progressRevision:'old'},{scopeVersion:'old'},{pathVerified:false},{accessible:false},{checkedAt:now-1001},{destination:{...location,channel:5}},{destination:{...location,floor:'2F'}},{travelSeconds:-1},{travelSeconds:40}])assert.equal(routes([{...r,...patch}]).length,0);
+ assert.equal(routes([r,r]).length,0);
+ assert.equal(routes([r],{...hunt,endedAt:now-1,endVerified:true}).length,0);
+ assert.equal(routes([r],hunt,project()).length,0);
+ assert.equal(routes([r],hunt,q,{...a,opportunityAvailable:false}).length,0);
 });
