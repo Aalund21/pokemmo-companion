@@ -46,3 +46,33 @@ test('previously collected repeatable targets and trainer records do not imply c
  const id='npc:kanto:silph-co:11f-boss-giovanni';
  assert.equal(P.plan(silph,'trainer:'+id,{[JSON.stringify([silph.id,'trainers',id])]:true}).targetStatus,'recorded-complete');
 });
+
+const Tools=require('../v5-route-tools.js'),Tile=require('../v5-tile-path.js');
+const hmEntries=[{region:'Hoenn',ability:'Dive',location:'Mossdeep City',badgeName:'Mind',status:'candidate',sources:['table']},{region:'Kanto',ability:'Dive',location:'Wrong region',status:'candidate'}];
+const context=(records,checks={})=>({tools:Tools,snapshot:Tile.regionalAccess(records,checks),hmEntries});
+test('objective access uses real regional rules and gives acquisition references without unlocking routes',()=>{
+ const id='item:b1f-locked-rooms-scanner-6',record={region:'Hoenn',ability:'Dive',acquired:true,confirmed:true,badge:'gym6',story:''};
+ const q=P.plan(ship,id,{},context([record]));
+ assert.equal(q.access.status,'Listed field access missing');assert.equal(q.access.guidance[0][0].location,'Mossdeep City');assert.equal(q.access.guidance[0][0].badge,'Mind');
+ assert.equal(q.access.guidance[0][0].missing.includes('Badge not recorded'),true);
+ const met=P.plan(ship,id,{},context([record],{'Hoenn:gym6':true}));
+ assert.equal(met.access.status,'Listed field access met');assert.equal(met.routable,false);
+ assert.equal(P.plan(ship,id,{},context([{...record,region:'Kanto'}],{'Kanto:gym6':true})).access.status,'Listed field access missing');
+ assert.equal(P.render(ship,id,{},context([record])).includes('Candidate acquisition: Mossdeep City'),true);
+});
+test('alternative requirement sets and unknown item conditions remain separate',()=>{
+ const item={...ship.items[0],requires:[],alternativeRequires:[['Dive'],['Card Key']]};
+ const route={...ship,items:[item,...ship.items.slice(1)]},id='item:'+item.id;
+ const q=P.plan(route,id,{},context([]));
+ assert.equal(q.access.options.length,2);assert.equal(q.access.guidance[1][0].kind,'other-requirement');
+ assert.equal(P.render(route,id,{},context([])).includes('Check item, equipment or story condition separately'),true);
+ assert.equal(P.plan(route,id,{},context([{region:'Hoenn',ability:'Dive',acquired:true,confirmed:true}])).access.status,'Listed field access met');
+ const unknown={...route,items:[{...item,requirementsUnknown:true},...route.items.slice(1)]};
+ assert.equal(P.plan(unknown,id,{},context([])).access.status,'Requirements unknown');
+ assert.equal(P.plan(route,id,{},{tools:Tools,snapshot:null,hmEntries}).access.status,'Not evaluated');
+});
+test('connection objectives use exact connection requirement records',()=>{
+ const q=P.plan(ship,'connection:0',{},context([]));
+ assert.equal(q.access.status,'Listed field access missing');assert.equal(q.routable,false);
+ assert.equal(P.plan(ship,'connection:0',{},context([{region:'Hoenn',ability:'Surf',acquired:true,confirmed:true}])).access.status,'Listed field access met');
+});
