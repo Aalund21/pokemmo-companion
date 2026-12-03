@@ -61,3 +61,24 @@ test('structured puzzle walking must match reviewed states and one map revision;
  assert.equal(P.solve(model,obs(),profile,now).steps[0].movementVerified,false);
  assert.equal(P.solve(model,obs(),profile,now).steps[0].movement,null);
 });
+
+test('forced crossings distinguish one cardinal trigger from non-adjacent landing, never fabricate walk inputs',()=>{
+ const pos=(col,row,mapId='gym-map',mapRevision='map1')=>({mapId,mapRevision,col,row});
+ const from=pos(1,1),target=pos(1,0),landing=pos(6,4,'next-floor','map2');
+ const m={...model,states:model.states.map(s=>s.id==='a'?{...s,position:from}:s.id==='goal'?{...s,position:landing}:s),actions:[{...action('cannon','a',['goal']),manualAction:{kind:'cannon',trigger:'step-on',direction:'up',landmark:'Reviewed cannon',target,outcomes:[{stateId:'goal',landing}]}}]};
+ const q=P.solve(m,obs(),profile,now).steps[0];
+ assert.equal(q.movement,null);assert.equal(q.movementVerified,false);assert.equal(q.manualAction.forcedCrossing,true);assert.equal(q.manualAction.direction,'up');assert.equal(q.manualAction.outcomes[0].landing.mapId,'next-floor');assert.equal(q.manualAction.manualOnly,true);
+ assert.equal(P.solve(m,obs('goal'),profile,now).status,'solved');
+ for(const patch of [{direction:'up-right'},{direction:'right'},{target:pos(2,0)},{target:pos(1,0,'other')},{outcomes:[{stateId:'goal',landing:pos(5,4,'next-floor','map2')}]},{outcomes:[]},{kind:'unknown'}]){
+  assert.throws(()=>P.validate({...m,actions:[{...m.actions[0],manualAction:{...m.actions[0].manualAction,...patch}}]}));
+ }
+});
+test('variable switches require actual observed outcome and stationary interactions cannot teleport',()=>{
+ const p={mapId:'gym',mapRevision:'r1',col:1,row:1},target={...p,col:2};
+ const m={...model,states:model.states.map(s=>({...s,position:p})),actions:[{...action('switch','a',['b','other'],[],'observe-outcome'),manualAction:{kind:'switch',trigger:'interact',direction:'right',landmark:'Reviewed switch',target,outcomes:[{stateId:'b',landing:p},{stateId:'other',landing:p}]}},action('finish','b',['goal'])]};
+ const q=P.solve(m,obs(),profile,now);
+ assert.equal(q.status,'observe-outcome');assert.equal(q.alternatives[0].steps[0].manualAction.requiresObservationAfter,true);assert.equal(q.alternatives[0].steps[0].manualAction.outcomes.length,2);
+ for(const patch of [{trigger:'step-on'},{outcomes:[{stateId:'b',landing:p},{stateId:'b',landing:p}]}])assert.throws(()=>P.validate({...m,actions:[{...m.actions[0],manualAction:{...m.actions[0].manualAction,...patch}},m.actions[1]]}));
+ const moved={...m,states:m.states.map(s=>s.id==='b'?{...s,position:target}:s),actions:[{...m.actions[0],manualAction:{...m.actions[0].manualAction,outcomes:[{stateId:'b',landing:target},{stateId:'other',landing:p}]}},m.actions[1]]};
+ assert.throws(()=>P.validate(moved));
+});
