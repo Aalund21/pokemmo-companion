@@ -39,6 +39,14 @@ function reportReference(route,map,marker){
  const grid=map.tileGrid,position=grid&&Number.isInteger(grid.cols)&&grid.cols>0&&Number.isInteger(grid.rows)&&grid.rows>0?'Local grid column '+Math.min(grid.cols,Math.floor(marker.x*grid.cols)+1)+', row '+Math.min(grid.rows,Math.floor(marker.y*grid.rows)+1)+' ('+grid.cols+' × '+grid.rows+' grid)':'Local map position '+(marker.x*100).toFixed(1)+'%, '+(marker.y*100).toFixed(1)+'%';
  return ['PokeMMO Companion — map checkpoint report','Region: '+route.region,'Area: '+route.name,'Checkpoint: '+marker.key,'Reference: '+entry.name,'Type: '+marker.kind,'Status: '+appearance(marker).statusLabel,'Reference floor: '+(entry.floor||'Unspecified'),position,'Issue: '].join('\n');
 }
-return {mapsFor,markers,position,appearance,reportReference};
+const missingKinds=['Item','Hidden item','Trainer','NPC','Entrance / exit','Terrain / obstacle','Encounter zone','Service','Other'];
+function missingReference(route,map,point,kind,description){
+ if(!route||!map||map.region!==route.region||!missingKinds.includes(kind)||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||point.x<0||point.x>1||point.y<0||point.y>1)throw Error('Select a location and feature type');
+ const note=String(description??'').trim();
+ if(!note||note.length>300||/[\x00-\x1f\x7f]/.test(note))throw Error('Enter a brief single-line description (1–300 characters)');
+ const g=map.tileGrid,valid=g&&Number.isInteger(g.cols)&&g.cols>0&&Number.isInteger(g.rows)&&g.rows>0;
+ return ['PokeMMO Companion — missing map feature','Region: '+route.region,'Area: '+route.name,'Feature type: '+kind,'Map floor: '+(map.floor||'Unspecified'),'Local map position: '+(point.x*100).toFixed(1)+'%, '+(point.y*100).toFixed(1)+'%',...(valid?['Local grid column '+Math.min(g.cols,Math.floor(point.x*g.cols)+1)+', row '+Math.min(g.rows,Math.floor(point.y*g.rows)+1)+' ('+g.cols+' × '+g.rows+' grid)']:[]),'Observed feature: '+note,'Status: Unverified report; no marker or progress changed.'].join('\n');
+}
+return {mapsFor,markers,position,appearance,reportReference,missingKinds,missingReference};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaMap;
