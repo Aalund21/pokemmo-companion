@@ -1,16 +1,16 @@
 import { runFarmPreview } from './farm-planning-preview.mjs';
-function parseRows(raw,columns){
+export function parseRows(raw,columns){
  if(typeof raw!=="string")throw Error("Enter comma-separated rows");
  return raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>{const values=line.split(",").map(x=>x.trim());if(values.length!==columns||values.some(x=>!x))throw Error("Invalid comma-separated row: "+line);return values;});
 }
-function mountFarmPreview(doc,scheduler,run){
+export function mountFarmPreview(doc,scheduler,run){
  const form=doc.getElementById("planner"),crops=doc.getElementById("crops"),results=doc.getElementById("results"),add=doc.getElementById("add"),week=doc.getElementById("week");
  const el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n};
  const field=(parent,name,label,value,type="text",min,max)=>{
    const l=el("label",label),i=el(type==="textarea"?"textarea":"input");
    i.name=name;if(type!=="textarea")i.type=type;else i.rows=3;
    if(type==="checkbox")i.checked=!!value;else i.value=String(value);
-   if(min!==undefined)i.min=String(min);if(max!==undefined)i.max=String(max);if(type!=="checkbox"&&name!=="water")i.required=true;
+   if(min!==undefined)i.min=String(min);if(max!==undefined)i.max=String(max);if(type!=="checkbox"&&name!=="water"&&!/^day[0-6]$/.test(name))i.required=true;
    l.append(i);parent.append(l);return i;
  };
  const fmt=x=>x===null?"Unknown":"₽"+BigInt(x).toLocaleString();
@@ -33,7 +33,7 @@ function mountFarmPreview(doc,scheduler,run){
    field(fs,"seeds","Seed inputs: key, seeds per plot, owned quantity used, buy price, owned value","seed-a,3,12,100,80","textarea");
    const remove=el("button","Remove candidate");remove.type="button";remove.addEventListener("click",()=>{fs.remove();results.replaceChildren(el("h2","Results"),el("p","Candidates changed. Run comparison again."));add.disabled=false});fs.append(remove);fs.dataset.id="candidate-"+id;crops.append(fs);add.disabled=crops.children.length>=8;
  }
- add.addEventListener("click",addCrop);addCrop();
+ add.addEventListener("click",()=>{addCrop();results.replaceChildren(el("h2","Results"),el("p","Candidates changed. Run comparison again."));});addCrop();
  function collect(){
    const data=new FormData(form),n=k=>{const v=data.get(k);if(typeof v!=="string"||v.trim()==="")throw Error("Missing "+k);return Number(v)};
    const stock=parseRows(String(data.get("stock")??""),2).map(([assetKey,quantity])=>({assetKey,quantity:Number(quantity)}));
@@ -62,4 +62,4 @@ function mountFarmPreview(doc,scheduler,run){
  form.addEventListener("input",()=>results.replaceChildren(el("h2","Results"),el("p","Inputs changed. Run comparison again.")));
  form.addEventListener("submit",e=>{e.preventDefault();try{render(run(collect(),scheduler))}catch(err){results.replaceChildren(el("h2","Results"));const p=el("p",err instanceof Error?err.message:"Unable to plan");p.className="error";results.append(p)}});
 }
-mountFarmPreview(document,V5BerrySchedule,runFarmPreview);
+if(typeof document!=='undefined')mountFarmPreview(document,V5BerrySchedule,runFarmPreview);
