@@ -33,3 +33,13 @@ test('stale revision, mismatched character and invalid or ambiguous source graph
  for(const patch of [{profileId:'other'},{revision:'r0'},{rulesVersion:'old'},{progressRevision:'old'},{areaId:'other'},{reviewStatus:'pending'},{checkedAt:now+1},{configuration:'unknown'}])assert.equal(P.solve(model,{...obs(),...patch},profile,now).status,'observe-current-state');
  for(const m of [{...model,states:[...model.states,{...state('x'),configuration:'config-a'}]},{...model,actions:[...model.actions,{...action('bad','a',['unknown'])}]},{...model,actions:[...model.actions,{...action('bad','a',['b','c'])}]},{...model,actions:[...model.actions,{...action('bad','a',['b']),reviewStatus:'pending'}]}])assert.throws(()=>P.validate(m));
 });
+
+test('separate puzzle goals can guide a player to the leader, an item or an exit without stopping at a different goal',()=>{
+ const m={...model,goals:['b','goal'],actions:[...model.actions]};
+ assert.equal(P.solve(m,obs(),profile,now).steps.length,1);
+ assert.equal(P.solve(m,obs(),profile,now,'goal').steps.length,3);
+ assert.equal(P.solve(m,obs('b'),profile,now,'goal').steps.length,2);
+ assert.equal(P.solve(m,obs('b'),profile,now,'b').status,'solved');
+ assert.equal(P.solve(m,obs(),profile,now,'other').status,'choose-reviewed-goal');
+ assert.equal(P.resume(m,P.solve(m,obs(),profile,now,'goal'),obs('b'),profile,now,'goal').steps.length,2);
+});
