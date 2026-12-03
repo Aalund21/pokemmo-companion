@@ -34,3 +34,15 @@ test('Dreamyard requires both separately identified grunts without inventing the
  assert.equal(S.evaluate(chain,[rows[0]],run).ready,false);
  assert.equal(S.evaluate(chain,rows,run).ready,true);
 });
+
+test('ordered story prerequisites block future targets only until earlier run evidence exists',()=>{
+ for(const chain of S.chains.filter(c=>c.ordered)){
+  const route={id:chain.areaId},a=chain.stages[0][0],b=chain.stages[1][0],win={runId:run.id,areaId:route.id,objective:a,at:2000};
+  assert.deepEqual(S.blockedObjectives([],run,route).map(x=>[x.key,x.requires]),[[b,[a]]]);
+  assert.deepEqual(S.blockedObjectives([win],run,route),[]);
+  assert.equal(S.blockedObjectives([win],{...run,id:'new'},route).length,1);
+  assert.equal(S.blockedObjectives([{...win,at:999}],run,route).length,1);
+ }
+ const unordered=S.chains.find(c=>!c.ordered);
+ assert.deepEqual(S.blockedObjectives([],run,{id:unordered.areaId}),[]);
+});
