@@ -30,21 +30,31 @@ function compare(berries,settings,prices,sales,fee=0,overrides={}){
 // Community reference audit performed 2026-11-29 against ShoutWiki revision 69923.
 // Numeric catalog entries are community reference facts, not measured current client behavior.
 const berryAuditSource={url:'https://pokemmo.shoutwiki.com/w/index.php?title=Berry&oldid=69923',checked:'2026-11-29',wiltHours:8,secondary:'https://www.pikammo.fr/Pokemmo/en/money/berries',forum:'https://forums.pokemmo.com/index.php?/topic/62262-the-berry-farming-guide/'};
+// Owner-provided Dec 3, 2026 in-game item description review.
+// Values transcribed from tooltips, not GTL quotes. Flavor codes are qualitative
+// displayed labels only: 0 unlisted, 1 plain, 2 very. NOT recipe seed totals.
+const berryTooltipEvidence=Object.freeze(Object.fromEntries([["Leppa",20,600,"20110"],["Watmel",42,700,"00210"],["Rawst",16,400,"00020"],["Chesto",16,400,"02000"],["Wacan",42,700,"00202"],["Nanab",16,500,"00210"],["Persim",16,400,"11100"],["Oran",16,400,"01011"],["Wiki",20,600,"02000"],["Razz",16,500,"12000"],["Starf",67,600,"02220"],["Petaya",67,550,"20021"],["Babiri",42,700,"22000"],["Micle",44,700,"02200"],["Ganlon",67,550,"02120"],["Jaboca",44,700,"00022"],["Pinap",16,500,"10002"],["Apicot",67,550,"12002"],["Chople",42,700,"20020"],["Rindo",42,700,"20020"],["Tamato",44,600,"21000"],["Bluk",16,500,"01200"],["Charti",42,700,"22000"],["Cheri",16,400,"20000"],["Aspear",16,400,"00002"],["Kelpsy",44,600,"02001"],["Iapapa",20,600,"00002"],["Qualot",44,600,"10200"],["Sitrus",44,800,"00222"],["Liechi",67,550,"21200"],["Kasib",42,700,"02200"],["Enigma",42,700,"22000"],["Custap",44,700,"00220"],["Nomel",20,600,"10002"],["Chilan",42,700,"02200"],["Shuca",42,700,"20200"],["Pomeg",44,600,"20010"],["Durin",42,700,"00021"],["Spelon",42,700,"21000"],["Hondew",44,600,"01020"],["Figy",20,600,"20000"],["Mago",20,600,"00200"],["Lum",44,800,"22200"],["Lansat",67,600,"20202"],["Rabuta",20,600,"00021"]].map(([name,growth,sellPrice,flavor])=>[name,Object.freeze({growth,wiltHours:8,sellPrice,thirst:growth<=20?'Thirsty':'Not very thirsty',flavor:Object.freeze([...flavor].map(Number)),source:'Owner in-game item description review, 2026-12-03',scope:'Displayed tooltip facts only; exact moisture interval, yields, seed totals and GTL prices not verified'})])));
 function berryAudit(berries,items){
  if(!Array.isArray(berries)||berries.length>500||items!==undefined&&!Array.isArray(items))throw Error('Invalid berry catalog audit');
  const norm=x=>String(x??'').trim().toLowerCase().replace(/ berry$/,'');
  const refs=new Map();for(const i of items||[])if(typeof i.name==='string'&&/ Berry$/i.test(i.name)&&Number.isSafeInteger(i.id)&&i.id>=0){const k=norm(i.name);refs.set(k,[...(refs.get(k)||[]),i])}
- const names=new Set(berries.map(b=>norm(b.name))),counts={rows:berries.length,invalid:0,missing:0,ambiguous:0,matched:0,conflicts:0};
+ const names=new Set(berries.map(b=>norm(b.name))),counts={rows:berries.length,invalid:0,missing:0,ambiguous:0,matched:0,conflicts:0,tooltipVerified:0,flavorConflicts:0,growthConflicts:0};
  const rows=berries.map(b=>{
   const matches=refs.get(norm(b.name))||[],valid=Number.isInteger(b.hours)&&b.hours>0&&Number.isInteger(b.min)&&Number.isInteger(b.max)&&b.min>=0&&b.max>=b.min&&Array.isArray(b.degrees)&&b.degrees.length===5&&b.degrees.every(x=>Number.isInteger(x)&&x>=0)&&Array.isArray(b.alternatives)&&b.alternatives.length>0&&b.alternatives.every(a=>{if(!Array.isArray(a)||a.length<2||a.length>3||a.some(i=>!Number.isInteger(i)||i<0||i>9))return false;const d=[0,0,0,0,0];for(const i of a)d[i%5]+=i<5?1:2;return d.every((x,i)=>x===b.degrees[i])});
   if(!valid)counts.invalid++;if(items!==undefined){if(matches.length===1)counts.matched++;else if(matches.length===0)counts.missing++;else counts.ambiguous++}
-  const verifiedGrowth={Belue:42,Rowap:44}[b.name];const verification=verifiedGrowth===undefined?null:{growth:verifiedGrowth,wiltHours:8,source:'Owner in-game item description screenshots, 2026-11-29',scope:'Displayed growth and wilt times only'};const conflict=verification&&b.hours!==verifiedGrowth?'Catalog differs from owner-verified game description':null;
+  const tooltip=berryTooltipEvidence[b.name]||null,verifiedGrowth={Belue:42,Rowap:44}[b.name];const verification=tooltip?{...tooltip,flavor:tooltip.flavor.slice()}:verifiedGrowth===undefined?null:{growth:verifiedGrowth,wiltHours:8,source:'Owner in-game item description screenshots, 2026-11-29',scope:'Displayed growth and wilt times only'};
+  if(tooltip)counts.tooltipVerified++;
+  const growthConflict=!!verification&&b.hours!==verification.growth;
+  // Compare only the displayed qualitative flavor labels, not inferred seed counts.
+  const flavorConflict=!!tooltip&&Array.isArray(b.degrees)&&b.degrees.length===5&&b.degrees.some((d,i)=>Math.min(2,d)!==tooltip.flavor[i]);
+  if(growthConflict)counts.growthConflicts++;if(flavorConflict)counts.flavorConflicts++;
+  const conflict=[growthConflict?'Growth differs from owner tooltip':null,flavorConflict?'Qualitative flavor differs from owner tooltip; review recipe source':null].filter(Boolean).join('; ')||null;
   if(conflict)counts.conflicts++;
   return {name:b.name,valid,itemId:matches.length===1?matches[0].id:null,itemStatus:items===undefined?'Import official items to reconcile':matches.length===1?'Matched':matches.length?'Ambiguous':'Missing from imported items',conflict,verification,growth:b.hours,min:b.min,max:b.max,recipes:b.alternatives?.length||0,wiltHours:8,timingStatus:'Community estimate; verify actual moisture and harvest timing'};
  });
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {berryAudit,berryAuditSource,strategies,presets,page,estimate,compare};
+return {berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
