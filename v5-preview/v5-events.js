@@ -1,7 +1,7 @@
 /* Explicitly reviewed events; no game access or remote publishing. */
 (function(root,factory){const a=factory();if(typeof module==='object'&&module.exports)module.exports=a;else root.V5Events=a})(globalThis,function(){
 'use strict';
-const H=3600000,REGIONS=['Kanto','Johto','Hoenn','Sinnoh','Unova'],TYPES=['Alpha','Swarm','Phenomenon','Safari','Seasonal','Other'];
+const H=3600000,REGIONS=['Kanto','Johto','Hoenn','Sinnoh','Unova'],TYPES=['Alpha','Swarm','Phenomenon','Safari','Seasonal','Raid','Other'];
 const text=(v,max)=>{const s=String(v??'').trim();if(!s||s.length>max)throw Error('Enter a valid label');return s};
 function time(v,now){const t=typeof v==='number'?v:Date.parse(v);if(!Number.isFinite(t)||t<=0||t>now)throw Error('Observed time must be in the past or now');return t}
 function optional(v,min,max){if(v===null||v===undefined||String(v).trim()==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid interval');return n}
