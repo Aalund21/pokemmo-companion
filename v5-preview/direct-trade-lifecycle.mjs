@@ -1,7 +1,7 @@
 // Offline state transition reference. No public publishing or persistence. Server must authenticate all actors, permission flags, ownership, revisions and evidence; apply transitions and dedup atomically across accounts. Listing state is not itself transaction proof. Explicit caller-configured age limits; no established defaults.
 export function createListingLifecycle(){
  const key=x=>typeof x==="string"&&/^[a-zA-Z0-9_.:-]{1,128}$/.test(x);
- const time=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(x)?Date.parse(x):NaN;
+ const time=x=>{if(typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(x))return NaN;const n=Date.parse(x),canonical=x.includes(".")?x.replace(/\.(\d{1,3})Z$/,(_,v)=>"."+v.padEnd(3,"0")+"Z"):x.replace("Z",".000Z");return Number.isFinite(n)&&new Date(n).toISOString()===canonical?n:NaN};
  const price=x=>Number.isSafeInteger(x)&&x>0;
  const states=["draft","active","paused","expired","withdrawn","pending-sale","sold"];
  function transition(listing,action,context={}){
