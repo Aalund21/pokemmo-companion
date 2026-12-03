@@ -72,7 +72,7 @@ function panel(){
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
-window.v5ChallengeContext=()=>{const d=store(),r=route();return d.run&&r?{...reviewed(d.run,r),route:r,collection:collection(r)}:null};
+window.v5ChallengeContext=()=>{const d=store(),r=route();return d.run&&r?{...reviewed(d.run,r),route:r,collection:collection(r),leagueNav:typeof V5StoryEvidence!=='undefined'?V5StoryEvidence.leagueNavigation(V().drafts.leagueAttemptsV5||[],d.run,r):null}:null};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-area-open]');if(b&&!window.v5OpenAreaReference?.(b.dataset.challengeAreaOpen))alert('Area reference unavailable')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-return-open]');if(!b)return;const d=store(),id=b.dataset.challengeReturnOpen;if(!d.run||(d.run.deferrals||[]).every(x=>x.routeId!==id)||!V5Routes.some(r=>r.id===id))return;d.area=id;save();rerender()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-revisit]');if(!b)return;try{const [area,key]=JSON.parse(b.dataset.challengeRevisit),d=store();if(!d.run||(d.run.deferrals||[]).filter(x=>x.routeId===area&&x.key===key).length!==1||!V5Routes.some(r=>r.id===area))throw Error('Return-later reference changed');d.run=C.revisitObjective(d.run,area,key);d.area=area;save();rerender()}catch(err){alert(err.message)}});
