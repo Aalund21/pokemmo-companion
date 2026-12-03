@@ -5,6 +5,19 @@ const T=V5PlaythroughTiming;
 const history=()=>V().drafts.playthroughTimingV5??=[];
 const sessions=()=>V().drafts.playthroughSessionsV5??=[];
 const active=()=>V().drafts.challengeV5?.run;
+const splits=()=>V().drafts.playthroughSplitsV5??=[];
+function splitPanel(){
+ const run=active();if(!run)return '';
+ const rows=T.runSplits(splits(),run),last=rows.at(-1),now=Date.now(),open=sessions().at(-1)?.logoutAt===null;
+ const routeId=sub==='Route library'?V().ui.routeLibraryV5?.id:V().drafts.challengeV5?.areaId;
+ const routes=typeof V5Routes!=='undefined'?V5Routes:[];
+ const opts=routes.map(r=>[r.id,r.region+' — '+r.name]);
+ const area=routes.find(r=>r.id===routeId);
+ const form=(kind,choices,selected)=>'<form data-playthrough-timing="split"><input type="hidden" name="kind" value="'+kind+'">'+select('targetId',kind==='area'?'Completed area':'Completed regional storyline',choices,selected)+timestamp('at','Actual completion time',now)+field('evidence','Completion confirmation note','','text','required maxlength="240"')+'<label class="check"><input type="checkbox" name="confirmed"> I completed this milestone under my current rules</label>'+(open?'<label class="check"><input type="checkbox" name="confirmOpen"> I confirm continuous login through the recorded time</label>':'')+'<button type="submit">Record '+kind+' split</button></form>';
+ let timer='';try{const snap=T.clock(sessions(),last?.at??run.startedAt,now);timer='<p>Since '+esc(last?last.name:'run start')+': <strong data-playthrough-clock="'+snap.confirmedMs+'" data-open-at="'+(snap.openAt??'')+'">'+esc(T.elapsed(snap.estimatedMs))+'</strong>'+(open?' (provisional)':'')+'</p>'}catch(err){timer='<p>'+esc(err.message)+'</p>'}
+ return card('Area and regional splits',timer+'<small>Split time measures logged-in time between completed milestones, including travel. It is not a measurement of time physically spent inside an area. Recording a split does not mark objectives complete or qualify for rankings.</small>'+rows.slice(-30).reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.region+' — '+x.name)+'</b><small>'+esc(timeText(x.at))+'</small></div><div><b>'+esc(T.elapsed(x.elapsedMs))+'</b><small>Split '+esc(T.elapsed(x.segmentMs))+'</small></div></div>').join('')+(opts.length?form('area',opts,area?.id??opts[0][0]):'')+(sub==='Playthrough'?form('region',T.REGIONS,area?.region??T.REGIONS[0]):''));
+}
+
 const localTime=t=>{const d=new Date(t),pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
 const timestamp=(name,label,at)=>field(name,label,localTime(at),'datetime-local','step="1" required');
 function timingPanel(){
@@ -31,9 +44,9 @@ function timerStrip(){
  }catch(err){return card('Playthrough timer','<p>'+esc(err.message)+'</p>')}
 }
 const previous=renderers.Playthrough;
-if(typeof previous==='function')renderers.Playthrough=()=>timerStrip()+previous()+timingPanel();
-for(const name of ['Map atlas','Map','Area reference','Routes','Overview']){
- const renderPage=renderers[name];if(typeof renderPage==='function')renderers[name]=()=>timerStrip()+renderPage();
+if(typeof previous==='function')renderers.Playthrough=()=>timerStrip()+previous()+splitPanel()+timingPanel();
+for(const name of ['Map atlas','Map','Area reference','Route library','Routes','Overview']){
+ const renderPage=renderers[name];if(typeof renderPage==='function')renderers[name]=()=>timerStrip()+renderPage()+(name==='Route library'?splitPanel():'');
 }
 // One foreground display update, no re-render, storage writes, game access or network.
 function tick(){
@@ -46,5 +59,5 @@ function tick(){
 }
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',tick);
-document.addEventListener('submit',e=>{const action=e.target.dataset.playthroughTiming;if(!action)return;e.preventDefault();try{const input=formData(e.target),now=Date.now();if(action==='login'||action==='logout'){V().drafts.playthroughSessionsV5=T[action](sessions(),input,now)}else if(action==='record'){const old=history(),next=T.record(old,active(),input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughTimingV5=next}else throw Error('Unknown timing action');save();rerender()}catch(err){alert(err.message)}});
+document.addEventListener('submit',e=>{const action=e.target.dataset.playthroughTiming;if(!action)return;e.preventDefault();try{const input=formData(e.target),now=Date.now();if(action==='login'||action==='logout'){V().drafts.playthroughSessionsV5=T[action](sessions(),input,now)}else if(action==='split'){const old=splits(),next=T.recordSplit(old,active(),V5Routes,input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughSplitsV5=next}else if(action==='record'){const old=history(),next=T.record(old,active(),input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughTimingV5=next}else throw Error('Unknown timing action');save();rerender()}catch(err){alert(err.message)}});
 })();
