@@ -89,6 +89,19 @@ jobs:
           echo "HTML transfer: $(wc -c </tmp/beta-identity.html) bytes original, $(wc -c </tmp/beta-index.gz) bytes compressed."
           echo 'Authenticated image, health check, all reviewed tools and restricted paths passed.'
 
+      - name: Benchmark complete static sessions under bounded synthetic concurrency
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name companion-beta-bench --cpus=1 --memory=512m -p 127.0.0.1:18766:8080 -e BETA_PASSWORD=synthetic-benchmark-only-password companion-beta-ci
+          trap 'docker rm -f companion-beta-bench >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:18766/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18766/healthz | grep -qx ok
+          node v5-preview/tests/hosted-usage-benchmark.cjs
+
   dex-integration:
     if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
     runs-on: ubuntu-24.04
