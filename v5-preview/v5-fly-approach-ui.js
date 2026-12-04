@@ -77,7 +77,13 @@ function reviewTarget(id){
  const landings=savedLandings(f,engine.nodes).filter(l=>engine.nodes.some(n=>n.id===l.areaId&&n.region===origin.region)).slice(0,12);
  return engine.plan({from:origin.id,to:dest.id,departureAccess:tri(f.departure),landings:landings.map(l=>({areaId:l.areaId,unlocked:tri(l.state)}))});
 }
-globalThis.V5FlyNavigation={openTarget,reviewContext,reviewTarget};
+function reviewItinerary(region,stops){
+ const f=V().drafts.flyApproachV5||{},engine=planner(),origin=engine.nodes.find(n=>n.id===f.from&&n.region===f.region);
+ if(!origin||origin.region!==region)return {status:'choose-start',legs:[],unplaced:stops.map(s=>({...s,status:'choose-start'}))};
+ const landings=savedLandings(f,engine.nodes).filter(l=>engine.nodes.some(n=>n.id===l.areaId&&n.region===region)).slice(0,12);
+ return {status:'reviewed',...engine.itinerary({from:origin.id,stops,departureAccess:tri(f.departure),landings:landings.map(l=>({areaId:l.areaId,unlocked:tri(l.state)}))})};
+}
+globalThis.V5FlyNavigation={openTarget,reviewContext,reviewTarget,reviewItinerary};
 moduleTabs.Adventure.push(tab);renderers[tab]=panel;
 // Add an exact-area handoff without modifying the Route library or map graph source.
 function routeHandoff(region,area){return '<button type="button" data-fly-route-target="'+esc(G.key(region,area))+'">Plan walking &amp; Fly to '+esc(region+' · '+area)+'</button>'}
