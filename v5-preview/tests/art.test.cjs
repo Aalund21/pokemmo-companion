@@ -65,3 +65,18 @@ test('filename candidates never count as reviewed normal or shiny artwork',()=>{
  const a=require('node:assert/strict'),q=A.formCoverage([{id:7,name:'Test',forms:[{form_id:0}]}],['sprites/monstericons/7-0.png','sprites/battlesprites/7-front-s.png']);
  a.equal(q.counts.reviewed,0);a.equal(q.counts['needs-review'],2);a.equal(q.rows[1].battleCandidates,1);
 });
+
+test('reviewed frame selection rejects stale grids, empty cells, and invalid indexes',()=>{
+ const a=require('node:assert/strict'),path='sprites/overworldsprites/2/35-down.png',layout=A.sheetLayout(path,[path],8,4,2,1,true),pixels=new Uint8Array(8*4*4);
+ pixels[(1*8+5)*4+3]=255;pixels[(2*8+6)*4+3]=255;
+ a.deepEqual(A.displayFrame(path,8,4,pixels,layout,1),{x:5,y:1,w:2,h:2});
+ for(const l of [{...layout,confirmed:false},{...layout,path:'different'},{...layout,width:9},{...layout,columns:3}])a.throws(()=>A.displayFrame(path,8,4,pixels,l,1));
+ for(const i of [-1,0,2,1.5])a.throws(()=>A.displayFrame(path,8,4,pixels,layout,i));
+});
+test('frame display keeps original aspect ratio inside compact and large artwork limits',()=>{
+ const a=require('node:assert/strict');
+ a.deepEqual(A.fitFrame(20,40,42),{width:21,height:42});
+ a.deepEqual(A.fitFrame(64,32,144),{width:144,height:72});
+ a.deepEqual(A.fitFrame(1,400,42),{width:1,height:42});
+ a.throws(()=>A.fitFrame(0,20,42));a.throws(()=>A.fitFrame(20,20,513));
+});
