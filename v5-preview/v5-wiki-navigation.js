@@ -25,5 +25,16 @@
   const unlocked=matches.filter(m=>snapshot?.flyMaps?.includes(m.id));
   return {status:permission?.available===true&&unlocked.length===1?"recorded-permission-and-destination":"review-required",permission:permission?.available===true,unlocked:unlocked.length===1};
  }
- return {destination,atlasMatches,flyReview};
+ function landingAreas(routes,maps,snapshot,key){
+  const by=new Map();
+  for(const m of maps){const ids=[m.candidateEvidence?.routeId,m.visualReference?.routeId].filter(x=>x!=null);if(!ids.length||ids.some(x=>x!==ids[0]))continue;
+   const row=unique(routes,ids[0]);if(!row||row.region!==m.region||routes.filter(x=>norm(x.region)===norm(row.region)&&norm(x.name)===norm(row.name)).length!==1)continue;
+   const nodeId=key(row.region,row.name),item=by.get(nodeId)||{nodeId,id:row.id,region:row.region,name:row.name,unlocked:false};
+   // Only an explicit map unlock establishes a landing candidate; no city-name guessing.
+   if(snapshot?.flyMaps?.includes(m.id))item.unlocked=true;
+   by.set(nodeId,item);
+  }
+  return [...by.values()].filter(x=>x.unlocked);
+ }
+ return {destination,atlasMatches,flyReview,landingAreas};
 });
