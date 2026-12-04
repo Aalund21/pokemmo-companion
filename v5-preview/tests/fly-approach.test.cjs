@@ -1,0 +1,31 @@
+'use strict';
+const test=require('node:test');
+const {planFlyApproaches}=require('../v5-fly-approach.js');
+function runTests(plan) {
+ const origin={id:'u-city',region:'Unova',area:'City'},destination={id:'u-route9',region:'Unova',area:'Route 9'},near={id:'u-near',region:'Unova',area:'Near Town',unlocked:true},far={id:'u-far',region:'Unova',area:'Far Town',unlocked:true};
+ const edge=(from,to,authority='reviewed')=>({from,to,authority,requires:[]});
+ const row=(steps,missing=[])=>({steps,missing,available:!missing.length});
+ const opts=(a=[],l=[])=>({available:a,locked:l});
+ const base={origin,destination,flyAccess:true,departureAccess:true,flyDestinations:[near,far],isReviewedStep:()=>true,routeOptions:(from)=>from===origin.id?opts([row([edge(from,'u-middle'),edge('u-middle',destination.id)])]):from===near.id?opts([row([edge(from,destination.id)])]):opts([], [row([edge(from,destination.id)],[{requirement:'Surf',available:false}])])};
+ const assert=(x,m)=>{if(!x)throw Error(m)};
+ let n=0;
+ const test=(m,f)=>{f();n++};
+ test('confirmed Fly approach outranks longer walking; locked alternative retained',()=>{const p=plan(base);assert(p.options[0].method==='fly'&&p.options[0].start.id===near.id&&p.options[0].status==='available'&&p.options.some(x=>x.method==='walk')&&p.options.some(x=>x.start.id===far.id&&x.status==='locked'),'order')});
+ test('unknown departure is not actionable',()=>{const p=plan({...base,departureAccess:undefined});assert(p.options.filter(x=>x.method==='fly').every(x=>x.status!=='available'),'departure')});
+ test('locked field use is not actionable',()=>{const p=plan({...base,flyAccess:false});assert(p.options.filter(x=>x.method==='fly').every(x=>x.status==='locked'),'field')});
+ test('unknown landing stays unknown',()=>{const p=plan({...base,flyDestinations:[{...near,unlocked:undefined}]});assert(p.options.find(x=>x.method==='fly').status==='unknown','landing')});
+ test('explicitly locked landing stays locked',()=>{const p=plan({...base,flyDestinations:[{...near,unlocked:false}]});assert(p.options.find(x=>x.method==='fly').status==='locked','landing locked')});
+ test('wrong region cannot become local shortcut',()=>{const p=plan({...base,flyDestinations:[{...near,region:'Kanto'}]});assert(p.options.every(x=>x.method==='walk'),'region')});
+ test('interregion delegates',()=>{assert(plan({...base,destination:{...destination,region:'Kanto'}}).status==='interregional','travel')});
+ test('unreviewed edges cannot be actionable even if solver says available',()=>{const p=plan({...base,isReviewedStep:()=>false});assert(p.options.every(x=>x.status!=='available'&&x.steps.length===0),'review')});
+ test('manual edge cannot be actionable',()=>{const p=plan({...base,flyDestinations:[],routeOptions:()=>opts([row([edge(origin.id,destination.id,'manual')])])});assert(p.options[0].status==='unknown','manual')});
+ test('direct flight only if explicitly confirmed',()=>{const p=plan({...base,flyDestinations:[{...destination,unlocked:true}]});assert(p.options[0].method==='fly'&&p.options[0].walkingTransitions===0,'direct')});
+ test('already there needs no flight',()=>{const p=plan({...base,destination:origin});assert(p.options.length===1&&p.options[0].walkingTransitions===0,'same')});
+ test('no recorded chain is unknown rather than impossible',()=>{const p=plan({...base,flyDestinations:[],routeOptions:()=>opts()});assert(p.options[0].status==='unknown','gap')});
+ test('distinct reviewed approaches preserved',()=>{const p=plan({...base,flyDestinations:[],routeOptions:()=>opts([row([edge(origin.id,'north'),edge('north',destination.id)]),row([edge(origin.id,'south'),edge('south',destination.id)])])});assert(p.options.length===2,'approaches')});
+ test('malformed chain rejected',()=>{let rejected=false;try{plan({...base,routeOptions:()=>opts([row([edge('wrong',destination.id)])])})}catch{rejected=true}assert(rejected,'contiguous')});
+ test('inconsistent solver status not available',()=>{const p=plan({...base,flyDestinations:[],routeOptions:()=>opts([{...row([edge(origin.id,destination.id)]),available:false}])});assert(p.options[0].status==='unknown','inconsistent')});
+ test('current city in unlocked destination list is skipped',()=>{const p=plan({...base,flyDestinations:[{...origin,unlocked:true},near]});assert(p.options.filter(x=>x.method==='fly').length===1,'skip origin')});
+ return n;
+}
+test('Fly approach planner synthetic contracts',()=>{runTests(planFlyApproaches)});

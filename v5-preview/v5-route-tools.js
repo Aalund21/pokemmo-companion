@@ -910,6 +910,56 @@ function markerObjectiveVisible(marker,link,mode){
  return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
 }
 
-return {areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+// Factual display-only move metadata checked against the PokeMMO-specific move index.
+const trainerMoveSource='https://mmobreeder.com/moves';
+const trainerMoveFallback=new Map([
+ ["Bug","Physical",["Fury Cutter", "U-turn", "X-Scissor"]],
+ ["Dark","Physical",["Bite", "Crunch"]],
+ ["Electric","Special",["Charge Beam"]],
+ ["Fighting","Physical",["Arm Thrust", "Drain Punch", "Jump Kick", "Revenge", "Rock Smash"]],
+ ["Fire","Physical",["Fire Fang", "Flame Charge", "Heat Crash"]],
+ ["Fire","Special",["Ember", "Flame Burst", "Incinerate"]],
+ ["Flying","Physical",["Acrobatics"]],
+ ["Grass","Physical",["Seed Bomb", "Vine Whip"]],
+ ["Grass","Special",["Giga Drain", "Grass Knot", "Leaf Tornado", "Mega Drain"]],
+ ["Grass","Status",["Leech Seed"]],
+ ["Ground","Physical",["Bulldoze"]],
+ ["Normal","Physical",["Fake Out", "Fury Swipes", "Retaliate", "Tackle", "Take Down", "Wrap"]],
+ ["Normal","Status",["Focus Energy", "Leer", "Moonlight", "Odor Sleuth", "Tail Whip", "Work Up", "Yawn"]],
+ ["Psychic","Special",["Psybeam", "Psychic", "Psywave"]],
+ ["Psychic","Status",["Hypnosis", "Light Screen", "Reflect"]],
+ ["Water","Physical",["Razor Shell"]],
+ ["Water","Special",["Scald", "Surf", "Water Gun", "Water Pulse"]],
+ ["Water","Status",["Water Sport"]],
+].flatMap(([type,category,names])=>names.map(name=>[norm(name),{name,type,category,source:trainerMoveSource}])));
+const moveColors={Normal:'#d4dbe2',Fire:'#ffad84',Water:'#97c5ff',Electric:'#f8db70',Grass:'#a8e294',Ice:'#acf0f4',Fighting:'#ffa2a2',Poison:'#e1b5f0',Ground:'#e5bc87',Flying:'#c1c8ff',Psychic:'#ffafd5',Bug:'#cbe182',Rock:'#dfce91',Ghost:'#c9b8ef',Dragon:'#c1b2ff',Dark:'#d6c4b6',Steel:'#c2d6e1',Fairy:'#ffbce8'};
+const moveType=value=>Object.keys(moveColors).find(t=>t.toUpperCase()===String(value??'').trim().toUpperCase())||null;
+const moveCategory=value=>['Physical','Special','Status'].find(t=>t.toLowerCase()===String(value??'').trim().toLowerCase())||null;
+function trainerMoveIndex(rows=[]){
+ const imported=new Map();
+ for(const row of rows){const k=norm(row?.name);if(!k)continue;const x=[moveType(row.type),moveCategory(row.skill_damage_type)];const old=imported.get(k);imported.set(k,old===undefined?x:old&&old[0]===x[0]&&old[1]===x[1]?old:null);}
+ return name=>{const key=norm(name),fallback=trainerMoveFallback.get(key),local=imported.get(key);
+  const [type,category]=imported.has(key)?(local||[null,null]):[fallback?.type??null,fallback?.category??null];
+  return {type,category,color:type?moveColors[type]:null,source:imported.has(key)?null:fallback?.source??null};
+ };
+}
+// Explicit story identity links. Same-name matches alone are not identity evidence.
+const biancaAppearances=[
+ ['unova:nuvema-town','npc:unova:nuvema-town:bianca-first','First rival battle in the player’s house'],
+ ['unova:route-2','npc:unova:route-2:bianca','Story battle near the Striaton approach'],
+ ['unova:castelia-city','npc:unova:castelia-city:rival-bianca','Battle listed after the Insect Badge'],
+ ['unova:driftveil-city','npc:unova:driftveil-city:rival-bianca','Story battle after Clay; Fly handoff'],
+ ['unova:route-8','npc:unova:route-8:rival-bianca','Story battle near the Tubeline Bridge gate after the Dark Stone']
+];
+function trainerStoryAppearances(routes,routeId,trainerId){
+ if(!biancaAppearances.some(([r,t])=>r===routeId&&t===trainerId))return [];
+ return biancaAppearances.flatMap(([rid,tid,checkpoint])=>{
+  const areas=routes.filter(r=>r.id===rid&&r.region==='Unova');if(areas.length!==1)return [];
+  const route=areas[0],matches=route.trainers.filter(t=>t.id===tid&&t.name==='Rival Bianca');if(matches.length!==1)return [];
+  return [{routeId:rid,trainerId:tid,checkpoint,area:route.name,current:rid===routeId&&tid===trainerId,source:matches[0].variantSource||route.source.url}];
+ });
+}
+
+return {trainerMoveIndex,trainerStoryAppearances,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

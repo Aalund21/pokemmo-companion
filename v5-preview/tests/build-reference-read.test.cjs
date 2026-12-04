@@ -1,0 +1,9 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+(function suite(test,a,api){
+ const fixture=()=>{const rows=Object.fromEntries(["species","moves","items"].map(k=>["reference:"+k,{data:[{id:1,name:k}],importedAt:"2026-12-03T00:00:00Z"}]));const calls=[],requests=[];let request,tx,closed=0;const db={close(){closed++},transaction(name,mode){calls.push([name,mode]);tx={objectStore(name){a.equal(name,"data");return {get(key){calls.push(key);const r={result:rows[key]};requests.push(r);return r;}}}};return tx;}};return {rows,calls,requests,open:{open(name){calls.push(name);request={result:db};return request}},start(){request.onsuccess()},finish(){for(const r of requests)r.onsuccess();tx.oncomplete()},upgrade(){request.transaction={abort(){calls.push("abort")}};request.onupgradeneeded()},closed:()=>closed};};
+ test("read exact shared keys in one read-only transaction",async()=>{const f=fixture(),p=api.read(f.open);f.start();f.finish();const r=await p;a.equal(JSON.stringify(f.calls),JSON.stringify(["mmo-v5-preview-official",["data","readonly"],"reference:species","reference:moves","reference:items"]));a.equal(r.data.species[0].name,"species");a.equal(f.closed(),1)});
+ test("missing reference is not substituted with another dataset",async()=>{const f=fixture();delete f.rows["reference:moves"];const p=api.read(f.open);f.start();f.finish();await a.rejects(p,/moves/);a.equal(f.closed(),1)});
+ test("empty reference and bad timestamp rejected",async()=>{const f=fixture();f.rows["reference:items"].data=[];const p=api.read(f.open);f.start();f.finish();await a.rejects(p,/items/);});
+ test("absent database aborts creation",async()=>{const f=fixture(),p=api.read(f.open);f.upgrade();await a.rejects(p,/No existing/);a.equal(f.calls.includes("abort"),true)});
+ test("no IndexedDB available fails clearly",async()=>{await a.rejects(api.read(null),/unavailable/)});
+})(test,assert,require('../v5-build-reference-read.js'));
