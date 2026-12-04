@@ -20,20 +20,21 @@ function detour({maps,connections=[],services,point,access,kinds,stepSeconds=1,t
  return {best,unreachable,review,status:best?'Reviewed round-trip service candidate':'No reviewed round-trip service'};
 }
 function schedule({plan,pp,usesPerStop,maxPP,restorePP,stock,restoreSeconds,restorePrice=0,healAt},findHeal){
- if(!plan?.legs?.length||![pp,usesPerStop,maxPP,restorePP,stock,restorePrice].every(Number.isSafeInteger)||maxPP<1||maxPP>1000||pp<0||pp>maxPP||usesPerStop<1||usesPerStop>maxPP||restorePP<1||restorePP>1000||stock<0||stock>100000||restorePrice<0||restorePrice>1e9||!Number.isFinite(restoreSeconds)||restoreSeconds<0||restoreSeconds>3600||!['items-first','center-first'].includes(healAt))throw Error('Enter valid actual PP and recovery assumptions');
- let remaining=pp,items=stock,seconds=0,healCount=0,usedItems=0,steps=0;const visits=[],unresolved=[];
+ const centerOnly=healAt==='center-only';
+ if(!plan?.legs?.length||![pp,usesPerStop,maxPP].every(Number.isSafeInteger)||maxPP<1||maxPP>1000||pp<0||pp>maxPP||usesPerStop<1||usesPerStop>maxPP||(!centerOnly&&(![restorePP,stock,restorePrice].every(Number.isSafeInteger)||restorePP<1||restorePP>1000||stock<0||stock>100000||restorePrice<0||restorePrice>1e9||!Number.isFinite(restoreSeconds)||restoreSeconds<0||restoreSeconds>3600))||!['items-first','center-first','center-only'].includes(healAt))throw Error('Enter valid actual PP and recovery assumptions');
+ let remaining=pp,items=centerOnly?0:stock,seconds=0,healCount=0,usedItems=0,steps=0;const visits=[],unresolved=[];
  for(let i=0;i<plan.legs.length;i++){
   const leg=plan.legs[i],point=i===0?plan.origin:plan.legs[i-1].point;
   if(remaining<usesPerStop){
    let healed=false;
-   const heal=()=>{const q=findHeal(point,i,seconds);if(!q?.best)return false;const h=q.best;remaining=maxPP;seconds+=h.seconds;steps+=h.steps;healCount++;visits.push({before:leg.id,kind:'heal',service:h.service.label,point,seconds:h.seconds,steps:h.steps,out:h.out,back:h.back});return true};
-   if(healAt==='center-first')healed=heal();
-   if(!healed){while(remaining<usesPerStop&&items>0){items--;usedItems++;remaining=Math.min(maxPP,remaining+restorePP);seconds+=restoreSeconds;visits.push({before:leg.id,kind:'item',seconds:restoreSeconds})}if(remaining<usesPerStop)healed=heal()}
-   if(remaining<usesPerStop){unresolved.push({id:leg.id,reason:'No reviewed recovery option before this stop'});break}
+   const heal=()=>{const q=findHeal(point,i,seconds);if(!q?.best||centerOnly&&q.best.service?.kind!=='Pokémon Center')return false;const h=q.best;remaining=maxPP;seconds+=h.seconds;steps+=h.steps;healCount++;visits.push({before:leg.id,kind:'heal',service:h.service.label,point,seconds:h.seconds,steps:h.steps,out:h.out,back:h.back});return true};
+   if(healAt==='center-first'||centerOnly)healed=heal();
+   if(!healed&&!centerOnly){while(remaining<usesPerStop&&items>0){items--;usedItems++;remaining=Math.min(maxPP,remaining+restorePP);seconds+=restoreSeconds;visits.push({before:leg.id,kind:'item',seconds:restoreSeconds})}if(remaining<usesPerStop)healed=heal()}
+   if(remaining<usesPerStop){unresolved.push({id:leg.id,reason:centerOnly?'No reviewed Pokémon Center round trip; item recovery is disabled':'No reviewed recovery option before this stop'});break}
   }
   remaining-=usesPerStop;
  }
- return {visits,unresolved,complete:!unresolved.length,additionalSeconds:seconds,additionalSteps:steps,healCount,usedItems,consumedItemValue:usedItems*restorePrice,remainingPP:remaining,notice:'Manual one-move PP scenario. Service detours return to the previous stop, do not modify game state and require rechecking at departure. Item consumption is valued separately from actual cash expenses.'};
+ return {visits,unresolved,complete:!unresolved.length,additionalSeconds:seconds,additionalSteps:steps,healCount,usedItems,consumedItemValue:centerOnly?0:usedItems*restorePrice,remainingPP:remaining,notice:'Manual one-move PP scenario. Service detours return to the previous stop, do not modify game state and require rechecking at departure. Item consumption is valued separately from actual cash expenses.'};
 }
 return {detour,schedule};
 })();
