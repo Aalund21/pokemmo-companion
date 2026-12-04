@@ -50,7 +50,8 @@ function roster(w,records,species,moves){
 }
 function planner(w,battle,records,species,moves,owned,P,T,opts={}){
  const q=roster(w,records,species,moves);
- const reviewedBattle={...battle,team:q.rows.map(r=>r.effective),teamVariants:[]};
+ // Effective slots have already passed patch/identity review; unknown source-stage slots stay blank.
+ const reviewedBattle={...battle,team:q.rows.map(r=>r.effective),teamVariants:[],stageUnresolved:false};
  const counters=T.ownedTrainerCounters(reviewedBattle,'',owned,species,moves,P,{...opts,scenario:false});
  return {...q,counters,notice:'Story roster preview uses reviewed slots where available and otherwise the source listing. Counters are based on known moves and species typing, not guaranteed damage, opposing attacks or victory.'};
 }
