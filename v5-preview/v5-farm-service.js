@@ -36,6 +36,43 @@ function schedule({plan,pp,usesPerStop,maxPP,restorePP,stock,restoreSeconds,rest
  }
  return {visits,unresolved,complete:!unresolved.length,additionalSeconds:seconds,additionalSteps:steps,healCount,usedItems,consumedItemValue:centerOnly?0:usedItems*restorePrice,remainingPP:remaining,notice:'Manual one-move PP scenario. Service detours return to the previous stop, do not modify game state and require rechecking at departure. Item consumption is valued separately from actual cash expenses.'};
 }
-return {detour,schedule};
+/* Explicit estimated resource budgets, not battle simulation. One Center visit resets every modeled pool. */
+function validatePools(pools){
+ if(!Array.isArray(pools)||!pools.length||pools.length>30)throw Error('Enter 1–30 resource pools');
+ const ids=new Set(),hp=new Set(),pp=new Map();
+ return pools.map(p=>{
+  const id=String(p.id??'').trim(),member=String(p.member??'').trim(),label=String(p.label??'').trim(),kind=p.kind,max=p.max,current=p.current,use=p.use,reserve=p.reserve??(kind==='hp'?1:0);
+  if(!id||id.length>120||ids.has(id)||!member||member.length>80||!label||label.length>80||!['hp','pp'].includes(kind)||![max,current,use,reserve].every(Number.isSafeInteger)||max<1||max>10000||current<0||current>max||use<0||use>max||reserve<0||reserve>max||kind==='hp'&&reserve<1)throw Error('Invalid or duplicate resource pool');
+  ids.add(id);
+  if(kind==='hp'){if(hp.has(member))throw Error('One HP pool per team member');hp.add(member)}
+  else{const names=pp.get(member)||new Set();if(names.has(label.toLowerCase())||names.size>=4)throw Error('Maximum four distinct moves per member');names.add(label.toLowerCase());pp.set(member,names)}
+  return {id,member,label,kind,max,current,use,reserve};
+ });
+}
+function scheduleTeam({plan,pools},findHeal){
+ if(!plan?.origin||!Array.isArray(plan.legs)||!plan.legs.length||plan.legs.length>40)throw Error('Build a reviewed farming circuit first');
+ const remaining=validatePools(pools);
+ if(new Set(remaining.map(p=>p.member)).size>6)throw Error('Maximum six team members');
+ const visits=[],unresolved=[],stops=[];let additionalSeconds=0,additionalSteps=0;
+ const needs=()=>remaining.filter(p=>p.current-p.use<p.reserve);
+ for(let i=0;i<plan.legs.length;i++){
+  const leg=plan.legs[i],point=i?plan.legs[i-1].point:plan.origin;
+  const impossible=remaining.filter(p=>p.max-p.use<p.reserve);
+  if(impossible.length){unresolved.push({id:leg.id,reason:'Even full recovery cannot satisfy the estimated use and reserve',pools:impossible.map(p=>p.id)});break}
+  const low=needs();
+  if(low.length){
+   const h=findHeal(point,i,additionalSeconds)?.best;
+   if(!h||h.service?.kind!=='Pokémon Center'||!Number.isFinite(h.seconds)||h.seconds<0||!Number.isSafeInteger(h.steps)||h.steps<0){unresolved.push({id:leg.id,reason:'No reviewed Pokémon Center round trip; restoration items disabled',pools:low.map(p=>p.id)});break}
+   const restored=remaining.filter(p=>p.current<p.max).map(p=>({id:p.id,amount:p.max-p.current}));
+   for(const p of remaining)p.current=p.max;
+   additionalSeconds+=h.seconds;additionalSteps+=h.steps;
+   visits.push({before:leg.id,kind:'heal',service:h.service.label,point,seconds:h.seconds,steps:h.steps,out:h.out,back:h.back,triggeredBy:low.map(p=>p.id),restored});
+  }
+  for(const p of remaining)p.current-=p.use;
+  stops.push({id:leg.id,remaining:remaining.map(p=>({id:p.id,current:p.current}))});
+ }
+ return {complete:!unresolved.length,visits,unresolved,stops,remaining,additionalSeconds,additionalSteps,healCount:visits.length,usedItems:0,notice:'Center-only estimates: each stop consumes the entered HP/PP allowance; one reviewed Center visit resets all modeled pools. No predicted battle damage, healing while traveling, automatic game actions or restoration items. Recheck actual resources and route before every detour.'};
+}
+return {detour,schedule,validatePools,scheduleTeam};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmService;
