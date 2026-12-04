@@ -80,3 +80,13 @@ test('frame display keeps original aspect ratio inside compact and large artwork
  a.deepEqual(A.fitFrame(1,400,42),{width:1,height:42});
  a.throws(()=>A.fitFrame(0,20,42));a.throws(()=>A.fitFrame(20,20,513));
 });
+
+test('sprite animation uses explicitly ordered nonempty cells with stable full-cell geometry',()=>{
+ const a=require('node:assert/strict'),path='sprites/battlesprites/42-front.png',layout=A.sheetLayout(path,[path],12,4,3,1,true),pixels=new Uint8Array(12*4*4);
+ pixels[(1*12+1)*4+3]=255;pixels[(2*12+9)*4+3]=255;
+ const input=A.animationInput('3, 1, 3',250),plan=A.animationPlan(path,12,4,pixels,layout,input);
+ a.deepEqual(input.frames,[2,0,2]);a.deepEqual(plan.frames.map(x=>x.x),[8,0,8]);a.equal(plan.width,4);a.equal(plan.height,4);a.equal(plan.intervalMs,250);
+ for(const bad of [{...input,frames:[0,1]},{...input,frames:[0,3]},{...input,frames:[0,0]},{...input,confirmed:false},{...input,intervalMs:50},{...input,intervalMs:1001}])a.throws(()=>A.animationPlan(path,12,4,pixels,layout,bad));
+ a.throws(()=>A.animationPlan(path,12,4,pixels,{...layout,confirmed:false},input));
+ for(const s of ['1','1,1','0,2','1,,3','1.5,2','65,1'])a.throws(()=>A.animationInput(s,250));
+});
