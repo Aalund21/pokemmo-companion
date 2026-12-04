@@ -67,4 +67,23 @@ document.addEventListener('click',e=>{
 });
 globalThis.V5FlyNavigation={openTarget};
 moduleTabs.Adventure.push(tab);renderers[tab]=panel;
+// Add an exact-area handoff without modifying the Route library or map graph source.
+function routeHandoff(region,area){return '<button type="button" data-fly-route-target="'+esc(G.key(region,area))+'">Plan walking &amp; Fly to '+esc(region+' · '+area)+'</button>'}
+const originalLibrary=renderers['Route library'];
+if(typeof originalLibrary==='function')renderers['Route library']=function(){
+ const html=originalLibrary(),r=V5Routes.find(x=>x.id===V().ui.routeLibraryV5?.id);
+ return r?card('Navigate to selected area',routeHandoff(r.region,r.name))+html:html;
+};
+const originalConnections=renderers['Map connections'];
+if(typeof originalConnections==='function')renderers['Map connections']=function(){
+ const html=originalConnections(),id=V().drafts.pathGraphV5?.to;
+ if(!id)return html;
+ const n=planner().nodes.find(x=>x.id===id);
+ return n?card('Compare walking and Fly',routeHandoff(n.region,n.area))+html:html;
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fly-route-target]');if(!b)return;
+ try{const n=planner().nodes.find(x=>x.id===b.dataset.flyRouteTarget);if(n)openTarget(n.region,n.area)}catch(err){alert(err.message)}
+});
+
 })();
