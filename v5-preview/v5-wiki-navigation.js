@@ -7,8 +7,9 @@
   if(routes.filter(r=>norm(r.region)===norm(row.region)&&norm(r.name)===norm(row.name)).length!==1)return null;
   const names=new Set((row.connections||[]).map(c=>norm(c.name)));
   const approaches=routes.filter(r=>r.region===row.region&&/^route\s+\d+$/i.test(r.name)&&names.has(norm(r.name))&&unique(routes,r.id)&&routes.filter(x=>x.region===r.region&&norm(x.name)===norm(r.name)).length===1).map(r=>({id:r.id,name:r.name}));
+  const incoming=routes.filter(r=>r.region===row.region&&unique(routes,r.id)&&routes.filter(x=>x.region===r.region&&norm(x.name)===norm(r.name)).length===1).flatMap(r=>(r.connections||[]).filter(c=>norm(c.name)===norm(row.name)&&r.id!==id).map(c=>({id:r.id,name:r.name,direction:c.direction||"Connection",requires:Array.isArray(c.requires)?c.requires.slice():null,unreviewed:c.requires==null||c.requirementsUnknown===true})));
   const fly=id==="unova:shopping-mall-nine"&&approaches.some(x=>x.id==="unova:route-9")&&unique(routes,"unova:opelucid-city")?{id:"unova:opelucid-city",name:"Opelucid City",source,unlockNote:"Unova: documented acquisition is after Clay’s fifth gym badge and the Bianca battle in Driftveil City. Confirm actual field-use permission and a usable Fly Pokémon or permitted substitute; acquisition alone is not proof.",unlockSource:"https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302",steps:["Fly to Opelucid City if currently in Unova and Fly is usable there.","Head west into Route 9.","Use the north entrance to Shopping Mall Nine; verify current passage access."]}:null;
-  return {id:row.id,region:row.region,name:row.name,floor:typeof floor==="string"?floor.trim().slice(0,60):"",approaches,fly};
+  return {id:row.id,region:row.region,name:row.name,floor:typeof floor==="string"?floor.trim().slice(0,60):"",approaches,incoming,fly};
  }
  function atlasMatches(maps,d){
   if(!d)return [];
