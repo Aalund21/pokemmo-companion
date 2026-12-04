@@ -627,12 +627,15 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)r
 
 function npcPrerequisitePanel(r,i){
  const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks());
- return rows.map(x=>'<div class="vrow"><div><b>'+esc('Prerequisite: '+x.name)+'</b><small>'+esc(x.region+' · '+x.area+' · '+x.reason)+'</small><small>'+esc(x.status)+'</small>'+L(x.source,'Source')+'</div><button type="button" data-npc-prerequisite="'+esc(JSON.stringify([r.id,i.id,x.key]))+'">Open prerequisite</button></div>').join('');
+ return rows.map(x=>'<div class="vrow"><div><b>'+esc('Prerequisite: '+x.name)+'</b><small>'+esc(x.region+' · '+x.area+' · '+x.reason)+'</small><small>'+esc(x.status)+'</small>'+L(x.source,'Source')+'</div><button type="button" data-npc-prerequisite="'+esc(JSON.stringify([r.id,i.id,x.key]))+'">Open prerequisite</button>'+npcRouteButton(r,i,x.key)+'</div>').join('');
 }
 function npcRewardUsePanel(r,i){
  const rows=A.npcRewardUses(rs,r.id,i.id,checks());
  if(!rows.length)return '';
- return '<p><small>Source-listed reward leads; collection is not proof of possession, delivery or access.</small></p>'+rows.map(x=>'<div class="vrow"><div><b>'+esc('Related reward: '+x.name)+'</b><small>'+esc(x.region+' · '+x.area+' · '+x.reason)+'</small><small>'+esc(x.status)+'</small>'+L(x.source,'Source')+'</div><button type="button" data-npc-reward-use="'+esc(JSON.stringify([r.id,i.id,x.key]))+'">Open reward</button></div>').join('');
+ return '<p><small>Source-listed reward leads; collection is not proof of possession, delivery or access.</small></p>'+rows.map(x=>'<div class="vrow"><div><b>'+esc('Related reward: '+x.name)+'</b><small>'+esc(x.region+' · '+x.area+' · '+x.reason)+'</small><small>'+esc(x.status)+'</small>'+L(x.source,'Source')+'</div><button type="button" data-npc-reward-use="'+esc(JSON.stringify([r.id,i.id,x.key]))+'">Open reward</button>'+npcRouteButton(r,i,x.key)+'</div>').join('');
+}
+function npcRouteButton(r,i,target){
+ return '<button type="button" data-npc-reward-route="'+esc(JSON.stringify([r.id,i.id,target]))+'">Plan travel</button>';
 }
 function nonbattleNPCPanel(r){
  const rows=A.npcInteractionCards(r,checks());
@@ -720,8 +723,27 @@ function referenceItemPanel(r){
  const u=prefs(),x=A.checkpoint(rs,u.focusItemKey);if(!x||x.route.id!==r.id||x.kind!=='items')return '';
  const i=x.entry,z=V5Locations.collectionReadiness(r,checks(),A,areaAccessSnapshot(),V5HMReference.entries).rows.find(y=>y.item.id===i.id);
  if(!z)return '';
- return card('Selected collectible · '+esc(i.name),'<p>'+esc([i.kind,i.floor,i.location,i.quantity==null?'Quantity unknown':'×'+i.quantity,i.note,i.repeat?'Repeat: '+i.repeat:''].filter(Boolean).join(' · '))+'</p><p>'+esc(collectStatus[z.status]||z.status)+'</p><p>'+esc(z.access.options.map(a=>a.join(' + ')||'No field move listed').join(' OR ')||z.access.status)+'</p>'+z.missing.map(a=>'<p>'+esc(a.map(y=>[y.ability,...y.missing,y.location?'Acquisition: '+y.location:'',y.badge?'Badge: '+y.badge:''].filter(Boolean).join(' · ')).join('; '))+'</p>').join('')+'<label class="check"><input type="checkbox" data-library-kind="items" data-library-routeid="'+esc(r.id)+'" data-library-entry="'+esc(i.id)+'" '+(z.done?'checked':'')+'>'+esc(z.done?'Collected — uncheck to undo':'Confirm collected')+'</label><div class="flex"><button type="button" data-library-map="'+esc(x.key)+'">Find on map</button><button type="button" data-library-item-clear="1">Close selection</button></div>'+npcRewardUsePanel(r,i)+npcPrerequisitePanel(r,i)+'<small>Checklist status is shared with linked map objectives. Selecting a reference never records collection.</small>');
+ return card('Selected collectible · '+esc(i.name),'<p>'+esc([i.kind,i.floor,i.location,i.quantity==null?'Quantity unknown':'×'+i.quantity,i.note,i.repeat?'Repeat: '+i.repeat:''].filter(Boolean).join(' · '))+'</p><p>'+esc(collectStatus[z.status]||z.status)+'</p><p>'+esc(z.access.options.map(a=>a.join(' + ')||'No field move listed').join(' OR ')||z.access.status)+'</p>'+z.missing.map(a=>'<p>'+esc(a.map(y=>[y.ability,...y.missing,y.location?'Acquisition: '+y.location:'',y.badge?'Badge: '+y.badge:''].filter(Boolean).join(' · ')).join('; '))+'</p>').join('')+'<label class="check"><input type="checkbox" data-library-kind="items" data-library-routeid="'+esc(r.id)+'" data-library-entry="'+esc(i.id)+'" '+(z.done?'checked':'')+'>'+esc(z.done?'Collected — uncheck to undo':'Confirm collected')+'</label><div class="flex"><button type="button" data-library-map="'+esc(x.key)+'">Find on map</button><button type="button" data-library-item-clear="1">Close selection</button>'+npcRouteButton(r,i,x.key)+'</div>'+npcRewardUsePanel(r,i)+npcPrerequisitePanel(r,i)+'<small>Checklist status is shared with linked map objectives. Selecting a reference never records collection.</small>');
 }
+// Reference travel must not assume the currently browsed area is the player's location.
+function collectibleTravelDraft(v,source,planner){
+ if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||v[0]!==source.id)return null;
+ const originKey=JSON.stringify([v[0],'items',v[1]]),target=v[2],origin=A.checkpoint(rs,originKey);
+ if(!origin||origin.entry.identityUnknown===true||rs.filter(r=>r.id===v[0]).length!==1||source.items.filter(i=>i.id===v[1]).length!==1)return null;
+ const direct=originKey===target&&prefs().focusItemKey===originKey;
+ if(!direct&&![...A.npcRewardPrerequisites(rs,v[0],v[1],checks()),...A.npcRewardUses(rs,v[0],v[1],checks())].some(x=>x.key===target))return null;
+ const x=A.checkpoint(rs,target);if(!x||x.kind!=='items'||x.entry.identityUnknown===true||x.route.items.filter(i=>i.id===x.entry.id).length!==1)return null;
+ const d=V5WikiNavigation.destination(rs,x.route.id,x.entry.floor||'');if(!d)return null;
+ const node=V5PathGraph.key(d.region,d.name);
+ return {...planner,manual:Array.isArray(planner?.manual)?planner.manual:[],includeManual:planner?.includeManual!==false,from:'',to:node,unlocked:[],zones:[],wikiDestination:{id:d.id,floor:d.floor,kind:'collectible'}};
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-npc-reward-route]');if(!b||sub!=='Route library')return;
+ let v;try{v=JSON.parse(b.dataset.npcRewardRoute)}catch{return}
+ const source=rs.find(r=>r.id===prefs().id);if(!source)return;
+ const next=collectibleTravelDraft(v,source,V().drafts.pathGraphV5);if(!next)return;
+ V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');
+});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-library-item-clear]'))return;delete prefs().focusItemKey;save();rerender()});
 window.v5OpenAreaReference=function(id){
  if(!rs.some(r=>r.id===id))return false;
