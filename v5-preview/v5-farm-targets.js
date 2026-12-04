@@ -26,11 +26,11 @@ function observedYield(idx,itemId,sessions,{method='',minAttempts=30,travelMinut
  if(!Number.isSafeInteger(minAttempts)||minAttempts<1||minAttempts>10000||!Number.isFinite(travelMinutes)||travelMinutes<0||travelMinutes>1440)throw Error('Invalid comparison assumptions');
  const name=norm(item.name),ambiguous=[...idx.it.values()].filter(x=>norm(x.name)===name).length!==1;
  if(ambiguous)return {rows:[],zones:[],notice:'Item name is ambiguous; historical name-only loot cannot be assigned to an exact item ID.'};
- const groups=new Map(),zoneGroups=new Map();
+ const groups=new Map(),zoneGroups=new Map(),labels=new Map();
  for(const s of sessions||[]){
   const kind=s.method||'rock-smash';
   if(method&&kind!==method||!Number.isFinite(s.startedAt)||!Number.isFinite(s.endedAt)||s.endedAt<=s.startedAt||!Array.isArray(s.zones)||!s.zones.length||!Array.isArray(s.events))continue;
-  const zones=[...new Set(s.zones)].sort(),key=JSON.stringify([kind,s.circuitId||null,zones]);
+  const zones=[...new Set(s.zones)].sort();for(const id of zones){const label=Object.hasOwn(s.zoneLabels||{},id)?s.zoneLabels[id]:null;if(typeof label==='string'&&label.trim()){const old=labels.get(id)||new Set();old.add(label);labels.set(id,old)}}const key=JSON.stringify([kind,s.circuitId||null,zones]);
   const g=groups.get(key)||{method:kind,circuitId:s.circuitId||null,zones,sessions:0,seconds:0,attempts:0,knownOutcomes:0,encounters:0,itemAttempts:0,units:0,netSales:0,totalNet:0};
   g.sessions++;g.seconds+=(s.endedAt-s.startedAt)/1000;
   for(const e of s.events){
@@ -44,7 +44,8 @@ function observedYield(idx,itemId,sessions,{method='',minAttempts=30,travelMinut
   g.totalNet+=(s.sales||[]).reduce((n,x)=>n+x.amount,0)-(s.expenses||[]).reduce((n,x)=>n+x.amount,0);
   groups.set(key,g);
  }
- const rates=g=>({...g,unitsPer100:g.attempts?100*g.units/g.attempts:null,observedEncounterRate:g.knownOutcomes?g.encounters/g.knownOutcomes:null,limitedSample:g.attempts<minAttempts});
+ const labelFor=id=>{const names=labels.get(id);return names?.size===1?[...names][0]:null};
+ const rates=g=>({...g,...(g.zone?{zoneLabel:labelFor(g.zone)}:{zoneLabels:Object.fromEntries(g.zones.map(id=>[id,labelFor(id)]))}),unitsPer100:g.attempts?100*g.units/g.attempts:null,observedEncounterRate:g.knownOutcomes?g.encounters/g.knownOutcomes:null,limitedSample:g.attempts<minAttempts});
  const rows=[...groups.values()].map(g=>({...rates(g),unitsPerHour:g.units*3600/g.seconds,adjustedUnitsPerHour:g.units*3600/(g.seconds+travelMinutes*60*g.sessions),netSalesPerHour:g.netSales*3600/g.seconds,totalNetPerHour:g.totalNet*3600/g.seconds})).sort((a,b)=>Number(a.limitedSample)-Number(b.limitedSample)||b.adjustedUnitsPerHour-a.adjustedUnitsPerHour||b.attempts-a.attempts);
  const zones=[...zoneGroups.values()].map(rates).sort((a,b)=>Number(a.limitedSample)-Number(b.limitedSample)||(b.unitsPer100??-1)-(a.unitsPer100??-1));
  return {rows,zones,notice:'Personal recorded yield only, not a drop probability. Includes every recorded attempt; missing loot may reflect incomplete recording. Multi-zone elapsed time belongs to the whole circuit. Optional travel allowance is hypothetical extra time per session; net item sale proceeds exclude unattributed shared costs.'};
