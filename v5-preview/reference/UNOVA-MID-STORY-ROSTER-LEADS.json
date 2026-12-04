@@ -1,0 +1,978 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "sources": {
+    "story": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+    "story2": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+    "rematch": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+    "video": "https://www.youtube.com/watch?v=FQnWFZ_UYdY"
+  },
+  "policy": "Historical leads only; candidate IDs filtered by size and known species are not identity confirmation. No current roster or season assertion.",
+  "rows": [
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:scientist-william",
+      "trainer": "Scientist William",
+      "sourceName": "Scientist Williams",
+      "composition": [
+        "Deerling"
+      ],
+      "listedLevels": [
+        27
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [
+        "Name conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:pok-mon-ranger-shanti",
+      "trainer": "Pokémon Ranger Shanti",
+      "sourceName": "Pokémon Ranger Shanti",
+      "composition": [
+        "Emolga",
+        "Deerling"
+      ],
+      "listedLevels": [
+        27,
+        27
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:parasol-lady-nicole",
+      "trainer": "Parasol Lady Nicole",
+      "sourceName": "Parasol Lady Nicole",
+      "composition": [
+        "Tympole",
+        "Tympole",
+        "Tympole",
+        "Tympole"
+      ],
+      "listedLevels": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:scientist-ron",
+      "trainer": "Scientist Ron",
+      "sourceName": "Scientist Ron",
+      "composition": [
+        "Deerling"
+      ],
+      "listedLevels": [
+        27
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:scientist-maria",
+      "trainer": "Scientist Maria",
+      "sourceName": "Scientist Maria",
+      "composition": [
+        "Deerling"
+      ],
+      "listedLevels": [
+        27
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:parasol-lady-tihana",
+      "trainer": "Parasol Lady Tihana",
+      "sourceName": "Parasol Lady Tihana",
+      "composition": [
+        "Vanillite",
+        "Frillish"
+      ],
+      "listedLevels": [
+        26,
+        26
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-6",
+      "trainerId": "npc:unova:route-6:pok-mon-ranger-richard",
+      "trainer": "Pokémon Ranger Richard",
+      "sourceName": "Pokémon Ranger Richard",
+      "composition": [
+        "Minccino",
+        "Emolga"
+      ],
+      "listedLevels": [
+        27,
+        27
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:scientist-ronald",
+      "trainer": "Scientist Ronald",
+      "sourceName": "Scientist Ronald",
+      "composition": [
+        "Klink"
+      ],
+      "listedLevels": [
+        29
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:ace-trainer-jared",
+      "trainer": "Ace Trainer Jared",
+      "sourceName": "Ace Trainer Jared",
+      "composition": [
+        "Archen"
+      ],
+      "listedLevels": [
+        31
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:hiker-hardy",
+      "trainer": "Hiker Hardy",
+      "sourceName": "Hiker Hardy",
+      "composition": [
+        "Boldore",
+        "Gurdurr"
+      ],
+      "listedLevels": [
+        26,
+        26
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:scientist-naoko",
+      "trainer": "Scientist Naoko",
+      "sourceName": "Scientist Naoko",
+      "composition": [
+        "Klink"
+      ],
+      "listedLevels": [
+        29
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:scientist-orville",
+      "trainer": "Scientist Orville",
+      "sourceName": "Scientist Orville",
+      "composition": [
+        "Klink"
+      ],
+      "listedLevels": [
+        29
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:ace-trainer-corky",
+      "trainer": "Ace Trainer Corky",
+      "sourceName": "Ace Trainer Corky",
+      "composition": [
+        "Whimsicott",
+        "Tirtouga"
+      ],
+      "listedLevels": [
+        30,
+        30
+      ],
+      "sourceNote": "Guide spells Whimiscott",
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:doctor-wayne",
+      "trainer": "Doctor Wayne",
+      "sourceName": "Doctor Wayne",
+      "composition": [
+        "Swadloon"
+      ],
+      "listedLevels": [
+        29,
+        27
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [
+        "Slot count conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:ace-trainer-allison",
+      "trainer": "Ace Trainer Allison",
+      "sourceName": "Ace Trainer Allison",
+      "composition": [
+        "Drilbur",
+        "Zebstrika"
+      ],
+      "listedLevels": [
+        30,
+        30
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:chargestone-cave",
+      "trainerId": "npc:unova:chargestone-cave:ace-trainer-stella",
+      "trainer": "Ace Trainer Stella",
+      "sourceName": "Ace Trainer Stella",
+      "composition": [
+        "Gothita",
+        "Lilligant",
+        "Ducklett"
+      ],
+      "listedLevels": [
+        29,
+        29,
+        29
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:twist-mountain",
+      "trainerId": "npc:unova:twist-mountain:hiker-terrell",
+      "trainer": "Hiker Terrell",
+      "sourceName": "Hiker Terrell",
+      "composition": [
+        "Boldore",
+        "Gurdurr"
+      ],
+      "listedLevels": [
+        34,
+        34
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:twist-mountain",
+      "trainerId": "npc:unova:twist-mountain:hiker-darrell",
+      "trainer": "Hiker Darrell",
+      "sourceName": "Hiker Darnell",
+      "composition": [
+        "Woobat",
+        "Gurdurr",
+        "Boldore"
+      ],
+      "listedLevels": [
+        33,
+        33,
+        33
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "issues": [
+        "Name conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:twist-mountain",
+      "trainerId": "npc:unova:twist-mountain:ace-trainer-caroll",
+      "trainer": "Ace Trainer Caroll",
+      "sourceName": "Ace Trainer Caroll",
+      "composition": [
+        "Vanillish",
+        "Gothorita",
+        "Duosion"
+      ],
+      "listedLevels": [
+        35,
+        35,
+        35
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:twist-mountain",
+      "trainerId": "npc:unova:twist-mountain:battle-girl-sharon",
+      "trainer": "Battle Girl Sharon",
+      "sourceName": "Battle Girl Sharon",
+      "composition": [
+        "Throh"
+      ],
+      "listedLevels": [
+        36
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:twist-mountain",
+      "trainerId": "npc:unova:twist-mountain:worker-brand",
+      "trainer": "Worker Brand",
+      "sourceName": "Worker Brand",
+      "composition": [
+        "Boldore",
+        "Excadrill"
+      ],
+      "listedLevels": [
+        34,
+        34
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:preschooler-kumi-amy",
+      "trainer": "Preschooler Kumi & Amy",
+      "sourceName": "Twins Kumi & Amy",
+      "composition": [
+        "Purrloin"
+      ],
+      "listedLevels": [
+        10,
+        10
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [
+        "Name conflict",
+        "Slot count conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:nursery-aide-autumn",
+      "trainer": "Nursery Aide Autumn",
+      "sourceName": "Nursery Aide Autumn",
+      "composition": [
+        "Lillipup",
+        "Munna"
+      ],
+      "listedLevels": [
+        10,
+        10
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:preschooler-doyle",
+      "trainer": "Preschooler Doyle",
+      "sourceName": "Preschooler Doyle",
+      "composition": [
+        "Panpour"
+      ],
+      "listedLevels": [
+        10
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:preschooler-wendy",
+      "trainer": "Preschooler Wendy",
+      "sourceName": "Preschooler Wendy",
+      "composition": [
+        "Pansear"
+      ],
+      "listedLevels": [
+        10
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:preschooler-tully",
+      "trainer": "Preschooler Tully",
+      "sourceName": "Preschooler Tully",
+      "composition": [
+        "Pansage"
+      ],
+      "listedLevels": [
+        10
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:pok-mon-breeder-adelaide",
+      "trainer": "Pokémon Breeder Adelaide",
+      "sourceName": "Pokémon Breeder Adelaide",
+      "composition": [
+        "Pidove",
+        "Lillipup",
+        "Patrat"
+      ],
+      "listedLevels": [
+        9,
+        9,
+        9
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:school-kid-al",
+      "trainer": "School Kid Al",
+      "sourceName": "School Kid Al",
+      "composition": [
+        "Blitzle"
+      ],
+      "listedLevels": [
+        13
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:school-kid-marsha",
+      "trainer": "School Kid Marsha",
+      "sourceName": "School Kid Marsha",
+      "composition": [
+        "Woobat"
+      ],
+      "listedLevels": [
+        13
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:school-kid-gina",
+      "trainer": "School Kid Gina",
+      "sourceName": "School Kid Gina",
+      "composition": [
+        "Patrat",
+        "Purrloin"
+      ],
+      "listedLevels": [
+        12,
+        12
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:school-kid-edgar",
+      "trainer": "School Kid Edgar",
+      "sourceName": "School Kid Edgar",
+      "composition": [
+        "Pidove",
+        "Roggenrola"
+      ],
+      "listedLevels": [
+        12,
+        12
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-3",
+      "trainerId": "npc:unova:pok-mon-breeder-galen",
+      "trainer": "Pokémon Breeder Galen",
+      "sourceName": "Pokémon Breeder Galen",
+      "composition": [
+        "Simisage",
+        "Simipour",
+        "Simisear"
+      ],
+      "listedLevels": [
+        32,
+        32,
+        32
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    }
+  ],
+  "unassignedGruntGroups": [
+    {
+      "areaId": "unova:chargestone-cave",
+      "historicalTeams": [
+        {
+          "sourceNumber": 1,
+          "composition": [
+            "Sandile",
+            "Scraggy",
+            "Watchog"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-1",
+            "npc:unova:chargestone-cave:grunt-b1f-4",
+            "npc:unova:chargestone-cave:grunt-post-2"
+          ]
+        },
+        {
+          "sourceNumber": 2,
+          "composition": [
+            "Scraggy"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-2",
+            "npc:unova:chargestone-cave:grunt-b1f-5",
+            "npc:unova:chargestone-cave:grunt-b1f-6",
+            "npc:unova:chargestone-cave:grunt-b1f-7"
+          ]
+        },
+        {
+          "sourceNumber": 3,
+          "composition": [
+            "Liepard",
+            "Trubbish"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-3",
+            "npc:unova:chargestone-cave:grunt-post-1"
+          ]
+        },
+        {
+          "sourceNumber": 4,
+          "composition": [
+            "Trubbish",
+            "Trubbish",
+            "Trubbish"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-1",
+            "npc:unova:chargestone-cave:grunt-b1f-4",
+            "npc:unova:chargestone-cave:grunt-post-2"
+          ]
+        },
+        {
+          "sourceNumber": 5,
+          "composition": [
+            "Sandile",
+            "Watchog"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-3",
+            "npc:unova:chargestone-cave:grunt-post-1"
+          ]
+        },
+        {
+          "sourceNumber": 6,
+          "composition": [
+            "Liepard"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-2",
+            "npc:unova:chargestone-cave:grunt-b1f-5",
+            "npc:unova:chargestone-cave:grunt-b1f-6",
+            "npc:unova:chargestone-cave:grunt-b1f-7"
+          ]
+        },
+        {
+          "sourceNumber": 7,
+          "composition": [
+            "Sandile",
+            "Watchog"
+          ],
+          "candidateIds": [
+            "npc:unova:chargestone-cave:grunt-b1f-3",
+            "npc:unova:chargestone-cave:grunt-post-1"
+          ]
+        }
+      ],
+      "currentRecordCount": 9,
+      "assignmentAllowed": false
+    },
+    {
+      "areaId": "unova:dragonspiral-tower",
+      "historicalTeams": [
+        {
+          "sourceNumber": 1,
+          "composition": [
+            "Watchog"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-1",
+            "npc:unova:dragonspiral-tower:grunt-2",
+            "npc:unova:dragonspiral-tower:grunt-3",
+            "npc:unova:dragonspiral-tower:grunt-7",
+            "npc:unova:dragonspiral-tower:grunt-9"
+          ]
+        },
+        {
+          "sourceNumber": 2,
+          "composition": [
+            "Liepard"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-1",
+            "npc:unova:dragonspiral-tower:grunt-2",
+            "npc:unova:dragonspiral-tower:grunt-3",
+            "npc:unova:dragonspiral-tower:grunt-7",
+            "npc:unova:dragonspiral-tower:grunt-9"
+          ]
+        },
+        {
+          "sourceNumber": 3,
+          "composition": [
+            "Scraggy"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-1",
+            "npc:unova:dragonspiral-tower:grunt-2",
+            "npc:unova:dragonspiral-tower:grunt-3",
+            "npc:unova:dragonspiral-tower:grunt-7",
+            "npc:unova:dragonspiral-tower:grunt-9"
+          ]
+        },
+        {
+          "sourceNumber": 4,
+          "composition": [
+            "Liepard",
+            "Liepard"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-4",
+            "npc:unova:dragonspiral-tower:grunt-6",
+            "npc:unova:dragonspiral-tower:grunt-8"
+          ]
+        },
+        {
+          "sourceNumber": 5,
+          "composition": [
+            "Watchog",
+            "Krokorok",
+            "Scraggy"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-5"
+          ]
+        },
+        {
+          "sourceNumber": 6,
+          "composition": [
+            "Watchog",
+            "Krokorok"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-6",
+            "npc:unova:dragonspiral-tower:grunt-8"
+          ]
+        },
+        {
+          "sourceNumber": 7,
+          "composition": [
+            "Trubbish",
+            "Liepard"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-6",
+            "npc:unova:dragonspiral-tower:grunt-8"
+          ]
+        },
+        {
+          "sourceNumber": 8,
+          "composition": [
+            "Watchog"
+          ],
+          "candidateIds": [
+            "npc:unova:dragonspiral-tower:grunt-1",
+            "npc:unova:dragonspiral-tower:grunt-2",
+            "npc:unova:dragonspiral-tower:grunt-3",
+            "npc:unova:dragonspiral-tower:grunt-7",
+            "npc:unova:dragonspiral-tower:grunt-9"
+          ]
+        }
+      ],
+      "currentRecordCount": 9,
+      "assignmentAllowed": false
+    },
+    {
+      "areaId": "unova:relic-castle",
+      "historicalTeams": [
+        {
+          "sourceNumber": 1,
+          "composition": [
+            "Watchog",
+            "Krokorok",
+            "Krokorok"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-3",
+            "npc:unova:relic-castle:team-plasma-grunt-7"
+          ]
+        },
+        {
+          "sourceNumber": 2,
+          "composition": [
+            "Scraggy",
+            "Watchog"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-4",
+            "npc:unova:relic-castle:team-plasma-grunt-8",
+            "npc:unova:relic-castle:team-plasma-grunt-9"
+          ]
+        },
+        {
+          "sourceNumber": 3,
+          "composition": [
+            "Garbodor"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-5",
+            "npc:unova:relic-castle:team-plasma-grunt-6",
+            "npc:unova:relic-castle:team-plasma-grunt-10"
+          ]
+        },
+        {
+          "sourceNumber": 4,
+          "composition": [
+            "Krokorok"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-5",
+            "npc:unova:relic-castle:team-plasma-grunt-6",
+            "npc:unova:relic-castle:team-plasma-grunt-10"
+          ]
+        },
+        {
+          "sourceNumber": 5,
+          "composition": [
+            "Liepard",
+            "Trubbish",
+            "Trubbish"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-3",
+            "npc:unova:relic-castle:team-plasma-grunt-7"
+          ]
+        },
+        {
+          "sourceNumber": 6,
+          "composition": [
+            "Watchog",
+            "Scraggy"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-4",
+            "npc:unova:relic-castle:team-plasma-grunt-8",
+            "npc:unova:relic-castle:team-plasma-grunt-9"
+          ]
+        },
+        {
+          "sourceNumber": 7,
+          "composition": [
+            "Trubbish",
+            "Liepard"
+          ],
+          "candidateIds": [
+            "npc:unova:relic-castle:team-plasma-grunt-4",
+            "npc:unova:relic-castle:team-plasma-grunt-8",
+            "npc:unova:relic-castle:team-plasma-grunt-9"
+          ]
+        }
+      ],
+      "currentRecordCount": 8,
+      "assignmentAllowed": false
+    }
+  ],
+  "seasonalLeads": [
+    {
+      "trainerId": "npc:unova:twist-mountain:hiker-neil",
+      "name": "Hiker Neil",
+      "season": "non-winter",
+      "status": "historical access lead only"
+    },
+    {
+      "trainerId": "npc:unova:twist-mountain:black-belt-teppei",
+      "name": "Black Belt Teppei",
+      "season": "non-winter",
+      "status": "historical access lead only"
+    },
+    {
+      "trainerId": "npc:unova:twist-mountain:worker-rich",
+      "name": "Worker Rich",
+      "season": "non-winter",
+      "status": "historical access lead only"
+    },
+    {
+      "trainerId": "npc:unova:twist-mountain:ace-trainer-jordan",
+      "name": "Ace Trainer Jordan",
+      "season": "winter",
+      "status": "historical access lead only"
+    }
+  ],
+  "videoReviewTargets": [
+    {
+      "area": "Route 6",
+      "start": "1:34:08"
+    },
+    {
+      "area": "Chargestone Cave",
+      "start": "1:35:20"
+    },
+    {
+      "area": "Twist Mountain winter",
+      "start": "1:53:17"
+    },
+    {
+      "area": "Twist Mountain non-winter",
+      "start": "1:54:25"
+    }
+  ],
+  "note": "Video chapter locations only; footage not reviewed. Remaining Twist Mountain compositions were not accessible in retrieved guide excerpts. Do not invent."
+}
