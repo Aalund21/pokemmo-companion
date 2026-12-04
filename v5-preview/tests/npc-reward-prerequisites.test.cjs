@@ -24,7 +24,8 @@ test('stale source, changed item record or duplicate area cannot silently redire
 test('prerequisite shortcuts render on NPC card and reject stale or unrelated clicks',()=>{
  const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start);
  const r=routes.find(x=>x.id==='kanto:cerulean-city'),calls=[];let listener,area=r.id;
- const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),String,(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:area}),{v5OpenAreaCheckpoint:key=>calls.push(key)});
+ const indexHtml=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),regionStart=indexHtml.indexOf('const regionData='),regionEnd=indexHtml.indexOf('const walkthrough',regionStart),regionalData=new Function(indexHtml.slice(regionStart,regionEnd)+';return regionData;')();
+ const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window','regionData','p',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),String,(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:area}),{v5OpenAreaCheckpoint:key=>calls.push(key)},regionalData,()=>({checks:{}}));
  const markup=panel(r);a.ok(markup.includes('Prerequisite: Bike Voucher'));a.ok(markup.includes('Open prerequisite'));
  const key=JSON.stringify(['kanto:vermilion-city','items','bike-voucher']),click=v=>listener({target:{closest:s=>s==='[data-npc-prerequisite]'?{dataset:{npcPrerequisite:JSON.stringify(v)}}:null}});
  click([r.id,'bicycle',key]);click([r.id,'powder',key]);click([r.id,'bicycle','invalid']);area='kanto:pallet-town';click([r.id,'bicycle',key]);a.deepEqual(calls,[key]);
