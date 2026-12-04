@@ -34,7 +34,7 @@ function calculate(f){
  const rules=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]),context={checks,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
  const fly=V().drafts.flyApproachV5||{},departureAccess=fly.region===f.region&&fly.from===f.origin&&fly.departure==='yes'?true:undefined,landings=(fly.landings||[]).filter(x=>x.state==='yes'&&by.get(x.areaId)?.region===f.region).slice(0,12).map(x=>({areaId:x.areaId,unlocked:true}));
  const now=Date.now(),hasSources=f.activities.some(a=>a.sourceId),resolved=hasSources?V5TimerSources.resolveTimerActivities(f.activities,timerSources(f,now),now):{available:f.activities,excluded:[]};
- const sig=JSON.stringify([f,context.checks,context.status,context.zones,departureAccess,landings,resolved]);
+ const sig=JSON.stringify([f,context.checks,context.status,context.zones,departureAccess,landings,resolved,hasSources?now:null]);
  if(cache?.owner===V()&&cache.sig===sig)return cache.result;
  const engine=V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context});
  const result=resolved.available.length?V5TimedTrip.planTimedTrip({engine,originId:f.origin,activities:resolved.available,minutesPerTransition:f.minutesPerTransition,flyMinutes:f.flyMinutes,departureAccess,landings}):{visits:[],skipped:[],finish:0,requiredIncluded:0,requiredTotal:0,notice:'No current source windows eligible.'};
