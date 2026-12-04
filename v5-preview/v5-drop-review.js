@@ -15,7 +15,7 @@
    for(const id of ["leads","estimates","history"])$(id).replaceChildren();
    const leads=api.searchLeads(filters);
    if(!leads.length)add($("leads"),"p","No matching starter reference. Availability and rates remain unknown.");
-   for(const l of leads){const n=entry($("leads"),l.item+" — "+l.region+" / "+l.area,"Community-listed lead; verify current source. Rate unknown.");const a=add(n,"a","Source");a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";}
+   for(const l of leads){const n=entry($("leads"),l.item+" — "+l.region+" / "+l.area,l.method+(l.species?" · "+l.species:"")+" · Community-listed lead; rate unknown."+(l.note?" "+l.note:""));const a=add(n,"a","Source");a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";}
    const estimates=ledger.summarize(filters),future=Number($("future").value),validFuture=$("future").value!==""&&Number.isSafeInteger(future)&&future>=0&&future<=1000000;
    if(!estimates.length)add($("estimates"),"p","No counted samples match. Rate unknown.");
    for(const r of estimates){const c=r.context,n=entry($("estimates"),c.item+" — "+c.region+" / "+c.area,pct(r.probability)+" observed ("+r.successes+"/"+r.attempts+" "+r.unit+" attempts); 95% interval "+r.interval95.map(pct).join("–"));add(n,"p",[methodLabels[c.method],c.species,c.encounter,c.boost,c.patch,c.conditions].filter(Boolean).join(" • "));if(validFuture){const forecast=api.forecast(r.probability,future);add(n,"div","At "+future+" attempts: "+pct(forecast.chanceAtLeastOne)+" estimated chance of at least one successful attempt.");}}
