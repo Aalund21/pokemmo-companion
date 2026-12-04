@@ -10,3 +10,9 @@ test('hosting image includes every explicitly served standalone tool and exclude
  for(const p of toolPages)assert.ok(copies.some(l=>l.split(/\s+/).includes(p.slice(1))),p+' missing from hosting image');
  assert.ok(copies.every(l=>!/(?:^|\s)(?:\.|\*|\*\.html)(?:\s|$)/.test(l.replace(/ \.\/$/,''))),'No wildcard directory or HTML copies');
 });
+
+test('gzip negotiation honors explicit exclusions and does not enable runtime compression by default',async()=>{
+ const {acceptsGzip}=require('../beta-server.cjs');
+ for(const [value,expected] of [[undefined,false],['gzip',true],['GZip;q=0.5',true],['br, gzip;q=0',false],['*;q=1',true],['gzip;q=0,*;q=1',false],['gzip;q=bogus',false],['identity',false]])assert.equal(acceptsGzip(value),expected);
+ const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const r=await fetch('http://127.0.0.1:'+s.address().port+'/',{headers:{'Accept-Encoding':'gzip'}});assert.equal(r.headers.get('content-encoding'),null);assert.match(await r.text(),/PokeMMO Companion/)}finally{await new Promise(r=>s.close(r))}
+});
