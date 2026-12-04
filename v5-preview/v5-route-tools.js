@@ -826,6 +826,22 @@ function initialRosterCoverage(t){
  });
  return {contexts,slots:contexts.reduce((n,c)=>n+c.slots,0),unknown:contexts.reduce((n,c)=>n+c.unknown,0),unknownLevels:contexts.reduce((n,c)=>n+c.unknownLevels,0),complete:contexts.filter(c=>c.complete).length,unresolved:contexts.filter(c=>!c.complete).length};
 }
+// Explicit nonbattle NPC references do not create new checklist objectives.
+function npcInteractionCards(route,checks={}){
+ if(!route||typeof route.id!=='string'||!Array.isArray(route.npcs))return [];
+ const npcs=route.npcs,items=Array.isArray(route.items)?route.items:[],trainers=Array.isArray(route.trainers)?route.trainers:[];
+ return npcs.filter(n=>n&&typeof n.id==='string'&&n.id&&typeof n.name==='string'&&n.name&&npcs.filter(x=>x?.id===n.id).length===1&&!items.some(x=>x?.id===n.id)&&!trainers.some(x=>x?.id===n.id)).map(n=>{
+  const linked=[],unresolved=[];
+  for(const id of new Set(Array.isArray(n.itemIds)?n.itemIds:[])){
+   if(typeof id!=='string'||!id){unresolved.push('Invalid item identity');continue}
+   const hits=items.filter(x=>x?.id===id);
+   if(hits.length!==1){unresolved.push(id);continue}
+   const i=hits[0],z=completion(route,'items',i,checks);
+   linked.push({id,name:i.name,location:i.location||'',key:JSON.stringify([route.id,'items',id]),status:z.conflict?'Conflicting choices':z.excluded?'Alternative already selected':z.repeatable?(z.done?'Previously collected; repeatable':'Repeatable; not marked collected'):z.done?'Marked collected':'Not marked collected',fieldRequirements:i.requirementsUnknown||i.requires===null?'Unresolved':Array.isArray(i.requires)&&i.requires.length?i.requires.join(', '):Array.isArray(i.requires)?'No field move listed':'Unresolved'});
+  }
+  return {id:n.id,name:n.name,kind:n.kind||'Interaction',location:n.location||n.floor||'',role:n.role||n.note||'',source:typeof n.source==='string'&&n.source.startsWith('https://')?n.source:null,verification:n.verification||'Current gameplay unverified',linked,unresolved};
+ });
+}
 function areaNPCs(route,checks={}){
  const done=t=>checks[JSON.stringify([route.id,'trainers',t.id])]===true;
  const trainers=(route.trainers||[]).map(t=>{const roster=initialRosterCoverage(t);return {id:t.id,name:t.name,floor:t.floor||'',location:t.location||'',done:done(t),stageUnresolved:t.stageUnresolved===true,slots:roster.slots,unknown:roster.unknown,unknownLevels:roster.unknownLevels,rosterContexts:roster.contexts.length,completeContexts:roster.complete,unresolvedContexts:roster.unresolved,variants:(t.teamVariants||[]).length,entry:t}});
@@ -1114,6 +1130,6 @@ function trainerStoryAppearances(routes,routeId,trainerId){
 }
 
 
-return {trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {npcInteractionCards,trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
