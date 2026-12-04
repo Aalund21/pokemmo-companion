@@ -127,5 +127,19 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
  }
  return {nodes:[...nodes.values()],plan,routeOptions,itinerary};
 }
-const api={buildFlyAreaPlanner};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyAreaAdapter=api;
+// Share identical walking legs only within one conditional simulation/comparison.
+// Callers create a fresh wrapper for each render and progression snapshot.
+function memoizeWalkingPlanner(engine){
+ if(!engine||typeof engine.plan!=='function'||!Array.isArray(engine.nodes))throw Error('Invalid walking planner');
+ const memo=new Map();
+ return {...engine,plan(q){
+  if(!q||typeof q.from!=='string'||typeof q.to!=='string'||q.departureAccess!==undefined||q.landings!==undefined&&(!Array.isArray(q.landings)||q.landings.length)||Object.keys(q).some(k=>!['from','to','departureAccess','landings'].includes(k)))return engine.plan(q);
+  const k=JSON.stringify([q.from,q.to]);
+  if(memo.has(k))return memo.get(k);
+  const result=engine.plan(q);
+  if(memo.size<512)memo.set(k,result);
+  return result;
+ }};
+}
+const api={buildFlyAreaPlanner,memoizeWalkingPlanner};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyAreaAdapter=api;
 })(globalThis);
