@@ -2,12 +2,20 @@
  const norm=x=>typeof x==="string"?x.trim().toLowerCase():"";
  const str=(x,k)=>{if(!norm(x)||x.length>160)throw Error("Invalid "+k);return x.trim();};
  const num=(x,k,min=0,max=1e12)=>{if(typeof x!=="number"||!Number.isFinite(x)||x<min||x>max)throw Error("Invalid "+k);return x;};
+ function knownHazards(from,to){
+  if(!norm(from)||!norm(to)||norm(from)===norm(to))return [];
+  return guard.list().filter(x=>norm(x.from)===norm(from)&&norm(x.to)===norm(to)).map(x=>({...x,requiredName:x.move??x.ability}));
+ }
+ function hasPendingRequirement(v){
+  return Boolean(norm(v?.name)||v?.kind==="ability"||(v?.outcome&&v.outcome!=="unknown")||v?.learned===true||v?.learned==="on"||v?.reviewed===true||v?.reviewed==="on");
+ }
  function evolution(input){
   const from=str(input.from,"current species"),to=str(input.to,"evolved species");if(norm(from)===norm(to))throw Error("Choose distinct stages");
   if(!Array.isArray(input.requirements)||!input.requirements.length||input.requirements.length>12)throw Error("Enter 1–12 required moves or abilities");
   const seen=new Set(),checks=[];
   for(const r of input.requirements){
    if(!["move","ability"].includes(r.kind)||!["retained","available-after","learn-before","lost","unknown"].includes(r.outcome))throw Error("Invalid requirement outcome");
+   if(r.kind==="ability"&&(r.outcome==="learn-before"||r.learned===true))throw Error("Abilities cannot use move-learning review fields");
    const name=str(r.name,"requirement"),key=r.kind+":"+norm(name);if(seen.has(key))throw Error("Duplicate requirement");seen.add(key);
    const rule=guard.list().find(x=>norm(x.from)===norm(from)&&norm(x.to)===norm(to)&&((r.kind==="move"&&norm(x.move)===norm(name))||(r.kind==="ability"&&norm(x.ability)===norm(name))));
    let status="review",reason="Verify post-evolution availability and current ability slot.";
@@ -38,5 +46,5 @@
   const totalPaybackHours=cashPaybackHours!==null&&opportunityCost!==null?(cash+opportunityCost)/gain:null;
   return {lines,knownCash:cash,knownBP:bp,remainingCash,remainingBP,cashUnknown,bpUnknown,incrementalNetPerHour:gain,cashPaybackHours,totalPaybackHours,opportunityCost,bpExcludedFromPayback:bp>0||bpUnknown>0,scope:"Incremental profit versus comparable baseline; owned items excluded from remaining cash; BP not converted to Pokéyen. No market prices inferred."};
  }
- return {evolution,costs};
+ return {evolution,costs,knownHazards,hasPendingRequirement};
 });
