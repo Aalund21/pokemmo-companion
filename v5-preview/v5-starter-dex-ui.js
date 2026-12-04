@@ -3,6 +3,14 @@
 const D=V5StarterDex,empty=Object.freeze([]),prefs=()=>V().ui.starterDexV5??={query:'',generation:'all',region:'',method:'',evidence:'all',page:0,selected:null};
 let cache=null;
 function index(){const species=v5Data('species')||empty,rs=typeof V5Routes==='undefined'?empty:V5Routes;if(!cache||cache.species!==species||cache.rs!==rs)cache={species,rs,I:D.build(names,species,rs)};return cache.I}
+// Exact national-name handoff; clear stale filters without marking any Pokédex entry.
+window.v5OpenRequestedSpecies=function(name){
+ if(typeof name!=='string'||!name.trim())return false;
+ const matches=[...index().values()].filter(x=>D.norm(x.name)===D.norm(name));
+ if(matches.length!==1)return false;
+ const x=matches[0],u=prefs();Object.assign(u,{query:x.name,generation:'all',region:'',method:'',evidence:'all',page:0,selected:x.id});
+ save();go('Adventure','Find Pokémon');return true;
+};
 function breedingPanel(x){
  const B=V5BreedingAbilityReference,q=B.reference(x.imported,v5Data('species')||[]);
  const abilities=q.abilities.map(a=>'<div class="vrow"><div><b>'+esc(a.name)+'</b><small>'+esc(a.kind==='hidden'?'Hidden ability listed':a.kind==='ordinary'?'Ordinary ability listed':'Ability slot not established by export')+'</small></div><button type="button" data-starter-breed="'+x.id+'" data-breed-ability="'+esc(a.name)+'">Use as breeding goal</button></div>').join('');
