@@ -1,0 +1,12 @@
+const test=require('node:test'),a=require('node:assert/strict'),{build}=require('../tools/trainer-evidence-queue.cjs');
+const t=(id,team,extra={})=>({id,name:id,team,...extra});
+const r=(id,trainers)=>({id,region:'Unova',name:id,source:{revision:'https://example.test/rev'},trainers});
+const o=(areaId,id,extra={})=>({id:'obj-'+id,areaId,kind:'battle',classification:'mandatory',targets:[['trainers',id]],sourceIds:['source'],...extra});
+const ref=objectives=>({objectives,sources:{source:{url:'https://example.test/story'}}});
+test('mandatory rows first; unknown classification never called optional',()=>{const x=build([r('a',[t('a1',[{level:7}]),t('a2',[{level:8}])])],ref([o('a','a2')]));a.equal(x.rows[0].trainerId,'a2');a.equal(x.rows[1].classification,'not classified here');a.equal(x.summary.missingSpeciesSlots,2);a.equal(x.rows[0].objectives[0].evidence[0],'https://example.test/story');});
+test('same trainer ID in two areas stays scoped',()=>{const x=build([r('a',[t('x',[{level:7}])]),r('b',[t('x',[{level:7}])])],ref([o('b','x')]));a.equal(x.rows[0].areaId,'b');a.equal(x.summary.mandatoryContexts,1);});
+test('missing exact targets stay unresolved',()=>{const x=build([r('a',[])],ref([o('a','missing'),o('a','unmapped',{targets:[]})]));a.equal(x.summary.unmappedMandatory,2);a.equal(x.rows.length,0);});
+test('selected starter variant scope and size are preserved',()=>{const x=build([r('a',[t('x',[{level:9}],{teamVariants:[{starter:'Water',team:[{species:'Pikachu',level:8}]},{starter:'Fire',species:[null]}]})])],ref([]));a.equal(x.rows.length,1);a.equal(x.rows[0].starter,'Fire');a.equal(x.rows[0].slots[0].listedLevel,9);});
+test('unresolved stage remains a gap even when named',()=>{const x=build([r('a',[t('x',[{species:'Pikachu',level:8}],{stageUnresolved:true})])],ref([]));a.equal(x.rows.length,1);a.equal(x.rows[0].stageUnresolved,true);});
+test('duplicate starter variants cannot be marked complete',()=>{const v={starter:'Fire',team:[{species:'Pikachu',level:8}]};const x=build([r('a',[t('x',[],{teamVariants:[v,v]})])],ref([]));a.equal(x.rows.length,2);a.ok(x.rows.every(r=>r.rosterUnresolved));});
+test('duplicate area and trainer IDs are flagged without guessing',()=>{a.throws(()=>build([r('a',[]),r('a',[])],ref([])),/Duplicate area/);const x=build([r('a',[t('x',[{level:7}]),t('x',[{level:7}])])],ref([o('a','x')]));a.equal(x.issues.length,1);a.equal(x.unmapped.length,1);});
