@@ -47,7 +47,8 @@ wrap('Farming',()=>{
  if(!batches.length)return '';
  const choices=[['','Choose exact area'],...T.nodes.slice().sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)).map(n=>[n.id,n.region+' · '+n.area])];
  return details('Navigate to actual crop batches','<p>Choose the exact plot area yourself. Free-text crop names do not establish a region or map location. This does not change watering, inventory or harvest records.</p>'+
- batches.slice(0,50).map(b=>{const link=Object.hasOwn(links,b.id)?links[b.id]:null,n=link&&link.location===b.location?T.nodes.find(x=>x.id===link.areaId):null;return '<div class="vrow"><div><b>'+esc(b.name)+'</b><small>'+esc(b.location||'No plot location recorded')+'</small></div><form data-fly-crop-link="1"><input type="hidden" name="batch" value="'+esc(b.id)+'">'+select('area','Confirmed plot area',choices,n?.id||'')+'<button type="submit">Save area</button></form>'+button(n)+'</div>'}).join(''),'fly-crop-links');
+ '<form data-fly-crop-link="1">'+grid(select('batch','Active crop batch',batches.map(b=>[b.id,b.name+' · '+(b.location||'No plot location')]),batches[0].id)+select('area','Confirmed plot area',choices,''))+'<button type="submit">Save or clear area</button></form>'+
+ batches.slice(0,50).map(b=>{const link=Object.hasOwn(links,b.id)?links[b.id]:null,n=link&&link.location===b.location?T.nodes.find(x=>x.id===link.areaId):null;return '<div class="vrow"><div><b>'+esc(b.name)+'</b><small>'+esc(b.location||'No plot location recorded')+'</small>'+(n?'<small>'+esc(n.region+' · '+n.area)+'</small>':'')+'</div>'+button(n)+'</div>'}).join('')+(batches.length>50?'<p>First 50 active batches displayed.</p>':''),'fly-crop-links');
 });
 document.addEventListener('submit',e=>{
  if(!e.target.dataset.flyCropLink)return;e.preventDefault();
