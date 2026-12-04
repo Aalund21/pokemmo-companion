@@ -101,3 +101,15 @@ test('owned Pokémon artwork does not silently substitute a normal form or secre
  a.equal(A.ownedArtwork(p,{species_id:42,form_id:1,appearance:'shiny'},links),shiny);
  for(const record of [{species_id:42,form_id:0,appearance:'shiny'},{species_id:42,form_id:1,appearance:'secret'},{species_id:42,appearance:'normal'},{species_id:43,form_id:0,appearance:'normal'}])a.equal(A.ownedArtwork(p,record,links),null);
 });
+
+test('named reference artwork requires a unique exact species and never interprets encounter labels',()=>{
+ const a=require('node:assert/strict'),p={id:25,name:'Pikachu'},rows=[p,{id:26,name:'Raichu'}];
+ a.equal(A.speciesReference(' pikachu ',rows),p);
+ for(const name of ['Pika','Alpha Pikachu','Pikachu / Raichu',''])a.equal(A.speciesReference(name,rows),null);
+ a.equal(A.speciesReference('Pikachu',[...rows,{id:99,name:'Pikachu'}]),null);
+ a.equal(A.speciesReference('Pikachu',[...rows,{id:25,name:'Other'}]),null);
+});
+test('imported appearance flags preserve unknown and secret shiny without normal fallback',()=>{
+ const a=require('node:assert/strict');
+ a.equal(A.observedAppearance({shiny:false}),'normal');a.equal(A.observedAppearance({shiny:true}),'shiny');a.equal(A.observedAppearance({shiny:true,secret_shiny:true}),'secret');a.equal(A.observedAppearance({}),null);
+});
