@@ -28,3 +28,11 @@ test('trade card validates exact side and species before opening Pokédex',()=>{
  const id=q(r.id).id,click=v=>listener({target:{closest:s=>s==='[data-npc-trade-species]'?{dataset:{npcTradeSpecies:JSON.stringify(v)}}:null}});
  click([r.id,id,'input','Ralts']);click([r.id,id,'output','Seedot']);click([r.id,id,'input','Seedot']);click([r.id,id,'source',q(r.id).source]);a.deepEqual(calls,['Ralts','Seedot']);
 });
+
+test('every known trade species resolves uniquely in actual starter Pokédex names',()=>{
+ const html=read('index.html'),start=html.indexOf('const names='),end=html.indexOf(';',start);
+ const names=new Function(html.slice(start,end)+';return names;')(),D=require('../v5-starter-dex.js'),index=D.build(names,[],[]);
+ for(const r of rs)for(const q of R.npcTradeReferences(rs,r.id))for(const name of [q.input,q.output].filter(Boolean)){
+  a.equal([...index.values()].filter(x=>D.norm(x.name)===D.norm(name)).length,1);
+ }
+});
