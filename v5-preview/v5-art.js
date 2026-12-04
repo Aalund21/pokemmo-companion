@@ -102,6 +102,21 @@ function fitFrame(width,height,limit){
  const scale=Math.min(limit/width,limit/height);
  return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
 }
+function animationPlan(path,width,height,pixels,layout,animation){
+ const cells=reviewedSheetCells(path,width,height,layout);
+ if(!animation||animation.confirmed!==true||!Array.isArray(animation.frames)||animation.frames.length<2||animation.frames.length>32||new Set(animation.frames).size<2||!Number.isSafeInteger(animation.intervalMs)||animation.intervalMs<100||animation.intervalMs>1000)throw Error('Review 2–32 ordered frames and a 100–1000 ms frame duration');
+ const frames=animation.frames.map(i=>{
+  if(!Number.isSafeInteger(i)||i<0||i>=cells.length||!opaqueBounds(pixels,width,height,cells[i]))throw Error('Animation contains an invalid or empty frame');
+  return cells[i];
+ });
+ return {frames,intervalMs:animation.intervalMs,width:cells[0].w,height:cells[0].h};
+}
+function animationInput(text,intervalMs){
+ if(typeof text!=='string'||text.length>160||!/^\s*\d+(?:\s*,\s*\d+)*\s*$/.test(text))throw Error('Enter ordered frame numbers separated by commas');
+ const frames=text.split(',').map(x=>Number(x.trim())-1);
+ if(frames.length<2||frames.length>32||frames.some(x=>!Number.isSafeInteger(x)||x<0||x>=64)||new Set(frames).size<2||!Number.isSafeInteger(intervalMs)||intervalMs<100||intervalMs>1000)throw Error('Choose 2–32 frames (1–64) and a 100–1000 ms duration');
+ return {frames,intervalMs,confirmed:true};
+}
 function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId='',starter=''}){
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
@@ -112,6 +127,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
