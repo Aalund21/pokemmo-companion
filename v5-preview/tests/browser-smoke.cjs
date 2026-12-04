@@ -5,6 +5,26 @@ const {createServer}=require('../beta-server.cjs');
 const server=createServer();
 // The route index and related-area panels can intentionally link to the same area.
 const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
+// Canonical JSON stays rebuildable; the separate reviewed layer must survive a real browser load.
+async function reviewedRouteEvidenceWorkflow(page){
+ const fs=require('node:fs'),path=require('node:path'),E=require('../v5-reviewed-route-evidence.js');
+ const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
+ const q=E.apply(expected);
+ assert.deepEqual(q.attached,['unova:route-4','unova:desert-resort']);
+ assert.deepEqual(q.skipped,[]);
+ assert.deepEqual(await page.evaluate(()=>V5Routes),expected,'Browser route data must match canonical data plus explicit review layer');
+ const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ await page.evaluate(()=>go('Adventure','Route library'));
+ for(const id of q.attached){
+  await indexOpen(page,id).click();
+  assert.equal(await page.locator('[data-area-evidence-export="'+id+'"]').count(),1);
+  assert.match(await page.locator('#content').textContent(),/Reviewed gameplay evidence/);
+  assert.match(await page.locator('#content').textContent(),/Uncalibrated/);
+ }
+ const facts=await page.evaluate(()=>{const r=V5Routes.find(x=>x.id==='unova:desert-resort'),t=r.trainers.find(t=>t.id.endsWith(':doctor-jerry')),b=r.gameplayEvidence.battleGroups[0].battles[0];return {source:t.listedReward,observed:b.reward,transitions:r.gameplayEvidence.transitions.length}});
+ assert.deepEqual(facts,{source:1288,observed:1856,transitions:0});
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before,'Reading evidence must not mark objectives complete');
+}
 // All terrain below is invented solely for the test, not a PokeMMO map.
 async function atlasWorkflow(page){
  const form=k=>page.locator('form[data-atlas-form="'+k+'"]');
@@ -322,6 +342,7 @@ async function pokemonWorkflow(page){
  assert.ok(await page.locator('#content').innerText(),'Empty page');
  }catch(err){throw Error(m+' / '+s+': '+err.message)}
  }
+ await reviewedRouteEvidenceWorkflow(page);
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'unova:nacrene-city').click();
  const seedControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]'),waterControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]');
