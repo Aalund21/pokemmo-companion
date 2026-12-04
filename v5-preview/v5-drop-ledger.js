@@ -1,5 +1,5 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./v5-drop-evidence.js'));else root.V5DropLedger=factory(root.V5DropEvidence);})(typeof globalThis!=='undefined'?globalThis:this,function ledgerFactory(api){
-  const fields=["item","region","area","method","unit","species","encounter","boost","patch","conditions"];
+  const fields=api.contextFields;
   const tidy=x=>typeof x==="string"?x.trim():"";
   const regions=["Kanto","Johto","Hoenn","Sinnoh","Unova"];
   function groupKey(r){return JSON.stringify(fields.map(f=>tidy(r[f]).toLowerCase()));}
