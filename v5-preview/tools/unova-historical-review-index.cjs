@@ -3,7 +3,7 @@
 const review=require('./historical-roster-review.cjs').review;
 const bag=x=>JSON.stringify([...x].sort());
 function build(routes,sidecars){
- const [historic,near,early,mid]=sidecars;
+ const [historic,near,early,mid,...additional]=sidecars;
  const candidates=new Set(sidecars.map(x=>x.candidate));
  if(candidates.size!==1||![...candidates][0])throw Error('Evidence snapshots differ');
  const find=(areaId,trainerId)=>{const r=routes.filter(x=>x.id===areaId);const t=r.length===1?r[0].trainers.filter(x=>x.id===trainerId):[];return {r:r[0],t:t.length===1?t[0]:null}};
@@ -12,7 +12,7 @@ function build(routes,sidecars){
  // Original sidecar has no per-row level snapshot: report that limitation rather than certifying one retrospectively.
  evidence.push({areaId,trainerId:x.trainerId,trainer:x.name,sourceName:x.name,composition:x.speciesComposition,listedLevels:t?.team.map(p=>p.level??null),sourceRosterRevision:r?.source?.revision??r?.source?.url,source:historic.sources.story,sidecar:'route7',limitations:['Original level/revision snapshot unavailable'],listedSlots:x.listedSlots});}
  for(const x of near.rows)evidence.push({...x,trainer:x.name,composition:x.speciesComposition,source:near.sources.story,sidecar:'route8-moor'});
- for(const [s,label] of [[early,'early'],[mid,'middle']])for(const x of s.rows)evidence.push({...x,source:s.source??s.sources.story,sidecar:label});
+ for(const [s,label] of [[early,'early'],[mid,'middle'],...additional.map((s,i)=>[s,'additional-'+(i+1)])])for(const x of s.rows)evidence.push({...x,source:s.source??s.sources.story,sidecar:label});
  const groups=new Map();
  for(const x of review(routes,evidence)){
   const key=JSON.stringify([x.areaId,x.trainerId]),items=groups.get(key)||[];
@@ -35,12 +35,12 @@ function build(routes,sidecars){
   areas.push(counts);
  }
  const sum=k=>areas.reduce((n,x)=>n+x[k],0);
- return {candidate:[...candidates][0],rows,areas,summary:{indexedIdentities:rows.length,conflictedIdentities:rows.filter(x=>x.issues.length).length,limitedSnapshotIdentities:rows.filter(x=>!x.issues.length&&x.limitations.length).length,unnamedGenericSlots:sum('unnamedGenericSlots'),matchingHistoricalSlots:sum('matchingHistoricalSlots'),limitedSnapshotSlots:sum('limitedSnapshotSlots'),conflictedSlots:sum('conflictedSlots'),noIndexedLeadSlots:sum('noIndexedLeadSlots')},unassigned:{celestialTower:historic.celestialTower.trainers.length,plasmaGroups:mid.unassignedGruntGroups.map(x=>({areaId:x.areaId,compositions:x.historicalTeams.length})),coldStorage:early.unmappedHistoricalColdStorageGrunts.length},notice:'Generic initial source slots only; variant rosters not counted separately. Historical leads never constitute verified roster data. Four structured sidecars only; earlier prose-only leads not included.'};
+ return {candidate:[...candidates][0],rows,areas,summary:{indexedIdentities:rows.length,conflictedIdentities:rows.filter(x=>x.issues.length).length,limitedSnapshotIdentities:rows.filter(x=>!x.issues.length&&x.limitations.length).length,unnamedGenericSlots:sum('unnamedGenericSlots'),matchingHistoricalSlots:sum('matchingHistoricalSlots'),limitedSnapshotSlots:sum('limitedSnapshotSlots'),conflictedSlots:sum('conflictedSlots'),noIndexedLeadSlots:sum('noIndexedLeadSlots')},unassigned:{celestialTower:historic.celestialTower.trainers.length,plasmaGroups:mid.unassignedGruntGroups.map(x=>({areaId:x.areaId,compositions:x.historicalTeams.length})),coldStorage:early.unmappedHistoricalColdStorageGrunts.length},notice:'Generic initial source slots only; variant rosters not counted separately. Historical leads never constitute verified roster data. Structured sidecars only; earlier prose-only leads not included.'};
 }
 module.exports={build};
 if(require.main===module){
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),root=path.join(__dirname,'..');
- const names=['UNOVA-HISTORICAL-TRAINER-LEADS.json','UNOVA-ROUTE8-MOOR-EVIDENCE.json','UNOVA-EARLY-ROSTER-LEADS.json','UNOVA-MID-STORY-ROSTER-LEADS.json'];
+ const names=['UNOVA-HISTORICAL-TRAINER-LEADS.json','UNOVA-ROUTE8-MOOR-EVIDENCE.json','UNOVA-EARLY-ROSTER-LEADS.json','UNOVA-MID-STORY-ROSTER-LEADS.json','UNOVA-CASTELIA-DRIFTVEIL-LEADS.json'];
  const routes=vm.runInNewContext(fs.readFileSync(path.join(root,'v5-route-data.js'),'utf8')+'\nV5Routes;');
  console.log(JSON.stringify(build(routes,names.map(n=>JSON.parse(fs.readFileSync(path.join(root,'reference',n),'utf8')))),null,2));
 }
