@@ -26,9 +26,9 @@ function calculate({route,map,links,checks,position,access,run=null,objectives=n
  const byTarget=new Map(targets.map(x=>[x.id,x]));
  out.rows=q.rows.map(x=>({...x,...byTarget.get(x.id)})).sort((a,b)=>Number(b.required)-Number(a.required)||(a.steps??Infinity)-(b.steps??Infinity)||a.name.localeCompare(b.name));
  // Never substitute a convenient optional stop for an unreachable mandatory one.
- const required=out.rows.filter(x=>x.required),pool=required.length?required:out.rows;
+ const required=out.rows.filter(x=>x.required),pendingRequired=(objectives?.rows||[]).some(x=>x.required&&!['done','alternative-excluded','choice-pending','repeatable'].includes(x.state)),pool=required.length?required:pendingRequired?[]:out.rows;
  out.best=pool.find(x=>x.steps!==null&&!x.error)||null;
- out.status=out.best?'Next reviewed interaction — verify story and access in game':required.length?'No reviewed path to required mapped objectives':'No reviewed path to eligible mapped objectives';
+ out.status=out.best?'Next reviewed interaction — verify story and access in game':required.length||pendingRequired?'Required objectives need path or reference review; optional stops not substituted':'No reviewed path to eligible mapped objectives';
  return out;
 }
 return {calculate};
