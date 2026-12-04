@@ -35,7 +35,33 @@ function compact(path){return path?target(path,true):''}
 function areaItem(item){const x=A.itemMatch(item,v5Data('items')||[]);return x?compact(A.itemPath(x)):''}
 function areaSpecies(id){const x=(v5Data('species')||[]).find(p=>p.id===id);if(!x)return '';const f=x.forms?.length===1?x.forms[0].form_id:null;const path=A.reviewedSpeciesPath(x,f,'normal',links());return path?compact(path):candidateIcon(x.id,true)}
 function linkedNpc(r,t){return compact(A.reviewedNpcPath(r,t,npcLinks()))}
-function npcAppearance(r,t){const k=npcKey(r,t),m=npcLinks()[k],path=A.reviewedNpcPath(r,t,npcLinks());return details('Local trainer appearance','<p>Appearance only. Shared sprites do not identify an individual NPC or establish location, roster or battle stage.</p>'+(m?(path?compact(path)+'<p>'+esc(path+' · '+m.evidence)+'</p>':'<p>Saved association is invalid or stale; review again.</p>')+'<button type="button" data-npc-art-remove="'+esc(k)+'">Remove appearance link</button>':'')+'<form data-npc-art="1"><input type="hidden" name="key" value="'+esc(k)+'">'+field('path','Exact imported trainer / overworld sprite path',m?.path||'','text','required maxlength="200"')+field('evidence','Observed appearance evidence',m?.evidence||'','text','required maxlength="300"')+'<label class="check"><input name="confirmed" type="checkbox" required> I reviewed the actual sprite and NPC appearance.</label><button type="submit">Save appearance association</button></form>'+btn('go','Browse imported sprite files','Settings|Private assets'),'v5-npc-art-'+k)}
+function openNpcPicker(button){
+ const form=button.closest('form'),panel=form?.querySelector('[data-npc-art-picker]'),owner=state.current;
+ if(!panel)return;
+ if(!panel.hidden){panel.hidden=true;panel.replaceChildren();button.textContent='Browse local sprites';button.setAttribute('aria-expanded','false');return}
+ panel.hidden=false;button.textContent='Close sprite browser';button.setAttribute('aria-expanded','true');
+ const make=(tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;return el};
+ const kind=make('select'),filter=make('input'),status=make('p'),results=make('div'),prev=make('button','Previous'),next=make('button','Next');
+ kind.setAttribute('aria-label','Sprite category');filter.setAttribute('aria-label','Filter sprite filenames');filter.placeholder='Filter by filename or ID';filter.maxLength=200;
+ for(const [value,label] of [['all','All NPC sprites'],['trainer','Trainer portraits'],['overworld','Overworld sprites']]){const option=make('option',label);option.value=value;kind.append(option)}
+ prev.type=next.type='button';prev.disabled=next.disabled=true;status.setAttribute('role','status');
+ results.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px';
+ panel.append(kind,filter,status,results,prev,next);
+ let paths=[],page=0,loaded=false;
+ const active=()=>panel.isConnected&&!panel.hidden&&state.current===owner&&panel.contains(status);
+ function render(){if(!active()||!loaded)return;
+ const result=A.npcSpriteSearch(paths,{kind:kind.value,query:filter.value,page});page=result.page;
+ status.textContent=result.total?result.total+' local matches · page '+(page+1)+' / '+result.pages:'No matching local sprites';
+ prev.disabled=page===0;next.disabled=page+1>=result.pages;results.replaceChildren();
+ for(const path of result.paths){const tile=make('div'),preview=make('div','Loading local artwork…'),label=make('small',path),choose=make('button','Use this path');label.style.overflowWrap='anywhere';choose.type='button';tile.append(preview,label,choose);results.append(tile);show(preview,path,owner);
+ choose.onclick=()=>{if(!active())return;const field=form.querySelector('[name="path"]'),confirmed=form.querySelector('[name="confirmed"]');if(!field||!confirmed)return;field.value=path;confirmed.checked=false;status.textContent='Selected '+path+' — review evidence and confirm before saving.';field.focus()};}
+ }
+ kind.onchange=filter.oninput=()=>{page=0;render()};prev.onclick=()=>{page--;render()};next.onclick=()=>{page++;render()};
+ status.textContent='Loading private sprite filenames…';
+ read(s=>s.getAllKeys()).then(keys=>{if(!active())return;paths=keys;loaded=true;render()},()=>{if(active())status.textContent='Private sprite library unavailable'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-browse]');if(b)openNpcPicker(b)});
+function npcAppearance(r,t){const k=npcKey(r,t),m=npcLinks()[k],path=A.reviewedNpcPath(r,t,npcLinks());return details('Local trainer appearance','<p>Appearance only. Shared sprites do not identify an individual NPC or establish location, roster or battle stage.</p>'+(m?(path?compact(path)+'<p>'+esc(path+' · '+m.evidence)+'</p>':'<p>Saved association is invalid or stale; review again.</p>')+'<button type="button" data-npc-art-remove="'+esc(k)+'">Remove appearance link</button>':'')+'<form data-npc-art="1"><input type="hidden" name="key" value="'+esc(k)+'">'+field('path','Exact imported trainer / overworld sprite path',m?.path||'','text','required maxlength="200"')+'<button type="button" data-npc-art-browse aria-expanded="false">Browse local sprites</button><div data-npc-art-picker hidden></div>'+field('evidence','Observed appearance evidence',m?.evidence||'','text','required maxlength="300"')+'<label class="check"><input name="confirmed" type="checkbox" required> I reviewed the actual sprite and NPC appearance.</label><button type="submit">Save appearance association</button></form>'+btn('go','Browse imported sprite files','Settings|Private assets'),'v5-npc-art-'+k)}
 document.addEventListener('submit',async e=>{if(!e.target.dataset.npcArt)return;e.preventDefault();const owner=state.current,f=formData(e.target);try{const [rid,tid]=JSON.parse(f.key),r=V5Routes.find(x=>x.id===rid),t=r?.trainers.find(x=>x.id===tid),paths=await read(s=>s.getAllKeys());if(owner!==state.current||!e.target.isConnected)return;const m=A.npcSpriteLink(r,t,f.path,paths,f.evidence,f.confirmed===true);npcLinks()[npcKey(r,t)]=m;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-remove]');if(!b)return;delete npcLinks()[b.dataset.npcArtRemove];save();rerender()});
 
