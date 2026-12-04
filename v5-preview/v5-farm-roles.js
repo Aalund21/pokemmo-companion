@@ -1,7 +1,12 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.V5FarmRoles=factory();})(globalThis,function factory(){
  const pickup="https://forums.pokemmo.com/index.php?/topic/146969-optimal-pve-pickup-teddiursa-munchlax-meowth-and-pachirisu-with-leveling-strategies/",money="https://forums.pokemmo.com/index.php?/topic/106650-in-depth-money-making-guide-multiple-methods-2nd-edition/",horde="https://forums.pokemmo.com/index.php?/topic/73932-general-hordes-guide/",ev="https://forums.pokemmo.com/index.php?/topic/77490-simple-ev-training-leveling-guide-using-horde/";
  const rows=[
- {id:"breloom",role:"catch",pokemon:"Breloom",moves:["False Swipe","Spore","Substitute"],ability:"Poison Heal",held:"Toxic Orb",source:"https://forums.pokemmo.com/index.php?/topic/153549-optimal-guide-to-pve-breloom-with-an-optimal-leveling-strategy/",check:"Confirm target immunity, speed, incoming damage and poison activation."},
+ ...[
+  {id:"breloom",variant:"General catcher",ditto:false,recovery:false},
+  {id:"breloom-ditto",variant:"Ditto catcher",ditto:true,recovery:false},
+  {id:"breloom-recovery",variant:"Poison Heal catcher",ditto:false,recovery:true},
+  {id:"breloom-ditto-recovery",variant:"Ditto + Poison Heal catcher",ditto:true,recovery:true}
+ ].map(v=>({...v,role:"catch",pokemon:"Breloom",evolutionPreset:"breloom",moves:["False Swipe","Spore",...(v.ditto?["Substitute"]:[])],ability:v.recovery?"Poison Heal":null,held:v.recovery?"Toxic Orb":null,source:v.ditto?"https://forums.pokemmo.com/index.php?/topic/106710-money-guide-ditto-farming-2nd-edition/&do=findComment&comment=2019143":"https://forums.pokemmo.com/index.php?/topic/153549-optimal-guide-to-pve-breloom-with-an-optimal-leveling-strategy/",check:"Confirm target immunity, speed and incoming damage."+ (v.ditto?" Review Substitute before Transform for this Ditto method.":"")+(v.recovery?" Confirm Poison Heal and poison activation.":"")})),
  {id:"smeargle",role:"catch",pokemon:"Smeargle",moves:["False Swipe","Spore","Soak"],ability:null,held:null,source:"https://forums.pokemmo.com/index.php?/topic/154451-the-smeargle-guide/",check:"Confirm Sketch access, target restrictions and selected fourth move."},
  {id:"meowth",role:"money",pokemon:"Meowth",moves:["Pay Day"],ability:"Pickup",held:null,source:pickup,check:"Count Pay Day cash and Pickup items separately; verify eligibility."},
  {id:"banette",role:"held",pokemon:"Banette",moves:["Thief"],ability:"Frisk",held:null,source:money,check:"Verify empty held-item slot, target eligibility and successful theft."},
