@@ -4,7 +4,7 @@ const tab='Walking & Fly',A=V5FlyAreaAdapter,G=V5PathGraph,R=V5RouteAlternatives
 const draft=()=>V().drafts.flyApproachV5??={region:'Kanto',from:'',to:'',departure:'unknown',landings:[],planned:false};
 function planner(){
  const rules=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]);
- return A.buildFlyAreaPlanner({routes:V5Routes,graphApi:G,alternativesApi:R,flyApi:F,context:{checks,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities}});
+ return A.buildFlyAreaPlanner({routes:V5Routes,graphApi:G,alternativesApi:R,flyApi:F,context:{checks,character:typeof state==='undefined'?undefined:state.current,storyReview:V().drafts.storyGateReviewV5,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities}});
 }
 const labels=[['unknown','Not confirmed'],['yes','Confirmed in game'],['no','Not currently accessible']];
 const tri=x=>x==='yes'?true:x==='no'?false:undefined;
