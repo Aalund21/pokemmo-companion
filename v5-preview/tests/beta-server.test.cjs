@@ -41,3 +41,15 @@ test('hosted static reader coalesces concurrent reads and never exceeds configur
  await assert.rejects(reader('missing'));await assert.rejects(reader('missing'));assert.equal(calls,6);
  const uncached=createAssetReader({read:async()=>{calls++;return Buffer.from('x')}});await uncached('x');await uncached('x');assert.equal(calls,8);
 });
+
+test('hosted browser revalidation respects authentication, quotas and content identity',async()=>{
+ const {matchesETag}=require('../beta-server.cjs');
+ assert.equal(matchesETag('W/"a", "b"','"a"'),true);assert.equal(matchesETag('*','"a"'),true);assert.equal(matchesETag('"b"','"a"'),false);
+ const password='synthetic-validator-password',headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')},s=createServer({password,revalidateAssets:true,assetCacheBytes:1024*1024});await new Promise(r=>s.listen(0,'127.0.0.1',r));
+ try{const url='http://127.0.0.1:'+s.address().port,asset=url+'/v5-core.js',first=await fetch(asset,{headers}),tag=first.headers.get('etag');assert.equal(first.status,200);assert.ok(tag);assert.equal(first.headers.get('cache-control'),'private, no-cache, must-revalidate');await first.arrayBuffer();
+ const second=await fetch(asset,{headers:{...headers,'If-None-Match':tag}});assert.equal(second.status,304);assert.equal(await second.text(),'');assert.equal(second.headers.get('etag'),tag);
+ const denied=await fetch(asset,{headers:{'If-None-Match':tag}});assert.equal(denied.status,401);assert.equal(denied.headers.get('cache-control'),'no-store');assert.equal(denied.headers.get('etag'),null);
+ const stale=await fetch(asset,{headers:{...headers,'If-None-Match':'"old-version"'}});assert.equal(stale.status,200);await stale.arrayBuffer();
+ const page=await fetch(url+'/',{headers:{...headers,'If-None-Match':'*'}});assert.equal(page.status,200);assert.equal(page.headers.get('cache-control'),'no-store');assert.equal(page.headers.get('etag'),null);await page.arrayBuffer();
+ }finally{await new Promise(r=>s.close(r))}
+});
