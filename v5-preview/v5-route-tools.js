@@ -925,6 +925,12 @@ function markerObjectiveVisible(marker,link,mode){
 
 // Factual display-only move metadata checked against the PokeMMO-specific move index.
 const trainerMoveSource='https://mmobreeder.com/moves';
+// Unlike general search normalization, retain custom boss move markers (+, star, etc.).
+const trainerMoveKey=s=>{
+ const key=typeof s==='string'?s.normalize('NFC').trim().toLowerCase().replace(/[\s-]+/g,''):'';
+ // Explicit historical spellings only; never strip boss markers or infer Fusion Fire.
+ return key==='faintattack'?'feintattack':key==='hijumpkick'?'highjumpkick':key;
+};
 const trainerMoveFallback=new Map([
  ["Bug","Physical",["Fury Cutter", "U-turn", "X-Scissor"]],
  ["Dark","Physical",["Bite", "Crunch"]],
@@ -944,14 +950,96 @@ const trainerMoveFallback=new Map([
  ["Water","Physical",["Razor Shell"]],
  ["Water","Special",["Scald", "Surf", "Water Gun", "Water Pulse"]],
  ["Water","Status",["Water Sport"]],
-].flatMap(([type,category,names])=>names.map(name=>[norm(name),{name,type,category,source:trainerMoveSource}])));
+ ["Flying","Special",["Gust","Hurricane","Air Cutter","Air Slash"]],
+ ["Flying","Physical",["Aerial Ace","Sky Attack","Sky Drop"]],
+ ["Flying","Status",["Roost"]],
+ ["Normal","Status",["Growl","Growth","Recover","Refresh","Roar","Swagger","Swords Dance","Teeter Dance","Disable","Sleep Talk","Slack Off","Shell Smash","Glare","Helping Hand","Minimize","Pain Split"]],
+ ["Normal","Physical",["Quick Attack","Scratch","Return","Rapid Spin","Horn Drill","Self-Destruct","Skull Bash","Slam","Slash","Super Fang","Hyper Fang","Double Hit","Double-Edge"]],
+ ["Normal","Special",["Swift","Tri Attack","Hyper Beam"]],
+ ["Ground","Status",["Sand Attack"]],
+ ["Ground","Special",["Mud-Slap","Mud Bomb"]],
+ ["Ground","Physical",["Dig"]],
+ ["Rock","Physical",["Rock Tomb","Rock Blast","Rock Slide","Rollout"]],
+ ["Rock","Special",["Ancient Power"]],
+ ["Psychic","Status",["Rest","Teleport"]],
+ ["Psychic","Physical",["Psycho Cut"]],
+ ["Psychic","Special",["Psyshock","Confusion","Mirror Coat","Future Sight"]],
+ ["Dark","Physical",["Pursuit","Thief","Night Slash"]],
+ ["Dark","Status",["Taunt","Torment","Hone Claws","Nasty Plot"]],
+ ["Dark","Special",["Dark Pulse","Night Daze"]],
+ ["Electric","Special",["Shock Wave","Thunder","Thunderbolt","Volt Switch","Discharge"]],
+ ["Electric","Physical",["Thunder Fang","Thunder Punch"]],
+ ["Electric","Status",["Thunder Wave"]],
+ ["Ice","Special",["Ice Beam","Frost Breath","Icy Wind"]],
+ ["Ice","Physical",["Ice Fang","Ice Punch","Ice Shard","Icicle Spear"]],
+ ["Fire","Physical",["Sacred Fire"]],
+ ["Fire","Special",["Heat Wave","Overheat","Fusion Flare"]],
+ ["Grass","Physical",["Razor Leaf"]],
+ ["Grass","Status",["Sleep Powder","Synthesis"]],
+ ["Grass","Special",["Frenzy Plant"]],
+ ["Ghost","Special",["Shadow Ball","Night Shade","Hex"]],
+ ["Ghost","Physical",["Shadow Claw","Shadow Sneak"]],
+ ["Ghost","Status",["Curse","Destiny Bond","Nightmare"]],
+ ["Poison","Status",["Toxic","Acid Armor","Coil"]],
+ ["Poison","Special",["Sludge Bomb","Sludge Wave","Smog","Venoshock"]],
+ ["Poison","Physical",["Cross Poison","Gunk Shot"]],
+ ["Fighting","Physical",["Close Combat","Double Kick","Superpower","Seismic Toss","Hammer Arm","High Jump Kick"]],
+ ["Water","Physical",["Aqua Jet"]],
+ ["Water","Special",["Hydro Pump","Hydro Cannon","Muddy Water","Octazooka"]],
+ ["Water","Status",["Rain Dance"]],
+ ["Bug","Special",["Signal Beam","Silver Wind"]],
+ ["Dragon","Special",["Twister"]],
+ ["Steel","Physical",["Gear Grind","Gyro Ball"]],
+ ["Steel","Status",["Shift Gear"]],
+ ["Water","Physical",["Aqua Tail","Waterfall"]],
+ ["Water","Special",["Brine","Bubble Beam"]],
+ ["Water","Status",["Withdraw"]],
+ ["Fighting","Special",["Aura Sphere","Focus Blast"]],
+ ["Fighting","Physical",["Brick Break","Low Kick","Low Sweep","Mach Punch","Submission","Wake-Up Slap"]],
+ ["Fighting","Status",["Bulk Up"]],
+ ["Ice","Special",["Aurora Beam","Blizzard"]],
+ ["Ice","Physical",["Avalanche"]],
+ ["Dark","Physical",["Beat Up","Feint Attack","Foul Play","Sucker Punch"]],
+ ["Dark","Special",["Snarl"]],
+ ["Fire","Special",["Blast Burn","Fire Blast","Flamethrower","Lava Plume"]],
+ ["Fire","Physical",["Fire Punch","Flame Wheel","Flare Blitz"]],
+ ["Fire","Status",["Sunny Day","Will-O-Wisp"]],
+ ["Normal","Physical",["Body Slam","Endeavor","Explosion","Extreme Speed","Facade","Head Charge","Headbutt","Mega Punch","Pound","Strength"]],
+ ["Normal","Special",["Echoed Voice"]],
+ ["Normal","Status",["Heal Bell","Lovely Kiss","Stockpile","Whirlwind"]],
+ ["Flying","Physical",["Bounce","Brave Bird","Drill Peck","Fly","Peck","Pluck","Wing Attack"]],
+ ["Flying","Status",["Feather Dance"]],
+ ["Bug","Special",["Bug Buzz"]],
+ ["Bug","Physical",["Megahorn"]],
+ ["Grass","Physical",["Bullet Seed","Leaf Blade","Power Whip","Wood Hammer"]],
+ ["Grass","Special",["Energy Ball","Magical Leaf","Petal Dance","Solar Beam"]],
+ ["Grass","Status",["Stun Spore"]],
+ ["Psychic","Status",["Calm Mind","Kinesis"]],
+ ["Psychic","Special",["Extrasensory"]],
+ ["Dragon","Special",["Draco Meteor","Dragon Breath","Dragon Pulse"]],
+ ["Dragon","Physical",["Dragon Claw"]],
+ ["Dragon","Status",["Dragon Dance"]],
+ ["Ground","Physical",["Drill Run","Earthquake","Magnitude"]],
+ ["Ground","Special",["Earth Power"]],
+ ["Steel","Special",["Flash Cannon"]],
+ ["Steel","Physical",["Iron Head","Iron Tail","Metal Claw","Steel Wing"]],
+ ["Electric","Physical",["Wild Charge"]],
+ ["Electric","Special",["Zap Cannon"]],
+ ["Electric","Status",["Magnet Rise"]],
+ ["Poison","Physical",["Poison Fang","Poison Jab"]],
+ ["Poison","Status",["Poison Gas","Poison Powder"]],
+ ["Rock","Physical",["Stone Edge"]],
+ ["Rock","Status",["Stealth Rock"]],
+].flatMap(([type,category,names])=>names.map(name=>[trainerMoveKey(name),{name,type,category,source:trainerMoveSource}])));
 const moveColors={Normal:'#d4dbe2',Fire:'#ffad84',Water:'#97c5ff',Electric:'#f8db70',Grass:'#a8e294',Ice:'#acf0f4',Fighting:'#ffa2a2',Poison:'#e1b5f0',Ground:'#e5bc87',Flying:'#c1c8ff',Psychic:'#ffafd5',Bug:'#cbe182',Rock:'#dfce91',Ghost:'#c9b8ef',Dragon:'#c1b2ff',Dark:'#d6c4b6',Steel:'#c2d6e1',Fairy:'#ffbce8'};
 const moveType=value=>Object.keys(moveColors).find(t=>t.toUpperCase()===String(value??'').trim().toUpperCase())||null;
 const moveCategory=value=>['Physical','Special','Status'].find(t=>t.toLowerCase()===String(value??'').trim().toLowerCase())||null;
 function trainerMoveIndex(rows=[]){
  const imported=new Map();
- for(const row of rows){const k=norm(row?.name);if(!k)continue;const x=[moveType(row.type),moveCategory(row.skill_damage_type)];const old=imported.get(k);imported.set(k,old===undefined?x:old&&old[0]===x[0]&&old[1]===x[1]?old:null);}
- return name=>{const key=norm(name),fallback=trainerMoveFallback.get(key),local=imported.get(key);
+ for(const row of Array.isArray(rows)?rows:[]){const k=trainerMoveKey(row?.name);if(!k)continue;const x=[moveType(row.type),moveCategory(row.skill_damage_type)];const old=imported.get(k);imported.set(k,old===undefined?x:old&&old[0]===x[0]&&old[1]===x[1]?old:null);}
+ return name=>{const key=trainerMoveKey(name),fallback=trainerMoveFallback.get(key),local=imported.get(key);
+  // An opponent's Hidden Power type cannot be determined from its generic move name or catalog type.
+  if(key==='hiddenpower')return {type:null,category:imported.has(key)?local?.[1]??null:'Special',color:null,source:imported.has(key)?null:trainerMoveSource,variableType:true};
   const [type,category]=imported.has(key)?(local||[null,null]):[fallback?.type??null,fallback?.category??null];
   return {type,category,color:type?moveColors[type]:null,source:imported.has(key)?null:fallback?.source??null};
  };
