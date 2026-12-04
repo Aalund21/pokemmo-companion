@@ -16,7 +16,7 @@ test('stale or duplicate area and collectible evidence fails closed; fossil choi
  a.equal(R.fossilDexAcquisition(rs,'Omastar',F,E),null);
 });
 test('fossil UI navigation rejects unconfirmed stations and wrong selection',()=>{
- const ui=read('v5-starter-dex-ui.js'),st=ui.indexOf('function otherAcquisitionPanel'),en=ui.indexOf('function detail(x)',st);let listener;const opened=[],x={id:138,name:'Omanyte'};
+ const ui=read('v5-starter-dex-ui.js'),st=ui.indexOf('function otherAcquisitionPanel'),en=ui.indexOf('function evolutionPlanningPanel',st);let listener;const opened=[],x={id:138,name:'Omanyte'};
  const view=new Function('V5RouteTools','V5Routes','V5Fossils','V5FossilRevivalEvidence','V5FlyTargets','V5PathGraph','details','esc','L','document','sub','prefs','index','window',ui.slice(st,en)+';return otherAcquisitionPanel;')(R,rs,F,E,{makeTargetIndex:()=>({resolve:(r,a)=>({id:r+'|'+a})})},{key:()=>{}},(t,b)=>t+b,String,(u,t)=>t,{addEventListener:(_,fn)=>listener=fn},'Find Pokémon',()=>({selected:138}),()=>new Map([[138,x]]),{v5OpenAreaReference:a=>opened.push(a),v5OpenAreaCheckpoint:a=>opened.push(a)});
  const body=view(x);a.ok(body.includes('Helix Fossil'));a.ok(body.includes('Johto revival station remains unconfirmed'));a.ok(body.includes('Alternative choice'));
  const q=R.fossilDexAcquisition(rs,x.name,F,E),click=v=>listener({target:{closest:()=>({dataset:{starterOtherAcquisition:JSON.stringify(v)}})}});

@@ -18,7 +18,7 @@ test('tracked OT and seen state uses only imported species identity, not nationa
  a.equal(R.npcTradeDexStatus({id:9001},dex),'seen-recorded');a.equal(R.npcTradeDexStatus({id:83},dex),'ot-recorded');a.equal(JSON.stringify(dex),before);
 });
 test('trade detail validates selected species and exact reference before opening area',()=>{
- const ui=read('v5-starter-dex-ui.js'),start=ui.indexOf('function tradeAcquisitionPanel'),end=ui.indexOf('function detail(x)',start),opened=[];let listener;
+ const ui=read('v5-starter-dex-ui.js'),start=ui.indexOf('function tradeAcquisitionPanel'),end=ui.indexOf('function otherAcquisitionPanel',start),opened=[];let listener;
  const x={id:83,name:'Farfetch’d',imported:{id:9001}};
  const panel=new Function('V5RouteTools','V5Routes','p','V5FlyTargets','V5PathGraph','details','esc','L','document','sub','prefs','index','window',ui.slice(start,end)+';return tradeAcquisitionPanel;')(R,rs,()=>({dex:{9001:{seen:true}}}),{makeTargetIndex:()=>({resolve:(r,a)=>({id:r+'|'+a})})},{key:()=>{}},(t,b)=>t+b,String,(u,t)=>t,{addEventListener:(_,fn)=>listener=fn},'Find Pokémon',()=>({selected:83}),()=>new Map([[83,x]]),{v5OpenAreaReference:id=>opened.push(id)});
  const html=panel(x);a.ok(html.includes('Seen marked'));a.ok(html.includes('Plan walking'));a.ok(html.includes('Spearow'));a.ok(html.includes('does not establish OT credit'));
