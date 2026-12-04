@@ -32,8 +32,8 @@ function compareRecoveryPolicies({loopApi,input,itemPolicy,healersConfirmed=fals
  }
  const throughput=[...rows].sort((a,b)=>b.visitsPerHour-a.visitsPerHour||a.result.finish-b.result.finish);
  const allPriced=rows.every(x=>x.netPerHour!==null);
- const netRank=allPriced?[...rows].sort((a,b)=>b.netPerHour-a.netPerHour||b.visitsPerHour-a.visitsPerHour):[];
  const truncated=rows.some(x=>x.result.limitReached);
+ const netRank=allPriced&&!truncated?[...rows].sort((a,b)=>b.netPerHour-a.netPerHour||b.visitsPerHour-a.visitsPerHour):[];
  return {rows,excluded,throughput,netRank,allPriced,truncated,routeQueries:cache.size,notice:'Same starting PP, rock observations and session horizon for each independent conditional simulation. Visits per hour and net per hour use the full session, including unused time. Costs and rewards are user estimates; owned items have opportunity cost, not automatic purchases. Greedy routes, not a guarantee of maximum profit.'};
 }
 const api={compareRecoveryPolicies};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RecoveryCompare=api;
