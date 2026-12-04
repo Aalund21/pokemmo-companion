@@ -49,6 +49,37 @@ jobs:
           node scripts/assert-v5-keyboard-navigation.cjs
           node v5-preview/tests/recovery-session-browser.cjs
 
+  hosted-image:
+    if: github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated private beta image (no push or deployment)
+        run: docker build -t companion-beta-ci ./v5-preview
+      - name: Exercise hosted image with synthetic credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          password='synthetic-ci-only-password'
+          docker run --rm -d --name companion-beta-ci -p 127.0.0.1:18765:8080 -e BETA_PASSWORD="$password" companion-beta-ci
+          trap 'docker rm -f companion-beta-ci >/dev/null 2>&1 || true' EXIT
+          base=http://127.0.0.1:18765
+          for i in {1..30}; do
+            if curl -fsS "$base/healthz" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$base/healthz" | grep -qx ok
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/")" = 401
+          for page in / /v5-core.js /build-alternatives.html /build-planning.html /drop-route-planner.html /ev-optimizer.html /ev-party.html /ev-preparation.html /farm-roles.html /farm-sustain.html /item-drop-review.html /resource-readiness.html /rock-evidence.html; do
+            curl -fsS -u "beta:$password" "$base$page" >/dev/null
+          done
+          for page in /beta-server.cjs /BETA-TESTING.md /tests/browser-smoke.cjs /exports/owned.json; do
+            test "$(curl -s -u "beta:$password" -o /dev/null -w '%{http_code}' "$base$page")" = 404
+          done
+          test "$(curl -s -u "beta:$password" -X POST -o /dev/null -w '%{http_code}' "$base/")" = 405
+          echo 'Authenticated image, health check, all reviewed tools and restricted paths passed.'
+
   dex-integration:
     if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
     runs-on: ubuntu-24.04
