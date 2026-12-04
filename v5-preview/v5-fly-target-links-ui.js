@@ -55,11 +55,5 @@ document.addEventListener('submit',e=>{
  try{const f=formData(e.target),b=(V().farmCareV5||[]).find(x=>x.id===f.batch&&!x.done);if(!b||!T.nodes.some(x=>x.id===f.area)&&f.area!=='')throw Error('Choose a current crop and exact area');
  const links=cropLinks();if(f.area)Object.defineProperty(links,b.id,{value:{areaId:f.area,location:b.location},writable:true,enumerable:true,configurable:true});else delete links[b.id];save();rerender()}catch(err){alert(err.message)}
 });
-// Optional integration with the independent wiki PR when both feature branches are assembled.
-wrap('Find items & moves',()=>{
- const s=V().ui.wikiAcquisitionV5,routeKey=s?.stack?.at(-1);if(typeof routeKey!=='string'||typeof V5WikiAcquisition==='undefined')return '';
- const route=V5WikiAcquisition.build(V5Routes).detail(routeKey);
- if(route?.kind!=='area')return '';
- const r=V5Routes.find(x=>x.id===route.routeId);return r?card('Navigate to acquisition area',button(T.resolve(r.region,r.name))):'';
-});
+// Wiki acquisition rows now provide their own exact-area navigation handoff.
 })();
