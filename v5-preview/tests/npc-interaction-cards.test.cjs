@@ -1,0 +1,21 @@
+const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
+const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
+test('all explicit NPC cards resolve only existing same-area items without new objectives',()=>{
+ const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r));
+ a.equal(cards.length,43);a.equal(cards.filter(n=>n.linked.length).length,11);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),16);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
+ a.equal(JSON.stringify(routes),before);
+});
+test('Juniper rewards retain source thresholds and existing item progress independently',()=>{
+ const r=routes.find(x=>x.id==='unova:nuvema-town'),checks={[JSON.stringify([r.id,'items','false-swipe'])]:true},before=JSON.stringify(checks),n=R.npcInteractionCards(r,checks).find(x=>x.name==='Professor Juniper');
+ a.equal(n.linked.length,4);a.equal(n.linked.find(x=>x.id==='false-swipe').status,'Marked collected');a.ok(n.linked.find(x=>x.id==='false-swipe').location.includes('25 seen'));a.ok(n.linked.find(x=>x.id==='protect').location.includes('60 seen'));a.equal(n.linked.find(x=>x.id==='protect').status,'Not marked collected');a.equal(JSON.stringify(checks),before);
+});
+test('missing, duplicate or conflicting IDs fail closed, not name matched',()=>{
+ const item={id:'i',name:'Gift',requires:[]},npc={id:'n',name:'NPC',itemIds:['i','elsewhere','i']},r={id:'area',npcs:[npc],items:[item],trainers:[]};
+ let q=R.npcInteractionCards(r)[0];a.equal(q.linked.length,1);a.deepEqual(q.unresolved,['elsewhere']);
+ q=R.npcInteractionCards({...r,items:[item,item]})[0];a.equal(q.linked.length,0);a.deepEqual(q.unresolved,['i','elsewhere']);
+ a.deepEqual(R.npcInteractionCards({...r,npcs:[npc,npc]}),[]);a.deepEqual(R.npcInteractionCards({...r,trainers:[{id:'n'}]}),[]);
+});
+test('alternative and repeatable gift labels follow the existing completion rules',()=>{
+ const r={id:'a',npcs:[{id:'n',name:'NPC',itemIds:['x','y','z']}],items:[{id:'x',name:'A',choiceGroup:'g'},{id:'y',name:'B',choiceGroup:'g'},{id:'z',name:'C',repeat:'Daily'}]},checks={[JSON.stringify(['a','items','x'])]:true,[JSON.stringify(['a','items','z'])]:true};
+ const rows=R.npcInteractionCards(r,checks)[0].linked;a.equal(rows[1].status,'Alternative already selected');a.equal(rows[2].status,'Previously collected; repeatable');
+});
