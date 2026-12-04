@@ -755,11 +755,25 @@ document.addEventListener('click',e=>{
  const target=v[1]==='items'?A.battleRewardPrerequisites(r,v[2],checks()).some(q=>q.trainers.some(t=>t.key===v[3])):v[1]==='trainers'&&A.trainerRewardReferences(r,v[2],checks()).some(q=>q.key===v[3]);
  if(target)window.v5OpenAreaCheckpoint(v[3]);
 });
+function ownedRequestCandidatePanel(r,i){
+ if(!A.pokemonRewardRequests(rs,r.id,i.id).length)return '';
+ const projects=V().drafts.savedBreedingPlansV5||[],data=v5Data('owned'),q=A.pokemonRequestCandidates(rs,r.id,i.id,data?.records,v5Data('species')||[],{consumedIds:[...V5Optimizer.consumedParents(projects).owned],reservedIds:[...V5Optimizer.reservationIndex(projects).owned]});
+ let body='<p>'+esc(q.notice)+'</p>';
+ if(q.status==='manual-review')return body;
+ if(q.status==='no-snapshot')return body+v5ReadNotice('owned Pokémon');
+ if(q.status!=='compared')return body+'<p>Snapshot unavailable or invalid.</p>';
+ body+='<p>Snapshot: '+esc(v5Loaded.owned?.importedAt?timeText(v5Loaded.owned.importedAt):'Import time unknown')+'</p><p>'+esc(q.matched+' attribute matches · '+q.review+' review candidates · '+q.excluded+' excluded records')+'</p>';
+ if(q.group)body+='<p>'+esc('Male Combee: '+(q.group.male?'recorded':'not found')+' · Female Combee: '+(q.group.female?'recorded':'not found')+'; verify both individuals in game.')+'</p>';
+ body+=q.rows.slice(0,20).map(x=>'<div class="vrow"><div><b>'+esc(x.name+' · Lv '+(x.level??'?'))+'</b><small>'+esc([x.location,x.gender,x.evTotal!=null?'EV total '+x.evTotal:'',x.status==='attribute-match'?'Snapshot attribute match':'Manual review'].filter(Boolean).join(' · '))+'</small>'+x.reasons.map(y=>'<p>'+esc(y)+'</p>').join('')+'</div></div>').join('');
+ if(!q.rows.length)body+='<p>No matching records found in this snapshot; this is not proof you lack a qualifying Pokémon.</p>';
+ if(q.rows.length>20)body+='<small>First 20 candidates shown.</small>';
+ return details('Compare your imported Pokémon',body,'v5-npc-request-owned-'+r.id+'-'+i.id);
+}
 function referenceItemPanel(r){
  const u=prefs(),x=A.checkpoint(rs,u.focusItemKey);if(!x||x.route.id!==r.id||x.kind!=='items')return '';
  const i=x.entry,z=V5Locations.collectionReadiness(r,checks(),A,areaAccessSnapshot(),V5HMReference.entries).rows.find(y=>y.item.id===i.id);
  if(!z)return '';
- return card('Selected collectible · '+esc(i.name),'<p>'+esc([i.kind,i.floor,i.location,i.quantity==null?'Quantity unknown':'×'+i.quantity,i.note,i.repeat?'Repeat: '+i.repeat:''].filter(Boolean).join(' · '))+'</p><p>'+esc(collectStatus[z.status]||z.status)+'</p><p>'+esc(z.access.options.map(a=>a.join(' + ')||'No field move listed').join(' OR ')||z.access.status)+'</p>'+z.missing.map(a=>'<p>'+esc(a.map(y=>[y.ability,...y.missing,y.location?'Acquisition: '+y.location:'',y.badge?'Badge: '+y.badge:''].filter(Boolean).join(' · ')).join('; '))+'</p>').join('')+'<label class="check"><input type="checkbox" data-library-kind="items" data-library-routeid="'+esc(r.id)+'" data-library-entry="'+esc(i.id)+'" '+(z.done?'checked':'')+'>'+esc(z.done?'Collected — uncheck to undo':'Confirm collected')+'</label><div class="flex"><button type="button" data-library-map="'+esc(x.key)+'">Find on map</button><button type="button" data-library-item-clear="1">Close selection</button>'+npcRouteButton(r,i,x.key)+'</div>'+npcRewardUsePanel(r,i)+npcPrerequisitePanel(r,i)+battleRewardPanel(r,i)+collectibleMilestonePanel(r,i)+pokemonRewardRequestPanel(r,i)+'<small>Checklist status is shared with linked map objectives. Selecting a reference never records collection.</small>');
+ return card('Selected collectible · '+esc(i.name),'<p>'+esc([i.kind,i.floor,i.location,i.quantity==null?'Quantity unknown':'×'+i.quantity,i.note,i.repeat?'Repeat: '+i.repeat:''].filter(Boolean).join(' · '))+'</p><p>'+esc(collectStatus[z.status]||z.status)+'</p><p>'+esc(z.access.options.map(a=>a.join(' + ')||'No field move listed').join(' OR ')||z.access.status)+'</p>'+z.missing.map(a=>'<p>'+esc(a.map(y=>[y.ability,...y.missing,y.location?'Acquisition: '+y.location:'',y.badge?'Badge: '+y.badge:''].filter(Boolean).join(' · ')).join('; '))+'</p>').join('')+'<label class="check"><input type="checkbox" data-library-kind="items" data-library-routeid="'+esc(r.id)+'" data-library-entry="'+esc(i.id)+'" '+(z.done?'checked':'')+'>'+esc(z.done?'Collected — uncheck to undo':'Confirm collected')+'</label><div class="flex"><button type="button" data-library-map="'+esc(x.key)+'">Find on map</button><button type="button" data-library-item-clear="1">Close selection</button>'+npcRouteButton(r,i,x.key)+'</div>'+npcRewardUsePanel(r,i)+npcPrerequisitePanel(r,i)+battleRewardPanel(r,i)+collectibleMilestonePanel(r,i)+pokemonRewardRequestPanel(r,i)+ownedRequestCandidatePanel(r,i)+'<small>Checklist status is shared with linked map objectives. Selecting a reference never records collection.</small>');
 }
 // Reference travel must not assume the currently browsed area is the player's location.
 function collectibleTravelDraft(v,source,planner){
