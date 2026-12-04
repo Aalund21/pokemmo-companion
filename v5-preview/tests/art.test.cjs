@@ -216,3 +216,13 @@ test('roster artwork distinguishes unknown appearance references and never subst
  a.deepEqual(A.rosterArtwork(species,{secret_shiny:true,shiny:true},links),{path:null,status:'secret'});
  a.equal(A.rosterArtwork({...species,forms:[{form_id:0},{form_id:1}]},{},links).status,'unknown-form');
 });
+
+test('indexed artwork catalog matches exact identity and rejects duplicate ids, names and mixed catalogs',()=>{
+ const a=require('node:assert/strict'),sp=[{id:1,name:'Bulbasaur'},{id:2,name:'Ivysaur'}],it=[{id:7,name:'Potion',icon_id:3},{id:8,name:'Revive',icon_id:4}],i=A.artworkCatalog(sp,it);
+ a.equal(i.speciesById(1),sp[0]);a.equal(i.namedSpecies(' BULBASAUR '),sp[0]);a.equal(i.namedSpecies('Bulba'),null);
+ a.equal(i.itemById(7),it[0]);a.equal(i.held({held_item_id:7,held_item_name:'Potion'}),A.heldArtwork({held_item_id:7,held_item_name:'Potion'},it));a.equal(i.held({held_item_id:7,held_item_name:'Revive'}),null);
+ a.deepEqual(i.quote('Potion'),A.quoteArtwork('Potion',sp,it));a.deepEqual(i.quote('Ivysaur'),{kind:'species',id:2});
+ const duplicate=A.artworkCatalog([...sp,{id:1,name:'Other'}],[...it,{id:9,name:'Potion',icon_id:5},{id:10,name:'Ivysaur',icon_id:6}]);
+ a.equal(duplicate.speciesById(1),null);a.equal(duplicate.namedSpecies('Bulbasaur'),null);a.equal(duplicate.namedItem('Potion'),null);a.equal(duplicate.quote('Ivysaur'),null);
+ a.equal(i.itemMatch({name:'Potion',identityUnknown:true}),null);
+});
