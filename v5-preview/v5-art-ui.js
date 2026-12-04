@@ -240,15 +240,21 @@ moduleTabs.Settings.push('Artwork coverage');renderers['Artwork coverage']=audit
 const npcLinks=()=>V().drafts.npcSpriteLinksV5??={};
 const npcKey=(r,t)=>JSON.stringify([r.id,t.id]);
 function compact(path){return path?target(path,true):''}
-function itemById(id){return compact(A.exactItemIcon(id,v5Data('items')||[]))}
-function referenceSpecies(id,form=0){const rows=(v5Data('species')||[]).filter(x=>x.id===id);const path=rows.length===1?A.reviewedSpeciesPath(rows[0],form,'normal',links()):null;return path?compact(path)+'<small>Normal reference</small>':''}
-function singleFormReference(id){const rows=(v5Data('species')||[]).filter(x=>x.id===id);if(rows.length!==1)return '';const forms=Array.isArray(rows[0].forms)?rows[0].forms:[];return forms.length===1?referenceSpecies(id,forms[0].form_id):''}
-function namedSpecies(name){const p=A.speciesReference(name,v5Data('species')||[]);return p?singleFormReference(p.id):''}
-function heldSprite(record){return compact(A.heldArtwork(record,v5Data('items')||[]))}
-function marketReference(name){const sp=v5Data('species'),items=v5Data('items');if(!Array.isArray(sp)||!Array.isArray(items))return '';const match=A.quoteArtwork(name,sp,items);if(!match)return '';return match.kind==='item'?compact(match.path)+'<small>Item reference</small>':namedSpecies(name)}
-function ownedSprite(record,appearance=A.observedAppearance(record)){const rows=(v5Data('species')||[]).filter(x=>x.id===record?.species_id);const path=rows.length===1?A.ownedArtwork(rows[0],{...record,appearance},links()):null;return compact(path)}
-function areaItem(item){const x=A.itemMatch(item,v5Data('items')||[]);return x?compact(A.itemPath(x)):''}
-function areaSpecies(id){const rows=(v5Data('species')||[]).filter(p=>p.id===id);if(rows.length!==1)return '';const x=rows[0];const f=x.forms?.length===1?x.forms[0].form_id:null;const path=A.reviewedSpeciesPath(x,f,'normal',links());return path?compact(path)+'<small>Normal reference</small>':candidateIcon(x.id,true)}
+let catalogSnapshot=null;
+function artworkCatalog(){
+ const owner=state.current,sp=v5Data('species'),items=v5Data('items');
+ if(!catalogSnapshot||catalogSnapshot.owner!==owner||catalogSnapshot.sp!==sp||catalogSnapshot.items!==items)catalogSnapshot={owner,sp,items,index:A.artworkCatalog(sp,items)};
+ return catalogSnapshot.index;
+}
+function itemById(id){return compact(A.itemPath(artworkCatalog().itemById(id)))}
+function referenceSpecies(id,form=0){const x=artworkCatalog().speciesById(id),path=x?A.reviewedSpeciesPath(x,form,'normal',links()):null;return path?compact(path)+'<small>Normal reference</small>':''}
+function singleFormReference(id){const x=artworkCatalog().speciesById(id),forms=Array.isArray(x?.forms)?x.forms:[];return forms.length===1?referenceSpecies(id,forms[0].form_id):''}
+function namedSpecies(name){const p=artworkCatalog().namedSpecies(name);return p?singleFormReference(p.id):''}
+function heldSprite(record){return compact(artworkCatalog().held(record))}
+function marketReference(name){const sp=v5Data('species'),items=v5Data('items');if(!Array.isArray(sp)||!Array.isArray(items))return '';const match=artworkCatalog().quote(name);if(!match)return '';return match.kind==='item'?compact(match.path)+'<small>Item reference</small>':singleFormReference(match.id)}
+function ownedSprite(record,appearance=A.observedAppearance(record)){const x=artworkCatalog().speciesById(record?.species_id),path=x?A.ownedArtwork(x,{...record,appearance},links()):null;return compact(path)}
+function areaItem(item){const x=artworkCatalog().itemMatch(item);return x?compact(A.itemPath(x)):''}
+function areaSpecies(id){const x=artworkCatalog().speciesById(id);if(!x)return '';const f=x.forms?.length===1?x.forms[0].form_id:null;const path=A.reviewedSpeciesPath(x,f,'normal',links());return path?compact(path)+'<small>Normal reference</small>':candidateIcon(x.id,true)}
 const mapFacings=()=>V().drafts.mapArtworkFacingsV5??={};
 function markerFacingControl(map,index,links){
  const match=A.markerArtwork(map,index,links,v5Data('items')||[],npcLinks()),key=A.markerFacingKey(map,index);
