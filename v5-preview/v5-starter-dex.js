@@ -212,6 +212,58 @@ function regionalCompletionItinerary(index,completion,targets,{region='',origin=
  result.counts={pending:pending.size,assigned:pending.size-remaining.size,stops:result.stops.length,review:review.size,deferred:deferred.size,unmatched:unmatched.size,alternatives:alternatives.size,conditionReview:conditionReview.size};
  return result;
 }
+// Planning suggestions from exact method labels, never a claim that a specific item enables a spawn.
+function huntSetup(record){
+ const method=String(record?.method??'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' '),requirements=new Set(),review=new Set();
+ if(!method)review.add('Encounter method not specified');
+ const rods={'old rod':'Old Rod','good rod':'Good Rod','super rod':'Super Rod'};
+ if(Object.hasOwn(rods,method))requirements.add(rods[method]);
+ else if(/\b(fish|fishing|rod)\b/.test(method))review.add('Confirm required fishing rod');
+ if(['surf','surfing'].includes(method))requirements.add('Surf');
+ if(['rock smash','rock smashing'].includes(method))requirements.add('Rock Smash');
+ if(method==='headbutt')requirements.add('Headbutt');
+ if(record?.hint||/\blure\b/.test(method))review.add('Confirm exact lure and stock');
+ if(/swarm|phenomen|alpha|event|honey/.test(method))review.add('Verify temporary encounter and special setup in game');
+ if(record?.hordes?.length)review.add('Optional Sweet Scent / horde setup; verify method, PP and target safety');
+ for(const c of record?.conditions||[]){
+  const k=String(c.key).toLowerCase(),v=typeof c.value==='string'?c.value:JSON.stringify(c.value);
+  if(/lure/.test(k))review.add('Confirm exact lure and stock');
+  else review.add('Verify '+k+': '+v);
+ }
+ return {requirements:[...requirements],review:[...review]};
+}
+function itineraryHuntPreparation(stops,region,{fieldStatus=[],hmEntries=[],routes=[],stock=[],items=[]}={}){
+ const equipment=new Map(),checks=new Map(),species=new Set(),byStop=[];
+ const exact=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.trim().toLowerCase()===b.trim().toLowerCase();
+ for(const t of stops||[]){
+  if(t.region!==region)continue;
+  const group={key:t.key,area:t.area,species:[]};
+  for(const s of t.assigned||[]){
+   if(species.has(s.id))continue;species.add(s.id);
+   const options=(s.notes||[]).map(n=>({detail:n.detail,...huntSetup(n.condition)}));
+   if(!options.length)options.push(huntSetup(null));
+   const all=new Set(options.flatMap(x=>x.requirements)),common=[...all].filter(x=>options.every(o=>o.requirements.includes(x)));
+   for(const name of all){const x=equipment.get(name)||{name,required:new Set(),alternative:new Set()};(common.includes(name)?x.required:x.alternative).add(s.id);equipment.set(name,x);}
+   for(const review of new Set(options.flatMap(x=>x.review))){const x=checks.get(review)||new Set();x.add(s.id);checks.set(review,x);}
+   group.species.push({id:s.id,name:s.name,options,common});
+  }
+  if(group.species.length)byStop.push(group);
+ }
+ const rows=[...equipment.values()].map(x=>{
+  const f=fieldStatus.filter(s=>s.region===region&&exact(s.ability,x.name)),h=hmEntries.filter(s=>s.region===region&&exact(s.ability,x.name)),i=items.filter(s=>exact(s.name,x.name)),st=i.length===1?stock.filter(s=>s.id===i[0].id):[];
+  const pickups=routes.filter(r=>r.region===region).flatMap(r=>(r.items||[]).filter(y=>y.identityUnknown!==true&&exact(y.name,x.name)).map(y=>({area:r.name,location:y.location,source:r.source?.revision||r.source?.url})));
+  const field=['Surf','Rock Smash','Headbutt'].includes(x.name);
+  return {name:x.name,required:x.required.size,alternative:x.alternative.size,status:field?(f.length===1?f[0].available===true?'field-recorded':'field-not-confirmed':'field-unknown'):st.length===1&&Number.isInteger(st[0].qty)?st[0].qty>0?'stock-recorded':'stock-zero':'stock-unknown',missing:f.length===1?f[0].missing||[]:[],hm:h.length===1?h[0]:null,pickups};
+ });
+ return {targets:species.size,equipment:rows.sort((a,b)=>a.name.localeCompare(b.name)),checks:[...checks].map(([label,ids])=>({label,count:ids.size})),stops:byStop};
+}
+// Deliberate supply budget, no probability or catch success assumption.
+function itineraryBallBudget(prep,items,ballId,throws){
+ if(!Number.isSafeInteger(prep?.targets)||prep.targets<1||prep.targets>649||!Number.isInteger(ballId)||!Number.isInteger(throws)||throws<1||throws>100)return null;
+ const matches=items.filter(x=>x.id===ballId),p=matches[0];
+ if(matches.length!==1||!/(?:^|\s)ball$/i.test(p.name)||/master ball/i.test(p.name))return null;
+ return {id:p.id,name:p.name,qty:prep.targets*throws,targets:prep.targets,throws};
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget};
 });
