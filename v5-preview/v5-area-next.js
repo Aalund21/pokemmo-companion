@@ -35,6 +35,36 @@ function calculate({route,map,maps=[map],connections=[],links,checks,position,ac
  out.status=out.best?'Next reviewed interaction — verify story and access in game':required.length||pendingRequired?'Required objectives need path or reference review; optional stops not substituted':'No reviewed path to eligible mapped objectives';
  return out;
 }
-return {calculate};
+/* Bounded exact ordering on a directed distance matrix. No simulated completion. */
+function orderStops(targets,matrix){
+ const n=targets.length;if(n>10||matrix.length!==n+1||matrix.some(r=>r.length!==n||r.some(v=>v!==null&&(!Number.isInteger(v)||v<0))))throw Error('Invalid bounded distance matrix');
+ const mandatory=targets.reduce((m,x,i)=>m|(x.required?1<<i:0),0),count=m=>{let c=0;while(m){m&=m-1;c++}return c};
+ const dp=Array.from({length:1<<n},()=>new Map());dp[0].set(n,{cost:0,order:[]});
+ let best={mask:0,cost:0,order:[]};
+ function better(mask,cost){return count(mask&mandatory)>count(best.mask&mandatory)||count(mask&mandatory)===count(best.mask&mandatory)&&(count(mask)>count(best.mask)||count(mask)===count(best.mask)&&cost<best.cost)}
+ for(let mask=0;mask<dp.length;mask++)for(const [last,z] of dp[mask]){
+  if(better(mask,z.cost))best={mask,...z};
+  for(let i=0;i<n;i++){const bit=1<<i;if(mask&bit||((mask&mandatory)!==mandatory&&!targets[i].required))continue;const d=matrix[last][i];if(d===null)continue;const next=mask|bit,cost=z.cost+d,old=dp[next].get(i);if(!old||cost<old.cost)dp[next].set(i,{cost,order:[...z.order,i]})}
+ }
+ return {order:best.order,steps:best.cost,omitted:targets.map((_,i)=>i).filter(i=>!(best.mask&(1<<i)))};
+}
+function sweep(input,R,T){
+ const q=calculate(input,R,T),out={...q,plan:null};if(!q.best)return out;
+ const {route,map,maps=[map],connections=[],position,access,run=null,objectives=null,avoidTrainers=false,avoidEncounters=false,now=Date.now()}=input;
+ const scope=maps.filter(m=>m?.tileGrid&&m.region===route.region),ids=new Set(scope.map(m=>m.id)),edges=connections.filter(x=>ids.has(x.from?.mapId)&&ids.has(x.to?.mapId));
+ const selected=q.rows.filter(x=>x.steps!==null&&!x.error);
+ const requiredKeys=new Set((objectives?.rows||[]).filter(x=>x.required&&!['done','alternative-excluded','choice-pending','repeatable'].includes(x.state)).map(x=>x.key));
+ const unresolved=[...requiredKeys].some(k=>!selected.some(x=>x.id===k));
+ const candidates=unresolved?selected.filter(x=>x.required):selected;
+ if(!candidates.length)return out;
+ if(candidates.length>10||scope.reduce((sum,m)=>sum+m.tileGrid.cells.length,0)*(candidates.length+1)>500000){out.planStatus='Select fewer objectives or review a smaller area (maximum 10 stops per optimized sweep)';return out}
+ const avoid=run?run.rules.avoid===true:avoidTrainers,start=R.manualNavigationStatus(position,scope,T).point;
+ const matrix=[...candidates.map(x=>x.point),start].map(from=>{const batch=T.multiFindBatch(scope,edges,from,candidates,access,avoid,avoidEncounters,now);const by=new Map(batch.rows.map(x=>[x.id,x]));return candidates.map(x=>by.get(x.id)?.steps??null)});
+ const p=orderStops(candidates,matrix),legs=[];let previous=candidates.length;
+ for(const i of p.order){legs.push({...candidates[i],legSteps:matrix[previous][i]});previous=i}
+ out.plan={legs,steps:p.steps,omitted:[...p.omitted.map(i=>candidates[i]),...selected.filter(x=>!candidates.includes(x))],unresolvedRequired:unresolved,notice:'Exact minimum graph distance for the largest eligible ordered subset within this bounded snapshot; mandatory stops first. No final exit included, no game action or completion inferred. Recalculate after moving, battles, pickups or access changes.'};
+ return out;
+}
+return {calculate,sweep,orderStops};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaNext;
