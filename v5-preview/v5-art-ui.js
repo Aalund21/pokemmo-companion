@@ -183,24 +183,34 @@ function duplicateAuditPanel(host){
   if(errors.length){const d=make('details');d.append(make('summary','Skipped files'));for(const e of errors)d.append(make('p',e.path+' · '+e.message));list.append(d)}
  }catch(e){if(active(g))status.textContent=e.message}finally{if(active(g))stop()}};
 }
+function normalizedFrame(src,bounds){
+ const size=A.fitFrame(bounds.w,bounds.h,24),cv=document.createElement('canvas');cv.width=cv.height=24;const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(src,bounds.x,bounds.y,bounds.w,bounds.h,Math.floor((24-size.width)/2),Math.floor((24-size.height)/2),size.width,size.height);return ctx.getImageData(0,0,24,24).data;
+}
+function frameSnapshot(pixels){
+ const cv=document.createElement('canvas');cv.width=cv.height=24;cv.style.cssText='width:72px;height:72px;image-rendering:pixelated';const ctx=cv.getContext('2d'),im=ctx.createImageData(24,24);im.data.set(pixels);ctx.putImageData(im,0,0);return cv;
+}
 function similarityAuditPanel(host){
- const owner=state.current,make=(tag,txt)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;return el},seed=make('input'),category=make('select'),filter=make('input'),page=make('input'),run=make('button','Compare local sprites'),cancel=make('button','Cancel'),status=make('p'),output=make('div');
+ const owner=state.current,make=(tag,txt)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;return el},seed=make('input'),seedFrame=make('input'),split=make('input'),splitLabel=make('label'),category=make('select'),filter=make('input'),page=make('input'),run=make('button','Compare local sprites'),cancel=make('button','Cancel'),status=make('p'),output=make('div');
  seed.placeholder='Exact imported seed sprite path';seed.maxLength=200;seed.setAttribute('aria-label','Seed sprite path');filter.placeholder='Narrow filename filter';filter.maxLength=200;filter.setAttribute('aria-label','Candidate filename filter');
+ seedFrame.type='number';seedFrame.min='1';seedFrame.max='64';seedFrame.step='1';seedFrame.placeholder='Whole image';seedFrame.setAttribute('aria-label','Seed frame number, optional');split.type='checkbox';split.checked=true;splitLabel.append(split,document.createTextNode(' Compare individually reviewed sheet frames'));
  for(const k of ['monstericons','battlesprites','itemicons','trainersprites','overworldsprites']){const op=make('option',k);op.value=k;category.append(op)}
  category.setAttribute('aria-label','Candidate category');page.type='number';page.min='1';page.step='1';page.value='1';page.setAttribute('aria-label','Candidate page');run.type=cancel.type='button';cancel.disabled=true;status.setAttribute('role','status');
- host.append(make('p','Compare one local sprite against up to 100 candidate files. Cropped artwork is normalized to 24 × 24 with aspect ratio retained, then compared in original and horizontally mirrored orientation. Similarity is a visual clue, not species, form, facing or shiny identification. Whole sheets are not split here.'),seed,category,filter,page,run,cancel,status,output);
- let generation=0;const active=g=>host.isConnected&&state.current===owner&&generation===g;
- function unlock(){run.disabled=false;cancel.disabled=true;seed.disabled=category.disabled=filter.disabled=page.disabled=false}
+ host.append(make('p','Compare a whole image or one numbered frame from a reviewed sheet. Up to 100 files and 200 nonempty candidate frames. Unreviewed files are compared whole; stale layouts are skipped. Comparisons preserve aspect ratio and check horizontal mirrors. Results are visual clues only.'),seed,make('label','Optional seed frame (1–64)'),seedFrame,splitLabel,category,filter,page,run,cancel,status,output);
+ let generation=0;const active=g=>host.isConnected&&state.current===owner&&generation===g,controls=[seed,seedFrame,split,category,filter,page];
+ function unlock(){run.disabled=false;cancel.disabled=true;for(const e of controls)e.disabled=false}
  cancel.onclick=()=>{generation++;unlock();status.textContent='Comparison canceled.';output.replaceChildren()};
- const normalized=path=>withSprite(path,(src,pixels)=>{const bounds=A.opaqueBounds(pixels,src.width,src.height,{x:0,y:0,w:src.width,h:src.height});if(!bounds)throw Error('No visible pixels');const size=A.fitFrame(bounds.w,bounds.h,24),cv=make('canvas');cv.width=cv.height=24;const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(src,bounds.x,bounds.y,bounds.w,bounds.h,Math.floor((24-size.width)/2),Math.floor((24-size.height)/2),size.width,size.height);return ctx.getImageData(0,0,24,24).data});
- run.onclick=async()=>{const g=++generation;run.disabled=true;cancel.disabled=false;seed.disabled=category.disabled=filter.disabled=page.disabled=true;output.replaceChildren();try{
+ const normalized=(path,splitFrames)=>withSprite(path,(src,pixels)=>A.comparisonFrames(path,src.width,src.height,pixels,layouts()[path],splitFrames).map(f=>({path,frameIndex:f.frameIndex,pixels:normalizedFrame(src,f.crop)})));
+ const label=r=>r.path+(r.frameIndex===null?' · whole image':' · frame '+(r.frameIndex+1));
+ run.onclick=async()=>{const g=++generation;run.disabled=true;cancel.disabled=false;for(const e of controls)e.disabled=true;output.replaceChildren();try{
   const keys=await read(s=>s.getAllKeys()),path=seed.value.trim();if(!keys.includes(path)||!/^sprites\//i.test(path)||!/\.png$/i.test(path))throw Error('Choose an exact imported sprite path');
-  const base=await normalized(path),scope=A.duplicateScanScope(keys,{kind:category.value,query:filter.value,page:Number(page.value)-1}),candidates=[];let skipped=0;
+  const index=seedFrame.value===''?null:Number(seedFrame.value)-1;if(index!==null&&(!Number.isSafeInteger(index)||index<0||index>=64))throw Error('Choose a frame from 1–64');
+  const seeds=await normalized(path,index!==null),base=seeds.find(f=>f.frameIndex===index);if(!base)throw Error('Seed frame unavailable; review the grid and choose a nonempty frame');
+  const scope=A.duplicateScanScope(keys,{kind:category.value,query:filter.value,page:Number(page.value)-1}),candidates=[];let skipped=0,files=0,capped=false;
   if(!active(g))return;page.value=String(scope.page+1);
-  for(const [i,p] of scope.paths.entries()){if(!active(g))return;status.textContent='Comparing '+(i+1)+' / '+scope.paths.length;if(p===path)continue;try{candidates.push({path:p,pixels:await normalized(p)})}catch{skipped++}}
-  if(!active(g))return;const result=A.similarArtwork({path,pixels:base},candidates);status.textContent=result.length+' close suggestions shown · '+candidates.length+' compared · '+skipped+' skipped · page '+(scope.page+1)+' / '+scope.pages+' ('+scope.total+' matching files).';
-  const baseRow=make('div'),basePreview=make('div');baseRow.append(make('b','Selected reference: '+path),basePreview);output.append(baseRow);show(basePreview,path,owner,true,false);
-  for(const r of result){const row=make('div'),preview=make('div'),label=make('p',r.path+' · visual distance '+r.distance.toFixed(3)+' · '+r.orientation);label.style.overflowWrap='anywhere';row.append(preview,label);output.append(row);deferArtwork(preview,owner,()=>show(preview,r.path,owner,true,false))}
+  for(const [i,p] of scope.paths.entries()){if(!active(g))return;status.textContent='Comparing file '+(i+1)+' / '+scope.paths.length+' · '+candidates.length+' frames';try{const frames=await normalized(p,split.checked);files++;for(const f of frames){if(f.path===base.path&&f.frameIndex===base.frameIndex)continue;if(candidates.length===200){capped=true;break}candidates.push(f)}}catch{skipped++}if(capped)break}
+  if(!active(g))return;const result=A.similarFrames(base,candidates);status.textContent=result.length+' suggestions · '+candidates.length+' frames · '+files+' files decoded · '+skipped+' skipped · page '+(scope.page+1)+' / '+scope.pages+(capped?' · frame cap reached; narrow filter':'');
+  const baseRow=make('div');baseRow.append(make('b','Selected reference: '+label(base)),frameSnapshot(base.pixels));output.append(baseRow);
+  for(const r of result){const row=make('div'),f=candidates.find(x=>x.path===r.path&&x.frameIndex===r.frameIndex),desc=make('p',label(r)+' · visual distance '+r.distance.toFixed(3)+' · '+r.orientation);desc.style.overflowWrap='anywhere';row.append(frameSnapshot(f.pixels),desc);output.append(row)}
  }catch(e){if(active(g))status.textContent=e.message}finally{if(active(g))unlock()}};
 }
 function revalidatePanel(host,report){
@@ -372,6 +382,13 @@ function sheetPanel(){
     const crop=A.displayFrame(f.path,src.width,src.height,pixels,proposed,index),size=A.fitFrame(crop.w,crop.h,64),label=document.createElement('div'),frame=document.createElement('canvas');label.textContent=direction+' · frame '+(index+1)+' ';frame.width=size.width;frame.height=size.height;frame.style.cssText='image-rendering:pixelated;vertical-align:middle';const ctx=frame.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);label.append(frame);directionPreview.append(label);
    }};
    for(const picker of Object.values(directionFields))picker.onchange=renderDirections;renderDirections();
+   const suggest=document.createElement('button'),suggestions=document.createElement('div');suggest.type='button';suggest.textContent='Compare selected frame with other cells';directionGroup.append(suggest,suggestions);
+   suggest.onclick=()=>{suggestions.replaceChildren();try{if(select.value==='')throw Error('Select a representative frame first');const frames=A.comparisonFrames(f.path,src.width,src.height,pixels,proposed,true).map(x=>({path:f.path,frameIndex:x.frameIndex,pixels:normalizedFrame(src,x.crop)})),seed=frames.find(x=>x.frameIndex===Number(select.value));if(!seed)throw Error('Choose a nonempty frame');
+    const rows=A.similarFrames(seed,frames),note=document.createElement('p');note.textContent='Similar cells only; no compass direction is inferred. '+rows.length+' close candidates.';suggestions.append(note);
+    for(const r of rows){const row=document.createElement('div'),label=document.createElement('span'),frame=frames.find(x=>x.frameIndex===r.frameIndex);label.textContent='Frame '+(r.frameIndex+1)+' · '+r.orientation+' · distance '+r.distance.toFixed(3);row.append(frameSnapshot(frame.pixels),label);suggestions.append(row)}
+   }catch(e){suggestions.textContent=e.message}};
+   select.addEventListener('change',()=>suggestions.replaceChildren());
+
 
    const animLabel=document.createElement('label'),animInput=document.createElement('input'),durationLabel=document.createElement('label'),duration=document.createElement('input'),animPreview=document.createElement('div'),previewButton=document.createElement('button');
    animLabel.textContent='Optional animation: ordered frame numbers (e.g. 1, 3, 2)';animInput.type='text';animInput.maxLength=160;animInput.placeholder='Leave blank for static artwork';animLabel.append(animInput);
