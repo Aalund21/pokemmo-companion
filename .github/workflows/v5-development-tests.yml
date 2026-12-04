@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm -d --name companion-beta-bench --cpus=1 --memory=512m -p 127.0.0.1:18766:8080 -e BETA_PASSWORD=synthetic-benchmark-only-password companion-beta-ci
+          docker run --rm -d --name companion-beta-bench --cpus=1 --memory=512m -p 127.0.0.1:18766:8080 -e BETA_PASSWORD=synthetic-benchmark-only-password -e BETA_REQUESTS_PER_MINUTE=100000 -e BETA_EGRESS_MIB_PER_HOUR=4096 companion-beta-ci
           trap 'docker rm -f companion-beta-bench >/dev/null 2>&1 || true' EXIT
           for i in {1..30}; do
             if curl -fsS http://127.0.0.1:18766/healthz >/dev/null; then break; fi
