@@ -16,6 +16,7 @@
    const filters={item:$("qitem").value,region:$("qregion").value,area:$("qarea").value,species:$("qspecies").value,method:$("qmethod").value};
    for(const id of ["leads","estimates","history"])$(id).replaceChildren();
    const leads=index.search(filters);
+   for(const ref of api.formReferences(filters)){const n=entry($("leads"),ref.species+" — "+ref.item,"Official patch correction · "+ref.patch+" · reference only");add(n,"p",ref.note);const a=add(n,"a","Patch notes");a.href=ref.source;a.target="_blank";a.rel="noopener noreferrer";}
    add($("leads"),"p",leads.length+" listed item-source entries; not confirmed drop probabilities.");
    if(!leads.length)add($("leads"),"p","No matching reference. Availability remains unknown.");
    function filterBy(field,row){for(const k of ["item","region","area","species","method"])$("q"+k).value="";$("q"+field).value=row[field];if(field==="area")$("qregion").value=row.region;render();}
@@ -26,7 +27,7 @@
      if(l.location)add(n,"div",l.location);
      const a=add(n,"a","Source");a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";
      for(const field of ["item","species","area"]){if(!l[field])continue;const b=add(n,"button","More by "+field+" ("+index.related(l,field).length+")");b.type="button";b.addEventListener("click",()=>filterBy(field,l));}
-     const q=index.routeQuery(l);if(q){const link=add(n,"a","Open farming planner");link.href="./drop-route-planner.html?"+q;}else add(n,"small",l.node?"Exchange reference only.":"Unlinked area — reference only.");
+     const q=index.routeQuery(l);if(q){const link=add(n,"a","Open farming planner");link.href="./drop-route-planner.html?"+q;}else add(n,"small",l.node?"Reference only — requires separate availability or exchange review.":"Unlinked area — reference only.");
    }
    if(leads.length>60)add($("leads"),"p","Showing first 60; narrow the filters for more.");
    const matchesContext=r=>(!filters.species||String(r.species||"").toLowerCase().includes(filters.species.toLowerCase()))&&(!filters.method||String(r.method||"").toLowerCase().includes(filters.method.toLowerCase())||String(methodLabels[r.method]||"").toLowerCase().includes(filters.method.toLowerCase()));
