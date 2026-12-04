@@ -65,7 +65,19 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-fly-landing-remove]');if(!b)return;const f=draft();f.landings=savedLandings(f,planner().nodes).filter(l=>l.areaId!==b.dataset.flyLandingRemove);save();rerender();
 });
-globalThis.V5FlyNavigation={openTarget};
+// Read-only comparison for other reference pages. Saved origin and landings are not live position.
+function reviewContext(){
+ const f=V().drafts.flyApproachV5||{};
+ return {region:f.region||'',from:f.from||'',departure:f.departure||'unknown'};
+}
+function reviewTarget(id){
+ const f=V().drafts.flyApproachV5||{},engine=planner(),origin=engine.nodes.find(n=>n.id===f.from&&n.region===f.region),dest=engine.nodes.find(n=>n.id===id);
+ if(!origin||!dest)return {status:'choose-start',options:[]};
+ if(origin.region!==dest.region)return {status:'interregional',options:[]};
+ const landings=savedLandings(f,engine.nodes).filter(l=>engine.nodes.some(n=>n.id===l.areaId&&n.region===origin.region)).slice(0,12);
+ return engine.plan({from:origin.id,to:dest.id,departureAccess:tri(f.departure),landings:landings.map(l=>({areaId:l.areaId,unlocked:tri(l.state)}))});
+}
+globalThis.V5FlyNavigation={openTarget,reviewContext,reviewTarget};
 moduleTabs.Adventure.push(tab);renderers[tab]=panel;
 // Add an exact-area handoff without modifying the Route library or map graph source.
 function routeHandoff(region,area){return '<button type="button" data-fly-route-target="'+esc(G.key(region,area))+'">Plan walking &amp; Fly to '+esc(region+' · '+area)+'</button>'}
