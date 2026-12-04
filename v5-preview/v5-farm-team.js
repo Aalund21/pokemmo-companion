@@ -37,6 +37,45 @@ function budget(input,R){
  const q=R.scent({hordes:attempts*uses,maxPP,initialPP,perUse:1,restorePP,stock,price,heals});
  return {...q,attempts,usesPerAttempt:uses,recoverySeconds:q.usedHeals*healSeconds+q.usedItems*restoreSeconds,notice:'One PP per planned move use; enter multiple uses per attempt as needed. Healing and restoration durations are estimates; no automatic actions.'};
 }
-return {roles,candidates,budget};
+/* Role cover: one ability per member, at most four distinct moves, never treat planned setups as actual. */
+function combine(idx,owned,requested,{excluded=[],maxSlots=6,allowSetup=false,allowNew=false}={}){
+ if(!Array.isArray(requested)||!requested.length||requested.length>8||new Set(requested).size!==requested.length||requested.some(k=>!Object.hasOwn(roles,k))||!Number.isInteger(maxSlots)||maxSlots<1||maxSlots>6)throw Error('Choose distinct roles and one to six team slots');
+ const blocked=new Set(excluded),full=(1<<requested.length)-1,groups=[],pop=x=>{let n=0;while(x){x&=x-1;n++}return n};
+ const matchingMoves=requested.map(k=>new Set([...idx.mv.values()].filter(m=>roles[k].moves.some(n=>norm(n)===norm(m.name))).map(m=>m.id)));
+ function variants(p,o){
+  const known=(o?.moves||[]).map(m=>m.move_id),learned=new Set((p.moves||[]).map(m=>m.id));
+  const moveChoices=requested.map((k,i)=>[...matchingMoves[i]].filter(id=>learned.has(id)&&(allowSetup||!o||known.includes(id))));
+  const options=o?[o.ability_name??null]:[null,...new Set((p.abilities||[]).map(a=>a.name).filter(a=>requested.some(k=>roles[k].abilities.some(n=>norm(n)===norm(a)))))];
+  const best=new Map();
+  for(const ability of options){
+   // Keep a single consistent ability; never combine alternative abilities.
+   let base=0;for(let i=0;i<requested.length;i++)if(roles[requested[i]].abilities.some(a=>norm(a)===norm(ability)))base|=1<<i;
+   function visit(i,mask,moves){
+    if(i===requested.length){if(!mask)return;const missing=moves.filter(id=>!known.includes(id)),setup=missing.length+(o?0:1),v={id:o?.object_id??null,speciesId:p.id,name:p.name,owned:!!o,ability,moves:moves.map(id=>({id,name:idx.mv.get(id).name,known:known.includes(id)})),mask,setup,heldItem:o?.held_item_name??null,review:requested.filter((k,j)=>mask&(1<<j)).map(k=>roles[k].note)};const old=best.get(mask);if(!old||setup<old.setup)best.set(mask,v);return}
+    visit(i+1,mask,moves);
+    for(const id of moveChoices[i]){const next=moves.includes(id)?moves:[...moves,id];if(next.length<=4)visit(i+1,mask|1<<i,next)}
+   }
+   visit(0,base,[]);
+  }
+  return [...best.values()];
+ }
+ for(const p of idx.sp.values()){
+  const actual=owned.filter(o=>o.species_id===p.id&&!blocked.has(o.object_id));
+  for(const o of actual){const v=variants(p,o);if(v.length)groups.push(v)}
+  if(allowNew&&p.obtainable===true){const v=variants(p,null);if(v.length)groups.push(v)}
+ }
+ // Each group is a distinct owned individual or one potential new member; at most one variant per group.
+ const dp=Array.from({length:maxSlots+1},()=>new Map());dp[0].set(0,{team:[],setup:0,newCount:0});
+ for(const variants of groups)for(let slots=maxSlots;slots>=1;slots--)for(const [mask,z] of dp[slots-1])for(const v of variants){
+  const next=mask|v.mask;if(next===mask)continue;const n={team:[...z.team,v],setup:z.setup+v.setup,newCount:z.newCount+Number(!v.owned)},old=dp[slots].get(next);
+  if(!old||n.newCount<old.newCount||n.newCount===old.newCount&&n.setup<old.setup)dp[slots].set(next,n);
+ }
+ let best={mask:0,team:[],setup:0,newCount:0};
+ for(let slots=1;slots<=maxSlots;slots++)for(const [mask,z] of dp[slots]){
+  if(pop(mask)>pop(best.mask)||pop(mask)===pop(best.mask)&&(slots<best.team.length||slots===best.team.length&&(z.newCount<best.newCount||z.newCount===best.newCount&&z.setup<best.setup)))best={mask,...z};
+ }
+ return {team:best.team.map(v=>({...v,roles:requested.filter((_,i)=>v.mask&(1<<i))})),covered:requested.filter((_,i)=>best.mask&(1<<i)),missing:requested.filter((_,i)=>!(best.mask&(1<<i))),complete:best.mask===full,setup:best.setup,newCount:best.newCount,notice:'Minimizes slots after maximizing role coverage, then new members and estimated setup changes. One ability and up to four selected moves per Pokémon; other existing moves may need replacement. Role coverage is not proof of simultaneous activation, access, teachability, or battle success.'};
+}
+return {roles,candidates,budget,combine};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmTeam;
