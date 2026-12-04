@@ -3,9 +3,9 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{performance}=require('node:perf_hooks');
 const container=process.env.BETA_BENCH_CONTAINER||'companion-beta-bench',port=Number(process.env.BETA_BENCH_PORT||18766),password=process.env.BETA_BENCH_PASSWORD||'synthetic-benchmark-only-password',auth='Basic '+Buffer.from('beta:'+password).toString('base64');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),round=n=>Math.round(n*1000)/1000,mb=n=>round(n/1e6);
-function request(url,agent,encoding='gzip',collect=false){
+function request(url,agent,encoding='gzip',collect=false,tag=null){
  if(!/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)?$/.test(url))throw Error('Unexpected static asset '+url);
- return new Promise((resolve,reject)=>{const req=http.get({host:'127.0.0.1',port,path:url,agent,headers:{Authorization:auth,'Accept-Encoding':encoding}},res=>{let bytes=0,chunks=[];res.on('data',b=>{bytes+=b.length;if(collect)chunks.push(b)});res.on('end',()=>{if(res.statusCode!==200)return reject(Error('HTTP '+res.statusCode+' '+url));resolve({bytes,body:collect?Buffer.concat(chunks).toString('utf8'):null,encoding:res.headers['content-encoding']||'identity'})});res.on('error',reject)});req.setTimeout(20000,()=>req.destroy(Error('Request timeout '+url)));req.on('error',reject)});
+ return new Promise((resolve,reject)=>{const req=http.get({host:'127.0.0.1',port,path:url,agent,headers:{Authorization:auth,'Accept-Encoding':encoding,...(tag?{'If-None-Match':tag}:{})}},res=>{let bytes=0,chunks=[];res.on('data',b=>{bytes+=b.length;if(collect)chunks.push(b)});res.on('end',()=>{if(res.statusCode!==200&&!(tag&&res.statusCode===304))return reject(Error('HTTP '+res.statusCode+' '+url));resolve({bytes,body:collect?Buffer.concat(chunks).toString('utf8'):null,encoding:res.headers['content-encoding']||'identity',status:res.statusCode,tag:res.headers.etag||null})});res.on('error',reject)});req.setTimeout(20000,()=>req.destroy(Error('Request timeout '+url)));req.on('error',reject)});
 }
 function metricReader(){
  const pid=Number(execFileSync('docker',['inspect','--format','{{.State.Pid}}',container],{encoding:'utf8'}).trim());assert.ok(pid>0);
@@ -34,6 +34,13 @@ async function measure(read,label,fn){
  console.log('HOSTING_BENCHMARK_SCOPE '+JSON.stringify({assets:assets.length+1,include:'main HTML and unique startup scripts/icon',exclude:'browser execution, game data, TLS, HTTP headers, proxy, health probes',cpuLimit:1,memoryLimitMB:536.870912}));
  // Warm one complete visit to compare identity and gzip transfer sizes, then measure steady idle.
  const plain=await session(assets,'identity'),compressed=await session(assets),brotli=await session(assets,'br, gzip');console.log('HOSTING_BENCHMARK_TRANSFER '+JSON.stringify({identityBytes:plain.bytes,gzipBytes:compressed.bytes,brotliBytes:brotli.bytes,savingsPct:round(100*(1-compressed.bytes/plain.bytes)),brotliSavingsPct:round(100*(1-brotli.bytes/plain.bytes))}));
+ // Simulate a repeat browser visit with private cached JS and icons; HTML must be fresh.
+ const repeatAgent=new http.Agent({keepAlive:true,maxSockets:6});
+ try{const tags=new Map();for(const url of assets){const first=await request(url,repeatAgent,'br, gzip');assert.ok(first.tag,'missing validator '+url);tags.set(url,first.tag)}
+ const main=await request('/',repeatAgent,'br, gzip'),repeat=await Promise.all(assets.map(url=>request(url,repeatAgent,'br, gzip',false,tags.get(url))));
+ assert.ok(repeat.every(x=>x.status===304&&x.bytes===0),'Unexpected repeat body');
+ console.log('HOSTING_BENCHMARK_REPEAT '+JSON.stringify({firstVisitBodyBytes:brotli.bytes,repeatVisitBodyBytes:main.bytes,revalidated:repeat.length,bodySavingsPct:round(100*(1-main.bytes/brotli.bytes))}));
+ }finally{repeatAgent.destroy()}
  const idle=await measure(read,'idle-after-warmup',()=>sleep(10000));delete idle.result;console.log('HOSTING_BENCHMARK_IDLE '+JSON.stringify(idle));
  for(const count of [1,3,20,50,100]){
   const phase=await measure(read,'concurrent-startup-'+count,()=>Promise.all(Array.from({length:count},()=>session(assets,'br, gzip'))));
