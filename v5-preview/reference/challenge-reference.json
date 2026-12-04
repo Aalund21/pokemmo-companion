@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02",
+  "reviewed": "2026-12-04",
   "sources": {
     "playthrough": {
       "type": "firsthand-playthrough",
@@ -53,6 +53,11 @@
     "shiny-wars": {
       "type": "official-event",
       "url": "https://forums.pokemmo.com/index.php?/topic/198507-pokemmo-shiny-wars-2026/"
+    },
+    "sinnoh-walkthrough": {
+      "type": "firsthand-playthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726",
+      "label": "PokeMMO community Sinnoh walkthrough"
     }
   },
   "objectives": [
@@ -198,6 +203,105 @@
         "playthrough"
       ],
       "note": "The documented early rescue can be completed without the northwest Poké Ball."
+    },
+    {
+      "id": "floaroma-meadow-grunts",
+      "areaId": "sinnoh:floaroma-meadow",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:floaroma-meadow:galactic-grunt-a"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:floaroma-meadow:galactic-grunt-b"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Both Meadow battles lead to the Works Key; they are distinct from the guard at the Windworks door."
+    },
+    {
+      "id": "floaroma-meadow-works-key",
+      "areaId": "sinnoh:floaroma-meadow",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "works-key"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Obtain the Works Key after the Floaroma Meadow fights. This does not record opening the Windworks door or defeating Commander Mars."
+    },
+    {
+      "id": "eterna-cycle-shop-rescue",
+      "areaId": "sinnoh:eterna-city",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-walkthrough"
+      ],
+      "note": "On the documented first story route, use Cut after Gardenia to enter the Galactic building; defeat Jupiter and free the cycle shop owner. Review the rescue, not just city entry. No exact trainer key or position established."
+    },
+    {
+      "id": "eterna-bicycle",
+      "areaId": "sinnoh:eterna-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "bike"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Claim the bicycle from the rescued owner at the cycle shop for the documented southbound Cycling Road crossing. Having reached Eterna or Route 206 is not proof it was collected."
+    },
+    {
+      "id": "eterna-forest-soothe-bell",
+      "areaId": "sinnoh:eterna-forest",
+      "classification": "optional",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "soothe"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-walkthrough"
+      ],
+      "note": "A completion pickup, not a condition for the first forest crossing. Reports differ on the exact source or spot; do not infer a floor marker from this classification."
+    },
+    {
+      "id": "cycling-road-exp-share",
+      "areaId": "sinnoh:route-206",
+      "classification": "optional",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "exp"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-walkthrough"
+      ],
+      "note": "Aide gift at the north Cycling Road gate, reported for 35 Sinnoh species seen. This is not the bicycle check or a requirement to cross, and should not also count as an Eterna City gift."
     },
     {
       "id": "windworks-mars",
