@@ -165,3 +165,14 @@ test('replacement invalidates reviewed species, trainer and sheet associations a
  const a=require('node:assert/strict'),p={id:25,forms:[{form_id:0}]},path='sprites/monstericons/25.png',l=A.mapping(p,0,'normal',path,[path]),t={id:'t'},r={id:'r',trainers:[t]},npcPath='sprites/trainersprites/1.png',n=A.npcSpriteLink(r,t,npcPath,[npcPath],'observed',true),grid=A.sheetLayout(path,[path],4,4,1,1,true),other={path:'sprites/itemicons/3.png'},profiles={a:{v4:{artLinksV5:{[A.key(25,0,'normal')]:l},drafts:{spriteSheetLayoutsV5:{[path]:grid}}}},b:{v4:{drafts:{npcSpriteLinksV5:{[JSON.stringify(['r','t'])]:n,other}}}}};
  a.equal(A.invalidateArtworkReviews(profiles,[path,npcPath]),3);a.equal(A.invalidateArtworkReviews(profiles,[path]),0);a.equal(A.reviewedSpeciesPath(p,0,'normal',profiles.a.v4.artLinksV5),null);a.equal(A.reviewedNpcPath(r,t,profiles.b.v4.drafts.npcSpriteLinksV5),null);a.throws(()=>A.reviewedSheetCells(path,4,4,grid));a.equal(other.needsReview,undefined);
 });
+
+test('duplicate scan is category scoped, deduplicated and capped',()=>{
+ const a=require('node:assert/strict'),paths=['sprites/itemicons/1.png','sprites/itemicons/1.png','sprites/itemicons/2.png','sprites/monstericons/1.png','dump_a.xml'];
+ a.deepEqual(A.duplicateScanScope(paths,{kind:'itemicons',size:1,page:9}).paths,['sprites/itemicons/2.png']);a.equal(A.duplicateScanScope(paths).total,3);a.throws(()=>A.duplicateScanScope(paths,{size:201}));
+});
+test('duplicate pixel comparison ignores hidden RGB but retains dimensions and visible alpha',()=>{
+ const a=require('node:assert/strict'),x=new Uint8Array([1,2,3,0,4,5,6,255]),y=new Uint8Array([7,8,9,0,4,5,6,255]);
+ a.deepEqual([...A.canonicalPixels(x,2,1)],[...A.canonicalPixels(y,2,1)]);
+ a.equal(JSON.stringify([...A.canonicalPixels(x,2,1)])===JSON.stringify([...A.canonicalPixels(y,1,2)]),false);a.throws(()=>A.canonicalPixels(new Uint8Array(4),1,1));
+ const d='a'.repeat(64);a.deepEqual(A.duplicateGroups([{path:'b',digest:d},{path:'a',digest:d},{path:'a',digest:d},{path:'c',digest:'bad'}]),[['a','b']]);
+});
