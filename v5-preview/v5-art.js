@@ -218,6 +218,26 @@ function markerFacingKey(map,index){
  const p=map?.markers?.[index];if(typeof map?.id!=='string'||!p?.routeCheckpoint||p.kind!=='Trainer'||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1)return null;
  return JSON.stringify([map.id,p.routeCheckpoint,p.x,p.y]);
 }
+function candidatePage(paths,id,{kind='all',query='',page=0,size=12}={}){
+ if(!Array.isArray(paths)||!validId(id)||id<0||!['all','icon','battle'].includes(kind)||typeof query!=='string'||query.length>200||!validId(page)||page<0||!validId(size)||size<1||size>24)throw Error('Invalid artwork candidate filter');
+ const q=query.trim().toLowerCase(),matches=[...new Set(index(paths).get(id)||[])].filter(p=>(kind==='all'||p.toLowerCase().startsWith(kind==='icon'?'sprites/monstericons/':'sprites/battlesprites/'))&&p.toLowerCase().includes(q));
+ const pages=Math.max(1,Math.ceil(matches.length/size)),current=Math.min(page,pages-1);
+ return {paths:matches.slice(current*size,(current+1)*size),total:matches.length,page:current,pages};
+}
+function batchMappings(species,paths,current,choices){
+ if(!Array.isArray(choices)||choices.length<1||choices.length>25)throw Error('Review 1–25 artwork selections at a time');
+ const next={...current},seen=new Set(),byPath=new Map();
+ for(const [k,v] of Object.entries(current||{}))if(v?.path){const refs=byPath.get(v.path)||[];refs.push(k);byPath.set(v.path,refs)}
+ for(const c of choices){
+  const target=reviewTarget(species,c?.id,c?.form,c?.variant);
+  if(!target||c.confirmed!==true||c.previewed!==true)throw Error('Confirm each exact form and appearance after preview');
+  const k=key(c.id,c.form,c.variant);if(seen.has(k))throw Error('Duplicate artwork selection');seen.add(k);
+  if(Object.hasOwn(next,k))throw Error('Existing associations must be reviewed or removed individually');
+  if((byPath.get(c.path)||[]).some(other=>other!==k))throw Error('Artwork path already associated with another form or appearance; review individually');
+  const p=species.find(x=>x.id===c.id);next[k]=mapping(p,c.form,c.variant,c.path,paths);byPath.set(c.path,[k]);
+ }
+ return next;
+}
 function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId='',starter=''}){
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
@@ -228,6 +248,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,batchMappings};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
