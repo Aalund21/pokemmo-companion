@@ -50,7 +50,7 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
     return {from:state,to:encode(cur,e.to),actual};
    });
   }
-  const access=e=>e.terminal?[]:[...e.actual.requires.map(r=>alternativesApi.access(region,r,ctx)),...(e.actual.requirementsUnknown?[unknown(e.actual.throughNotes.join(' ')||'The source does not establish all access requirements.')]:[])];
+  const access=e=>e.terminal?[]:alternativesApi.edgeRequirements(e.actual,region,ctx).map(r=>r.kind==='unreviewed'&&e.actual.throughNotes.length?{...r,reason:e.actual.throughNotes.join(' ')}:r);
   return {start,terminal,adjacent,access};
  }
  function routeOptions(from,to){
