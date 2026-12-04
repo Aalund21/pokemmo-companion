@@ -1,0 +1,33 @@
+const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),D=require('../v5-starter-dex.js'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
+const req=(r,i)=>R.pokemonRewardRequests(rs,r,i);
+test('31 source-listed Pokémon request rewards across 21 areas preserve canonical data',()=>{
+ const before=JSON.stringify(rs),areas=new Set();let count=0,named=0;
+ for(const r of rs)for(const i of r.items)for(const q of req(r.id,i.id)){count++;areas.add(r.id);a.ok(q.source.startsWith('https://'));if(q.species.length)named++;}
+ a.equal(count,31);a.equal(areas.size,21);a.equal(named,7);a.equal(JSON.stringify(rs),before);
+});
+test('level gains, exact trade inputs, gender and seasonal forms stay distinct',()=>{
+ a.equal(req('unova:icirrus-city','exp')[0].kind,'level-gain');a.ok(req('unova:icirrus-city','king')[0].condition.includes('99 levels since met'));
+ a.deepEqual(req('johto:blackthorn-city','smoke-ball')[0].species,['Dragonair']);a.ok(req('johto:blackthorn-city','smoke-ball')[0].condition.includes('female'));
+ a.equal(req('johto:olivine-city','cheri')[0].kind,'trade');a.deepEqual(req('johto:olivine-city','cheri')[0].species,['Krabby']);
+ a.equal(req('unova:route-6','leaf-reward')[0].kind,'forms');a.equal(req('sinnoh:pastoria-city','macho-brace')[0].kind,'gender');
+ a.deepEqual(req('unova:village-bridge','dive-ball')[0].species,[]);
+});
+test('stale source, duplicate or modified item suppresses request',()=>{
+ const r=rs.find(x=>x.id==='unova:route-6');
+ a.deepEqual(R.pokemonRewardRequests([...rs,r],r.id,'leaf-reward'),[]);
+ a.deepEqual(R.pokemonRewardRequests(rs.map(x=>x===r?{...r,items:r.items.map(i=>i.id==='leaf-reward'?{...i,location:'changed'}:i)}:x),r.id,'leaf-reward'),[]);
+});
+test('request shortcut validates current area and exact requested species',()=>{
+ const ui=read('v5-route-library-ui.js'),s=ui.indexOf('function pokemonRewardRequestPanel'),e=ui.indexOf('function collectibleMilestonePanel',s),r=rs.find(x=>x.id==='unova:route-6'),calls=[];let listener;
+ const panel=new Function('A','rs','esc','L','document','sub','prefs','window',ui.slice(s,e)+';return pokemonRewardRequestPanel;')(R,rs,String,(u,t)=>t,{addEventListener(_,fn){listener=fn}},'Route library',()=>({id:r.id}),{v5OpenRequestedSpecies:n=>calls.push(n)});
+ a.ok(panel(r,{id:'leaf-reward'}).includes('all seasonal Deerling forms'));a.ok(panel(r,{id:'leaf-reward'}).includes('Find Deerling in Pokédex'));
+ const click=v=>listener({target:{closest:s=>s==='[data-pokemon-reward-species]'?{dataset:{pokemonRewardSpecies:JSON.stringify(v)}}:null}});
+ click([r.id,'leaf-reward','Deerling']);click([r.id,'leaf-reward','Sawsbuck']);click(['sinnoh:pastoria-city','macho-brace','Combee']);a.deepEqual(calls,['Deerling']);
+});
+test('national Pokédex handoff clears filters and never edits dex collection',()=>{
+ const ui=read('v5-starter-dex-ui.js'),s=ui.indexOf('window.v5OpenRequestedSpecies='),e=ui.indexOf('function breedingPanel',s),window={},calls=[],u={query:'old',region:'Kanto',method:'Surf',generation:'1',evidence:'local',completion:'pending',page:4,selected:1},dex={1:{seen:true}};
+ new Function('window','index','D','prefs','save','go',ui.slice(s,e))(window,()=>new Map([[585,{id:585,name:'Deerling'}],[586,{id:586,name:'Sawsbuck'}]]),D,()=>u,()=>calls.push('save'),(...x)=>calls.push(x));
+ a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',completion:'all',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
+ a.equal(window.v5OpenRequestedSpecies('Deer'),false);a.deepEqual(dex,{1:{seen:true}});
+});

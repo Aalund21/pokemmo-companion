@@ -2,9 +2,17 @@
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
+## Integrated beta checkpoint — December 4, 2026
+
+The exact tested application snapshot is commit `d0277474bb6373c40827f06e02462d94d2e041b3` on the isolated [combined beta candidate (PR #116)](https://github.com/Aalund21/pokemmo-companion/pull/116). [GitHub Actions run 47423061169](https://github.com/Aalund21/pokemmo-companion/actions/runs/47423061169) completed successfully: 1,623/1,623 native Node tests, syntax checks, 81 screens at each of 390px and 1280px, Playthrough at both widths, and the integrated synthetic Pokédex import/itinerary/roster/supply/reload regression at both widths.
+
+For reproducible local testing, [download the exact passing snapshot ZIP](https://github.com/Aalund21/pokemmo-companion/archive/d0277474bb6373c40827f06e02462d94d2e041b3.zip), not the older development branch. Keep the previous beta folder and backups. This checkpoint contains the cumulative integrated candidate; independent PR reconciliation is not complete. It is not a release, and neither physical-device behavior nor the correctness of every sourced game reference has been verified. Do not use this result to certify live game integrations or enable deployment.
+
+Additional existing specialist regressions are now included in the isolated candidate's CI, including WebKit farming tests. Those newer workflow results must be checked separately. WebKit simulation is not physical iOS testing.
+
 ## Launch on Windows
 1. In your existing live app, export a progress backup. Keep official game exports and private map images outside GitHub.
-2. Download the v5-development branch ZIP from the repository (Code > Download ZIP), extract it, and open v5-preview.
+2. Download the pinned passing snapshot above for this integrated candidate, or the specific commit requested for another test. Extract it into a new folder and open v5-preview. Do not overwrite your previous beta folder.
 3. Double-click start-beta-windows.cmd (Python 3 required), or run `py -3 -m http.server 8765 --bind 127.0.0.1` in that folder. Keep the window open.
 4. Open http://127.0.0.1:8765/index.html on the same PC. This is a separate origin from production. Do not double-click index.html.
 5. Settings > Backup: restore a copy of your progress if desired. Settings > Game exports: import your original local exports. Keep originals; do not commit them.

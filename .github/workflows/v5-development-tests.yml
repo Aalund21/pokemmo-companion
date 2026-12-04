@@ -1,7 +1,7 @@
 name: v5 development tests
 on:
   push:
-    branches: [v5-development]
+    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation']
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
@@ -40,3 +40,63 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/playthrough-browser.cjs
+
+      - name: Run reconciled keyboard and recovery browser regressions
+        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: |
+          node scripts/assert-v5-keyboard-navigation.cjs
+          node v5-preview/tests/recovery-session-browser.cjs
+
+  dex-integration:
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Install Chromium
+        run: '"$RUNNER_TEMP/v5-browser/node_modules/.bin/playwright" install --with-deps chromium'
+      - name: Run integrated Pokédex and itinerary regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/dex-integration-browser.cjs
+
+  specialist-browser:
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Install browser engines and synthetic media dependency
+        run: |
+          "$RUNNER_TEMP/v5-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Run existing specialist regression scripts
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: |
+          failed=0
+          for file in ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs farming-mobile-browser.cjs issue-report-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
+            echo "::group::$file"
+            if node "tests/$file"; then
+              echo "PASS $file"
+            else
+              echo "::error::$file failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
