@@ -113,6 +113,22 @@ function marketReference(name){const sp=v5Data('species'),items=v5Data('items');
 function ownedSprite(record,appearance=A.observedAppearance(record)){const rows=(v5Data('species')||[]).filter(x=>x.id===record?.species_id);const path=rows.length===1?A.ownedArtwork(rows[0],{...record,appearance},links()):null;return compact(path)}
 function areaItem(item){const x=A.itemMatch(item,v5Data('items')||[]);return x?compact(A.itemPath(x)):''}
 function areaSpecies(id){const x=(v5Data('species')||[]).find(p=>p.id===id);if(!x)return '';const f=x.forms?.length===1?x.forms[0].form_id:null;const path=A.reviewedSpeciesPath(x,f,'normal',links());return path?compact(path):candidateIcon(x.id,true)}
+const mapFacings=()=>V().drafts.mapArtworkFacingsV5??={};
+function markerFacingControl(map,index,links){
+ const match=A.markerArtwork(map,index,links,v5Data('items')||[],npcLinks()),key=A.markerFacingKey(map,index);
+ if(!key||match?.kind!=='trainer')return '';
+ const layout=layouts()[match.path],directions=['north','east','south','west'].filter(d=>Number.isSafeInteger(layout?.directions?.[d]));
+ if(!directions.length)return '';
+ const owner=state.current,id='v5-art-facing-'+(++seq);
+ queueMicrotask(()=>{const host=document.getElementById(id);if(!host||state.current!==owner)return;
+  const label=document.createElement('label'),picker=document.createElement('select');label.textContent='Artwork facing (visual only) ';
+  for(const d of ['',...directions]){const opt=document.createElement('option');opt.value=d;opt.textContent=d||'Representative frame';picker.append(opt)}
+  const saved=mapFacings()[key];if(saved?.path===match.path&&directions.includes(saved.direction))picker.value=saved.direction;
+  picker.onchange=()=>{if(!host.isConnected||state.current!==owner)return;const prefs=mapFacings();if(!picker.value)delete prefs[key];else{if(!directions.includes(picker.value))return;if(!Object.hasOwn(prefs,key)&&Object.keys(prefs).length>=1000){alert('Artwork facing limit reached; remove an old selection first.');return}prefs[key]={path:match.path,direction:picker.value}}save();rerender()};
+  label.append(picker);host.append(label);
+ });
+ return '<div id="'+id+'"></div>';
+}
 function mapOverlay(map,links,indices){
  const plan=A.mapArtworkPlan(map,links,v5Data('items')||[],npcLinks(),indices),owner=state.current,id='v5-art-map-'+(++seq);
  queueMicrotask(async()=>{
@@ -129,7 +145,9 @@ function mapOverlay(map,links,indices){
     if(row.kind==='trainer'&&layout?.displayFrame==null)continue;
     await withSprite(row.path,(src,pixels)=>{
      if(!active())return;
-     const crop=layout?.displayFrame!=null?A.displayFrame(row.path,src.width,src.height,pixels,layout,layout.displayFrame):A.opaqueBounds(pixels,src.width,src.height,{x:0,y:0,w:src.width,h:src.height});
+     const facing=mapFacings()[A.markerFacingKey(map,row.index)],direction=facing?.path===row.path?facing.direction:null;
+     let frame=layout?.displayFrame;if(direction&&['north','east','south','west'].includes(direction)&&Number.isSafeInteger(layout?.directions?.[direction])){try{A.displayFrame(row.path,src.width,src.height,pixels,layout,layout.directions[direction]);frame=layout.directions[direction]}catch{}}
+     const crop=frame!=null?A.displayFrame(row.path,src.width,src.height,pixels,layout,frame):A.opaqueBounds(pixels,src.width,src.height,{x:0,y:0,w:src.width,h:src.height});
      if(!crop)return;
      const size=A.fitFrame(crop.w,crop.h,32),canvas=document.createElement('canvas');
      canvas.width=size.width;canvas.height=size.height;canvas.hidden=true;canvas.style.cssText='position:absolute;max-width:none;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 1px 2px #000)';
@@ -252,5 +270,5 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,recordingCandidates,recordingSprite,recordingFrames};
+return {item,pokemon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
 })();
