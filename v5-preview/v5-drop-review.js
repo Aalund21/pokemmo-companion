@@ -27,4 +27,26 @@
  form.addEventListener("submit",e=>{e.preventDefault();const input=Object.fromEntries(new FormData(form));input.id="session-"+(++sequence);try{if(input.kind==="sample")ledger.addSample({...input,attempts:Number(input.attempts),successes:Number(input.successes)});else ledger.addSighting(input);$("message").textContent="Observation added to this session.";render();}catch(error){$("message").textContent=error.message;}});
  el("kind").addEventListener("change",mode);el("method").addEventListener("change",units);for(const id of ["qitem","qregion","qarea","future"])$(id).addEventListener("input",render);
  $("clear").addEventListener("click",()=>{if(globalThis.confirm("Clear all observations in this session?")){ledger.clear();$("message").textContent="Session cleared.";render();}});units();mode();render();
+ function setupFarm(){
+ const form=$("farmForm"),plans=[];let id=0;
+ const format=n=>n===null?"Unknown":n.toLocaleString(undefined,{maximumFractionDigits:2});
+ function renderPlans(){
+   $("farmResults").replaceChildren();
+   for(const result of globalThis.V5DropFarm.compare(plans)){
+     const plan=plans.find(p=>p.id===result.id),n=entry($("farmResults"),plan.label,"Net/hour: "+format(result.netPerHour)+" Pokéyen");
+     add(n,"div","Items/hour: "+format(result.itemsPerHour)+" • total minutes: "+format(result.totalSeconds/60)+" • expected net: "+format(result.net)+" • session cost: "+format(result.cost));
+     add(n,"div","Assumed chance: "+(plan.probability===null?"Unknown":format(plan.probability*100)+"%")+" • attempts: "+plan.attempts);
+     const button=add(n,"button","Remove plan");button.type="button";button.addEventListener("click",()=>{plans.splice(plans.findIndex(p=>p.id===result.id),1);renderPlans();});
+   }
+ }
+ form.addEventListener("submit",e=>{e.preventDefault();try{
+   if(plans.length>=30)throw Error("Remove a plan before adding another (30 maximum)");
+   const raw=Object.fromEntries(new FormData(form)),plan={id:++id,label:raw.label.trim()};
+   if(!plan.label)throw Error("Enter a plan name");
+   for(const key of Object.keys(raw)){if(key==="label")continue;plan[key]=raw[key]===""?null:Number(raw[key]);}
+   if(plan.probability!==null)plan.probability/=100;plan.saleFeeRate/=100;
+   globalThis.V5DropFarm.scenario(plan);plans.push(plan);renderPlans();$("farmMessage").textContent="Plan added for this session.";
+ }catch(error){$("farmMessage").textContent=error.message;}});
+ };
+ setupFarm();
 })();
