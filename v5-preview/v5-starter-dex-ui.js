@@ -11,7 +11,7 @@ function completionIndex(I){
 const completionLabels={ot:'OT marked',seen:'Seen; OT not marked',unmarked:'Not marked seen or OT',unresolved:'Tracker identity unresolved'};
 function evolutionContext(x){
  const projects=V().drafts.savedBreedingPlansV5||[],optimizer=typeof V5Optimizer==='undefined'?null:V5Optimizer;
- return D.evolutionAcquisition(x.imported,v5Data('species'),v5Data('owned')?.records,p().dex||{},{consumedIds:[...(optimizer?.consumedParents(projects).owned||[])],reservedIds:[...(optimizer?.reservationIndex(projects).owned||[])]},typeof V5EvolutionGuard==='undefined'?null:V5EvolutionGuard);
+ return D.evolutionAcquisition(x.imported,v5Data('species'),v5Data('owned')?.records,p().dex||{},{consumedIds:[...(optimizer?.consumedParents(projects).owned||[])],reservedIds:[...(optimizer?.reservationIndex(projects).owned||[])],protectedIds:V().protectedV5||[]},typeof V5EvolutionGuard==='undefined'?null:V5EvolutionGuard);
 }
 function acquisitionOverview(x,row,ev){
  const methods=D.acquisitionComparison(row,ev);
@@ -171,7 +171,7 @@ function itineraryPrepData(q){
 }
 function itineraryCatchingTeam(q){
  const projects=V().drafts.savedBreedingPlansV5||[],optimizer=typeof V5Optimizer==='undefined'?null:V5Optimizer,owned=v5Data('owned'),cap=V().drafts.partyReadinessV5?.caps?.[q.region]??null;
- const v=D.catchingTeamReadiness(q.stops,index(),owned?.records,v5Data('moves')||[],{cap,consumedIds:[...(optimizer?.consumedParents(projects).owned||[])],reservedIds:[...(optimizer?.reservationIndex(projects).owned||[])]});
+ const v=D.catchingTeamReadiness(q.stops,index(),owned?.records,v5Data('moves')||[],{cap,consumedIds:[...(optimizer?.consumedParents(projects).owned||[])],reservedIds:[...(optimizer?.reservationIndex(projects).owned||[])],protectedIds:V().protectedV5||[]});
  const roleRows=v.roles.map(r=>'<details><summary>'+esc(r.label+' · '+r.partyCount+' party / '+r.storageCount+' PC / '+r.reviewCount+' review')+'</summary><p>'+esc(r.moves.join(' / '))+'</p>'+['party','storage','review'].map(k=>r[k].map(x=>'<div class="vrow"><div><b>'+esc(x.name+' Lv '+x.level+' · '+x.location)+'</b><small>'+esc(x.moves.join(' / ')+(x.ability?' · '+x.ability:''))+'</small>'+x.flags.map(f=>'<small>'+esc(f)+'</small>').join('')+'</div></div>').join('')+(r[k+'Count']>20?'<p>First 20 shown in this category.</p>':'')).join('')+(r.status==='not-found'?'<p>No exact matching move found in the eligible snapshot; this is not proof that no suitable Pokémon exists.</p>':'')+'</details>').join('');
  const warnings=v.targets.slice(0,40).map(x=>'<div class="vrow"><div><b>'+esc(x.name+' · '+(x.types.join(' / ')||'Unknown type'))+'</b>'+x.warnings.map(w=>'<small>'+esc(w)+'</small>').join('')+'</div><button type="button" data-dex-itinerary-species="'+esc(JSON.stringify([q.region,x.id]))+'">Pokédex</button></div>').join('');
  const refs=typeof V5FarmRoles==='undefined'?[]:V5FarmRoles.list('catch');
