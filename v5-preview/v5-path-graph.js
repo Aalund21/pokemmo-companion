@@ -8,7 +8,7 @@ const unknownRequirements='Connection requirements not reviewed';
 function graph(routes,manual=[]){
  if(!Array.isArray(routes)||!Array.isArray(manual)||manual.length>500)throw Error('Invalid connection records');
  const nodes=new Map(),edges=new Map();
- const source=typeof module==='object'&&module.exports?[require('./v5-unova-story-gates.js'),require('./v5-sinnoh-story-gates.js')]:[globalThis.V5UnovaStoryGates,globalThis.V5SinnohStoryGates];
+ const source=typeof module==='object'&&module.exports?[require('./v5-unova-story-gates.js'),require('./v5-sinnoh-story-gates.js'),require('./v5-western-story-gates.js')]:[globalThis.V5UnovaStoryGates,globalThis.V5SinnohStoryGates,globalThis.V5WesternStoryGates];
  const overlay=typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates;
  const gates=overlay?.index(routes,source,key)||new Map();
  function node(region,area){const id=key(region,area);if(!nodes.has(id))nodes.set(id,{id,region:clean(region),area:clean(area)});return id}
