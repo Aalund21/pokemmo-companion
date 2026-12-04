@@ -26,6 +26,7 @@
   }
   return {status:checks.some(r=>r.status==="must-cancel")?"must-cancel":checks.some(r=>r.status==="review")?"hold-for-review":"manually-cleared",checks,gameAction:false};
  }
+ function hasPendingCost(v){const filled=x=>x!=null&&String(x).trim()!=="";return Boolean(filled(v.label)||filled(v.unitCost)||(filled(v.state)&&v.state!=="needed")||(filled(v.currency)&&v.currency!=="pokeyen")||String(v.quantity??"1").trim()!=="1");}
  function costs(input){
   if(!Array.isArray(input.lines)||!input.lines.length||input.lines.length>60)throw Error("Enter 1–60 preparation requirements");
   const seen=new Set();let cash=0,bp=0,cashUnknown=0,bpUnknown=0;
@@ -46,5 +47,5 @@
   const totalPaybackHours=cashPaybackHours!==null&&opportunityCost!==null?(cash+opportunityCost)/gain:null;
   return {lines,knownCash:cash,knownBP:bp,remainingCash,remainingBP,cashUnknown,bpUnknown,incrementalNetPerHour:gain,cashPaybackHours,totalPaybackHours,opportunityCost,bpExcludedFromPayback:bp>0||bpUnknown>0,scope:"Incremental profit versus comparable baseline; owned items excluded from remaining cash; BP not converted to Pokéyen. No market prices inferred."};
  }
- return {evolution,costs,knownHazards,hasPendingRequirement};
+ return {evolution,costs,knownHazards,hasPendingRequirement,hasPendingCost};
 });
