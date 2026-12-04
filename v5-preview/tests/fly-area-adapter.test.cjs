@@ -32,3 +32,16 @@ function runAdapterChecks({G,R,F,A,route8,tunnel,route204}){
  return count;
 }
 test('Fly area adapter checks with canonical and synthetic routes',()=>runAdapterChecks({G:require('../v5-path-graph.js'),R:require('../v5-route-alternatives.js'),F:require('../v5-fly-approach.js'),A:require('../v5-fly-area-adapter.js'),route8:require('../routes/unova-route-8.json'),tunnel:require('../routes/hoenn-rusturf-tunnel.json'),route204:require('../routes/sinnoh-route-204.json')}));
+
+test('shared story checkpoints remain directional and do not certify crossing or itinerary',()=>{
+ const G=require('../v5-path-graph.js'),R=require('../v5-route-alternatives.js'),F=require('../v5-fly-approach.js'),A=require('../v5-fly-area-adapter.js');
+ const from=G.key('Unova','A'),to=G.key('Unova','B'),routes=[{id:'unova:a',region:'Unova',name:'A',source:{url:'https://example.invalid'},connections:[{name:'B',requires:[],direction:'East'}]},{id:'unova:b',region:'Unova',name:'B',source:{url:'https://example.invalid'},connections:[{name:'A',requires:[],direction:'West'}]}];
+ const graphApi={...G,graph:()=>({edges:[{from,to,direction:'East',storyGate:{region:'Unova',checkpoints:[{id:'gate',label:'Story review'}]}}]})};
+ const assert=require('node:assert/strict');
+ for(const evidence of [[],[{character:'Test',run:'Run',region:'Unova',checkpoint:'gate',state:'confirmed'}]]){
+ const p=A.buildFlyAreaPlanner({routes,graphApi,alternativesApi:R,flyApi:F,context:{character:'Test',storyReview:{run:'Run',evidence}}});
+ const result=p.plan({from,to});assert.notEqual(result.status,'available');assert.equal(result.options[0].steps.length,0);assert.equal(p.plan({from:to,to:from}).status,'available');
+ assert.equal(result.options[0].reasons.some(x=>x.reason.includes('Story checkpoint: Story review')),evidence.length===0);
+ assert.equal(p.itinerary({from,stops:[{id:to,count:1}]}).legs.length,0);
+ }
+});
