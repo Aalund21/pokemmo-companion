@@ -188,3 +188,16 @@ test('visual suggestions compare alpha silhouettes and colors, including horizon
  a.deepEqual(A.similarArtwork({path:'one',pixels:one},[{path:'two',pixels:two},{path:'other',pixels:other}]),[{path:'two',distance:0,orientation:'horizontal mirror'}]);
  a.equal(A.similarityDistance(one,new Uint8Array(one.length)),null);
 });
+
+test('frame comparison respects reviewed layout, excludes empty cells and retains exact indices',()=>{
+ const a=require('node:assert/strict'),path='sprites/overworldsprites/1.png',layout=A.sheetLayout(path,[path],12,4,3,1,true),px=new Uint8Array(12*4*4);px[3]=255;px[35]=255;
+ a.deepEqual(A.comparisonFrames(path,12,4,px,layout,true).map(x=>x.frameIndex),[0,2]);
+ a.deepEqual(A.comparisonFrames(path,12,4,px,null,true).map(x=>x.frameIndex),[null]);
+ a.throws(()=>A.comparisonFrames(path,12,4,px,{...layout,needsReview:true},true));
+});
+test('frame similarity distinguishes different frames in one file and excludes exact seed identity',()=>{
+ const a=require('node:assert/strict'),pixels=new Uint8Array(24*24*4);for(let y=4;y<20;y++)for(let x=4;x<12;x++)pixels.set([220,20,80,255],(y*24+x)*4);
+ const seed={path:'a',frameIndex:0,pixels},rows=[seed,{...seed,frameIndex:1},{...seed,frameIndex:2},{...seed,frameIndex:1},{...seed,path:'b',frameIndex:null}];
+ a.deepEqual(A.similarFrames(seed,rows).map(x=>[x.path,x.frameIndex]),[['a',1],['a',2],['b',null]]);
+ a.throws(()=>A.similarFrames(seed,Array(201).fill(seed)));
+});
