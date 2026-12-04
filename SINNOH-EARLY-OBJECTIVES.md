@@ -1,0 +1,9 @@
+# Sinnoh: Floaroma to Cycling Road
+
+Sources: [documented PokeMMO playthrough](https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945) and [PokeMMO walkthrough](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726). This adds six objective rows to the active challenge reference and browser mirror.
+
+- **Works Key:** Beat the two Floaroma Meadow grunts and obtain the key. That is separate from the outside guard and locked Windworks door, the inside mission and Mars, or crossing north along Route 205 toward Eterna Forest. Keep the existing Mars objective.
+- **Eterna rescue and cycle shop:** Cynthia supplies the HM before Gardenia on the documented itinerary; actually using Cut to enter the Galactic building is separate. Record the rescue with an explicit story-action review until Jupiter has a reviewed canonical checkpoint. Claim the bicycle from the owner afterward. The bicycle is needed for the standard southbound Cycling Road crossing, not for entering Eterna City.
+- **Optional items:** Do not make the Soothe Bell or north-gate Exp. Share a stopping condition for story-only play. Current sources disagree on the Bell's exact pickup or giver, so do not infer its pin. The Exp. Share is reported at 35 seen in Sinnoh; retain the existing Route 206 entry rather than counting it twice.
+
+Do not route the player through a door, over the Route 205 bridge, or past a specific tree solely because this content is documented. First-visit access, backtracking, the Old Chateau side trip, gift dialogue, and Wayward Cave's two entrances are separate checks; exact map geometry was not changed. Tests use synthetic progress and the committed area data only.
