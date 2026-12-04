@@ -3,6 +3,16 @@ const V5ArtUI=(function(){
 const A=V5Art,DB='mmo-private-assets-v5-preview',prefs=()=>V().ui.artV5??={},links=()=>V().artLinksV5??={},urls=new Map();let seq=0;
 function db(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function read(fn){let d=await db();try{return await new Promise((res,rej)=>{const t=d.transaction('files'),r=fn(t.objectStore('files'));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}finally{d.close()}}
+const pendingArtwork=new Map();
+function readArtwork(path,owner=state.current){
+ const key=JSON.stringify([owner,path]),existing=pendingArtwork.get(key);
+ if(existing)return existing;
+ const request=read(s=>s.get(path));
+ if(pendingArtwork.size>=64)return request;
+ pendingArtwork.set(key,request);
+ const clear=()=>{if(pendingArtwork.get(key)===request)pendingArtwork.delete(key)};
+ request.then(clear,clear);return request;
+}
 let playing=null;
 function stopAnimation(){if(!playing)return;const old=playing;playing=null;clearInterval(old.timer);old.stop()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAnimation()});
@@ -36,7 +46,7 @@ async function show(el,path,owner=state.current,small=false,allowAnimation=false
     if(allowAnimation&&!small&&layout.animation){try{animationControl(el,src,A.animationPlan(path,src.width,src.height,pixels,layout,layout.animation),owner,144,canvas)}catch(e){const warning=document.createElement('small');warning.textContent='Animation needs review: '+e.message;el.append(warning)}}
    });return;
   }
-  const r=await read(s=>s.get(path));if(!active())return;
+  const r=await readArtwork(path,owner);if(!active())return;
   if(!r||r.kind!=='image'||!r.blob){el.textContent='Local artwork not imported';return}
   const url=URL.createObjectURL(r.blob),im=document.createElement('img');im.alt='Private local artwork';im.style.cssText='max-width:100%;max-height:'+(small?42:144)+'px;image-rendering:pixelated;object-fit:contain';
   im.onerror=()=>{if(urls.get(el)!==url)return;if(active())el.textContent='Image could not be decoded';URL.revokeObjectURL(urls.get(el));urls.delete(el)};
@@ -130,7 +140,7 @@ async function recordingCandidates(kind,route,query,trainerId='',starter=''){
 }
 const layouts=()=>V().drafts.spriteSheetLayoutsV5??={};
 async function withSprite(path,fn){
- const r=await read(s=>s.get(path));if(!r||r.kind!=='image'||!r.blob)throw Error('Sprite unavailable locally');const url=URL.createObjectURL(r.blob);
+ const r=await readArtwork(path);if(!r||r.kind!=='image'||!r.blob)throw Error('Sprite unavailable locally');const url=URL.createObjectURL(r.blob);
  try{const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Sprite decoding failed'));i.src=url});const src=document.createElement('canvas');src.width=img.naturalWidth;src.height=img.naturalHeight;const ctx=src.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);return fn(src,ctx.getImageData(0,0,src.width,src.height).data)}finally{URL.revokeObjectURL(url)}
 }
 async function recordingFrames(path,size){
