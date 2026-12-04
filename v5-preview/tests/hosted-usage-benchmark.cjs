@@ -16,7 +16,7 @@ function metricReader(){
 async function session(assets,encoding='gzip'){
  const start=performance.now(),agent=new http.Agent({keepAlive:true,maxSockets:6});try{
   const home=await request('/',agent,encoding);let next=0,bytes=home.bytes;
-  await Promise.all(Array.from({length:6},async()=>{while(next<assets.length){const i=next++;bytes+=(await request(assets[i],agent,encoding)).bytes}}));
+  await Promise.all(Array.from({length:6},async()=>{while(next<assets.length){const i=next++,response=await request(assets[i],agent,encoding);bytes+=response.bytes}}));
   return {bytes,ms:performance.now()-start};
  }finally{agent.destroy()}
 }
