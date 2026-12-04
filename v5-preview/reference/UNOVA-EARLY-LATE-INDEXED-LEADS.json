@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+  "policy": "Historical only; original prose snapshot limited; no runtime promotion. Battle format is a historical lead, not current confirmation.",
+  "rows": [
+    {
+      "areaId": "unova:route-2",
+      "trainerId": "npc:unova:route-2:jimmy",
+      "trainer": "Youngster Jimmy",
+      "sourceName": "Youngster Jimmy",
+      "composition": [
+        "Patrat"
+      ],
+      "listedLevels": [
+        7
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-2",
+      "trainerId": "npc:unova:route-2:mali",
+      "trainer": "Lass Mali",
+      "sourceName": "Lass Mali",
+      "composition": [
+        "Purrloin"
+      ],
+      "listedLevels": [
+        7
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-2",
+      "trainerId": "npc:unova:route-2:roland",
+      "trainer": "Youngster Roland",
+      "sourceName": "Youngster Roland",
+      "composition": [
+        "Lillipup"
+      ],
+      "listedLevels": [
+        7
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:dreamyard",
+      "trainerId": "npc:unova:dreamyard:eri",
+      "trainer": "Lass Eri",
+      "sourceName": "Lass Eri",
+      "composition": [
+        "Purrloin",
+        "Purrloin"
+      ],
+      "listedLevels": [
+        8,
+        8
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:dreamyard",
+      "trainerId": "npc:unova:dreamyard:joey",
+      "trainer": "Youngster Joey",
+      "sourceName": "Youngster Joey",
+      "composition": [
+        "Patrat",
+        "Patrat",
+        "Lillipup"
+      ],
+      "listedLevels": [
+        7,
+        7,
+        7
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:juliet",
+      "trainer": "Preschooler Juliet",
+      "sourceName": "Preschooler Juliet",
+      "composition": [
+        "Cottonee",
+        "Petilil"
+      ],
+      "listedLevels": [
+        13,
+        13
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:homer",
+      "trainer": "Preschooler Homer",
+      "sourceName": "Preschooler Homer",
+      "composition": [
+        "Roggenrola"
+      ],
+      "listedLevels": [
+        14
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:keita",
+      "trainer": "Youngster Keita",
+      "sourceName": "Youngster Keita",
+      "composition": [
+        "Tympole",
+        "Tympole",
+        "Tympole"
+      ],
+      "listedLevels": [
+        13,
+        13,
+        13
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:zachary",
+      "trainer": "Youngster Zachary",
+      "sourceName": "Youngster Zachary",
+      "composition": [
+        "Venipede",
+        "Lillipup"
+      ],
+      "listedLevels": [
+        14,
+        14
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:lee",
+      "trainer": "Battle Girl Lee",
+      "sourceName": "Battle Girl Lee",
+      "composition": [
+        "Timburr"
+      ],
+      "listedLevels": [
+        16
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:sammy",
+      "trainer": "School Kid Sammy",
+      "sourceName": "School Kid Sammy",
+      "composition": [
+        "Munna"
+      ],
+      "listedLevels": [
+        17
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:eva",
+      "trainer": "Lass Eva",
+      "sourceName": "Lass Eva",
+      "composition": [
+        "Woobat",
+        "Woobat",
+        "Woobat"
+      ],
+      "listedLevels": [
+        15,
+        15,
+        15
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:forrest",
+      "trainer": "Pokémon Ranger Forrest",
+      "sourceName": "Pokémon Ranger Forrest",
+      "composition": [
+        "Herdier"
+      ],
+      "listedLevels": [
+        18
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:nicholas",
+      "trainer": "Youngster Nicholas",
+      "sourceName": "Youngster Nicholas",
+      "composition": [
+        "Venipede",
+        "Timburr"
+      ],
+      "listedLevels": [
+        16,
+        16
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:audra",
+      "trainer": "Pokémon Ranger Audra",
+      "sourceName": "Pokémon Ranger Audra",
+      "composition": [
+        "Pansage"
+      ],
+      "listedLevels": [
+        18
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:irene",
+      "trainer": "Pokémon Ranger Irene",
+      "sourceName": "Pokémon Ranger Irene",
+      "composition": [
+        "Panpour"
+      ],
+      "listedLevels": [
+        18
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:pinwheel-forest",
+      "trainerId": "npc:unova:pinwheel-forest:miguel",
+      "trainer": "Pokémon Ranger Miguel",
+      "sourceName": "Pokémon Ranger Miguel",
+      "composition": [
+        "Pansear"
+      ],
+      "listedLevels": [
+        18
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "limitations": [
+        "Earlier prose lead migrated; original level/revision snapshot unavailable"
+      ],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:opelucid-city",
+      "trainerId": "npc:unova:opelucid-city:ace-trainer-eileen",
+      "trainer": "Ace Trainer Eileen",
+      "sourceName": "Ace Trainer Eileen",
+      "composition": [
+        "Simisage",
+        "Simisear",
+        "Simipour"
+      ],
+      "listedLevels": [
+        39,
+        39,
+        39
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "limitations": [],
+      "sourceNote": null,
+      "formatLead": "Historical guide labels Battle House triple battles; current format unverified",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:opelucid-city",
+      "trainerId": "npc:unova:opelucid-city:ace-trainer-lou",
+      "trainer": "Ace Trainer Lou",
+      "sourceName": "Ace Trainer Lou",
+      "composition": [
+        "Mienfoo",
+        "Elgyem",
+        "Pawniard"
+      ],
+      "listedLevels": [
+        39,
+        39,
+        39
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "limitations": [],
+      "sourceNote": null,
+      "formatLead": "Historical guide labels Battle House triple battles; current format unverified",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:amy",
+      "trainer": "Battle Girl Amy",
+      "sourceName": "Battle Girl Amy",
+      "composition": [
+        "Scrafty",
+        "Mienfoo"
+      ],
+      "listedLevels": [
+        39,
+        39
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "limitations": [],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:johan",
+      "trainer": "Ace Trainer Johan",
+      "sourceName": "Ace Trainer Johan",
+      "composition": [
+        "Fraxure",
+        "Eelektrik",
+        "Accelgor"
+      ],
+      "listedLevels": [
+        39,
+        39,
+        39
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "limitations": [],
+      "sourceNote": "Guide spells Eelektrik Eeletrik",
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:karla",
+      "trainer": "Veteran Karla",
+      "sourceName": "Veteran Karla",
+      "composition": [
+        "Maractus",
+        "Cryogonal",
+        "Alomomola"
+      ],
+      "listedLevels": [
+        39,
+        40,
+        39
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "limitations": [],
+      "sourceNote": null,
+      "formatLead": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    }
+  ],
+  "unassigned": {
+    "dreamyard": "Two grunts with Patrat and Purrloin collectively, no exact assignment",
+    "pinwheel": "Shery and twins count conflicts and four numbered grunts remain unresolved"
+  },
+  "note": "First 17 migrated from TRAINER-EVIDENCE-LEADS.md. Five later named teams retrieved from forum search excerpts; entire page inaccessible. No extrapolation."
+}
