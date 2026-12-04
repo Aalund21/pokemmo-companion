@@ -24,7 +24,8 @@ test('named NPC panel renders gift buttons and validates current-area identity b
  const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start);
  a.ok(start>=0&&end>start);
  const r=routes.find(x=>x.id==='unova:nuvema-town'),calls=[];let listener;
- const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),x=>String(x).replace(/"/g,'&quot;'),(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:r.id}),{v5OpenAreaCheckpoint:key=>calls.push(key)});
+ const indexHtml=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),regionStart=indexHtml.indexOf('const regionData='),regionEnd=indexHtml.indexOf('const walkthrough',regionStart),regionalData=new Function(indexHtml.slice(regionStart,regionEnd)+';return regionData;')();
+ const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window','regionData','p',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),x=>String(x).replace(/"/g,'&quot;'),(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:r.id}),{v5OpenAreaCheckpoint:key=>calls.push(key)},regionalData,()=>({checks:{}}));
  const markup=panel(r);a.ok(markup.includes('Professor Juniper'));a.ok(markup.includes('25 seen'));a.ok(markup.includes('Open collectible'));
  const click=pair=>listener({target:{closest:s=>s==='[data-npc-linked-item]'?({dataset:{npcLinkedItem:JSON.stringify(pair)}}):null}});
  const n=r.npcs.find(x=>x.name==='Professor Juniper');click([n.id,'false-swipe']);click([n.id,'super-rod']);click(['unknown','false-swipe']);
