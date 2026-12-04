@@ -185,6 +185,19 @@ function markerArtwork(map,index,links,items,npcLinks){
  }
  return null;
 }
+function mapArtworkPlan(map,links,items,npcLinks,visibleIndices,limit=40){
+ if(!Array.isArray(map?.markers)||!Array.isArray(visibleIndices)||!Number.isSafeInteger(limit)||limit<1||limit>40)return {rows:[],omitted:0};
+ const rows=[],occupied=new Set();let omitted=0;
+ for(const index of new Set(visibleIndices)){
+  if(!Number.isSafeInteger(index)||index<0||index>=map.markers.length)continue;
+  const p=map.markers[index];
+  if(!Number.isFinite(p?.x)||!Number.isFinite(p?.y)||p.x<0||p.x>1||p.y<0||p.y>1)continue;
+  const match=markerArtwork(map,index,links,items,npcLinks);if(!match)continue;
+  const key=JSON.stringify([p.x,p.y]);if(rows.length>=limit||occupied.has(key)){omitted++;continue}
+  occupied.add(key);rows.push({index,x:p.x,y:p.y,...match});
+ }
+ return {rows,omitted};
+}
 function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId='',starter=''}){
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
@@ -195,6 +208,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
