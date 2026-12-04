@@ -23,3 +23,19 @@ test('previewing a filename does not create a reviewed NPC association',()=>{
  assert.throws(()=>A.npcSpriteLink(route,trainer,result.paths[0],paths,'',false));
  assert.throws(()=>A.npcSpriteLink(route,trainer,result.paths[0],[],'Observed',true));
 });
+
+test('map artwork requires an exact valid linked checkpoint, never a matching label alone',()=>{
+ const path='sprites/trainersprites/12.png',t={id:'t',name:'Lass'},r={id:'r',region:'Kanto',trainers:[t]},key=JSON.stringify(['r','trainers','t']),m={id:'map',region:'Kanto',markers:[{kind:'Trainer',label:'Lass',routeCheckpoint:key}]},link={mapId:'map',index:0,key,valid:true,route:r,entry:t},npc={[JSON.stringify(['r','t'])]:A.npcSpriteLink(r,t,path,[path],'Reviewed',true)};
+ assert.deepEqual(A.markerArtwork(m,0,[link],[],npc),{path,kind:'trainer'});
+ for(const rows of [[],[{...link,valid:false}],[{...link,index:1}],[{...link,key:'other'}],[link,link]])assert.equal(A.markerArtwork(m,0,rows,[],npc),null);
+ assert.equal(A.markerArtwork({...m,visualReference:{routeId:'other'}},0,[link],[],npc),null);
+ assert.equal(A.markerArtwork(m,0,[link],[],{}),null);
+ assert.equal(A.markerArtwork({...m,markers:[{kind:'Trainer',label:'Lass'}]},0,[link],[],npc),null);
+});
+test('map item artwork preserves exact imported item identity and hidden marker distinction',()=>{
+ const e={id:'h',name:'Potion',kind:'hidden'},r={id:'r',region:'Kanto',items:[e]},key=JSON.stringify(['r','items','h']),m={id:'map',region:'Kanto',markers:[{kind:'Hidden item',routeCheckpoint:key}]},link={mapId:'map',index:0,key,valid:true,route:r,entry:e},item={id:9,name:'Potion',icon_id:12};
+ assert.deepEqual(A.markerArtwork(m,0,[link],[item],{}),{path:'sprites/itemicons/12.png',kind:'item'});
+ assert.equal(A.markerArtwork(m,0,[link],[item,{...item,id:10}],{}),null);
+ assert.equal(A.markerArtwork({...m,markers:[{...m.markers[0],kind:'Item'}]},0,[link],[item],{}),null);
+ assert.equal(A.markerArtwork(m,0,[{...link,entry:{...e,identityUnknown:true}}],[item],{}),null);
+});
