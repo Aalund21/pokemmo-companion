@@ -78,6 +78,15 @@ jobs:
             test "$(curl -s -u "beta:$password" -o /dev/null -w '%{http_code}' "$base$page")" = 404
           done
           test "$(curl -s -u "beta:$password" -X POST -o /dev/null -w '%{http_code}' "$base/")" = 405
+          # Compare decoded compressed representation to the original, including auth and negotiation.
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: identity' "$base/" -o /tmp/beta-identity.html
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: gzip' -D /tmp/beta-gzip.headers "$base/" -o /tmp/beta-index.gz
+          grep -qi '^Content-Encoding: gzip' /tmp/beta-gzip.headers
+          gzip -dc /tmp/beta-index.gz | cmp - /tmp/beta-identity.html
+          test "$(wc -c </tmp/beta-index.gz)" -lt "$(wc -c </tmp/beta-identity.html)"
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: gzip;q=0, *;q=1' "$base/" -o /tmp/beta-no-gzip.html
+          cmp /tmp/beta-identity.html /tmp/beta-no-gzip.html
+          echo "HTML transfer: $(wc -c </tmp/beta-identity.html) bytes original, $(wc -c </tmp/beta-index.gz) bytes compressed."
           echo 'Authenticated image, health check, all reviewed tools and restricted paths passed.'
 
   dex-integration:
