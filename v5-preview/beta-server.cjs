@@ -12,26 +12,47 @@ function acceptsGzip(header){
  const quality=parts=>{const q=parts.slice(1).find(x=>x.startsWith('q='));if(q===undefined)return 1;const n=Number(q.slice(2));return Number.isFinite(n)&&n>=0&&n<=1?n:0};
  const exact=values.filter(v=>v[0]==='gzip');return (exact.length?exact:values.filter(v=>v[0]==='*')).some(v=>quality(v)>0);
 }
-function createServer({password='',username='beta',precompressed=false}={}){
+// Process-wide, constant-memory quotas: do not trust client-supplied forwarding headers.
+function quota(limit,windowMs,now=Date.now){
+ if(!Number.isSafeInteger(limit)||limit<1||!Number.isSafeInteger(windowMs)||windowMs<1)throw Error('Invalid beta quota');
+ let start=now(),used=0;
+ return amount=>{const t=now();if(t<start||t-start>=windowMs){start=t;used=0}
+ if(!Number.isSafeInteger(amount)||amount<0)throw Error('Invalid quota charge');
+ if(amount>limit-used)return {allowed:false,retryAfter:Math.max(1,Math.ceil((windowMs-(t-start))/1000))};
+ used+=amount;return {allowed:true,retryAfter:0}};
+}
+function hostingLimits(env=process.env){
+ const integer=(key,fallback,max)=>{const v=env[key]===undefined?fallback:Number(env[key]);if(!Number.isSafeInteger(v)||v<1||v>max)throw Error('Invalid '+key);return v};
+ return {unauthorizedPerMinute:integer('BETA_UNAUTHORIZED_PER_MINUTE',120,10000),requestsPerMinute:integer('BETA_REQUESTS_PER_MINUTE',6000,100000),bytesPerHour:integer('BETA_EGRESS_MIB_PER_HOUR',128,4096)*1048576};
+}
+function createServer({password='',username='beta',precompressed=false,limits=null,now=Date.now}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
+ const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;
  return http.createServer(async(req,res)=>{
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
  const send=(code,body='',extra={})=>{res.writeHead(code,{...headers,'Content-Type':'text/plain; charset=utf-8',...extra});res.end(req.method==='HEAD'?undefined:body)};
+ const limited=q=>send(429,'Beta request budget reached. Try again later.',{'Retry-After':String(q.retryAfter)});
  try{
- if(!['GET','HEAD'].includes(req.method))return send(405,'Method not allowed',{'Allow':'GET, HEAD'});
+ // Health checks remain cheap and independent of visitor quotas.
+ const p=String(req.url||'').split('?')[0],readMethod=['GET','HEAD'].includes(req.method);
+ if(p==='/healthz'&&readMethod)return send(200,'ok');
+ if(expected&&!crypto.timingSafeEqual(digest(String(req.headers.authorization||'')),expected)){
+  const q=denied?.(1);if(q&&!q.allowed)return limited(q);
+  return send(401,'Beta access required',{'WWW-Authenticate':'Basic realm="PokeMMO Companion beta", charset="UTF-8"'});
+ }
+ const q=requests?.(1);if(q&&!q.allowed)return limited(q);
+ if(!readMethod)return send(405,'Method not allowed',{'Allow':'GET, HEAD'});
  // Only literal allowlisted paths: no decoding, normalization or traversal.
- const p=String(req.url||'').split('?')[0];
- if(p==='/healthz')return send(200,'ok');
- if(expected&&!crypto.timingSafeEqual(digest(String(req.headers.authorization||'')),expected))return send(401,'Beta access required',{'WWW-Authenticate':'Basic realm="PokeMMO Companion beta", charset="UTF-8"'});
  const filename=p==='/'?'/index.html':p;
  if(!asset.test(filename)&&!toolPages.has(filename))return send(404,'Not found');
  const ext=path.extname(filename),file=path.join(root,filename.slice(1)),textAsset=ext==='.html'||ext==='.js';let data,encoding;
  if(precompressed&&textAsset&&acceptsGzip(req.headers['accept-encoding'])){try{data=await fs.readFile(file+'.gz');encoding='gzip'}catch(e){if(e.code!=='ENOENT')throw e}}
  if(!data){try{data=await fs.readFile(file)}catch(e){if(e.code==='ENOENT')return send(404,'Not found');throw e}}
+ const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
  res.writeHead(200,{...headers,...(precompressed&&textAsset?{'Vary':'Accept-Encoding'}:{}),...(encoding?{'Content-Encoding':encoding}:{}),'Content-Type':mime[ext],'Content-Length':data.length});res.end(req.method==='HEAD'?undefined:data);
  }catch{if(!res.headersSent)send(500,'Server error');else res.destroy()}
  });
 }
-if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');createServer({password,username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1'}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
-module.exports={createServer,acceptsGzip};
+if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');createServer({password,username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
+module.exports={createServer,acceptsGzip,quota,hostingLimits};
