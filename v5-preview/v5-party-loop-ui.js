@@ -6,7 +6,7 @@ const nf=(k,l,v,min,max,step=1)=>field(k,l,v??'','number','required min="'+min+'
 const str=(x,max=100)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Enter a distinct short label');return x.trim()};
 const costField=(k,l,v)=>field(k,l,v??'','number','min="0" max="1000000000" step="any"'),costNum=x=>x===''||x==null?null:num(x,0,1e9);
 const fmt=x=>Number(x.toFixed(2))+' min',name=id=>by.get(id)?.area||'Unknown area';
-function context(){const r=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(r.records||[],checks,r.flyMaps||[]);return {checks,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities}}
+function context(){const r=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(r.records||[],checks,r.flyMaps||[]);return {checks,character:typeof state==='undefined'?undefined:state.current,storyReview:V().drafts.storyGateReviewV5,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities}}
 function sources(f,c,now){
  const records=V().drafts.rockRevisitV5?.records||[],rows=V5RockRevisit.rockTimerRows({records,targetIndex:T,access:c.status,now});
  return rows.filter(x=>x.node?.region===f.region&&!x.reason).map(x=>{const raw=records.find(r=>JSON.stringify(['rock-revisit',r.id])===x.sourceId),r=V5RockRevisit.rockRecord(raw,T,now);return {id:r.id,areaId:r.areaId,label:x.label,ready:Math.max(0,(x.readyAt-now)/60000),cooldown:r.upperInclusive/60000,reviewed:true}});
