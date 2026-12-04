@@ -117,6 +117,22 @@ function animationInput(text,intervalMs){
  if(frames.length<2||frames.length>32||frames.some(x=>!Number.isSafeInteger(x)||x<0||x>=64)||new Set(frames).size<2||!Number.isSafeInteger(intervalMs)||intervalMs<100||intervalMs>1000)throw Error('Choose 2–32 frames (1–64) and a 100–1000 ms duration');
  return {frames,intervalMs,confirmed:true};
 }
+// One index per imported catalog snapshot; ambiguity stays explicit rather than choosing a first match.
+function artworkCatalog(species,items){
+ const norm=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const build=rows=>{const ids=new Map(),names=new Map(),put=(m,k,x)=>{if(m.has(k))m.set(k,null);else m.set(k,x)};
+  for(const x of Array.isArray(rows)?rows:[]){if(!x||typeof x!=='object')continue;if(validId(x.id))put(ids,x.id,x);const name=norm(x.name);if(name)put(names,name,x)}return {ids,names}};
+ const sp=build(species),it=build(items);
+ const speciesById=id=>validId(id)?sp.ids.get(id)||null:null,itemById=id=>validId(id)?it.ids.get(id)||null:null;
+ const namedSpecies=name=>{const p=typeof name==='string'?sp.names.get(norm(name)):null;return p&&speciesById(p.id)===p?p:null};
+ const namedItem=name=>{const p=typeof name==='string'?it.names.get(norm(name)):null;return p&&itemById(p.id)===p&&itemPath(p)?p:null};
+ const itemMatch=record=>record?.identityUnknown===true?null:namedItem(record?.name);
+ const held=record=>{if(!record)return null;const id=record.held_item_id,name=record.held_item_name;if(id!=null){const p=itemById(id);return p&&(!name||namedItem(name)===p)?itemPath(p):null}return itemPath(namedItem(name))};
+ const quote=name=>{if(typeof name!=='string')return null;const k=norm(name);if(!k||sp.names.has(k)===it.names.has(k))return null;
+  if(sp.names.has(k)){const p=namedSpecies(name);return p?{kind:'species',id:p.id}:null}
+  const p=namedItem(name);return p?{kind:'item',path:itemPath(p)}:null};
+ return {speciesById,itemById,namedSpecies,namedItem,itemMatch,held,quote};
+}
 function exactItemIcon(id,items){
  if(!validId(id)||!Array.isArray(items))return null;
  const hits=items.filter(x=>x?.id===id);
@@ -316,6 +332,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,rosterArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,indexedCandidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,artworkCatalog,exactItemIcon,ownedArtwork,rosterArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,indexedCandidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
