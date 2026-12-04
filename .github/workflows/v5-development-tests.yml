@@ -1,7 +1,7 @@
 name: v5 development tests
 on:
   push:
-    branches: [v5-development, 'chatgpt/v5-beta-integration-check']
+    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation']
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
@@ -41,8 +41,16 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/playthrough-browser.cjs
 
+      - name: Run reconciled keyboard and recovery browser regressions
+        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: |
+          node scripts/assert-v5-keyboard-navigation.cjs
+          node v5-preview/tests/recovery-session-browser.cjs
+
   dex-integration:
-    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check'
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -61,7 +69,7 @@ jobs:
         run: node tests/dex-integration-browser.cjs
 
   specialist-browser:
-    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check'
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
