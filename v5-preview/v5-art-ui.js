@@ -4,8 +4,28 @@ const A=V5Art,DB='mmo-private-assets-v5-preview',prefs=()=>V().ui.artV5??={},lin
 function db(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function read(fn){let d=await db();try{return await new Promise((res,rej)=>{const t=d.transaction('files'),r=fn(t.objectStore('files'));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}finally{d.close()}}
 const release=()=>{for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
-async function show(el,path,owner=state.current){if(!path||state.current!==owner)return;try{let r=await read(s=>s.get(path));if(!el.isConnected||state.current!==owner)return;if(!r||r.kind!=='image'||!r.blob){el.textContent='Local artwork not imported';return}let url=URL.createObjectURL(r.blob),im=document.createElement('img');im.src=url;im.alt='Private local artwork';im.style.cssText='max-width:100%;max-height:144px;image-rendering:pixelated;object-fit:contain';im.onerror=()=>{if(urls.get(el)!==url)return;if(el.isConnected&&state.current===owner)el.textContent='Image could not be decoded';URL.revokeObjectURL(url);urls.delete(el)};if(urls.has(el))URL.revokeObjectURL(urls.get(el));el.replaceChildren(im);urls.set(el,url)}catch(e){if(el.isConnected&&state.current===owner)el.textContent='Local image unavailable: '+e.message}}
-function target(path,small=false){let id='v5-art-'+(++seq),owner=state.current;queueMicrotask(()=>{let el=document.getElementById(id);if(el&&state.current===owner)show(el,path,owner)});const tag=small?'span':'div';return '<'+tag+' id="'+id+'"'+(small?' style="display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden"':'')+'>'+(path?'Loading local artwork…':'No artwork ID in export')+'</'+tag+'>'}
+async function show(el,path,owner=state.current,small=false){
+ if(!path||state.current!==owner)return;
+ try{
+  const layout=layouts()[path],active=()=>el.isConnected&&state.current===owner;
+  if(layout?.displayFrame!=null){
+   await withSprite(path,(src,pixels)=>{
+    const crop=A.displayFrame(path,src.width,src.height,pixels,layout,layout.displayFrame),size=A.fitFrame(crop.w,crop.h,small?42:144);
+    if(!active())return;
+    const canvas=document.createElement('canvas');canvas.width=size.width;canvas.height=size.height;canvas.style.cssText='max-width:100%;height:auto;image-rendering:pixelated';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Reviewed local sprite frame');
+    const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);
+    if(urls.has(el)){URL.revokeObjectURL(urls.get(el));urls.delete(el)}
+    el.replaceChildren(canvas);
+   });return;
+  }
+  const r=await read(s=>s.get(path));if(!active())return;
+  if(!r||r.kind!=='image'||!r.blob){el.textContent='Local artwork not imported';return}
+  const url=URL.createObjectURL(r.blob),im=document.createElement('img');im.alt='Private local artwork';im.style.cssText='max-width:100%;max-height:'+(small?42:144)+'px;image-rendering:pixelated;object-fit:contain';
+  im.onerror=()=>{if(urls.get(el)!==url)return;if(active())el.textContent='Image could not be decoded';URL.revokeObjectURL(urls.get(el));urls.delete(el)};
+  if(urls.has(el))URL.revokeObjectURL(urls.get(el));el.replaceChildren(im);urls.set(el,url);im.src=url;
+ }catch(e){if(el.isConnected&&state.current===owner)el.textContent='Local image unavailable: '+e.message}
+}
+function target(path,small=false){let id='v5-art-'+(++seq),owner=state.current;queueMicrotask(()=>{let el=document.getElementById(id);if(el&&state.current===owner)show(el,path,owner,small)});const tag=small?'span':'div';return '<'+tag+' id="'+id+'"'+(small?' style="display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden"':'')+'>'+(path?'Loading local artwork…':'No artwork ID in export')+'</'+tag+'>'}
 let pendingIconIndex=null;
 function localIconIndex(){
  if(!pendingIconIndex){const request=read(s=>s.getAllKeys()).then(keys=>A.index(keys));pendingIconIndex=request;const clear=()=>{if(pendingIconIndex===request)pendingIconIndex=null};request.then(clear,clear)}
@@ -17,7 +37,7 @@ function candidateIcon(speciesId,small=false){
  try{const result=A.speciesIconPreview(speciesId,await localIconIndex());if(!el.isConnected||state.current!==owner)return;
  if(result.status==='none'){el.textContent='No local species icon';return}
  if(result.status==='ambiguous'){el.textContent=result.count+' local icon candidates · review artwork';return}
- const img=document.createElement('span'),label=document.createElement('small');label.textContent='Species icon candidate · form / appearance unverified';img.style.cssText='display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden';el.replaceChildren(img,label);await show(img,result.path,owner);
+ const img=document.createElement('span'),label=document.createElement('small');label.textContent='Species icon candidate · form / appearance unverified';img.style.cssText='display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden';el.replaceChildren(img,label);await show(img,result.path,owner,true);
  }catch(e){if(el.isConnected&&state.current===owner)el.textContent='Local icon lookup unavailable'}});
  const tag=small?'span':'div';return '<'+tag+' id="'+id+'"><small>Checking local species icons…</small></'+tag+'>';
 }
@@ -96,8 +116,7 @@ async function withSprite(path,fn){
 }
 async function recordingFrames(path,size){
  const layout=layouts()[path];return withSprite(path,(src,pixels)=>{
- if(layout&&(layout.width!==src.width||layout.height!==src.height))throw Error('Saved sprite sheet dimensions changed; review again');
- const cells=A.sheetCells(src.width,src.height,layout?.columns||1,layout?.rows||1),out=document.createElement('canvas');out.width=out.height=size;const d=out.getContext('2d',{willReadFrequently:true});d.imageSmoothingEnabled=false;const frames=[];
+ const cells=layout?A.reviewedSheetCells(path,src.width,src.height,layout):A.sheetCells(src.width,src.height,1,1),out=document.createElement('canvas');out.width=out.height=size;const d=out.getContext('2d',{willReadFrequently:true});d.imageSmoothingEnabled=false;const frames=[];
  for(const cell of cells){const b=A.opaqueBounds(pixels,src.width,src.height,cell);if(!b)continue;d.clearRect(0,0,size,size);d.drawImage(src,b.x,b.y,b.w,b.h,0,0,size,size);frames.push({frameIndex:cell.index,pixels:d.getImageData(0,0,size,size).data,layout:layout?'Reviewed grid':'Whole PNG (grid unreviewed)'})}
  if(!frames.length)throw Error('No opaque sprite frames');return frames
  });
@@ -105,11 +124,35 @@ async function recordingFrames(path,size){
 async function recordingSprite(path,size){return (await recordingFrames(path,size))[0].pixels}
 function sheetPanel(){
  const f=V().ui.spriteSheetV5??={},id='v5-sheet-preview-'+(++seq),saved=layouts()[f.path],owner=state.current;
- if(f.path)queueMicrotask(async()=>{const el=document.getElementById(id);if(!el)return;try{await withSprite(f.path,(src,pixels)=>{if(!el.isConnected||state.current!==owner)return;const cells=A.sheetCells(src.width,src.height,Number(f.columns)||1,Number(f.rows)||1);el.textContent=src.width+' × '+src.height+' · '+cells.length+' proposed cells';const scale=Math.min(6,450/Math.max(src.width,src.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(src.width*scale));canvas.height=Math.max(1,Math.round(src.height*scale));canvas.style.maxWidth='100%';const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,canvas.width,canvas.height);ctx.strokeStyle='#ffcc33';for(const cell of cells)ctx.strokeRect(cell.x*canvas.width/src.width,cell.y*canvas.height/src.height,cell.w*canvas.width/src.width,cell.h*canvas.height/src.height);el.append(canvas);const frames=cells.filter(x=>A.opaqueBounds(pixels,src.width,src.height,x));el.append(document.createTextNode(' · '+frames.length+' nonempty cells'));})}catch(err){if(el.isConnected)el.textContent=err.message}});
- return card('Review sprite-sheet layout','<p>Use the exact filename from Private assets. Preview equal-sized animation cells before confirming. Do not assume a grid from the image dimensions alone. A whole PNG remains the fallback.</p><form data-sheet-review="1">'+grid(field('path','Exact imported sprite path',f.path||'','text','required maxlength="200"')+field('columns','Columns',f.columns||1,'number','min="1" max="64" required')+field('rows','Rows',f.rows||1,'number','min="1" max="64" required'))+'<button type="submit">Preview grid</button></form><div id="'+id+'"></div>'+(f.path?'<button type="button" id="v5-sheet-save">Confirm displayed grid</button>':'')+(saved?'<p>Saved: '+saved.columns+' × '+saved.rows+'</p><button type="button" id="v5-sheet-remove">Remove saved grid</button>':'')+'<p>'+Object.keys(layouts()).length+' reviewed sheet layouts stored locally.</p>');
+ if(f.path)queueMicrotask(async()=>{
+  const el=document.getElementById(id);if(!el)return;
+  try{await withSprite(f.path,(src,pixels)=>{
+   if(!el.isConnected||state.current!==owner)return;
+   const columns=f.columns??1,rows=f.rows??1,cells=A.sheetCells(src.width,src.height,columns,rows);
+   const proposed={path:f.path,width:src.width,height:src.height,columns,rows,confirmed:true};
+   el.textContent=src.width+' × '+src.height+' · '+cells.length+' proposed cells';
+   const scale=Math.min(6,450/Math.max(src.width,src.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(src.width*scale));canvas.height=Math.max(1,Math.round(src.height*scale));canvas.style.maxWidth='100%';
+   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,canvas.width,canvas.height);ctx.strokeStyle='#ffcc33';for(const cell of cells)ctx.strokeRect(cell.x*canvas.width/src.width,cell.y*canvas.height/src.height,cell.w*canvas.width/src.width,cell.h*canvas.height/src.height);el.append(canvas);
+   const nonempty=cells.filter(x=>A.opaqueBounds(pixels,src.width,src.height,x));el.append(document.createTextNode(' · '+nonempty.length+' nonempty cells'));
+   const select=document.createElement('select');select.setAttribute('aria-label','Choose display frame');
+   const empty=document.createElement('option');empty.value='';empty.textContent='Keep whole sheet for display';select.append(empty);
+   for(const c of nonempty){const option=document.createElement('option');option.value=String(c.index);option.textContent='Frame '+(c.index+1)+' · row '+(Math.floor(c.index/columns)+1)+', column '+(c.index%columns+1);select.append(option)}
+   if(saved?.path===f.path&&saved.width===src.width&&saved.height===src.height&&saved.columns===columns&&saved.rows===rows&&nonempty.some(c=>c.index===saved.displayFrame))select.value=String(saved.displayFrame);
+   const preview=document.createElement('div'),saveButton=document.createElement('button');saveButton.type='button';saveButton.textContent='Confirm displayed grid and frame';el.append(select,preview,saveButton);
+   function draw(){preview.replaceChildren();if(select.value===''){preview.textContent='Whole sheet display';return}
+    const b=A.displayFrame(f.path,src.width,src.height,pixels,proposed,Number(select.value)),size=A.fitFrame(b.w,b.h,144),frame=document.createElement('canvas');frame.width=size.width;frame.height=size.height;frame.style.cssText='max-width:100%;height:auto;image-rendering:pixelated';frame.setAttribute('role','img');frame.setAttribute('aria-label','Selected sprite frame');const d=frame.getContext('2d');d.imageSmoothingEnabled=false;d.drawImage(src,b.x,b.y,b.w,b.h,0,0,size.width,size.height);preview.append(frame);
+   }
+   select.onchange=draw;draw();
+   saveButton.onclick=async()=>{const selected=select.value===''?null:Number(select.value);saveButton.disabled=true;try{
+    const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,(fresh,px)=>{if(fresh.width!==src.width||fresh.height!==src.height)throw Error('Image dimensions changed; preview again');const m=A.sheetLayout(f.path,paths,fresh.width,fresh.height,columns,rows,true);if(selected!==null)A.displayFrame(f.path,fresh.width,fresh.height,px,m,selected);return {...m,displayFrame:selected}});
+    if(!el.isConnected||state.current!==owner)return;if(!confirm('Confirm this reviewed grid and display frame?'))return;layouts()[m.path]=m;save();rerender();
+   }catch(err){if(el.isConnected&&state.current===owner)alert(err.message)}finally{saveButton.disabled=false}};
+  })}catch(err){if(el.isConnected&&state.current===owner)el.textContent=err.message}
+ });
+ return card('Review sprite-sheet layout','<p>Preview equal-sized cells before confirming. Select a nonempty representative frame for cards, or keep the whole image. This does not establish animation order or timing.</p><form data-sheet-review="1">'+grid(field('path','Exact imported sprite path',f.path||'','text','required maxlength="200"')+field('columns','Columns',f.columns??1,'number','min="1" max="64" required')+field('rows','Rows',f.rows??1,'number','min="1" max="64" required'))+'<button type="submit">Preview grid</button></form><div id="'+id+'"></div>'+(saved?'<p>Saved: '+esc(saved.columns+' × '+saved.rows+(saved.displayFrame!=null?' · display frame '+(saved.displayFrame+1):' · whole sheet'))+'</p><button type="button" id="v5-sheet-remove">Remove saved grid</button>':'')+'<p>'+Object.keys(layouts()).length+' reviewed sheet layouts stored locally.</p>');
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e.preventDefault();const f=formData(e.target);V().ui.spriteSheetV5={path:String(f.path).trim(),columns:Number(f.columns),rows:Number(f.rows)};save();rerender()});
-document.addEventListener('click',async e=>{const b=e.target.closest('#v5-sheet-save,#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{},owner=state.current;if(b.id==='v5-sheet-remove'){delete layouts()[f.path];save();rerender();return}try{const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,src=>A.sheetLayout(f.path,paths,src.width,src.height,f.columns,f.rows,true));if(owner!==state.current||!b.isConnected)return;if(!confirm('Confirm the reviewed grid matches individual animation cells?'))return;layouts()[m.path]=m;save();rerender()}catch(err){alert(err.message)}});
+document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
 return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,linkedNpc,recordingCandidates,recordingSprite,recordingFrames};
