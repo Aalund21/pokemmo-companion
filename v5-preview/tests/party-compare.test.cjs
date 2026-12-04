@@ -22,6 +22,7 @@ function verify({P,C}){
  check('visit caps withhold profit ranking',()=>{const q=compare({input:{...input,maxVisits:1}});assert(q.limited&&!q.netRank.length,'cap')});
  check('shared graph cache',()=>{calls=0;const q=compare();assert(calls===q.routeQueries&&calls===2,'cache')});
  check('actual inputs unchanged',()=>{const before=JSON.stringify([pools,sites,healers,items]);compare();assert(before===JSON.stringify([pools,sites,healers,items]),'immutable')});
+ check('selected simulation and comparison reuse directed walking queries without changing output',()=>{const A=require('../v5-fly-area-adapter.js'),run=e=>[P.optimizePartyLoop({...input,engine:e}),compare({input:{...input,engine:e}})];calls=0;const old=run(engine),before=calls;calls=0;const newer=run(A.memoizeWalkingPlanner(engine)),after=calls;assert(JSON.stringify(old)===JSON.stringify(newer),'identical output');assert(after>0&&after<before,'fewer searches '+before+' -> '+after);calls=0;run(A.memoizeWalkingPlanner(engine));assert(calls===after,'fresh wrapper')});
  return count;
 }
 test('party proactive recovery and comparative economics',()=>verify({P:require('../v5-party-loop.js'),C:require('../v5-party-compare.js')}));
