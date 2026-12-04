@@ -117,6 +117,15 @@ function animationInput(text,intervalMs){
  if(frames.length<2||frames.length>32||frames.some(x=>!Number.isSafeInteger(x)||x<0||x>=64)||new Set(frames).size<2||!Number.isSafeInteger(intervalMs)||intervalMs<100||intervalMs>1000)throw Error('Choose 2–32 frames (1–64) and a 100–1000 ms duration');
  return {frames,intervalMs,confirmed:true};
 }
+function exactItemIcon(id,items){
+ if(!validId(id)||!Array.isArray(items))return null;
+ const hits=items.filter(x=>x?.id===id);
+ return hits.length===1?itemPath(hits[0]):null;
+}
+function ownedArtwork(species,record,links={}){
+ if(!record||record.species_id!==species?.id||!validId(record.form_id)||!['normal','shiny'].includes(record.appearance))return null;
+ return reviewedSpeciesPath(species,record.form_id,record.appearance,links);
+}
 function markerArtwork(map,index,links,items,npcLinks){
  const marker=map?.markers?.[index];if(!marker?.routeCheckpoint||!Array.isArray(links))return null;
  const matches=links.filter(x=>x.mapId===map.id&&x.index===index),link=matches[0];
@@ -142,6 +151,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
