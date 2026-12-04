@@ -45,3 +45,14 @@ test('shared story checkpoints remain directional and do not certify crossing or
  assert.equal(p.itinerary({from,stops:[{id:to,count:1}]}).legs.length,0);
  }
 });
+
+test('alternative search evaluates each directed state edge once per traversal and rechecks changed progress',()=>{
+ const G=require('../v5-path-graph.js'),R=require('../v5-route-alternatives.js'),F=require('../v5-fly-approach.js'),A=require('../v5-fly-area-adapter.js'),assert=require('node:assert/strict');
+ const routes=[{name:'A',connections:[{name:'B',requires:['Badge:gym0']},{name:'C',requires:[]}]},{name:'B',connections:[{name:'D',requires:[]}]},{name:'C',connections:[{name:'D',requires:[]}]},{name:'D',connections:[]}].map(r=>({...r,region:'Unova',source:{url:'https://example.invalid'}}));
+ const seen=new WeakSet();let calls=0,checks={};
+ const alternativesApi={...R,edgeRequirements(edge,...rest){assert.equal(seen.has(edge),false,'duplicate evaluation in traversal');seen.add(edge);calls++;return R.edgeRequirements(edge,...rest)}};
+ const planner=A.buildFlyAreaPlanner({routes,graphApi:G,alternativesApi,flyApi:F,context:{checks}});
+ const from=G.key('Unova','A'),to=G.key('Unova','D');
+ let q=planner.plan({from,to});assert.equal(q.options.filter(x=>x.status==='available').length,1);assert.equal(q.options.filter(x=>x.status==='locked').length,1);assert.ok(calls>0);
+ const before=calls;checks['Unova:gym0']=true;q=planner.plan({from,to});assert.equal(q.options.filter(x=>x.status==='available').length,2);assert.ok(calls>before);
+});
