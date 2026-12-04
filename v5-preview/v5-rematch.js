@@ -42,10 +42,12 @@ function routeReview(ids,activities,records,completedRegions,now=Date.now()){
  const unlocked=ids.filter(id=>kind(id)!=='gym'||completedRegions[by.get(id).region]===true);
  return {rows,distinct:ids.length,unlocked:unlocked.length,cycleSufficient:unlocked.length>=6,cycleHours:unlocked.some(id=>kind(id)==='gym')?18:6,ready:rows.filter(x=>x.ready).length,unknown:rows.filter(x=>x.unknown).length,locked:rows.filter(x=>x.locked).length};
 }
-function recordWin(activity,records,at,now=Date.now()){
+function recordWin(activity,records,at,now=Date.now(),options={}){
  if(!kind(activity?.id)||activity.eligible===false)throw Error('Choose an eligible individual opponent');
  if(!Number.isFinite(at)||at<=0||at>now)throw Error('Use a confirmed victory time in the past');
- const old=records[activity.id]||{};
+ const old=Object.hasOwn(records,activity.id)?records[activity.id]:{},last=Number(old.last)||0;
+ if(at===last)return records;
+ if(at<last&&(options.confirmCorrection!==true||options.expectedLast!==last))throw Error('A newer victory is already saved. Review its timestamp and explicitly confirm a correction.');
  return {...records,[activity.id]:{...old,last:at,override:0}};
 }
 
