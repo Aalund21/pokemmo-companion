@@ -25,12 +25,30 @@ function position(map,point,tools,T){
  if(!z.current||z.mapId!==map.id)return null;
  return {...T.center(map.tileGrid,z.point),at:z.point.at};
 }
-const symbols=Object.freeze({'Item':'●','Hidden item':'◆','Trainer':'▲','NPC':'■'});
+const symbols=Object.freeze({'Item':'●','Hidden item':'?','Trainer':'▲','NPC':'■'});
 const colors=Object.freeze({remaining:'#dc2626',done:'#15803d',excluded:'#64748b',review:'#b45309'});
-function appearance(marker){
+/* Classification is supplied by the challenge engine, never inferred from icon type. */
+function priority(marker,objective=null,rules=null){
+ if(!rules||!objective)return {color:colors.remaining,label:'Remaining — no run classification',role:'remaining'};
+ const c=objective.classification;
+ if(c!=='required'&&c!=='optional')return {color:'#b45309',label:'Requirement unverified',role:'unknown'};
+ if(c==='required')return marker.kind==='NPC'?{color:'#1d4ed8',label:'Required NPC interaction / linked objective',role:'required-npc'}:{color:'#dc2626',label:'Required for story progression',role:'required'};
+ if(marker.kind==='Trainer')return {color:'#a16207',label:objective.wanted?'Optional story trainer — included in this run':'Optional story trainer — skip for this run',role:'optional-trainer'};
+ if(marker.kind==='NPC')return {color:objective.wanted?'#0f766e':'#64748b',label:objective.wanted?'Optional NPC objective included':'Optional NPC objective not selected',role:objective.wanted?'selected':'not-selected'};
+ if(!objective.wanted)return {color:'#64748b',label:'Optional objective not selected',role:'not-selected'};
+ return marker.kind==='Hidden item'?{color:'#7e22ce',label:'Hidden item selected for run',role:'hidden'}:{color:'#0f766e',label:'Item selected for run',role:'selected'};
+}
+function appearance(marker,objective=null,rules=null){
  const status=marker.status;
  if(!Object.hasOwn(colors,status))throw Error('Unknown marker status');
- return {symbol:Object.hasOwn(symbols,marker.kind)?symbols[marker.kind]:'•',color:colors[status],borderStyle:status==='done'?'double':status==='excluded'?'dashed':status==='review'?'dotted':'solid',statusLabel:status==='done'?'Completed':status==='excluded'?'Alternative excluded':status==='review'?'Needs review':'Remaining'};
+ const q=priority(marker,objective,rules);
+ const review=objective&&['identity-review','choice-conflict'].includes(objective.state);
+ const blocked=objective?.state==='access-review'||objective?.state==='deferred';
+ const label=status==='done'?'Completed':status==='excluded'?'Alternative excluded':status==='review'?'Needs review':q.label;
+ return {symbol:Object.hasOwn(symbols,marker.kind)?symbols[marker.kind]:'•',color:status==='remaining'?(review?colors.review:q.color):colors[status],borderStyle:status==='done'?'double':status==='excluded'?'dashed':status==='review'||review||q.role==='unknown'?'dotted':blocked?'dashed':'solid',statusLabel:status==='remaining'&&blocked?label+' · access needs review':label,role:q.role};
+}
+function runLegend(rules){
+ return rules?[['#dc2626','Story-required objective'],['#1d4ed8','Required linked NPC'],['#a16207','Optional story trainer (not necessarily physically avoidable)'],['#0f766e','Optional selected item / NPC'],['#7e22ce','Selected hidden item'],['#64748b','Not selected / excluded'],['#b45309','Requirement unknown / review'],['#15803d','Completed']]:[['#dc2626','Remaining'],['#15803d','Completed'],['#64748b','Alternative excluded'],['#b45309','Needs review']];
 }
 function reportReference(route,map,marker){
  let key;try{key=JSON.parse(marker.key)}catch{throw Error('Invalid checkpoint')}
@@ -47,6 +65,6 @@ function missingReference(route,map,point,kind,description){
  const g=map.tileGrid,valid=g&&Number.isInteger(g.cols)&&g.cols>0&&Number.isInteger(g.rows)&&g.rows>0;
  return ['PokeMMO Companion — missing map feature','Region: '+route.region,'Area: '+route.name,'Feature type: '+kind,'Map floor: '+(map.floor||'Unspecified'),'Local map position: '+(point.x*100).toFixed(1)+'%, '+(point.y*100).toFixed(1)+'%',...(valid?['Local grid column '+Math.min(g.cols,Math.floor(point.x*g.cols)+1)+', row '+Math.min(g.rows,Math.floor(point.y*g.rows)+1)+' ('+g.cols+' × '+g.rows+' grid)']:[]),'Observed feature: '+note,'Status: Unverified report; no marker or progress changed.'].join('\n');
 }
-return {mapsFor,markers,position,appearance,reportReference,missingKinds,missingReference};
+return {mapsFor,markers,position,appearance,priority,runLegend,reportReference,missingKinds,missingReference};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaMap;
