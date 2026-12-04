@@ -1,0 +1,20 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const N=require('../v5-area-next.js'),R=require('../v5-route-tools.js'),T=require('../v5-tile-path.js');
+const route={id:'unova:synthetic',name:'Synthetic',region:'Unova',items:[{id:'near',name:'Near',kind:'item',requires:[]},{id:'far',name:'Far',kind:'hidden',requires:[]},{id:'surf',name:'Surf item',kind:'item',requires:['Surf']}],trainers:[]};
+const key=id=>JSON.stringify([route.id,'items',id]);
+let grid={...T.create(5,3),revision:'r1'};for(let row=0;row<3;row++)for(let col=0;col<5;col++)grid=T.edit(grid,{row,col},'walk');grid=T.edit(grid,{col:1,row:0},'blocked');
+const map={id:'m',region:'Unova',title:'Synthetic',tileGrid:grid,markers:[{...T.center(grid,{col:2,row:0}),kind:'Item',label:'Near',routeCheckpoint:key('near')},{...T.center(grid,{col:0,row:2}),kind:'Hidden item',label:'Far',routeCheckpoint:key('far')},{...T.center(grid,{col:4,row:0}),kind:'Item',label:'Surf item',routeCheckpoint:key('surf')}]};
+const pos=R.manualNavigationPoint(map,{col:0,row:0},T,1000),row=(id,required=false,state='selected')=>({key:key(id),required,state});
+function calc(opts={}){const m=opts.map||map,checks=opts.checks||{};return N.calculate({route,map:m,links:R.mappedObjectives([route],[m],checks),checks,position:pos,access:[],now:2000,...opts},R,T)}
+test('walking detour rather than geometric distance determines nearest',()=>{const q=calc();assert.equal(q.best.id,key('far'));assert.equal(q.best.steps,2);assert.equal(q.rows.find(x=>x.id===key('near')).steps,4)});
+test('completed objective omitted',()=>assert.equal(calc({checks:{[key('far')]:true}}).best.id,key('near')));
+test('missing field move excluded',()=>assert.ok(calc().excluded.some(x=>x.key===key('surf'))));
+test('required stop prioritized over closer optional',()=>assert.equal(calc({run:{rules:{avoid:false}},objectives:{rows:[row('near',true),row('far')]}}).best.id,key('near')));
+test('unselected run objectives excluded',()=>assert.equal(calc({run:{rules:{avoid:false}},objectives:{rows:[row('far',false,'skipped-optional'),row('near')]}}).best.id,key('near')));
+test('unmapped required objective prevents optional recommendation',()=>assert.equal(calc({run:{rules:{avoid:false}},objectives:{rows:[row('missing',true),row('far')]}}).best,null));
+test('unknown terrain cannot be used as shortcut',()=>{let g=T.edit(grid,{col:1,row:1},'unknown');const q=calc({map:{...map,tileGrid:g}});assert.equal(q.rows.find(x=>x.id===key('near')).steps,6)});
+test('stale position rejected',()=>assert.ok(calc({position:{...pos,revision:'old'}}).status.includes('Confirm')));
+test('no reviewed access rejected',()=>assert.ok(calc({access:null}).status.includes('field access')));
+test('unreachable required does not fall back to optional',()=>{const g=T.edit(grid,{col:2,row:0},'blocked');assert.equal(calc({map:{...map,tileGrid:g},run:{rules:{avoid:false}},objectives:{rows:[row('near',true),row('far')]}}).best,null)});
+test('no position cannot infer walking distance',()=>assert.equal(calc({position:null}).rows.length,0));
