@@ -15,6 +15,11 @@ function npcSpriteLink(route,trainer,path,paths,evidence,confirmed){
  if(!route?.id||!trainer?.id||!route.trainers?.some(t=>t.id===trainer.id)||confirmed!==true||typeof evidence!=='string'||!evidence.trim()||evidence.length>300||!npcSpritePaths(paths).includes(path))throw Error('Confirm the observed NPC appearance and an imported sprite path');
  return {routeId:route.id,trainerId:trainer.id,path,evidence:evidence.trim(),verification:'Manually selected appearance only'};
 }
+function speciesIconPreview(speciesId,bySpecies){
+ if(!validId(speciesId)||speciesId<0||!(bySpecies instanceof Map))return {status:'none',count:0,path:null};
+ const candidates=[...new Set((bySpecies.get(speciesId)||[]).filter(p=>typeof p==='string'&&/^sprites\/monstericons\//i.test(p)))].filter(p=>index([p]).get(speciesId)?.includes(p));
+ return {status:candidates.length===1?'candidate':candidates.length?'ambiguous':'none',count:candidates.length,path:candidates.length===1?candidates[0]:null};
+}
 function reviewedSpeciesPath(species,form,variant,links={}){
  if(!validId(species?.id)||!validId(form)||!Array.isArray(species.forms)||!species.forms.some(f=>f?.form_id===form)||!['normal','shiny'].includes(variant))return null;
  const m=links?.[key(species.id,form,variant)];
@@ -68,6 +73,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
