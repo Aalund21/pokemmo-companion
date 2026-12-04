@@ -117,6 +117,21 @@ function animationInput(text,intervalMs){
  if(frames.length<2||frames.length>32||frames.some(x=>!Number.isSafeInteger(x)||x<0||x>=64)||new Set(frames).size<2||!Number.isSafeInteger(intervalMs)||intervalMs<100||intervalMs>1000)throw Error('Choose 2–32 frames (1–64) and a 100–1000 ms duration');
  return {frames,intervalMs,confirmed:true};
 }
+function markerArtwork(map,index,links,items,npcLinks){
+ const marker=map?.markers?.[index];if(!marker?.routeCheckpoint||!Array.isArray(links))return null;
+ const matches=links.filter(x=>x.mapId===map.id&&x.index===index),link=matches[0];
+ if(matches.length!==1||link?.valid!==true||link.key!==marker.routeCheckpoint||link.route?.region!==map.region||!link.entry?.id||link.entry.identityUnknown===true)return null;
+ const r=link.route,e=link.entry;
+ if([map.visualReference?.routeId,map.candidateEvidence?.routeId].some(id=>id!=null&&id!==r.id))return null;
+ if(marker.kind==='Trainer'&&link.key===JSON.stringify([r.id,'trainers',e.id])){
+  const path=reviewedNpcPath(r,e,npcLinks);return path?{path,kind:'trainer'}:null;
+ }
+ if(['Item','Hidden item','NPC'].includes(marker.kind)&&link.key===JSON.stringify([r.id,'items',e.id])&&r.items?.filter(x=>x.id===e.id).length===1){
+  if(marker.kind==='Hidden item'&&e.kind!=='hidden'||marker.kind==='NPC'&&e.kind!=='gift'||marker.kind==='Item'&&e.kind==='hidden')return null;
+  const item=itemMatch(e,items);return item?{path:itemPath(item),kind:'item'}:null;
+ }
+ return null;
+}
 function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId='',starter=''}){
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
@@ -127,6 +142,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
