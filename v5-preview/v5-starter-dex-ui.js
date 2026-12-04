@@ -17,6 +17,41 @@ function acquisitionOverview(x,row,ev){
  const methods=D.acquisitionComparison(row,ev);
  return card('Acquisition comparison · '+esc(x.name),'<p><b>'+esc(completionLabels[row.status])+'</b> · '+esc(row.obtainable===false?'Not marked obtainable in export':row.obtainable===true?'Marked obtainable in export':'Availability unknown')+'</p>'+(methods.length?methods.map(m=>'<div class="vrow"><div><b>'+esc(m.label)+'</b><small>'+esc(m.detail)+'</small></div><small>Review</small></div>').join(''):'<p>No named acquisition evidence in the current local references. Not proof of unavailability.</p>')+'<small>Compare detailed references below. No method is ranked as fastest or cheapest without verified access, costs and conditions. No acquisition method grants OT or challenge credit automatically.</small>');
 }
+function dexTravelTargets(x,row,ev){
+ if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return [];
+ return D.acquisitionTravelTargets(x,row,ev,index(),V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key));
+}
+function dexTravelPanel(x,row,ev){
+ const rows=dexTravelTargets(x,row,ev),u=prefs(),draft=u.travelReview?.speciesId===x.id?u.travelReview:null,context=globalThis.V5FlyNavigation?.reviewContext?.(),queue=Array.isArray(u.acquisitionRevisit)?u.acquisitionRevisit:[],selected=rows.find(q=>q.key===draft?.target&&q.target),page=V5Catalog.page(rows,draft?.page||0,15);
+ let review='';
+ if(selected&&draft?.compare===true){
+  try{const q=D.acquisitionTravelReview(rows,selected.key,context,id=>globalThis.V5FlyNavigation?.reviewTarget?.(id));review='<p><b>'+esc({available:'At least one route available under recorded access',conditional:'Additional access required',unknown:'No reviewed route confirmed','choose-start':'Choose and save starting area in Walking & Fly',interregional:'Regional travel required',unresolved:'Travel reference unresolved'}[q.status]||q.status)+'</b></p>'+q.options.map(o=>'<p>'+esc((o.method==='fly'?'Fly to ':'Walk from ')+(o.start||'Unknown')+' · '+o.status+(o.walkingTransitions==null?'':' · '+o.walkingTransitions+' area transitions'))+'</p>'+o.reasons.map(r=>'<small>'+esc(r)+'</small>').join('')).join('');}
+  catch(err){review='<p>Travel comparison unavailable: '+esc(err.message)+'</p>';}
+ }
+ const list=page.rows.map(t=>'<div class="vrow"><div><b>'+esc(t.region+' · '+t.area)+'</b>'+t.notes.map(n=>'<small>'+esc(n.method+' · '+n.detail)+'</small>'+(n.source?L(n.source,'Source'):'')).join('')+'</div>'+(t.target?'<button type="button" data-dex-travel-select="'+esc(JSON.stringify([x.id,t.key]))+'">Compare access</button><button type="button" data-fly-route-target="'+esc(t.target.id)+'">Plan walking &amp; Fly</button>':'<small>Exact area/floor unresolved</small>')+'</div>').join('');
+ const saved=queue.filter(q=>q.speciesId===x.id);
+ return details('Acquisition travel and revisit planning ('+rows.length+')','<p>Saved starting area is a manual reference, not live position. Travel access never confirms encounter timing, NPC availability or exact tiles.</p>'+btn('go','Set starting area and Fly access','Adventure|Walking & Fly')+(context?.from?'<p>Saved origin: '+esc(context.region+' · '+(V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key).nodes.find(n=>n.id===context.from)?.area||'Unresolved'))+'</p>':'<p>No starting area saved.</p>')+(list||'<p>No exact acquisition areas in local references.</p>')+'<p>Page '+(page.index+1)+' / '+page.pages+'</p><button type="button" data-dex-travel-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button> <button type="button" data-dex-travel-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button>'+(selected?'<h3>'+esc(selected.region+' · '+selected.area)+'</h3>'+review+'<form data-dex-revisit="1">'+field('reason','Return condition or reason','','text','required maxlength="240"')+'<button type="submit">Save return-later reminder</button></form>':'')+'<h3>Saved return-later reminders</h3>'+saved.map(q=>{const t=rows.find(t=>t.key===q.target&&t.target);return '<div class="vrow"><div><b>'+esc(t?t.region+' · '+t.area:'Reference no longer resolved')+'</b><small>'+esc(q.reason)+'</small></div><button type="button" data-dex-revisit-remove="'+esc(JSON.stringify([x.id,q.target]))+'">Remove</button></div>';}).join('')+'<small>Advisory reminders only; do not change story gates, OT or challenge obligations.</small>','dex-travel-'+x.id);
+}
+function activeDexTravel(){
+ const u=prefs(),x=index().get(u.selected);if(!x)return null;
+ const row=completionIndex(index()).rows.get(x.id),ev=evolutionContext(x);return {u,x,rows:dexTravelTargets(x,row,ev)};
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-dex-travel-select],[data-dex-travel-page],[data-dex-revisit-remove]');if(!b||sub!=='Find Pokémon')return;
+ const ctx=activeDexTravel();if(!ctx)return;const {u,x,rows}=ctx;
+ if(b.dataset.dexTravelPage!==undefined){const page=V5Catalog.page(rows,Number(b.dataset.dexTravelPage)||0,15);u.travelReview={...(u.travelReview?.speciesId===x.id?u.travelReview:{}),speciesId:x.id,page:page.index};}
+ else{let v;try{v=JSON.parse(b.dataset.dexTravelSelect??b.dataset.dexRevisitRemove)}catch{return}
+  if(!Array.isArray(v)||v.length!==2||v[0]!==x.id||typeof v[1]!=='string')return;
+  if(b.dataset.dexTravelSelect!==undefined){if(!rows.some(t=>t.key===v[1]&&t.target))return;u.travelReview={speciesId:x.id,target:v[1],compare:true,page:u.travelReview?.speciesId===x.id?u.travelReview.page||0:0};}
+  else u.acquisitionRevisit=D.updateAcquisitionRevisit(u.acquisitionRevisit,{speciesId:x.id,target:v[1]},rows,true);
+ }
+ save();rerender();
+});
+document.addEventListener('submit',e=>{
+ if(!e.target.dataset.dexRevisit||sub!=='Find Pokémon')return;e.preventDefault();const ctx=activeDexTravel();if(!ctx)return;
+ const {u,x,rows}=ctx;if(u.travelReview?.speciesId!==x.id)return;
+ u.acquisitionRevisit=D.updateAcquisitionRevisit(u.acquisitionRevisit,{speciesId:x.id,target:u.travelReview.target,reason:formData(e.target).reason},rows);save();rerender();
+});
 // Exact national-name handoff; clear stale filters without marking any Pokédex entry.
 window.v5OpenRequestedSpecies=function(name){
  if(typeof name!=='string'||!name.trim())return false;
@@ -107,7 +142,7 @@ document.addEventListener('click',e=>{
 function detail(x,completionRow){const p=x.imported,loc=x.locations,ev=evolutionContext(x);
  return card(esc(x.name)+' · #'+x.id,'<p>Generation '+x.generation+' · '+(p?'Imported species details available':'National identity; detailed local record not imported')+'</p><p>'+L(x.sourceURL,'Find this Pokémon in the PokeMMO Wiki')+' · '+L(D.wiki,'National reference source')+'</p>'+
  (p?'<p>'+esc((p.types||[]).join(' / ')||'Types unknown')+' · '+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>':'<p>Stats, abilities, moves, evolution and availability require a sourced reference; absence of local data is not proof of unavailability.</p>')+
- acquisitionOverview(x,completionRow,ev)+tradeAcquisitionPanel(x)+otherAcquisitionPanel(x)+evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
+ acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev)+tradeAcquisitionPanel(x)+otherAcquisitionPanel(x)+evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
  (x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+' '+(l.source?L(l.source,'Area source'):'')+'</p>').join(''):'')+
  (!loc.length&&!x.hints.length?'<p>Local location coverage incomplete. Use the PokeMMO-specific source above rather than original cartridge encounter tables.</p>':'<p>Listed encounters do not establish current availability, access, weather or story eligibility.</p>'));
 }

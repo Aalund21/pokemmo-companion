@@ -108,6 +108,42 @@ function acquisitionComparison(row,evolution){
  if(evolution?.status==='reference-only'&&evolution.roots.some(x=>x.review==='preview-required'))rows.push({method:'breeding',label:'Conditional breeding route',detail:evolution.roots.filter(x=>x.review==='preview-required').map(x=>x.name).join(' / ')+' · verify offspring preview and any evolution steps',status:'review-required'});
  return rows;
 }
+// Area-level acquisition targets retain their distinct source method and earlier-form identity.
+function acquisitionTravelTargets(x,row,ev,index,targets){
+ const result=new Map(),add=(region,area,method,detail,source=null)=>{
+  if(typeof region!=='string'||!region.trim()||typeof area!=='string'||!area.trim())return;
+  const target=targets?.resolve(region,area)||null,key=target?.id||JSON.stringify(['unmatched',region,area]),r=result.get(key)||{key,target,region:target?.region||region,area:target?.area||area,notes:[]};
+  if(!r.notes.some(n=>n.method===method&&n.detail===detail&&n.source===source))r.notes.push({method,detail,source});result.set(key,r);
+ };
+ const encounters=(p,label)=>{for(const l of p.locations||[])add(l.region_name,l.location_name_full||l.location_name,label,[l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):''].filter(Boolean).join(' · ')||'Method unspecified');
+  for(const h of p.hints||[])add(h.region,h.area,label,[h.sector,h.method,h.condition].filter(Boolean).join(' · '),h.source);};
+ encounters(x,'Encounter: '+x.name);
+ for(const e of row.entries||[]){const q=e.record;
+  if(e.method==='fossil'){for(const p of q.pickups)add(p.region,p.area,'Fossil pickup',q.item+' · '+p.location+(p.choiceGroup?' · Alternative choice':'')+' · Revival separate',p.source);for(const s of q.stations)add(s.region,s.area,'Fossil revival',q.item+' · '+s.location+' · Requires fossil and station access',s.source);}
+  else add(q.region,q.area,e.method,e.method==='trade'?(q.input?'Offer '+q.input:'Offer unresolved')+' · '+q.location:q.location,q.source);
+ }
+ const earlier=new Set((ev?.paths||[]).map(p=>p.id));
+ for(const p of index.values())if(p.imported&&earlier.has(p.imported.id))encounters(p,'Earlier form: '+p.name);
+ return [...result.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area));
+}
+// One exact destination per explicit comparison; travel readiness never implies encounter or gift readiness.
+function acquisitionTravelReview(targets,key,context,plan){
+ const t=targets.find(x=>x.key===key&&x.target);if(!t)return {status:'unresolved',options:[]};
+ if(!context?.from||!context.region)return {status:'choose-start',options:[]};
+ if(t.region!==context.region)return {status:'interregional',options:[]};
+ if(typeof plan!=='function')return {status:'unresolved',options:[]};
+ const q=plan(t.target.id);
+ if(!q||!Array.isArray(q.options))return {status:'unresolved',options:[]};
+ return {status:q.status,options:q.options.map(o=>({method:o.method,status:o.status,start:o.start?.area,walkingTransitions:o.walkingTransitions,reasons:(o.reasons||[]).map(r=>r.reason)})),guidance:q.guidance};
+}
+function updateAcquisitionRevisit(rows,entry,targets,remove=false){
+ const clean=Array.isArray(rows)?rows.filter(x=>x&&Number.isInteger(x.speciesId)&&typeof x.target==='string'&&typeof x.reason==='string').slice(0,200):[];
+ if(!Number.isInteger(entry?.speciesId)||typeof entry.target!=='string')return clean;
+ const rest=clean.filter(x=>x.speciesId!==entry.speciesId||x.target!==entry.target);
+ if(remove)return rest;
+ if(!targets.some(x=>x.key===entry.target&&x.target)||typeof entry.reason!=='string'||!entry.reason.trim()||entry.reason.trim().length>240||rest.length>=200)return clean;
+ return [...rest,{speciesId:entry.speciesId,target:entry.target,reason:entry.reason.trim()}];
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit};
 });
