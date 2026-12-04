@@ -18,7 +18,7 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
    out.get(id).push(edge);
   }
  }
- const ctx={...context,strict:true};
+ const ctx={...context,strict:true,fieldAbilities:[...new Set(['Cut','Fly','Surf','Strength','Flash','Rock Smash','Waterfall','Dive','Defog','Whirlpool','Rock Climb',...(context.fieldAbilities||[])])]};
  function routeOptions(from,to){
   if(!nodes.has(from)||!nodes.has(to))throw Error('Choose exact regional area IDs');
   const region=nodes.get(from).region;
