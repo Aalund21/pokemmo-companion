@@ -22,8 +22,8 @@ function access(region,requirement,ctx){
 function edgeRequirements(edge,region,ctx){
  const requirements=edge.requires.map(r=>access(region,r,ctx));
  const overlay=typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates;
- if(edge.storyGate&&overlay)requirements.push(...overlay.requirements(edge,ctx));
  if(edge.requirementsUnknown===true)requirements.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'Review the specific access gate and crossing; no geometry or access assumed.',kind:'unreviewed',guidance:null});
+ if(edge.storyGate&&overlay)requirements.push(...overlay.requirements(edge,ctx));
  return requirements;
 }
 function enumerate({from,to,adj,edgeKey,edgeAccess,startAccess=[],maxSearch=100,maxPaths=8}){
