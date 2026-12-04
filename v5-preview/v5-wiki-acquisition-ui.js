@@ -11,7 +11,7 @@
  const nav=globalThis.V5WikiNavigation;
  const destination=(id,floor)=>nav.destination(V5Routes,id,floor);
  function navButtons(d){if(!d)return '';const id=esc(d.id),floor=esc(d.floor);return '<p><button type="button" data-wiki-nav="'+id+'" data-wiki-floor="'+floor+'">Navigate to this location</button> <button type="button" data-wiki-map="'+id+'" data-wiki-floor="'+floor+'">Open destination map</button></p>';}
- function approach(d){if(!d)return '';return (d.approaches.length?'<p>Region / approach: '+esc(d.region+' · '+d.approaches.map(x=>x.name).join(' / '))+'</p>':'')+(d.fly?'<p>Fly option (conditional): '+esc(d.fly.steps.join(' '))+' '+L(d.fly.source,'Travel reference')+' · Confirm regional Fly access and an unlocked destination in Map atlas.</p>':'');}
+ function approach(d){if(!d)return '';return (d.approaches.length?'<p>Region / approach: '+esc(d.region+' · '+d.approaches.map(x=>x.name).join(' / '))+'</p>':'')+(d.fly?'<p>Fly option (conditional): '+esc(d.fly.steps.join(' '))+' '+L(d.fly.source,'Travel reference')+' · '+esc(d.fly.unlockNote)+' '+L(d.fly.unlockSource,'Fly acquisition reference')+' · Confirm regional Fly access and an unlocked destination in Map atlas.</p>':'');}
  const lines=values=>'<small>'+esc(values.filter(Boolean).join(' · '))+'</small>';
  const title=label=>'<p data-wiki-acquisition-title tabindex="-1" style="font-weight:700">'+esc(label)+'</p>';
  function row(e,showArea){
