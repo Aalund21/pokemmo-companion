@@ -144,6 +144,43 @@ function updateAcquisitionRevisit(rows,entry,targets,remove=false){
  if(!targets.some(x=>x.key===entry.target&&x.target)||typeof entry.reason!=='string'||!entry.reason.trim()||entry.reason.trim().length>240||rest.length>=200)return clean;
  return [...rest,{speciesId:entry.speciesId,target:entry.target,reason:entry.reason.trim()}];
 }
+// Greedy coverage groups, not a shortest-path or guaranteed catch itinerary.
+// Each tracked missing species is assigned to at most one suggested direct encounter stop.
+function regionalCompletionItinerary(index,completion,targets,{region='',origin='',revisits=[]}={}){
+ const groups=new Map(),pending=new Set(),review=new Map(),deferred=new Map(),unmatched=new Map(),alternatives=new Map();
+ const result={region,stops:[],review:[],deferred:[],unmatched:[],alternatives:[],counts:{pending:0,assigned:0,stops:0,review:0,deferred:0,unmatched:0,alternatives:0}};
+ if(typeof region!=='string'||!region.trim()||!targets?.resolve)return result;
+ const deferredKeys=new Set((Array.isArray(revisits)?revisits:[]).filter(q=>q&&typeof q.reason==='string'&&q.reason.trim()).map(q=>JSON.stringify([q.speciesId,q.target])));
+ const put=(map,x,t,notes)=>{const a=map.get(x.id)||{id:x.id,name:x.name,areas:[]};a.areas.push({key:t.key,region:t.region,area:t.area,target:t.target,notes});map.set(x.id,a);};
+ for(const x of index.values()){
+  const row=completion.rows.get(x.id);if(!row||row.status==='ot'||row.obtainable===false)continue;
+  const local=acquisitionTravelTargets(x,row,null,new Map(),targets).filter(t=>norm(t.region)===norm(region));
+  for(const t of local){
+   const encounter=t.notes.filter(n=>n.method==='Encounter: '+x.name&&!/^(gift|trade|purchase|egg|fossil|starter|evolution|breed)(\b|_)/i.test(n.detail));
+   const other=t.notes.filter(n=>!encounter.includes(n));
+   if(other.length)put(alternatives,x,t,other);
+   if(!t.target){put(unmatched,x,t,t.notes);continue;}
+   if(row.status==='unresolved'||row.obtainable!==true){put(review,x,t,t.notes);continue;}
+   if(!encounter.length)continue;
+   pending.add(x.id);
+   if(deferredKeys.has(JSON.stringify([x.id,t.key]))){put(deferred,x,t,encounter);continue;}
+   const group=groups.get(t.key)||{key:t.key,target:t.target,region:t.region,area:t.area,species:new Map()};
+   group.species.set(x.id,{id:x.id,name:x.name,notes:encounter});groups.set(t.key,group);
+  }
+ }
+ const remaining=new Set(pending),selected=new Set(),locationsBySpecies=new Map();
+ for(const g of groups.values())for(const id of g.species.keys())locationsBySpecies.set(id,(locationsBySpecies.get(id)||0)+1);
+ while(remaining.size){
+  const ranked=[...groups.values()].filter(g=>!selected.has(g.key)).map(g=>({g,newSpecies:[...g.species.values()].filter(x=>remaining.has(x.id))})).filter(x=>x.newSpecies.length).sort((a,b)=>b.newSpecies.length-a.newSpecies.length||Number(b.g.key===origin)-Number(a.g.key===origin)||a.g.area.localeCompare(b.g.area)||a.g.key.localeCompare(b.g.key));
+  if(!ranked.length)break;
+  const {g,newSpecies}=ranked[0];selected.add(g.key);for(const x of newSpecies)remaining.delete(x.id);
+  result.stops.push({key:g.key,target:g.target,region:g.region,area:g.area,assigned:newSpecies.map(x=>({...x,otherAreas:(locationsBySpecies.get(x.id)||1)-1})).sort((a,b)=>a.name.localeCompare(b.name)),listed:g.species.size});
+ }
+ const sort=m=>[...m.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ result.review=sort(review);result.deferred=sort(deferred);result.unmatched=sort(unmatched);result.alternatives=sort(alternatives);
+ result.counts={pending:pending.size,assigned:pending.size-remaining.size,stops:result.stops.length,review:review.size,deferred:deferred.size,unmatched:unmatched.size,alternatives:alternatives.size};
+ return result;
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary};
 });
