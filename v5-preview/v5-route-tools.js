@@ -926,7 +926,11 @@ function markerObjectiveVisible(marker,link,mode){
 // Factual display-only move metadata checked against the PokeMMO-specific move index.
 const trainerMoveSource='https://mmobreeder.com/moves';
 // Unlike general search normalization, retain custom boss move markers (+, star, etc.).
-const trainerMoveKey=s=>typeof s==='string'?s.normalize('NFC').trim().toLowerCase().replace(/[\s-]+/g,''):'';
+const trainerMoveKey=s=>{
+ const key=typeof s==='string'?s.normalize('NFC').trim().toLowerCase().replace(/[\s-]+/g,''):'';
+ // Explicit historical spellings only; never strip boss markers or infer Fusion Fire.
+ return key==='faintattack'?'feintattack':key==='hijumpkick'?'highjumpkick':key;
+};
 const trainerMoveFallback=new Map([
  ["Bug","Physical",["Fury Cutter", "U-turn", "X-Scissor"]],
  ["Dark","Physical",["Bite", "Crunch"]],
@@ -987,6 +991,45 @@ const trainerMoveFallback=new Map([
  ["Dragon","Special",["Twister"]],
  ["Steel","Physical",["Gear Grind","Gyro Ball"]],
  ["Steel","Status",["Shift Gear"]],
+ ["Water","Physical",["Aqua Tail","Waterfall"]],
+ ["Water","Special",["Brine","Bubble Beam"]],
+ ["Water","Status",["Withdraw"]],
+ ["Fighting","Special",["Aura Sphere","Focus Blast"]],
+ ["Fighting","Physical",["Brick Break","Low Kick","Low Sweep","Mach Punch","Submission","Wake-Up Slap"]],
+ ["Fighting","Status",["Bulk Up"]],
+ ["Ice","Special",["Aurora Beam","Blizzard"]],
+ ["Ice","Physical",["Avalanche"]],
+ ["Dark","Physical",["Beat Up","Feint Attack","Foul Play","Sucker Punch"]],
+ ["Dark","Special",["Snarl"]],
+ ["Fire","Special",["Blast Burn","Fire Blast","Flamethrower","Lava Plume"]],
+ ["Fire","Physical",["Fire Punch","Flame Wheel","Flare Blitz"]],
+ ["Fire","Status",["Sunny Day","Will-O-Wisp"]],
+ ["Normal","Physical",["Body Slam","Endeavor","Explosion","Extreme Speed","Facade","Head Charge","Headbutt","Mega Punch","Pound","Strength"]],
+ ["Normal","Special",["Echoed Voice"]],
+ ["Normal","Status",["Heal Bell","Lovely Kiss","Stockpile","Whirlwind"]],
+ ["Flying","Physical",["Bounce","Brave Bird","Drill Peck","Fly","Peck","Pluck","Wing Attack"]],
+ ["Flying","Status",["Feather Dance"]],
+ ["Bug","Special",["Bug Buzz"]],
+ ["Bug","Physical",["Megahorn"]],
+ ["Grass","Physical",["Bullet Seed","Leaf Blade","Power Whip","Wood Hammer"]],
+ ["Grass","Special",["Energy Ball","Magical Leaf","Petal Dance","Solar Beam"]],
+ ["Grass","Status",["Stun Spore"]],
+ ["Psychic","Status",["Calm Mind","Kinesis"]],
+ ["Psychic","Special",["Extrasensory"]],
+ ["Dragon","Special",["Draco Meteor","Dragon Breath","Dragon Pulse"]],
+ ["Dragon","Physical",["Dragon Claw"]],
+ ["Dragon","Status",["Dragon Dance"]],
+ ["Ground","Physical",["Drill Run","Earthquake","Magnitude"]],
+ ["Ground","Special",["Earth Power"]],
+ ["Steel","Special",["Flash Cannon"]],
+ ["Steel","Physical",["Iron Head","Iron Tail","Metal Claw","Steel Wing"]],
+ ["Electric","Physical",["Wild Charge"]],
+ ["Electric","Special",["Zap Cannon"]],
+ ["Electric","Status",["Magnet Rise"]],
+ ["Poison","Physical",["Poison Fang","Poison Jab"]],
+ ["Poison","Status",["Poison Gas","Poison Powder"]],
+ ["Rock","Physical",["Stone Edge"]],
+ ["Rock","Status",["Stealth Rock"]],
 ].flatMap(([type,category,names])=>names.map(name=>[trainerMoveKey(name),{name,type,category,source:trainerMoveSource}])));
 const moveColors={Normal:'#d4dbe2',Fire:'#ffad84',Water:'#97c5ff',Electric:'#f8db70',Grass:'#a8e294',Ice:'#acf0f4',Fighting:'#ffa2a2',Poison:'#e1b5f0',Ground:'#e5bc87',Flying:'#c1c8ff',Psychic:'#ffafd5',Bug:'#cbe182',Rock:'#dfce91',Ghost:'#c9b8ef',Dragon:'#c1b2ff',Dark:'#d6c4b6',Steel:'#c2d6e1',Fairy:'#ffbce8'};
 const moveType=value=>Object.keys(moveColors).find(t=>t.toUpperCase()===String(value??'').trim().toUpperCase())||null;
