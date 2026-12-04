@@ -32,14 +32,14 @@ async function inspect(browser,origin,width,height){
    };
    const stale=async()=>{assert.ok((await content.textContent()).includes('Recovery confirmation expired'));assert.ok(!(await content.textContent()).includes(c.result));};
    await simulate();
-   await page.evaluate(()=>{V().drafts.patchReviewV5={...V().drafts.patchReviewV5,currentVersion:'Synthetic changed patch'};save();rerender()});
+   await page.evaluate(tab=>{V().drafts.patchReviewV5={...V().drafts.patchReviewV5,currentVersion:'Synthetic changed patch '+tab};save();rerender()},c.tab);
    await stale();await simulate();
    await page.evaluate(()=>{const original=Date.now;try{const now=original();Date.now=()=>now+301000;rerender()}finally{Date.now=original}});
    await stale();await simulate();
    await page.reload();await page.evaluate(tab=>go('Adventure',tab),c.tab);
    await stale();assert.equal(await page.evaluate(k=>V().drafts[k].sites.length,c.draft),1);
    await simulate();
-   await page.evaluate(()=>{V().drafts.rockRevisitV5.records[0].latestBreakAt=Date.now()-600000;save();rerender()});
+   await page.evaluate(()=>{V().drafts.rockRevisitV5.records[0].latestBreakAt+=1000;save();rerender()});
    await stale();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2));
    console.log(width+' '+c.tab+' freshness regression passed');
