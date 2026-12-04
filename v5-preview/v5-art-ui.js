@@ -30,7 +30,8 @@ function animationControl(host,src,plan,owner,limit=144,staticFrame=null){
   playing={host,timer,stop,owner};
  };
 }
-const release=()=>{if(playing&&(!playing.host.isConnected||state.current!==playing.owner))stopAnimation();for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
+const mapObservers=new Map();
+const release=()=>{for(const [host,observer] of mapObservers)if(!host.isConnected){observer.disconnect();mapObservers.delete(host)}if(playing&&(!playing.host.isConnected||state.current!==playing.owner))stopAnimation();for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
 async function show(el,path,owner=state.current,small=false,allowAnimation=false){
  if(!path||state.current!==owner)return;
  try{
@@ -116,23 +117,28 @@ function mapOverlay(map,links,indices){
  const plan=A.mapArtworkPlan(map,links,v5Data('items')||[],npcLinks(),indices),owner=state.current,id='v5-art-map-'+(++seq);
  queueMicrotask(async()=>{
   const host=document.getElementById(id);if(!host)return;
-  const active=()=>host.isConnected&&state.current===owner;
+  const active=()=>host.isConnected&&state.current===owner,prepared=[];
+  const arrange=()=>{if(!active())return;const placement=A.mapArtworkPlacement(prepared,host.clientWidth,host.clientHeight);
+   const shown=new Set(placement.rows.map(r=>r.index));for(const p of prepared)p.canvas.hidden=!shown.has(p.index);
+   for(const row of placement.rows){const canvas=row.canvas;canvas.style.left=row.left+'px';canvas.style.top=row.top+'px';canvas.style.width=row.width+'px';canvas.style.height=row.height+'px'}
+  };
   for(const row of plan.rows){
    if(!active())break;
    try{
     const layout=layouts()[row.path];
-    // Trainer sheets must have a reviewed individual frame before map display.
     if(row.kind==='trainer'&&layout?.displayFrame==null)continue;
     await withSprite(row.path,(src,pixels)=>{
      if(!active())return;
      const crop=layout?.displayFrame!=null?A.displayFrame(row.path,src.width,src.height,pixels,layout,layout.displayFrame):A.opaqueBounds(pixels,src.width,src.height,{x:0,y:0,w:src.width,h:src.height});
      if(!crop)return;
      const size=A.fitFrame(crop.w,crop.h,32),canvas=document.createElement('canvas');
-     canvas.width=size.width;canvas.height=size.height;canvas.style.cssText='position:absolute;left:'+(row.x*100)+'%;top:'+(row.y*100)+'%;transform:translate(-50%,-100%) translateY(-12px);width:'+size.width+'px;height:'+size.height+'px;max-width:none;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 1px 2px #000)';
-     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);host.append(canvas);
+     canvas.width=size.width;canvas.height=size.height;canvas.hidden=true;canvas.style.cssText='position:absolute;max-width:none;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 1px 2px #000)';
+     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);host.append(canvas);prepared.push({...row,w:crop.w,h:crop.h,canvas});
     });
-   }catch{} // Missing or stale artwork must never obscure the existing pin.
+   }catch{}
   }
+  if(!active())return;arrange();
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(arrange);observer.observe(host);mapObservers.set(host,observer)}
  });
  return {html:'<div id="'+id+'" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>',omitted:plan.omitted};
 }
@@ -208,6 +214,22 @@ function sheetPanel(){
     const b=A.displayFrame(f.path,src.width,src.height,pixels,proposed,Number(select.value)),size=A.fitFrame(b.w,b.h,144),frame=document.createElement('canvas');frame.width=size.width;frame.height=size.height;frame.style.cssText='max-width:100%;height:auto;image-rendering:pixelated';frame.setAttribute('role','img');frame.setAttribute('aria-label','Selected sprite frame');const d=frame.getContext('2d');d.imageSmoothingEnabled=false;d.drawImage(src,b.x,b.y,b.w,b.h,0,0,size.width,size.height);preview.append(frame);
    }
    select.onchange=draw;draw();
+   const directionGroup=document.createElement('details'),directionTitle=document.createElement('summary'),directionFields={},directionPreview=document.createElement('div');
+   directionTitle.textContent='Review optional facing frames';directionGroup.append(directionTitle,document.createTextNode('Choose the actual orientation from the sheet. No direction is inferred from frame order. Leave unknown directions blank.'));
+   for(const direction of ['north','east','south','west']){
+    const label=document.createElement('label'),picker=document.createElement('select');label.textContent=direction+' ';picker.setAttribute('aria-label',direction+' facing frame');
+    const unset=document.createElement('option');unset.value='';unset.textContent='Not reviewed';picker.append(unset);
+    for(const cell of nonempty){const option=document.createElement('option');option.value=String(cell.index);option.textContent='Frame '+(cell.index+1);picker.append(option)}
+    if(saved?.path===f.path&&saved.width===src.width&&saved.height===src.height&&saved.columns===columns&&saved.rows===rows&&nonempty.some(cell=>cell.index===saved.directions?.[direction]))picker.value=String(saved.directions[direction]);
+    label.append(picker);directionGroup.append(label);directionFields[direction]=picker;
+   }
+   directionGroup.append(directionPreview);el.insertBefore(directionGroup,saveButton);
+   const selectedDirections=()=>Object.fromEntries(Object.entries(directionFields).filter(([,picker])=>picker.value!=='').map(([direction,picker])=>[direction,Number(picker.value)]));
+   const renderDirections=()=>{directionPreview.replaceChildren();for(const [direction,index] of Object.entries(A.directionalFrames(f.path,src.width,src.height,pixels,proposed,selectedDirections()))){
+    const crop=A.displayFrame(f.path,src.width,src.height,pixels,proposed,index),size=A.fitFrame(crop.w,crop.h,64),label=document.createElement('div'),frame=document.createElement('canvas');label.textContent=direction+' · frame '+(index+1)+' ';frame.width=size.width;frame.height=size.height;frame.style.cssText='image-rendering:pixelated;vertical-align:middle';const ctx=frame.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);label.append(frame);directionPreview.append(label);
+   }};
+   for(const picker of Object.values(directionFields))picker.onchange=renderDirections;renderDirections();
+
    const animLabel=document.createElement('label'),animInput=document.createElement('input'),durationLabel=document.createElement('label'),duration=document.createElement('input'),animPreview=document.createElement('div'),previewButton=document.createElement('button');
    animLabel.textContent='Optional animation: ordered frame numbers (e.g. 1, 3, 2)';animInput.type='text';animInput.maxLength=160;animInput.placeholder='Leave blank for static artwork';animLabel.append(animInput);
    durationLabel.textContent='Milliseconds per frame';duration.type='number';duration.min='100';duration.max='1000';duration.step='1';duration.value='250';durationLabel.append(duration);
@@ -218,9 +240,9 @@ function sheetPanel(){
    animInput.oninput=duration.oninput=clearPreview;
    previewButton.onclick=()=>{clearPreview();try{const animation=inputAnimation();if(!animation)throw Error('Enter a sequence first');if(select.value==='')throw Error('Choose a static display frame first');animationControl(animPreview,src,A.animationPlan(f.path,src.width,src.height,pixels,proposed,animation),owner)}catch(err){animPreview.textContent=err.message}};
 
-   saveButton.onclick=async()=>{const selected=select.value===''?null:Number(select.value);saveButton.disabled=true;try{const animation=inputAnimation();if(animation&&selected===null)throw Error('Choose a static display frame before saving animation');
-    const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,(fresh,px)=>{if(fresh.width!==src.width||fresh.height!==src.height)throw Error('Image dimensions changed; preview again');const m=A.sheetLayout(f.path,paths,fresh.width,fresh.height,columns,rows,true);if(selected!==null)A.displayFrame(f.path,fresh.width,fresh.height,px,m,selected);if(animation)A.animationPlan(f.path,fresh.width,fresh.height,px,m,animation);return {...m,displayFrame:selected,animation}});
-    if(!el.isConnected||state.current!==owner)return;if(!confirm('Confirm this reviewed grid, display frame and any selected animation sequence?'))return;layouts()[m.path]=m;save();rerender();
+   saveButton.onclick=async()=>{const selected=select.value===''?null:Number(select.value);saveButton.disabled=true;try{const animation=inputAnimation(),directions=selectedDirections();if(animation&&selected===null)throw Error('Choose a static display frame before saving animation');
+    const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,(fresh,px)=>{if(fresh.width!==src.width||fresh.height!==src.height)throw Error('Image dimensions changed; preview again');const m=A.sheetLayout(f.path,paths,fresh.width,fresh.height,columns,rows,true);if(selected!==null)A.displayFrame(f.path,fresh.width,fresh.height,px,m,selected);if(animation)A.animationPlan(f.path,fresh.width,fresh.height,px,m,animation);return {...m,displayFrame:selected,animation,directions:A.directionalFrames(f.path,fresh.width,fresh.height,px,m,directions)}});
+    if(!el.isConnected||state.current!==owner)return;if(!confirm('Confirm this reviewed grid, display frame and any selected animation or facing frames?'))return;layouts()[m.path]=m;save();rerender();
    }catch(err){if(el.isConnected&&state.current===owner)alert(err.message)}finally{saveButton.disabled=false}};
   })}catch(err){if(el.isConnected&&state.current===owner)el.textContent=err.message}
  });
