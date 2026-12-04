@@ -14,4 +14,5 @@ const test=require('node:test'),assert=require('node:assert/strict');
  test("unknown price blocks full cost and payback",()=>{const x=api.costs({...c,lines:[{...c.lines[0],unitCost:null}]});a.equal(x.remainingCash,null);a.equal(x.cashPaybackHours,null)});
  test("unmatched baseline or nonpositive improvement no payback",()=>{a.equal(api.costs({...c,comparable:false}).cashPaybackHours,null);a.equal(api.costs({...c,upgradedNetPerHour:9000}).cashPaybackHours,null)});
  test("no implicit free unknown ownership",()=>{a.equal(api.costs({...c,lines:[{...c.lines[0],state:"unknown",unitCost:0}]}).remainingCash,null)});
+ test("unfinished costs cannot be ignored including deliberate zero values",()=>{a.equal(api.hasPendingCost({label:"",state:"needed",currency:"pokeyen",quantity:"1",unitCost:""}),false);for(const v of [{label:"TM"},{unitCost:"0"},{quantity:"2"},{state:"owned"},{currency:"bp"},{quantity:""}])a.equal(api.hasPendingCost(v),true);});
 })(test,assert,require('../v5-build-planning.js'));
