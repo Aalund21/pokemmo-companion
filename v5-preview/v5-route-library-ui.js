@@ -637,6 +637,9 @@ function npcRewardUsePanel(r,i){
 function npcRouteButton(r,i,target){
  return '<button type="button" data-npc-reward-route="'+esc(JSON.stringify([r.id,i.id,target]))+'">Plan travel</button>';
 }
+function battleRewardPanel(r,i){
+ return A.battleRewardPrerequisites(r,i.id,checks()).map(q=>'<div><b>Battle prerequisites</b><p>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated; not proof of reward eligibility.')+'</p><small>'+esc(q.note)+'</small>'+q.trainers.map(t=>'<div class="vrow"><div><b>'+esc(t.name)+'</b><small>'+esc([t.floor,t.marked?'Marked defeated':'Not marked defeated'].filter(Boolean).join(' · '))+'</small></div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'items',i.id,t.key]))+'">Open trainer</button></div>').join('')+L(q.source,'Source')+'</div>').join('');
+}
 function nonbattleNPCPanel(r){
  const rows=A.npcInteractionCards(r,checks());
  if(!rows.length)return '';
@@ -719,9 +722,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-area-dex],
 
 
 
-function battleRewardPanel(r,i){
- return A.battleRewardPrerequisites(r,i.id,checks()).map(q=>'<div><b>Battle prerequisites</b><p>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated; not proof of reward eligibility.')+'</p><small>'+esc(q.note)+'</small>'+q.trainers.map(t=>'<div class="vrow"><div><b>'+esc(t.name)+'</b><small>'+esc([t.floor,t.marked?'Marked defeated':'Not marked defeated'].filter(Boolean).join(' · '))+'</small></div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'items',i.id,t.key]))+'">Open trainer</button></div>').join('')+L(q.source,'Source')+'</div>').join('');
-}
 function trainerRewardPanel(r,t){
  const rows=A.trainerRewardReferences(r,t.id,checks());if(!rows.length)return '';
  return '<h3>Related battle rewards</h3>'+rows.map(q=>'<div class="vrow"><div><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated. '+q.note)+'</small>'+L(q.source,'Source')+'</div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'trainers',t.id,q.key]))+'">Open reward</button></div>').join('');
