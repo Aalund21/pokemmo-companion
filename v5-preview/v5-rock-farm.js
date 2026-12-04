@@ -75,7 +75,7 @@ function plan({maps,connections=[],records,zoneIds,position,access,includeExpect
  if(!order||!order.order.length)return {...out,status:'No reviewed loop to eligible rocks and back to start'};
  let prev=targets.length;const routeBetween=(from,to)=>T.multiFind(safe,edges,from,to,access,avoidTrainers,avoidEncounters,now);const paths=[];out.legs=order.order.map(i=>{const path=routeBetween(prev===targets.length?origin:targets[prev].point,targets[i].point);paths.push(path);const x={...targets[i],steps:matrix[prev][i],transitions:path.crossings?.length||0};prev=i;return x});const back=routeBetween(targets[prev].point,origin);if(paths.some(p=>p.status!=='Connected')||back.status!=='Connected')return {...out,legs:[],status:'Route changed; review connections again'};
  out.omitted.push(...order.omitted.map(i=>({...targets[i],reason:'No compatible directed loop through this rock'})));
- return {...out,status:'Reviewed Rock Smash loop — check actual rock presence before interacting',steps:order.steps,returnSteps:order.exitSteps,returnTransitions:back.crossings?.length||0,strategy:targets.length<=10?'Exact bounded loop':'Heuristic comparison of directed loops',reviewedAt:now};
+ return {...out,status:'Reviewed Rock Smash loop — check actual rock presence before interacting',steps:order.steps,returnSteps:order.exitSteps,returnTransitions:back.crossings?.length||0,strategy:targets.length<=10?'Exact bounded loop':'Heuristic comparison of directed loops',reviewedAt:now,origin};
 }
 /* Store route inputs, not stale paths or a claim that rocks have respawned. */
 function saveCircuit(maps,input,now=Date.now()){
