@@ -21,6 +21,7 @@ function verify({C,L}){
  check('visit limit disclosed',()=>{const q=compare({input:{...input,maxVisits:1}});assert(q.truncated&&!q.netRank.length&&q.rows.every(x=>x.result.limitReached),'cap')});
  check('shared route queries across policies',()=>{queries=0;const q=compare();assert(queries===q.routeQueries&&queries>0&&queries<=12,'cache')});
  check('no input mutation',()=>{const before=JSON.stringify([input.sites,input.healers,input.pp,itemPolicy,economics]);compare();assert(before===JSON.stringify([input.sites,input.healers,input.pp,itemPolicy,economics]),'mutation')});
+ check('selected simulation and comparison reuse directed walking queries without changing output',()=>{const A=require('../v5-fly-area-adapter.js'),run=e=>[L.simulateRecoveryLoop({...input,engine:e,policy:{mode:'field'}}),compare({input:{...input,engine:e}})];queries=0;const old=run(engine),before=queries;queries=0;const newer=run(A.memoizeWalkingPlanner(engine)),after=queries;assert(JSON.stringify(old)===JSON.stringify(newer),'identical output');assert(after>0&&after<before,'fewer searches '+before+' -> '+after);queries=0;run(A.memoizeWalkingPlanner(engine));assert(queries===after,'fresh wrapper')});
  return count;
 }
 test('recovery strategy comparative economics',()=>verify({C:require('../v5-recovery-compare.js'),L:require('../v5-recovery-loop.js')}));
