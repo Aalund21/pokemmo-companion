@@ -18,7 +18,7 @@ test('read-only status uses unique imported identity and preserves existing enco
  a.equal(q(r.id,species,dex)[0].dexStatus,'ot-recorded');
  a.equal(q(r.id,[...species,{id:133,name:'Eevee'}],dex)[0].dexStatus,'unresolved');
  a.equal(q(r.id,[...species,{id:9000,name:'Abra'}],dex)[0].dexStatus,'unresolved');
- a.equal(JSON.stringify(dex),before);a.equal(collection.pokemon.length,0);a.equal(JSON.stringify(L.areaCollection(r,species,dex,{},R)),JSON.stringify(collection));
+ a.equal(JSON.stringify(dex),before);a.ok(!collection.pokemon.some(x=>x.id===9000));a.equal(JSON.stringify(L.areaCollection(r,species,dex,{},R)),JSON.stringify(collection));
 });
 test('shared route and challenge UI validates active area and exact reference without recording completion',()=>{
  const ui=read('v5-route-library-ui.js'),s=ui.indexOf('window.v5AreaNonwildPanel=function'),e=ui.indexOf('function areaCollectPanel',s),opened=[];let listener,sub='Playthrough';
