@@ -10,4 +10,5 @@ const test=require('node:test'),assert=require('node:assert/strict');
  test("exchange remains visible but cannot become a farming visit",()=>{const r=api.search(rows,{method:"Exchange"})[0];assert.equal(r.status,"exchange-only");assert.throws(()=>api.draft(r,"Pearl"))});
  test("search handles apricorn aliases and draft requires exact target",()=>{const r=api.search(rows,{item:"Green Apricorn"})[0];assert.equal(r.item,"Grn Apricorn");assert.equal(api.draft(r,"Green Apricorn").readyAfter,null);assert.throws(()=>api.draft(r,"Apricorn"))});
  test("search returns detached requirements",()=>{const r=api.search(rows,{method:"Rock Smash"})[0];r.requires.push("bad");assert.equal(api.search(rows,{method:"Rock Smash"})[0].requires.length,1)});
+ test("temporary and mission-only references cannot become repeatable route drafts",()=>{for(const method of ["event","raid","phenomenon","mission reward"]){const r={...rows[0],method};assert.equal(api.canDraft(r),false);assert.throws(()=>api.draft(r,r.item));}assert.equal(api.canDraft({...rows[0],cadence:"Event only"}),false);});
 })(test,assert,require('../v5-drop-catalog.js'));
