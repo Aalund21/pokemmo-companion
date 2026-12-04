@@ -32,3 +32,15 @@ test('missing report rejects invalid coordinate',()=>assert.throws(()=>M.missing
 test('missing report rejects wrong region',()=>assert.throws(()=>M.missingReference(route,{...map,region:'Kanto'},{x:.1,y:.1},'Item','Missing')));
 test('missing report rejects empty or multiline description',()=>{for(const note of ['','line\nline'])assert.throws(()=>M.missingReference(route,map,{x:.1,y:.1},'Item',note))});
 test('missing report rejects unknown feature type',()=>assert.throws(()=>M.missingReference(route,map,{x:.1,y:.1},'invalid','Missing')));
+
+const optional={classification:'optional',wanted:false,state:'skipped-optional'},required={classification:'required',wanted:true,state:'selected'},unknown={classification:'unknown',wanted:false,state:'classification-review'},storyRules={mode:'story'},allRules={mode:'completion'};
+test('hidden item uses question mark even after collection',()=>{assert.equal(M.appearance({kind:'Hidden item',status:'remaining'},optional,storyRules).symbol,'?');assert.equal(M.appearance({kind:'Hidden item',status:'done'},optional,storyRules).symbol,'?')});
+test('required trainer is red and optional trainer yellow',()=>{const m={kind:'Trainer',status:'remaining'};assert.equal(M.appearance(m,required,storyRules).color,'#dc2626');assert.equal(M.appearance(m,optional,storyRules).color,'#a16207')});
+test('optional trainer included by battle-all remains identifiable',()=>{const a=M.appearance({kind:'Trainer',status:'remaining'},{...optional,wanted:true,state:'selected'},allRules);assert.equal(a.color,'#a16207');assert.ok(a.statusLabel.includes('included'))});
+test('required NPC distinguished from optional NPC',()=>{const m={kind:'NPC',status:'remaining'};assert.equal(M.appearance(m,required,storyRules).color,'#1d4ed8');assert.equal(M.appearance(m,optional,storyRules).color,'#64748b')});
+test('optional item changes color according to selected run',()=>{const m={kind:'Item',status:'remaining'};assert.equal(M.appearance(m,optional,storyRules).color,'#64748b');assert.equal(M.appearance(m,{...optional,wanted:true,state:'selected'},allRules).color,'#0f766e')});
+test('selected hidden item purple',()=>assert.equal(M.appearance({kind:'Hidden item',status:'remaining'},{...optional,wanted:true},allRules).color,'#7e22ce'));
+test('unknown requirement never appears optional',()=>{const a=M.appearance({kind:'Trainer',status:'remaining'},unknown,storyRules);assert.equal(a.role,'unknown');assert.equal(a.borderStyle,'dotted')});
+test('completion overrides run colors',()=>{for(const x of [required,optional,unknown])assert.equal(M.appearance({kind:'Trainer',status:'done'},x,storyRules).color,'#15803d')});
+test('blocked required objective preserves role and dashed border',()=>{const a=M.appearance({kind:'Trainer',status:'remaining'},{...required,state:'access-review'},storyRules);assert.equal(a.color,'#dc2626');assert.equal(a.borderStyle,'dashed')});
+test('legend distinguishes active run from general map',()=>{assert.equal(M.runLegend(null).length,4);assert.equal(M.runLegend(storyRules).length,8)});
