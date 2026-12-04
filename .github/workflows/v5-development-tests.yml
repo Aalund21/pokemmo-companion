@@ -1,7 +1,7 @@
 name: v5 development tests
 on:
   push:
-    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation']
+    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation', 'chatgpt/v5-local-npc-art-picker']
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
