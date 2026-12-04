@@ -129,4 +129,5 @@ test('inventory held artwork refuses conflicting IDs and names',()=>{
  a.equal(A.heldArtwork({held_item_id:3,held_item_name:'Berry'},items),null);
  a.equal(A.heldArtwork({held_item_id:99,held_item_name:'Berry'},items),null);
  a.equal(A.heldArtwork({},items),null);
+ a.equal(A.heldArtwork({held_item_id:3,held_item_name:'Other'},[...items,{id:5,name:'Other',icon_id:8}]),null);
 });
