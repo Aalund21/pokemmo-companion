@@ -25,7 +25,7 @@ function position(map,point,tools,T){
  if(!z.current||z.mapId!==map.id)return null;
  return {...T.center(map.tileGrid,z.point),at:z.point.at};
 }
-const symbols=Object.freeze({'Item':'●','Hidden item':'?','Trainer':'▲','NPC':'■'});
+const symbols=Object.freeze({'Item':'●','Hidden item':'chest','Trainer':'▲','NPC':'■'});
 const colors=Object.freeze({remaining:'#dc2626',done:'#15803d',excluded:'#64748b',review:'#b45309'});
 /* Classification is supplied by the challenge engine, never inferred from icon type. */
 function priority(marker,objective=null,rules=null){
@@ -45,7 +45,12 @@ function appearance(marker,objective=null,rules=null){
  const review=objective&&['identity-review','choice-conflict'].includes(objective.state);
  const blocked=objective?.state==='access-review'||objective?.state==='deferred';
  const label=status==='done'?'Completed':status==='excluded'?'Alternative excluded':status==='review'?'Needs review':q.label;
- return {symbol:Object.hasOwn(symbols,marker.kind)?symbols[marker.kind]:'•',color:status==='remaining'?(review?colors.review:q.color):colors[status],borderStyle:status==='done'?'double':status==='excluded'?'dashed':status==='review'||review||q.role==='unknown'?'dotted':blocked?'dashed':'solid',statusLabel:status==='remaining'&&blocked?label+' · access needs review':label,role:q.role};
+ return {symbol:marker.kind==='NPC'&&objective?.classification==='required'?'!':Object.hasOwn(symbols,marker.kind)?symbols[marker.kind]:'•',color:status==='remaining'?(review?colors.review:q.color):colors[status],borderStyle:status==='done'?'double':status==='excluded'?'dashed':status==='review'||review||q.role==='unknown'?'dotted':blocked?'dashed':'solid',statusLabel:status==='remaining'&&blocked?label+' · access needs review':label,role:q.role};
+}
+/* Constant SVG, no game artwork or dynamic markup. */
+function iconMarkup(symbol){
+ if(symbol==='chest')return '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" style="display:block;margin:auto"><path d="M3 8V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2M2 8h16v9H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 11h16M9 10h2v4H9z" fill="currentColor" stroke="currentColor" stroke-width="1.1"/></svg>';
+ return ['●','▲','■','!','•'].includes(symbol)?symbol:'•';
 }
 function runLegend(rules){
  return rules?[['#dc2626','Story-required objective'],['#1d4ed8','Required linked NPC'],['#a16207','Optional story trainer (not necessarily physically avoidable)'],['#0f766e','Optional selected item / NPC'],['#7e22ce','Selected hidden item'],['#64748b','Not selected / excluded'],['#b45309','Requirement unknown / review'],['#15803d','Completed']]:[['#dc2626','Remaining'],['#15803d','Completed'],['#64748b','Alternative excluded'],['#b45309','Needs review']];
@@ -65,6 +70,6 @@ function missingReference(route,map,point,kind,description){
  const g=map.tileGrid,valid=g&&Number.isInteger(g.cols)&&g.cols>0&&Number.isInteger(g.rows)&&g.rows>0;
  return ['PokeMMO Companion — missing map feature','Region: '+route.region,'Area: '+route.name,'Feature type: '+kind,'Map floor: '+(map.floor||'Unspecified'),'Local map position: '+(point.x*100).toFixed(1)+'%, '+(point.y*100).toFixed(1)+'%',...(valid?['Local grid column '+Math.min(g.cols,Math.floor(point.x*g.cols)+1)+', row '+Math.min(g.rows,Math.floor(point.y*g.rows)+1)+' ('+g.cols+' × '+g.rows+' grid)']:[]),'Observed feature: '+note,'Status: Unverified report; no marker or progress changed.'].join('\n');
 }
-return {mapsFor,markers,position,appearance,priority,runLegend,reportReference,missingKinds,missingReference};
+return {mapsFor,markers,position,appearance,priority,iconMarkup,runLegend,reportReference,missingKinds,missingReference};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaMap;
