@@ -18,8 +18,8 @@ function rockTimerRows({records=[],targetIndex,access=[],now=Date.now()}){
   const n=targetIndex.nodes.find(n=>n.id===raw.areaId);
   let r=null,reason=null;
   try{r=rockRecord(raw,targetIndex,now)}catch(e){reason=e.message}
-  const k=JSON.stringify([raw.areaId,raw.rockId,raw.patch,raw.conditions]);
-  if(seen.has(k))reason='Duplicate rock identity and conditions';
+  const k=JSON.stringify([raw.areaId,String(raw.rockId).trim().toLowerCase()]);
+  if(seen.has(k))reason='Duplicate physical rock; retain one current observation context';
   seen.add(k);
   if(!reason&&!access.some(a=>a.region===n.region&&String(a.ability).toLowerCase()==='rock smash'&&a.available===true))reason='Regional Rock Smash field use not confirmed';
   rows.push({sourceId:JSON.stringify(['rock-revisit',raw.id]),kind:'rock-revisit',label:('Rock revisit · '+String(raw.rockId)).slice(0,120),node:n||null,readyAt:r?Math.max(now,r.latestBreakAt+r.upperInclusive):null,deadlineAt:null,reason,notice:'Conditional revisit estimate using the observed upper interval under matching conditions; inspect the exact rock in game. No guaranteed respawn, battle or reward.'});
