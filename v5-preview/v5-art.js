@@ -15,6 +15,17 @@ function npcSpriteLink(route,trainer,path,paths,evidence,confirmed){
  if(!route?.id||!trainer?.id||!route.trainers?.some(t=>t.id===trainer.id)||confirmed!==true||typeof evidence!=='string'||!evidence.trim()||evidence.length>300||!npcSpritePaths(paths).includes(path))throw Error('Confirm the observed NPC appearance and an imported sprite path');
  return {routeId:route.id,trainerId:trainer.id,path,evidence:evidence.trim(),verification:'Manually selected appearance only'};
 }
+function reviewedSpeciesPath(species,form,variant,links={}){
+ if(!validId(species?.id)||!validId(form)||!Array.isArray(species.forms)||!species.forms.some(f=>f?.form_id===form)||!['normal','shiny'].includes(variant))return null;
+ const m=links?.[key(species.id,form,variant)];
+ if(m?.speciesId!==species.id||m.form!==form||m.variant!==variant||m.verification!=='Manually selected'||!(index([m.path]).get(species.id)||[]).includes(m.path))return null;
+ return m.path;
+}
+function reviewedNpcPath(route,trainer,links={}){
+ if(!route?.id||!trainer?.id||!Array.isArray(route.trainers)||route.trainers.filter(t=>t?.id===trainer.id).length!==1)return null;
+ const m=links?.[JSON.stringify([route.id,trainer.id])];
+ return m?.routeId===route.id&&m.trainerId===trainer.id&&m.verification==='Manually selected appearance only'&&typeof m.evidence==='string'&&m.evidence.trim()&&m.evidence.length<=300&&npcSpritePaths([m.path]).length?m.path:null;
+}
 function itemMatch(item,reference){
  if(item?.identityUnknown===true)return null;
  const clean=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),n=clean(item?.name),hits=reference.filter(x=>n&&clean(x.name)===n);
@@ -51,12 +62,12 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
  const push=(x)=>{if(!keys.has(x.path)||q&&!([x.label,x.path].join(' ').toLowerCase().includes(q)))return;const k=JSON.stringify([x.id,x.path]);if(!seen.has(k)){seen.add(k);out.push(x)}};
- if(kind==='npc'){for(const t of route?.trainers||[]){const m=npcLinks[JSON.stringify([route.id,t.id])];if(m?.routeId===route.id&&m.trainerId===t.id&&m.verification==='Manually selected appearance only'&&typeof m.evidence==='string'&&m.evidence.trim()&&m.evidence.length<=300&&npcSpritePaths([m.path]).length)push({id:t.id,label:t.name,path:m.path,evidence:'Reviewed appearance; shared sprite possible'})}}
+ if(kind==='npc'){for(const t of route?.trainers||[]){const m=npcLinks[JSON.stringify([route.id,t.id])];if(reviewedNpcPath(route,t,npcLinks))push({id:t.id,label:t.name,path:m.path,evidence:'Reviewed appearance; shared sprite possible'})}}
  else if(kind==='item'){for(const i of route?.items||[]){const x=itemMatch(i,items);if(x)push({id:x.id,label:x.name,path:itemPath(x),evidence:'Exact item icon ID'})}}
  else {if(kind==='catalog-pokemon'&&!q)throw Error('Enter a species name or sprite filename to search the full catalog');const ids=new Set(kind==='catalog-pokemon'?species.map(x=>x.id):kind==='trainer-pokemon'?trainerSpecies(route,species,trainerId,starter).ids:localPokemon.filter(x=>x.id!==null).map(x=>x.id)),idx=index(paths);for(const p of species.filter(x=>ids.has(x.id))){const candidates=idx.get(p.id)||[],reviewed=new Set();for(const [k,m] of Object.entries(artLinks)){if(m?.speciesId===p.id&&m.verification==='Manually selected'&&k===key(p.id,m.form,m.variant)&&validId(m.form)&&p.forms?.some(f=>f.form_id===m.form)&&['normal','shiny'].includes(m.variant)&&candidates.includes(m.path))reviewed.add(m.path)}for(const path of candidates)push({id:p.id,label:p.name,path,evidence:reviewed.has(path)?'Reviewed form artwork':'Filename species candidate; variant unconfirmed'})}}
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
