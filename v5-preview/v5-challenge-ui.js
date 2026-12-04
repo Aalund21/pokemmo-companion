@@ -78,7 +78,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-
 document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)return;e.preventDefault();try{
  const f=formData(e.target),d=store(),r=route(),run=d.run;
  if(k==='new'){if(run)throw Error('Run already exists');d.run=C.newRun({...f,id:uid()})}
- else if(k==='rules'){d.run=C.updateRules(run,f)}
+ else if(k==='rules'){d.run=C.updateRules(run,f);window.v5CommunityRulesChanged?.()}
  else if(k==='area'){if(!V5Routes.some(r=>r.id===f.area))throw Error('Choose exact area');d.area=f.area}
  else if(k==='party'){if(!run)throw Error('Choose active run');const members=Array.from({length:6},(_,i)=>({speciesId:f['species'+i],variant:f['variant'+i],origin:f['origin'+i],stage:f['stage'+i]})).filter(m=>m.speciesId);d.run=C.reviewParty(run,{...f,members},names)}
  else if(!run||!r)throw Error('Choose active run and area');
