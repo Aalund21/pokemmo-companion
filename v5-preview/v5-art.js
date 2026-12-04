@@ -143,7 +143,7 @@ function heldArtwork(record,items){
  if(record.held_item_id!=null){
   const path=exactItemIcon(record.held_item_id,items);
   if(!path)return null;
-  if(name&&itemPath(itemMatch({name},items))!==path)return null;
+  if(name&&itemMatch({name},items)?.id!==record.held_item_id)return null;
   return path;
  }
  return typeof name==='string'&&name.trim()?itemPath(itemMatch({name},items)):null;
