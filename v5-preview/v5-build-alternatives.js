@@ -2,6 +2,13 @@
  const clean=(v,k)=>{if(typeof v!=="string"||!v.trim()||v.length>160)throw Error("Invalid "+k);return v.trim();};
  const amount=(v,k)=>{if(v===null)return null;if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e12)throw Error("Invalid "+k);return v;};
  const key=v=>clean(v,"identifier").toLowerCase();
+ function pending(kind,v){
+  const filled=x=>x!=null&&String(x).trim()!=="";
+  if(kind==="step")return Boolean(filled(v.label)||filled(v.gate)||filled(v.cash)||filled(v.bp)||filled(v.hours)||(filled(v.access)&&v.access!=="unknown"));
+  if(kind==="option")return Boolean(filled(v.label)||(filled(v.compatibility)&&v.compatibility!=="unknown")||(filled(v.evolution)&&v.evolution!=="unknown"));
+  throw Error("Invalid draft type");
+ }
+ function requireClear(kind,v){if(pending(kind,v))throw Error("Add or clear the unfinished "+(kind==="step"?"acquisition step":"build alternative")+" first.");}
  function compare(input){
   const cash=amount(input.cash,"Pokéyen budget"),bp=amount(input.bp,"BP budget"),hours=amount(input.hours,"preparation time budget");
   if(!Array.isArray(input.options)||!input.options.length||input.options.length>40)throw Error("Enter 1–40 complete build options");
@@ -36,5 +43,5 @@
   const frontier=ready.filter(r=>!ready.some(a=>a!==r&&dominates(a,r))).map(r=>r.id);
   return {results,frontier,scope:"Manual same-target complete build alternatives; non-dominated options minimize remaining Pokéyen, BP and preparation time without converting currencies. Not a performance or route approval."};
  }
- return {compare};
+ return {compare,pending,requireClear};
 });
