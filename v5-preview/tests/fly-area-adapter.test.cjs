@@ -28,6 +28,7 @@ function runAdapterChecks({G,R,F,A,route8,tunnel,route204}){
  check('actual Route 204 unlocked after correct regional access only',()=>{const p=make(sinnoh,{fieldAbilities:['Rock Smash'],status:[rock,{...rock,region:'Sinnoh'}]}).plan({from:s('Jubilife City'),to:s('Floaroma Town')});assert(p.options[0].status==='available','204 unlock')});
  check('partially specified edge remains unknown even after its known prerequisite',()=>{const p=make([area('Unova','A',[e('B',['Story:story4'],{requirementsUnknown:true})])],{checks:{'Unova:story4':true}}).plan({from:u('A'),to:u('B')});assert(p.options[0].status==='unknown','partial')});
  check('no inferred return edge',()=>{const p=make([town]).plan({from:u('Route 9'),to:u('Town')});assert(p.options[0].status==='unknown','reverse absent')});
+ check('manual Rock Smash toggle cannot bypass missing regional rule even without caller field list',()=>{const p=make(hoenn,{unlocked:['Rock Smash']}).plan({from:h('Route 116'),to:h('Verdanturf Town')});assert(p.options[0].status==='locked','strict default')});
  return count;
 }
 test('Fly area adapter checks with canonical and synthetic routes',()=>runAdapterChecks({G:require('../v5-path-graph.js'),R:require('../v5-route-alternatives.js'),F:require('../v5-fly-approach.js'),A:require('../v5-fly-area-adapter.js'),route8:require('../routes/unova-route-8.json'),tunnel:require('../routes/hoenn-rusturf-tunnel.json'),route204:require('../routes/sinnoh-route-204.json')}));
