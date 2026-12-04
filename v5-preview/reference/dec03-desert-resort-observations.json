@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "status": "review-candidate-not-runtime",
+  "region": "Unova",
+  "areaId": "unova:desert-resort",
+  "subarea": "Inner",
+  "season": "Winter",
+  "source": {
+    "type": "manual observation",
+    "date": "2026-12-03",
+    "audit": "DEC03-GAMEPLAY-REVIEW.md",
+    "clip": "B",
+    "timeRange": "04:17–04:25",
+    "rawEvidencePublished": false
+  },
+  "encounters": [
+    {
+      "species": "Trapinch",
+      "minLevel": 22,
+      "maxLevel": 23,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 5,
+        "day": 5,
+        "night": 5
+      },
+      "condition": null
+    },
+    {
+      "species": "Sandile",
+      "minLevel": 20,
+      "maxLevel": 22,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 25,
+        "day": 25,
+        "night": 10
+      },
+      "condition": null
+    },
+    {
+      "species": "Sandshrew",
+      "minLevel": 21,
+      "maxLevel": 22,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 15,
+        "day": 15,
+        "night": 10
+      },
+      "condition": null
+    },
+    {
+      "species": "Dwebble",
+      "minLevel": 21,
+      "maxLevel": 22,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 10,
+        "day": 10,
+        "night": 15
+      },
+      "condition": null
+    },
+    {
+      "species": "Sigilyph",
+      "minLevel": 21,
+      "maxLevel": 22,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 10,
+        "day": 10,
+        "night": 10
+      },
+      "condition": null
+    },
+    {
+      "species": "Maractus",
+      "minLevel": 22,
+      "maxLevel": 23,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 10,
+        "day": 10,
+        "night": 15
+      },
+      "condition": null
+    },
+    {
+      "species": "Darumaka",
+      "minLevel": 20,
+      "maxLevel": 22,
+      "method": "ordinary",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 20,
+        "day": 20,
+        "night": 30
+      },
+      "condition": null
+    },
+    {
+      "species": "Larvitar",
+      "minLevel": 26,
+      "maxLevel": 26,
+      "method": "lure",
+      "gameLabel": "Grass",
+      "rateByTime": null,
+      "condition": "Lure"
+    },
+    {
+      "species": "Dwebble",
+      "minLevel": 18,
+      "maxLevel": 19,
+      "method": "horde",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 2.5,
+        "day": 2.5,
+        "night": 2.5
+      },
+      "condition": null
+    },
+    {
+      "species": "Sigilyph",
+      "minLevel": 18,
+      "maxLevel": 19,
+      "method": "horde",
+      "gameLabel": "Grass",
+      "rateByTime": {
+        "morning": 2.5,
+        "day": 2.5,
+        "night": 2.5
+      },
+      "condition": null
+    },
+    {
+      "species": "Rufflet",
+      "minLevel": 22,
+      "maxLevel": 24,
+      "method": "shadow",
+      "gameLabel": "Shadow",
+      "rateByTime": null,
+      "condition": "Special"
+    },
+    {
+      "species": "Vullaby",
+      "minLevel": 22,
+      "maxLevel": 24,
+      "method": "shadow",
+      "gameLabel": "Shadow",
+      "rateByTime": null,
+      "condition": "Special"
+    },
+    {
+      "species": "Sigilyph",
+      "minLevel": 22,
+      "maxLevel": 24,
+      "method": "shadow",
+      "gameLabel": "Shadow",
+      "rateByTime": null,
+      "condition": "Special"
+    }
+  ],
+  "trainerObservation": {
+    "id": "npc:unova:desert-resort:doctor-jerry",
+    "team": [
+      {
+        "species": "Audino",
+        "level": 29
+      },
+      {
+        "species": "Solosis",
+        "level": 29
+      }
+    ],
+    "observedReward": 1856,
+    "healingDialogueObserved": true,
+    "actualHealingVerified": false,
+    "battleVariant": null
+  },
+  "itemObservation": {
+    "id": "fire-stone",
+    "quantity": 1,
+    "observedAt": "07:25",
+    "tile": null
+  },
+  "limitations": [
+    "Other seasons not reviewed",
+    "Horde size and rate denominator not confirmed",
+    "No lure or shadow encounter probabilities shown",
+    "Trainer progression and rematch variant unknown",
+    "Absolute map tiles not verified"
+  ]
+}

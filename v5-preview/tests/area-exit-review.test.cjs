@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../v5-area-sweep.js');
+const q={imported:true,remaining:[]},obj=(name,state,required=false,wanted=true,extra={})=>({name,state,required,wanted,kind:'trainers',...extra}),run=(rows,gate=[])=>S.exitReview(q,{rows},{rows:gate});
+test('required and optional skipped are distinct',()=>{const z=run([obj('Mandatory','selected',true),obj('Optional','skipped-optional',false,false)]);assert.equal(z.required.length,1);assert.equal(z.skipped.length,1);assert.equal(z.pending,1)});
+test('completion and repeatable do not block exit',()=>assert.equal(run([obj('Done','done',true),obj('Repeat','repeatable')]).clear,true));
+test('unverified classification remains review',()=>assert.equal(run([obj('Unknown','classification-review',false,false)]).review.length,1));
+test('access review does not become intentional skip',()=>{const z=run([obj('Required','access-review',true)]);assert.equal(z.review.length,1);assert.equal(z.review[0].required,true)});
+test('fossil alternatives counted once',()=>{const z=run([obj('Cover','choice-review',true,true,{choiceGroup:'f'}),obj('Plume','choice-review',true,true,{choiceGroup:'f'})]);assert.equal(z.pending,1);assert.ok(z.review[0].name.includes(' OR '))});
+test('completed alternative clears group',()=>assert.equal(run([obj('Cover','done',true,true,{choiceGroup:'f'}),obj('Plume','alternative-excluded',true,true,{choiceGroup:'f'})]).clear,true));
+test('conflict not hidden by completed alternative',()=>assert.equal(run([obj('Cover','done',true,true,{choiceGroup:'f'}),obj('Plume','choice-conflict',true,true,{choiceGroup:'f'})]).pending,1));
+test('catch gate reflects qualifying catch rather than global checklist',()=>assert.equal(run([],[{key:'species:1',name:'Species',state:'missing'}]).encounters.length,1));
+test('coverage review remains visible',()=>{const z=run([],[{key:'coverage',name:'Coverage',state:'review'}]);assert.equal(z.coverageUnknown,true);assert.equal(z.clear,false)});
+test('deferred and exceptions remain distinct from completed',()=>{const z=run([obj('Later','deferred')],[{key:'species:2',name:'Exception',state:'exception'}]);assert.equal(z.deferred.length,1);assert.equal(z.exceptions.length,1);assert.equal(z.pending,0)});
+test('general area review keeps deferrals',()=>{const z=S.exitReview({imported:true,remaining:[{name:'Later',kind:'item',status:'ready',deferred:'HM needed'},{name:'Uncollected',kind:'item',status:'ready'}]});assert.equal(z.deferred.length,1);assert.equal(z.selected.length,1)});
+test('no imported encounter reference cannot certify general completion',()=>assert.equal(S.exitReview({imported:false,remaining:[]}).clear,false));
