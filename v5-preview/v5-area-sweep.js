@@ -31,6 +31,47 @@ function defer(queue,prior,id,reason){
  const text=String(reason??'').trim();if(!text||text.length>200)throw Error('Enter a revisit reason (1–200 characters)');
  next[id]=text;return next;
 }
-return {build,defer};
+/* Advisory exit review uses the same challenge classifications and catch gates.
+   Opening a reference is not an in-game departure. */
+function exitReview(queue,objectives=null,gate=null){
+ const result={required:[],selected:[],review:[],deferred:[],skipped:[],exceptions:[],encounters:[],coverageUnknown:!queue.imported,activeRun:!!objectives};
+ if(!objectives){
+  for(const x of queue.remaining)(x.deferred?result.deferred:x.status==='review'||x.status==='blocked'?result.review:result.selected).push({name:x.name,detail:x.deferred||x.reason,kind:x.kind});
+ }else{
+  const groups=new Map(),single=[];
+  for(const x of objectives.rows){
+   if(x.choiceGroup){const a=groups.get(x.choiceGroup)||[];a.push(x);groups.set(x.choiceGroup,a)}else single.push(x);
+  }
+  for(const a of groups.values()){
+   const conflict=a.some(x=>x.state==='choice-conflict');
+   if(!conflict&&a.some(x=>x.state==='done'))continue;
+   const wanted=a.filter(x=>x.wanted),eligible=a.filter(x=>!['alternative-excluded','choice-pending'].includes(x.state));
+   const list=wanted.length?wanted:eligible,selected=list.find(x=>x.state==='selected');
+   single.push({...selected||list[0]||a[0],name:eligible.map(x=>x.name).join(' OR ')||a.map(x=>x.name).join(' OR '),required:a.some(x=>x.required),wanted:wanted.length>0,state:conflict?'choice-conflict':selected?'selected':list.length&&list.every(x=>x.state==='deferred')?'deferred':list.length&&list.every(x=>x.state==='skipped-optional')?'skipped-optional':'choice-review'});
+  }
+  for(const x of single){
+   if(['done','repeatable','alternative-excluded','choice-pending'].includes(x.state))continue;
+   const row={name:x.name,kind:x.kind,detail:x.state,required:x.required===true};
+   if(x.state==='skipped-optional')result.skipped.push(row);
+   else if(x.state==='deferred')result.deferred.push(row);
+   else if(x.state!=='selected')result.review.push(row);
+   else if(x.required)result.required.push(row);
+   else result.selected.push(row);
+  }
+  for(const x of gate?.rows||[]){
+   if(x.state==='done')continue;
+   const row={name:x.name,kind:'encounter',detail:x.detail||x.state};
+   if(x.state==='deferred')result.deferred.push(row);
+   else if(x.state==='exception')result.exceptions.push(row);
+   else if(x.key==='coverage')result.review.push(row);
+   else result.encounters.push(row);
+  }
+  result.coverageUnknown=!!gate?.rows?.some(x=>x.key==='coverage'&&x.state!=='done');
+ }
+ result.pending=result.required.length+result.selected.length+result.review.length+result.encounters.length;
+ result.clear=result.pending===0&&!result.coverageUnknown;
+ return result;
+}
+return {build,defer,exitReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaSweep;
