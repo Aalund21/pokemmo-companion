@@ -1,0 +1,32 @@
+'use strict';
+const test=require('node:test'),fs=require('node:fs'),path=require('node:path');
+function verify({G,T,S,R,routes,uiSource,indexSource}){
+ let count=0;const assert=(v,m)=>{if(!v)throw Error(m)},check=(m,fn)=>{fn();count++},now=1800000000000,m=60000,idx=T.makeTargetIndex(routes,G.key),areaId=G.key('Hoenn','Route 111');
+ const raw={id:'rock-1',areaId,rockId:'North rock · ground floor',patch:'test patch',conditions:'Same room and channel',brokenAt:now-40*m,absentAt:now-34*m,readyAt:now-30*m,latestBreakAt:now-5*m,sameConditions:true};
+ const access=[{region:'Hoenn',ability:'Rock Smash',available:true}],rows=(records=[raw],a=access)=>R.rockTimerRows({records,targetIndex:idx,access:a,now});
+ check('observed bounds calculated',()=>{const r=R.rockRecord(raw,idx,now);assert(r.lowerExclusive===6*m&&r.upperInclusive===10*m,'bounds')});
+ check('absolute latest break determines revisit',()=>assert(rows()[0].readyAt===now+5*m&&!rows()[0].reason,'revisit'));
+ check('regional access required',()=>assert(rows([raw],[])[0].reason.includes('field use'),'gate'));
+ check('wrong regional access rejected',()=>assert(rows([raw],[{...access[0],region:'Kanto'}])[0].reason,'region'));
+ check('unknown area rejected',()=>assert(rows([{...raw,areaId:'missing'}])[0].reason,'area'));
+ check('future actual break rejected',()=>assert(rows([{...raw,latestBreakAt:now+m}])[0].reason,'future'));
+ check('mismatched conditions rejected',()=>assert(rows([{...raw,sameConditions:false}])[0].reason,'conditions'));
+ check('duplicate physical rock across contexts blocked',()=>assert(rows([raw,{...raw,id:'other',patch:'new',rockId:raw.rockId.toUpperCase()}])[1].reason.includes('Duplicate'),'duplicate'));
+ check('distinct rocks remain separate',()=>assert(rows([raw,{...raw,id:'other',rockId:'South rock'}]).every(x=>!x.reason),'distinct'));
+ check('invalid chronology rejected',()=>assert(rows([{...raw,readyAt:raw.absentAt}])[0].reason,'chronology'));
+ check('timer source converted from absolute time',()=>{const s=rows()[0],task={id:'a',areaId,sourceId:s.sourceId,duration:2};const q=S.resolveTimerActivities([task],[s],now);assert(q.available[0].ready===5&&q.available[0].deadline===null,'source')});
+ check('new actual break invalidates old estimated readiness',()=>{const s=rows()[0],q=S.resolveTimerActivities([{id:'a',areaId,sourceId:s.sourceId}],rows([{...raw,latestBreakAt:now}]),now);assert(q.available[0].ready===10,'refresh')});
+ check('no guaranteed restoration once estimate elapsed',()=>{const r=R.rockTimerRows({records:[raw],targetIndex:idx,access,now:now+20*m})[0];assert(r.readyAt===now+20*m&&r.notice.includes('No guaranteed respawn'),'estimate')});
+ check('loader order',()=>assert(indexSource.indexOf('src="v5-rock-revisit.js"')<indexSource.indexOf('src="v5-timed-trip-ui.js"')&&indexSource.indexOf('src="v5-rock-revisit-ui.js"')>indexSource.indexOf('src="v5-timed-trip-ui.js"'),'loader'));
+ const profiles=[{drafts:{},checks:{}},{drafts:{},checks:{}}];let active=0,events={},alerts=[],seq=0;
+ const V=()=>profiles[active],renderers={},moduleTabs={Adventure:[]},document={addEventListener:(k,f)=>(events[k]??=[]).push(f)},regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'];
+ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),card=(t,b)=>'<h2>'+t+'</h2>'+b,select=(n,l,opts)=>'<select name="'+n+'">'+opts.map(o=>'<option>'+esc(Array.isArray(o)?o[1]:o)+'</option>').join('')+'</select>',field=(n,l,v)=>'<input name="'+n+'" value="'+esc(v)+'">',grid=x=>x,btn=(a,l)=>'<button>'+l+'</button>';
+ const deps={V5RockRevisit:R,V5FlyTargets:T,V5Routes:routes,V5PathGraph:G,V5TilePath:{regionalAccess:r=>({status:r})},V,p:V,renderers,moduleTabs,document,regions,esc,card,section:card,select,field,grid,btn,timeText:x=>String(x),uid:()=>String(++seq),save:()=>{},rerender:()=>{},alert:x=>alerts.push(x),formData:f=>f.values};
+ new Function(...Object.keys(deps),uiSource)(...Object.values(deps));
+ const submit=(k,values)=>{for(const fn of events.submit)fn({target:{dataset:{rockRevisit:k},values},preventDefault(){}})},panel=()=>renderers['Rock revisit timers'](),stamp=x=>new Date(x).toISOString(),actual=Date.now();
+ check('UI registers and stores confirmed observation',()=>{submit('region',{region:'Hoenn'});submit('add',{...raw,brokenAt:stamp(actual-40*m),absentAt:stamp(actual-34*m),readyAt:stamp(actual-30*m),latestBreakAt:stamp(actual-5*m)});assert(moduleTabs.Adventure.includes('Rock revisit timers')&&V().drafts.rockRevisitV5.records.length===1&&panel().includes('Regional Rock Smash field use not confirmed'),'UI save')});
+ check('manual actual break updates record',()=>{const id=V().drafts.rockRevisitV5.records[0].id;submit('break',{id,latestBreakAt:stamp(actual),sameConditions:true});assert(V().drafts.rockRevisitV5.records[0].latestBreakAt===actual,'update')});
+ check('character isolation',()=>{active=1;assert(!panel().includes('North rock'),'other');active=0;assert(panel().includes('North rock'),'original')});
+ return count;
+}
+test('rock revisit records and timed activity handoffs',()=>{const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');verify({routes:new Function(read('v5-route-data.js')+'\nreturn V5Routes')(),G:require('../v5-path-graph.js'),T:require('../v5-fly-target-links.js'),S:require('../v5-timer-sources.js'),R:require('../v5-rock-revisit.js'),uiSource:read('v5-rock-revisit-ui.js'),indexSource:read('index.html')})});
