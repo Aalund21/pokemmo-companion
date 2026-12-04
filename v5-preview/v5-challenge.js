@@ -126,6 +126,16 @@ function reviewMethod(run,route,collection,input,now=Date.now()){
  if(prev&&prev.at>at)throw Error('Review is older than the saved method observation');
  return {...run,methods:[...old.filter(x=>x.key!==key),{key,routeId:route.id,speciesId:id,rowKey:input.rowKey,status:input.status,shiny:input.shiny,at,evidence:input.evidence.trim(),confirmed:true}]};
 }
+// Only match explicit floor tokens (e.g. Tower (2F) or Cave B1F).
+// A typed zone alone cannot override a contradictory map area/floor.
+function huntMapMatches(route,row,map){
+ if(typeof row.location!=="string")return false;
+ const refs=[map.candidateEvidence?.routeId,map.visualReference?.routeId];
+ if(refs.some(x=>x!==undefined&&x!==null&&x!==route.id))return false;
+ const suffix=/(?:^|[\s(])((?:B)?[1-9][0-9]*F)\)?$/i.exec(row.location.trim())?.[1];
+ const mapFloor=typeof map.floor==='string'?map.floor.trim().toUpperCase():'';
+ return !suffix||suffix.toUpperCase()===mapFloor;
+}
 function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
  const missing=new Set(gate.rows.filter(x=>['missing','review'].includes(x.state)).map(x=>x.key)),shiny=missing.has('shiny'),wanted=collection.pokemon.filter(p=>Number.isInteger(p.id)&&p.obtainable===true&&(missing.has('species:'+p.id)||shiny)),targets=[],unmapped=[];
  for(const p of wanted){
@@ -133,7 +143,7 @@ function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
   for(const row of p.rows){
    const review=(run.methods||[]).filter(x=>x.routeId===route.id&&x.speciesId===p.id&&x.rowKey===rowKey(row)&&x.confirmed===true&&x.status==='available'&&x.at>=run.startedAt&&x.at<=now);
    if(review.length!==1||!missing.has('species:'+p.id)&&review[0].shiny!=='available'||!row.location||!row.method)continue;
-   for(const m of maps){if(m.region!==route.region||!m.tileGrid)continue;
+   for(const m of maps){if(m.region!==route.region||!m.tileGrid||!huntMapMatches(route,row,m))continue;
     for(let i=0;i<(m.encounterZones||[]).length;i++){
      const z=A.zoneDexProgress(m,i,idx,{});if(!z||z.area!==row.location||z.method!==row.method||!z.species.some(x=>x.id===p.id&&x.obtainable===true))continue;
      const id=JSON.stringify(['hunt',m.id,i,p.id,rowKey(row)]);
@@ -142,7 +152,7 @@ function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
     }
    }
   }
-  if(!found)unmapped.push({id:p.id,name:p.name,status:'No matching reviewed available encounter method and mapped access zone'});
+  if(!found)unmapped.push({id:p.id,name:p.name,status:'No matching reviewed encounter method and mapped access zone for this area/floor'});
  }
  return {targets,unmapped};
 }
