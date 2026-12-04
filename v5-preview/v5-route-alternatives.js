@@ -19,6 +19,13 @@ function access(region,requirement,ctx){
  const guidance=reference?{location:reference.location||'Unknown',badge:reference.badgeName||'',status:reference.status,note:reference.note||''}:null;
  return {region,requirement:r,available,reason,kind:field?'field':'access',guidance};
 }
+function edgeRequirements(edge,region,ctx){
+ const requirements=edge.requires.map(r=>access(region,r,ctx));
+ const overlay=typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates;
+ if(edge.storyGate&&overlay)requirements.push(...overlay.requirements(edge,ctx));
+ if(edge.requirementsUnknown===true)requirements.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'Review the specific access gate and crossing; no geometry or access assumed.',kind:'unreviewed',guidance:null});
+ return requirements;
+}
 function enumerate({from,to,adj,edgeKey,edgeAccess,startAccess=[],maxSearch=100,maxPaths=8}){
  if(!Number.isInteger(maxSearch)||maxSearch<2||maxSearch>200||!Number.isInteger(maxPaths)||maxPaths<1||maxPaths>12)throw Error('Invalid route search limits');
  const options=new Map(),attempts=new Set(),queue=[];let searches=0;
@@ -55,7 +62,7 @@ function enumerate({from,to,adj,edgeKey,edgeAccess,startAccess=[],maxSearch=100,
 function areas(g,from,to,ctx,includeManual=true){
  const nodes=new Map(g.nodes.map(n=>[n.id,n]));if(!nodes.has(from)||!nodes.has(to))throw Error('Choose known areas');
  const adj=new Map();for(const [i,e] of g.edges.entries()){if(!includeManual&&e.authority==='manual')continue;const x={...e,edgeId:String(i)};if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(x)}
- return enumerate({from,to,adj:n=>adj.get(n)||[],edgeKey:e=>e.edgeId,edgeAccess:e=>{const region=nodes.get(e.from).region,requirements=e.requires.map(r=>access(region,r,ctx));if(e.requirementsUnknown===true)requirements.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'The route source does not establish the access gate. Review this connection or record a separate confirmed link.',kind:'unreviewed',guidance:null});return requirements;},maxSearch:100,maxPaths:6});
+ return enumerate({from,to,adj:n=>adj.get(n)||[],edgeKey:e=>e.edgeId,edgeAccess:e=>{return edgeRequirements(e,nodes.get(e.from).region,ctx);},maxSearch:100,maxPaths:6});
 }
 // Cover each recorded arrival and departure edge independently. A shortest
 // global search can omit an entire corridor. Never invent a reverse edge.
@@ -64,7 +71,7 @@ function directionalAreas(g,from,to,ctx,includeManual=true){
  if(!nodes.has(to)||from&&!nodes.has(from))throw Error('Choose known areas');
  const edges=g.edges.filter(e=>includeManual||e.authority!=='manual'),out=new Map(),incoming=new Map(),cache=new Map();
  for(const e of edges){if(!out.has(e.from))out.set(e.from,[]);out.get(e.from).push(e);if(!incoming.has(e.to))incoming.set(e.to,[]);incoming.get(e.to).push(e);}
- function req(e){if(!cache.has(e)){const region=nodes.get(e.from).region,rows=e.requires.map(r=>access(region,r,ctx));if(e.requirementsUnknown===true)rows.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'Review the specific access gate; no crossing assumed.',kind:'unreviewed',guidance:null});cache.set(e,rows);}return cache.get(e);}
+ function req(e){if(!cache.has(e)){cache.set(e,edgeRequirements(e,nodes.get(e.from).region,ctx));}return cache.get(e);}
  function allowed(e,mode){return mode===2||mode===1&&!e.requirementsUnknown||mode===0&&req(e).every(r=>r.available);}
  function search(start,end,mode,avoid){
   if(start===avoid||end===avoid)return null;
@@ -99,7 +106,7 @@ function directionalAreas(g,from,to,ctx,includeManual=true){
   const region=start.region,reverse=new Map(),cache=new Map(),strict={...ctx,strict:true};
   const isFly=e=>e.requires.some(r=>norm(r)==='fly')||/\bfly\b/i.test(e.direction||'');
   for(const e of g.edges){if(!includeManual&&e.authority==='manual'||nodes.get(e.from)?.region!==region||nodes.get(e.to)?.region!==region||isFly(e))continue;
-   const req=e.requires.map(r=>access(region,r,strict));if(e.requirementsUnknown===true)req.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'Review this specific crossing.',kind:'unreviewed',guidance:null});
+   const req=edgeRequirements(e,region,strict);
    cache.set(e,req);if(!reverse.has(e.to))reverse.set(e.to,[]);reverse.get(e.to).push(e);
   }
   function search(mode){const q=[to],next=new Map([[to,null]]);for(let i=0;i<q.length;i++)for(const e of reverse.get(q[i])||[]){if(next.has(e.from)||mode===0&&cache.get(e).some(r=>!r.available)||mode===1&&e.requirementsUnknown===true)continue;next.set(e.from,e);q.push(e.from);}return next;}
@@ -157,5 +164,5 @@ function crossMaps(maps,links,from,to,T,ctx,settings={},now=Date.now()){
  const allRows=[...options.values()].sort((a,b)=>a.steps.length-b.steps.length||a.missing.length-b.missing.length),available=allRows.filter(x=>x.available).slice(0,4),locked=allRows.filter(x=>!x.available).slice(0,4);
  return {available,locked,searches:attempts.size,bounded:true,status:available.length?'Available under recorded access':locked.length?'All discovered routes require additional access':'No confirmed route found — coverage may be incomplete'};
 }
-const api={access,enumerate,areas,directionalAreas,flyOptions,tiles,crossMaps};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RouteAlternatives=api;
+const api={access,edgeRequirements,enumerate,areas,directionalAreas,flyOptions,tiles,crossMaps};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RouteAlternatives=api;
 })(globalThis);
