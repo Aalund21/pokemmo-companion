@@ -201,3 +201,10 @@ test('frame similarity distinguishes different frames in one file and excludes e
  a.deepEqual(A.similarFrames(seed,rows).map(x=>[x.path,x.frameIndex]),[['a',1],['a',2],['b',null]]);
  a.throws(()=>A.similarFrames(seed,Array(201).fill(seed)));
 });
+
+test('preindexed candidate paging matches archive lookup and rejects ambiguous form review',()=>{
+ const a=require('node:assert/strict'),paths=['sprites/monstericons/42.png','sprites/battlesprites/42-front.png','sprites/monstericons/420.png'],idx=A.index(paths),p={id:42,forms:[{form_id:0}]};
+ a.deepEqual(A.indexedCandidatePage(idx,42,{kind:'icon'}),A.candidatePage(paths,42,{kind:'icon'}));
+ const link=A.mapping(p,0,'normal',paths[0],paths),duplicate={...p,forms:[{form_id:0},{form_id:0}]};
+ a.throws(()=>A.mapping(duplicate,0,'normal',paths[0],paths));a.equal(A.reviewedSpeciesPath(duplicate,0,'normal',{[A.key(42,0,'normal')]:link}),null);
+});
