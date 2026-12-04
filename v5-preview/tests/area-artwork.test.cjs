@@ -39,3 +39,12 @@ test('map item artwork preserves exact imported item identity and hidden marker 
  assert.equal(A.markerArtwork({...m,markers:[{...m.markers[0],kind:'Item'}]},0,[link],[item],{}),null);
  assert.equal(A.markerArtwork(m,0,[{...link,entry:{...e,identityUnknown:true}}],[item],{}),null);
 });
+
+test('map artwork plan honors visible markers, normalized positions, overlap and bounded load',()=>{
+ const e={id:'h',name:'Potion',kind:'hidden'},r={id:'r',region:'Kanto',items:[e]},key=JSON.stringify(['r','items','h']),p={kind:'Hidden item',routeCheckpoint:key,x:.5,y:.3},m={id:'map',region:'Kanto',markers:[p,{...p},{...p,x:.9},{...p,x:2}]},items=[{id:9,name:'Potion',icon_id:12}],links=m.markers.map((_,index)=>({mapId:'map',index,key,valid:true,route:r,entry:e}));
+ const plan=A.mapArtworkPlan(m,links,items,{},[0,1,2,3,2],1);
+ assert.deepEqual(plan.rows,[{index:0,x:.5,y:.3,path:'sprites/itemicons/12.png',kind:'item'}]);assert.equal(plan.omitted,2);
+ assert.equal(A.mapArtworkPlan(m,links,items,{},[2]).rows[0].index,2);
+ assert.equal(A.mapArtworkPlan(m,links,items,{},[0],41).rows.length,0);
+ assert.equal(A.mapArtworkPlan(m,links.map(x=>({...x,valid:false})),items,{},[0]).rows.length,0);
+});
