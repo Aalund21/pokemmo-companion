@@ -208,3 +208,11 @@ test('preindexed candidate paging matches archive lookup and rejects ambiguous f
  const link=A.mapping(p,0,'normal',paths[0],paths),duplicate={...p,forms:[{form_id:0},{form_id:0}]};
  a.throws(()=>A.mapping(duplicate,0,'normal',paths[0],paths));a.equal(A.reviewedSpeciesPath(duplicate,0,'normal',{[A.key(42,0,'normal')]:link}),null);
 });
+
+test('roster artwork distinguishes unknown appearance references and never substitutes secret shiny artwork',()=>{
+ const a=require('node:assert/strict'),species={id:42,forms:[{form_id:0}]},normal='sprites/monstericons/42.png',shiny='sprites/monstericons/42-s.png',paths=[normal,shiny],links={[A.key(42,0,'normal')]:A.mapping(species,0,'normal',normal,paths),[A.key(42,0,'shiny')]:A.mapping(species,0,'shiny',shiny,paths)};
+ a.deepEqual(A.rosterArtwork(species,{},links),{path:normal,status:'reference'});
+ a.deepEqual(A.rosterArtwork(species,{shiny:true},links),{path:shiny,status:'reviewed'});
+ a.deepEqual(A.rosterArtwork(species,{secret_shiny:true,shiny:true},links),{path:null,status:'secret'});
+ a.equal(A.rosterArtwork({...species,forms:[{form_id:0},{form_id:1}]},{},links).status,'unknown-form');
+});
