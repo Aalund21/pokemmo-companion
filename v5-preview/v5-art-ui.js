@@ -91,6 +91,7 @@ const npcKey=(r,t)=>JSON.stringify([r.id,t.id]);
 function compact(path){return path?target(path,true):''}
 function areaItem(item){const x=A.itemMatch(item,v5Data('items')||[]);return x?compact(A.itemPath(x)):''}
 function areaSpecies(id){const x=(v5Data('species')||[]).find(p=>p.id===id);if(!x)return '';const f=x.forms?.length===1?x.forms[0].form_id:null;const path=A.reviewedSpeciesPath(x,f,'normal',links());return path?compact(path):candidateIcon(x.id,true)}
+function mapMarkerArtwork(map,index,links){const match=A.markerArtwork(map,index,links,v5Data('items')||[],npcLinks());return match?compact(match.path):''}
 function linkedNpc(r,t){return compact(A.reviewedNpcPath(r,t,npcLinks()))}
 function openNpcPicker(button){
  const form=button.closest('form'),panel=form?.querySelector('[data-npc-art-picker]'),owner=state.current;
@@ -183,5 +184,5 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,linkedNpc,recordingCandidates,recordingSprite,recordingFrames};
+return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,linkedNpc,mapMarkerArtwork,recordingCandidates,recordingSprite,recordingFrames};
 })();
