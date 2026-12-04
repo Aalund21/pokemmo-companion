@@ -108,15 +108,42 @@ function acquisitionComparison(row,evolution){
  if(evolution?.status==='reference-only'&&evolution.roots.some(x=>x.review==='preview-required'))rows.push({method:'breeding',label:'Conditional breeding route',detail:evolution.roots.filter(x=>x.review==='preview-required').map(x=>x.name).join(' / ')+' · verify offspring preview and any evolution steps',status:'review-required'});
  return rows;
 }
+// Keep exact imported condition fields; do not derive the in-game clock from wall time.
+const conditionPresent=v=>v!==null&&v!==undefined&&v!==false&&v!==0&&!(typeof v==='string'&&['','false','none','unknown','not specified','no','0'].includes(v.trim().toLowerCase()));
+function encounterConditionRecord(l,hint=false){
+ return {method:typeof l.type==='string'?l.type:typeof l.method==='string'?l.method:null,season:l.season??null,
+  rarity:{morning:l.rarity_morning??null,day:l.rarity_day??null,night:l.rarity_night??null},
+  conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
+  hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],hint};
+}
+function encounterWindow(record,context={}){
+ const reasons=[],mismatch=[],review=[],season=String(context.season??'').trim().toLowerCase(),time=String(context.time??'').trim().toLowerCase(),validSeasons=['spring','summer','autumn','winter'],times=['morning','day','night'];
+ const seasonKey=v=>String(v??'').trim().toLowerCase().replace(/^fall$/,'autumn');
+ const label=v=>typeof v==='string'?v:JSON.stringify(v);
+ if(!record)return {status:'review',reasons:['Exact condition record unavailable']};
+ const s=seasonKey(record.season);
+ if(validSeasons.includes(s)){if(!validSeasons.includes(season))review.push('Select planned in-game season: '+s);else if(s!==season)mismatch.push('Listed season '+s+' differs from selected '+season);else reasons.push('Listed season matches '+season);}
+ else if(s&&!['all','any','none','all seasons'].includes(s))review.push('Season value needs interpretation: '+label(record.season));
+ // Rarity encodings are export-specific. Only explicit percentage strings are interpreted;
+ // raw numeric/enum values are preserved and never treated as guaranteed spawn or absence.
+ const rarity=record.rarity||{},pct=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)>=0&&parseFloat(v)<=100?parseFloat(v):null;
+ if(times.includes(time)){const v=rarity[time],n=pct(v);if(n===0)mismatch.push('Explicit 0% for selected '+time);else if(n!==null)reasons.push('Listed '+time+' rarity: '+v);else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Selected time rarity encoding or value unresolved');}
+ else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Select planned in-game time to review rarity');
+ const method=String(record.method??'').trim();
+ if(!method)review.push('Encounter method unspecified');
+ if(record.hint||/lure|swarm|phenomen|alpha|event|weather|honey|headbutt|rock smash|rock_smash/i.test(method))review.push('Special encounter or required setup: '+(method||'lure reference'));
+ for(const c of record.conditions||[])review.push(c.key+': '+label(c.value)+' — verify at this exact location');
+ return {status:mismatch.length?'mismatch':review.length?'review':'no-listed-conflict',reasons:[...mismatch,...review,...reasons]};
+}
 // Area-level acquisition targets retain their distinct source method and earlier-form identity.
 function acquisitionTravelTargets(x,row,ev,index,targets){
- const result=new Map(),add=(region,area,method,detail,source=null)=>{
+ const result=new Map(),add=(region,area,method,detail,source=null,condition=null)=>{
   if(typeof region!=='string'||!region.trim()||typeof area!=='string'||!area.trim())return;
   const target=targets?.resolve(region,area)||null,key=target?.id||JSON.stringify(['unmatched',region,area]),r=result.get(key)||{key,target,region:target?.region||region,area:target?.area||area,notes:[]};
-  if(!r.notes.some(n=>n.method===method&&n.detail===detail&&n.source===source))r.notes.push({method,detail,source});result.set(key,r);
+  if(!r.notes.some(n=>n.method===method&&n.detail===detail&&n.source===source&&JSON.stringify(n.condition??null)===JSON.stringify(condition)))r.notes.push({method,detail,source,condition});result.set(key,r);
  };
- const encounters=(p,label)=>{for(const l of p.locations||[])add(l.region_name,l.location_name_full||l.location_name,label,[l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):''].filter(Boolean).join(' · ')||'Method unspecified');
-  for(const h of p.hints||[])add(h.region,h.area,label,[h.sector,h.method,h.condition].filter(Boolean).join(' · '),h.source);};
+ const encounters=(p,label)=>{for(const l of p.locations||[])add(l.region_name,l.location_name_full||l.location_name,label,[l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):''].filter(Boolean).join(' · ')||'Method unspecified',null,encounterConditionRecord(l));
+  for(const h of p.hints||[])add(h.region,h.area,label,[h.sector,h.method,h.condition].filter(Boolean).join(' · '),h.source,encounterConditionRecord(h,true));};
  encounters(x,'Encounter: '+x.name);
  for(const e of row.entries||[]){const q=e.record;
   if(e.method==='fossil'){for(const p of q.pickups)add(p.region,p.area,'Fossil pickup',q.item+' · '+p.location+(p.choiceGroup?' · Alternative choice':'')+' · Revival separate',p.source);for(const s of q.stations)add(s.region,s.area,'Fossil revival',q.item+' · '+s.location+' · Requires fossil and station access',s.source);}
@@ -146,9 +173,9 @@ function updateAcquisitionRevisit(rows,entry,targets,remove=false){
 }
 // Greedy coverage groups, not a shortest-path or guaranteed catch itinerary.
 // Each tracked missing species is assigned to at most one suggested direct encounter stop.
-function regionalCompletionItinerary(index,completion,targets,{region='',origin='',revisits=[]}={}){
- const groups=new Map(),pending=new Set(),review=new Map(),deferred=new Map(),unmatched=new Map(),alternatives=new Map();
- const result={region,stops:[],review:[],deferred:[],unmatched:[],alternatives:[],counts:{pending:0,assigned:0,stops:0,review:0,deferred:0,unmatched:0,alternatives:0}};
+function regionalCompletionItinerary(index,completion,targets,{region='',origin='',revisits=[],window={}}={}){
+ const groups=new Map(),pending=new Set(),review=new Map(),deferred=new Map(),unmatched=new Map(),alternatives=new Map(),conditionReview=new Map();
+ const result={region,stops:[],review:[],deferred:[],unmatched:[],alternatives:[],conditionReview:[],counts:{pending:0,assigned:0,stops:0,review:0,deferred:0,unmatched:0,alternatives:0,conditionReview:0}};
  if(typeof region!=='string'||!region.trim()||!targets?.resolve)return result;
  const deferredKeys=new Set((Array.isArray(revisits)?revisits:[]).filter(q=>q&&typeof q.reason==='string'&&q.reason.trim()).map(q=>JSON.stringify([q.speciesId,q.target])));
  const put=(map,x,t,notes)=>{const a=map.get(x.id)||{id:x.id,name:x.name,areas:[]};a.areas.push({key:t.key,region:t.region,area:t.area,target:t.target,notes});map.set(x.id,a);};
@@ -164,8 +191,12 @@ function regionalCompletionItinerary(index,completion,targets,{region='',origin=
    if(!encounter.length)continue;
    pending.add(x.id);
    if(deferredKeys.has(JSON.stringify([x.id,t.key]))){put(deferred,x,t,encounter);continue;}
+   const checked=encounter.map(n=>({...n,window:encounterWindow(n.condition,window)}));
+   const excluded=checked.filter(n=>window.mode==='reviewed-only'?n.window.status!=='no-listed-conflict':window.mode==='exclude-mismatch'?n.window.status==='mismatch':false);
+   if(excluded.length)put(conditionReview,x,t,excluded);
+   const included=checked.filter(n=>!excluded.includes(n));if(!included.length)continue;
    const group=groups.get(t.key)||{key:t.key,target:t.target,region:t.region,area:t.area,species:new Map()};
-   group.species.set(x.id,{id:x.id,name:x.name,notes:encounter});groups.set(t.key,group);
+   group.species.set(x.id,{id:x.id,name:x.name,notes:included});groups.set(t.key,group);
   }
  }
  const remaining=new Set(pending),selected=new Set(),locationsBySpecies=new Map();
@@ -177,10 +208,10 @@ function regionalCompletionItinerary(index,completion,targets,{region='',origin=
   result.stops.push({key:g.key,target:g.target,region:g.region,area:g.area,assigned:newSpecies.map(x=>({...x,otherAreas:(locationsBySpecies.get(x.id)||1)-1})).sort((a,b)=>a.name.localeCompare(b.name)),listed:g.species.size});
  }
  const sort=m=>[...m.values()].sort((a,b)=>a.name.localeCompare(b.name));
- result.review=sort(review);result.deferred=sort(deferred);result.unmatched=sort(unmatched);result.alternatives=sort(alternatives);
- result.counts={pending:pending.size,assigned:pending.size-remaining.size,stops:result.stops.length,review:review.size,deferred:deferred.size,unmatched:unmatched.size,alternatives:alternatives.size};
+ result.review=sort(review);result.deferred=sort(deferred);result.unmatched=sort(unmatched);result.alternatives=sort(alternatives);result.conditionReview=sort(conditionReview);
+ result.counts={pending:pending.size,assigned:pending.size-remaining.size,stops:result.stops.length,review:review.size,deferred:deferred.size,unmatched:unmatched.size,alternatives:alternatives.size,conditionReview:conditionReview.size};
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow};
 });
