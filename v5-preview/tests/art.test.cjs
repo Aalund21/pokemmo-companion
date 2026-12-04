@@ -25,3 +25,18 @@ test('NPC sprite candidates require matching area, trainer, evidence and availab
  for(const link of [{...m,routeId:'other'},{...m,trainerId:'other'},{...m,evidence:''},{...m,verification:'unconfirmed'},{...m,path:'sprites/trainersprites/99.png'}])a.equal(run(link).length,0);
  a.equal(A.recordingCandidates({...args,paths:[],npcLinks:{[k]:m}}).length,0);
 });
+
+test('display associations require exact form, appearance and species file identity',()=>{
+ const a=require('node:assert/strict'),p={id:42,forms:[{form_id:0},{form_id:1}]},path='sprites/monstericons/42.png',k=A.key(42,0,'normal'),m=A.mapping(p,0,'normal',path,[path]);
+ a.equal(A.reviewedSpeciesPath(p,0,'normal',{[k]:m}),path);
+ for(const change of [{speciesId:420},{form:1},{variant:'shiny'},{path:'sprites/monstericons/420.png'},{path:'sprites/itemicons/42.png'},{verification:'unknown'}])a.equal(A.reviewedSpeciesPath(p,0,'normal',{[k]:{...m,...change}}),null);
+ a.equal(A.reviewedSpeciesPath(p,1,'normal',{[k]:m}),null);
+ a.equal(A.reviewedSpeciesPath(p,0,'shiny',{[k]:m}),null);
+ a.equal(A.reviewedSpeciesPath({...p,forms:[]},0,'normal',{[k]:m}),null);
+});
+test('display NPC associations reject copied, duplicated or malformed identity',()=>{
+ const a=require('node:assert/strict'),t={id:'t'},r={id:'r',trainers:[t]},path='sprites/trainersprites/42.png',k=JSON.stringify(['r','t']),m=A.npcSpriteLink(r,t,path,[path],'Observed',true);
+ a.equal(A.reviewedNpcPath(r,t,{[k]:m}),path);
+ for(const change of [{routeId:'other'},{trainerId:'other'},{evidence:' '},{path:'sprites/itemicons/42.png'}])a.equal(A.reviewedNpcPath(r,t,{[k]:{...m,...change}}),null);
+ a.equal(A.reviewedNpcPath({...r,trainers:[t,t]},t,{[k]:m}),null);
+});
