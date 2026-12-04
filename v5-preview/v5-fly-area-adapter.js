@@ -29,8 +29,9 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
   if(!nodes.has(from)||to!==null&&!nodes.has(to))throw Error('Choose exact regional area IDs');
   const region=nodes.get(from).region;
   const encode=(prev,cur)=>JSON.stringify([prev,cur]),terminal='destination',start=encode(null,from);
-  const unknown=(reason)=>({region,requirement:'Connection requirements not reviewed',available:false,kind:'unreviewed',reason});
-  function adjacent(state){
+  // Memoize only inside this traversal, never across requests or progress changes.
+  const adjacencyCache=new Map(),accessCache=new WeakMap();
+  function expand(state){
    if(state===terminal)return [];
    const [prev,cur]=JSON.parse(state);
    if(cur===to)return [{from:state,to:terminal,terminal:true}];
@@ -50,7 +51,18 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
     return {from:state,to:encode(cur,e.to),actual};
    });
   }
-  const access=e=>e.terminal?[]:alternativesApi.edgeRequirements(e.actual,region,ctx).map(r=>r.kind==='unreviewed'&&e.actual.throughNotes.length?{...r,reason:e.actual.throughNotes.join(' ')}:r);
+  function adjacent(state){
+   if(adjacencyCache.has(state))return adjacencyCache.get(state);
+   const edges=expand(state);
+   if(adjacencyCache.size<4000)adjacencyCache.set(state,edges);
+   return edges;
+  }
+  function access(e){
+   if(e.terminal)return [];
+   if(accessCache.has(e))return accessCache.get(e);
+   const requirements=alternativesApi.edgeRequirements(e.actual,region,ctx).map(r=>r.kind==='unreviewed'&&e.actual.throughNotes.length?{...r,reason:e.actual.throughNotes.join(' ')}:r);
+   accessCache.set(e,requirements);return requirements;
+  }
   return {start,terminal,adjacent,access};
  }
  function routeOptions(from,to){
