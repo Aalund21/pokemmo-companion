@@ -77,6 +77,18 @@ function plan({maps,connections=[],records,zoneIds,position,access,includeExpect
  out.omitted.push(...order.omitted.map(i=>({...targets[i],reason:'No compatible directed loop through this rock'})));
  return {...out,status:'Reviewed Rock Smash loop — check actual rock presence before interacting',steps:order.steps,returnSteps:order.exitSteps,returnTransitions:back.crossings?.length||0,strategy:targets.length<=10?'Exact bounded loop':'Heuristic comparison of directed loops',reviewedAt:now};
 }
-return {register,current,observe,status,plan,largeOrder,estimateCircuit};
+/* Store route inputs, not stale paths or a claim that rocks have respawned. */
+function saveCircuit(maps,input,now=Date.now()){
+ const name=String(input.name||'').trim(),id=String(input.id||'').trim(),zoneIds=input.zoneIds,timing=input.timing;
+ if(!name||name.length>80||!id||id.length>120||/[\x00-\x1f\x7f]/.test(name+id)||!Number.isFinite(now)||!Array.isArray(zoneIds)||!zoneIds.length||zoneIds.length>100||new Set(zoneIds).size!==zoneIds.length)throw Error('Name a circuit and select distinct zones');
+ const chosen=maps.filter(m=>zoneIds.includes(m.id)&&m.tileGrid&&typeof m.tileGrid.revision==='string'&&m.tileGrid.revision);
+ if(chosen.length!==zoneIds.length||new Set(chosen.map(m=>m.region)).size!==1)throw Error('Select reviewed maps in one region');
+ estimateCircuit({steps:null,legs:[]},timing);
+ return {id,name,zoneIds:zoneIds.slice(),region:chosen[0].region,revisions:chosen.map(m=>({mapId:m.id,revision:m.tileGrid.revision})),timing:{stepSeconds:timing.stepSeconds,actionSeconds:timing.actionSeconds,transitionSeconds:timing.transitionSeconds??0},includeExpected:input.includeExpected===true,savedAt:now};
+}
+function circuitStatus(c,maps){
+ return c.zoneIds.every(id=>{const m=maps.find(x=>x.id===id),r=c.revisions.find(x=>x.mapId===id);return m?.region===c.region&&!!m.tileGrid&&r?.revision===m.tileGrid.revision})?'current':'review';
+}
+return {register,current,observe,status,plan,largeOrder,estimateCircuit,saveCircuit,circuitStatus};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RockFarm;
