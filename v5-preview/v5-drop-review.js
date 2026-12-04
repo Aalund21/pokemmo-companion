@@ -1,5 +1,6 @@
 (function reviewUI(){
  const api=globalThis.V5DropEvidence,ledger=globalThis.V5DropLedger.createLedger(),$=id=>document.getElementById(id);
+ const index=globalThis.V5DropIndex.create(globalThis.V5DropCatalog.build(V5Routes,api.searchLeads()));
  const form=$("record"),el=name=>form.elements.namedItem(name),regions=["Kanto","Johto","Hoenn","Sinnoh","Unova"];
  const methodLabels={held:"Held item",pickup:"Pokémon Pickup",trainerPickup:"Trainer Pickup",rockDirect:"Direct Rock Smash",rockHeld:"Rock encounter held item",headbutt:"Headbutt",phenomenon:"Phenomenon",raid:"Raid",event:"Event",repeatable:"Repeatable reward",other:"Other confirmed method"};
  function option(select,value,label=value){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);}
@@ -11,21 +12,33 @@
  function entry(parent,title,detail){const n=add(parent,"div","");n.className="entry";add(n,"strong",title);add(n,"div",detail);return n;}
  function pct(n){return (n*100).toFixed(2)+"%";}
  function render(){
-   const filters={item:$("qitem").value,region:$("qregion").value,area:$("qarea").value};
+   const filters={item:$("qitem").value,region:$("qregion").value,area:$("qarea").value,species:$("qspecies").value,method:$("qmethod").value};
    for(const id of ["leads","estimates","history"])$(id).replaceChildren();
-   const leads=api.searchLeads(filters);
-   if(!leads.length)add($("leads"),"p","No matching starter reference. Availability and rates remain unknown.");
-   for(const l of leads){const n=entry($("leads"),l.item+" — "+l.region+" / "+l.area,l.method+(l.species?" · "+l.species:"")+" · Community-listed lead; rate unknown."+(l.note?" "+l.note:""));const a=add(n,"a","Source");a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";}
-   const estimates=ledger.summarize(filters),future=Number($("future").value),validFuture=$("future").value!==""&&Number.isSafeInteger(future)&&future>=0&&future<=1000000;
+   const leads=index.search(filters);
+   add($("leads"),"p",leads.length+" listed item-source entries; not confirmed drop probabilities.");
+   if(!leads.length)add($("leads"),"p","No matching reference. Availability remains unknown.");
+   function filterBy(field,row){for(const k of ["item","region","area","species","method"])$("q"+k).value="";$("q"+field).value=row[field];if(field==="area")$("qregion").value=row.region;render();}
+   for(const l of leads.slice(0,60)){
+     const n=entry($("leads"),l.item+" — "+l.region+" / "+l.area,[l.method,l.species,l.status,l.cadence].filter(Boolean).join(" · "));
+     if(l.reportedRate!==null)add(n,"small","Source-listed pool share "+l.reportedRate+"%; unconditional rate unknown.");
+     if(l.note)add(n,"p",l.note);
+     if(l.location)add(n,"div",l.location);
+     const a=add(n,"a","Source");a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";
+     for(const field of ["item","species","area"]){if(!l[field])continue;const b=add(n,"button","More by "+field+" ("+index.related(l,field).length+")");b.type="button";b.addEventListener("click",()=>filterBy(field,l));}
+     const q=index.routeQuery(l);if(q){const link=add(n,"a","Open farming planner");link.href="./drop-route-planner.html?"+q;}else add(n,"small",l.node?"Exchange reference only.":"Unlinked area — reference only.");
+   }
+   if(leads.length>60)add($("leads"),"p","Showing first 60; narrow the filters for more.");
+   const matchesContext=r=>(!filters.species||String(r.species||"").toLowerCase().includes(filters.species.toLowerCase()))&&(!filters.method||String(r.method||"").toLowerCase().includes(filters.method.toLowerCase())||String(methodLabels[r.method]||"").toLowerCase().includes(filters.method.toLowerCase()));
+   const estimates=ledger.summarize(filters).filter(r=>matchesContext(r.context)),future=Number($("future").value),validFuture=$("future").value!==""&&Number.isSafeInteger(future)&&future>=0&&future<=1000000;
    if(!estimates.length)add($("estimates"),"p","No counted samples match. Rate unknown.");
    for(const r of estimates){const c=r.context,n=entry($("estimates"),c.item+" — "+c.region+" / "+c.area,pct(r.probability)+" observed ("+r.successes+"/"+r.attempts+" "+r.unit+" attempts); 95% interval "+r.interval95.map(pct).join("–"));add(n,"p",[methodLabels[c.method],c.species,c.encounter,c.boost,c.patch,c.conditions].filter(Boolean).join(" • "));if(validFuture){const forecast=api.forecast(r.probability,future);add(n,"div","At "+future+" attempts: "+pct(forecast.chanceAtLeastOne)+" estimated chance of at least one successful attempt.");}}
-   const rows=ledger.query(filters);
+   const rows=ledger.query(filters).filter(matchesContext);
    if(!rows.length)add($("history"),"p","No matching observations.");
    for(const r of rows){const n=entry($("history"),r.item+" — "+r.region+" / "+r.area,r.date+" • "+(r.kind==="sighting"?"Unclassified sighting: "+r.circumstance:r.successes+"/"+r.attempts+" "+r.unit+" attempts"));const b=add(n,"button","Remove observation");b.type="button";b.addEventListener("click",()=>{ledger.remove(r.id);render();});}
  }
  let sequence=0;const now=new Date();el("date").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
  form.addEventListener("submit",e=>{e.preventDefault();const input=Object.fromEntries(new FormData(form));input.id="session-"+(++sequence);try{if(input.kind==="sample")ledger.addSample({...input,attempts:Number(input.attempts),successes:Number(input.successes)});else ledger.addSighting(input);$("message").textContent="Observation added to this session.";render();}catch(error){$("message").textContent=error.message;}});
- el("kind").addEventListener("change",mode);el("method").addEventListener("change",units);for(const id of ["qitem","qregion","qarea","future"])$(id).addEventListener("input",render);
+ el("kind").addEventListener("change",mode);el("method").addEventListener("change",units);for(const id of ["qitem","qregion","qarea","qspecies","qmethod","future"])$(id).addEventListener("input",render);
  $("clear").addEventListener("click",()=>{if(globalThis.confirm("Clear all observations in this session?")){ledger.clear();$("message").textContent="Session cleared.";render();}});units();mode();render();
  function setupFarm(){
  const form=$("farmForm"),plans=[];let id=0;
