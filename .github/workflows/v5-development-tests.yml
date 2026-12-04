@@ -87,6 +87,11 @@ jobs:
           curl -fsS -u "beta:$password" -H 'Accept-Encoding: gzip;q=0, *;q=1' "$base/" -o /tmp/beta-no-gzip.html
           cmp /tmp/beta-identity.html /tmp/beta-no-gzip.html
           echo "HTML transfer: $(wc -c </tmp/beta-identity.html) bytes original, $(wc -c </tmp/beta-index.gz) bytes compressed."
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: br, gzip' -D /tmp/beta-br.headers "$base/" -o /tmp/beta-index.br
+          grep -qi '^Content-Encoding: br' /tmp/beta-br.headers
+          node -e "const fs=require('node:fs'),z=require('node:zlib'),assert=require('node:assert/strict');assert.deepEqual(z.brotliDecompressSync(fs.readFileSync('/tmp/beta-index.br')),fs.readFileSync('/tmp/beta-identity.html'))"
+          test "$(wc -c </tmp/beta-index.br)" -lt "$(wc -c </tmp/beta-identity.html)"
+          echo "HTML Brotli transfer: $(wc -c </tmp/beta-index.br) bytes."
           echo 'Authenticated image, health check, all reviewed tools and restricted paths passed.'
 
       - name: Benchmark complete static sessions under bounded synthetic concurrency
