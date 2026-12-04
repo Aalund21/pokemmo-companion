@@ -160,9 +160,18 @@ function reviewParty(run,input,names,now=Date.now()){
  if(rows.filter(m=>m.starter).length>1)throw Error('Only one starter exception may be claimed');
  return {...run,party:{at,members:rows,confirmed:true}};
 }
+// Saved/transfer data must still match the explicit review schema. The low-level
+// teamGate also serves callers with prevalidated flags, so guard persisted data here.
 function reviewedTeam(run,now=Date.now()){
- const p=run.party;
- if(!p||p.confirmed!==true||p.at<run.startedAt||p.at>now||!Array.isArray(p.members)||p.members.length>6)return teamGate(run,[]);
+ if(!['team','both'].includes(run.rules.shinyMode))return teamGate(run,[]);
+ const p=run.party,validTimes=Number.isFinite(now)&&Number.isFinite(run.startedAt)&&Number.isFinite(p?.at)&&p.at>0&&p.at>=run.startedAt&&p.at<=now;
+ if(p?.confirmed!==true||!validTimes||!Array.isArray(p.members)||!p.members.length||p.members.length>6)return teamGate(run,[]);
+ const validMembers=Array.from(p.members).every((m,i)=>m?.id===String(i+1)&&m.confirmed===true&&
+  Number.isInteger(m.speciesId)&&m.speciesId>=1&&m.speciesId<=649&&label(m.name)&&
+  ['caught','starter','trade','unknown'].includes(m.origin)&&
+  ['original','evolved','unknown'].includes(m.stage)&&['shiny','normal','unknown'].includes(m.variant)&&
+  m.shiny===(m.variant==='shiny')&&m.starter===(m.origin==='starter')&&m.trade===(m.origin==='trade')&&m.evolution===(m.stage==='evolved'));
+ if(!validMembers||p.members.filter(m=>m.origin==='starter').length>1)return teamGate(run,[]);
  return teamGate(run,p.members);
 }
 
