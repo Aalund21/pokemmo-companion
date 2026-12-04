@@ -237,10 +237,12 @@ function returnQueue(run,routes,collectionFor,checks,tools,access,dex={},fromId=
 
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
  const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
- const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[]};
+ const storyBlocked=Array.isArray(settings.blockedObjectives)?settings.blockedObjectives:[],blockedKeys=new Set(storyBlocked.map(x=>x.key));
+ const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[],storyBlocked:storyBlocked.filter(x=>objectives.rows.some(r=>r.key===x.key&&r.state!=='done'&&r.state!=='alternative-excluded'&&r.state!=='skipped-optional'))};
  if(!start.current)return {...out,status:'Confirm current position on a reviewed grid'};
  const linked=tools.mappedObjectives([route],maps,checks),targets=[];
  for(const row of objectives.selected){
+ if(blockedKeys.has(row.key))continue;
  const hits=linked.filter(x=>x.key===row.key&&x.valid&&x.routeAllowed);
  if(hits.length!==1){out.missingMarkers.push(row);continue}
  const l=hits[0],m=maps.find(x=>x.id===l.mapId),marker=m?.markers[l.index];
@@ -262,6 +264,7 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  out.unreachable=q.rows.filter(x=>x.steps===null);if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Reviewed encounter access — verify current conditions and catch before advancing'}}
  }
  }
+ if(out.storyBlocked.length)return {...out,status:'Earlier story actions must be reviewed before routing to locked objectives'};
  if(objectives.selected.length||objectives.unresolved.length||!gate.allowed)return {...out,status:'Progression pending objectives, map evidence or challenge review'};
  if(['team','both'].includes(run.rules.shinyMode)&&!reviewedTeam(run,now).allowed)return {...out,status:'Shiny team eligibility needs review'};
  const end=tools.manualNavigationStatus(destination,maps,T);
