@@ -18,7 +18,7 @@ function verify({C,L}){
  check('unconfirmed policy not ranked',()=>{const q=compare({healersConfirmed:false,itemPolicy:{effectConfirmed:false}});assert(q.rows.length===1&&q.excluded.length===3,'exclusions')});
  check('field-only healer does not qualify for center policy',()=>{const q=compare({input:{...input,healers:[h('B','field')]}});assert(q.excluded.some(x=>x.mode==='centers')&&row(q,'field'),'center')});
  check('negative net retained',()=>{const q=compare({economics:{...economics,grossPerVisit:0,costPerVisit:100}});assert(q.rows.every(x=>x.net<0),'loss')});
- check('visit limit disclosed',()=>{const q=compare({input:{...input,maxVisits:1}});assert(q.truncated&&q.rows.every(x=>x.result.limitReached),'cap')});
+ check('visit limit disclosed',()=>{const q=compare({input:{...input,maxVisits:1}});assert(q.truncated&&!q.netRank.length&&q.rows.every(x=>x.result.limitReached),'cap')});
  check('shared route queries across policies',()=>{queries=0;const q=compare();assert(queries===q.routeQueries&&queries>0&&queries<=12,'cache')});
  check('no input mutation',()=>{const before=JSON.stringify([input.sites,input.healers,input.pp,itemPolicy,economics]);compare();assert(before===JSON.stringify([input.sites,input.healers,input.pp,itemPolicy,economics]),'mutation')});
  return count;
