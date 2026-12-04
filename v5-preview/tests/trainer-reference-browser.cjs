@@ -23,7 +23,10 @@ const blob=await new Promise(resolve=>canvas.toBlob(resolve));
 await new Promise((resolve,reject)=>{const r=indexedDB.open('mmo-private-assets-v5-preview',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('files','readwrite');t.objectStore('files').put({kind:'image',blob},path);t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>reject(t.error);}});
 },path);
 const art=p.locator('form[data-npc-art]').first();await open(art);await art.locator('[name=path]').fill(path);await art.locator('[name=evidence]').fill('Synthetic sprite test only');await art.getByRole('checkbox').check();await art.getByRole('button',{name:'Save appearance association'}).click();
-await card.locator('img').first().waitFor();a.equal(await card.locator('img').first().evaluate(i=>i.src.startsWith('blob:')),true);
+// Compact art loads near the viewport, so return to the battle heading after the association form rerenders.
+await p.waitForFunction(path=>Object.values(V().drafts.npcSpriteLinksV5||{}).some(x=>x.path===path&&x.routeId==='unova:route-8'),path);
+await card.getByRole('heading',{name:'Battle preparation: Rival Bianca',exact:true}).scrollIntoViewIfNeeded();
+const portrait=card.locator('img').first();await portrait.waitFor();await portrait.evaluate(i=>i.decode());a.equal(await portrait.evaluate(i=>i.src.startsWith('blob:')&&i.naturalWidth===4),true);
 await card.locator('summary').filter({hasText:'Other story appearances'}).click();
 await card.getByRole('button',{name:'Open Nuvema Town battle'}).click();
 await card.getByText('Unova · Nuvema Town',{exact:true}).waitFor();a.equal(await card.locator('img').count(),0);
