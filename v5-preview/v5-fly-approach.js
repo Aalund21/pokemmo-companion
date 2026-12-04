@@ -30,7 +30,7 @@ function planFlyApproaches(input) {
       if(!reviewed) reasons.push({state:'unknown',reason:'One or more directed connections lack reviewed access evidence.'});
       for(const missing of row.missing) {
         const requirement=typeof missing?.requirement==='string'?missing.requirement:'Unresolved route requirement';
-        reasons.push({state:missing?.available===false?'locked':'unknown',reason:requirement+(missing?.reason?' — '+missing.reason:'')});
+        reasons.push({state:missing?.kind==='unreviewed'?'unknown':missing?.available===false?'locked':'unknown',reason:requirement+(missing?.reason?' — '+missing.reason:'')});
       }
       if(!available && !row.missing.length) reasons.push({state:'unknown',reason:'Route solver did not confirm access.'});
       if(row.available!==true && available) reasons.push({state:'unknown',reason:'Route availability is inconsistent.'});
