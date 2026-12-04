@@ -7,8 +7,8 @@ function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minute
  const nodes=new Map(engine.nodes.map(n=>[n.id,n])),origin=nodes.get(originId);
  if(!origin)throw Error('Choose starting area');
  const area=id=>{if(nodes.get(id)?.region!==origin.region)throw Error('Choose exact same-region areas')};
- const poolIds=new Set(),identities=new Set(),members=new Set();
- for(const p of pools){const k=JSON.stringify([p.member?.trim().toLowerCase(),p.move?.trim().toLowerCase()]);if(!label(p.id)||!label(p.member)||!label(p.move)||poolIds.has(p.id)||identities.has(k)||!integer(p.max,1,1000)||!integer(p.current,0,p.max))throw Error('Each member/move pool needs unique identity and known PP');poolIds.add(p.id);identities.add(k);members.add(p.member)}
+ const poolIds=new Set(),identities=new Set(),members=new Set(),memberNames=new Map();
+ for(const p of pools){const k=JSON.stringify([p.member?.trim().toLowerCase(),p.move?.trim().toLowerCase()]);if(!label(p.id)||!label(p.member)||!label(p.move)||poolIds.has(p.id)||identities.has(k)||!integer(p.max,1,1000)||!integer(p.current,0,p.max))throw Error('Each member/move pool needs unique identity and known PP');const memberKey=p.member.trim().toLowerCase();if(memberNames.has(memberKey)&&memberNames.get(memberKey)!==p.member)throw Error('Use consistent individual member identity');memberNames.set(memberKey,p.member);poolIds.add(p.id);identities.add(k);members.add(p.member)}
  if(members.size>6)throw Error('At most six distinct party members');
  for(const m of members)if(pools.filter(p=>p.member===m).length>4)throw Error('At most four moves per member');
  const ids=new Set(),records=sites.map(s=>{
