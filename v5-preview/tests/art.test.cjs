@@ -156,3 +156,12 @@ test('bulk artwork mappings are atomic, manually reviewed, non-overwriting and r
  for(const choices of [[one,{...two,path:one.path}],[one,{...two,confirmed:false}],[one,{...two,previewed:false}],[one,one],[one,{...two,path:'missing'}]])a.throws(()=>A.batchMappings(species,paths,base,choices));
  a.throws(()=>A.batchMappings(species,paths,next,[one]));a.equal(Object.keys(base).length,0);
 });
+
+test('resource audit distinguishes missing sprite classes, shared paths and stale reviews',()=>{
+ const a=require('node:assert/strict'),p={id:25,name:'Pikachu',forms:[{form_id:0}]},path='sprites/monstericons/25.png',l=A.mapping(p,0,'normal',path,[path]),r=A.resourceAudit([p],[{id:4,name:'Potion',icon_id:8}],[path,path],{one:l,two:{...l,variant:'shiny',needsReview:true}}, {}, {});
+ a.equal(r.categories.monstericons,1);a.equal(r.missingIcons.length,0);a.equal(r.missingBattleSprites.length,1);a.equal(r.missingItemIcons.length,1);a.equal(r.sharedPaths.length,1);a.equal(r.needsReview.length,1);
+});
+test('replacement invalidates reviewed species, trainer and sheet associations across profiles, not unrelated paths',()=>{
+ const a=require('node:assert/strict'),p={id:25,forms:[{form_id:0}]},path='sprites/monstericons/25.png',l=A.mapping(p,0,'normal',path,[path]),t={id:'t'},r={id:'r',trainers:[t]},npcPath='sprites/trainersprites/1.png',n=A.npcSpriteLink(r,t,npcPath,[npcPath],'observed',true),grid=A.sheetLayout(path,[path],4,4,1,1,true),other={path:'sprites/itemicons/3.png'},profiles={a:{v4:{artLinksV5:{[A.key(25,0,'normal')]:l},drafts:{spriteSheetLayoutsV5:{[path]:grid}}}},b:{v4:{drafts:{npcSpriteLinksV5:{[JSON.stringify(['r','t'])]:n,other}}}}};
+ a.equal(A.invalidateArtworkReviews(profiles,[path,npcPath]),3);a.equal(A.invalidateArtworkReviews(profiles,[path]),0);a.equal(A.reviewedSpeciesPath(p,0,'normal',profiles.a.v4.artLinksV5),null);a.equal(A.reviewedNpcPath(r,t,profiles.b.v4.drafts.npcSpriteLinksV5),null);a.throws(()=>A.reviewedSheetCells(path,4,4,grid));a.equal(other.needsReview,undefined);
+});
