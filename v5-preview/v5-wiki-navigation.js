@@ -1,0 +1,27 @@
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.V5WikiNavigation=api;})(globalThis,function(){
+ const norm=x=>typeof x==="string"?x.normalize("NFKC").trim().toLowerCase().replace(/\s+/g," "):"";
+ const unique=(routes,id)=>{const rows=routes.filter(r=>r.id===id);return rows.length===1?rows[0]:null;};
+ const source="https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/&do=findComment&comment=1395773";
+ function destination(routes,id,floor=""){
+  const row=unique(routes,id);if(!row||!row.region||!row.name)return null;
+  if(routes.filter(r=>norm(r.region)===norm(row.region)&&norm(r.name)===norm(row.name)).length!==1)return null;
+  const names=new Set((row.connections||[]).map(c=>norm(c.name)));
+  const approaches=routes.filter(r=>r.region===row.region&&/^route\s+\d+$/i.test(r.name)&&names.has(norm(r.name))&&unique(routes,r.id)&&routes.filter(x=>x.region===r.region&&norm(x.name)===norm(r.name)).length===1).map(r=>({id:r.id,name:r.name}));
+  const fly=id==="unova:shopping-mall-nine"&&approaches.some(x=>x.id==="unova:route-9")&&unique(routes,"unova:opelucid-city")?{id:"unova:opelucid-city",name:"Opelucid City",source,steps:["Fly to Opelucid City if currently in Unova and Fly is usable there.","Head west into Route 9.","Use the north entrance to Shopping Mall Nine; verify current passage access."]}:null;
+  return {id:row.id,region:row.region,name:row.name,floor:typeof floor==="string"?floor.trim().slice(0,60):"",approaches,fly};
+ }
+ function atlasMatches(maps,d){
+  if(!d)return [];
+  return maps.filter(m=>m.region===d.region&&(!d.floor||norm(m.floor)===norm(d.floor))&&
+    [m.candidateEvidence?.routeId,m.visualReference?.routeId].some(x=>x===d.id)&&
+    [m.candidateEvidence?.routeId,m.visualReference?.routeId].every(x=>x==null||x===d.id));
+ }
+ function flyReview(maps,d,snapshot){
+  if(!d?.fly)return {status:"no-reference"};
+  const matches=atlasMatches(maps,{id:d.fly.id,region:d.region,floor:""});
+  const permission=snapshot?.status?.find(x=>x.region===d.region&&norm(x.ability)==="fly");
+  const unlocked=matches.filter(m=>snapshot?.flyMaps?.includes(m.id));
+  return {status:permission?.available===true&&unlocked.length===1?"recorded-permission-and-destination":"review-required",permission:permission?.available===true,unlocked:unlocked.length===1};
+ }
+ return {destination,atlasMatches,flyReview};
+});
