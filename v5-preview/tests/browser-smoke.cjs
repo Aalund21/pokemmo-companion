@@ -444,6 +444,25 @@ async function pokemonWorkflow(page){
  assert.equal(await page.locator('#content textarea').count(),0);
  await page.evaluate(()=>go('Settings','Artwork coverage'));
  await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('Items with exact icon paths'));
+ // Synthetic artwork only: exact duplicates across file names, actual local image decode, and coverage UI.
+ await page.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=8;const ctx=canvas.getContext('2d');ctx.fillStyle='#d45678';ctx.fillRect(2,2,4,4);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-private-assets-v5-preview',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('files','readwrite');for(const path of ['sprites/itemicons/9912340.png','sprites/itemicons/9912341.png'])tx.objectStore('files').put({kind:'image',blob,width:8,height:8},path);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}});
+ });
+ const audit=page.locator('[data-art-duplicates]');await audit.evaluate(el=>el.closest('details').open=true);
+ await audit.getByRole('combobox',{name:'Sprite category'}).selectOption('itemicons');
+ await audit.getByRole('textbox',{name:'Filename filter'}).fill('991234');
+ await audit.getByRole('button',{name:'Scan selected pages'}).click();
+ await audit.getByRole('status').filter({hasText:'1 identical pixel groups'}).waitFor();
+ assert.match(await audit.innerText(),/2 decoded/);
+ assert.equal(await audit.locator('details summary').filter({hasText:'2 identical images'}).count(),1);
+ await audit.locator('details summary').filter({hasText:'2 identical images'}).click();
+ await audit.locator('img').waitFor();
+ await audit.locator('img').evaluate(img=>img.decode());
+ assert.equal(await audit.locator('img').evaluate(img=>img.naturalWidth),8);
+ await page.evaluate(async()=>{await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-private-assets-v5-preview',1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('files','readwrite');for(const path of ['sprites/itemicons/9912340.png','sprites/itemicons/9912341.png'])tx.objectStore('files').delete(path);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}})});
+
  await page.evaluate(()=>go('World','Raid reference'));
  assert.equal(await page.locator('form[data-raid-reference]').count(),7);
  await page.locator('form[data-raid-reference="mt"] [name="mtSilver"]').check();
