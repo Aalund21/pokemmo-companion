@@ -25,10 +25,9 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
   }
  }
  const ctx={...context,strict:true,fieldAbilities:[...new Set(['Cut','Fly','Surf','Strength','Flash','Rock Smash','Waterfall','Dive','Defog','Whirlpool','Rock Climb',...(context.fieldAbilities||[])])]};
- function routeOptions(from,to){
-  if(!nodes.has(from)||!nodes.has(to))throw Error('Choose exact regional area IDs');
+ function traversal(from,to=null){
+  if(!nodes.has(from)||to!==null&&!nodes.has(to))throw Error('Choose exact regional area IDs');
   const region=nodes.get(from).region;
-  if(region!==nodes.get(to).region)return {available:[],locked:[]};
   const encode=(prev,cur)=>JSON.stringify([prev,cur]),terminal='destination',start=encode(null,from);
   const unknown=(reason)=>({region,requirement:'Connection requirements not reviewed',available:false,kind:'unreviewed',reason});
   function adjacent(state){
@@ -52,6 +51,12 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
    });
   }
   const access=e=>e.terminal?[]:[...e.actual.requires.map(r=>alternativesApi.access(region,r,ctx)),...(e.actual.requirementsUnknown?[unknown(e.actual.throughNotes.join(' ')||'The source does not establish all access requirements.')]:[])];
+  return {start,terminal,adjacent,access};
+ }
+ function routeOptions(from,to){
+  if(!nodes.has(from)||!nodes.has(to))throw Error('Choose exact regional area IDs');
+  if(nodes.get(from).region!==nodes.get(to).region)return {available:[],locked:[]};
+  const {start,terminal,adjacent,access}=traversal(from,to);
   const result=alternativesApi.enumerate({from:start,to:terminal,adj:adjacent,edgeKey:e=>JSON.stringify([e.from,e.to,e.actual?.edgeId??null]),edgeAccess:access,maxSearch:60,maxPaths:6});
   function convert(rows){
    return rows.map(row=>{
@@ -70,7 +75,45 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
   const flyDestinations=landings.map(l=>{const n=nodes.get(l.areaId);if(!n)throw Error('Unknown Fly landing area');return {...n,unlocked:l.unlocked===true?true:l.unlocked===false?false:undefined}});
   return flyApi.planFlyApproaches({origin,destination,flyAccess,departureAccess,flyDestinations,routeOptions,isReviewedStep:e=>e.requirementsUnknown!==true});
  }
- return {nodes:[...nodes.values()],plan,routeOptions};
+ // Shared strict traversal; one bounded search per origin instead of one solve per target.
+ function walkingTree(from){
+  const {start,adjacent,access}=traversal(from),queue=[{state:start,steps:[],visited:new Set([from])}],states=new Set([start]),found=new Map([[from,[]]]);
+  let truncated=false;
+  for(let i=0;i<queue.length;i++){
+   const q=queue[i];
+   for(const e of adjacent(q.state)){
+    const x=e.actual;if(!x||x.requires.some(r=>String(r).trim().toLowerCase()==='fly')||/\bfly\b/i.test(x.direction)||x.requirementsUnknown||q.visited.has(x.to)||states.has(e.to)||access(e).some(r=>!r.available))continue;
+    if(queue.length>=4000){truncated=true;continue;}
+    const steps=[...q.steps,x];states.add(e.to);queue.push({state:e.to,steps,visited:new Set([...q.visited,x.to])});
+    if(!found.has(x.to))found.set(x.to,steps);
+   }
+  }
+  return {found,truncated};
+ }
+ function itinerary({from,stops,departureAccess,landings=[],maxStops=15}){
+  const origin=nodes.get(from);
+  if(!origin||!Array.isArray(stops)||stops.length>2500||!Array.isArray(landings)||landings.length>200||!Number.isInteger(maxStops)||maxStops<1||maxStops>25)throw Error('Choose a known origin and bounded itinerary');
+  const remaining=new Map();
+  for(const s of stops){if(!s||typeof s.id!=='string'||remaining.has(s.id)||!nodes.has(s.id)||nodes.get(s.id).region!==origin.region||!Number.isInteger(s.count)||s.count<0)throw Error('Choose unique exact regional stops');remaining.set(s.id,s);}
+  const legs=[];let at=from,truncated=false;
+  const fly=alternativesApi.access(origin.region,'Fly',ctx).available===true,firstLandings=[];
+  if(fly&&departureAccess===true){
+   const seen=new Set([from]);
+   for(const l of landings){if(!l||l.unlocked!==true||!nodes.has(l.areaId)||nodes.get(l.areaId).region!==origin.region||seen.has(l.areaId))continue;seen.add(l.areaId);if(firstLandings.length>=12){truncated=true;break;}firstLandings.push(l.areaId);}
+  }
+  const cache=new Map(),tree=id=>{if(!cache.has(id))cache.set(id,walkingTree(id));const t=cache.get(id);truncated=truncated||t.truncated;return t.found;};
+  while(remaining.size&&legs.length<maxStops){
+   const sources=[{id:at,method:'walk'},...(!legs.length?firstLandings.map(id=>({id,method:'fly'})):[])],choices=[];
+   for(const s of sources){const paths=tree(s.id);for(const t of remaining.values())if(paths.has(t.id)){
+    const steps=paths.get(t.id);choices.push({from:at,to:t.id,start:s.id,method:s.method,steps,walkingTransitions:steps.length,cost:steps.length+Number(s.method==='fly'),count:t.count});
+   }}
+   choices.sort((a,b)=>a.cost-b.cost||b.count-a.count||Number(a.method==='fly')-Number(b.method==='fly')||a.to.localeCompare(b.to)||a.start.localeCompare(b.start));
+   if(!choices.length)break;
+   const best=choices[0];legs.push(best);remaining.delete(best.to);at=best.to;
+  }
+  return {legs,unplaced:[...remaining.values()].map(s=>({...s,status:legs.length>=maxStops?'limit':'no-confirmed-route'})),bounded:true,truncated,walkingTransitions:legs.reduce((n,l)=>n+l.walkingTransitions,0),flights:legs.filter(l=>l.method==='fly').length,finalArea:at};
+ }
+ return {nodes:[...nodes.values()],plan,routeOptions,itinerary};
 }
 const api={buildFlyAreaPlanner};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyAreaAdapter=api;
 })(globalThis);
