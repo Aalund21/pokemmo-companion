@@ -113,3 +113,20 @@ test('imported appearance flags preserve unknown and secret shiny without normal
  const a=require('node:assert/strict');
  a.equal(A.observedAppearance({shiny:false}),'normal');a.equal(A.observedAppearance({shiny:true}),'shiny');a.equal(A.observedAppearance({shiny:true,secret_shiny:true}),'secret');a.equal(A.observedAppearance({}),null);
 });
+
+test('untyped market quote artwork refuses cross-category collisions and ambiguous names',()=>{
+ const a=require('node:assert/strict'),sp=[{id:25,name:'Pikachu'}],items=[{id:3,name:'Potion',icon_id:8}];
+ a.deepEqual(A.quoteArtwork(' Potion ',sp,items),{kind:'item',path:'sprites/itemicons/8.png'});
+ a.deepEqual(A.quoteArtwork('Pikachu',sp,items),{kind:'species',id:25});
+ a.equal(A.quoteArtwork('Pikachu',sp,[...items,{id:4,name:'Pikachu'}]),null);
+ a.equal(A.quoteArtwork('Potion',sp,[...items,{id:4,name:'Potion'}]),null);
+ a.equal(A.quoteArtwork('Pikachu 31/31',sp,items),null);
+});
+test('inventory held artwork refuses conflicting IDs and names',()=>{
+ const a=require('node:assert/strict'),items=[{id:3,name:'Potion',icon_id:8},{id:4,name:'Berry',icon_id:9}];
+ a.equal(A.heldArtwork({held_item_id:3,held_item_name:'Potion'},items),'sprites/itemicons/8.png');
+ a.equal(A.heldArtwork({held_item_name:'Berry'},items),'sprites/itemicons/9.png');
+ a.equal(A.heldArtwork({held_item_id:3,held_item_name:'Berry'},items),null);
+ a.equal(A.heldArtwork({held_item_id:99,held_item_name:'Berry'},items),null);
+ a.equal(A.heldArtwork({},items),null);
+});
