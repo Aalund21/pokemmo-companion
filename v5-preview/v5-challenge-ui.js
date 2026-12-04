@@ -68,7 +68,7 @@ function panel(){
  (C.policy(run)==='flexible'&&g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason+(C.policy(run)==='flexible'?'':' · Not permitted by current policy'))+'</p>').join(''));
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
- body+=sourcedPanel(run,r,o)+returnPanel(run,r,q,o,g);
+ body+=(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+returnPanel(run,r,q,o,g);
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
