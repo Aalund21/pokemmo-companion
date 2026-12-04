@@ -44,7 +44,8 @@ function planFlyApproaches(input) {
   for (const landing of flyDestinations) {
     if(!valid(landing))throw Error('Invalid Fly destination');
     if(landing.region!==origin.region)continue;
-    if(unique.has(landing.id))throw Error('Duplicate Fly destination or current location');
+    if(landing.id===origin.id)continue;
+    if(unique.has(landing.id))throw Error('Duplicate Fly destination');
     unique.add(landing.id);
     if(origin.id===destination.id)continue;
     const gates=[];
