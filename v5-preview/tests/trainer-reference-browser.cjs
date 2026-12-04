@@ -27,8 +27,26 @@ await card.locator('img').first().waitFor();a.equal(await card.locator('img').fi
 await card.locator('summary').filter({hasText:'Other story appearances'}).click();
 await card.getByRole('button',{name:'Open Nuvema Town battle'}).click();
 await card.getByText('Unova · Nuvema Town',{exact:true}).waitFor();a.equal(await card.locator('img').count(),0);
+// Review a synthetic single-cell sheet, then delete its source through the real asset UI.
+await p.evaluate(()=>go('Settings','Artwork coverage'));
+const sheet=p.locator('form[data-sheet-review]');await sheet.locator('[name=path]').fill(path);
+await sheet.locator('[name=columns]').fill('1');await sheet.locator('[name=rows]').fill('1');
+await sheet.getByRole('button',{name:'Preview grid'}).click();
+await p.getByLabel('Choose display frame',{exact:true}).selectOption('0');
+await p.locator('summary').filter({hasText:'Review optional facing frames'}).click();
+await p.getByLabel('south facing frame',{exact:true}).selectOption('0');
+p.once('dialog',d=>d.accept());await p.getByRole('button',{name:'Confirm displayed grid and frame'}).click();
+await p.waitForFunction(path=>V().drafts.spriteSheetLayoutsV5?.[path]?.directions?.south===0,path);
+await p.evaluate(()=>go('Settings','Private assets'));
+const search=p.locator('form[data-assets-v5="browse"]');await search.locator('[name=q]').fill(path);await search.getByRole('button',{name:'Search',exact:true}).click();
+await p.locator('[data-assets-open="'+path+'"]').click();await p.locator('#v5-local-sprite').waitFor();
+p.once('dialog',d=>d.accept());await p.locator('#v5-asset-remove').click();
+await p.waitForFunction(path=>V().drafts.spriteSheetLayoutsV5?.[path]?.needsReview===true&&Object.values(V().drafts.npcSpriteLinksV5||{}).some(x=>x.path===path&&x.needsReview===true),path);
+await p.reload();await p.waitForFunction(path=>V().drafts.spriteSheetLayoutsV5?.[path]?.needsReview===true&&Object.values(V().drafts.npcSpriteLinksV5||{}).some(x=>x.path===path&&x.needsReview===true),path);
+await p.evaluate(()=>go('Settings','Artwork coverage'));
+await p.getByText('Changed or deleted resource — revalidate (1)',{exact:true}).waitFor();
 a.deepEqual(errors,[]);a.deepEqual(external,[]);
 a.equal(await p.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
-console.log(width+'px: unimported move tags, local exact-appearance sprite and distinct story battle navigation passed');await p.close();
+console.log(width+'px: unimported move tags, local exact-appearance sprite, directional review, deletion invalidation and distinct story battle navigation passed');await p.close();
 }
 }finally{await b.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
