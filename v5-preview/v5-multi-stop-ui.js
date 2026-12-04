@@ -5,7 +5,7 @@ let cache=null;
 const tri=x=>x==='yes'?true:x==='no'?false:undefined;
 function context(){
  const rules=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]);
- return {checks,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
+ return {checks,character:typeof state==='undefined'?undefined:state.current,storyReview:V().drafts.storyGateReviewV5,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
 }
 function add(areaId,label){
  const n=by.get(areaId),f=draft();if(!n||n.region!==f.region)throw Error('Choose an area in this trip region');
@@ -18,7 +18,7 @@ function options(f){return [['','Choose area'],...T.nodes.filter(n=>n.region===f
 function calculate(f){
  const c=context(),fly=V().drafts.flyApproachV5||{},landings=(fly.landings||[]).filter(l=>by.get(l.areaId)?.region===f.region&&l.state==='yes').slice(0,12).map(l=>({areaId:l.areaId,unlocked:true}));
  const departureAccess=fly.region===f.region&&fly.from===f.origin?tri(fly.departure):undefined;
- const sig=JSON.stringify([f.region,f.origin,f.stops,c.checks,c.status,c.zones,landings,departureAccess]);
+ const sig=JSON.stringify([f.region,f.origin,f.stops,c.checks,c.status,c.zones,c.character,c.storyReview,landings,departureAccess]);
  if(cache?.owner===V()&&cache.sig===sig)return cache.result;
  const engine=V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context:c});
  const result=V5MultiStop.planMultiStop({engine,originId:f.origin,stops:f.stops,departureAccess,landings});cache={owner:V(),sig,result};return result;
