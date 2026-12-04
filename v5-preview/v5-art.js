@@ -224,6 +224,24 @@ function duplicateScanScope(paths,{kind='all',query='',page=0,size=100}={}){
  const q=query.trim().toLowerCase(),rows=[...new Set(paths.filter(p=>typeof p==='string'&&kinds.some(k=>(kind==='all'||k===kind)&&p.toLowerCase().startsWith('sprites/'+k+'/'))&&/\.png$/i.test(p)&&p.toLowerCase().includes(q)))].sort();
  const pages=Math.max(1,Math.ceil(rows.length/size)),current=Math.min(page,pages-1);return {paths:rows.slice(current*size,(current+1)*size),total:rows.length,page:current,pages};
 }
+function duplicateScanBatch(paths,{kind='all',query='',page=0,pages=5}={}){
+ if(!validId(pages)||pages<1||pages>10)throw Error('Choose 1–10 consecutive scan pages');
+ const first=duplicateScanScope(paths,{kind,query,page}),last=Math.min(first.pages,first.page+pages),out=[];
+ for(let i=first.page;i<last;i++)out.push(...duplicateScanScope(paths,{kind,query,page:i}).paths);
+ return {...first,paths:out,endPage:last-1};
+}
+function similarityDistance(a,b,mirror=false){
+ if(!(a instanceof Uint8Array||a instanceof Uint8ClampedArray)||!(b instanceof Uint8Array||b instanceof Uint8ClampedArray)||a.length!==24*24*4||b.length!==a.length)throw Error('Expected 24 × 24 RGBA previews');
+ let union=0,intersection=0,diff=0;
+ for(let y=0;y<24;y++)for(let x=0;x<24;x++){const i=(y*24+x)*4,j=(y*24+(mirror?23-x:x))*4,aa=a[i+3]/255,bb=b[j+3]/255,w=Math.min(aa,bb);union+=Math.max(aa,bb);intersection+=w;for(let k=0;k<3;k++)diff+=w*Math.abs(a[i+k]-b[j+k])/765}
+ if(union<20||intersection/union<.7)return null;
+ return (union-intersection+diff)/union;
+}
+function similarArtwork(seed,candidates,{threshold=.16,limit=12}={}){
+ if(!seed?.pixels||!Array.isArray(candidates)||candidates.length>200||!Number.isFinite(threshold)||threshold<0||threshold>.25||!validId(limit)||limit<1||limit>20)throw Error('Invalid visual comparison scope');
+ const out=[],seen=new Set();for(const c of candidates){if(c?.path===seed.path||typeof c?.path!=='string'||seen.has(c.path))continue;seen.add(c.path);const normal=similarityDistance(seed.pixels,c.pixels),mirror=similarityDistance(seed.pixels,c.pixels,true);if(normal==null&&mirror==null)continue;const distance=Math.min(normal??Infinity,mirror??Infinity);if(distance<=threshold)out.push({path:c.path,distance,orientation:(normal??Infinity)<=(mirror??Infinity)?'original':'horizontal mirror'})}
+ return out.sort((a,b)=>a.distance-b.distance||a.path.localeCompare(b.path)).slice(0,limit);
+}
 function canonicalPixels(pixels,width,height){
  if(!validId(width)||!validId(height)||width<1||height<1||width*height>4000000||!(pixels instanceof Uint8Array||pixels instanceof Uint8ClampedArray)||pixels.length!==width*height*4)throw Error('Invalid sprite pixels');
  const bytes=new Uint8Array(pixels.length+8),header=new DataView(bytes.buffer);header.setUint32(0,width);header.setUint32(4,height);bytes.set(pixels,8);
@@ -277,6 +295,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
