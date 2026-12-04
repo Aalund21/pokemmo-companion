@@ -15,11 +15,21 @@ function createReview({ttl=300000}={}){
   return true;
  }
  function invalidate(draft){reviews.delete(draft);}
- return {confirm,valid,invalidate};
+ function reviewWindow(draft){const r=reviews.get(draft);return r?{at:r.at,expires:r.at+ttl}:null;}
+ return {confirm,valid,invalidate,reviewWindow};
 }
 function snapshot(draft,context,records,healers,patch){
  const selected=new Set((draft.sites||[]).map(s=>s.id));
  return {draft,context:{character:context.character,checks:context.checks,status:context.status,zones:context.zones,storyReview:context.storyReview},rocks:(records||[]).filter(r=>selected.has(r.id)),healers,patch};
 }
-const api={createReview,snapshot};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5RecoverySessionReview=api;
+function expireVisible(doc,now,onExpire){
+ for(const node of doc.querySelectorAll('[data-recovery-review-kind]')){
+  const at=Number(node.dataset.recoveryReviewedAt),expires=Number(node.dataset.recoveryExpires);
+  if(Number.isFinite(now)&&Number.isFinite(at)&&Number.isFinite(expires)&&now>=at&&now<expires)continue;
+  const notice=doc.createElement('p');notice.setAttribute('role','status');
+  notice.textContent='Recovery confirmation expired. Reconfirm current resources and simulate again; saved draft retained.';
+  onExpire(node.dataset.recoveryReviewKind);node.replaceWith(notice);
+ }
+}
+const api={createReview,snapshot,expireVisible};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5RecoverySessionReview=api;
 })(globalThis);
