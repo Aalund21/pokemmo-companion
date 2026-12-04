@@ -30,7 +30,7 @@ async function measure(read,label,fn){
 (async()=>{
  const read=metricReader(),agent=new http.Agent({keepAlive:true,maxSockets:6});let html;
  try{html=(await request('/',agent,'identity',true)).body}finally{agent.destroy()}
- const assets=[...new Set([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi),...html.matchAll(/<link\b[^>]*\bhref="(icon-(?:192|512)\.png)"/gi)].map(x=>'/'+x[1].replace(/^\.\//,'')))];assert.ok(assets.length>100);
+ const assets=[...new Set([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi),...html.matchAll(/<link\b[^>]*\bhref="(icon-(?:192|512)\.png)"/gi)].map(x=>'/'+x[1].replace(/^\.\//,'')))];assert.ok(assets.length>=5&&assets.length<70,'Expected reduced hosted startup script count');
  console.log('HOSTING_BENCHMARK_SCOPE '+JSON.stringify({assets:assets.length+1,include:'main HTML and unique startup scripts/icon',exclude:'browser execution, game data, TLS, HTTP headers, proxy, health probes',cpuLimit:1,memoryLimitMB:536.870912}));
  // Warm one complete visit to compare identity and gzip transfer sizes, then measure steady idle.
  const plain=await session(assets,'identity'),compressed=await session(assets),brotli=await session(assets,'br, gzip');console.log('HOSTING_BENCHMARK_TRANSFER '+JSON.stringify({identityBytes:plain.bytes,gzipBytes:compressed.bytes,brotliBytes:brotli.bytes,savingsPct:round(100*(1-compressed.bytes/plain.bytes)),brotliSavingsPct:round(100*(1-brotli.bytes/plain.bytes))}));
