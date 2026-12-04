@@ -33,12 +33,12 @@ async function measure(read,label,fn){
  const assets=[...new Set([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi),...html.matchAll(/<link\b[^>]*\bhref="(icon-(?:192|512)\.png)"/gi)].map(x=>'/'+x[1].replace(/^\.\//,'')))];assert.ok(assets.length>100);
  console.log('HOSTING_BENCHMARK_SCOPE '+JSON.stringify({assets:assets.length+1,include:'main HTML and unique startup scripts/icon',exclude:'browser execution, game data, TLS, HTTP headers, proxy, health probes',cpuLimit:1,memoryLimitMB:536.870912}));
  // Warm one complete visit to compare identity and gzip transfer sizes, then measure steady idle.
- const plain=await session(assets,'identity'),compressed=await session(assets);console.log('HOSTING_BENCHMARK_TRANSFER '+JSON.stringify({identityBytes:plain.bytes,gzipBytes:compressed.bytes,savingsPct:round(100*(1-compressed.bytes/plain.bytes))}));
+ const plain=await session(assets,'identity'),compressed=await session(assets),brotli=await session(assets,'br, gzip');console.log('HOSTING_BENCHMARK_TRANSFER '+JSON.stringify({identityBytes:plain.bytes,gzipBytes:compressed.bytes,brotliBytes:brotli.bytes,savingsPct:round(100*(1-compressed.bytes/plain.bytes)),brotliSavingsPct:round(100*(1-brotli.bytes/plain.bytes))}));
  const idle=await measure(read,'idle-after-warmup',()=>sleep(10000));delete idle.result;console.log('HOSTING_BENCHMARK_IDLE '+JSON.stringify(idle));
  for(const count of [1,3,20,50,100]){
-  const phase=await measure(read,'concurrent-startup-'+count,()=>Promise.all(Array.from({length:count},()=>session(assets))));
+  const phase=await measure(read,'concurrent-startup-'+count,()=>Promise.all(Array.from({length:count},()=>session(assets,'br, gzip'))));
   const rows=phase.result,ms=rows.map(x=>x.ms).sort((a,b)=>a-b);delete phase.result;
-  assert.ok(rows.every(x=>x.bytes===compressed.bytes),'Unexpected response sizes');
+  assert.ok(rows.every(x=>x.bytes===brotli.bytes),'Unexpected response sizes');
   console.log('HOSTING_BENCHMARK_LOAD '+JSON.stringify({...phase,sessions:count,requests:count*(assets.length+1),totalBodyBytes:rows.reduce((a,b)=>a+b.bytes,0),cpuSecondsPerSession:round(phase.cpuSeconds/count),medianMs:Math.round(ms[Math.ceil(ms.length*.5)-1]),p95Ms:Math.round(ms[Math.ceil(ms.length*.95)-1]),errors:0}));
   await sleep(1000);
  }
