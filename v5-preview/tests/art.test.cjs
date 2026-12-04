@@ -131,3 +131,15 @@ test('inventory held artwork refuses conflicting IDs and names',()=>{
  a.equal(A.heldArtwork({},items),null);
  a.equal(A.heldArtwork({held_item_id:3,held_item_name:'Other'},[...items,{id:5,name:'Other',icon_id:8}]),null);
 });
+
+test('artwork review shortcut requires exact unique species, form and appearance',()=>{
+ const a=require('node:assert/strict'),p={id:42,forms:[{form_id:0},{form_id:1}]};
+ a.deepEqual(A.reviewTarget([p],42,1,'shiny'),{id:42,form:1,variant:'shiny'});
+ for(const args of [[42,2,'shiny'],[42,1,'secret'],[43,1,'normal'],['42',1,'normal']])a.equal(A.reviewTarget([p],...args),null);
+ a.equal(A.reviewTarget([p,p],42,1,'shiny'),null);a.equal(A.reviewTarget([{...p,forms:[{form_id:1},{form_id:1}]}],42,1,'shiny'),null);
+});
+test('league trainer artwork requires canonical area and exact trainer ID',()=>{
+ const a=require('node:assert/strict'),t={id:'one',name:'Leader'},r={id:'area',trainers:[t]},other={id:'other',trainers:[{id:'two',name:'Leader'}]};
+ a.deepEqual(A.trainerReference([r,other],'area','one'),{route:r,trainer:t});
+ a.equal(A.trainerReference([r,other],'other','one'),null);a.equal(A.trainerReference([r,r],'area','one'),null);a.equal(A.trainerReference([{...r,trainers:[t,t]}],'area','one'),null);
+});
