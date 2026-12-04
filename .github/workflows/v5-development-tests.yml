@@ -42,7 +42,7 @@ jobs:
         run: node tests/playthrough-browser.cjs
 
       - name: Run reconciled keyboard and recovery browser regressions
-        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: |
@@ -50,7 +50,7 @@ jobs:
           node v5-preview/tests/recovery-session-browser.cjs
 
   dex-integration:
-    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -69,7 +69,7 @@ jobs:
         run: node tests/dex-integration-browser.cjs
 
   specialist-browser:
-    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation'
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
