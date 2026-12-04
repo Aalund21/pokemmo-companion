@@ -6,6 +6,9 @@
   const clean=x=>typeof x==="string"?x.trim():"";
   const key=x=>clean(x).toLowerCase();
   const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z"))&&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x;
+  const heldMethod=m=>m==="held"||m==="rockHeld";
+  const choices={outcome:["unknown","holder-observed","thief-acquired","covet-acquired","catch-acquired"],magnet:["unknown","inactive","active"],basis:["unknown","all-inspected","known-holders","eligible-rocks"]};
+  const contextFields=["item","region","area","method","unit","species","encounter","boost","patch","conditions","heldOutcome","magnetState","denominatorBasis"];
   function context(row){
     if(!row||typeof row!=="object") throw Error("Missing observation");
     const {method,unit,region}=row;
@@ -13,6 +16,7 @@
     const c={item:clean(row.item),region,area:clean(row.area),method,unit,species:clean(row.species),encounter:clean(row.encounter),boost:clean(row.boost),patch:clean(row.patch),conditions:clean(row.conditions)};
     if(!c.item||!c.area||!c.encounter||!c.boost||!c.patch||!c.conditions) throw Error("Exact observation context required");
     if(unit==="pokemon"&&!c.species) throw Error("Species required for per-Pokemon evidence");
+    if(heldMethod(method)){for(const [field,allowed] of [["heldOutcome",choices.outcome],["magnetState",choices.magnet],["denominatorBasis",choices.basis]]){c[field]=clean(row[field])||"unknown";if(!allowed.includes(c[field]))throw Error("Invalid held-item context: "+field);}if(c.denominatorBasis==="eligible-rocks"&&unit!=="rock"||unit==="rock"&&!["unknown","eligible-rocks"].includes(c.denominatorBasis))throw Error("Denominator basis must match count unit");if(c.denominatorBasis==="known-holders"&&c.heldOutcome==="holder-observed")throw Error("Use all inspected targets for holder frequency");}else{c.heldOutcome="";c.magnetState="";c.denominatorBasis="";}
     return c;
   }
   function signature(c){return JSON.stringify(Object.values(c).map(key));}
@@ -20,22 +24,24 @@
     const c=context(row);
     const id=clean(row.id),date=clean(row.date);
     if(!id||!validDate(date)||!Number.isSafeInteger(row.attempts)||row.attempts<1||!Number.isSafeInteger(row.successes)||row.successes<0||row.successes>row.attempts) throw Error("Invalid sample identity, date or count");
-    return {...c,id,date,attempts:row.attempts,successes:row.successes};
+    const itemCount=row.itemCount??null;if(itemCount!==null&&(!Number.isSafeInteger(itemCount)||itemCount<row.successes||(!row.successes&&itemCount!==0)))throw Error("Invalid total item quantity");if(c.heldOutcome==="holder-observed"&&itemCount!==null)throw Error("Observed holders are not acquired items");
+    return {...c,id,date,attempts:row.attempts,successes:row.successes,itemCount};
   }
   function estimate(rows){
     if(!Array.isArray(rows)||!rows.length)return {status:"unknown",probability:null,interval95:null,attempts:0,successes:0};
-    const seen=new Map();let c=null,n=0,s=0;
+    const seen=new Map();let c=null,n=0,s=0,quantity=0,quantityKnown=true;
     for(const row of rows){
       const r=normalize(row),sig=signature(context(r));
       if(c!==null&&c!==sig)throw Error("Cannot pool different methods, areas, patches or conditions");
       c=sig;
       const fingerprint=JSON.stringify(r);
       if(seen.has(r.id)){if(seen.get(r.id)!==fingerprint)throw Error("Conflicting sample identity");continue;}
-      seen.set(r.id,fingerprint);n+=r.attempts;s+=r.successes;
-      if(!Number.isSafeInteger(n)||!Number.isSafeInteger(s))throw Error("Sample total too large");
+      seen.set(r.id,fingerprint);n+=r.attempts;s+=r.successes;if(r.itemCount===null)quantityKnown=false;else quantity+=r.itemCount;
+      if(!Number.isSafeInteger(n)||!Number.isSafeInteger(s)||!Number.isSafeInteger(quantity))throw Error("Sample total too large");
     }
     const p=s/n,z=1.959963984540054,z2=z*z,d=1+z2/n,mid=(p+z2/(2*n))/d,half=z*Math.sqrt((p*(1-p)+z2/(4*n))/n)/d;
-    return {status:"observed",probability:p,interval95:[s===0?0:Math.max(0,mid-half),s===n?1:Math.min(1,mid+half)],attempts:n,successes:s,samples:seen.size,unit:rows[0].unit};
+    const first=context(rows[0]),forecastEligible=!heldMethod(first.method)||[first.heldOutcome,first.magnetState,first.denominatorBasis].every(x=>x!=="unknown");
+    return {status:"observed",forecastEligible,itemCount:quantityKnown?quantity:null,itemsPerSuccess:quantityKnown&&s>0?quantity/s:null,probability:p,interval95:[s===0?0:Math.max(0,mid-half),s===n?1:Math.min(1,mid+half)],attempts:n,successes:s,samples:seen.size,unit:rows[0].unit};
   }
   function forecast(probability,attempts){
     if(probability===null)return {expectedSuccessfulAttempts:null,chanceAtLeastOne:null};
@@ -762,5 +768,5 @@
     const fields=["item","region","area","method","species"];
     return [...leads,...additionalLeads].filter(r=>fields.every(f=>!clean(filters[f])||key(r[f]).includes(key(filters[f])))).map(r=>({...r}));
   }
-  return {methods,normalize,estimate,forecast,searchLeads};
+  return {methods,contextFields,normalize,estimate,forecast,searchLeads};
 });
