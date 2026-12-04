@@ -4,6 +4,14 @@
  const entry=(p,title,body)=>{const n=add(p,"div","");n.className="entry";add(n,"strong",title);add(n,"div",body);return n;};
  const report=e=>{$("message").textContent=e.message;};
  for(const region of ["Kanto","Johto","Hoenn","Sinnoh","Unova"])for(const select of [$("region"),sample.elements.namedItem("region")]){const o=add(select,"option",region);o.value=region;}
+ function renderFossils(){
+ const f=globalThis.V5Fossils,p=$("fossils");p.replaceChildren();
+ const link=(n,url)=>{const a=add(n,"a","Source");a.href=url;a.target="_blank";a.rel="noopener noreferrer";};
+ for(const x of f.search($("fossilQuery").value)){const n=entry(p,x.item+" → "+x.species,"Origin: "+x.origin+"; farming rates unknown.");link(n,x.source);for(const a of f.acquisition(x.item)){const child=add(n,"div",[a.region,a.area,a.method,a.status].filter(Boolean).join(" · "));link(child,a.source);}}
+ }
+ $("fossilQuery").addEventListener("input",renderFossils);renderFossils();
+ const f=globalThis.V5Fossils;add($("revivals"),"p",f.rule.note);
+ for(const r of f.revival(V5Routes)){const n=entry($("revivals"),r.region+" — "+r.area,r.location+" · "+r.status+" · fee, duration and access unknown");const a=add(n,"a","Source");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";}
  function locations(){
   const p=$("locations");p.replaceChildren();
   for(const r of api.list(V5Routes,$("region").value)){const n=entry(p,r.region+" — "+r.area,(r.canonical?"Area record exists":"Unlinked area")+" · "+(r.reportedRouteCount===null?"Rock count unknown":r.reportedRouteCount+" rocks reported along guide segment")+" · cooldown unknown");const a=add(n,"a","Community source");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";}
