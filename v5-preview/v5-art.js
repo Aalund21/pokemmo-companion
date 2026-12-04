@@ -11,6 +11,14 @@ const V5Art=(function art(){
  if(!['all','trainer','overworld'].includes(kind))throw Error('Invalid sprite class');
  return paths.filter(p=>typeof p==='string'&&/^sprites\/(?:trainersprites|overworldsprites)\/(?:-?\d+\/)?-?\d+(?:-[a-z0-9]+)*\.png$/i.test(p)&&(kind==='all'||p.startsWith('sprites/'+(kind==='trainer'?'trainersprites':'overworldsprites')+'/'))).sort();
 }
+function npcSpriteSearch(paths,{kind='all',query='',page=0,pageSize=24}={}){
+ if(!Array.isArray(paths)||!Number.isSafeInteger(page)||page<0||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>48)throw Error('Invalid sprite search page');
+ const needle=String(query??'').trim().toLowerCase();
+ if(needle.length>200)throw Error('Sprite filter is too long');
+ const matches=[...new Set(npcSpritePaths(paths,kind))].filter(path=>path.toLowerCase().includes(needle));
+ const pages=Math.max(1,Math.ceil(matches.length/pageSize)),current=Math.min(page,pages-1);
+ return {paths:matches.slice(current*pageSize,(current+1)*pageSize),total:matches.length,page:current,pages};
+}
 function npcSpriteLink(route,trainer,path,paths,evidence,confirmed){
  if(!route?.id||!trainer?.id||!route.trainers?.some(t=>t.id===trainer.id)||confirmed!==true||typeof evidence!=='string'||!evidence.trim()||evidence.length>300||!npcSpritePaths(paths).includes(path))throw Error('Confirm the observed NPC appearance and an imported sprite path');
  return {routeId:route.id,trainerId:trainer.id,path,evidence:evidence.trim(),verification:'Manually selected appearance only'};
@@ -73,6 +81,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
