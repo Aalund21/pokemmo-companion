@@ -1077,6 +1077,18 @@ function trainerMoveIndex(rows=[]){
   return {type,category,color:type?moveColors[type]:null,source:imported.has(key)?null:fallback?.source??null};
  };
 }
+// Contextual source discrepancies are notes, never aliases or combat metadata.
+function trainerMoveEvidence(routeId,trainerId,stageId,section,slot,name){
+ if(stageId!=='initial'||!section||!slot)return null;
+ const n=trainerMoveKey(name),species=slot.species;
+ if(routeId==='unova:n-s-castle'&&trainerId==='npc:unova:n-s-castle:n'&&section.kind==='opponent'&&section.starter===null&&species==='Reshiram'&&slot.level===52&&n==='fusionfire')
+ return {note:'Alternate community roster lists Fusion Flare in this slot. Move spelling conflicts; verify the exact in-game move.',source:'https://pokemmo.fandom.com/wiki/N%27s_Castle'};
+ if(routeId!=='johto:bell-tower'||trainerId!=='npc:johto:bell-tower:roof-ho-oh-boss-encounter'||section.kind!=='phase'||species!=='Ho-Oh'||slot.level!==45)return null;
+ if(section.label==='First Phase'&&n==='burningwind')return {note:'Another community story roster lists Burning Wind; its type and damage category are not established.',source:'https://pokemmo.fandom.com/wiki/Bell_Tower'};
+ if(section.label==='Second Phase'&&n==='sacredfire☆')return {note:'Marked boss move: community FAQ documents modified Sacred Fire attacks. Do not apply ordinary Sacred Fire metadata without exact evidence.',source:'https://forums.pokemmo.com/index.php?/topic/154255-faq-thread/'};
+ if(section.label==='Second Phase'&&n==='purification')return {note:'Community FAQ describes custom Purification effects; exact story-phase type and damage category remain unverified. Rematch reports do not certify this story move.',source:'https://forums.pokemmo.com/index.php?/topic/154255-faq-thread/'};
+ return null;
+}
 // Explicit story identity links. Same-name matches alone are not identity evidence.
 const biancaAppearances=[
  ['unova:nuvema-town','npc:unova:nuvema-town:bianca-first','First rival battle in the player’s house'],
@@ -1094,6 +1106,6 @@ function trainerStoryAppearances(routes,routeId,trainerId){
  });
 }
 
-return {trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
