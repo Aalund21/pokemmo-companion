@@ -34,7 +34,7 @@ test('missing report rejects empty or multiline description',()=>{for(const note
 test('missing report rejects unknown feature type',()=>assert.throws(()=>M.missingReference(route,map,{x:.1,y:.1},'invalid','Missing')));
 
 const optional={classification:'optional',wanted:false,state:'skipped-optional'},required={classification:'required',wanted:true,state:'selected'},unknown={classification:'unknown',wanted:false,state:'classification-review'},storyRules={mode:'story'},allRules={mode:'completion'};
-test('hidden item uses question mark even after collection',()=>{assert.equal(M.appearance({kind:'Hidden item',status:'remaining'},optional,storyRules).symbol,'?');assert.equal(M.appearance({kind:'Hidden item',status:'done'},optional,storyRules).symbol,'?')});
+test('hidden item retains chest after collection',()=>{assert.equal(M.appearance({kind:'Hidden item',status:'remaining'},optional,storyRules).symbol,'chest');assert.equal(M.appearance({kind:'Hidden item',status:'done'},optional,storyRules).symbol,'chest')});
 test('required trainer is red and optional trainer yellow',()=>{const m={kind:'Trainer',status:'remaining'};assert.equal(M.appearance(m,required,storyRules).color,'#dc2626');assert.equal(M.appearance(m,optional,storyRules).color,'#a16207')});
 test('optional trainer included by battle-all remains identifiable',()=>{const a=M.appearance({kind:'Trainer',status:'remaining'},{...optional,wanted:true,state:'selected'},allRules);assert.equal(a.color,'#a16207');assert.ok(a.statusLabel.includes('included'))});
 test('required NPC distinguished from optional NPC',()=>{const m={kind:'NPC',status:'remaining'};assert.equal(M.appearance(m,required,storyRules).color,'#1d4ed8');assert.equal(M.appearance(m,optional,storyRules).color,'#64748b')});
@@ -44,3 +44,6 @@ test('unknown requirement never appears optional',()=>{const a=M.appearance({kin
 test('completion overrides run colors',()=>{for(const x of [required,optional,unknown])assert.equal(M.appearance({kind:'Trainer',status:'done'},x,storyRules).color,'#15803d')});
 test('blocked required objective preserves role and dashed border',()=>{const a=M.appearance({kind:'Trainer',status:'remaining'},{...required,state:'access-review'},storyRules);assert.equal(a.color,'#dc2626');assert.equal(a.borderStyle,'dashed')});
 test('legend distinguishes active run from general map',()=>{assert.equal(M.runLegend(null).length,4);assert.equal(M.runLegend(storyRules).length,8)});
+
+test('quest NPC exclamation remains after completion',()=>{const m={kind:'NPC',status:'remaining'};assert.equal(M.appearance(m,required,storyRules).symbol,'!');assert.equal(M.appearance({...m,status:'done'},required,storyRules).symbol,'!');assert.equal(M.appearance(m,optional,storyRules).symbol,'■');assert.equal(M.appearance(m,unknown,storyRules).symbol,'■')});
+test('chest is a constant SVG not arbitrary input',()=>{assert.ok(M.iconMarkup('chest').startsWith('<svg'));assert.equal(M.iconMarkup('<script>'),'•')});
