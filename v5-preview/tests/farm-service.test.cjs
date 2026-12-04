@@ -38,3 +38,17 @@ test('duplicate HP pools rejected',()=>{let failed=false;try{F.validatePools([hp
 test('four moves per member enforced',()=>{let failed=false;try{F.validatePools(Array.from({length:5},(_,i)=>({...pp,id:String(i),label:'Move '+i})))}catch{failed=true}assert.ok(failed)});
 test('six member limit enforced',()=>{let failed=false;try{F.scheduleTeam({plan,pools:Array.from({length:7},(_,i)=>({...pp,id:String(i),member:String(i)}))},center)}catch{failed=true}assert.ok(failed)});
 test('zero use resource stays intact and no unnecessary healing',()=>{const q=F.scheduleTeam({plan,pools:[{...pp,use:0}]},()=>{throw Error('unexpected')});assert.equal(q.complete,true);assert.equal(q.remaining[0].current,2);assert.equal(q.healCount,0)});
+
+const supplyPlan={steps:250,legs:[{id:'a'},{id:'b'},{id:'c'}]},ball={id:'ball',name:'Poké Ball',stock:4,perStop:2,reserve:2,price:200},repel={enabled:true,name:'Repel',duration:100,activeSteps:50,stock:1,price:400};
+const budget=(opts={})=>F.supplyBudget({plan:supplyPlan,confirmed:true,supplies:[ball],repel,...opts});
+test('repel coverage counts extra healing graph steps',()=>{const q=budget({additionalSteps:60});assert.equal(q.steps,310);assert.equal(q.rows[0].needed,3);assert.equal(q.rows[0].startingCoverage,50);assert.equal(q.rows[0].buy,2);assert.equal(q.rows[0].unusedCoverage,40)});
+test('active repel is not charged again',()=>{const q=budget({plan:{steps:40,legs:[{}]},supplies:[]});assert.equal(q.rows[0].needed,0);assert.equal(q.purchaseCost,0);assert.equal(q.consumedValue,0)});
+test('ball reserves affect purchases but not consumed inventory value',()=>{const q=budget({repel:null});assert.equal(q.rows[0].needed,8);assert.equal(q.rows[0].buy,4);assert.equal(q.purchaseCost,800);assert.equal(q.consumedValue,1200);assert.equal(q.rows[0].remainingAfterPurchaseAndUse,2)});
+test('existing excess stock retained',()=>{const q=budget({repel:null,supplies:[{...ball,stock:12}]});assert.equal(q.ready,true);assert.equal(q.rows[0].remainingAfterPurchaseAndUse,6);assert.equal(q.purchaseCost,0)});
+test('disabled repel is omitted',()=>assert.equal(budget({repel:{enabled:false}}).rows.length,1));
+test('shortages are not assumed purchases',()=>{const q=budget();assert.equal(q.ready,false);assert.equal(q.shortages.length,2)});
+test('unconfirmed assumptions rejected',()=>{let failed=false;try{budget({confirmed:false})}catch{failed=true}assert.ok(failed)});
+test('invalid remaining repel coverage rejected',()=>{let failed=false;try{budget({repel:{...repel,activeSteps:101}})}catch{failed=true}assert.ok(failed)});
+test('restoration pool cannot be treated as ordinary consumable',()=>{let failed=false;try{budget({supplies:[{...ball,kind:'restoration'}]})}catch{failed=true}assert.ok(failed)});
+test('duplicate supply ID rejected',()=>{let failed=false;try{budget({supplies:[ball,ball]})}catch{failed=true}assert.ok(failed)});
+test('zero planned use maintains reserve without consumption',()=>{const q=budget({repel:null,supplies:[{...ball,stock:0,perStop:0}]});assert.equal(q.purchaseCost,400);assert.equal(q.consumedValue,0)});
