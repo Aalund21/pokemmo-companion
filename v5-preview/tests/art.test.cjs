@@ -50,3 +50,18 @@ test('automatic preview is species-only, unique, and never selects battle or wro
  a.deepEqual(A.speciesIconPreview(42,new Map([[42,[other,'sprites/monstericons/../42.png']]])),{status:'none',count:0,path:null});
  a.deepEqual(A.speciesIconPreview(null,A.index([one])),{status:'none',count:0,path:null});
 });
+
+test('form coverage separates normal, shiny, missing files, invalid links and missing metadata',()=>{
+ const a=require('node:assert/strict'),p={id:42,name:'Test',forms:[{form_id:0},{form_id:1},{form_id:1}]},icon='sprites/monstericons/42.png',battle='sprites/battlesprites/42-front.png';
+ const m=A.mapping(p,0,'normal',icon,[icon]),s=A.mapping(p,0,'shiny',battle,[battle]);
+ const links={[A.key(42,0,'normal')]:m,[A.key(42,0,'shiny')]:s,[A.key(42,1,'normal')]:{...m,form:9}};
+ const q=A.formCoverage([p,{id:43,name:'No files',forms:[{form_id:0}]},{id:44,name:'Unknown forms'}],[icon,icon],links);
+ a.deepEqual(q.counts,{reviewed:1,'missing-file':1,'invalid-link':1,'needs-review':1,'no-candidates':2});
+ a.equal(q.rows.length,6);a.equal(q.rows[0].iconCandidates,1);a.equal(q.rows[0].battleCandidates,0);
+ a.deepEqual(q.missingMetadata,[{id:44,name:'Unknown forms'}]);
+ a.equal(JSON.stringify(q).includes('sprites/'),false);
+});
+test('filename candidates never count as reviewed normal or shiny artwork',()=>{
+ const a=require('node:assert/strict'),q=A.formCoverage([{id:7,name:'Test',forms:[{form_id:0}]}],['sprites/monstericons/7-0.png','sprites/battlesprites/7-front-s.png']);
+ a.equal(q.counts.reviewed,0);a.equal(q.counts['needs-review'],2);a.equal(q.rows[1].battleCandidates,1);
+});
