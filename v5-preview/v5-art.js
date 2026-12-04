@@ -5,7 +5,22 @@ const V5Art=(function art(){
  function speciesPaths(paths,id){if(!validId(id)||id<0)return [];return paths.filter(p=>typeof p==='string'&&new RegExp('^sprites/(?:monstericons|battlesprites)/'+id+'-[a-z0-9-]+\\.png$','i').test(p)).sort()}
  function index(paths){const bySpecies=new Map();for(const path of paths){if(typeof path!=='string')continue;const m=/^sprites\/(monstericons|battlesprites)\/(\d+)(?:-[a-z0-9-]+)?\.png$/i.exec(path);if(!m)continue;const id=Number(m[2]);if(!validId(id))continue;let row=bySpecies.get(id);if(!row)bySpecies.set(id,row=[]);row.push(path)}for(const row of bySpecies.values())row.sort();return bySpecies}
  function coverage(species,items,paths){const idx=index(paths),keys=new Set(paths);return {species:species.map(p=>({id:p.id,name:p.name,candidates:(idx.get(p.id)||[]).length})),items:items.map(p=>({id:p.id,name:p.name,available:keys.has(itemPath(p))}))}}
- function mapping(species,form,variant,path,keys){if(!species||!validId(species.id)||!validId(form)||!Array.isArray(species.forms)||!species.forms.some(x=>x.form_id===form)||!['normal','shiny'].includes(variant)||!(index(keys).get(species.id)||[]).includes(path))throw Error('Choose a listed form and existing species artwork');return {speciesId:species.id,form,variant,path,verification:'Manually selected'}}
+ function formCoverage(species,paths,links={}){
+ const idx=index(paths),available=new Set(paths),rows=[],missingMetadata=[];
+ const counts={reviewed:0,'missing-file':0,'invalid-link':0,'needs-review':0,'no-candidates':0};
+ for(const p of species){
+  if(!validId(p?.id)||p.id<0)continue;
+  const candidates=[...new Set(idx.get(p.id)||[])],forms=[...new Set((Array.isArray(p.forms)?p.forms:[]).map(f=>f?.form_id).filter(validId))];
+  if(!forms.length){missingMetadata.push({id:p.id,name:p.name});continue}
+  for(const form of forms)for(const variant of ['normal','shiny']){
+   const k=key(p.id,form,variant),path=reviewedSpeciesPath(p,form,variant,links),status=path?(available.has(path)?'reviewed':'missing-file'):Object.prototype.hasOwnProperty.call(links||{},k)?'invalid-link':candidates.length?'needs-review':'no-candidates';
+   counts[status]++;
+   rows.push({id:p.id,name:p.name,form,variant,status,iconCandidates:candidates.filter(x=>/^sprites\/monstericons\//i.test(x)).length,battleCandidates:candidates.filter(x=>/^sprites\/battlesprites\//i.test(x)).length});
+  }
+ }
+ return {counts,rows,missingMetadata};
+}
+function mapping(species,form,variant,path,keys){if(!species||!validId(species.id)||!validId(form)||!Array.isArray(species.forms)||!species.forms.some(x=>x.form_id===form)||!['normal','shiny'].includes(variant)||!(index(keys).get(species.id)||[]).includes(path))throw Error('Choose a listed form and existing species artwork');return {speciesId:species.id,form,variant,path,verification:'Manually selected'}}
  function key(id,form,variant){return [id,form,variant].join(':')}
  function npcSpritePaths(paths,kind='all'){
  if(!['all','trainer','overworld'].includes(kind))throw Error('Invalid sprite class');
@@ -81,6 +96,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
