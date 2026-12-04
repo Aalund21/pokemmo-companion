@@ -1,0 +1,48 @@
+/* Local, user-reviewed contextual reports. No automatic submission or private state capture. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5ContextFeedback=api})(globalThis,function(){
+'use strict';
+const categories=Object.freeze(['Incorrect information','Missing information','Timer or progression','Layout or controls','Crash or error','Other']);
+const kinds=Object.freeze(['page','section','control','timer']);
+ // Fixed application-owned identifiers only; never capture arbitrary attribute values.
+const features=Object.freeze([
+ ['playthrough-clock','[data-playthrough-clock-strip]','Playthrough timer'],
+ ['playthrough-session','[data-playthrough-timing="login"],[data-playthrough-timing="logout"]','Character session controls'],
+ ['playthrough-completion','[data-playthrough-timing="record"]','Completion record'],
+ ['playthrough-rules','[data-challenge="rules"],[data-challenge="new"]','Playthrough settings'],
+ ['playthrough-catch','[data-challenge="catch"]','Challenge catch record'],
+ ['berry-schedule','[data-berry-schedule="plan"]','Berry schedule'],
+ ['berry-comparison','[data-compare="1"]','Berry comparison'],
+ ['ev-goal','[data-evgoal-save]','EV training goal'],
+ ['story-build','[data-story-build-train]','Story build training'],
+ ['rematch-log','[data-rematch-review="win"]','Rematch victory'],
+ ['rematch-run','[data-rematch-run]','Rematch earnings run'],
+ ['rematch-route','[data-rematch-recommend]','Rematch route'],
+ ['gtl-production','[data-gtl-production]','Market production estimate'],
+ ['gtl-cost','[data-gtl-cost-link]','Market cost allocation'],
+ ['beta-check','[data-beta-check]','Beta verification checklist']
+].map(x=>Object.freeze(x)));
+const featureIds=new Set(features.map(x=>x[0]));
+function label(v,max){return typeof v==='string'&&v.trim()&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v)}
+function description(v){return typeof v==='string'&&v.trim()&&v.length<=2000&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)}
+function context(input){
+ if(!input||!label(input.module,60)||!label(input.page,80)||!kinds.includes(input.kind))throw Error('Choose a page or reportable component');
+ const path=input.path??[];
+ if(!Array.isArray(path)||path.length>32||path.some(x=>!Number.isSafeInteger(x)||x<0||x>100000)||(input.kind==='page'?path.length!==0:path.length===0))throw Error('Invalid component position');
+ const feature=input.feature??null;
+ if(feature!==null&&(!featureIds.has(feature)||input.kind==='page'||(feature==='playthrough-clock')!==(input.kind==='timer')))throw Error('Invalid stable feature identifier');
+ return {module:input.module.trim(),page:input.page.trim(),kind:input.kind,path:path.slice(),...(feature===null?{}:{feature})};
+}
+function create(input,history=[],now=Date.now()){
+ if(!Array.isArray(history)||history.length>=500)throw Error('Local report limit reached; export and clear reviewed reports');
+ if(!label(input.id,120)||history.some(x=>x.id===input.id)||!label(input.build,40)||!categories.includes(input.category)||!description(input.description)||input.confirmed!==true||!Number.isSafeInteger(now)||now<=0)throw Error('Describe the problem and confirm the report preview');
+ const target=context(input.target),component=typeof input.component==='string'?input.component.trim():'';
+ if(component&&!label(component,120))throw Error('Use a short non-private feature label');
+ const row={id:input.id,build:input.build,at:now,target,component,category:input.category,description:input.description.trim()};
+ return [...history,row];
+}
+function exportReport(row){
+ if(!row||!label(row.id,120)||!label(row.build,40)||!Number.isSafeInteger(row.at)||row.at<=0||!categories.includes(row.category)||!description(row.description)||typeof row.component!=='string'||row.component&&!label(row.component,120))throw Error('Invalid report');
+ return {format:'pokemmo-v5-context-feedback-v1',report:{id:row.id,build:row.build,at:row.at,target:context(row.target),component:row.component,category:row.category,description:row.description}};
+}
+return {categories,kinds,features,context,create,exportReport};
+});

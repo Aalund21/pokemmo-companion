@@ -28,7 +28,8 @@ function createMemorySync({clock=Date.now,maxAccounts=100,maxDevices=10,tokenLif
  function revoke(token,deviceId){const {a,d}=auth(token),target=a.devices.get(deviceId);if(!target)fail('NOT_FOUND','Device not found');if(target===d)fail('INVALID','Revoke this device from another authorized device');credentials.delete(target.digest);a.devices.delete(deviceId);return true}
  function rotate(token){const {a,d}=auth(token),next=opaque(),digest=hash(next);credentials.delete(d.digest);d.digest=digest;d.expiresAt=now()+tokenLifetime;credentials.set(digest,{accountId:a.accountId,deviceId:d.deviceId});return {accountId:a.accountId,deviceId:d.deviceId,token:next,expiresAt:d.expiresAt}}
  function get(token){const {a}=auth(token);return {version:a.version,updatedAt:a.updatedAt,snapshot:a.snapshot?{...a.snapshot}:null}}
+ function snapshotStatus(token){const {a}=auth(token);return {version:a.version,updatedAt:a.updatedAt,hasSnapshot:a.snapshot!==null}}
  function write(token,expectedVersion,snapshot){const {a}=auth(token);if(!Number.isSafeInteger(expectedVersion)||expectedVersion<0)fail('INVALID','Expected version required');if(expectedVersion!==a.version)fail('CONFLICT','Snapshot changed; review remote version before replacing');if(a.version>=Number.MAX_SAFE_INTEGER)fail('LIMIT','Version limit');const validated=snapshot===null?null:validateEnvelope(snapshot);a.version++;a.updatedAt=now();a.snapshot=validated;return {version:a.version,updatedAt:a.updatedAt,deleted:validated===null}}
- return {provision,addDevice,listDevices,revoke,rotate,get,write};
+ return {provision,addDevice,listDevices,revoke,rotate,get,snapshotStatus,write};
 }
 module.exports={createMemorySync,validateEnvelope};

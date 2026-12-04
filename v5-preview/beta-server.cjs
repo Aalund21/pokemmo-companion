@@ -3,6 +3,8 @@
 const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
 const root=__dirname;
 const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
+// Explicit reviewed beta tools; never allow arbitrary HTML, exports, or nested paths.
+const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html"]);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'};
 const digest=x=>crypto.createHash('sha256').update(x).digest();
 function createServer({password='',username='beta'}={}){
@@ -18,7 +20,7 @@ function createServer({password='',username='beta'}={}){
  if(p==='/healthz')return send(200,'ok');
  if(expected&&!crypto.timingSafeEqual(digest(String(req.headers.authorization||'')),expected))return send(401,'Beta access required',{'WWW-Authenticate':'Basic realm="PokeMMO Companion beta", charset="UTF-8"'});
  const filename=p==='/'?'/index.html':p;
- if(!asset.test(filename))return send(404,'Not found');
+ if(!asset.test(filename)&&!toolPages.has(filename))return send(404,'Not found');
  let data;try{data=await fs.readFile(path.join(root,filename.slice(1)))}catch(e){if(e.code==='ENOENT')return send(404,'Not found');throw e}
  res.writeHead(200,{...headers,'Content-Type':mime[path.extname(filename)],'Content-Length':data.length});res.end(req.method==='HEAD'?undefined:data);
  }catch{if(!res.headersSent)send(500,'Server error');else res.destroy()}

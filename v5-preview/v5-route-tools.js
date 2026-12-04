@@ -20,7 +20,7 @@ function setCompletion(route,kind,id,checks,value){
 }
 function completionSummary(routes,checks){
  const totals={itemObjectives:0,itemObjectivesDone:0,choiceGroups:0,choiceConflicts:0,repeatable:0,repeatableCollected:0,trainers:0,trainersDone:0};
- for(const r of routes){const groups=new Map();for(const x of r.items){const z=completion(r,'items',x,checks);if(x.repeat){totals.repeatable++;if(z.done)totals.repeatableCollected++}
+ for(const r of routes){const groups=new Map();for(const x of r.items){const z=completion(r,'items',x,checks);if(z.repeatable){totals.repeatable++;if(z.done)totals.repeatableCollected++;continue}
  if(x.choiceGroup){const g=groups.get(x.choiceGroup)||[];g.push(z.done);groups.set(x.choiceGroup,g)}else{totals.itemObjectives++;if(z.done)totals.itemObjectivesDone++}}
  for(const g of groups.values()){totals.choiceGroups++;totals.itemObjectives++;const n=g.filter(Boolean).length;if(n===1)totals.itemObjectivesDone++;if(n>1)totals.choiceConflicts++}
  for(const x of r.trainers){totals.trainers++;if(completion(r,'trainers',x,checks).done)totals.trainersDone++}}
@@ -188,6 +188,39 @@ function battleStages(trainer){
 function selectBattleStage(trainer,id='initial'){
  const s=battleStages(trainer).find(x=>x.id===id);if(!s)throw Error('Unknown battle stage');
  return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id};
+}
+// Display-only sections. Boss phases and partner opponents never become a combined singles roster.
+function trainerRosterSections(t,stageId='initial'){
+ const stage=battleStages(t).find(x=>x.id===stageId);if(!stage)throw Error('Unknown battle stage');
+ const initial=stageId==='initial',unassigned=initial&&t.stageUnresolved===true;
+ const validTeam=x=>Array.isArray(x)&&x.length>0&&x.length<=6&&Array.from(x).every(p=>p&&typeof p==='object'&&!Array.isArray(p));
+ const make=(kind,label,team,starter=null,issue=null)=>({kind,label,starter,team:issue||!validTeam(team)?[]:team,issue:issue||(!validTeam(team)?'Roster not recorded or invalid':null)});
+ const rows=[],raw=stage.teamVariants,variants=Array.isArray(raw)?raw:[],names=variants.map(v=>v?.starter);
+ if(unassigned)return [make('opponent',stage.stage,[],null,'Initial battle stage unresolved')];
+ if(!Array.isArray(raw)||Array.from(variants).some(v=>!v||typeof v!=='object'||typeof v.starter!=='string'||!v.starter.trim()))rows.push(make('opponent',stage.stage,[],null,'Malformed starter variant reference'));
+ else if(variants.length){
+  for(const v of variants){
+   const validSummary=Array.isArray(v.species)&&Array.from(v.species).every(n=>n==null||typeof n==='string');
+   let issue=null,team=[];
+   if(names.filter(n=>n===v.starter).length!==1)issue='Ambiguous starter variant';
+   else if(v.team!=null){
+    if(!validTeam(v.team))issue='Invalid detailed roster';
+    else if(v.species!=null&&(!validSummary||v.species.length!==v.team.length||v.team.some((p,i)=>(p.species??null)!==(v.species[i]??null))))issue='Conflicting starter rosters';
+    else team=v.team;
+   }else if(!validTeam(stage.team)||!validSummary||v.species.length!==stage.team.length)issue='Starter summary does not match listed slots';
+   else team=v.species.map((species,i)=>({species,level:stage.team[i].level}));
+   rows.push(make('opponent',v.starter+' starter',team,v.starter,issue));
+  }
+ }else if(initial&&Array.isArray(t.battlePhases)&&t.battlePhases.length){
+  for(const phase of t.battlePhases)rows.push(make('phase',typeof phase?.name==='string'&&phase.name.trim()?phase.name:'Unidentified battle phase',phase?.team,null,typeof phase?.name==='string'&&phase.name.trim()?null:'Phase identity unresolved'));
+ }else rows.push(make('opponent',stage.stage,stage.team));
+ if(initial&&t.partnerTeam!=null)rows.push(make('partner','Partner opponent — separate roster',t.partnerTeam));
+ return rows;
+}
+function trainerHeldItemLabel(slot){
+ if(!slot||!Object.prototype.hasOwnProperty.call(slot,'heldItem'))return 'Not recorded';
+ if(slot.heldItem===null)return 'None listed by source';
+ return typeof slot.heldItem==='string'&&slot.heldItem.trim()?slot.heldItem:'Not recorded';
 }
 function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
  if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
@@ -780,9 +813,22 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
+function initialRosterCoverage(t){
+ const variants=Array.isArray(t.teamVariants)?t.teamVariants:[],base=Array.isArray(t.team)?t.team:[],names=variants.map(v=>v?.starter);
+ const contexts=(variants.length?variants:[null]).map(v=>{
+  const starter=v?.starter??null,ambiguous=!!v&&(!starter||names.filter(n=>n===starter).length!==1);
+  const team=v?(Array.isArray(v.team)?v.team:Array.isArray(v.species)&&v.species.length===base.length?v.species.map((species,i)=>({species,level:base[i]?.level})):[]):base;
+  const conflict=!!v&&Array.isArray(v.team)&&Array.isArray(v.species)&&(v.team.length!==v.species.length||v.team.some((p,i)=>(p?.species??null)!==(v.species[i]??null)));
+  const invalid=ambiguous||conflict||!team.length||team.length>6||team.some(p=>!p||typeof p!=='object'||Array.isArray(p));
+  const unknown=team.filter(p=>typeof p?.species!=='string'||!p.species.trim()).length,unknownLevels=team.filter(p=>!Number.isInteger(p?.level)||p.level<1||p.level>100).length;
+  const stageUnresolved=t.stageUnresolved===true;
+  return {starter,slots:team.length,unknown,unknownLevels,stageUnresolved,invalid,complete:!invalid&&!stageUnresolved&&!unknown&&!unknownLevels,team:invalid||stageUnresolved?[]:team};
+ });
+ return {contexts,slots:contexts.reduce((n,c)=>n+c.slots,0),unknown:contexts.reduce((n,c)=>n+c.unknown,0),unknownLevels:contexts.reduce((n,c)=>n+c.unknownLevels,0),complete:contexts.filter(c=>c.complete).length,unresolved:contexts.filter(c=>!c.complete).length};
+}
 function areaNPCs(route,checks={}){
  const done=t=>checks[JSON.stringify([route.id,'trainers',t.id])]===true;
- const trainers=(route.trainers||[]).map(t=>({id:t.id,name:t.name,floor:t.floor||'',location:t.location||'',done:done(t),stageUnresolved:t.stageUnresolved===true,slots:(t.team||[]).length,unknown:(t.team||[]).filter(p=>!p.species).length,variants:(t.teamVariants||[]).length,entry:t}));
+ const trainers=(route.trainers||[]).map(t=>{const roster=initialRosterCoverage(t);return {id:t.id,name:t.name,floor:t.floor||'',location:t.location||'',done:done(t),stageUnresolved:t.stageUnresolved===true,slots:roster.slots,unknown:roster.unknown,unknownLevels:roster.unknownLevels,rosterContexts:roster.contexts.length,completeContexts:roster.complete,unresolvedContexts:roster.unresolved,variants:(t.teamVariants||[]).length,entry:t}});
  const other=[];
  for(const n of route.npcs||[])other.push({kind:'NPC',name:n.name||'Unidentified NPC',location:n.location||n.floor||'',detail:n.role||n.note||'',entry:n});
  for(const n of route.exchangeReferences||[])other.push({kind:'Exchange',name:n.npc||n.name||'Unidentified NPC',location:n.location||'',detail:[n.input,n.name].filter(Boolean).join(' → '),entry:n});
@@ -813,8 +859,8 @@ function areaTrainerStep(route,checks,selected,direction){
  return null;
 }
 function npcCoverage(routes){
- const out={areas:routes.length,trainers:0,unresolvedSlots:0,unresolvedStages:0,otherReferences:0,regions:{}};
- for(const r of routes){const a=areaNPCs(r),z=out.regions[r.region]??={areas:0,trainers:0,unresolvedSlots:0,unresolvedStages:0,otherReferences:0};z.areas++;for(const o of [out,z]){o.trainers+=a.trainers.length;o.unresolvedSlots+=a.unknown;o.unresolvedStages+=a.trainers.filter(t=>t.stageUnresolved).length;o.otherReferences+=a.other.length;}}
+ const out={areas:routes.length,trainers:0,unresolvedSlots:0,unresolvedLevels:0,rosterContexts:0,completeContexts:0,unresolvedContexts:0,unresolvedStages:0,otherReferences:0,regions:{}};
+ for(const r of routes){const a=areaNPCs(r),z=out.regions[r.region]??={areas:0,trainers:0,unresolvedSlots:0,unresolvedLevels:0,rosterContexts:0,completeContexts:0,unresolvedContexts:0,unresolvedStages:0,otherReferences:0};z.areas++;for(const o of [out,z]){o.trainers+=a.trainers.length;o.unresolvedSlots+=a.unknown;for(const t of a.trainers){o.unresolvedLevels+=t.unknownLevels;o.rosterContexts+=t.rosterContexts;o.completeContexts+=t.completeContexts;o.unresolvedContexts+=t.unresolvedContexts;}o.unresolvedStages+=a.trainers.filter(t=>t.stageUnresolved).length;o.otherReferences+=a.other.length;}}
  return out;
 }
 function observedRosterGroups(route){
@@ -887,7 +933,7 @@ function markerTapCandidates(markers,point,width,height,radius=22){
 
 function areaTrainerFilter(route,checks={},filter={}){
  const q=areaNPCs(route,checks),floors=[...new Set(q.trainers.map(t=>t.floor).filter(Boolean))],floor=typeof filter.floor==='string'?filter.floor:'',status=['remaining','done','unknown'].includes(filter.status)?filter.status:'all';
- const eligible=q.trainers.filter(t=>(!floor||floor==='@unknown'&&!t.floor||t.floor===floor)&&(status==='all'||status==='remaining'&&!t.done||status==='done'&&t.done||status==='unknown'&&(t.unknown>0||t.stageUnresolved)));
+ const eligible=q.trainers.filter(t=>(!floor||floor==='@unknown'&&!t.floor||t.floor===floor)&&(status==='all'||status==='remaining'&&!t.done||status==='done'&&t.done||status==='unknown'&&t.unresolvedContexts>0));
  return {rows:eligible,floors,unknownFloor:q.trainers.filter(t=>!t.floor).length,remaining:eligible.filter(t=>!t.done).length,total:q.trainers.length};
 }
 function filteredTrainerStep(route,checks,selected,direction,filter={}){
@@ -910,6 +956,144 @@ function markerObjectiveVisible(marker,link,mode){
  return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
 }
 
-return {areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+// Factual display-only move metadata checked against the PokeMMO-specific move index.
+const trainerMoveSource='https://mmobreeder.com/moves';
+// Unlike general search normalization, retain custom boss move markers (+, star, etc.).
+const trainerMoveKey=s=>{
+ const key=typeof s==='string'?s.normalize('NFC').trim().toLowerCase().replace(/[\s-]+/g,''):'';
+ // Explicit historical spellings only; never strip boss markers or infer Fusion Fire.
+ return key==='faintattack'?'feintattack':key==='hijumpkick'?'highjumpkick':key;
+};
+const trainerMoveFallback=new Map([
+ ["Bug","Physical",["Fury Cutter", "U-turn", "X-Scissor"]],
+ ["Dark","Physical",["Bite", "Crunch"]],
+ ["Electric","Special",["Charge Beam"]],
+ ["Fighting","Physical",["Arm Thrust", "Drain Punch", "Jump Kick", "Revenge", "Rock Smash"]],
+ ["Fire","Physical",["Fire Fang", "Flame Charge", "Heat Crash"]],
+ ["Fire","Special",["Ember", "Flame Burst", "Incinerate"]],
+ ["Flying","Physical",["Acrobatics"]],
+ ["Grass","Physical",["Seed Bomb", "Vine Whip"]],
+ ["Grass","Special",["Giga Drain", "Grass Knot", "Leaf Tornado", "Mega Drain"]],
+ ["Grass","Status",["Leech Seed"]],
+ ["Ground","Physical",["Bulldoze"]],
+ ["Normal","Physical",["Fake Out", "Fury Swipes", "Retaliate", "Tackle", "Take Down", "Wrap"]],
+ ["Normal","Status",["Focus Energy", "Leer", "Moonlight", "Odor Sleuth", "Tail Whip", "Work Up", "Yawn"]],
+ ["Psychic","Special",["Psybeam", "Psychic", "Psywave"]],
+ ["Psychic","Status",["Hypnosis", "Light Screen", "Reflect"]],
+ ["Water","Physical",["Razor Shell"]],
+ ["Water","Special",["Scald", "Surf", "Water Gun", "Water Pulse"]],
+ ["Water","Status",["Water Sport"]],
+ ["Flying","Special",["Gust","Hurricane","Air Cutter","Air Slash"]],
+ ["Flying","Physical",["Aerial Ace","Sky Attack","Sky Drop"]],
+ ["Flying","Status",["Roost"]],
+ ["Normal","Status",["Growl","Growth","Recover","Refresh","Roar","Swagger","Swords Dance","Teeter Dance","Disable","Sleep Talk","Slack Off","Shell Smash","Glare","Helping Hand","Minimize","Pain Split"]],
+ ["Normal","Physical",["Quick Attack","Scratch","Return","Rapid Spin","Horn Drill","Self-Destruct","Skull Bash","Slam","Slash","Super Fang","Hyper Fang","Double Hit","Double-Edge"]],
+ ["Normal","Special",["Swift","Tri Attack","Hyper Beam"]],
+ ["Ground","Status",["Sand Attack"]],
+ ["Ground","Special",["Mud-Slap","Mud Bomb"]],
+ ["Ground","Physical",["Dig"]],
+ ["Rock","Physical",["Rock Tomb","Rock Blast","Rock Slide","Rollout"]],
+ ["Rock","Special",["Ancient Power"]],
+ ["Psychic","Status",["Rest","Teleport"]],
+ ["Psychic","Physical",["Psycho Cut"]],
+ ["Psychic","Special",["Psyshock","Confusion","Mirror Coat","Future Sight"]],
+ ["Dark","Physical",["Pursuit","Thief","Night Slash"]],
+ ["Dark","Status",["Taunt","Torment","Hone Claws","Nasty Plot"]],
+ ["Dark","Special",["Dark Pulse","Night Daze"]],
+ ["Electric","Special",["Shock Wave","Thunder","Thunderbolt","Volt Switch","Discharge"]],
+ ["Electric","Physical",["Thunder Fang","Thunder Punch"]],
+ ["Electric","Status",["Thunder Wave"]],
+ ["Ice","Special",["Ice Beam","Frost Breath","Icy Wind"]],
+ ["Ice","Physical",["Ice Fang","Ice Punch","Ice Shard","Icicle Spear"]],
+ ["Fire","Physical",["Sacred Fire"]],
+ ["Fire","Special",["Heat Wave","Overheat","Fusion Flare"]],
+ ["Grass","Physical",["Razor Leaf"]],
+ ["Grass","Status",["Sleep Powder","Synthesis"]],
+ ["Grass","Special",["Frenzy Plant"]],
+ ["Ghost","Special",["Shadow Ball","Night Shade","Hex"]],
+ ["Ghost","Physical",["Shadow Claw","Shadow Sneak"]],
+ ["Ghost","Status",["Curse","Destiny Bond","Nightmare"]],
+ ["Poison","Status",["Toxic","Acid Armor","Coil"]],
+ ["Poison","Special",["Sludge Bomb","Sludge Wave","Smog","Venoshock"]],
+ ["Poison","Physical",["Cross Poison","Gunk Shot"]],
+ ["Fighting","Physical",["Close Combat","Double Kick","Superpower","Seismic Toss","Hammer Arm","High Jump Kick"]],
+ ["Water","Physical",["Aqua Jet"]],
+ ["Water","Special",["Hydro Pump","Hydro Cannon","Muddy Water","Octazooka"]],
+ ["Water","Status",["Rain Dance"]],
+ ["Bug","Special",["Signal Beam","Silver Wind"]],
+ ["Dragon","Special",["Twister"]],
+ ["Steel","Physical",["Gear Grind","Gyro Ball"]],
+ ["Steel","Status",["Shift Gear"]],
+ ["Water","Physical",["Aqua Tail","Waterfall"]],
+ ["Water","Special",["Brine","Bubble Beam"]],
+ ["Water","Status",["Withdraw"]],
+ ["Fighting","Special",["Aura Sphere","Focus Blast"]],
+ ["Fighting","Physical",["Brick Break","Low Kick","Low Sweep","Mach Punch","Submission","Wake-Up Slap"]],
+ ["Fighting","Status",["Bulk Up"]],
+ ["Ice","Special",["Aurora Beam","Blizzard"]],
+ ["Ice","Physical",["Avalanche"]],
+ ["Dark","Physical",["Beat Up","Feint Attack","Foul Play","Sucker Punch"]],
+ ["Dark","Special",["Snarl"]],
+ ["Fire","Special",["Blast Burn","Fire Blast","Flamethrower","Lava Plume"]],
+ ["Fire","Physical",["Fire Punch","Flame Wheel","Flare Blitz"]],
+ ["Fire","Status",["Sunny Day","Will-O-Wisp"]],
+ ["Normal","Physical",["Body Slam","Endeavor","Explosion","Extreme Speed","Facade","Head Charge","Headbutt","Mega Punch","Pound","Strength"]],
+ ["Normal","Special",["Echoed Voice"]],
+ ["Normal","Status",["Heal Bell","Lovely Kiss","Stockpile","Whirlwind"]],
+ ["Flying","Physical",["Bounce","Brave Bird","Drill Peck","Fly","Peck","Pluck","Wing Attack"]],
+ ["Flying","Status",["Feather Dance"]],
+ ["Bug","Special",["Bug Buzz"]],
+ ["Bug","Physical",["Megahorn"]],
+ ["Grass","Physical",["Bullet Seed","Leaf Blade","Power Whip","Wood Hammer"]],
+ ["Grass","Special",["Energy Ball","Magical Leaf","Petal Dance","Solar Beam"]],
+ ["Grass","Status",["Stun Spore"]],
+ ["Psychic","Status",["Calm Mind","Kinesis"]],
+ ["Psychic","Special",["Extrasensory"]],
+ ["Dragon","Special",["Draco Meteor","Dragon Breath","Dragon Pulse"]],
+ ["Dragon","Physical",["Dragon Claw"]],
+ ["Dragon","Status",["Dragon Dance"]],
+ ["Ground","Physical",["Drill Run","Earthquake","Magnitude"]],
+ ["Ground","Special",["Earth Power"]],
+ ["Steel","Special",["Flash Cannon"]],
+ ["Steel","Physical",["Iron Head","Iron Tail","Metal Claw","Steel Wing"]],
+ ["Electric","Physical",["Wild Charge"]],
+ ["Electric","Special",["Zap Cannon"]],
+ ["Electric","Status",["Magnet Rise"]],
+ ["Poison","Physical",["Poison Fang","Poison Jab"]],
+ ["Poison","Status",["Poison Gas","Poison Powder"]],
+ ["Rock","Physical",["Stone Edge"]],
+ ["Rock","Status",["Stealth Rock"]],
+].flatMap(([type,category,names])=>names.map(name=>[trainerMoveKey(name),{name,type,category,source:trainerMoveSource}])));
+const moveColors={Normal:'#d4dbe2',Fire:'#ffad84',Water:'#97c5ff',Electric:'#f8db70',Grass:'#a8e294',Ice:'#acf0f4',Fighting:'#ffa2a2',Poison:'#e1b5f0',Ground:'#e5bc87',Flying:'#c1c8ff',Psychic:'#ffafd5',Bug:'#cbe182',Rock:'#dfce91',Ghost:'#c9b8ef',Dragon:'#c1b2ff',Dark:'#d6c4b6',Steel:'#c2d6e1',Fairy:'#ffbce8'};
+const moveType=value=>Object.keys(moveColors).find(t=>t.toUpperCase()===String(value??'').trim().toUpperCase())||null;
+const moveCategory=value=>['Physical','Special','Status'].find(t=>t.toLowerCase()===String(value??'').trim().toLowerCase())||null;
+function trainerMoveIndex(rows=[]){
+ const imported=new Map();
+ for(const row of Array.isArray(rows)?rows:[]){const k=trainerMoveKey(row?.name);if(!k)continue;const x=[moveType(row.type),moveCategory(row.skill_damage_type)];const old=imported.get(k);imported.set(k,old===undefined?x:old&&old[0]===x[0]&&old[1]===x[1]?old:null);}
+ return name=>{const key=trainerMoveKey(name),fallback=trainerMoveFallback.get(key),local=imported.get(key);
+  // An opponent's Hidden Power type cannot be determined from its generic move name or catalog type.
+  if(key==='hiddenpower')return {type:null,category:imported.has(key)?local?.[1]??null:'Special',color:null,source:imported.has(key)?null:trainerMoveSource,variableType:true};
+  const [type,category]=imported.has(key)?(local||[null,null]):[fallback?.type??null,fallback?.category??null];
+  return {type,category,color:type?moveColors[type]:null,source:imported.has(key)?null:fallback?.source??null};
+ };
+}
+// Explicit story identity links. Same-name matches alone are not identity evidence.
+const biancaAppearances=[
+ ['unova:nuvema-town','npc:unova:nuvema-town:bianca-first','First rival battle in the player’s house'],
+ ['unova:route-2','npc:unova:route-2:bianca','Story battle near the Striaton approach'],
+ ['unova:castelia-city','npc:unova:castelia-city:rival-bianca','Battle listed after the Insect Badge'],
+ ['unova:driftveil-city','npc:unova:driftveil-city:rival-bianca','Story battle after Clay; Fly handoff'],
+ ['unova:route-8','npc:unova:route-8:rival-bianca','Story battle near the Tubeline Bridge gate after the Dark Stone']
+];
+function trainerStoryAppearances(routes,routeId,trainerId){
+ if(!biancaAppearances.some(([r,t])=>r===routeId&&t===trainerId))return [];
+ return biancaAppearances.flatMap(([rid,tid,checkpoint])=>{
+  const areas=routes.filter(r=>r.id===rid&&r.region==='Unova');if(areas.length!==1)return [];
+  const route=areas[0],matches=route.trainers.filter(t=>t.id===tid&&t.name==='Rival Bianca');if(matches.length!==1)return [];
+  return [{routeId:rid,trainerId:tid,checkpoint,area:route.name,current:rid===routeId&&tid===trainerId,source:matches[0].variantSource||route.source.url}];
+ });
+}
+
+return {trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

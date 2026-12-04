@@ -833,13 +833,32 @@ function leagueAttempt(stages,record=null,event=null,starter=''){
  const won=[...r.won,event];return {...r,won,complete:won.length===ids.length,next:ids[won.length]||null};
 }
 function trainerPreparation(trainer,starter,slots,species,moves){
- const base=coverage(slots,species,moves),variants=list(trainer.teamVariants),chosen=variants.find(v=>v.starter===starter);
- if(variants.length&&starter&&!chosen)throw Error('Unknown starter variant');
- const team=chosen&&Array.isArray(chosen.team)?chosen.team:list(trainer.team),names=chosen?list(chosen.species):[],rows=team.map((t,i)=>{
-  const name=variants.length?(chosen?(Array.isArray(chosen.team)?t.species:names[i]):null):t.species, matches=name?species.filter(p=>norm(p.name)===norm(name)):[];
+ const base=coverage(slots,species,moves),raw=trainer.teamVariants??[],variants=list(raw),source=list(trainer.team);
+ const record=x=>x&&typeof x==='object'&&!Array.isArray(x),named=x=>typeof x==='string'&&x.trim().length>0;
+ const validTeam=x=>Array.isArray(x)&&x.length<=6&&Array.from(x).every(record);
+ const validSummary=x=>Array.isArray(x)&&Array.from(x).every(n=>n==null||typeof n==='string');
+ const malformed=!Array.isArray(raw)||Array.from(variants).some(v=>!record(v)||!named(v.starter));
+ const matches=malformed?[]:variants.filter(v=>v.starter===starter),chosen=matches.length===1?matches[0]:null;
+ if(variants.length&&starter&&!malformed&&!matches.length)throw Error('Unknown starter variant');
+ let reason=trainer.stageUnresolved===true&&!String(trainer.battleStageId||'').startsWith('rematch:')?'Source battle stage unresolved':malformed?'Malformed starter variant reference':matches.length>1?'Ambiguous starter variant':null;
+ let team=validTeam(source)?source:[];
+ if(!reason&&!validTeam(trainer.team))reason='Malformed source roster';
+ if(!reason&&variants.length&&!chosen)reason='Choose exact starter variant';
+ if(!reason&&chosen){
+  if(chosen.team!=null){
+   if(!validTeam(chosen.team))reason='Malformed detailed starter roster';
+   else if(chosen.species!=null&&(!validSummary(chosen.species)||chosen.species.length!==chosen.team.length||chosen.team.some((t,i)=>(t.species??null)!==(chosen.species[i]??null))))reason='Conflicting starter rosters';
+   else team=chosen.team;
+  }else if(!validSummary(chosen.species)||chosen.species.length!==source.length)reason='Starter summary does not match listed slots';
+  else team=source.map((t,i)=>({species:chosen.species[i],level:t.level}));
+ }
+ // Never expose species, levels or type recommendations from an unresolved battle context.
+ if(reason)team=Array.from({length:Math.max(1,Math.min(6,team.length))},()=>({species:null,level:null}));
+ const rows=team.map(t=>{
+  const name=typeof t.species==='string'&&t.species.trim()?t.species:null,matches=name?species.filter(p=>norm(p.name)===norm(name)):[];
   const p=matches.length===1?matches[0]:null,types=list(p?.types),valid=types.length>0&&types.length<=2&&types.every(x=>D.types.includes(x));
-  const level=Number.isInteger(t.level)&&t.level>0?t.level:null;
-  if(!valid)return {name:name||null,level,status:!name?'Opponent species unresolved':matches.length>1?'Ambiguous species name':!p?'Species missing from local export':'Type data unavailable',members:[]};
+  const level=Number.isInteger(t.level)&&t.level>0&&t.level<=100?t.level:null;
+  if(!valid)return {name:name||null,level,status:reason||(!name?'Opponent species unresolved':matches.length>1?'Ambiguous species name':!p?'Species missing from local export':'Type data unavailable'),members:[]};
   const members=base.members.map(m=>{
    const hit=m.attackTypes.length?Math.max(...m.attackTypes.map(x=>D.match(x,types))):null;
    const incoming=m.types.length?Math.max(...types.map(x=>D.match(x,m.types))):null;
@@ -847,7 +866,7 @@ function trainerPreparation(trainer,starter,slots,species,moves){
   });
   return {name:p.name,speciesId:p.id,level,types,status:'Reference type matchup',members,superEffective:members.filter(x=>x.bestHit>1).map(x=>x.slot),neutralOrBetter:members.filter(x=>x.bestHit>=1).map(x=>x.slot)};
  });
- return {rows,requiresStarter:variants.length>0&&!chosen,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
+ return {rows,requiresStarter:variants.length>0&&!chosen,rosterIssue:reason,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
 return {leagueStarterScope,leagueContextKey,storyBattleScope,doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
