@@ -56,3 +56,18 @@ test('alternative search evaluates each directed state edge once per traversal a
  let q=planner.plan({from,to});assert.equal(q.options.filter(x=>x.status==='available').length,1);assert.equal(q.options.filter(x=>x.status==='locked').length,1);assert.ok(calls>0);
  const before=calls;checks['Unova:gym0']=true;q=planner.plan({from,to});assert.equal(q.options.filter(x=>x.status==='available').length,2);assert.ok(calls>before);
 });
+
+test('walking comparison cache is bounded, directed and does not cache Fly queries',()=>{
+ const A=require('../v5-fly-area-adapter.js'),assert=require('node:assert/strict');
+ let calls=0;const engine={nodes:[],plan(q){return {calls:++calls,from:q.from,to:q.to}}};
+ const memo=A.memoizeWalkingPlanner(engine),walk=(from,to)=>memo.plan({from,to,landings:[]});
+ assert.equal(walk('A','B').calls,1);assert.equal(walk('A','B').calls,1);
+ assert.equal(walk('B','A').calls,2);
+ const fly={from:'A',to:'B',departureAccess:true,landings:[{areaId:'B',unlocked:true}]};
+ assert.equal(memo.plan(fly).calls,3);assert.equal(memo.plan(fly).calls,4);
+ for(let i=0;i<510;i++)walk('origin',String(i));
+ assert.equal(calls,514);
+ const first=walk('extra','target').calls;assert.equal(walk('extra','target').calls,first+1);
+ assert.equal(walk('A','B').calls,1);
+ assert.equal(A.memoizeWalkingPlanner(engine).plan({from:'A',to:'B'}).calls,first+2);
+});
