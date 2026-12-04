@@ -189,6 +189,39 @@ function selectBattleStage(trainer,id='initial'){
  const s=battleStages(trainer).find(x=>x.id===id);if(!s)throw Error('Unknown battle stage');
  return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id};
 }
+// Display-only sections. Boss phases and partner opponents never become a combined singles roster.
+function trainerRosterSections(t,stageId='initial'){
+ const stage=battleStages(t).find(x=>x.id===stageId);if(!stage)throw Error('Unknown battle stage');
+ const initial=stageId==='initial',unassigned=initial&&t.stageUnresolved===true;
+ const validTeam=x=>Array.isArray(x)&&x.length>0&&x.length<=6&&Array.from(x).every(p=>p&&typeof p==='object'&&!Array.isArray(p));
+ const make=(kind,label,team,starter=null,issue=null)=>({kind,label,starter,team:issue||!validTeam(team)?[]:team,issue:issue||(!validTeam(team)?'Roster not recorded or invalid':null)});
+ const rows=[],raw=stage.teamVariants,variants=Array.isArray(raw)?raw:[],names=variants.map(v=>v?.starter);
+ if(unassigned)return [make('opponent',stage.stage,[],null,'Initial battle stage unresolved')];
+ if(!Array.isArray(raw)||Array.from(variants).some(v=>!v||typeof v!=='object'||typeof v.starter!=='string'||!v.starter.trim()))rows.push(make('opponent',stage.stage,[],null,'Malformed starter variant reference'));
+ else if(variants.length){
+  for(const v of variants){
+   const validSummary=Array.isArray(v.species)&&Array.from(v.species).every(n=>n==null||typeof n==='string');
+   let issue=null,team=[];
+   if(names.filter(n=>n===v.starter).length!==1)issue='Ambiguous starter variant';
+   else if(v.team!=null){
+    if(!validTeam(v.team))issue='Invalid detailed roster';
+    else if(v.species!=null&&(!validSummary||v.species.length!==v.team.length||v.team.some((p,i)=>(p.species??null)!==(v.species[i]??null))))issue='Conflicting starter rosters';
+    else team=v.team;
+   }else if(!validTeam(stage.team)||!validSummary||v.species.length!==stage.team.length)issue='Starter summary does not match listed slots';
+   else team=v.species.map((species,i)=>({species,level:stage.team[i].level}));
+   rows.push(make('opponent',v.starter+' starter',team,v.starter,issue));
+  }
+ }else if(initial&&Array.isArray(t.battlePhases)&&t.battlePhases.length){
+  for(const phase of t.battlePhases)rows.push(make('phase',typeof phase?.name==='string'&&phase.name.trim()?phase.name:'Unidentified battle phase',phase?.team,null,typeof phase?.name==='string'&&phase.name.trim()?null:'Phase identity unresolved'));
+ }else rows.push(make('opponent',stage.stage,stage.team));
+ if(initial&&t.partnerTeam!=null)rows.push(make('partner','Partner opponent — separate roster',t.partnerTeam));
+ return rows;
+}
+function trainerHeldItemLabel(slot){
+ if(!slot||!Object.prototype.hasOwnProperty.call(slot,'heldItem'))return 'Not recorded';
+ if(slot.heldItem===null)return 'None listed by source';
+ return typeof slot.heldItem==='string'&&slot.heldItem.trim()?slot.heldItem:'Not recorded';
+}
 function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
  if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
  const q=norm(query),rows=[];
@@ -1061,6 +1094,6 @@ function trainerStoryAppearances(routes,routeId,trainerId){
  });
 }
 
-return {trainerMoveIndex,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
