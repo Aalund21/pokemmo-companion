@@ -14,6 +14,10 @@ Additional existing specialist regressions are now included in the isolated cand
 
 The exact passing snapshot at `ba39a52482f04437331d1675eae68b6f863e6106` ([run 47445374715](https://github.com/Aalund21/pokemmo-companion/actions/runs/47445374715)) passed all four jobs: native and browser tests, specialist regressions, Pokédex integration, and authenticated local container tests including all 11 standalone tools. Later compression changes require a fresh passing run. This is not deployment approval.
 
+## Frozen private Railway beta snapshot — December 4, 2026
+
+Owner-controlled deployment branch: `chatgpt/v5-railway-private-beta-20261204`, pinned to exact commit `9a69e9d3f8355b609abd845611d1c8eefc615885`. [Passing run 47448397930](https://github.com/Aalund21/pokemmo-companion/actions/runs/47448397930) passed all four jobs including bundled authenticated browser smoke. Do not advance this branch, connect main, or deploy without owner authorization. Development remains on isolated PR #119 and later feature branches. Use an empty Railway project with the separate beta branch, /v5-preview root, Dockerfile, /healthz, strong BETA_PASSWORD, one replica, and generated HTTPS domain. Disable auto-deploy. Do not add database, volumes or paid agent services. The owner reports 24 trial days and $5 credit remaining; use Railway usage metrics before upgrading. Preserve backups and reimport local assets on the new origin. Physical phone and actual Railway performance remain unverified.
+
 ## Private hosted beta — deployment checklist (not authorization to deploy)
 
 For the artwork candidate in PR #119, use a separate private test service only after reviewing the exact passing commit and explicitly approving deployment. Do not connect the live/main branch or enable automatic deployment of ongoing feature work. No Railway changes have been made by this document.
