@@ -68,6 +68,46 @@ function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
  result.roots=[...roots].map(id=>{const p=byId.get(id),groups=Array.isArray(p.egg_groups)?p.egg_groups.filter(g=>typeof g==='string'&&g.trim()):[];return {id,name:p.name,groups,review:groups.length&&!groups.some(g=>['cannotbreed','ditto','undiscovered'].includes(norm(g)))?'preview-required':'special-case-or-unknown'};});
  result.paths.sort((a,b)=>Number(b.ownedCount>0)-Number(a.ownedCount>0)||a.steps.length-b.steps.length||a.name.localeCompare(b.name));result.status='reference-only';return result;
 }
+// Completion is a character tracker status, not a claim of availability, capture or ownership.
+const acquisitionKey=x=>typeof x==='string'?x.normalize('NFKC').trim().toLowerCase().replace(/’/g,"'"):'';
+function completionDirectory(index,directory,dex={}){
+ const rows=new Map(),byId=new Map(),duplicate=new Set(),incoming=new Map();
+ for(const x of index.values())if(Number.isInteger(x.imported?.id)&&x.imported.id>0){const id=x.imported.id;if(byId.has(id))duplicate.add(id);else byId.set(id,x);}
+ for(const x of byId.values())if(!duplicate.has(x.imported.id))for(const e of Array.isArray(x.imported.evolutions)?x.imported.evolutions:[]){
+  const to=byId.get(e?.id);if(!to||duplicate.has(e.id)||e.id===x.imported.id||e.name&&norm(e.name)!==norm(to.name))continue;
+  const a=incoming.get(e.id)||new Set();a.add(x.imported.id);incoming.set(e.id,a);
+ }
+ const counts={total:0,ot:0,seen:0,unmarked:0,unresolved:0,withEvidence:0,noEvidence:0,alternatives:0,notMarkedObtainable:0};
+ for(const x of index.values()){
+  const p=x.imported,id=p?.id,identity=Number.isInteger(id)&&id>0&&!duplicate.has(id)&&byId.get(id)===x;
+  const d=identity&&Object.prototype.hasOwnProperty.call(dex||{},id)?dex[id]:null,status=!identity?'unresolved':d?.ot===true?'ot':d?.seen===true?'seen':'unmarked';
+  const methods=new Set(),locations=x.locations.filter(l=>l?.location_name_full||l?.location_name).length+x.hints.length;
+  if(locations)methods.add('encounter');
+  const entries=directory?.get(acquisitionKey(x.name))||[];
+  for(const e of entries)methods.add(e.method);
+  const predecessors=identity?[...(incoming.get(id)||[])]:[];
+  if(predecessors.length)methods.add('evolution');
+  const row={id:x.id,name:x.name,status,obtainable:x.obtainable,methods:[...methods],locations,predecessors:predecessors.length,entries};
+  rows.set(x.id,row);counts.total++;counts[status]++;counts[methods.size?'withEvidence':'noEvidence']++;if(methods.size>1)counts.alternatives++;if(x.obtainable===false)counts.notMarkedObtainable++;
+ }
+ return {rows,counts};
+}
+function completionFilter(row,filter='all'){
+ if(!row)return false;
+ return filter==='all'||filter==='pending'&&['seen','unmarked'].includes(row.status)&&row.obtainable!==false||filter==='ot'&&row.status==='ot'||filter==='identity'&&row.status==='unresolved'||filter==='no-evidence'&&!row.methods.length||filter==='alternatives'&&row.methods.length>1||filter==='not-marked'&&row.obtainable===false;
+}
+function acquisitionComparison(row,evolution){
+ if(!row)return [];
+ const labels={encounter:'Listed encounter',gift:'Gift Pokémon',egg:'Gift egg',starter:'Starter choice',purchase:'NPC purchase',trade:'NPC trade',fossil:'Fossil revival',evolution:'Evolution'};
+ const rows=row.methods.map(method=>{
+  const refs=row.entries.filter(x=>x.method===method).map(x=>x.record);
+  let detail=method==='encounter'?row.locations+' named encounter references':method==='evolution'?row.predecessors+' immediate earlier species':method==='fossil'?refs.map(x=>x.item+' · '+x.stations.length+' listed stations · '+x.pickups.length+' listed pickups').join('; '):refs.length+' source reference(s)';
+  if(method==='evolution'&&evolution?.status==='reference-only')detail+=' · '+evolution.paths.filter(x=>x.ownedCount>0).length+' paths with matching owned candidates; '+evolution.paths.filter(x=>x.protectedCount>0||x.warnings.length).length+' paths with protection/build warnings';
+  return {method,label:labels[method]||method,detail,status:'review-required'};
+ });
+ if(evolution?.status==='reference-only'&&evolution.roots.some(x=>x.review==='preview-required'))rows.push({method:'breeding',label:'Conditional breeding route',detail:evolution.roots.filter(x=>x.review==='preview-required').map(x=>x.name).join(' / ')+' · verify offspring preview and any evolution steps',status:'review-required'});
+ return rows;
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison};
 });
