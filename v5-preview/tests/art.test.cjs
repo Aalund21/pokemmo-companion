@@ -3,3 +3,25 @@ function tests(A){const ok=x=>{if(!x)throw Error('Assertion failed')},bad=f=>{le
 test('item icon IDs and explicit species form associations',()=>tests(A));
 
 test('indexed artwork includes bare numeric filenames without assigning forms',()=>{const a=require('node:assert/strict'),paths=['sprites/monstericons/42.png','sprites/battlesprites/42-front-s.png','sprites/monstericons/420-0.png','sprites/itemicons/9.png'];a.equal(A.index(paths).get(42).length,2);const r=A.coverage([{id:42,name:'Test'},{id:43,name:'Missing'}],[{id:1,icon_id:9},{id:2,icon_id:10}],paths);a.deepEqual(r.species.map(x=>x.candidates),[2,0]);a.deepEqual(r.items.map(x=>x.available),[true,false]);a.equal(A.mapping({id:42,forms:[{form_id:0}]},0,'normal',paths[0],paths).path,paths[0])});
+
+test('recording candidates retain reviewed artwork evidence and reject stale form or key',()=>{
+ const a=require('node:assert/strict'),p={id:42,name:'Test',forms:[{form_id:0}]},paths=['sprites/monstericons/42.png','sprites/monstericons/42-0-s.png'];
+ const m=A.mapping(p,0,'normal',paths[0],paths),args={kind:'catalog-pokemon',query:'Test',species:[p],paths};
+ const run=artLinks=>A.recordingCandidates({...args,artLinks});
+ const byPath=rows=>Object.fromEntries(rows.map(x=>[x.path,x.evidence]));
+ a.equal(run({[A.key(42,0,'normal')]:m}).length,2);
+ a.equal(byPath(run({[A.key(42,0,'normal')]:m}))[paths[0]],'Reviewed form artwork');
+ a.equal(byPath(run({[A.key(42,0,'normal')]:m}))[paths[1]],'Filename species candidate; variant unconfirmed');
+ for(const links of [{wrong:m},{[A.key(42,9,'normal')]:{...m,form:9}},{[A.key(42,0,'other')]:{...m,variant:'other'}}]){
+  a.equal(byPath(run(links))[paths[0]],'Filename species candidate; variant unconfirmed');
+ }
+ a.equal(A.recordingCandidates({...args,paths:[paths[1]],artLinks:{[A.key(42,0,'normal')]:m}}).length,1);
+});
+test('NPC sprite candidates require matching area, trainer, evidence and available file',()=>{
+ const a=require('node:assert/strict'),t={id:'trainer',name:'Trainer'},route={id:'area',trainers:[t]},path='sprites/trainersprites/42.png',paths=[path],k=JSON.stringify([route.id,t.id]);
+ const m=A.npcSpriteLink(route,t,path,paths,'Observed appearance',true),args={kind:'npc',route,paths};
+ const run=link=>A.recordingCandidates({...args,npcLinks:{[k]:link}});
+ a.equal(run(m).length,1);
+ for(const link of [{...m,routeId:'other'},{...m,trainerId:'other'},{...m,evidence:''},{...m,verification:'unconfirmed'},{...m,path:'sprites/trainersprites/99.png'}])a.equal(run(link).length,0);
+ a.equal(A.recordingCandidates({...args,paths:[],npcLinks:{[k]:m}}).length,0);
+});
