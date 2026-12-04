@@ -5,10 +5,20 @@
  function pending(kind,v){
   const filled=x=>x!=null&&String(x).trim()!=="";
   if(kind==="step")return Boolean(filled(v.label)||filled(v.gate)||filled(v.cash)||filled(v.bp)||filled(v.hours)||(filled(v.access)&&v.access!=="unknown"));
-  if(kind==="option")return Boolean(filled(v.label)||(filled(v.compatibility)&&v.compatibility!=="unknown")||(filled(v.evolution)&&v.evolution!=="unknown"));
+  if(kind==="option")return Boolean(filled(v.label)||(filled(v.compatibility)&&v.compatibility!=="unknown")||(filled(v.evolution)&&v.evolution!=="unknown")||filled(v.upgraded)||v.comparable==="on"||v.comparable===true);
   throw Error("Invalid draft type");
  }
  function requireClear(kind,v){if(pending(kind,v))throw Error("Add or clear the unfinished "+(kind==="step"?"acquisition step":"build alternative")+" first.");}
+ function payback(row,input){
+  const rate=(v,k)=>{if(v==null)return null;if(typeof v!=="number"||!Number.isFinite(v)||Math.abs(v)>1e12)throw Error("Invalid "+k);return v;};
+  const baseline=rate(input.baseline,"baseline net/hour"),upgraded=rate(input.upgraded,"upgraded net/hour");
+  const gain=input.comparable===true&&baseline!==null&&upgraded!==null?upgraded-baseline:null;
+  const ready=row.status==="within-entered-budgets",cash=amount(row.remainingCash,"remaining cash"),hours=amount(row.remainingHours,"preparation time"),bp=amount(row.remainingBP,"remaining BP");
+  const cashHours=ready&&gain!==null&&gain>0&&cash!==null?cash/gain:null;
+  const lostIncome=ready&&input.comparable===true&&baseline!==null&&hours!==null?hours*Math.max(0,baseline):null;
+  const farmingHours=cashHours!==null&&lostIncome!==null?(cash+lostIncome)/gain:null;
+  return {status:!ready?"build-not-ready":gain===null?"income-review":gain<=0?"no-improvement":cashHours===null?"cost-review":"modeled",gain,cashHours,lostIncome,farmingHours,elapsedHours:farmingHours!==null&&hours!==null?hours+farmingHours:null,bpExcluded:bp===null||bp>0};
+ }
  function compare(input){
   const cash=amount(input.cash,"Pokéyen budget"),bp=amount(input.bp,"BP budget"),hours=amount(input.hours,"preparation time budget");
   if(!Array.isArray(input.options)||!input.options.length||input.options.length>40)throw Error("Enter 1–40 complete build options");
@@ -43,5 +53,5 @@
   const frontier=ready.filter(r=>!ready.some(a=>a!==r&&dominates(a,r))).map(r=>r.id);
   return {results,frontier,scope:"Manual same-target complete build alternatives; non-dominated options minimize remaining Pokéyen, BP and preparation time without converting currencies. Not a performance or route approval."};
  }
- return {compare,pending,requireClear};
+ return {compare,pending,requireClear,payback};
 });
