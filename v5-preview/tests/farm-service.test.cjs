@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../v5-farm-service.js'),T=require('../v5-tile-path.js');
+function fixture(){let g={...T.create(5,2),revision:'r'};for(let row=0;row<2;row++)for(let col=0;col<5;col++)g=T.edit(g,{col,row},'walk');const m={id:'a',region:'Unova',tileGrid:g},marker=(col,row,label,kind='Pokémon Center')=>({mapId:'a',...T.center(g,{col,row}),label,kind,routeAllowed:true}),point={mapId:'a',col:0,row:0};return {m,marker,point,run:(opts={})=>F.detour({maps:[m],services:[marker(4,0,'Far'),marker(1,0,'Near')],point,access:[],kinds:['Pokémon Center'],stepSeconds:2,serviceSeconds:10,now:1000,...opts},T)}}
+test('shortest round-trip service and interaction time',()=>{const q=fixture().run();assert.equal(q.best.service.label,'Near');assert.equal(q.best.steps,2);assert.equal(q.best.seconds,14)});
+test('unreviewed services excluded',()=>{const z=fixture(),q=z.run({services:[{...z.marker(1,0,'Unreviewed'),routeAllowed:false}]});assert.equal(q.best,null)});
+test('service type selected independently',()=>{const z=fixture(),q=z.run({kinds:['Mart'],services:[z.marker(1,0,'Center'),z.marker(2,0,'Mart','Mart')]});assert.equal(q.best.service.label,'Mart')});
+test('one way service with no return is rejected',()=>{const z=fixture();let g=T.edit(z.m.tileGrid,{col:1,row:0},'east');for(let col=0;col<5;col++)g=T.edit(g,{col,row:1},'blocked');g=T.edit(g,{col:2,row:0},'east');g=T.edit(g,{col:3,row:0},'blocked');const q=z.run({maps:[{...z.m,tileGrid:g}],services:[z.marker(2,0,'Dead end')]});assert.equal(q.best,null);assert.equal(q.unreachable,1)});
+test('does not route through untracked smash rocks',()=>{const z=fixture();let g=T.edit(z.m.tileGrid,{col:1,row:0},'smash-rock');for(let col=0;col<5;col++)g=T.edit(g,{col,row:1},'blocked');assert.equal(z.run({maps:[{...z.m,tileGrid:g}],services:[z.marker(2,0,'Beyond rock')],access:['Rock Smash']}).best,null)});
+const plan={origin:{mapId:'a',col:0,row:0},legs:[{id:'r1',point:{mapId:'a',col:1,row:0}},{id:'r2',point:{mapId:'a',col:2,row:0}},{id:'r3',point:{mapId:'a',col:3,row:0}}]};
+const opts={plan,pp:1,usesPerStop:1,maxPP:2,restorePP:1,stock:1,restoreSeconds:3,restorePrice:100,healAt:'items-first'};
+const service=()=>({best:{service:{label:'Center'},seconds:20,steps:6}});
+test('uses carried recovery then healing when depleted',()=>{const q=F.schedule(opts,service);assert.equal(q.complete,true);assert.equal(q.usedItems,1);assert.equal(q.healCount,1);assert.equal(q.additionalSeconds,23);assert.equal(q.consumedItemValue,100);assert.equal(q.remainingPP,1)});
+test('healing first uses no restoration items if reachable',()=>{const q=F.schedule({...opts,healAt:'center-first'},service);assert.equal(q.healCount,1);assert.equal(q.usedItems,0)});
+test('no recovery halts scenario instead of claiming completion',()=>{const q=F.schedule({...opts,stock:0},()=>({best:null}));assert.equal(q.complete,false);assert.equal(q.unresolved[0].id,'r2')});
+test('recovery is inserted from prior actual interaction location',()=>{let point;F.schedule({...opts,stock:0},p=>{point=p;return service()});assert.equal(point.col,1)});
+test('starting without PP uses starting point for recovery',()=>{let point;F.schedule({...opts,pp:0,stock:0},p=>{if(!point)point=p;return service()});assert.equal(point.col,0)});
+test('PP use cannot exceed maximum capacity',()=>{let threw=false;try{F.schedule({...opts,usesPerStop:3},service)}catch{threw=true}assert.ok(threw)});
