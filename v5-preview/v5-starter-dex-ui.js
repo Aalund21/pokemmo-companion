@@ -33,10 +33,28 @@ function encounterNav(l){
  const n=navigationTargets.resolve(l.region_name,l.location_name_full||l.location_name);
  return n?'<button type="button" data-fly-route-target="'+esc(n.id)+'">Plan walking &amp; Fly (area only)</button>':'<small>Exact regional area/floor not linked; no navigation guessed.</small>';
 }
+function tradeAcquisitionPanel(x){
+ if(typeof V5RouteTools==='undefined'||typeof V5Routes==='undefined')return '';
+ const rows=V5RouteTools.npcTradeAcquisition(V5Routes,x.name);if(!rows.length)return '';
+ const state=V5RouteTools.npcTradeDexStatus(x.imported,p().dex||{});
+ const labels={'ot-recorded':'OT marked in your tracker','seen-recorded':'Seen marked; OT not marked','not-marked':'Neither seen nor OT marked','unresolved':'Tracker identity unresolved; import unique species details'};
+ const targets=typeof V5FlyTargets!=='undefined'&&typeof V5PathGraph!=='undefined'?V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key):null;
+ return details('NPC trade acquisition references ('+rows.length+')','<p>'+esc(labels[state])+'</p><p>Separate from wild encounters. Receiving a Pokémon in an NPC trade does not establish OT credit or checklist completion; verify the actual Pokédex result in game.</p>'+rows.map(q=>{
+  const target=targets?.resolve(q.region,q.area);
+  return '<div class="vrow"><div><b>'+esc(q.region+' · '+q.area)+'</b><p>'+esc(q.input?'Offer '+q.input+(q.gender?' ('+q.gender+')':'')+' → receive '+q.output:'Reported reward: '+q.output+'; required offer unresolved')+'</p><small>'+esc(q.status==='source-listed'?'Source-listed; current terms not verified':'Incomplete terms — review in game')+'</small><p>'+esc(q.location)+'</p>'+L(q.source,'Source')+'</div><button type="button" data-starter-npc-trade="'+esc(JSON.stringify([x.id,q.areaId,q.id]))+'">Open area</button>'+(target?'<button type="button" data-fly-route-target="'+esc(target.id)+'">Plan walking &amp; Fly</button>':'<small>Navigation target unresolved.</small>')+'</div>';
+ }).join(''),'starter-npc-trades-'+x.id);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-starter-npc-trade]');if(!b||sub!=='Find Pokémon')return;
+ let v;try{v=JSON.parse(b.dataset.starterNpcTrade)}catch{return}
+ if(!Array.isArray(v)||v.length!==3||v[0]!==prefs().selected||typeof v[1]!=='string'||typeof v[2]!=='string')return;
+ const x=index().get(v[0]);if(!x)return;
+ if(V5RouteTools.npcTradeAcquisition(V5Routes,x.name).some(q=>q.areaId===v[1]&&q.id===v[2]))window.v5OpenAreaReference?.(v[1]);
+});
 function detail(x){const p=x.imported,loc=x.locations;
  return card(esc(x.name)+' · #'+x.id,'<p>Generation '+x.generation+' · '+(p?'Imported species details available':'National identity; detailed local record not imported')+'</p><p>'+L(x.sourceURL,'Find this Pokémon in the PokeMMO Wiki')+' · '+L(D.wiki,'National reference source')+'</p>'+
  (p?'<p>'+esc((p.types||[]).join(' / ')||'Types unknown')+' · '+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>':'<p>Stats, abilities, moves, evolution and availability require a sourced reference; absence of local data is not proof of unavailability.</p>')+
- breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
+ tradeAcquisitionPanel(x)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
  (x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+' '+(l.source?L(l.source,'Area source'):'')+'</p>').join(''):'')+
  (!loc.length&&!x.hints.length?'<p>Local location coverage incomplete. Use the PokeMMO-specific source above rather than original cartridge encounter tables.</p>':'<p>Listed encounters do not establish current availability, access, weather or story eligibility.</p>'));
 }
