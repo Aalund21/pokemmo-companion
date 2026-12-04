@@ -8,6 +8,9 @@ const unknownRequirements='Connection requirements not reviewed';
 function graph(routes,manual=[]){
  if(!Array.isArray(routes)||!Array.isArray(manual)||manual.length>500)throw Error('Invalid connection records');
  const nodes=new Map(),edges=new Map();
+ const source=typeof module==='object'&&module.exports?require('./v5-unova-story-gates.js'):globalThis.V5UnovaStoryGates;
+ const overlay=typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates;
+ const gates=overlay?.index(routes,source,key)||new Map();
  function node(region,area){const id=key(region,area);if(!nodes.has(id))nodes.set(id,{id,region:clean(region),area:clean(area)});return id}
  function add(x){
  const from=node(x.fromRegion,x.from),to=node(x.toRegion,x.to);
@@ -16,6 +19,7 @@ function graph(routes,manual=[]){
  const requires=[...new Set(x.requires.map(y=>clean(y,80)))].sort();
  const edge={from,to,requires,direction:clean(x.direction||'Connection'),source:clean(x.source,500),authority:x.authority==='reviewed'?'reviewed':'manual'};
  if(x.requirementsUnknown===true)edge.requirementsUnknown=true;
+ if(edge.authority==='reviewed'){const gate=gates.get(JSON.stringify([from,to,edge.direction]));if(gate){edge.storyGate=gate;edge.requirementsUnknown=true;}}
  const id=JSON.stringify([from,to,requires.map(norm),edge.direction,edge.authority,edge.requirementsUnknown===true]);if(!edges.has(id))edges.set(id,edge);
  }
  for(const r of routes){node(r.region,r.name);for(const c of r.connections||[])add({fromRegion:r.region,from:r.name,toRegion:r.region,to:c.name,requires:c.requires??[],requirementsUnknown:c.requires==null||c.requirementsUnknown===true,direction:c.direction,source:r.source?.revision||r.source?.url,authority:'reviewed'})}
