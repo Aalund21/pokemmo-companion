@@ -31,7 +31,7 @@ function panel(){
  const resultStart=h.length;
  const sites=f.sites.map(s=>{const row=available.find(x=>x.id===s.id);if(!row){sessionReview.invalidate(f);throw Error('A selected rock source is no longer eligible');}return {...row,duration:s.duration,costs:s.costs}});
  if(!sessionReview.valid(f,reviewSnapshot(f,c),now))throw Error('Recovery confirmation expired or inputs changed. Reconfirm current resources and simulate again; saved draft retained.');
- const engine=V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context:c});
+ const engine=V5FlyAreaAdapter.memoizeWalkingPlanner(V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context:c}));
  const input={engine,originId:f.origin,sites,pools:f.pools,healers:effectiveHealers(f),policy:{mode:f.mode,items:f.items},minutesPerTransition:f.minutesPerTransition,horizon:f.horizon};
  const q=V5PartyLoop.optimizePartyLoop(input);
  if(f.compare&&typeof V5PartyCompare!=='undefined'){
