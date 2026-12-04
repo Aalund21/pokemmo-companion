@@ -30,8 +30,8 @@ function money(s,input,at=Date.now()){
 }
 function end(s,at=Date.now()){time(s,at);if(at<=s.startedAt||[...s.events,...s.sales,...s.expenses].some(x=>x.at>at))throw Error('End time must follow recorded events');return {...s,endedAt:at}}
 function summary(s,now=Date.now()){
- const seconds=Math.max(0,((s.endedAt??now)-s.startedAt)/1000),loot=new Map(),species=new Map(),zones=new Map(s.zones.map(z=>[z,{zone:z,smashes:0,encounters:0,unknown:0,loot:0}]));
- for(const e of s.events){const z=zones.get(e.zone);z.smashes++;if(e.outcome==='encounter'){z.encounters++;species.set(e.species,(species.get(e.species)||0)+1)}if(e.outcome==='unknown')z.unknown++;if(e.item){z.loot+=e.quantity;const r=loot.get(e.item)||{item:e.item,quantity:0,sold:0,netSales:0};r.quantity+=e.quantity;loot.set(e.item,r)}}
+ const seconds=Math.max(0,((s.endedAt??now)-s.startedAt)/1000),loot=new Map(),species=new Map(),zones=new Map(s.zones.map(z=>[z,{zone:z,attempts:0,smashes:0,pokemon:0,encounters:0,unknown:0,loot:0}]));
+ for(const e of s.events){const z=zones.get(e.zone);z.attempts++;if(methodOf(s)==='rock-smash')z.smashes++;if(e.outcome==='encounter'){z.encounters++;z.pokemon+=e.pokemonCount??1;species.set(e.species,(species.get(e.species)||0)+1)}if(e.outcome==='unknown')z.unknown++;if(e.item){z.loot+=e.quantity;const r=loot.get(e.item)||{item:e.item,quantity:0,sold:0,netSales:0};r.quantity+=e.quantity;loot.set(e.item,r)}}
  for(const e of s.sales){const r=loot.get(e.item);if(r){r.sold+=e.quantity;r.netSales+=e.amount}}
  const method=methodOf(s),attempts=s.events.length,pokemon=s.events.reduce((n,x)=>n+(x.outcome==='encounter'?(x.pokemonCount??1):0),0),lootAttempts=s.events.filter(x=>x.item).length;
  const revenue=s.sales.reduce((n,x)=>n+x.amount,0),cost=s.expenses.reduce((n,x)=>n+x.amount,0),profit=revenue-cost,encounters=s.events.filter(x=>x.outcome==='encounter').length,known=s.events.filter(x=>x.outcome!=='unknown').length;
