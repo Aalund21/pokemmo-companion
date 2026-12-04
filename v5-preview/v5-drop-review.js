@@ -1,0 +1,30 @@
+(function reviewUI(){
+ const api=globalThis.V5DropEvidence,ledger=globalThis.V5DropLedger.createLedger(),$=id=>document.getElementById(id);
+ const form=$("record"),el=name=>form.elements.namedItem(name),regions=["Kanto","Johto","Hoenn","Sinnoh","Unova"];
+ const methodLabels={held:"Held item",pickup:"Pokémon Pickup",trainerPickup:"Trainer Pickup",rockDirect:"Direct Rock Smash",rockHeld:"Rock encounter held item",headbutt:"Headbutt",phenomenon:"Phenomenon",raid:"Raid",event:"Event",repeatable:"Repeatable reward",other:"Other confirmed method"};
+ function option(select,value,label=value){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);}
+ for(const region of regions){option($("qregion"),region);option(el("region"),region);}
+ for(const method of Object.keys(api.methods))option(el("method"),method,methodLabels[method]);
+ function units(){el("unit").replaceChildren();for(const unit of api.methods[el("method").value])option(el("unit"),unit);}
+ function mode(){const sample=el("kind").value==="sample";$("sampleFields").hidden=!sample;$("sightingFields").hidden=sample;for(const input of $("sampleFields").querySelectorAll("input,select"))input.disabled=!sample;el("circumstance").disabled=sample;el("circumstance").required=!sample;for(const n of ["encounter","boost","patch","conditions","attempts","successes"])el(n).required=sample;}
+ function add(parent,tag,content){const n=document.createElement(tag);n.textContent=content;parent.append(n);return n;}
+ function entry(parent,title,detail){const n=add(parent,"div","");n.className="entry";add(n,"strong",title);add(n,"div",detail);return n;}
+ function pct(n){return (n*100).toFixed(2)+"%";}
+ function render(){
+   const filters={item:$("qitem").value,region:$("qregion").value,area:$("qarea").value};
+   for(const id of ["leads","estimates","history"])$(id).replaceChildren();
+   const leads=api.searchLeads(filters);
+   if(!leads.length)add($("leads"),"p","No matching starter reference. Availability and rates remain unknown.");
+   for(const l of leads){const n=entry($("leads"),l.item+" — "+l.region+" / "+l.area,"Community-listed lead; verify current source. Rate unknown.");const a=add(n,"a","Source");a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";}
+   const estimates=ledger.summarize(filters),future=Number($("future").value),validFuture=$("future").value!==""&&Number.isSafeInteger(future)&&future>=0&&future<=1000000;
+   if(!estimates.length)add($("estimates"),"p","No counted samples match. Rate unknown.");
+   for(const r of estimates){const c=r.context,n=entry($("estimates"),c.item+" — "+c.region+" / "+c.area,pct(r.probability)+" observed ("+r.successes+"/"+r.attempts+" "+r.unit+" attempts); 95% interval "+r.interval95.map(pct).join("–"));add(n,"p",[methodLabels[c.method],c.species,c.encounter,c.boost,c.patch,c.conditions].filter(Boolean).join(" • "));if(validFuture){const forecast=api.forecast(r.probability,future);add(n,"div","At "+future+" attempts: "+pct(forecast.chanceAtLeastOne)+" estimated chance of at least one successful attempt.");}}
+   const rows=ledger.query(filters);
+   if(!rows.length)add($("history"),"p","No matching observations.");
+   for(const r of rows){const n=entry($("history"),r.item+" — "+r.region+" / "+r.area,r.date+" • "+(r.kind==="sighting"?"Unclassified sighting: "+r.circumstance:r.successes+"/"+r.attempts+" "+r.unit+" attempts"));const b=add(n,"button","Remove observation");b.type="button";b.addEventListener("click",()=>{ledger.remove(r.id);render();});}
+ }
+ let sequence=0;const now=new Date();el("date").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+ form.addEventListener("submit",e=>{e.preventDefault();const input=Object.fromEntries(new FormData(form));input.id="session-"+(++sequence);try{if(input.kind==="sample")ledger.addSample({...input,attempts:Number(input.attempts),successes:Number(input.successes)});else ledger.addSighting(input);$("message").textContent="Observation added to this session.";render();}catch(error){$("message").textContent=error.message;}});
+ el("kind").addEventListener("change",mode);el("method").addEventListener("change",units);for(const id of ["qitem","qregion","qarea","future"])$(id).addEventListener("input",render);
+ $("clear").addEventListener("click",()=>{if(globalThis.confirm("Clear all observations in this session?")){ledger.clear();$("message").textContent="Session cleared.";render();}});units();mode();render();
+})();
