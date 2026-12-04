@@ -26,8 +26,8 @@ test('request shortcut validates current area and exact requested species',()=>{
  click([r.id,'leaf-reward','Deerling']);click([r.id,'leaf-reward','Sawsbuck']);click(['sinnoh:pastoria-city','macho-brace','Combee']);a.deepEqual(calls,['Deerling']);
 });
 test('national Pokédex handoff clears filters and never edits dex collection',()=>{
- const ui=read('v5-starter-dex-ui.js'),s=ui.indexOf('window.v5OpenRequestedSpecies='),e=ui.indexOf('function breedingPanel',s),window={},calls=[],u={query:'old',region:'Kanto',method:'Surf',generation:'1',evidence:'local',page:4,selected:1},dex={1:{seen:true}};
+ const ui=read('v5-starter-dex-ui.js'),s=ui.indexOf('window.v5OpenRequestedSpecies='),e=ui.indexOf('function breedingPanel',s),window={},calls=[],u={query:'old',region:'Kanto',method:'Surf',generation:'1',evidence:'local',completion:'pending',page:4,selected:1},dex={1:{seen:true}};
  new Function('window','index','D','prefs','save','go',ui.slice(s,e))(window,()=>new Map([[585,{id:585,name:'Deerling'}],[586,{id:586,name:'Sawsbuck'}]]),D,()=>u,()=>calls.push('save'),(...x)=>calls.push(x));
- a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
+ a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',completion:'all',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
  a.equal(window.v5OpenRequestedSpecies('Deer'),false);a.deepEqual(dex,{1:{seen:true}});
 });
