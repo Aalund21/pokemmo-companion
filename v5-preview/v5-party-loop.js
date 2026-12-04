@@ -1,7 +1,7 @@
 /* Separate member/move PP pools and shared owned recovery allocations. */
 (function(root){
 'use strict';
-function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minutesPerTransition,horizon,maxVisits=40}){
+function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minutesPerTransition,horizon,maxVisits=40,proactive=false}){
  const number=(x,min,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max,integer=(x,min,max)=>Number.isInteger(x)&&number(x,min,max),label=x=>typeof x==='string'&&x.trim()&&x.length<=100;
  if(!engine?.plan||!Array.isArray(engine.nodes)||!Array.isArray(pools)||!pools.length||pools.length>24||!Array.isArray(sites)||!sites.length||sites.length>8||!Array.isArray(healers)||healers.length>12||!number(minutesPerTransition,.1,120)||!number(horizon,1,1440)||!integer(maxVisits,1,100)||!['none','centers','field','items'].includes(policy?.mode))throw Error('Invalid party loop settings');
  const nodes=new Map(engine.nodes.map(n=>[n.id,n])),origin=nodes.get(originId);
@@ -64,20 +64,44 @@ function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minute
    choices.push({s,prefix,l,arrive,start,finish,v,st});
   }
   if(sufficient(power,s))add([],at,time,power,stock);
-  else{
+  if(!sufficient(power,s)){
    if(policy.mode==='items'){const q=recover(s);if(q)add(q.actions,at,time+q.elapsed,q.power,q.stock)}
+  }
+  if(!sufficient(power,s)||proactive&&power.some((x,i)=>x<pools[i].max)){
    for(const h of hs){const l=leg(at,h.areaId);if(!l)continue;const start=time+l.minutes,finish=start+h.duration,v=pools.map(p=>p.max);add([{kind:'heal',areaId:h.areaId,label:h.label,leg:l,start,finish,ppAfter:snapshot(v)}],h.areaId,finish,v,stock)}
   }
-  return choices.sort((a,b)=>a.finish-b.finish||a.prefix.length-b.prefix.length)[0]||null;
+  return choices.sort((a,b)=>a.finish-b.finish||a.prefix.length-b.prefix.length);
  }
  while(visits<maxVisits){
-  const c=records.map(candidate).filter(Boolean).sort((a,b)=>a.finish-b.finish||a.s.id.localeCompare(b.s.id))[0];if(!c)break;
+  const options=records.flatMap(s=>proactive&&hs.length?candidate(s):candidate(s).slice(0,1)).sort((a,b)=>a.finish-b.finish||a.prefix.length-b.prefix.length||a.s.id.localeCompare(b.s.id));
+  let c=options[0];if(!c)break;
+  // Compare up to six first visits, considering one more confirmed visit with the resulting PP and cooldowns.
+  if(proactive&&hs.length&&options.length>1&&visits+1<maxVisits){
+   const ranked=options.slice(0,6).map(x=>{
+    const previous={power,stock,time,at,ready:x.s.ready};
+    let next=null;
+    try{power=x.v.map((v,i)=>v-x.s.needs[i]);stock=x.st;time=x.finish;at=x.s.areaId;x.s.ready=x.finish+x.s.cooldown;
+     next=records.flatMap(candidate).sort((a,b)=>a.finish-b.finish||a.prefix.length-b.prefix.length)[0]||null;
+    }finally{power=previous.power;stock=previous.stock;time=previous.time;at=previous.at;x.s.ready=previous.ready}
+    return {x,next,score:next?.finish??Infinity};
+   }).sort((a,b)=>a.score-b.score||a.x.finish-b.x.finish||a.x.prefix.length-b.x.prefix.length);
+   c=ranked[0].x;
+  }
   for(const x of c.prefix){steps.push(x);if(x.kind==='heal')heals++;else itemUses++}
   power=c.v.map((x,i)=>x-c.s.needs[i]);stock=[...c.st];
   steps.push({kind:'visit',id:c.s.id,label:c.s.label,areaId:c.s.areaId,leg:c.l,arrive:c.arrive,start:c.start,finish:c.finish,wait:c.start-c.arrive,ppAfter:snapshot(power)});
   c.s.ready=c.finish+c.s.cooldown;at=c.s.areaId;time=c.finish;visits++;
  }
- return {steps,visits,heals,itemUses,remainingPP:snapshot(power),remainingStock:items.map((x,i)=>({id:x.id,label:x.label,quantity:stock[i]})),finish:time,queries,searchLimited,limitReached:visits===maxVisits,excluded:records.filter(s=>!steps.some(x=>x.kind==='visit'&&x.id===s.id)).map(s=>({id:s.id,reason:'No modeled feasible visit found under the selected route, resource and time limits.'})),notice:'Conditional greedy simulation with bounded immediate-deficit recovery search, not globally optimal. Fixed reviewed move usage only; no HP/status, held-item triggers, purchases or guaranteed respawns. Actual timers and inventory unchanged.'};
+ return {steps,visits,heals,itemUses,remainingPP:snapshot(power),remainingStock:items.map((x,i)=>({id:x.id,label:x.label,quantity:stock[i]})),finish:time,queries,searchLimited,limitReached:visits===maxVisits,excluded:records.filter(s=>!steps.some(x=>x.kind==='visit'&&x.id===s.id)).map(s=>({id:s.id,reason:'No modeled feasible visit found under the selected route, resource and time limits.'})),notice:'Conditional bounded simulation, not globally optimal. Optional two-visit lookahead considers proactive full-party recovery; item recovery remains immediate-deficit only. Fixed reviewed move usage only; no HP/status, held-item triggers, purchases or guaranteed respawns. Actual timers and inventory unchanged.'};
 }
-const api={simulatePartyLoop};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PartyLoop=api;
+function optimizePartyLoop(input){
+ const memo=new Map(),engine={nodes:input.engine.nodes,plan(q){const k=JSON.stringify([q.from,q.to]);if(!memo.has(k))memo.set(k,input.engine.plan(q));return memo.get(k)}};
+ const baseline=simulatePartyLoop({...input,engine,proactive:false});
+ if(!['centers','field'].includes(input.policy.mode))return {...baseline,strategy:'immediate-deficit',baselineVisits:baseline.visits,routeQueries:memo.size};
+ const proactive=simulatePartyLoop({...input,engine,proactive:true});
+ const better=proactive.visits>baseline.visits||proactive.visits===baseline.visits&&(proactive.finish<baseline.finish-1e-9||Math.abs(proactive.finish-baseline.finish)<1e-9&&proactive.heals<baseline.heals);
+ const best=better?proactive:baseline;
+ return {...best,strategy:better?'two-visit lookahead':'immediate-deficit',baselineVisits:baseline.visits,proactiveVisits:proactive.visits,routeQueries:memo.size};
+}
+const api={simulatePartyLoop,optimizePartyLoop};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PartyLoop=api;
 })(globalThis);
