@@ -29,7 +29,7 @@ function panel(){
  const resultStart=h.length;
   const sites=f.sites.map(s=>{const row=available.find(x=>x.id===s.id);if(!row){sessionReview.invalidate(f);throw Error('A selected rock source is no longer eligible; review it before planning');}return {...row,duration:s.duration,ppCost:s.ppCost}});
   if(!sessionReview.valid(f,reviewSnapshot(f,c),now))throw Error('Recovery confirmation expired or inputs changed. Reconfirm current resources and simulate again; saved draft retained.');
-  const engine=V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context:c});
+  const engine=V5FlyAreaAdapter.memoizeWalkingPlanner(V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context:c}));
   const policy={mode:f.mode,stock:f.stock,restore:f.restore,duration:f.itemMinutes,effectConfirmed:f.effectConfirmed};
   const input={engine,originId:f.origin,sites,healers:effectiveHealers(f),pp:{max:f.maxPP,current:f.currentPP},minutesPerTransition:f.minutesPerTransition,horizon:f.horizon};
   const q=V5RecoveryLoop.simulateRecoveryLoop({...input,policy});
