@@ -13,7 +13,8 @@
   const rate=(v,k)=>{if(v==null)return null;if(typeof v!=="number"||!Number.isFinite(v)||Math.abs(v)>1e12)throw Error("Invalid "+k);return v;};
   const baseline=rate(input.baseline,"baseline net/hour"),upgraded=rate(input.upgraded,"upgraded net/hour");
   const gain=input.comparable===true&&baseline!==null&&upgraded!==null?upgraded-baseline:null;
-  const ready=row.status==="within-entered-budgets",cash=amount(row.remainingCash,"remaining cash"),hours=amount(row.remainingHours,"preparation time"),bp=amount(row.remainingBP,"remaining BP");
+  const total=(v,k)=>{if(v===null)return null;if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>40e12)throw Error("Invalid "+k);return v;};
+  const ready=row.status==="within-entered-budgets",cash=total(row.remainingCash,"remaining cash"),hours=total(row.remainingHours,"preparation time"),bp=total(row.remainingBP,"remaining BP");
   const cashHours=ready&&gain!==null&&gain>0&&cash!==null?cash/gain:null;
   const lostIncome=ready&&input.comparable===true&&baseline!==null&&hours!==null?hours*Math.max(0,baseline):null;
   const farmingHours=cashHours!==null&&lostIncome!==null?(cash+lostIncome)/gain:null;
