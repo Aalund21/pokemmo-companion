@@ -4,6 +4,11 @@
 function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}){
  if(!Array.isArray(routes)||routes.length>2500||!graphApi?.key||!alternativesApi?.enumerate||!alternativesApi?.access||!flyApi?.planFlyApproaches)throw Error('Invalid area planner dependencies');
  const key=graphApi.key,nodes=new Map(),out=new Map(),through=new Map();
+ // Consume the integrated canonical graph's advisory progression overlay rather than bypassing it.
+ const advisory=new Map();
+ if(typeof graphApi.graph==='function'&&routes.every(r=>typeof r.id==='string')){
+  for(const e of graphApi.graph(routes,[]).edges)if(e.storyGate||e.requirementsUnknown===true)advisory.set(JSON.stringify([e.from,e.to,e.direction]),e);
+ }
  function node(region,area){const id=key(region,area);if(!nodes.has(id))nodes.set(id,{id,region,area});return id}
  for(const r of routes){
   const id=node(r.region,r.name);
@@ -13,7 +18,8 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
    const to=node(r.region,c.name);
    if(to===id)continue;
    const known=Array.isArray(c.requires)&&c.requirementsUnknown!==true&&typeof (r.source?.revision||r.source?.url)==='string'&&!!(r.source.revision||r.source.url).trim();
-   const edge={from:id,to,requires:Array.isArray(c.requires)?c.requires.slice():[],requirementsUnknown:!known,authority:'reviewed',direction:c.direction||'Connection',source:r.source?.revision||r.source?.url||'',edgeId:String(out.get(id)?.length||0)};
+   const gate=advisory.get(JSON.stringify([id,to,c.direction||'Connection']));
+   const edge={from:id,to,storyGate:gate?.storyGate,requires:Array.isArray(c.requires)?c.requires.slice():[],requirementsUnknown:!known||!!gate,authority:'reviewed',direction:c.direction||'Connection',source:r.source?.revision||r.source?.url||'',edgeId:String(out.get(id)?.length||0)};
    if(!out.has(id))out.set(id,[]);
    out.get(id).push(edge);
   }
@@ -40,6 +46,7 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
       unreviewed=true;notes.push(prev===null?'Starting side within this divided area is not confirmed.':'Through-passage requirements for this approach are not reviewed.');
      }
     }
+    if(e.storyGate)notes.push(e.storyGate.guidance||'Story gate requires separate review.');
     const actual={...e,requires:[...new Set(requirements)],requirementsUnknown:unreviewed,throughNotes:notes};
     return {from:state,to:encode(cur,e.to),actual};
    });
