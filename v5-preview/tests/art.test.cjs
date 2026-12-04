@@ -143,3 +143,16 @@ test('league trainer artwork requires canonical area and exact trainer ID',()=>{
  a.deepEqual(A.trainerReference([r,other],'area','one'),{route:r,trainer:t});
  a.equal(A.trainerReference([r,other],'other','one'),null);a.equal(A.trainerReference([r,r],'area','one'),null);a.equal(A.trainerReference([{...r,trainers:[t,t]}],'area','one'),null);
 });
+
+test('artwork candidate pages deduplicate, filter exact species ID and retain unverified suffixes',()=>{
+ const a=require('node:assert/strict'),paths=['sprites/monstericons/25-1.png','sprites/monstericons/25-1.png','sprites/battlesprites/25-s.png','sprites/monstericons/250.png','sprites/monstericons/25.png'];
+ const page=A.candidatePage(paths,25,{kind:'icon',size:1,page:99});a.equal(page.total,2);a.equal(page.page,1);a.equal(page.paths.length,1);
+ a.deepEqual(A.candidatePage(paths,25,{kind:'battle'}).paths,['sprites/battlesprites/25-s.png']);
+ a.throws(()=>A.candidatePage(paths,25,{size:25}));
+});
+test('bulk artwork mappings are atomic, manually reviewed, non-overwriting and reject reused paths',()=>{
+ const a=require('node:assert/strict'),species=[{id:25,forms:[{form_id:0},{form_id:1}]}],paths=['sprites/monstericons/25-0.png','sprites/battlesprites/25-s.png'],base={},one={id:25,form:0,variant:'normal',path:paths[0],confirmed:true,previewed:true},two={...one,variant:'shiny',path:paths[1]};
+ const next=A.batchMappings(species,paths,base,[one,two]);a.equal(Object.keys(next).length,2);a.equal(Object.keys(base).length,0);
+ for(const choices of [[one,{...two,path:one.path}],[one,{...two,confirmed:false}],[one,{...two,previewed:false}],[one,one],[one,{...two,path:'missing'}]])a.throws(()=>A.batchMappings(species,paths,base,choices));
+ a.throws(()=>A.batchMappings(species,paths,next,[one]));a.equal(Object.keys(base).length,0);
+});
