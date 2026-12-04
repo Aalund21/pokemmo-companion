@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {createServer}=require('../beta-server.cjs');
 const server=createServer();
+const hostedOrigin=process.env.BETA_HOSTED_SMOKE_ORIGIN||'',hostedPassword=process.env.BETA_HOSTED_SMOKE_PASSWORD||'';
+if(hostedOrigin&&(!/^http:\/\/127\.0\.0\.1:\d+$/.test(hostedOrigin)||!hostedPassword))throw Error('Hosted smoke must use synthetic authenticated localhost container');
 // The route index and related-area panels can intentionally link to the same area.
 const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
 // Canonical JSON stays rebuildable; the separate reviewed layer must survive a real browser load.
@@ -313,12 +315,12 @@ async function pokemonWorkflow(page){
 (async()=>{
  let browser;
  try{
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const origin='http://127.0.0.1:'+server.address().port;
+ if(!hostedOrigin)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin=hostedOrigin||'http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true});
  await require('./sync-browser-workflow.cjs').syncBrowserWorkflow(browser);
  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
- const ctx=await browser.newContext({viewport}),page=await ctx.newPage(),errors=[],external=[];
+ const ctx=await browser.newContext({viewport,...(hostedOrigin?{httpCredentials:{username:'beta',password:hostedPassword}}:{})}),page=await ctx.newPage(),errors=[],external=[];
  page.on('pageerror',err=>errors.push(err.message));
  await ctx.route('**/*',route=>{if(!route.request().url().startsWith(origin+'/')&&!route.request().url().startsWith('blob:'+origin+'/')){external.push(route.request().url());return route.abort()}return route.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});
@@ -502,5 +504,5 @@ async function pokemonWorkflow(page){
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
  await ctx.close();
  }
- }finally{if(browser)await browser.close();server.close()}
+ }finally{if(browser)await browser.close();if(server.listening)server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
