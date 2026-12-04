@@ -34,7 +34,7 @@ test('named NPC panel renders gift buttons and validates current-area identity b
 });
 
 test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
- const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
+ const before=JSON.stringify(routes),cards=routes.filter(r=>r.region==='Kanto').flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
  a.equal(cards.length,33);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),36);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
  const r=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(r).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);
  a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
@@ -45,4 +45,20 @@ test('Kanto item-derived interaction leads are scoped to exact current source an
 test('alternative field paths remain alternatives rather than no field move listed',()=>{
  const r=routes.find(r=>r.id==='kanto:viridian-city'),n=R.npcInteractionCards(r).find(n=>n.name==='Man beyond southwest tree');
  a.equal(n.linked[0].fieldRequirements,'Cut OR Surf');
+});
+
+test('four additional regional lead inventories resolve exact source-linked rewards without duplicate objectives',()=>{
+ const before=JSON.stringify(routes),expected={"johto":[46,53,29],"hoenn":[59,64,28],"sinnoh":[56,65,33],"unova":[65,83,32]};
+ for(const [region,counts] of Object.entries(expected)){
+  const rr=routes.filter(r=>r.id.startsWith(region+':')),cards=rr.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
+  a.equal(cards.length,counts[0]);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),counts[1]);a.equal(rr.filter(r=>R.npcInteractionCards(r).some(n=>n.derived)).length,counts[2]);
+  a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+  const keys=cards.flatMap(n=>n.linked.map(i=>i.key));a.equal(new Set(keys).size,keys.length);
+ }a.equal(JSON.stringify(routes),before);
+});
+test('conditional rewards, choices and explicit NPC references remain independent',()=>{
+ const r=routes.find(x=>x.id==='unova:castelia-city'),cards=R.npcInteractionCards(r),outsider=cards.find(n=>n.id.endsWith(':outsider'));
+ a.equal(outsider.linked.length,6);a.ok(outsider.linked.find(i=>i.id==='outsider-50').location.includes('50 distinct outsider IDs'));
+ const old=routes.find(x=>x.id==='hoenn:rustboro-city');a.ok(R.npcInteractionCards(old).some(n=>n.name==='Mr. Stone'&&!n.derived));a.ok(R.npcInteractionCards(old).some(n=>n.name==='Southwest apartment boy'&&n.derived));
+ const castle=routes.find(x=>x.id==='unova:relic-castle'),checks={[JSON.stringify([castle.id,'items','cover-fossil-1'])]:true},choice=R.npcInteractionCards(castle,checks).find(n=>n.id.endsWith(':backpacker'));a.equal(choice.linked.find(i=>i.id==='plume-fossil-2').status,'Alternative already selected');
 });
