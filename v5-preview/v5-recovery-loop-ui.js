@@ -26,6 +26,7 @@ function panel(){
  '<details><summary>Owned consumable allocation (items mode only)</summary>'+grid(nf('stock','Owned items allocated',f.stock??0,0,10000)+nf('restore','Confirmed PP per item',f.restore??1,1,1000)+nf('itemMinutes','Minutes per use',f.itemMinutes??.1,.1,120,.1))+'<label class="check"><input type="checkbox" name="effectConfirmed" >I confirmed owned quantity and actual PP effect</label></details>'+
  '<label class="check"><input type="checkbox" name="healersConfirmed">Reconfirm saved healing access and effects for this run (Centers/field modes)</label><details><summary>Compare recovery strategies and estimated earnings</summary><p>Leave unknown values blank; enter zero only for a known zero cost. Gross reward is an estimate per rock visit, including unsuccessful attempts, not per successful drop.</p>'+grid(costField('grossPerVisit','Expected gross Pokéyen per visit',f.economics?.grossPerVisit)+costField('costPerVisit','Other Pokéyen cost per visit',f.economics?.costPerVisit)+costField('costPerTransition','Pokéyen cost per walking transition',f.economics?.costPerTransition)+costField('costPerHeal','Pokéyen service cost per recovery stop',f.economics?.costPerHeal)+costField('costPerItem','Owned item opportunity value (Pokéyen)',f.economics?.costPerItem))+'<label class="check"><input type="checkbox" name="compare" '+(f.compare?'checked':'')+'>Compare all eligible policies using the same session</label></details><button type="submit">Confirm current PP and rock conditions &amp; simulate farming loop</button></form>';
  if(f.planned)try{
+ const resultStart=h.length;
   const sites=f.sites.map(s=>{const row=available.find(x=>x.id===s.id);if(!row){sessionReview.invalidate(f);throw Error('A selected rock source is no longer eligible; review it before planning');}return {...row,duration:s.duration,ppCost:s.ppCost}});
   if(!sessionReview.valid(f,reviewSnapshot(f,c),now))throw Error('Recovery confirmation expired or inputs changed. Reconfirm current resources and simulate again; saved draft retained.');
   const engine=V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context:c});
@@ -42,9 +43,11 @@ function panel(){
   }
   h+='<p>Calculated at '+esc(timeText(now))+'. Reconfirm current access, PP, owned items and rock conditions before using this estimate.</p><h3>'+q.visits+' modeled rock visits · '+q.heals+' healing stops · '+q.itemUses+' items</h3><p>Finish '+fmt(q.finish)+' · PP remaining '+q.remainingPP+(q.remainingStock===null?'':' · owned allocation remaining '+q.remainingStock)+'</p><p>'+esc(q.notice)+'</p>'+
   q.steps.map((x,i)=>'<details><summary>'+esc((i+1)+'. '+(x.kind==='visit'?x.label:x.kind==='heal'?'Heal at '+x.label:'Use '+x.quantity+' allocated items')+' · '+name(x.areaId))+'</summary><p>'+esc('Start '+fmt(x.start)+' · finish '+fmt(x.finish)+' · PP after '+x.ppAfter+(x.wait?' · wait '+fmt(x.wait):''))+'</p>'+(x.leg?.steps||[]).map(e=>'<p>'+esc(name(e.from)+' → '+name(e.to))+'</p>').join('')+'</details>').join('')+q.excluded.map(x=>'<p>'+esc(available.find(s=>s.id===x.id)?.label+' · '+x.reason)+'</p>').join('')+(q.limitReached?'<p>Simulation visit limit reached (40).</p>':'');
+ const window=sessionReview.reviewWindow(f);if(window)h=h.slice(0,resultStart)+'<div data-recovery-review-kind="single" data-recovery-reviewed-at="'+window.at+'" data-recovery-expires="'+window.expires+'">'+h.slice(resultStart)+'</div>';
  }catch(err){sessionReview.invalidate(f);h+='<p role="alert">'+esc(err.message)+'</p>'}
  return section(tab,'Repeat farming visits with explicit PP recovery policies.')+card('Farming loop',h);
 }
+document.addEventListener('v5-recovery-review-expired',e=>{if(e.detail==='single')sessionReview.invalidate(draft())});
 document.addEventListener('submit',e=>{
  const k=e.target.dataset.recoveryLoop;if(!k)return;e.preventDefault();
  try{const f=draft(),v=formData(e.target);
