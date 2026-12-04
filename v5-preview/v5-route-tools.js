@@ -887,6 +887,34 @@ function npcTradeReferences(routes,areaId){
   return [{id:e.kind+':'+(e.kind==='note'?areaId:e.evidence.id),input:e.input,output:e.output,location:e.location,held:e.held,gender:e.gender,status:e.status,source:e.source,itemKey:e.kind==='item'?JSON.stringify([areaId,'items',e.evidence.id]):null}];
  });
 }
+// Read-only comparison against the active character's imported snapshot, never live trade eligibility.
+function npcTradeCandidates(routes,areaId,tradeId,records,options={}){
+ const result={status:'manual-review',rows:[],excluded:0,notice:'Snapshot only; trading consumes the offered Pokémon. Verify all exchange terms in game.'};
+ const matches=npcTradeReferences(routes,areaId).filter(q=>q.id===tradeId);
+ if(matches.length!==1)return {...result,status:'no-trade'};
+ const q=matches[0];if(q.status!=='source-listed'||!q.input||!q.output)return result;
+ if(!Array.isArray(records))return {...result,status:'no-snapshot'};
+ if(records.length>100000)return {...result,status:'invalid-snapshot'};
+ const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().toLowerCase():'';
+ const seen=new Set(),duplicates=new Set();
+ for(const p of records){if(typeof p?.object_id!=='string'||!p.object_id)continue;if(seen.has(p.object_id))duplicates.add(p.object_id);seen.add(p.object_id)}
+ const consumed=new Set(options.consumedIds||[]),reserved=new Set(options.reservedIds||[]),protectedIds=new Set(options.protectedIds||[]);
+ for(const p of records){
+  if(!p||typeof p.object_id!=='string'||!p.object_id||duplicates.has(p.object_id)||consumed.has(p.object_id)||!['party','pc'].includes(p.location)){result.excluded++;continue}
+  if(norm(p.species_name)!==norm(q.input))continue;
+  const requiredGender=q.gender==='female'||q.input==='Nidoran♀'?1:q.gender==='male'||q.input==='Nidoran♂'?0:null;
+  if(requiredGender!==null&&[0,1].includes(p.gender)&&p.gender!==requiredGender)continue;
+  const reasons=[];
+  const protectedRecord=reserved.has(p.object_id)||protectedIds.has(p.object_id)||p.shiny===true||p.secret_shiny===true||p.alpha===true||p.hidden_ability===true||p.location==='party'||p.locations?.includes('party')||p.capture_data?.fateful_encounter===true||p.ribbons?.length>0||p.particles?.length>0;
+  if(protectedRecord)reasons.push('Protected or reserved Pokémon — review before any trade.');
+  if(requiredGender!==null&&p.gender!==requiredGender)reasons.push('Required gender not confirmed.');
+  if(p.form_id!==0)reasons.push('Form not confirmed as base form; verify in game.');
+  reasons.push('Confirm the exchange and any other eligibility restrictions in game.');
+  result.rows.push({name:p.species_name,level:Number.isInteger(p.level)?p.level:null,location:p.location,gender:p.gender===0?'Male':p.gender===1?'Female':'Unknown',protected:!!protectedRecord,reasons});
+ }
+ result.rows.sort((a,b)=>Number(a.protected)-Number(b.protected)||a.name.localeCompare(b.name));
+ return {...result,status:'compared'};
+}
 // Only evaluate attributes with an established snapshot schema. Missing or dynamic conditions stay manual.
 const requestSnapshotRules={
  'johto:new-bark-town|elm-everstone':{species:'Togepi',review:'Mystery Egg origin must be verified in game.'},
@@ -1277,6 +1305,6 @@ function trainerStoryAppearances(routes,routeId,trainerId){
 }
 
 
-return {npcTradeReferences,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcInteractionCards,trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {npcTradeReferences,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcInteractionCards,trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

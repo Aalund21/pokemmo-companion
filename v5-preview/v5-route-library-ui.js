@@ -661,10 +661,10 @@ document.addEventListener('click',e=>{
 function battleRewardPanel(r,i){
  return A.battleRewardPrerequisites(r,i.id,checks()).map(q=>'<div><b>Battle prerequisites</b><p>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated; not proof of reward eligibility.')+'</p><small>'+esc(q.note)+'</small>'+q.trainers.map(t=>'<div class="vrow"><div><b>'+esc(t.name)+'</b><small>'+esc([t.floor,t.marked?'Marked defeated':'Not marked defeated'].filter(Boolean).join(' · '))+'</small></div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'items',i.id,t.key]))+'">Open trainer</button></div>').join('')+L(q.source,'Source')+'</div>').join('');
 }
-function npcTradePanel(r){
+function npcTradePanel(r,ownedPanel=()=> ''){
  const rows=A.npcTradeReferences(rs,r.id);if(!rows.length)return '';
  const species=(q,side)=>q[side]?esc(q[side])+' <button type="button" data-npc-trade-species="'+esc(JSON.stringify([r.id,q.id,side,q[side]]))+'">Find '+esc(q[side])+'</button>':'Unresolved';
- return details('NPC trade references ('+rows.length+')','<p>Voluntary exchanges; no automatic trade, item claim or completion. Verify current terms before giving away any Pokémon.</p>'+rows.map(q=>'<div class="vrow"><div><b>'+esc(q.status==='conflict'?'Conflicting source records':q.status==='incomplete'?'Incomplete trade reference':'Source-listed trade')+'</b><p>Offer: '+species(q,'input')+(q.gender?' · '+esc(q.gender)+' required':'')+'</p><p>Receive: '+species(q,'output')+'</p>'+(q.held?'<small>Reported held item: '+esc(q.held)+'</small>':'')+'<p>'+esc(q.location)+'</p>'+L(q.source,'Source')+'</div></div>').join(''),'v5-npc-trades-'+r.id);
+ return details('NPC trade references ('+rows.length+')','<p>Voluntary exchanges; no automatic trade, item claim or completion. Verify current terms before giving away any Pokémon.</p>'+rows.map(q=>'<div class="vrow"><div><b>'+esc(q.status==='conflict'?'Conflicting source records':q.status==='incomplete'?'Incomplete trade reference':'Source-listed trade')+'</b><p>Offer: '+species(q,'input')+(q.gender?' · '+esc(q.gender)+' required':'')+'</p><p>Receive: '+species(q,'output')+'</p>'+(q.held?'<small>Reported held item: '+esc(q.held)+'</small>':'')+'<p>'+esc(q.location)+'</p>'+L(q.source,'Source')+ownedPanel(r,q)+'</div></div>').join(''),'v5-npc-trades-'+r.id);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-npc-trade-species]');if(!b||sub!=='Route library')return;
@@ -672,10 +672,22 @@ document.addEventListener('click',e=>{
  if(!Array.isArray(v)||v.length!==4||!v.every(x=>typeof x==='string')||v[0]!==prefs().id||!['input','output'].includes(v[2]))return;
  const q=A.npcTradeReferences(rs,v[0]).find(x=>x.id===v[1]);if(q&&q[v[2]]===v[3])window.v5OpenRequestedSpecies?.(v[3]);
 });
+function ownedTradeCandidatePanel(r,q){
+ const projects=V().drafts.savedBreedingPlansV5||[],data=v5Data('owned'),x=A.npcTradeCandidates(rs,r.id,q.id,data?.records,{consumedIds:[...V5Optimizer.consumedParents(projects).owned],reservedIds:[...V5Optimizer.reservationIndex(projects).owned]});
+ let body='<p>'+esc(x.notice)+'</p>';
+ if(x.status==='manual-review'||x.status==='no-trade')return '';
+ if(x.status==='no-snapshot')return body+v5ReadNotice('owned Pokémon');
+ if(x.status!=='compared')return body+'<p>Snapshot unavailable or invalid.</p>';
+ body+='<p>Snapshot: '+esc(v5Loaded.owned?.importedAt?timeText(v5Loaded.owned.importedAt):'Import time unknown')+'</p><p>'+esc(x.rows.length+' possible offers · '+x.rows.filter(p=>p.protected).length+' protected or reserved · '+x.excluded+' excluded records')+'</p>';
+ body+=x.rows.slice(0,20).map(p=>'<div class="vrow"><div><b>'+esc(p.name+' · Lv '+(p.level??'?'))+'</b><small>'+esc([p.location,p.gender].join(' · '))+'</small>'+p.reasons.map(y=>'<p>'+esc(y)+'</p>').join('')+'</div></div>').join('');
+ if(!x.rows.length)body+='<p>No matching records in this snapshot; check your current character in game.</p>';
+ if(x.rows.length>20)body+='<small>First 20 candidates shown.</small>';
+ return details('Compare your imported Pokémon',body,'v5-npc-trade-owned-'+r.id+'-'+q.id);
+}
 function nonbattleNPCPanel(r){
  const rows=A.npcInteractionCards(r,checks());
- if(!rows.length)return npcTradePanel(r);
- return npcTradePanel(r)+details('NPC interactions and services ('+rows.length+')','<p>Source-listed dialogue, services, gifts and story actions. Item-derived leads are not verified individual NPC identities. No automatic story unlock, interaction completion or map pin. Item status uses your existing collectible checklist.</p>'+rows.map(n=>'<div class="vrow"><div><b>'+esc(n.name)+'</b><small>'+esc([n.kind,n.location].filter(Boolean).join(' · '))+'</small><p>'+esc(n.role)+'</p><small>'+esc(n.verification)+'</small>'+(n.source?L(n.source,'Source'):'')+n.linked.map(i=>'<div class="vrow"><div><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,'Field access: '+i.fieldRequirements].filter(Boolean).join(' · '))+'</small></div><button type="button" data-npc-linked-item="'+esc(JSON.stringify([n.id,i.id]))+'">Open collectible</button></div>'+npcPrerequisitePanel(r,i)+battleRewardPanel(r,i)+collectibleMilestonePanel(r,i)+pokemonRewardRequestPanel(r,i)).join('')+(n.unresolved.length?'<small>Unresolved linked item references: '+esc(n.unresolved.join(', '))+'</small>':'')+'</div></div>').join(''),'v5-nonbattle-npcs-'+r.id);
+ if(!rows.length)return npcTradePanel(r,ownedTradeCandidatePanel);
+ return npcTradePanel(r,ownedTradeCandidatePanel)+details('NPC interactions and services ('+rows.length+')','<p>Source-listed dialogue, services, gifts and story actions. Item-derived leads are not verified individual NPC identities. No automatic story unlock, interaction completion or map pin. Item status uses your existing collectible checklist.</p>'+rows.map(n=>'<div class="vrow"><div><b>'+esc(n.name)+'</b><small>'+esc([n.kind,n.location].filter(Boolean).join(' · '))+'</small><p>'+esc(n.role)+'</p><small>'+esc(n.verification)+'</small>'+(n.source?L(n.source,'Source'):'')+n.linked.map(i=>'<div class="vrow"><div><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,'Field access: '+i.fieldRequirements].filter(Boolean).join(' · '))+'</small></div><button type="button" data-npc-linked-item="'+esc(JSON.stringify([n.id,i.id]))+'">Open collectible</button></div>'+npcPrerequisitePanel(r,i)+battleRewardPanel(r,i)+collectibleMilestonePanel(r,i)+pokemonRewardRequestPanel(r,i)).join('')+(n.unresolved.length?'<small>Unresolved linked item references: '+esc(n.unresolved.join(', '))+'</small>':'')+'</div></div>').join(''),'v5-nonbattle-npcs-'+r.id);
 }
 document.addEventListener('click',e=>{
  const use=e.target.closest('[data-npc-reward-use]');if(use&&sub==='Route library'){let v;try{v=JSON.parse(use.dataset.npcRewardUse)}catch{return}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||v[0]!==prefs().id)return;const hit=A.npcRewardUses(rs,v[0],v[1],checks()).find(x=>x.key===v[2]);if(hit)window.v5OpenAreaCheckpoint(hit.key);return}
