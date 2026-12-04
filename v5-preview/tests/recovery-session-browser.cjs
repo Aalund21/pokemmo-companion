@@ -34,7 +34,10 @@ async function inspect(browser,origin,width,height){
    await simulate();
    await page.evaluate(tab=>{V().drafts.patchReviewV5={...V().drafts.patchReviewV5,currentVersion:'Synthetic changed patch '+tab};save();rerender()},c.tab);
    await stale();await simulate();
-   await page.evaluate(()=>{const original=Date.now;try{const now=original();Date.now=()=>now+301000;rerender()}finally{Date.now=original}});
+   await form.locator('[name="horizon"]').fill('31');
+   await page.evaluate(()=>{const original=Date.now;try{const now=original();Date.now=()=>now+301000;updateClocks()}finally{Date.now=original}});
+   assert.equal(await form.locator('[name="horizon"]').inputValue(),'31');
+   await form.locator('[name="horizon"]').fill('30');
    await stale();await simulate();
    await page.reload();await page.evaluate(tab=>go('Adventure',tab),c.tab);
    await stale();assert.equal(await page.evaluate(k=>V().drafts[k].sites.length,c.draft),1);
