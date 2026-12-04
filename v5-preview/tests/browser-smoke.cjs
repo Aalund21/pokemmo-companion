@@ -452,7 +452,7 @@ async function pokemonWorkflow(page){
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-private-assets-v5-preview',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('files','readwrite');for(const path of ['sprites/itemicons/9912340.png','sprites/itemicons/9912341.png'])tx.objectStore('files').put({kind:'image',blob,width:8,height:8},path);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}});
  });
- const audit=page.locator('[data-art-duplicates]');await audit.evaluate(el=>el.closest('details').open=true);
+ const audit=page.locator('[data-art-duplicates]');assert.equal(await audit.locator('select').count(),0,'Closed audit tools must not initialize');await audit.evaluate(el=>el.closest('details').open=true);
  await audit.getByRole('combobox',{name:'Sprite category'}).selectOption('itemicons');
  await audit.getByRole('textbox',{name:'Filename filter'}).fill('991234');
  await audit.getByRole('button',{name:'Scan selected pages'}).click();
