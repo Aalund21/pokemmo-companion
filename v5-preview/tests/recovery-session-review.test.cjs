@@ -19,3 +19,14 @@ test('selected evidence, progress, healer and stock changes invalidate review',(
  reset();assert.equal(r.valid(d,R.snapshot(d,c,rocks,healers,'new patch'),1001),false);
  reset();r.invalidate(d);assert.equal(r.valid(d,snapshot(),1001),false);
 });
+
+test('visible expired result is removed without rerender or form mutation',()=>{
+ const r=R.createReview(),d={sites:[]};r.confirm(d,d,1000);
+ const times=r.reviewWindow(d),seen=[],replaced=[];
+ const node={dataset:{recoveryReviewKind:'party',recoveryReviewedAt:String(times.at),recoveryExpires:String(times.expires)},replaceWith:n=>replaced.push(n)};
+ const doc={querySelectorAll:()=>[node],createElement:()=>({setAttribute(k,v){this[k]=v;}})};
+ const expire=now=>R.expireVisible(doc,now,kind=>{seen.push(kind);r.invalidate(d)});
+ expire(300999);assert.equal(replaced.length,0);assert.equal(r.valid(d,d,300999),true);
+ expire(301000);assert.equal(replaced.length,1);assert.equal(seen[0],'party');assert.equal(replaced[0].role,'status');assert.equal(r.valid(d,d,1001),false);
+ r.confirm(d,d,1000);expire(999);assert.equal(replaced.length,2);assert.equal(r.valid(d,d,1000),false);
+});
