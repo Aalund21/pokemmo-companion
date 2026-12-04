@@ -10,15 +10,19 @@ For reproducible local testing, [download the exact passing snapshot ZIP](https:
 
 Additional existing specialist regressions are now included in the isolated candidate's CI, including WebKit farming tests. Those newer workflow results must be checked separately. WebKit simulation is not physical iOS testing.
 
+## Artwork and hosted-image checkpoint
+
+The exact passing snapshot at `ba39a52482f04437331d1675eae68b6f863e6106` ([run 47445374715](https://github.com/Aalund21/pokemmo-companion/actions/runs/47445374715)) passed all four jobs: native and browser tests, specialist regressions, Pokédex integration, and authenticated local container tests including all 11 standalone tools. Later compression changes require a fresh passing run. This is not deployment approval.
+
 ## Private hosted beta — deployment checklist (not authorization to deploy)
 
 For the artwork candidate in PR #119, use a separate private test service only after reviewing the exact passing commit and explicitly approving deployment. Do not connect the live/main branch or enable automatic deployment of ongoing feature work. No Railway changes have been made by this document.
 
-- Start on Hobby (\$5 minimum monthly commitment with included usage). In workspace Usage, set the compute soft alert to \$10 and a hard limit of \$20 or lower (\$18 leaves headroom). Compute limits shut workloads down; Agent spending is separately limited, and taxes may apply. Do not enable paid agents or add-ons for this beta. See https://docs.railway.com/pricing/cost-control and https://docs.railway.com/pricing/understanding-your-bill.
+- Start on Hobby (\$5 minimum monthly commitment with included usage). In workspace Usage, set the compute soft alert to \$10 and a hard limit of \$20 or lower (\$18 leaves headroom). Compute limits shut workloads down; Agent spending is separately limited, and taxes may apply. Set the separate Agent hard limit to $0; this blocks additional Railway AI consumption and does not disable the app. Avoid cloud-agent VMs and other add-ons for this beta. See https://docs.railway.com/pricing/cost-control and https://docs.railway.com/pricing/understanding-your-bill.
 - One service and one replica. No volume, database, bucket, worker, cron, live feed, or telemetry service. Enable Serverless sleeping when idle; first requests may require retrying after a cold start.
 - Set service root directory to /v5-preview, build with the reviewed Dockerfile, and leave the Docker CMD unchanged. Use HOST=0.0.0.0 and the platform-provided PORT. Set BETA_PASSWORD to a unique random 20–256 character secret in Railway variables; optionally set BETA_USERNAME (default beta). Never commit or paste credentials in an issue.
 - Set healthcheck path /healthz. Confirm HTTPS is available before entering beta credentials. Keep the beta domain distinct from the production origin. Do not publish the test URL or credentials.
-- Verify the root page and standalone tool links from the hosted image, unauthorized requests return 401, healthz returns 200, and private exports/tests are not served. The static host rejects POST and uses connect-src 'none'. No real imported assets are included in the deployment image.
+- Verify the root page and standalone tool links from the hosted image, unauthorized requests return 401, healthz returns 200, and private exports/tests are not served. The static host rejects POST and uses connect-src 'none'. No real imported assets are included in the deployment image. Static HTML and JavaScript are precompressed in the hosted image at build time; local development remains uncompressed by default. Verify the new compression smoke test before using a later snapshot.
 - Browser storage is origin-specific: a new beta URL does not carry over PC localhost imports or progress automatically. Restore a reviewed copy of progress and reimport original resource archives locally on each device. Keep originals and encrypted backups; do not upload them to Railway.
 - Review workspace compute usage after a small number of real beta sessions. Do not treat the budget as a capacity benchmark. If the cap is approached, pause testing and inspect measured CPU, RAM and egress before increasing it. Do not raise limits without owner approval.
 
