@@ -10,6 +10,8 @@
   const p=$("gains");p.replaceChildren();for(const m of members){const l=add(p,"label",m.label+" gain per battle");const f=add(l,"input","");f.name="gain-"+m.id;f.required=true;f.defaultValue="0,0,0,0,0,0";f.value=f.defaultValue;const c=add(p,"label","");c.className="check";const x=add(c,"input","");x.name="confirm-"+m.id;x.type="checkbox";add(c,"span","Confirmed gain for "+m.label);}
   $("option").elements.namedItem("reviewed").checked=false;
  }
+ $("receiveTargets").addEventListener("click",()=>{try{globalThis.V5EVDraft.requireClear("member",Object.fromEntries(new FormData($("member"))));globalThis.V5EVDraft.requireClear("option",Object.fromEntries(new FormData($("option"))));if(members.length||options.length)throw Error("Clear the optimizer before importing a different party");const rows=globalThis.V5EVTransfer.take(sessionStorage,"optimizer");if(!rows)throw Error("No pending party transfer");for(const [i,m] of rows.entries())members.push({id:"m"+(++seq),label:"Pokémon "+(i+1),...m});render();invalidate();$("transferStatus").textContent="Targets imported in party order. Verify actual EVs and enter new reviewed training configurations.";}catch(e){$("transferStatus").textContent=e.message;}});
+ $("discardTransfer").addEventListener("click",()=>{try{globalThis.V5EVTransfer.clear(sessionStorage);$("transferStatus").textContent="Pending transfer discarded.";}catch(e){$("transferStatus").textContent=e.message;}});
  $("member").addEventListener("input",invalidate);
  $("clearMemberDraft").addEventListener("click",()=>{$("member").reset();invalidate();});
  $("clearOptionDraft").addEventListener("click",()=>{$("option").reset();invalidate();});
