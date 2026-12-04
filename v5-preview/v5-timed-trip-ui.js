@@ -19,7 +19,12 @@ function timerSources(f,now){
   else n=T.resolve(a.region,a.location);
   return {...row,areaId:n?.id||null};
  });
- return V5TimerSources.collectTimerSources({targetIndex:T,reports,crops,cropLinks:v.drafts.flyCropTargetsV5||{},rematches,now}).filter(x=>!x.node||x.node.region===f.region);
+ const rows=V5TimerSources.collectTimerSources({targetIndex:T,reports,crops,cropLinks:v.drafts.flyCropTargetsV5||{},rematches,now});
+ if(typeof V5RockRevisit!=='undefined'){
+ const rules=v.drafts.atlasRegionalAccessV5||{},access=V5TilePath.regionalAccess(rules.records||[],p().checks||{},rules.flyMaps||[]).status;
+ rows.push(...V5RockRevisit.rockTimerRows({records:v.drafts.rockRevisitV5?.records||[],targetIndex:T,access,now}));
+ }
+ return rows.filter(x=>!x.node||x.node.region===f.region);
 }
 function sourcePanel(f){
  if(typeof V5TimerSources==='undefined')return '';
