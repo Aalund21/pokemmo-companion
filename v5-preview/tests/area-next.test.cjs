@@ -18,3 +18,20 @@ test('stale position rejected',()=>assert.ok(calc({position:{...pos,revision:'ol
 test('no reviewed access rejected',()=>assert.ok(calc({access:null}).status.includes('field access')));
 test('unreachable required does not fall back to optional',()=>{const g=T.edit(grid,{col:2,row:0},'blocked');assert.equal(calc({map:{...map,tileGrid:g},run:{rules:{avoid:false}},objectives:{rows:[row('near',true),row('far')]}}).best,null)});
 test('no position cannot infer walking distance',()=>assert.equal(calc({position:null}).rows.length,0));
+
+function floorFixture(){
+ const first={...map,markers:[map.markers[0]],floor:'1F',tileGrid:T.edit(grid,{col:0,row:1},'Stairs','Upstairs')};
+ let g={...T.create(3,1),revision:'upper1'};for(let col=0;col<3;col++)g=T.edit(g,{col,row:0},'walk');g=T.edit(g,{col:0,row:0},'Stairs','Downstairs');
+ const upper={id:'upper',region:'Unova',floor:'2F',tileGrid:g,markers:[{...T.center(g,{col:0,row:0}),kind:'Hidden item',label:'Far',routeCheckpoint:key('far')}]};
+ const connections=[{from:T.portalRef(first,{col:0,row:1}),to:T.portalRef(upper,{col:0,row:0}),requires:[]}],maps=[first,upper];
+ const compute=(opts={})=>N.calculate({route,map:first,maps,connections,links:R.mappedObjectives([route],maps,{}),checks:{},position:R.manualNavigationPoint(first,{col:0,row:0},T,1000),access:[],now:2000,...opts},R,T);
+ return {first,upper,maps,connections,compute};
+}
+test('cross-floor shortest path can beat local detour',()=>{const q=floorFixture().compute();assert.equal(q.best.id,key('far'));assert.equal(q.best.floor,'2F');assert.equal(q.best.steps,2);assert.equal(q.path.crossings.length,1)});
+test('no connection means no upstairs path',()=>{const q=floorFixture().compute({connections:[]});assert.equal(q.best.id,key('near'));assert.equal(q.rows.find(x=>x.id===key('far')).steps,null)});
+test('gated stairs withheld without field ability',()=>{const z=floorFixture(),q=z.compute({connections:z.connections.map(x=>({...x,requires:['Surf']}))});assert.equal(q.best.id,key('near'))});
+test('confirmed field access opens gated connection',()=>{const z=floorFixture(),q=z.compute({connections:z.connections.map(x=>({...x,requires:['Surf']})),access:['Surf']});assert.equal(q.best.id,key('far'))});
+test('stale floor revision invalidates transition',()=>{const z=floorFixture(),q=z.compute({maps:[z.first,{...z.upper,tileGrid:{...z.upper.tileGrid,revision:'changed'}}]});assert.equal(q.best.id,key('near'))});
+test('reverse floor transition is not inferred',()=>{const z=floorFixture(),q=z.compute({position:R.manualNavigationPoint(z.upper,{col:0,row:0},T,1000),run:{rules:{avoid:false}},objectives:{rows:[row('near',true),row('far')]}});assert.equal(q.best,null)});
+test('maps outside explicit scope excluded',()=>{const z=floorFixture(),q=z.compute({maps:[z.first]});assert.equal(q.best.id,key('near'));assert.equal(q.rows.length,1)});
+test('required upstairs objective takes priority when linked',()=>{const z=floorFixture(),q=z.compute({run:{rules:{avoid:false}},objectives:{rows:[row('near'),row('far',true)]}});assert.equal(q.best.id,key('far'))});
