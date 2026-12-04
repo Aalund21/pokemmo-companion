@@ -6,16 +6,16 @@ async function read(fn){let d=await db();try{return await new Promise((res,rej)=
 let playing=null;
 function stopAnimation(){if(!playing)return;const old=playing;playing=null;clearInterval(old.timer);old.stop()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAnimation()});
-function animationControl(host,src,plan,owner,limit=144){
+function animationControl(host,src,plan,owner,limit=144,staticFrame=null){
  const button=document.createElement('button'),canvas=document.createElement('canvas'),size=A.fitFrame(plan.width,plan.height,limit);
  button.type='button';button.textContent='Play animation';button.setAttribute('aria-pressed','false');
  canvas.width=size.width;canvas.height=size.height;canvas.style.cssText='max-width:100%;height:auto;image-rendering:pixelated';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Reviewed sprite animation');canvas.hidden=true;
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;host.append(canvas,button);
  const active=()=>host.isConnected&&state.current===owner&&!document.hidden;
  const draw=i=>{const c=plan.frames[i];ctx.clearRect(0,0,size.width,size.height);ctx.drawImage(src,c.x,c.y,c.w,c.h,0,0,size.width,size.height)};
- const stop=()=>{canvas.hidden=true;button.textContent='Play animation';button.setAttribute('aria-pressed','false')};
+ const stop=()=>{canvas.hidden=true;if(staticFrame)staticFrame.hidden=false;button.textContent='Play animation';button.setAttribute('aria-pressed','false')};
  button.onclick=()=>{if(playing?.host===host){stopAnimation();return}stopAnimation();if(!active())return;
-  let i=0;canvas.hidden=false;draw(i);button.textContent='Stop animation';button.setAttribute('aria-pressed','true');
+  let i=0;if(staticFrame)staticFrame.hidden=true;canvas.hidden=false;draw(i);button.textContent='Stop animation';button.setAttribute('aria-pressed','true');
   const timer=setInterval(()=>{if(!active()){stopAnimation();return}i=(i+1)%plan.frames.length;draw(i)},plan.intervalMs);
   playing={host,timer,stop,owner};
  };
@@ -33,7 +33,7 @@ async function show(el,path,owner=state.current,small=false,allowAnimation=false
     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);
     if(urls.has(el)){URL.revokeObjectURL(urls.get(el));urls.delete(el)}
     el.replaceChildren(canvas);
-    if(allowAnimation&&!small&&layout.animation){try{animationControl(el,src,A.animationPlan(path,src.width,src.height,pixels,layout,layout.animation),owner)}catch(e){const warning=document.createElement('small');warning.textContent='Animation needs review: '+e.message;el.append(warning)}}
+    if(allowAnimation&&!small&&layout.animation){try{animationControl(el,src,A.animationPlan(path,src.width,src.height,pixels,layout,layout.animation),owner,144,canvas)}catch(e){const warning=document.createElement('small');warning.textContent='Animation needs review: '+e.message;el.append(warning)}}
    });return;
   }
   const r=await read(s=>s.get(path));if(!active())return;
