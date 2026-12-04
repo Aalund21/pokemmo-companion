@@ -1,0 +1,3 @@
+# Historical trainer card leads
+
+Evidence snapshot: ecdacbe4e4eaffb653013886a8df6b9fe52cc2a8. Candidate: d3ed24316ed143cc15e9ba19c3b9731beee2fd93. 113 exact generic initial trainer records / 210 unnamed slots eligible for separate historical composition display. Source references are attached; 26 rows have incomplete original snapshot. Historical-only names are never copied into team slots, used for calculations, marked complete or considered verified. Conflicts, starter variants, special battle contexts, rematches and changed source snapshots are excluded. Alphabetic order avoids implying send-out order. No new game facts or assets added. Five targeted test bodies passed in lightweight JS harness; browser/native tests outstanding.
