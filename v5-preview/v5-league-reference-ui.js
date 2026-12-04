@@ -4,7 +4,7 @@
 function currentArea(name){const id=name==='Route library'?V().ui.routeLibraryV5?.id:V().drafts.challengeV5?.area;return V5Routes.find(r=>r.id===id)}
 function navigation(r){
  const rows=V5LeagueReference.navigation(r.id,V5Routes);
- return rows.length?'<h4>Open related areas and battle references</h4><p>Reference shortcuts only. Access and actual walking routes depend on your story progress.</p>'+rows.map(x=>'<div class="vrow"><span>'+esc(x.label)+(x.current?' · current reference':'')+'</span>'+(x.current?'':'<button type="button" data-league-reference-link="'+esc(JSON.stringify([x.kind,x.areaId,x.trainerId||null]))+'">Open '+(x.kind==='trainer'?'battle':'area')+'</button>')+'</div>').join(''):'';
+ return rows.length?'<h4>Open related areas and battle references</h4><p>Reference shortcuts only. Access and actual walking routes depend on your story progress.</p>'+rows.map(x=>'<div class="vrow"><span>'+(x.kind==='trainer'&&typeof V5ArtUI!=='undefined'?V5ArtUI.linkedTrainer(x.areaId,x.trainerId):'')+esc(x.label)+(x.current?' · current reference':'')+'</span>'+(x.current?'':'<button type="button" data-league-reference-link="'+esc(JSON.stringify([x.kind,x.areaId,x.trainerId||null]))+'">Open '+(x.kind==='trainer'?'battle':'area')+'</button>')+'</div>').join(''):'';
 }
 function panel(r){
  const q=V5LeagueReference.lookup(r?.id);if(!q)return '';
