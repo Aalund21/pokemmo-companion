@@ -1,7 +1,7 @@
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 test('all explicit NPC cards resolve only existing same-area items without new objectives',()=>{
- const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r));
+ const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r)).filter(n=>!n.derived);
  a.equal(cards.length,43);a.equal(cards.filter(n=>n.linked.length).length,11);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),16);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
  a.equal(JSON.stringify(routes),before);
 });
@@ -31,4 +31,18 @@ test('named NPC panel renders gift buttons and validates current-area identity b
  a.deepEqual(calls,[JSON.stringify([r.id,'items','false-swipe'])]);
  a.ok(ui.includes('+observedGroupPrep(r)+nonbattleNPCPanel(r)+other+areaDialogue(r,null)'));
  a.ok(ui.includes("mode==='collect'?referenceItemPanel(area)+nonbattleNPCPanel(area)+areaCollectPanel(area)"));
+});
+
+test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
+ const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
+ a.equal(cards.length,33);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),36);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+ const r=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(r).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);
+ a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
+ const changed={...r,items:r.items.map(i=>i.id==='oak-dex'?{...i,location:'Different NPC'}:i)};a.ok(!R.npcInteractionCards(changed).some(n=>n.name==='Professor Oak'));
+ const explicit={...r,npcs:[{id:'reviewed',name:'Reviewed Oak',itemIds:['oak-dex']}]};a.ok(!R.npcInteractionCards(explicit).some(n=>n.derived&&n.name==='Professor Oak'));
+ a.equal(JSON.stringify(routes),before);
+});
+test('alternative field paths remain alternatives rather than no field move listed',()=>{
+ const r=routes.find(r=>r.id==='kanto:viridian-city'),n=R.npcInteractionCards(r).find(n=>n.name==='Man beyond southwest tree');
+ a.equal(n.linked[0].fieldRequirements,'Cut OR Surf');
 });
