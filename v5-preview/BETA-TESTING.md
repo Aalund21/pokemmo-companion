@@ -10,6 +10,18 @@ For reproducible local testing, [download the exact passing snapshot ZIP](https:
 
 Additional existing specialist regressions are now included in the isolated candidate's CI, including WebKit farming tests. Those newer workflow results must be checked separately. WebKit simulation is not physical iOS testing.
 
+## Private hosted beta — deployment checklist (not authorization to deploy)
+
+For the artwork candidate in PR #119, use a separate private test service only after reviewing the exact passing commit and explicitly approving deployment. Do not connect the live/main branch or enable automatic deployment of ongoing feature work. No Railway changes have been made by this document.
+
+- Start on Hobby (\$5 minimum monthly commitment with included usage). In workspace Usage, set the compute soft alert to \$10 and a hard limit of \$20 or lower (\$18 leaves headroom). Compute limits shut workloads down; Agent spending is separately limited, and taxes may apply. Do not enable paid agents or add-ons for this beta. See https://docs.railway.com/pricing/cost-control and https://docs.railway.com/pricing/understanding-your-bill.
+- One service and one replica. No volume, database, bucket, worker, cron, live feed, or telemetry service. Enable Serverless sleeping when idle; first requests may require retrying after a cold start.
+- Set service root directory to /v5-preview, build with the reviewed Dockerfile, and leave the Docker CMD unchanged. Use HOST=0.0.0.0 and the platform-provided PORT. Set BETA_PASSWORD to a unique random 20–256 character secret in Railway variables; optionally set BETA_USERNAME (default beta). Never commit or paste credentials in an issue.
+- Set healthcheck path /healthz. Confirm HTTPS is available before entering beta credentials. Keep the beta domain distinct from the production origin. Do not publish the test URL or credentials.
+- Verify the root page and standalone tool links from the hosted image, unauthorized requests return 401, healthz returns 200, and private exports/tests are not served. The static host rejects POST and uses connect-src 'none'. No real imported assets are included in the deployment image.
+- Browser storage is origin-specific: a new beta URL does not carry over PC localhost imports or progress automatically. Restore a reviewed copy of progress and reimport original resource archives locally on each device. Keep originals and encrypted backups; do not upload them to Railway.
+- Review workspace compute usage after a small number of real beta sessions. Do not treat the budget as a capacity benchmark. If the cap is approached, pause testing and inspect measured CPU, RAM and egress before increasing it. Do not raise limits without owner approval.
+
 ## Launch on Windows
 1. In your existing live app, export a progress backup. Keep official game exports and private map images outside GitHub.
 2. Download the pinned passing snapshot above for this integrated candidate, or the specific commit requested for another test. Extract it into a new folder and open v5-preview. Do not overwrite your previous beta folder.
