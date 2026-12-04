@@ -90,3 +90,14 @@ test('sprite animation uses explicitly ordered nonempty cells with stable full-c
  a.throws(()=>A.animationPlan(path,12,4,pixels,{...layout,confirmed:false},input));
  for(const s of ['1','1,1','0,2','1,,3','1.5,2','65,1'])a.throws(()=>A.animationInput(s,250));
 });
+
+test('workshop item artwork uses a unique exported item ID, not a name or assumed icon ID',()=>{
+ const a=require('node:assert/strict'),items=[{id:5,name:'Berry',icon_id:9},{id:6,name:'Berry',icon_id:10}];
+ a.equal(A.exactItemIcon(5,items),'sprites/itemicons/9.png');a.equal(A.exactItemIcon(9,items),null);
+ a.equal(A.exactItemIcon('5',items),null);a.equal(A.exactItemIcon(5,[...items,{...items[0]}]),null);
+});
+test('owned Pokémon artwork does not silently substitute a normal form or secret shiny variant',()=>{
+ const a=require('node:assert/strict'),p={id:42,forms:[{form_id:0},{form_id:1}]},normal='sprites/monstericons/42-0.png',shiny='sprites/monstericons/42-1-s.png',links={[A.key(42,0,'normal')]:A.mapping(p,0,'normal',normal,[normal]),[A.key(42,1,'shiny')]:A.mapping(p,1,'shiny',shiny,[shiny])};
+ a.equal(A.ownedArtwork(p,{species_id:42,form_id:1,appearance:'shiny'},links),shiny);
+ for(const record of [{species_id:42,form_id:0,appearance:'shiny'},{species_id:42,form_id:1,appearance:'secret'},{species_id:42,appearance:'normal'},{species_id:43,form_id:0,appearance:'normal'}])a.equal(A.ownedArtwork(p,record,links),null);
+});
