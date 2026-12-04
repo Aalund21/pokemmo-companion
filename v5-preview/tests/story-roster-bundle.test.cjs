@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),O=require('../v5-story-opponents.js');
-test('all bundled initial trainer and starter variant references remain compatible with strict scope',()=>{
+test('all ordinary bundled initial trainer references support strict scope; known special formats are rejected',()=>{
  const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
  const errors=[],regions=new Set();let checks=0;
  for(const route of routes){regions.add(route.region);for(const trainer of route.trainers||[]){
@@ -12,5 +12,12 @@ test('all bundled initial trainer and starter variant references remain compatib
  }}
  assert.equal(regions.size,5);
  assert.ok(checks>0);
- assert.deepEqual(errors,[]);
+ // These four special encounters require their own phase or partner evidence model.
+ const expected=[
+  'johto:bell-tower / npc:johto:bell-tower:roof-ho-oh-boss-encounter / : Special battle requires phase- or partner-specific evidence scope',
+  'johto:team-rocket-hq / npc:johto:team-rocket-hq:b1f-executive-ariana / : Special battle requires phase- or partner-specific evidence scope',
+  'sinnoh:spear-pillar / npc:sinnoh:spear-pillar:commander-mars / : Special battle requires phase- or partner-specific evidence scope',
+  'sinnoh:spear-pillar / npc:sinnoh:spear-pillar:commander-jupiter / : Special battle requires phase- or partner-specific evidence scope'
+ ];
+ assert.deepEqual(errors.sort(),expected.sort());
 });
