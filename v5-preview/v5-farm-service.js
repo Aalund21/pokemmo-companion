@@ -73,6 +73,24 @@ function scheduleTeam({plan,pools},findHeal){
  }
  return {complete:!unresolved.length,visits,unresolved,stops,remaining,additionalSeconds,additionalSteps,healCount:visits.length,usedItems:0,notice:'Center-only estimates: each stop consumes the entered HP/PP allowance; one reviewed Center visit resets all modeled pools. No predicted battle damage, healing while traveling, automatic game actions or restoration items. Recheck actual resources and route before every detour.'};
 }
-return {detour,schedule,validatePools,scheduleTeam};
+/* Consumable budget for a fixed circuit. Separate cash required from consumed inventory value. */
+function supplyBudget({plan,additionalSteps=0,repel=null,supplies=[],confirmed=false}){
+ if(confirmed!==true||!Number.isSafeInteger(plan?.steps)||plan.steps<0||!Array.isArray(plan.legs)||!plan.legs.length||!Number.isSafeInteger(additionalSteps)||additionalSteps<0||!Array.isArray(supplies)||supplies.length>20)throw Error('Confirm actual supply assumptions and a reviewed circuit');
+ const steps=plan.steps+additionalSteps,stops=plan.legs.length,rows=[],ids=new Set();
+ const whole=(v,max=1000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+ const row=(p,needed)=>{const name=String(p.name??'').trim(),id=String(p.id??'').trim();if(!id||ids.has(id)||!name||name.length>120||!whole(p.stock)||!whole(p.price,1e9)||!whole(needed,1e9))throw Error('Invalid or duplicate supply');ids.add(id);const buy=Math.max(0,needed-p.stock);return {id,name,needed,stock:p.stock,buy,purchaseCost:buy*p.price,consumedValue:needed*p.price,remainingAfterPurchaseAndUse:Math.max(0,p.stock-needed)}};
+ if(repel?.enabled===true){
+  if(!whole(repel.duration)||repel.duration<1||!whole(repel.activeSteps)||repel.activeSteps>repel.duration)throw Error('Enter confirmed Repel duration and remaining active steps');
+  const covered=Math.min(steps,repel.activeSteps),needed=Math.ceil((steps-covered)/repel.duration);
+  rows.push({...row({...repel,id:'repel'},needed),kind:'repel',coveredSteps:steps,startingCoverage:covered,unusedCoverage:covered+needed*repel.duration-steps});
+ }
+ for(const p of supplies){
+  if(!whole(p.perStop,1000)||!whole(p.reserve,100000)||p.kind==='restoration')throw Error('Use non-healing consumables only; restoration is handled by recovery policy');
+  const consumed=stops*p.perStop,needed=consumed+p.reserve,r=row(p,needed);
+  rows.push({...r,kind:'supply',consumed,reserve:p.reserve,consumedValue:consumed*p.price,remainingAfterPurchaseAndUse:Math.max(p.stock,needed)-consumed});
+ }
+ return {steps,stops,rows,shortages:rows.filter(r=>r.buy>0),purchaseCost:rows.reduce((n,r)=>n+r.purchaseCost,0),consumedValue:rows.reduce((n,r)=>n+r.consumedValue,0),ready:rows.every(r=>r.buy===0),notice:'Conservative full graph-step coverage, including modeled recovery detours. Repel behavior and per-stop consumable usage are player assumptions. Purchase shortages are preparation requirements, not proof of shop stock, automatic purchases or mid-route replenishment. Existing active Repel coverage is not charged again.'};
+}
+return {detour,schedule,validatePools,scheduleTeam,supplyBudget};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmService;
