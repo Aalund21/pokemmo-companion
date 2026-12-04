@@ -15,3 +15,11 @@ test('no recovery halts scenario instead of claiming completion',()=>{const q=F.
 test('recovery is inserted from prior actual interaction location',()=>{let point;F.schedule({...opts,stock:0},p=>{point=p;return service()});assert.equal(point.col,1)});
 test('starting without PP uses starting point for recovery',()=>{let point;F.schedule({...opts,pp:0,stock:0},p=>{if(!point)point=p;return service()});assert.equal(point.col,0)});
 test('PP use cannot exceed maximum capacity',()=>{let threw=false;try{F.schedule({...opts,usesPerStop:3},service)}catch{threw=true}assert.ok(threw)});
+
+const center=()=>({best:{service:{kind:'Pokémon Center',label:'Center'},seconds:20,steps:6}});
+test('center only never consumes carried items',()=>{const q=F.schedule({...opts,healAt:'center-only',stock:99},center);assert.equal(q.complete,true);assert.equal(q.usedItems,0);assert.equal(q.consumedItemValue,0);assert.equal(q.healCount,1);assert.equal(q.additionalSeconds,20)});
+test('center only stops when center unreachable even with items',()=>{const q=F.schedule({...opts,healAt:'center-only',stock:99},()=>({best:null}));assert.equal(q.complete,false);assert.equal(q.usedItems,0);assert.equal(q.unresolved[0].id,'r2')});
+test('center only rejects other service types',()=>{const q=F.schedule({...opts,healAt:'center-only'},()=>({best:{service:{kind:'Healing station',label:'Other'},seconds:1,steps:0}}));assert.equal(q.complete,false);assert.equal(q.usedItems,0)});
+test('center only ignores restoration item inputs',()=>{const q=F.schedule({...opts,healAt:'center-only',restorePP:undefined,stock:undefined,restoreSeconds:undefined,restorePrice:NaN},center);assert.equal(q.complete,true);assert.equal(q.consumedItemValue,0)});
+test('center-only can use full PP without calling recovery',()=>{const q=F.schedule({...opts,healAt:'center-only',pp:3,maxPP:3},()=>{throw Error('unexpected recovery')});assert.equal(q.complete,true);assert.equal(q.healCount,0)});
+test('center-first retains item fallback',()=>{const q=F.schedule({...opts,healAt:'center-first',stock:2},()=>({best:null}));assert.equal(q.complete,true);assert.equal(q.usedItems,2)});
