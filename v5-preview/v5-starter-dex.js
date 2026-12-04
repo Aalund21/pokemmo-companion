@@ -264,6 +264,47 @@ function itineraryBallBudget(prep,items,ballId,throws){
  if(matches.length!==1||!/(?:^|\s)ball$/i.test(p.name)||/master ball/i.test(p.name))return null;
  return {id:p.id,name:p.name,qty:prep.targets*throws,targets:prep.targets,throws};
 }
+// Read-only capability review, not an optimal team or a claim that a move will succeed.
+function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],reservedIds=[],protectedIds=[]}={}){
+ const roleDefs=[{id:'hp',label:'HP reduction',moves:['False Swipe']},{id:'sleep',label:'Sleep',moves:['Spore','Sleep Powder','Hypnosis','Sing','Yawn','Lovely Kiss','Grass Whistle']},{id:'soak',label:'Type-change support',moves:['Soak']},{id:'scent',label:'Horde setup (optional)',moves:['Sweet Scent']},{id:'substitute',label:'Substitute support (situational)',moves:['Substitute']}];
+ const roles=roleDefs.map(x=>({...x,party:[],storage:[],review:[]}));
+ const result={snapshot:Array.isArray(owned),cap:Number.isInteger(cap)&&cap>=1&&cap<=100?cap:null,roles,targets:[],excluded:{invalid:0,duplicate:0,consumed:0,account:0,form:0,reference:0},reviewCount:0};
+ const namesById=new Map(),dupNames=new Set(),speciesById=new Map(),dupSpecies=new Set(),moveById=new Map(),dupMoves=new Set();
+ for(const x of index.values()){const p=x.imported;if(!p||!Number.isInteger(p.id)||p.id<=0)continue;if(speciesById.has(p.id))dupSpecies.add(p.id);speciesById.set(p.id,p);const k=norm(p.name);if(namesById.has(k))dupNames.add(k);namesById.set(k,p.id);}
+ for(const m of Array.isArray(moves)?moves:[]){if(!Number.isInteger(m?.id)||typeof m.name!=='string'||!m.name.trim())continue;if(moveById.has(m.id))dupMoves.add(m.id);moveById.set(m.id,m);}
+ const records=Array.isArray(owned)&&owned.length<=100000?owned:[],seen=new Set(),duplicates=new Set();
+ for(const p of records){if(typeof p?.object_id!=='string'||!p.object_id)continue;if(seen.has(p.object_id))duplicates.add(p.object_id);seen.add(p.object_id);}
+ const consumed=new Set(consumedIds),reserved=new Set(reservedIds),protectedSet=new Set(protectedIds);
+ for(const p of records){
+  if(!p||typeof p.object_id!=='string'||!p.object_id||!Number.isInteger(p.level)||p.level<1||p.level>100){result.excluded.invalid++;continue;}
+  if(duplicates.has(p.object_id)){result.excluded.duplicate++;continue;}
+  if(consumed.has(p.object_id)){result.excluded.consumed++;continue;}
+  if(!['party','pc'].includes(p.location)){result.excluded.account++;continue;}
+  if(p.form_id!==0){result.excluded.form++;continue;}
+  const ref=speciesById.get(p.species_id);if(!ref||dupSpecies.has(p.species_id)||dupNames.has(norm(ref.name))||norm(ref.name)!==norm(p.species_name)){result.excluded.reference++;continue;}
+  const known=new Set(),unknown=[];
+  for(const m of Array.isArray(p.moves)?p.moves:[]){const v=moveById.get(m?.move_id);if(!v||dupMoves.has(m.move_id)||m.move_name&&norm(m.move_name)!==norm(v.name)){unknown.push(m?.move_name||'Unresolved move');continue;}known.add(norm(v.name));}
+  const flags=[...(reserved.has(p.object_id)?['Reserved for breeding']:[]),...(protectedSet.has(p.object_id)||p.shiny===true||p.secret_shiny===true||p.alpha===true||p.hidden_ability===true||p.capture_data?.fateful_encounter===true||p.ribbons?.length||p.particles?.length?['Protected / valuable']:[]),...(result.cap!==null&&p.level>result.cap?['Above recorded level cap']:[]),...(!Array.isArray(p.moves)||unknown.length?['Move data incomplete']:[])];
+  const row={name:ref.name,level:p.level,location:p.location,ability:typeof p.ability_name==='string'?p.ability_name:null,flags};
+  for(const role of roles){const match=role.moves.filter(m=>known.has(norm(m)));if(match.length)role[flags.length?'review':p.location==='party'?'party':'storage'].push({...row,moves:match});}
+ }
+ for(const role of roles){for(const k of ['party','storage','review']){role[k].sort((a,b)=>a.name.localeCompare(b.name)||b.level-a.level);role[k+'Count']=role[k].length;role[k]=role[k].slice(0,20);}role.status=role.partyCount?'party-listed':role.storageCount?'storage-listed':role.reviewCount?'review-only':result.snapshot?'not-found':'no-snapshot';}
+ const targets=new Set();
+ for(const t of stops||[])for(const x of t.assigned||[]){
+  if(targets.has(x.id))continue;targets.add(x.id);
+  const p=index.get(x.id)?.imported,types=Array.isArray(p?.types)?p.types.filter(v=>typeof v==='string'):[],abilities=Array.isArray(p?.abilities)?p.abilities.map(a=>a?.name).filter(v=>typeof v==='string'):[],warnings=[];
+  if(!types.length)warnings.push('Target type unresolved');
+  if(types.some(v=>norm(v)==='ghost'))warnings.push('Ghost type listed: review False Swipe immunity and suitable type-change or ability support');
+  if(types.some(v=>norm(v)==='grass'))warnings.push('Grass type listed: review powder-move restrictions and alternative status moves');
+  const possible=abilities.filter(a=>['insomnia','vitalspirit','sapsipper','soundproof','overcoat','wonderguard','magicbounce','limber'].includes(norm(a)));
+  if(possible.length)warnings.push('Possible ability restrictions: '+possible.join(', ')+'; actual encounter ability unknown');
+  if(!abilities.length)warnings.push('Target ability reference unresolved');
+  if(norm(x.name)==='ditto')warnings.push('Review Transform and Substitute setup before battle');
+  if(warnings.length)result.targets.push({id:x.id,name:x.name,types,abilities:possible,warnings});
+ }
+ result.reviewCount=result.targets.length;
+ return result;
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });
