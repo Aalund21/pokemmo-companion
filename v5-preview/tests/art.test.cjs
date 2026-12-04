@@ -40,3 +40,13 @@ test('display NPC associations reject copied, duplicated or malformed identity',
  for(const change of [{routeId:'other'},{trainerId:'other'},{evidence:' '},{path:'sprites/itemicons/42.png'}])a.equal(A.reviewedNpcPath(r,t,{[k]:{...m,...change}}),null);
  a.equal(A.reviewedNpcPath({...r,trainers:[t,t]},t,{[k]:m}),null);
 });
+
+test('automatic preview is species-only, unique, and never selects battle or wrong species art',()=>{
+ const a=require('node:assert/strict'),one='sprites/monstericons/42.png',two='sprites/monstericons/42-0-s.png',battle='sprites/battlesprites/42-front.png',other='sprites/monstericons/420.png';
+ const run=paths=>A.speciesIconPreview(42,A.index(paths));
+ a.deepEqual(run([one,one,battle,other]),{status:'candidate',count:1,path:one});
+ a.deepEqual(run([one,two,battle]),{status:'ambiguous',count:2,path:null});
+ a.deepEqual(run([battle,other]),{status:'none',count:0,path:null});
+ a.deepEqual(A.speciesIconPreview(42,new Map([[42,[other,'sprites/monstericons/../42.png']]])),{status:'none',count:0,path:null});
+ a.deepEqual(A.speciesIconPreview(null,A.index([one])),{status:'none',count:0,path:null});
+});
