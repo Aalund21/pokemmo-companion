@@ -40,7 +40,7 @@ function build(routes,sidecars){
 module.exports={build};
 if(require.main===module){
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),root=path.join(__dirname,'..');
- const names=['UNOVA-HISTORICAL-TRAINER-LEADS.json','UNOVA-ROUTE8-MOOR-EVIDENCE.json','UNOVA-EARLY-ROSTER-LEADS.json','UNOVA-MID-STORY-ROSTER-LEADS.json','UNOVA-CASTELIA-DRIFTVEIL-LEADS.json','UNOVA-EARLY-LATE-INDEXED-LEADS.json'];
+ const names=['UNOVA-HISTORICAL-TRAINER-LEADS.json','UNOVA-ROUTE8-MOOR-EVIDENCE.json','UNOVA-EARLY-ROSTER-LEADS.json','UNOVA-MID-STORY-ROSTER-LEADS.json','UNOVA-CASTELIA-DRIFTVEIL-LEADS.json','UNOVA-EARLY-LATE-INDEXED-LEADS.json','UNOVA-LEAGUE-APPROACH-LEADS.json'];
  const routes=vm.runInNewContext(fs.readFileSync(path.join(root,'v5-route-data.js'),'utf8')+'\nV5Routes;');
  console.log(JSON.stringify(build(routes,names.map(n=>JSON.parse(fs.readFileSync(path.join(root,'reference',n),'utf8')))),null,2));
 }

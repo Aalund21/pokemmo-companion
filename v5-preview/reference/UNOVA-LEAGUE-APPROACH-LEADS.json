@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+  "sources": {
+    "route10": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+    "victory": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+    "rerun": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+    "rerun2022": "https://forums.pokemmo.com/index.php?%2Ftopic%2F148798-1-hour-trainer-rerun-guide%2F=",
+    "walkthrough": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=1506905&do=findComment",
+    "video": "https://www.youtube.com/watch?v=FQnWFZ_UYdY"
+  },
+  "policy": "Historical composition leads only; no current order, level, payout, rematch access or runtime promotion. Do not substitute mainline trainers.",
+  "rows": [
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:corey",
+      "trainer": "Black Belt Corey",
+      "sourceName": "Black Belt Corey",
+      "composition": [
+        "Sawk"
+      ],
+      "listedLevels": [
+        40
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:bret",
+      "trainer": "Hiker Bret",
+      "sourceName": "Hiker Bret",
+      "composition": [
+        "Gurdurr",
+        "Boldore"
+      ],
+      "listedLevels": [
+        38,
+        38
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:cheyenne",
+      "trainer": "Ace Trainer Cheyenne",
+      "sourceName": "Ace Trainer Cheyenne",
+      "composition": [
+        "Sawsbuck",
+        "Jellicent"
+      ],
+      "listedLevels": [
+        40,
+        40
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:chester",
+      "trainer": "Veteran Chester",
+      "sourceName": "Veteran Chester",
+      "composition": [
+        "Beartic",
+        "Seismitoad",
+        "Escavalier"
+      ],
+      "listedLevels": [
+        39,
+        40,
+        39
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-shanta",
+      "trainer": "Ace Trainer Shanta",
+      "sourceName": "Ace Trainer Shanta",
+      "composition": [
+        "Whimsicott",
+        "Zebstrika"
+      ],
+      "listedLevels": [
+        45,
+        45
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": "Historical guide spells Whimsicott Whimiscott",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-dwayne",
+      "trainer": "Ace Trainer Dwayne",
+      "sourceName": "Ace Trainer Dwayne",
+      "composition": [
+        "Stoutland",
+        "Scolipede"
+      ],
+      "listedLevels": [
+        45,
+        45
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:veteran-tiffany",
+      "trainer": "Veteran Tiffany",
+      "sourceName": "Veteran Tiffany",
+      "composition": [
+        "Beheeyem",
+        "Heatmor",
+        "Lilligant"
+      ],
+      "listedLevels": [
+        44,
+        44,
+        45
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:black-belt-tyrone",
+      "trainer": "Black Belt Tyrone",
+      "sourceName": "Black Belt Tyrone",
+      "composition": [
+        "Scrafty",
+        "Mienfoo",
+        "Conkeldurr"
+      ],
+      "listedLevels": [
+        43,
+        43,
+        43
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-cathy",
+      "trainer": "Ace Trainer Cathy",
+      "sourceName": "Ace Trainer Cathy",
+      "composition": [
+        "Simisage",
+        "Simisear",
+        "Simipour"
+      ],
+      "listedLevels": [
+        44,
+        44,
+        44
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:doctor-logan",
+      "trainer": "Doctor Logan",
+      "sourceName": "Doctor Logan",
+      "composition": [
+        "Gothorita",
+        "Leavanny"
+      ],
+      "listedLevels": [
+        43,
+        43,
+        43
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [
+        "Slot count conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-david",
+      "trainer": "Ace Trainer David",
+      "sourceName": "Ace Trainer David",
+      "composition": [
+        "Klang",
+        "Seismitoad",
+        "Darmanitan"
+      ],
+      "listedLevels": [
+        44,
+        44,
+        44
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:veteran-martell",
+      "trainer": "Veteran Martell",
+      "sourceName": "Veteran Martell",
+      "composition": [
+        "Gigalith",
+        "Eelektross"
+      ],
+      "listedLevels": [
+        45,
+        46
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Unova)",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "sourceNote": null,
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    }
+  ],
+  "rematch": [
+    {
+      "areaId": "unova:opelucid-city",
+      "trainerId": "npc:unova:opelucid-city:ace-trainer-lou",
+      "name": "Ace Trainer Lou",
+      "currentFlag": null,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:opelucid-city",
+      "trainerId": "npc:unova:opelucid-city:ace-trainer-eileen",
+      "name": "Ace Trainer Eileen",
+      "currentFlag": null,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:amy",
+      "name": "Battle Girl Amy",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:johan",
+      "name": "Ace Trainer Johan",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": "https://forums.pokemmo.com/index.php?%2Ftopic%2F148798-1-hour-trainer-rerun-guide%2F="
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:karla",
+      "name": "Veteran Karla",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": "https://forums.pokemmo.com/index.php?%2Ftopic%2F148798-1-hour-trainer-rerun-guide%2F="
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:corey",
+      "name": "Black Belt Corey",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:bret",
+      "name": "Hiker Bret",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:cheyenne",
+      "name": "Ace Trainer Cheyenne",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": "https://forums.pokemmo.com/index.php?%2Ftopic%2F148798-1-hour-trainer-rerun-guide%2F="
+    },
+    {
+      "areaId": "unova:route-10",
+      "trainerId": "npc:unova:route-10:chester",
+      "name": "Veteran Chester",
+      "currentFlag": false,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": "https://forums.pokemmo.com/index.php?%2Ftopic%2F148798-1-hour-trainer-rerun-guide%2F="
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-shanta",
+      "name": "Ace Trainer Shanta",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-dwayne",
+      "name": "Ace Trainer Dwayne",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:veteran-tiffany",
+      "name": "Veteran Tiffany",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-cathy",
+      "name": "Ace Trainer Cathy",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:black-belt-tyrone",
+      "name": "Black Belt Tyrone",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:doctor-logan",
+      "name": "Doctor Logan",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:ace-trainer-david",
+      "name": "Ace Trainer David",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    },
+    {
+      "areaId": "unova:victory-road",
+      "trainerId": "npc:unova:victory-road:veteran-martell",
+      "name": "Veteran Martell",
+      "currentFlag": true,
+      "historicalReport": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=",
+      "additional2022Report": null
+    }
+  ],
+  "reviewTargets": [
+    {
+      "area": "Opelucid City",
+      "timestamp": "2:21:30"
+    },
+    {
+      "area": "Route 10",
+      "timestamp": "2:36:50"
+    },
+    {
+      "area": "Victory Road",
+      "timestamp": "2:40:30"
+    }
+  ],
+  "note": "Video chapter markers only, video not inspected. April 2026 walkthrough reviewed Unova according to author, but class-only trainer entries cannot prove exact roster."
+}
