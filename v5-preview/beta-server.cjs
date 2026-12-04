@@ -7,11 +7,30 @@ const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html"]);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'};
 const digest=x=>crypto.createHash('sha256').update(x).digest();
-function acceptsGzip(header){
+function encodingPreferences(header){
  const values=String(header||'').toLowerCase().split(',').map(v=>v.trim().split(';').map(p=>p.trim()));
- const quality=parts=>{const q=parts.slice(1).find(x=>x.startsWith('q='));if(q===undefined)return 1;const n=Number(q.slice(2));return Number.isFinite(n)&&n>=0&&n<=1?n:0};
- const exact=values.filter(v=>v[0]==='gzip');return (exact.length?exact:values.filter(v=>v[0]==='*')).some(v=>quality(v)>0);
+ const quality=parts=>{const q=parts.slice(1).find(x=>/^q\s*=/.test(x));if(q===undefined)return 1;const v=q.slice(q.indexOf('=')+1).trim();if(!v||! /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(v))return 0;return Number(v)};
+ const weight=name=>{const exact=values.filter(v=>v[0]===name),matched=exact.length?exact:values.filter(v=>v[0]==='*');return Math.max(0,...matched.map(quality))};
+ return ['br','gzip'].map(name=>({name,q:weight(name)})).filter(x=>x.q>0).sort((a,b)=>b.q-a.q).map(x=>x.name);
 }
+function acceptsGzip(header){return encodingPreferences(header).includes('gzip')}
+// Immutable hosted image only: bound cached response buffers and concurrent load bookkeeping.
+// No user data, credentials, denied responses, or untrusted paths are cached.
+function createAssetReader({maxBytes=0,maxEntries=512,read=fs.readFile}={}){
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<0||maxBytes>32*1048576||!Number.isSafeInteger(maxEntries)||maxEntries<1||maxEntries>1024)throw Error('Invalid asset cache limits');
+ const cache=new Map(),pending=new Map();let bytes=0;
+ return async file=>{
+  if(cache.has(file))return cache.get(file);
+  if(pending.has(file))return pending.get(file);
+  const load=Promise.resolve().then(()=>read(file)).then(data=>{
+   if(maxBytes&&data.length<=maxBytes&&bytes+data.length<=maxBytes&&cache.size<maxEntries){cache.set(file,data);bytes+=data.length}
+   return data;
+  });
+  if(maxBytes&&pending.size<maxEntries){pending.set(file,load);load.then(()=>pending.delete(file),()=>pending.delete(file))}
+  return load;
+ };
+}
+
 // Process-wide, constant-memory quotas: do not trust client-supplied forwarding headers.
 function quota(limit,windowMs,now=Date.now){
  if(!Number.isSafeInteger(limit)||limit<1||!Number.isSafeInteger(windowMs)||windowMs<1)throw Error('Invalid beta quota');
@@ -25,9 +44,10 @@ function hostingLimits(env=process.env){
  const integer=(key,fallback,max)=>{const v=env[key]===undefined?fallback:Number(env[key]);if(!Number.isSafeInteger(v)||v<1||v>max)throw Error('Invalid '+key);return v};
  return {unauthorizedPerMinute:integer('BETA_UNAUTHORIZED_PER_MINUTE',120,10000),requestsPerMinute:integer('BETA_REQUESTS_PER_MINUTE',6000,100000),bytesPerHour:integer('BETA_EGRESS_MIB_PER_HOUR',128,4096)*1048576};
 }
-function createServer({password='',username='beta',precompressed=false,limits=null,now=Date.now}={}){
+function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,limits=null,now=Date.now}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
+ const readAsset=createAssetReader({maxBytes:assetCacheBytes});
  const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;
  return http.createServer(async(req,res)=>{
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
@@ -47,12 +67,12 @@ function createServer({password='',username='beta',precompressed=false,limits=nu
  const filename=p==='/'?'/index.html':p;
  if(!asset.test(filename)&&!toolPages.has(filename))return send(404,'Not found');
  const ext=path.extname(filename),file=path.join(root,filename.slice(1)),textAsset=ext==='.html'||ext==='.js';let data,encoding;
- if(precompressed&&textAsset&&acceptsGzip(req.headers['accept-encoding'])){try{data=await fs.readFile(file+'.gz');encoding='gzip'}catch(e){if(e.code!=='ENOENT')throw e}}
- if(!data){try{data=await fs.readFile(file)}catch(e){if(e.code==='ENOENT')return send(404,'Not found');throw e}}
+ if(precompressed&&textAsset){for(const candidate of encodingPreferences(req.headers['accept-encoding'])){try{data=await readAsset(file+(candidate==='br'?'.br':'.gz'));encoding=candidate;break}catch(e){if(e.code!=='ENOENT')throw e}}}
+ if(!data){try{data=await readAsset(file)}catch(e){if(e.code==='ENOENT')return send(404,'Not found');throw e}}
  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
  res.writeHead(200,{...headers,...(precompressed&&textAsset?{'Vary':'Accept-Encoding'}:{}),...(encoding?{'Content-Encoding':encoding}:{}),'Content-Type':mime[ext],'Content-Length':data.length});res.end(req.method==='HEAD'?undefined:data);
  }catch{if(!res.headersSent)send(500,'Server error');else res.destroy()}
  });
 }
-if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');createServer({password,username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
-module.exports={createServer,acceptsGzip,quota,hostingLimits};
+if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');createServer({password,username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
+module.exports={createServer,acceptsGzip,encodingPreferences,createAssetReader,quota,hostingLimits};
