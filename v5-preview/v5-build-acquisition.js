@@ -14,7 +14,7 @@
    for(const i of a.items||[]){if(i.identityUnknown===true||!i.id||!targets.has(itemKey(i.name)))continue;
     results.push({id:JSON.stringify([a.id,i.id]),areaId:a.id,region:a.region,area:a.name,target:i.name,kind:"listed-item",location:i.location||"",floor:i.floor||null,note:i.note||"",requires:knownRequirements(i)?[...i.requires]:null,requirementsUnknown:!knownRequirements(i),source,confirmed:false});
    }
-   for(const [p,s,areaId] of leads){if(p===presetId&&areaId===a.id)results.push({id:JSON.stringify([a.id,s]),areaId:a.id,region:a.region,area:a.name,target:s,kind:"encounter-lead",location:"",floor:null,note:"Existing build acquisition lead; verify against current locally imported encounter data.",requires:null,requirementsUnknown:true,source,confirmed:false});}
+   for(const [p,s,areaId] of leads){if(p===(preset.evolutionPreset||presetId)&&areaId===a.id)results.push({id:JSON.stringify([a.id,s]),areaId:a.id,region:a.region,area:a.name,target:s,kind:"encounter-lead",location:"",floor:null,note:"Existing build acquisition lead; verify against current locally imported encounter data.",requires:null,requirementsUnknown:true,source,confirmed:false});}
   }
   return results.sort((a,b)=>a.target.localeCompare(b.target)||a.region.localeCompare(b.region)||a.area.localeCompare(b.area));
  }
