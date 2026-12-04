@@ -2,9 +2,17 @@
 'use strict';
 const tab='Walking & Fly',A=V5FlyAreaAdapter,G=V5PathGraph,R=V5RouteAlternatives,F=V5FlyApproach;
 const draft=()=>V().drafts.flyApproachV5??={region:'Kanto',from:'',to:'',departure:'unknown',landings:[],planned:false};
+// One-entry, character-scoped cache: immutable bundled route data and exact current access snapshot.
+let plannerCache=null;
 function planner(){
- const rules=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]);
- return A.buildFlyAreaPlanner({routes:V5Routes,graphApi:G,alternativesApi:R,flyApi:F,context:{checks,character:typeof state==='undefined'?undefined:state.current,storyReview:V().drafts.storyGateReviewV5,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities}});
+ const owner=V(),rules=owner.drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]);
+ const context={checks,character:typeof state==='undefined'?undefined:state.current,storyReview:owner.drafts.storyGateReviewV5,status:snap.status,zones:owner.drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
+ const signature=JSON.stringify(context);
+ if(plannerCache?.owner===owner&&plannerCache.routes===V5Routes&&plannerCache.size===V5Routes.length&&plannerCache.signature===signature)return plannerCache.engine;
+ plannerCache=null;
+ const engine=A.buildFlyAreaPlanner({routes:V5Routes,graphApi:G,alternativesApi:R,flyApi:F,context});
+ plannerCache={owner,routes:V5Routes,size:V5Routes.length,signature,engine};
+ return engine;
 }
 const labels=[['unknown','Not confirmed'],['yes','Confirmed in game'],['no','Not currently accessible']];
 const tri=x=>x==='yes'?true:x==='no'?false:undefined;
