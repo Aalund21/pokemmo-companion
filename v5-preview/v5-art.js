@@ -242,6 +242,19 @@ function similarArtwork(seed,candidates,{threshold=.16,limit=12}={}){
  const out=[],seen=new Set();for(const c of candidates){if(c?.path===seed.path||typeof c?.path!=='string'||seen.has(c.path))continue;seen.add(c.path);const normal=similarityDistance(seed.pixels,c.pixels),mirror=similarityDistance(seed.pixels,c.pixels,true);if(normal==null&&mirror==null)continue;const distance=Math.min(normal??Infinity,mirror??Infinity);if(distance<=threshold)out.push({path:c.path,distance,orientation:(normal??Infinity)<=(mirror??Infinity)?'original':'horizontal mirror'})}
  return out.sort((a,b)=>a.distance-b.distance||a.path.localeCompare(b.path)).slice(0,limit);
 }
+function comparisonFrames(path,width,height,pixels,layout,split=false){
+ const cells=split&&layout?reviewedSheetCells(path,width,height,layout):[{index:null,x:0,y:0,w:width,h:height}];
+ return cells.flatMap(c=>{const crop=opaqueBounds(pixels,width,height,c);return crop?[{frameIndex:c.index,crop}]:[]});
+}
+function similarFrames(seed,candidates,{threshold=.16,limit=12}={}){
+ if(!seed?.pixels||!Array.isArray(candidates)||candidates.length>200||!Number.isFinite(threshold)||threshold<0||threshold>.25||!validId(limit)||limit<1||limit>20)throw Error('Invalid frame comparison scope');
+ const valid=x=>typeof x?.path==='string'&&(x.frameIndex===null||validId(x.frameIndex)&&x.frameIndex>=0&&x.frameIndex<64);
+ if(!valid(seed))throw Error('Invalid seed frame');
+ const out=[],seen=new Set();for(const c of candidates){if(!valid(c))throw Error('Invalid candidate frame');const k=JSON.stringify([c.path,c.frameIndex]);if(seen.has(k)||c.path===seed.path&&c.frameIndex===seed.frameIndex)continue;seen.add(k);
+ const a=similarityDistance(seed.pixels,c.pixels),b=similarityDistance(seed.pixels,c.pixels,true),distance=Math.min(a??Infinity,b??Infinity);
+ if(distance<=threshold)out.push({path:c.path,frameIndex:c.frameIndex,distance,orientation:(a??Infinity)<=(b??Infinity)?'original':'horizontal mirror'});
+ }return out.sort((a,b)=>a.distance-b.distance||a.path.localeCompare(b.path)||(a.frameIndex??-1)-(b.frameIndex??-1)).slice(0,limit);
+}
 function canonicalPixels(pixels,width,height){
  if(!validId(width)||!validId(height)||width<1||height<1||width*height>4000000||!(pixels instanceof Uint8Array||pixels instanceof Uint8ClampedArray)||pixels.length!==width*height*4)throw Error('Invalid sprite pixels');
  const bytes=new Uint8Array(pixels.length+8),header=new DataView(bytes.buffer);header.setUint32(0,width);header.setUint32(4,height);bytes.set(pixels,8);
@@ -295,6 +308,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
