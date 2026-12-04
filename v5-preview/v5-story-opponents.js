@@ -6,6 +6,7 @@ const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 function scope(route,trainer,battle,starter,gameVersion){
  const version=norm(gameVersion),variants=battle?.teamVariants||[];
  if(!route?.id||!trainer?.id||battle?.id!==trainer.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
+ if([trainer,battle].some(t=>t.battleGroup||t.battlePhases!=null&&(!Array.isArray(t.battlePhases)||t.battlePhases.length)||t.partnerTeam!=null&&(!Array.isArray(t.partnerTeam)||t.partnerTeam.length)))throw Error('Special battle requires phase- or partner-specific evidence scope');
  if(!Array.isArray(battle.team)||battle.team.length>6)throw Error('Unsupported source roster size');
  if(!Array.isArray(variants)||variants.some(v=>!v||typeof v!=='object'||!norm(v.starter)))throw Error('Invalid starter variant reference');
  const matches=variants.filter(v=>v.starter===starter);
