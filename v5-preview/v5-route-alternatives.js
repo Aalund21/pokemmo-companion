@@ -55,7 +55,7 @@ function enumerate({from,to,adj,edgeKey,edgeAccess,startAccess=[],maxSearch=100,
 function areas(g,from,to,ctx,includeManual=true){
  const nodes=new Map(g.nodes.map(n=>[n.id,n]));if(!nodes.has(from)||!nodes.has(to))throw Error('Choose known areas');
  const adj=new Map();for(const [i,e] of g.edges.entries()){if(!includeManual&&e.authority==='manual')continue;const x={...e,edgeId:String(i)};if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(x)}
- return enumerate({from,to,adj:n=>adj.get(n)||[],edgeKey:e=>e.edgeId,edgeAccess:e=>e.requires.map(r=>access(nodes.get(e.from).region,r,ctx)),maxSearch:100,maxPaths:6});
+ return enumerate({from,to,adj:n=>adj.get(n)||[],edgeKey:e=>e.edgeId,edgeAccess:e=>{const region=nodes.get(e.from).region,requirements=e.requires.map(r=>access(region,r,ctx));if(e.requirementsUnknown===true)requirements.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'The route source does not establish the access gate. Review this connection or record a separate confirmed link.',kind:'unreviewed',guidance:null});return requirements;},maxSearch:100,maxPaths:6});
 }
 function tiles(map,T,ctx,settings={},now=Date.now()){
  const g=T.validate(map.tileGrid);if(!g.start||!g.end)return {available:[],locked:[],status:'Choose start and destination',bounded:true,searches:0};
