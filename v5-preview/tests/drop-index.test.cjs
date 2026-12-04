@@ -8,4 +8,5 @@ const test=require('node:test'),assert=require('node:assert/strict');
  test("unknown species never pools unrelated reference rows",()=>assert.equal(x.related(rows[4],"species").length,0));
  test("only linked non-exchange sources open the planner",()=>{assert.equal(x.routeQuery(rows[3]),null);assert.equal(x.routeQuery(rows[4]),null);assert.ok(x.routeQuery(base).includes("area=Route%206"));});
  test("unmapped leads grouped by region and area",()=>{const g=Object.values(x.gaps());assert.equal(g.length,1);assert.equal(g[0].area,"Kindle Road");assert.equal(g[0].entries,1);});
+ test("temporary activity reference has no ordinary route shortcut",()=>{for(const method of ["event","raid","phenomenon","mission"])assert.equal(x.routeQuery({...base,method}),null);});
 })(test,assert,require('../v5-drop-index.js'));
