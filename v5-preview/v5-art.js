@@ -122,6 +122,17 @@ function exactItemIcon(id,items){
  const hits=items.filter(x=>x?.id===id);
  return hits.length===1?itemPath(hits[0]):null;
 }
+function speciesReference(name,species){
+ if(typeof name!=='string'||!Array.isArray(species))return null;
+ const norm=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),q=norm(name);
+ const hits=species.filter(x=>q&&norm(x?.name)===q&&validId(x?.id));
+ return hits.length===1&&species.filter(x=>x?.id===hits[0].id).length===1?hits[0]:null;
+}
+function observedAppearance(record){
+ if(record?.secret_shiny===true)return 'secret';
+ if(record?.shiny===true)return 'shiny';
+ return record?.shiny===false&&record?.secret_shiny!==true?'normal':null;
+}
 function ownedArtwork(species,record,links={}){
  if(!record||record.species_id!==species?.id||!validId(record.form_id)||!['normal','shiny'].includes(record.appearance))return null;
  return reviewedSpeciesPath(species,record.form_id,record.appearance,links);
@@ -151,6 +162,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
