@@ -5,11 +5,12 @@ const clean=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.trim().length
 const int=(v,max=1e9)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 const methods=Object.freeze({'rock-smash':'Rock Smash','held-item':'Held-item hunting (Thief / Covet)','pickup':'Pickup farming','encounter':'Pokémon encounter farming','fishing':'Fishing','horde':'Horde farming'});
 const methodOf=s=>s.method||'rock-smash';
-function start(id,zones,now=Date.now(),circuitId=null,method='rock-smash'){
+function start(id,zones,now=Date.now(),circuitId=null,method='rock-smash',zoneLabels={}){
  if(!Object.hasOwn(methods,method)||circuitId!==null&&method!=='rock-smash')throw Error('Choose a farming method and compatible circuit');
  if(!clean(id)||!Array.isArray(zones)||!zones.length||zones.length>100||zones.some(z=>!clean(z))||new Set(zones).size!==zones.length||!Number.isFinite(now)||now<=0)throw Error('Select distinct farming zones');
  if(circuitId!==null&&!clean(circuitId))throw Error('Invalid circuit identity');
- return {id,zones:zones.slice(),circuitId,method,startedAt:now,endedAt:null,events:[],sales:[],expenses:[]};
+ const labels=Object.fromEntries(zones.flatMap(z=>{const label=Object.hasOwn(zoneLabels,z)?clean(zoneLabels[z],250):null;return label?[[z,label]]:[]}));
+ return {id,zones:zones.slice(),zoneLabels:labels,circuitId,method,startedAt:now,endedAt:null,events:[],sales:[],expenses:[]};
 }
 function time(s,at){if(s.endedAt!==null||!Number.isFinite(at)||at<s.startedAt)throw Error('Use an active session and actual observation time')}
 function event(s,input,at=Date.now()){
