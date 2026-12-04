@@ -28,3 +28,16 @@ test('hosted quotas are separate, bounded, reset after their windows and leave l
  time+=60000;await check('/',401);await check('/',429,{headers:auth});time+=3600000;await check('/',200,{headers:auth});
  }finally{await new Promise(r=>s.close(r))}
 });
+
+test('Brotli negotiation respects weights, explicit exclusions and fallback',()=>{
+ const {encodingPreferences}=require('../beta-server.cjs');
+ for(const [header,expected] of [['br, gzip',['br','gzip']],['br;q=0.4, gzip;q=1',['gzip','br']],['br;q=0, gzip;q=0.5, *;q=1',['gzip']],['*;q=0',[]],['br;q=1.001,gzip;q=bad',[]],['identity',[]]])assert.deepEqual(encodingPreferences(header),expected);
+});
+test('hosted static reader coalesces concurrent reads and never exceeds configured cache budget',async()=>{
+ const {createAssetReader}=require('../beta-server.cjs');let calls=0;
+ const reader=createAssetReader({maxBytes:4,maxEntries:2,read:async file=>{calls++;if(file==='missing')throw Error('missing');return Buffer.from(file)}});
+ const rows=await Promise.all([reader('ab'),reader('ab'),reader('ab')]);assert.equal(calls,1);assert.equal(rows[0].toString(),'ab');
+ await reader('cd');await reader('ab');assert.equal(calls,2);await reader('ef');await reader('ef');assert.equal(calls,4);
+ await assert.rejects(reader('missing'));await assert.rejects(reader('missing'));assert.equal(calls,6);
+ const uncached=createAssetReader({read:async()=>{calls++;return Buffer.from('x')}});await uncached('x');await uncached('x');assert.equal(calls,8);
+});
