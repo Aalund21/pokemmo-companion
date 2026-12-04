@@ -23,3 +23,18 @@ test('center only rejects other service types',()=>{const q=F.schedule({...opts,
 test('center only ignores restoration item inputs',()=>{const q=F.schedule({...opts,healAt:'center-only',restorePP:undefined,stock:undefined,restoreSeconds:undefined,restorePrice:NaN},center);assert.equal(q.complete,true);assert.equal(q.consumedItemValue,0)});
 test('center-only can use full PP without calling recovery',()=>{const q=F.schedule({...opts,healAt:'center-only',pp:3,maxPP:3},()=>{throw Error('unexpected recovery')});assert.equal(q.complete,true);assert.equal(q.healCount,0)});
 test('center-first retains item fallback',()=>{const q=F.schedule({...opts,healAt:'center-first',stock:2},()=>({best:null}));assert.equal(q.complete,true);assert.equal(q.usedItems,2)});
+
+const hp={id:'hp',member:'A',label:'HP',kind:'hp',max:100,current:25,use:20,reserve:1};
+const pp={id:'pp',member:'A',label:'Thief',kind:'pp',max:10,current:2,use:1,reserve:0};
+const pp2={id:'pp2',member:'B',label:'Sweet Scent',kind:'pp',max:20,current:8,use:2,reserve:0};
+test('one center visit restores every modeled team pool',()=>{const q=F.scheduleTeam({plan,pools:[hp,pp,pp2]},center);assert.equal(q.complete,true);assert.equal(q.healCount,1);assert.equal(q.visits[0].before,'r2');assert.equal(q.visits[0].restored.length,3);assert.equal(q.remaining[0].current,60);assert.equal(q.remaining[1].current,8);assert.equal(q.remaining[2].current,16);assert.equal(q.usedItems,0)});
+test('HP reserve triggers recovery before modeled fainting',()=>{const q=F.scheduleTeam({plan,pools:[{...hp,current:20}]},center);assert.equal(q.visits[0].before,'r1');assert.equal(q.visits[0].triggeredBy[0],'hp')});
+test('multiple depleted pools trigger only one visit',()=>{const q=F.scheduleTeam({plan,pools:[{...hp,current:0},{...pp,current:0}]},center);assert.equal(q.healCount,1);assert.equal(q.visits[0].triggeredBy.length,2)});
+test('team schedule never uses a non-Center healing station',()=>{const q=F.scheduleTeam({plan,pools:[hp]},()=>({best:{service:{kind:'Healing station',label:'Other'},seconds:1,steps:1}}));assert.equal(q.complete,false);assert.equal(q.stops.length,1);assert.equal(q.usedItems,0)});
+test('unreachable Center halts before exhausting resource',()=>{const q=F.scheduleTeam({plan,pools:[hp]},()=>({best:null}));assert.equal(q.complete,false);assert.equal(q.remaining[0].current,5);assert.equal(q.unresolved[0].id,'r2')});
+test('impossible reserve stops even with full recovery',()=>{const q=F.scheduleTeam({plan,pools:[{...hp,use:100}]},()=>{throw Error('must not route')});assert.equal(q.complete,false);assert.equal(q.stops.length,0)});
+test('team input remains unchanged',()=>{F.scheduleTeam({plan,pools:[hp,pp]},center);assert.equal(hp.current,25);assert.equal(pp.current,2)});
+test('duplicate HP pools rejected',()=>{let failed=false;try{F.validatePools([hp,{...hp,id:'other'}])}catch{failed=true}assert.ok(failed)});
+test('four moves per member enforced',()=>{let failed=false;try{F.validatePools(Array.from({length:5},(_,i)=>({...pp,id:String(i),label:'Move '+i})))}catch{failed=true}assert.ok(failed)});
+test('six member limit enforced',()=>{let failed=false;try{F.scheduleTeam({plan,pools:Array.from({length:7},(_,i)=>({...pp,id:String(i),member:String(i)}))},center)}catch{failed=true}assert.ok(failed)});
+test('zero use resource stays intact and no unnecessary healing',()=>{const q=F.scheduleTeam({plan,pools:[{...pp,use:0}]},()=>{throw Error('unexpected')});assert.equal(q.complete,true);assert.equal(q.remaining[0].current,2);assert.equal(q.healCount,0)});
