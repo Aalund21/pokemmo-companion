@@ -51,10 +51,33 @@ document.addEventListener('click',e=>{
  const x=index().get(v[0]);if(!x)return;
  if(V5RouteTools.npcTradeAcquisition(V5Routes,x.name).some(q=>q.areaId===v[1]&&q.id===v[2]))window.v5OpenAreaReference?.(v[1]);
 });
+function otherAcquisitionPanel(x){
+ if(typeof V5RouteTools==='undefined'||typeof V5Routes==='undefined')return '';
+ const gifts=V5RouteTools.npcGiftAcquisition(V5Routes,x.name),fossil=typeof V5Fossils!=='undefined'&&typeof V5FossilRevivalEvidence!=='undefined'?V5RouteTools.fossilDexAcquisition(V5Routes,x.name,V5Fossils,V5FossilRevivalEvidence):null;
+ if(!gifts.length&&!fossil)return '';
+ const targets=typeof V5FlyTargets!=='undefined'&&typeof V5PathGraph!=='undefined'?V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key):null;
+ const buttons=(q,kind,id)=>{const n=targets?.resolve(q.region,q.area);return '<button type="button" data-starter-other-acquisition="'+esc(JSON.stringify([x.id,kind,id,q.areaId]))+'">'+(q.itemKey?'Open collectible reference':'Open area')+'</button>'+(n?'<button type="button" data-fly-route-target="'+esc(n.id)+'">Plan walking &amp; Fly</button>':'');};
+ const method={gift:'Gift Pokémon',egg:'Gift egg',starter:'Starter choice',purchase:'NPC purchase'};
+ const giftRows=gifts.map(q=>'<div class="vrow"><div><b>'+esc(method[q.method]+' · '+q.region+' · '+q.area)+'</b><p>'+esc(q.location)+'</p><small>'+esc(q.status==='prose-lead'?'Prose reference; conditions unverified':'Source-listed; confirm current availability')+'</small>'+L(q.source,'Source')+'</div>'+buttons(q,'gift',q.id)+'</div>').join('');
+ const fossilRows=fossil?'<h3>Fossil revival</h3><p>'+esc(fossil.item)+' '+L(fossil.source,'Species reference')+'</p><p>Cross-region revival is documented; fees, resulting level, wait time and access require in-game confirmation. '+L(fossil.rule.source,'Official update')+'</p>'+fossil.stations.map(q=>'<div class="vrow"><div><b>'+esc(q.region+' · '+q.area)+'</b><p>'+esc(q.location)+'</p>'+L(q.source,'Station reference')+'</div>'+buttons(q,'station',q.areaId)+'</div>').join('')+(fossil.unresolved?'<p>Johto revival station remains unconfirmed.</p>':'')+(fossil.pickups.length?'<h3>Listed fossil pickups</h3>'+fossil.pickups.map(q=>'<div class="vrow"><div><b>'+esc(q.region+' · '+q.area)+'</b><p>'+esc([q.floor,q.location,q.choiceGroup?'Alternative choice — not both guaranteed':''].filter(Boolean).join(' · '))+'</p>'+L(q.source,'Source')+'</div>'+buttons(q,'pickup',q.itemKey)+'</div>').join(''):'<p>No exact fixed pickup recorded here; other farming or market methods may exist.</p>'):'';
+ return details('Other acquisition methods','<p>Source references, not confirmed availability or OT credit. Opening a reference does not claim a gift, hatch an egg, revive a fossil, or change your tracker.</p>'+giftRows+fossilRows,'starter-other-acquisition-'+x.id);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-starter-other-acquisition]');if(!b||sub!=='Find Pokémon')return;
+ let v;try{v=JSON.parse(b.dataset.starterOtherAcquisition)}catch{return}
+ if(!Array.isArray(v)||v.length!==4||v[0]!==prefs().selected||!v.slice(1).every(y=>typeof y==='string'))return;
+ const x=index().get(v[0]);if(!x)return;
+ let q;if(v[1]==='gift')q=V5RouteTools.npcGiftAcquisition(V5Routes,x.name).find(y=>y.id===v[2]&&y.areaId===v[3]);
+ else if(['station','pickup'].includes(v[1])&&typeof V5Fossils!=='undefined'&&typeof V5FossilRevivalEvidence!=='undefined'){
+  const f=V5RouteTools.fossilDexAcquisition(V5Routes,x.name,V5Fossils,V5FossilRevivalEvidence);
+  q=v[1]==='station'?f?.stations.find(y=>y.areaId===v[2]&&y.areaId===v[3]):f?.pickups.find(y=>y.itemKey===v[2]&&y.areaId===v[3]);
+ }
+ if(q){if(q.itemKey)window.v5OpenAreaCheckpoint?.(q.itemKey);else window.v5OpenAreaReference?.(q.areaId);}
+});
 function detail(x){const p=x.imported,loc=x.locations;
  return card(esc(x.name)+' · #'+x.id,'<p>Generation '+x.generation+' · '+(p?'Imported species details available':'National identity; detailed local record not imported')+'</p><p>'+L(x.sourceURL,'Find this Pokémon in the PokeMMO Wiki')+' · '+L(D.wiki,'National reference source')+'</p>'+
  (p?'<p>'+esc((p.types||[]).join(' / ')||'Types unknown')+' · '+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>':'<p>Stats, abilities, moves, evolution and availability require a sourced reference; absence of local data is not proof of unavailability.</p>')+
- tradeAcquisitionPanel(x)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
+ tradeAcquisitionPanel(x)+otherAcquisitionPanel(x)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
  (x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+' '+(l.source?L(l.source,'Area source'):'')+'</p>').join(''):'')+
  (!loc.length&&!x.hints.length?'<p>Local location coverage incomplete. Use the PokeMMO-specific source above rather than original cartridge encounter tables.</p>':'<p>Listed encounters do not establish current availability, access, weather or story eligibility.</p>'));
 }
