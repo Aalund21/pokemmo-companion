@@ -30,8 +30,21 @@ function animationControl(host,src,plan,owner,limit=144,staticFrame=null){
   playing={host,timer,stop,owner};
  };
 }
+const deferredArtwork=new Map();let artworkObserver=null;
+function dropDeferredArtwork(el){deferredArtwork.delete(el);artworkObserver?.unobserve(el)}
+function deferArtwork(el,owner,load){
+ if(typeof IntersectionObserver!=='function'){if(el.isConnected&&state.current===owner)load();return}
+ if(!artworkObserver)artworkObserver=new IntersectionObserver(entries=>{for(const entry of entries){
+  if(!entry.isIntersecting)continue;const task=deferredArtwork.get(entry.target);dropDeferredArtwork(entry.target);
+  if(task&&entry.target.isConnected&&state.current===task.owner)task.load();
+ }},{rootMargin:'160px'});
+ deferredArtwork.set(el,{owner,load});artworkObserver.observe(el);
+}
+function releaseDeferredArtwork(){
+ for(const [el,task] of deferredArtwork)if(!el.isConnected||state.current!==task.owner)dropDeferredArtwork(el);
+}
 const mapObservers=new Map();
-const release=()=>{for(const [host,observer] of mapObservers)if(!host.isConnected){observer.disconnect();mapObservers.delete(host)}if(playing&&(!playing.host.isConnected||state.current!==playing.owner))stopAnimation();for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
+const release=()=>{releaseDeferredArtwork();for(const [host,observer] of mapObservers)if(!host.isConnected){observer.disconnect();mapObservers.delete(host)}if(playing&&(!playing.host.isConnected||state.current!==playing.owner))stopAnimation();for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
 async function show(el,path,owner=state.current,small=false,allowAnimation=false){
  if(!path||state.current!==owner)return;
  try{
@@ -54,7 +67,7 @@ async function show(el,path,owner=state.current,small=false,allowAnimation=false
   if(urls.has(el))URL.revokeObjectURL(urls.get(el));el.replaceChildren(im);urls.set(el,url);im.src=url;
  }catch(e){if(el.isConnected&&state.current===owner)el.textContent='Local image unavailable: '+e.message}
 }
-function target(path,small=false){let id='v5-art-'+(++seq),owner=state.current;queueMicrotask(()=>{let el=document.getElementById(id);if(el&&state.current===owner)show(el,path,owner,small,true)});const tag=small?'span':'div';return '<'+tag+' id="'+id+'"'+(small?' style="display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden"':'')+'>'+(path?'Loading local artwork…':'No artwork ID in export')+'</'+tag+'>'}
+function target(path,small=false){let id='v5-art-'+(++seq),owner=state.current;queueMicrotask(()=>{let el=document.getElementById(id);if(el&&state.current===owner){if(small)deferArtwork(el,owner,()=>show(el,path,owner,true,false));else show(el,path,owner,false,true)}});const tag=small?'span':'div';return '<'+tag+' id="'+id+'"'+(small?' style="display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden"':'')+'>'+(path?'Loading local artwork…':'No artwork ID in export')+'</'+tag+'>'}
 let pendingIconIndex=null;
 function localIconIndex(){
  if(!pendingIconIndex){const request=read(s=>s.getAllKeys()).then(keys=>A.index(keys));pendingIconIndex=request;const clear=()=>{if(pendingIconIndex===request)pendingIconIndex=null};request.then(clear,clear)}
@@ -107,7 +120,8 @@ const npcKey=(r,t)=>JSON.stringify([r.id,t.id]);
 function compact(path){return path?target(path,true):''}
 function itemById(id){return compact(A.exactItemIcon(id,v5Data('items')||[]))}
 function referenceSpecies(id,form=0){const rows=(v5Data('species')||[]).filter(x=>x.id===id);const path=rows.length===1?A.reviewedSpeciesPath(rows[0],form,'normal',links()):null;return path?compact(path)+'<small>Normal reference</small>':''}
-function namedSpecies(name){const p=A.speciesReference(name,v5Data('species')||[]);if(!p)return '';const forms=Array.isArray(p.forms)?p.forms:[];return forms.length===1?referenceSpecies(p.id,forms[0].form_id):''}
+function singleFormReference(id){const rows=(v5Data('species')||[]).filter(x=>x.id===id);if(rows.length!==1)return '';const forms=Array.isArray(rows[0].forms)?rows[0].forms:[];return forms.length===1?referenceSpecies(id,forms[0].form_id):''}
+function namedSpecies(name){const p=A.speciesReference(name,v5Data('species')||[]);return p?singleFormReference(p.id):''}
 function heldSprite(record){return compact(A.heldArtwork(record,v5Data('items')||[]))}
 function marketReference(name){const sp=v5Data('species'),items=v5Data('items');if(!Array.isArray(sp)||!Array.isArray(items))return '';const match=A.quoteArtwork(name,sp,items);if(!match)return '';return match.kind==='item'?compact(match.path)+'<small>Item reference</small>':namedSpecies(name)}
 function ownedSprite(record,appearance=A.observedAppearance(record)){const rows=(v5Data('species')||[]).filter(x=>x.id===record?.species_id);const path=rows.length===1?A.ownedArtwork(rows[0],{...record,appearance},links()):null;return compact(path)}
@@ -270,5 +284,5 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
+return {item,pokemon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,singleFormReference,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
 })();
