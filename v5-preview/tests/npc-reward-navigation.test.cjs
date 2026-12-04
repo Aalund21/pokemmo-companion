@@ -34,7 +34,7 @@ test('all existing reward links carry valid exact navigation targets',()=>{
   for(const x of R.npcRewardUses(rs,r.id,i.id)){
    const h=harness(r.id),d=h.plan([r.id,i.id,x.key],r,{});a.ok(d);a.equal(d.wikiDestination.id,x.areaId);a.equal(d.from,'');n++;
   }
- }a.equal(n,11);
+ }a.equal(n,19);
 });
 test('route and atlas preserve collectible context and keep strict routing controls',()=>{
  const graph=read('v5-path-graph-ui.js'),atlas=read('v5-atlas-ui.js');
