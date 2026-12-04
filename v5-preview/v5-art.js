@@ -153,6 +153,13 @@ function observedAppearance(record){
  if(record?.shiny===true)return 'shiny';
  return record?.shiny===false&&record?.secret_shiny!==true?'normal':null;
 }
+function rosterArtwork(species,slot={},links={}){
+ const forms=Array.isArray(species?.forms)?species.forms:[],form=slot.form_id??(forms.length===1?forms[0].form_id:null),appearance=observedAppearance(slot);
+ if(appearance==='secret')return {path:null,status:'secret'};
+ if(!validId(form)||forms.filter(f=>f?.form_id===form).length!==1)return {path:null,status:'unknown-form'};
+ const path=reviewedSpeciesPath(species,form,appearance??'normal',links);
+ return {path,status:path?(appearance===null?'reference':'reviewed'):'unlinked'};
+}
 function ownedArtwork(species,record,links={}){
  if(!record||record.species_id!==species?.id||!validId(record.form_id)||!['normal','shiny'].includes(record.appearance))return null;
  return reviewedSpeciesPath(species,record.form_id,record.appearance,links);
@@ -309,6 +316,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,indexedCandidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,exactItemIcon,ownedArtwork,rosterArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,indexedCandidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
