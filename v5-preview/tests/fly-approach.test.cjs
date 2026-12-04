@@ -25,6 +25,7 @@ function runTests(plan) {
  test('distinct reviewed approaches preserved',()=>{const p=plan({...base,flyDestinations:[],routeOptions:()=>opts([row([edge(origin.id,'north'),edge('north',destination.id)]),row([edge(origin.id,'south'),edge('south',destination.id)])])});assert(p.options.length===2,'approaches')});
  test('malformed chain rejected',()=>{let rejected=false;try{plan({...base,routeOptions:()=>opts([row([edge('wrong',destination.id)])])})}catch{rejected=true}assert(rejected,'contiguous')});
  test('inconsistent solver status not available',()=>{const p=plan({...base,flyDestinations:[],routeOptions:()=>opts([{...row([edge(origin.id,destination.id)]),available:false}])});assert(p.options[0].status==='unknown','inconsistent')});
+ test('current city in unlocked destination list is skipped',()=>{const p=plan({...base,flyDestinations:[{...origin,unlocked:true},near]});assert(p.options.filter(x=>x.method==='fly').length===1,'skip origin')});
  return n;
 }
 test('Fly approach planner synthetic contracts',()=>{runTests(planFlyApproaches)});
