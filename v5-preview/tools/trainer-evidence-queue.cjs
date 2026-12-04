@@ -15,19 +15,35 @@ function build(routes,reference){
   }
  }
  for(const route of routes){
-  const seen=new Set();
-  for(const t of route.trainers||[]){
-   if(seen.has(t.id)){issues.push({areaId:route.id,trainerId:t.id,reason:'Duplicate trainer ID'});continue;}seen.add(t.id);
-   const variants=t.teamVariants||[],keys=required.get(JSON.stringify([route.id,t.id]))||[];
-   const starterCounts=new Map();for(const v of variants)starterCounts.set(v.starter,(starterCounts.get(v.starter)||0)+1);
-   for(const v of variants.length?variants:[null]){
-    const team=v?.team??(v?Array.isArray(v.species)&&v.species.length===(t.team||[]).length?v.species.map((species,i)=>({species,level:t.team[i]?.level})):null:t.team);
-    const ambiguous=!!v&&starterCounts.get(v.starter)!==1;
-    const valid=Array.isArray(team)&&team.length>0&&team.length<=6&&!ambiguous;
-    const slots=valid?team.map((p,i)=>({slot:i+1,listedLevel:p?.level??null,speciesMissing:!p?.species,levelMissing:!Number.isInteger(p?.level)||p.level<1||p.level>100})).filter(p=>p.speciesMissing||p.levelMissing):[];
+  const trainers=route.trainers||[],counts=new Map(),seen=new Set();
+  for(const t of trainers)counts.set(t.id,(counts.get(t.id)||0)+1);
+  const name=x=>typeof x==='string'&&x.trim().length>0;
+  const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const teamShape=x=>Array.isArray(x)&&x.length>0&&x.length<=6&&Array.from(x).every(record);
+  const summaryShape=x=>Array.isArray(x)&&x.length>0&&x.length<=6&&Array.from(x).every(s=>s==null||typeof s==='string');
+  for(const t of trainers){
+   if(counts.get(t.id)>1){if(!seen.has(t.id))issues.push({areaId:route.id,trainerId:t.id,reason:'Duplicate trainer ID'});seen.add(t.id);continue;}
+   const raw=t.teamVariants??[],variants=Array.isArray(raw)?raw:[],keys=required.get(JSON.stringify([route.id,t.id]))||[];
+   const invalidVariantList=!Array.isArray(raw)||Array.from(variants).some(v=>!record(v)||!name(v.starter));
+   const starterCounts=new Map();for(const v of variants)if(record(v))starterCounts.set(v.starter,(starterCounts.get(v.starter)||0)+1);
+   for(const v of variants.length?Array.from(variants):[null]){
+    let team=null,reason=null;
+    if(invalidVariantList)reason='Malformed starter variant reference';
+    else if(v&&starterCounts.get(v.starter)!==1)reason='Ambiguous starter variant';
+    else if(v&&v.team!=null){
+     if(!teamShape(v.team))reason='Invalid detailed starter roster';
+     else if(v.species!=null&&(!summaryShape(v.species)||v.species.length!==v.team.length||v.team.some((slot,i)=>(slot.species??null)!==(v.species[i]??null))))reason='Conflicting detailed and summary starter rosters';
+     else team=v.team;
+    }else if(v){
+     if(!teamShape(t.team)||!summaryShape(v.species)||v.species.length!==t.team.length)reason='Starter summary does not match listed slots';
+     else team=v.species.map((species,i)=>({species,level:t.team[i].level}));
+    }else if(!teamShape(t.team))reason='Invalid or empty source roster';
+    else team=t.team;
+    const valid=teamShape(team);
+    const slots=valid?team.map((p,i)=>({slot:i+1,listedLevel:p.level??null,speciesMissing:!name(p.species),levelMissing:!Number.isInteger(p.level)||p.level<1||p.level>100})).filter(p=>p.speciesMissing||p.levelMissing):[];
     const stageUnresolved=t.stageUnresolved===true;
     if(valid&&!slots.length&&!stageUnresolved)continue;
-    rows.push({areaId:route.id,region:route.region,area:route.name,trainerId:t.id,trainer:t.name,starter:v?.starter??null,floor:t.floor||null,source:route.source?.revision||route.source?.url||null,classification:keys.length?'source-listed mandatory':'not classified here',objectives:keys,stageUnresolved,rosterUnresolved:!valid,slots,review:'Confirm exact encounter and initial story stage; record species, levels, and battle order. Never infer from mainline games.'});
+    rows.push({areaId:route.id,region:route.region,area:route.name,trainerId:t.id,trainer:t.name,starter:name(v?.starter)?v.starter:null,floor:t.floor||null,source:route.source?.revision||route.source?.url||null,classification:keys.length?'source-listed mandatory':'not classified here',objectives:keys,stageUnresolved,rosterUnresolved:!valid,rosterIssue:reason,slots,review:'Confirm exact encounter and initial story stage; record species, levels, and battle order. Never infer from mainline games.'});
    }
   }
  }
