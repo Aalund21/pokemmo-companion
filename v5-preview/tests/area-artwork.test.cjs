@@ -48,3 +48,21 @@ test('map artwork plan honors visible markers, normalized positions, overlap and
  assert.equal(A.mapArtworkPlan(m,links,items,{},[0],41).rows.length,0);
  assert.equal(A.mapArtworkPlan(m,links.map(x=>({...x,valid:false})),items,{},[0]).rows.length,0);
 });
+
+test('directional artwork accepts only explicit nonempty cardinal frame assignments',()=>{
+ const path='sprites/trainersprites/12.png',layout=A.sheetLayout(path,[path],12,4,3,1,true),px=new Uint8Array(12*4*4);px[3]=255;px[35]=255;
+ assert.deepEqual(A.directionalFrames(path,12,4,px,layout,{north:2,south:0,west:null}),{north:2,south:0});
+ assert.throws(()=>A.directionalFrames(path,12,4,px,layout,{east:1}));assert.throws(()=>A.directionalFrames(path,12,4,px,layout,{up:0}));assert.throws(()=>A.directionalFrames(path,12,4,px,{...layout,confirmed:false},{north:0}));
+});
+test('screen-space artwork placement skips crowded and edge-clipped sprites and responds to zoom',()=>{
+ const rows=[{index:0,x:.5,y:.5,w:32,h:32},{index:1,x:.55,y:.5,w:32,h:32},{index:2,x:0,y:.5,w:32,h:32},{index:3,x:.8,y:.1,w:16,h:32}];
+ const a=A.mapArtworkPlacement(rows,200,200);assert.deepEqual(a.rows.map(x=>x.index),[0]);assert.equal(a.omitted,3);
+ const b=A.mapArtworkPlacement(rows,1000,1000);assert.deepEqual(b.rows.map(x=>x.index),[0,1,3]);assert.equal(b.omitted,1);
+ assert.equal(A.mapArtworkPlacement(rows,0,200).rows.length,0);
+});
+test('manual facing key binds map checkpoint and exact marker coordinates',()=>{
+ const p={kind:'Trainer',routeCheckpoint:'key',x:.5,y:.5},m={id:'map',markers:[p]};
+ assert.equal(A.markerFacingKey(m,0),JSON.stringify(['map','key',.5,.5]));
+ assert.equal(A.markerFacingKey({...m,markers:[{...p,x:.6}]},0)===A.markerFacingKey(m,0),false);
+ assert.equal(A.markerFacingKey({...m,markers:[{...p,kind:'NPC'}]},0),null);
+});
