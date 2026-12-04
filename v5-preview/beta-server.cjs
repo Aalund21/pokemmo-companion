@@ -44,10 +44,17 @@ function hostingLimits(env=process.env){
  const integer=(key,fallback,max)=>{const v=env[key]===undefined?fallback:Number(env[key]);if(!Number.isSafeInteger(v)||v<1||v>max)throw Error('Invalid '+key);return v};
  return {unauthorizedPerMinute:integer('BETA_UNAUTHORIZED_PER_MINUTE',120,10000),requestsPerMinute:integer('BETA_REQUESTS_PER_MINUTE',6000,100000),bytesPerHour:integer('BETA_EGRESS_MIB_PER_HOUR',128,4096)*1048576};
 }
-function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,limits=null,now=Date.now}={}){
+// Strong representation validators; weak comparison for If-None-Match on GET/HEAD.
+function matchesETag(header,tag){
+ if(typeof header!=='string'||!tag)return false;
+ if(header.trim()==='*')return true;
+ return header.split(',').some(v=>v.trim().replace(/^W\//,'')===tag);
+}
+function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
- const readAsset=createAssetReader({maxBytes:assetCacheBytes});
+ const readAsset=createAssetReader({maxBytes:assetCacheBytes}),validators=new WeakMap();
+ const validator=(data,encoding)=>{let tag=validators.get(data);if(!tag){tag='"'+(encoding||'identity')+'-'+digest(data).toString('hex')+'"';validators.set(data,tag)}return tag};
  const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;
  return http.createServer(async(req,res)=>{
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
@@ -69,10 +76,15 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const ext=path.extname(filename),file=path.join(root,filename.slice(1)),textAsset=ext==='.html'||ext==='.js';let data,encoding;
  if(precompressed&&textAsset){for(const candidate of encodingPreferences(req.headers['accept-encoding'])){try{data=await readAsset(file+(candidate==='br'?'.br':'.gz'));encoding=candidate;break}catch(e){if(e.code!=='ENOENT')throw e}}}
  if(!data){try{data=await readAsset(file)}catch(e){if(e.code==='ENOENT')return send(404,'Not found');throw e}}
+ // Only shipped JS/icons may be retained by a private browser cache. HTML and errors remain no-store.
+ // Authorization and request limits have already been checked; each reuse requires revalidation.
+ const cacheable=revalidateAssets&&(ext==='.js'||ext==='.png'),etag=cacheable?validator(data,encoding):null;
+ const representation={...headers,...(cacheable?{'Cache-Control':'private, no-cache, must-revalidate','ETag':etag,'Vary':textAsset&&precompressed?'Authorization, Accept-Encoding':'Authorization'}:precompressed&&textAsset?{'Vary':'Accept-Encoding'}:{}),...(encoding?{'Content-Encoding':encoding}:{}),'Content-Type':mime[ext]};
+ if(etag&&matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,representation);res.end();return}
  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
- res.writeHead(200,{...headers,...(precompressed&&textAsset?{'Vary':'Accept-Encoding'}:{}),...(encoding?{'Content-Encoding':encoding}:{}),'Content-Type':mime[ext],'Content-Length':data.length});res.end(req.method==='HEAD'?undefined:data);
+ res.writeHead(200,{...representation,'Content-Length':data.length});res.end(req.method==='HEAD'?undefined:data);
  }catch{if(!res.headersSent)send(500,'Server error');else res.destroy()}
  });
 }
-if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');createServer({password,username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
-module.exports={createServer,acceptsGzip,encodingPreferences,createAssetReader,quota,hostingLimits};
+if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');createServer({password,username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,revalidateAssets:process.env.BETA_IMMUTABLE_ASSETS==='1'&&process.env.BETA_BROWSER_REVALIDATION!=='0',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
+module.exports={createServer,acceptsGzip,encodingPreferences,createAssetReader,matchesETag,quota,hostingLimits};
