@@ -12,4 +12,6 @@ const test=require('node:test'),assert=require('node:assert/strict');
  test("missing positive budget stays unknown; zero cost needs no budget",()=>{a.equal(run([opt("a")],{cash:null}).results[0].status,"review");a.equal(run([opt("a",{steps:[step({cash:0})]})],{cash:null}).results[0].status,"within-entered-budgets")});
  test("duplicate steps and options rejected",()=>{a.throws(()=>run([opt("a"),opt("a")]));a.throws(()=>run([opt("a",{steps:[step(),step()]})]))});
  test("incomplete evolution review stays unapproved",()=>a.equal(run([opt("a",{evolution:"unknown"})]).results[0].status,"review"));
+ test("zero entered cost, gate and access edits are pending",()=>{a.equal(api.pending("step",{access:"unknown",cash:"",label:""}),false);for(const v of [{cash:"0"},{bp:"0"},{hours:"0"},{access:"owned"},{gate:"Cut"},{label:"TM"}])a.equal(api.pending("step",v),true);});
+ test("unfinished alternative includes compatibility or evolution selection",()=>{a.equal(api.pending("option",{compatibility:"unknown",evolution:"unknown"}),false);for(const v of [{label:"Build"},{compatibility:"reviewed"},{evolution:"not-needed"}])a.equal(api.pending("option",v),true);a.throws(()=>api.requireClear("step",{cash:"0"}));a.throws(()=>api.requireClear("option",{evolution:"cleared"}));});
 })(test,assert,require('../v5-build-alternatives.js'));
