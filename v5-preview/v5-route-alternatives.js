@@ -90,6 +90,33 @@ function directionalAreas(g,from,to,ctx,includeManual=true){
  const best=arrivals.filter(x=>x.available).sort((a,b)=>a.available.steps.length-b.available.steps.length)[0]?.available||null;
  return {arrivals,departures,best,status:!from?'choose-start':best?'available':arrivals.some(x=>x.conditional)?'conditional':'no-path'};
 }
+// Compare a direct ground route and explicitly recorded Fly landing areas.
+ // Reverse BFS once per review level, not a separate full graph search per city.
+ function flyOptions(g,from,to,ctx,landings=[],departureConfirmed=false,includeManual=true){
+  const nodes=new Map(g.nodes.map(n=>[n.id,n])),start=nodes.get(from),goal=nodes.get(to);
+  if(!start||!goal)throw Error('Choose known start and destination');
+  if(start.region!==goal.region)return {status:'regional-travel-required',ground:null,landings:[],best:null};
+  const region=start.region,reverse=new Map(),cache=new Map(),strict={...ctx,strict:true};
+  const isFly=e=>e.requires.some(r=>norm(r)==='fly')||/\bfly\b/i.test(e.direction||'');
+  for(const e of g.edges){if(!includeManual&&e.authority==='manual'||nodes.get(e.from)?.region!==region||nodes.get(e.to)?.region!==region||isFly(e))continue;
+   const req=e.requires.map(r=>access(region,r,strict));if(e.requirementsUnknown===true)req.push({region,requirement:'Connection requirements not reviewed',available:false,reason:'Review this specific crossing.',kind:'unreviewed',guidance:null});
+   cache.set(e,req);if(!reverse.has(e.to))reverse.set(e.to,[]);reverse.get(e.to).push(e);
+  }
+  function search(mode){const q=[to],next=new Map([[to,null]]);for(let i=0;i<q.length;i++)for(const e of reverse.get(q[i])||[]){if(next.has(e.from)||mode===0&&cache.get(e).some(r=>!r.available)||mode===1&&e.requirementsUnknown===true)continue;next.set(e.from,e);q.push(e.from);}return next;}
+  const trees=[search(0),search(1),search(2)];
+  function path(id,tree){if(!tree.has(id))return null;const steps=[];while(tree.get(id)){const e=tree.get(id);steps.push(e);id=e.to;}const requirements=[...new Map(steps.flatMap(e=>cache.get(e)).map(x=>[JSON.stringify([x.region,norm(x.requirement)]),x])).values()];return {steps,requirements,missing:requirements.filter(x=>!x.available)};}
+  function onward(id){const available=path(id,trees[0]),conditional=[path(id,trees[1]),path(id,trees[2])].filter(x=>x&&x.missing.length).sort((a,b)=>a.steps.length-b.steps.length||a.missing.length-b.missing.length)[0]||null;return {available,conditional,status:available?'available':conditional?'conditional':'no-path'};}
+  const ground=onward(from),permission=access(region,'Fly',{...strict,fieldAbilities:[...(strict.fieldAbilities||[]),'Fly']});
+  const seen=new Set(),rows=[];
+  for(const l of landings){if(!l||!nodes.has(l.nodeId)||nodes.get(l.nodeId).region!==region||l.nodeId===from||seen.has(l.nodeId))continue;seen.add(l.nodeId);
+   const route=onward(l.nodeId),missing=[];if(!permission.available)missing.push(permission);if(l.unlocked!==true)missing.push({region,requirement:'Fly destination: '+nodes.get(l.nodeId).area,available:false,reason:'Destination not explicitly unlocked'});
+   if(departureConfirmed!==true)missing.push({region,requirement:'Fly departure',available:false,reason:'Confirm current position permits Fly and actual field-use setup'});
+   rows.push({...route,nodeId:l.nodeId,flightMissing:missing,status:route.available&&!missing.length?'available':route.available||route.conditional?'conditional':'no-path'});
+  }
+  rows.sort((a,b)=>Number(b.status==='available')-Number(a.status==='available')||((a.available||a.conditional)?.steps.length??Infinity)-((b.available||b.conditional)?.steps.length??Infinity)||a.nodeId.localeCompare(b.nodeId));
+  const options=[...(ground.available?[{mode:'ground',connections:ground.available.steps.length}]:[]),...rows.filter(x=>x.status==='available').map(x=>({mode:'fly',nodeId:x.nodeId,connections:1+x.available.steps.length}))].sort((a,b)=>a.connections-b.connections||(a.mode==='ground'?-1:1));
+  return {status:options.length?'available':ground.conditional||rows.some(x=>x.status==='conditional')?'conditional':'no-path',ground,landings:rows,best:options[0]||null};
+ }
 function tiles(map,T,ctx,settings={},now=Date.now()){
  const g=T.validate(map.tileGrid);if(!g.start||!g.end)return {available:[],locked:[],status:'Choose start and destination',bounded:true,searches:0};
  const cells=T.obstacleState(g,now).cells,risk=settings.avoidTrainers?T.trainerRisk(g):new Set(),all=new Set(T.fieldAbilities.map(norm));
@@ -130,5 +157,5 @@ function crossMaps(maps,links,from,to,T,ctx,settings={},now=Date.now()){
  const allRows=[...options.values()].sort((a,b)=>a.steps.length-b.steps.length||a.missing.length-b.missing.length),available=allRows.filter(x=>x.available).slice(0,4),locked=allRows.filter(x=>!x.available).slice(0,4);
  return {available,locked,searches:attempts.size,bounded:true,status:available.length?'Available under recorded access':locked.length?'All discovered routes require additional access':'No confirmed route found — coverage may be incomplete'};
 }
-const api={access,enumerate,areas,directionalAreas,tiles,crossMaps};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RouteAlternatives=api;
+const api={access,enumerate,areas,directionalAreas,flyOptions,tiles,crossMaps};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5RouteAlternatives=api;
 })(globalThis);
