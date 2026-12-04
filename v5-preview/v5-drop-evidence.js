@@ -764,9 +764,11 @@
     "probability": null
   }
 ];
+  const formNotes=[{species:"Basculin (Blue-Striped Form)",item:"Deep Sea Scale",previousItem:"Deep Sea Tooth",patch:"2026-10-30",source:"https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/&do=findComment&comment=2248845",note:"Official correction for wild Blue-Striped Basculin. Older Tooth observations must not be treated as current Scale observations. Exact location, probability and other form's current held item are not established by this correction.",probability:null,routeEligible:false}];
+  function formReferences(filters={}){return formNotes.filter(r=>["species","item"].every(k=>!clean(filters[k])||key(r[k]).includes(key(filters[k]))||k==="item"&&key(r.previousItem).includes(key(filters[k])))).map(r=>({...r}));}
   function searchLeads(filters={}){
     const fields=["item","region","area","method","species"];
     return [...leads,...additionalLeads].filter(r=>fields.every(f=>!clean(filters[f])||key(r[f]).includes(key(filters[f])))).map(r=>({...r}));
   }
-  return {methods,contextFields,normalize,estimate,forecast,searchLeads};
+  return {methods,contextFields,normalize,estimate,forecast,searchLeads,formReferences};
 });
