@@ -12,7 +12,7 @@ function build(routes,sidecars){
  // Original sidecar has no per-row level snapshot: report that limitation rather than certifying one retrospectively.
  evidence.push({areaId,trainerId:x.trainerId,trainer:x.name,sourceName:x.name,composition:x.speciesComposition,listedLevels:t?.team.map(p=>p.level??null),sourceRosterRevision:r?.source?.revision??r?.source?.url,source:historic.sources.story,sidecar:'route7',limitations:['Original level/revision snapshot unavailable'],listedSlots:x.listedSlots});}
  for(const x of near.rows)evidence.push({...x,trainer:x.name,composition:x.speciesComposition,source:near.sources.story,sidecar:'route8-moor'});
- for(const [s,label] of [[early,'early'],[mid,'middle'],...additional.map((s,i)=>[s,'additional-'+(i+1)])])for(const x of s.rows)evidence.push({...x,source:s.source??s.sources.story,sidecar:label});
+ for(const [s,label] of [[early,'early'],[mid,'middle'],...additional.map((s,i)=>[s,'additional-'+(i+1)])])for(const x of s.rows)evidence.push({...x,source:x.source??s.source??s.sources.story,sidecar:label});
  const groups=new Map();
  for(const x of review(routes,evidence)){
   const key=JSON.stringify([x.areaId,x.trainerId]),items=groups.get(key)||[];
@@ -40,7 +40,7 @@ function build(routes,sidecars){
 module.exports={build};
 if(require.main===module){
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),root=path.join(__dirname,'..');
- const names=['UNOVA-HISTORICAL-TRAINER-LEADS.json','UNOVA-ROUTE8-MOOR-EVIDENCE.json','UNOVA-EARLY-ROSTER-LEADS.json','UNOVA-MID-STORY-ROSTER-LEADS.json','UNOVA-CASTELIA-DRIFTVEIL-LEADS.json'];
+ const names=['UNOVA-HISTORICAL-TRAINER-LEADS.json','UNOVA-ROUTE8-MOOR-EVIDENCE.json','UNOVA-EARLY-ROSTER-LEADS.json','UNOVA-MID-STORY-ROSTER-LEADS.json','UNOVA-CASTELIA-DRIFTVEIL-LEADS.json','UNOVA-EARLY-LATE-INDEXED-LEADS.json'];
  const routes=vm.runInNewContext(fs.readFileSync(path.join(root,'v5-route-data.js'),'utf8')+'\nV5Routes;');
  console.log(JSON.stringify(build(routes,names.map(n=>JSON.parse(fs.readFileSync(path.join(root,'reference',n),'utf8')))),null,2));
 }
