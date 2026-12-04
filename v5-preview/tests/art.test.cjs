@@ -176,3 +176,15 @@ test('duplicate pixel comparison ignores hidden RGB but retains dimensions and v
  a.equal(JSON.stringify([...A.canonicalPixels(x,2,1)])===JSON.stringify([...A.canonicalPixels(y,1,2)]),false);a.throws(()=>A.canonicalPixels(new Uint8Array(4),1,1));
  const d='a'.repeat(64);a.deepEqual(A.duplicateGroups([{path:'b',digest:d},{path:'a',digest:d},{path:'a',digest:d},{path:'c',digest:'bad'}]),[['a','b']]);
 });
+
+test('duplicate scan batch spans page boundaries with bounded consecutive pages',()=>{
+ const a=require('node:assert/strict'),paths=Array.from({length:230},(_,i)=>'sprites/itemicons/'+String(i).padStart(3,'0')+'.png');
+ const batch=A.duplicateScanBatch(paths,{page:1,pages:2});a.equal(batch.paths.length,130);a.equal(batch.endPage,2);a.equal(batch.paths[0],paths[100]);a.throws(()=>A.duplicateScanBatch(paths,{pages:11}));
+});
+test('visual suggestions compare alpha silhouettes and colors, including horizontal mirror',()=>{
+ const a=require('node:assert/strict'),one=new Uint8Array(24*24*4),two=new Uint8Array(one.length),other=new Uint8Array(one.length);
+ for(let y=3;y<18;y++)for(let x=3;x<9;x++){one.set([200,50,10,255],(y*24+x)*4);two.set([200,50,10,255],(y*24+23-x)*4);other.set([0,250,255,255],(y*24+x)*4)}
+ a.equal(A.similarityDistance(one,two),null);a.equal(A.similarityDistance(one,two,true),0);
+ a.deepEqual(A.similarArtwork({path:'one',pixels:one},[{path:'two',pixels:two},{path:'other',pixels:other}]),[{path:'two',distance:0,orientation:'horizontal mirror'}]);
+ a.equal(A.similarityDistance(one,new Uint8Array(one.length)),null);
+});
