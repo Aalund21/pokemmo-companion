@@ -99,6 +99,9 @@ moduleTabs.Settings.push('Artwork coverage');renderers['Artwork coverage']=audit
 const npcLinks=()=>V().drafts.npcSpriteLinksV5??={};
 const npcKey=(r,t)=>JSON.stringify([r.id,t.id]);
 function compact(path){return path?target(path,true):''}
+function itemById(id){return compact(A.exactItemIcon(id,v5Data('items')||[]))}
+function referenceSpecies(id,form=0){const rows=(v5Data('species')||[]).filter(x=>x.id===id);const path=rows.length===1?A.reviewedSpeciesPath(rows[0],form,'normal',links()):null;return path?compact(path)+'<small>Normal reference</small>':''}
+function ownedSprite(record,appearance){const rows=(v5Data('species')||[]).filter(x=>x.id===record?.species_id);const path=rows.length===1?A.ownedArtwork(rows[0],{...record,appearance},links()):null;return compact(path)}
 function areaItem(item){const x=A.itemMatch(item,v5Data('items')||[]);return x?compact(A.itemPath(x)):''}
 function areaSpecies(id){const x=(v5Data('species')||[]).find(p=>p.id===id);if(!x)return '';const f=x.forms?.length===1?x.forms[0].form_id:null;const path=A.reviewedSpeciesPath(x,f,'normal',links());return path?compact(path):candidateIcon(x.id,true)}
 function mapMarkerArtwork(map,index,links){const match=A.markerArtwork(map,index,links,v5Data('items')||[],npcLinks());return match?compact(match.path):''}
@@ -194,5 +197,5 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,npcAppearance,linkedNpc,mapMarkerArtwork,recordingCandidates,recordingSprite,recordingFrames};
+return {item,pokemon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,ownedSprite,npcAppearance,linkedNpc,mapMarkerArtwork,recordingCandidates,recordingSprite,recordingFrames};
 })();
