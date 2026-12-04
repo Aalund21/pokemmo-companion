@@ -27,12 +27,14 @@
   return result.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method)||a.item.localeCompare(b.item));
  }
  function search(rows,filters={}){return rows.filter(r=>(!filters.region||r.region===filters.region)&&(!filters.item||itemKey(r.item).includes(itemKey(filters.item)))&&(!filters.area||norm(r.area).includes(norm(filters.area)))&&(!filters.method||norm(r.method).includes(norm(filters.method)))).map(r=>({...r,requires:r.requires&&[...r.requires]}));}
+ function canDraft(row){return Boolean(row?.node&&row.status!=="exchange-only"&&!/\b(?:event|raid|phenomenon|mission)\b/i.test(String(row.method||""))&&!/\b(?:event|raid|phenomenon|mission)\b/i.test(String(row.cadence||"")));}
  function draft(row,target,selected=[]){
   if(!row||row.status==="exchange-only")throw Error("Exchange costs and eligibility require a separate plan");
   if(!row.node)throw Error("Area is not linked to canonical route data");
+  if(!canDraft(row))throw Error("Event, mission, raid or phenomenon reference needs a separate reviewed availability plan");
   if(itemKey(row.item)!==itemKey(target))throw Error("Choose an exact target item before adding a resource");
   if(selected.some(s=>s.resourceId===row.resourceId))throw Error("This shared resource is already selected");
   return {resourceId:row.resourceId,node:row.node,label:row.method+" — "+row.item+(row.species?" ("+row.species+")":""),readyAfter:null,cooldown:null,probability:null,itemsPerSuccess:null,requires:row.requires&&[...row.requires]};
  }
- return {build,search,draft,itemKey};
+ return {build,search,draft,itemKey,canDraft};
 });
