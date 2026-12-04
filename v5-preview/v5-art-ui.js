@@ -3,8 +3,25 @@ const V5ArtUI=(function(){
 const A=V5Art,DB='mmo-private-assets-v5-preview',prefs=()=>V().ui.artV5??={},links=()=>V().artLinksV5??={},urls=new Map();let seq=0;
 function db(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function read(fn){let d=await db();try{return await new Promise((res,rej)=>{const t=d.transaction('files'),r=fn(t.objectStore('files'));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}finally{d.close()}}
-const release=()=>{for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
-async function show(el,path,owner=state.current,small=false){
+let playing=null;
+function stopAnimation(){if(!playing)return;const old=playing;playing=null;clearInterval(old.timer);old.stop()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAnimation()});
+function animationControl(host,src,plan,owner,limit=144){
+ const button=document.createElement('button'),canvas=document.createElement('canvas'),size=A.fitFrame(plan.width,plan.height,limit);
+ button.type='button';button.textContent='Play animation';button.setAttribute('aria-pressed','false');
+ canvas.width=size.width;canvas.height=size.height;canvas.style.cssText='max-width:100%;height:auto;image-rendering:pixelated';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Reviewed sprite animation');canvas.hidden=true;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;host.append(canvas,button);
+ const active=()=>host.isConnected&&state.current===owner&&!document.hidden;
+ const draw=i=>{const c=plan.frames[i];ctx.clearRect(0,0,size.width,size.height);ctx.drawImage(src,c.x,c.y,c.w,c.h,0,0,size.width,size.height)};
+ const stop=()=>{canvas.hidden=true;button.textContent='Play animation';button.setAttribute('aria-pressed','false')};
+ button.onclick=()=>{if(playing?.host===host){stopAnimation();return}stopAnimation();if(!active())return;
+  let i=0;canvas.hidden=false;draw(i);button.textContent='Stop animation';button.setAttribute('aria-pressed','true');
+  const timer=setInterval(()=>{if(!active()){stopAnimation();return}i=(i+1)%plan.frames.length;draw(i)},plan.intervalMs);
+  playing={host,timer,stop,owner};
+ };
+}
+const release=()=>{if(playing&&(!playing.host.isConnected||state.current!==playing.owner))stopAnimation();for(const [el,url] of urls)if(!el.isConnected){URL.revokeObjectURL(url);urls.delete(el)}};
+async function show(el,path,owner=state.current,small=false,allowAnimation=false){
  if(!path||state.current!==owner)return;
  try{
   const layout=layouts()[path],active=()=>el.isConnected&&state.current===owner;
@@ -16,6 +33,7 @@ async function show(el,path,owner=state.current,small=false){
     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,size.width,size.height);
     if(urls.has(el)){URL.revokeObjectURL(urls.get(el));urls.delete(el)}
     el.replaceChildren(canvas);
+    if(allowAnimation&&!small&&layout.animation){try{animationControl(el,src,A.animationPlan(path,src.width,src.height,pixels,layout,layout.animation),owner)}catch(e){const warning=document.createElement('small');warning.textContent='Animation needs review: '+e.message;el.append(warning)}}
    });return;
   }
   const r=await read(s=>s.get(path));if(!active())return;
@@ -25,7 +43,7 @@ async function show(el,path,owner=state.current,small=false){
   if(urls.has(el))URL.revokeObjectURL(urls.get(el));el.replaceChildren(im);urls.set(el,url);im.src=url;
  }catch(e){if(el.isConnected&&state.current===owner)el.textContent='Local image unavailable: '+e.message}
 }
-function target(path,small=false){let id='v5-art-'+(++seq),owner=state.current;queueMicrotask(()=>{let el=document.getElementById(id);if(el&&state.current===owner)show(el,path,owner,small)});const tag=small?'span':'div';return '<'+tag+' id="'+id+'"'+(small?' style="display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden"':'')+'>'+(path?'Loading local artwork…':'No artwork ID in export')+'</'+tag+'>'}
+function target(path,small=false){let id='v5-art-'+(++seq),owner=state.current;queueMicrotask(()=>{let el=document.getElementById(id);if(el&&state.current===owner)show(el,path,owner,small,true)});const tag=small?'span':'div';return '<'+tag+' id="'+id+'"'+(small?' style="display:inline-block;vertical-align:middle;max-width:42px;max-height:42px;overflow:hidden"':'')+'>'+(path?'Loading local artwork…':'No artwork ID in export')+'</'+tag+'>'}
 let pendingIconIndex=null;
 function localIconIndex(){
  if(!pendingIconIndex){const request=read(s=>s.getAllKeys()).then(keys=>A.index(keys));pendingIconIndex=request;const clear=()=>{if(pendingIconIndex===request)pendingIconIndex=null};request.then(clear,clear)}
@@ -143,13 +161,23 @@ function sheetPanel(){
     const b=A.displayFrame(f.path,src.width,src.height,pixels,proposed,Number(select.value)),size=A.fitFrame(b.w,b.h,144),frame=document.createElement('canvas');frame.width=size.width;frame.height=size.height;frame.style.cssText='max-width:100%;height:auto;image-rendering:pixelated';frame.setAttribute('role','img');frame.setAttribute('aria-label','Selected sprite frame');const d=frame.getContext('2d');d.imageSmoothingEnabled=false;d.drawImage(src,b.x,b.y,b.w,b.h,0,0,size.width,size.height);preview.append(frame);
    }
    select.onchange=draw;draw();
-   saveButton.onclick=async()=>{const selected=select.value===''?null:Number(select.value);saveButton.disabled=true;try{
-    const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,(fresh,px)=>{if(fresh.width!==src.width||fresh.height!==src.height)throw Error('Image dimensions changed; preview again');const m=A.sheetLayout(f.path,paths,fresh.width,fresh.height,columns,rows,true);if(selected!==null)A.displayFrame(f.path,fresh.width,fresh.height,px,m,selected);return {...m,displayFrame:selected}});
-    if(!el.isConnected||state.current!==owner)return;if(!confirm('Confirm this reviewed grid and display frame?'))return;layouts()[m.path]=m;save();rerender();
+   const animLabel=document.createElement('label'),animInput=document.createElement('input'),durationLabel=document.createElement('label'),duration=document.createElement('input'),animPreview=document.createElement('div'),previewButton=document.createElement('button');
+   animLabel.textContent='Optional animation: ordered frame numbers (e.g. 1, 3, 2)';animInput.type='text';animInput.maxLength=160;animInput.placeholder='Leave blank for static artwork';animLabel.append(animInput);
+   durationLabel.textContent='Milliseconds per frame';duration.type='number';duration.min='100';duration.max='1000';duration.step='1';duration.value='250';durationLabel.append(duration);
+   if(saved?.path===f.path&&saved.width===src.width&&saved.height===src.height&&saved.columns===columns&&saved.rows===rows&&saved.animation){animInput.value=Array.isArray(saved.animation.frames)?saved.animation.frames.map(i=>i+1).join(', '):'';duration.value=String(saved.animation.intervalMs??250)}
+   previewButton.type='button';previewButton.textContent='Preview animation sequence';el.insertBefore(animLabel,saveButton);el.insertBefore(durationLabel,saveButton);el.insertBefore(previewButton,saveButton);el.insertBefore(animPreview,saveButton);
+   const inputAnimation=()=>animInput.value.trim()?A.animationInput(animInput.value,Number(duration.value)):null;
+   const clearPreview=()=>{if(playing?.host===animPreview)stopAnimation();animPreview.replaceChildren()};
+   animInput.oninput=duration.oninput=clearPreview;
+   previewButton.onclick=()=>{clearPreview();try{const animation=inputAnimation();if(!animation)throw Error('Enter a sequence first');if(select.value==='')throw Error('Choose a static display frame first');animationControl(animPreview,src,A.animationPlan(f.path,src.width,src.height,pixels,proposed,animation),owner)}catch(err){animPreview.textContent=err.message}};
+
+   saveButton.onclick=async()=>{const selected=select.value===''?null:Number(select.value);saveButton.disabled=true;try{const animation=inputAnimation();if(animation&&selected===null)throw Error('Choose a static display frame before saving animation');
+    const paths=await read(s=>s.getAllKeys()),m=await withSprite(f.path,(fresh,px)=>{if(fresh.width!==src.width||fresh.height!==src.height)throw Error('Image dimensions changed; preview again');const m=A.sheetLayout(f.path,paths,fresh.width,fresh.height,columns,rows,true);if(selected!==null)A.displayFrame(f.path,fresh.width,fresh.height,px,m,selected);if(animation)A.animationPlan(f.path,fresh.width,fresh.height,px,m,animation);return {...m,displayFrame:selected,animation}});
+    if(!el.isConnected||state.current!==owner)return;if(!confirm('Confirm this reviewed grid, display frame and any selected animation sequence?'))return;layouts()[m.path]=m;save();rerender();
    }catch(err){if(el.isConnected&&state.current===owner)alert(err.message)}finally{saveButton.disabled=false}};
   })}catch(err){if(el.isConnected&&state.current===owner)el.textContent=err.message}
  });
- return card('Review sprite-sheet layout','<p>Preview equal-sized cells before confirming. Select a nonempty representative frame for cards, or keep the whole image. This does not establish animation order or timing.</p><form data-sheet-review="1">'+grid(field('path','Exact imported sprite path',f.path||'','text','required maxlength="200"')+field('columns','Columns',f.columns??1,'number','min="1" max="64" required')+field('rows','Rows',f.rows??1,'number','min="1" max="64" required'))+'<button type="submit">Preview grid</button></form><div id="'+id+'"></div>'+(saved?'<p>Saved: '+esc(saved.columns+' × '+saved.rows+(saved.displayFrame!=null?' · display frame '+(saved.displayFrame+1):' · whole sheet'))+'</p><button type="button" id="v5-sheet-remove">Remove saved grid</button>':'')+'<p>'+Object.keys(layouts()).length+' reviewed sheet layouts stored locally.</p>');
+ return card('Review sprite-sheet layout','<p>Preview equal-sized cells before confirming. Select a nonempty representative frame for cards, or keep the whole image. Optional animation uses only your explicitly ordered frames and timing. Playback is manual, never automatic.</p><form data-sheet-review="1">'+grid(field('path','Exact imported sprite path',f.path||'','text','required maxlength="200"')+field('columns','Columns',f.columns??1,'number','min="1" max="64" required')+field('rows','Rows',f.rows??1,'number','min="1" max="64" required'))+'<button type="submit">Preview grid</button></form><div id="'+id+'"></div>'+(saved?'<p>Saved: '+esc(saved.columns+' × '+saved.rows+(saved.displayFrame!=null?' · display frame '+(saved.displayFrame+1):' · whole sheet'))+'</p><button type="button" id="v5-sheet-remove">Remove saved grid</button>':'')+'<p>'+Object.keys(layouts()).length+' reviewed sheet layouts stored locally.</p>');
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e.preventDefault();const f=formData(e.target);V().ui.spriteSheetV5={path:String(f.path).trim(),columns:Number(f.columns),rows:Number(f.rows)};save();rerender()});
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
