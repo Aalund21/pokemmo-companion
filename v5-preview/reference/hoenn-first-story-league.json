@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "referenceId": "hoenn-first-story-league",
+  "region": "Hoenn",
+  "scope": "first-story-only",
+  "reviewedOn": "2026-12-03",
+  "place": {
+    "label": "Pokémon League (Hoenn)",
+    "approachAreaId": "hoenn:ever-grande-city",
+    "throughAreaId": "hoenn:victory-road",
+    "canonicalLeagueAreaId": null,
+    "status": "building-supported; separate canonical route record missing",
+    "sourceIds": [
+      "league-wiki",
+      "player-run"
+    ]
+  },
+  "sources": {
+    "player-run": {
+      "title": "Rated’s PokeMMO Hoenn Nuzlocke run",
+      "url": "https://forums.pokemmo.com/index.php?/topic/142732-my-pokemmo-nuzlocke-experience/",
+      "authority": "firsthand-public-playthrough",
+      "scope": "Hoenn first clear, chapters 9–10"
+    },
+    "story-guide": {
+      "title": "PokeMMO Hoenn story team guide",
+      "url": "https://www.youtube.com/watch?v=vc60oSpqryw&t=1906s",
+      "authority": "public-player-guide",
+      "scope": "Chapter labels for the story League sequence beginning at 31:46; not a current client trace"
+    },
+    "league-wiki": {
+      "title": "PokeMMO Wiki Elite Four, revision 67042",
+      "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Elite_Four&oldid=67042",
+      "authority": "PokeMMO-community-reference",
+      "license": "CC BY 4.0 text unless otherwise noted",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "scope": "Badge threshold, consecutive victories, and loss restarting the League; not Hoenn-specific observation of disconnect or voluntary exit"
+    },
+    "wallace-wiki": {
+      "title": "PokeMMO Wiki Wallace, revision 67099",
+      "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099#First_battle",
+      "authority": "PokeMMO-community-reference",
+      "license": "CC BY 4.0 text unless otherwise noted",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "scope": "Six first-battle species cross-checked against firsthand run; no levels, moves, items, abilities or rewards imported"
+    }
+  },
+  "observedSequence": [
+    {
+      "referenceKey": "sidney",
+      "name": "Sidney",
+      "role": "elite-four",
+      "specialty": "Dark",
+      "observedPosition": 1,
+      "teamCoverage": "not-reviewed",
+      "observedSpeciesUnordered": [],
+      "sourceIds": [
+        "player-run",
+        "league-wiki"
+      ]
+    },
+    {
+      "referenceKey": "phoebe",
+      "name": "Phoebe",
+      "role": "elite-four",
+      "specialty": "Ghost",
+      "observedPosition": 2,
+      "teamCoverage": "partial-player-observation",
+      "observedSpeciesUnordered": [
+        "Dusknoir"
+      ],
+      "sourceIds": [
+        "player-run",
+        "league-wiki"
+      ]
+    },
+    {
+      "referenceKey": "glacia",
+      "name": "Glacia",
+      "role": "elite-four",
+      "specialty": "Ice",
+      "observedPosition": 3,
+      "teamCoverage": "partial-player-observation",
+      "observedSpeciesUnordered": [
+        "Walrein"
+      ],
+      "sourceIds": [
+        "player-run",
+        "league-wiki"
+      ]
+    },
+    {
+      "referenceKey": "drake",
+      "name": "Drake",
+      "role": "elite-four",
+      "specialty": "Dragon",
+      "observedPosition": 4,
+      "teamCoverage": "not-reviewed",
+      "observedSpeciesUnordered": [],
+      "sourceIds": [
+        "player-run",
+        "league-wiki"
+      ]
+    },
+    {
+      "referenceKey": "wallace",
+      "name": "Wallace",
+      "role": "champion",
+      "specialty": "Water",
+      "observedPosition": 5,
+      "teamCoverage": "six-species-cross-checked",
+      "observedSpeciesUnordered": [
+        "Gyarados",
+        "Ludicolo",
+        "Milotic",
+        "Tentacruel",
+        "Wailord",
+        "Whiscash"
+      ],
+      "sourceIds": [
+        "player-run",
+        "story-guide",
+        "wallace-wiki"
+      ]
+    }
+  ],
+  "progression": {
+    "entryBadges": {
+      "value": 8,
+      "status": "source-listed",
+      "sourceIds": [
+        "league-wiki"
+      ]
+    },
+    "observedOrder": {
+      "status": "corroborated-first-story-route",
+      "sourceIds": [
+        "player-run",
+        "story-guide",
+        "league-wiki"
+      ],
+      "enforcement": "Do not infer that selecting a different first opponent is impossible without reviewing current room/guard behavior."
+    },
+    "loss": {
+      "status": "wiki-listed-not-independently-reproduced-in-hoenn",
+      "reportsRestartFromFirstOpponent": true,
+      "sourceIds": [
+        "league-wiki"
+      ]
+    },
+    "voluntaryExit": {
+      "status": "unverified"
+    },
+    "disconnect": {
+      "status": "unverified"
+    },
+    "betweenBattleHealing": {
+      "status": "not-reviewed"
+    },
+    "completion": {
+      "status": "source-supported-champion-victory",
+      "sourceIds": [
+        "player-run",
+        "league-wiki"
+      ],
+      "exactPostBattleEvidence": null,
+      "evidencePolicy": "Require reviewed outcomes for all five within one attempt and separate confirmation of the completion milestone. Do not count entry, a challenge line, or victories pooled across attempts."
+    },
+    "runtimePolicy": "reference-only-until-reviewed",
+    "dialogueMappings": []
+  },
+  "acceptance": [
+    {
+      "scenario": "First League visit",
+      "observe": "Record room order and the exact Hoenn area identity from a current first-story run; keep Victory Road/Wally and the outdoor approach separate from League trainers."
+    },
+    {
+      "scenario": "Retry after loss",
+      "observe": "If a loss occurs naturally, record the post-loss area, first opponent on re-entry, and which earlier victories the game requires again. Do not reuse the previous attempt’s wins."
+    },
+    {
+      "scenario": "Resume or leave",
+      "observe": "Distinguish normal logout and re-entry from voluntary abandonment. If evidence is unavailable, keep the run unresolved rather than declaring a reset."
+    },
+    {
+      "scenario": "Champion finish",
+      "observe": "Capture the actual post-Wallace completion evidence or redacted visible transition. Only then consider a mapping for a split or story milestone; quote no private logs or assets in GitHub."
+    }
+  ]
+}

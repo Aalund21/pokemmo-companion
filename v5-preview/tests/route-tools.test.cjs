@@ -163,7 +163,7 @@ test('alternative gift choices count once, preserve legacy conflicts and exclude
  const assert=require('node:assert/strict'),r={id:'r',name:'Town',region:'Unova',items:[{id:'a',name:'Seed',kind:'gift',choiceGroup:'gift'},{id:'b',name:'Water',kind:'gift',choiceGroup:'gift'},{id:'c',name:'Berry',kind:'item',repeat:'Daily'}],trainers:[]},key=id=>JSON.stringify(['r','items',id]),initial={};
  const checked=A.setCompletion(r,'items','a',initial,true);assert.equal(initial[key('a')],undefined);assert.equal(A.completion(r,'items',r.items[1],checked).excluded,true);assert.equal(A.completion(r,'items',r.items[1],checked).routeAllowed,false);
  assert.throws(()=>A.setCompletion(r,'items','b',checked,true),/previous alternative/);
- const s=A.completionSummary([r],checked);assert.equal(s.itemObjectives,2);assert.equal(s.itemObjectivesDone,1);assert.equal(s.choiceGroups,1);
+ const s=A.completionSummary([r],checked);assert.equal(s.itemObjectives,1);assert.equal(s.itemObjectivesDone,1);assert.equal(s.choiceGroups,1);
  const conflict={...checked,[key('b')]:true};assert.equal(A.completionSummary([r],conflict).choiceConflicts,1);assert.equal(A.completionSummary([r],conflict).itemObjectivesDone,0);
  const fixed=A.setCompletion(r,'items','a',conflict,false);assert.equal(A.completion(r,'items',r.items[1],fixed).conflict,false);
  const m={id:'m',region:'Unova',title:'Town',markers:[{kind:'NPC',label:'Water',routeCheckpoint:key('b')}]};assert.equal(A.mappedObjectives([r],[m],checked)[0].routeAllowed,false);

@@ -5,6 +5,26 @@ const {createServer}=require('../beta-server.cjs');
 const server=createServer();
 // The route index and related-area panels can intentionally link to the same area.
 const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
+// Canonical JSON stays rebuildable; the separate reviewed layer must survive a real browser load.
+async function reviewedRouteEvidenceWorkflow(page){
+ const fs=require('node:fs'),path=require('node:path'),E=require('../v5-reviewed-route-evidence.js');
+ const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
+ const q=E.apply(expected);
+ assert.deepEqual(q.attached,['unova:route-4','unova:desert-resort']);
+ assert.deepEqual(q.skipped,[]);
+ assert.deepEqual(await page.evaluate(()=>V5Routes),expected,'Browser route data must match canonical data plus explicit review layer');
+ const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ await page.evaluate(()=>go('Adventure','Route library'));
+ for(const id of q.attached){
+  await indexOpen(page,id).click();
+  assert.equal(await page.locator('[data-area-evidence-export="'+id+'"]').count(),1);
+  assert.match(await page.locator('#content').textContent(),/Reviewed gameplay evidence/);
+  assert.match(await page.locator('#content').textContent(),/Uncalibrated/);
+ }
+ const facts=await page.evaluate(()=>{const r=V5Routes.find(x=>x.id==='unova:desert-resort'),t=r.trainers.find(t=>t.id.endsWith(':doctor-jerry')),b=r.gameplayEvidence.battleGroups[0].battles[0];return {source:t.listedReward,observed:b.reward,transitions:r.gameplayEvidence.transitions.length}});
+ assert.deepEqual(facts,{source:1288,observed:1856,transitions:0});
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before,'Reading evidence must not mark objectives complete');
+}
 // All terrain below is invented solely for the test, not a PokeMMO map.
 async function atlasWorkflow(page){
  const form=k=>page.locator('form[data-atlas-form="'+k+'"]');
@@ -147,18 +167,7 @@ async function trainerWorkflow(page){
  assert.equal(await page.evaluate(()=>activities().filter(x=>x.id==='npc:johto:route-30:joey').length),1);
 }
 // Minimal synthetic ZIP with ordinary deflate streams, central directory and CRCs.
-function fixtureZip(entries){
- const {deflateRawSync}=require('node:zlib'),local=[],central=[];let offset=0,size=0;
- function crc(data){let n=0xffffffff;for(const b of data){n^=b;for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0)}return (n^0xffffffff)>>>0}
- for(const [name,value] of entries){
-  const filename=Buffer.from(name),raw=Buffer.from(JSON.stringify(value)),zip=deflateRawSync(raw),sum=crc(raw),a=Buffer.alloc(30),b=Buffer.alloc(46);
-  a.writeUInt32LE(0x04034b50);a.writeUInt16LE(20,4);a.writeUInt16LE(8,8);a.writeUInt32LE(sum,14);a.writeUInt32LE(zip.length,18);a.writeUInt32LE(raw.length,22);a.writeUInt16LE(filename.length,26);
-  b.writeUInt32LE(0x02014b50);b.writeUInt16LE(20,4);b.writeUInt16LE(20,6);b.writeUInt16LE(8,10);b.writeUInt32LE(sum,16);b.writeUInt32LE(zip.length,20);b.writeUInt32LE(raw.length,24);b.writeUInt16LE(filename.length,28);b.writeUInt32LE(offset,42);
-  local.push(a,filename,zip);central.push(b,filename);offset+=a.length+filename.length+zip.length;size+=b.length+filename.length;
- }
- const end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(entries.length,8);end.writeUInt16LE(entries.length,10);end.writeUInt32LE(size,12);end.writeUInt32LE(offset,16);
- return Buffer.concat([...local,...central,end]);
-}
+const {fixtureZip}=require('./fixture-zip.cjs');
 async function importWorkflow(page){
  const mon={object_id:'9007199254740993',species_id:9999,species_name:'Synthetic specimen',ivs:'31/0/1/2/3/4',evs:'0/252/0/0/0/252',level:50,moves:[]};
  const owned={pc:[mon],party:[mon],accountPC:[]},items=[{id:9999,name:'Synthetic item',desc:'Test only',icon_id:0}],encounters={test:{total_encounter:7,data:[],history:[]}};
@@ -322,6 +331,7 @@ async function pokemonWorkflow(page){
  assert.ok(await page.locator('#content').innerText(),'Empty page');
  }catch(err){throw Error(m+' / '+s+': '+err.message)}
  }
+ await reviewedRouteEvidenceWorkflow(page);
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'unova:nacrene-city').click();
  const seedControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]'),waterControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]');
