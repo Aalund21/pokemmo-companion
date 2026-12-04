@@ -86,6 +86,22 @@ function sheetLayout(path,paths,width,height,columns,rows,confirmed){
  sheetCells(width,height,columns,rows);return {path,width,height,columns,rows,confirmed:true};
 }
 
+function reviewedSheetCells(path,width,height,layout){
+ if(!layout||layout.confirmed!==true||layout.path!==path||layout.width!==width||layout.height!==height)throw Error('Saved sprite sheet layout is stale or unreviewed');
+ return sheetCells(width,height,layout.columns,layout.rows);
+}
+function displayFrame(path,width,height,pixels,layout,frameIndex){
+ const cells=reviewedSheetCells(path,width,height,layout);
+ if(!Number.isSafeInteger(frameIndex)||frameIndex<0||frameIndex>=cells.length)throw Error('Choose a valid sprite frame');
+ const bounds=opaqueBounds(pixels,width,height,cells[frameIndex]);
+ if(!bounds)throw Error('Selected sprite frame is empty');
+ return bounds;
+}
+function fitFrame(width,height,limit){
+ if(![width,height,limit].every(Number.isSafeInteger)||Math.min(width,height,limit)<1||limit>512)throw Error('Invalid sprite display dimensions');
+ const scale=Math.min(limit/width,limit/height);
+ return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
+}
 function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npcLinks={},artLinks={},paths=[],query='',trainerId='',starter=''}){
  if(!['pokemon','trainer-pokemon','catalog-pokemon','item','npc'].includes(kind))throw Error('Choose a sprite category');
  const keys=new Set(paths),q=String(query).trim().toLowerCase(),out=[],seen=new Set();
@@ -96,6 +112,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
