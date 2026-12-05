@@ -33,6 +33,15 @@ async function inspect(browser,origin,width,height){
   await page.goto(origin);
   await page.locator('#nav button[data-value="Dashboard"].active').waitFor();
   const adventure=await activate('#nav button[data-value="Adventure"]','#nav button[data-value="Adventure"].active');
+  // Secondary tools are deliberately collapsed; exercise the keyboard disclosure before activating one.
+  const disclosure=page.locator('#vsub .vsub-more summary');
+  await disclosure.focus();
+  assert.equal(await disclosure.evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator('#vsub .vsub-more').getAttribute('open'),'');
+  await page.locator('#vsub [data-vsub-search]').focus();
+  await page.keyboard.type('playthrough');
+  await page.locator('#vsub button[data-value="Adventure|Playthrough"]').waitFor({state:'visible'});
   const playthrough=await activate('#vsub button[data-value="Adventure|Playthrough"]','#vsub button[data-value="Adventure|Playthrough"].active');
   assert.equal(adventure.focusValue,"Adventure");
   assert.equal(adventure.currentModule,"true");
