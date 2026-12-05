@@ -25,18 +25,18 @@ test('partial configuration allows a single supported feed and rejects incomplet
  a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:'123456789012345681'}),/Missing trusted alpha/);
  a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:channel,DISCORD_ALPHA_WEBHOOK_ID:'123456789012345681'}),/unique/);
  const pheno={DISCORD_PHENO_CHANNEL_ID:'123456789012345682',DISCORD_PHENO_WEBHOOK_ID:'123456789012345683'};
- a.deepEqual(config({...base,...pheno}).pairs,[pair]);
- a.throws(()=>config({...base,...pheno,DISCORD_SWARM_CHANNEL_ID:'',DISCORD_SWARM_WEBHOOK_ID:''}),/at least one supported/);
+ a.deepEqual(config({...base,...pheno}).pairs,[pair,{kind:'pheno',channel:pheno.DISCORD_PHENO_CHANNEL_ID,webhook:pheno.DISCORD_PHENO_WEBHOOK_ID}]);
+ a.equal(config({...base,...pheno,DISCORD_SWARM_CHANNEL_ID:'',DISCORD_SWARM_WEBHOOK_ID:''}).pairs[0].kind,'pheno');
 });
-test('reader never polls unsupported phenomena and distinguishes absent scopes from failures',async()=>{
+test('reader diagnoses configured phenomena without claiming an active spawn',async()=>{
  let calls=[];
- const reader=createReader({token:'synthetic',pairs:[pair,{kind:'pheno',channel:'123456789012345682',webhook:'123456789012345683'}]},{now:()=>now,fetcher:async url=>{calls.push(url);return new Response(JSON.stringify([message]))}});
+ const reader=createReader({token:'synthetic',pairs:[pair,{kind:'pheno',channel:'123456789012345682',webhook:'123456789012345683'}]},{now:()=>now,fetcher:async url=>{calls.push(url);return new Response(JSON.stringify(url.includes('123456789012345682')?[{...message,channel_id:'123456789012345682',webhook_id:'123456789012345683'}]:[message]))}});
  const r=await reader();
- a.equal(calls.length,1);a.ok(calls[0].includes(channel));
+ a.equal(calls.length,2);a.ok(calls[0].includes(channel));
  a.equal(r.reports.length,1);
  a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false,code:'reports-received',attemptedAt:now,received:1,accepted:1});
  a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true,code:'not-configured',attemptedAt:0,received:null,accepted:null});
- a.deepEqual(r.status.pheno,{supported:false,configured:false,last:0,stale:true,code:'unsupported',attemptedAt:0,received:null,accepted:null});
+ a.deepEqual(r.status.pheno,{supported:false,configured:true,last:now,stale:false,code:'phenomena-format-pending',attemptedAt:now,received:1,accepted:0,trusted:1,embeds:1});
 });
 
 test('screenshot-derived Alpha prefix, approach, moves and separate next window',()=>{
