@@ -390,3 +390,23 @@ test('Northern house second recording supports a closed conditional movement loo
  q.samples[0].delta[0]=0;
  assert.equal(M.anvilleNorthLoop(id,'interior-n').samples[0].delta[0],-91.3);
 });
+
+test('Northern house perspective lattice aligns appearance and separates uncertain samples',()=>{
+ const q=M.anvilleNorthLattice(id,'interior-n');
+ assert.equal(q.samples.length,13);assert.equal(q.fitInliers,12);
+ assert.ok(q.maxInlierResidual<2);assert.equal(q.outlier.time,16);
+ assert.ok(q.outlier.residual>14);assert.equal(q.features.length,11);
+ assert.equal(q.npcs.length,2);assert.equal(q.cells.length,99);
+ assert.equal(q.cells.filter(x=>x.status==='candidate-observed').length,11);
+ assert.equal(q.cells.filter(x=>x.status==='registration-outlier').length,1);
+ assert.ok(q.cells.every(x=>x.terrain==='unknown'&&!x.routable));
+ assert.ok(q.features.every(x=>!x.positionVerified&&x.collision==='unknown'&&x.points.every(p=>p.every(Number.isFinite))));
+ assert.equal(q.roomDimensions,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleNorthLattice(id,'interior-se'),null);
+ assert.equal(M.anvilleNorthLattice('unova:route-8','interior-n'),null);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-north-lattice/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-sw'},null,route),/data-anville-north-lattice/);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/All terrain stays unknown/);
+ q.features[0].sourcePoints[0][0]=0;
+ assert.equal(M.anvilleNorthLattice(id,'interior-n').features[0].sourcePoints[0][0],470);
+});
