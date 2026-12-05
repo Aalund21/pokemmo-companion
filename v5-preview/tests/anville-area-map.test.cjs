@@ -1219,7 +1219,7 @@ test('Selectable exterior preview follows directed edges and explicit zero-movem
  const h=M.render(id,{selected:'town',exteriorPreview:{start:q.start.key,end:q.end.key}},null,route);
  assert.match(h,/data-anville-preview-line/);assert.match(h,/8 movements · 2 matched reference switches/);
  assert.match(h,/data-anville-preview-action="pick"/);
- assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-preview-controls/);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-preview-controls/);
 });
 test('Exterior path selection persists safely and rejects unknown endpoints and foreign sections',()=>{
  const fs=require('node:fs'),source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
@@ -1236,4 +1236,34 @@ test('Exterior path selection persists safely and rejects unknown endpoints and 
  assert.equal(saves,3);assert.equal(renders,3);assert.equal(focused,3);assert.equal(state.destination,'rare-candy');
  click('clear');assert.deepEqual(state.anvilleExteriorPreview,{start:null,end:null,mode:'start'});
  assert.equal(M.anvilleExteriorPreviewAction('unova:route-8',{id:'unova:route-8'},null,'clear'),null);
+});
+
+test('Shared route preview traverses independently observed northern doorway without flattening coordinate planes',()=>{
+ const state={start:'north-interior:0,-3',end:'exterior-140s:0,0'},q=M.anvilleExteriorPreview(id,route,state,true);
+ assert.equal(q.points.length,57);assert.equal(q.movementCount,13);assert.equal(q.crossings.length,1);
+ assert.equal(q.crossings[0].id,'north-house-exit');assert.equal(q.steps.length,0);
+ assert.deepEqual(q.segments.map(s=>[s.plane,s.steps.length]),[['north-interior',6],['town-ground',9]]);
+ assert.ok(q.segments.every(s=>s.steps.slice(1).every((p,i)=>Math.abs(p.col-s.steps[i].col)+Math.abs(p.row-s.steps[i].row)===1)));
+ assert.equal(q.routable,false);assert.equal(q.previewOnly,true);
+ const entry=M.anvilleExteriorPreview(id,route,{start:'north-house-exterior-followup:0,0',end:'north-interior:0,2'},true);
+ assert.equal(entry.crossings[0].id,'north-house-entry');assert.equal(entry.movementCount,0);
+ assert.equal(entry.segments.length,2);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:'north-house-exterior-followup:0,0',end:'north-interior:0,0'},true).segments.length,0);
+ const inside=M.render(id,{selected:'interior-n',exteriorPreview:state},null,route),outside=M.render(id,{selected:'town',exteriorPreview:state},null,route);
+ assert.match(inside,/data-anville-interior-preview-line/);assert.doesNotMatch(inside,/data-anville-preview-line/);
+ assert.match(outside,/data-anville-preview-line/);assert.doesNotMatch(outside,/data-anville-interior-preview-line/);
+ assert.match(inside,/13 movements · 1 matched reference switches · 1 doorway transition/);
+ assert.match(outside,/Exit northern house/);
+ assert.match(inside,/data-anville-preview-value="north-interior:0,2"/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-sw',exteriorPreview:state},null,route),/data-anville-preview-controls/);
+});
+test('Shared endpoint selections persist across exterior and northern house views',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
+ const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
+ const listeners=[],state={selected:'interior-n'},u={id,focusMode:'map',builtInMapByAreaV5:{[id]:state}};let saves=0;
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn)},()=>u,M,null,[route],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>{});
+ const click=(value)=>listeners[0]({target:{closest:()=>({dataset:{anvillePreviewAction:'pick',anvillePreviewValue:value},hasAttribute:x=>x==='data-anville-preview-action'})}});
+ click('north-interior:0,-3');state.selected='town';click('exterior-140s:0,0');
+ assert.deepEqual(state.anvilleExteriorPreview,{start:'north-interior:0,-3',end:'exterior-140s:0,0',mode:'start'});
+ state.selected='interior-sw';click('north-interior:0,2');assert.equal(saves,2);
 });
