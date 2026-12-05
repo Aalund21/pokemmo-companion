@@ -746,3 +746,21 @@ test('Cross-recording origin hypothesis distinguishes fitted bias from independe
  assert.equal((h.match(/data-anville-join-overlay/g)||[]).length,7);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-reference-join/);
 });
+
+test('Closer northern exterior comparisons support a provisional three-reference overlay without merging movement',()=>{
+ const q=M.anvilleExteriorNorthernJoin(id,route);
+ assert.deepEqual(q.translation,{col:3,row:-5});
+ assert.equal(q.comparisons.length,12);assert.equal(q.supportedCount,7);
+ assert.deepEqual(q.supportedLocations,[100,112,132,140]);
+ assert.ok(q.maxSupportedResidual<2.5);
+ assert.equal(q.overlay.length,13);assert.ok(q.overlay.every(p=>!p.tileVerified));
+ assert.deepEqual(q.priorOffset,[-3,6]);assert.deepEqual(q.impliedOffset,[-3,6]);
+ assert.equal(q.consistentWithEarlierOffset,true);
+ assert.equal(q.sharedOrigin,null);assert.deepEqual(q.crossGridEdges,[]);
+ assert.equal(q.routable,false);assert.equal(q.tileVerified,false);
+ assert.equal(M.anvilleExteriorNorthernJoin(id,{id:'unova:route-8'}),null);
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.equal((h.match(/data-anville-join-overlay/g)||[]).length,7);
+ assert.equal((h.match(/data-anville-northern-join-overlay/g)||[]).length,13);
+ assert.equal(M.anvilleLocalCandidatePath(id,route,{reference:'exterior-140s',col:0,row:0},{reference:'north-house-exterior-followup',col:3,row:-5}).status,'Separate local references');
+});
