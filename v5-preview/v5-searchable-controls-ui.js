@@ -28,7 +28,7 @@ function attach(control,rows,onPick,search,limit=12){
   results.replaceChildren();const q=search.value.trim();if(!q){hide();return}
   const all=matches(rows(),q),found=all.slice(0,limit);results.hidden=false;status.textContent=all.length?all.length+' matching suggestions'+(all.length>found.length?' · showing '+found.length+', type more to narrow':''):'No matching suggestions';
   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
-  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});b.addEventListener('click',()=>{hide();if(search!==control)search.value='';onPick(item);if(control.isConnected)(search===control?control:search).focus({preventScroll:true})});results.append(b)}
+  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(search!==control)search.value='';onPick(item);if(control.isConnected)(search===control?control:search).focus({preventScroll:true});hide()});results.append(b)}
  }
  search.addEventListener('input',update);search.addEventListener('focus',update);
  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();hide();search.focus()}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
