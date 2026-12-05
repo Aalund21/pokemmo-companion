@@ -29,3 +29,16 @@ test('surface inspection reports overlaps and source blocks, not walkability',()
  a.deepEqual(M.evidenceAt(source,r,-1,0),{surfaces:[],block:null,marks:[]});
  a.deepEqual(M.evidenceAt(source,r,0,18).surfaces,[]);
 });
+
+test('offset candidate grid copies remain bound to the original image coordinates',()=>{
+ const raw=packet(),sourceGrid={x:8,y:3,size:10,cols:1,rows:1,labels:['visible']};
+ const local={panels:[{...base.panels[0],grid:sourceGrid}]};
+ raw.panels[0].visual_blocks={block_px:10,origin_x:8,origin_y:3,cells:[[8,3,'visible']]};
+ const x=M.evidence(raw,local).byPanel.get(M.identity(source));
+ a.equal(M.sameVisualGrid(local.panels[0],x),true);
+ a.equal(M.evidenceAt(source,x,8,3).block,'visible');a.equal(M.evidenceAt(source,x,7,3).block,null);
+ raw.panels[0].visual_blocks.cells=[[9,3,'visible']];a.throws(()=>M.evidence(raw,local));
+ raw.panels[0].visual_blocks.cells=[[8,3,'visible']];raw.panels[0].visual_blocks.origin_x=18;a.throws(()=>M.evidence(raw,local));
+ raw.panels[0].visual_blocks.origin_x=-1;a.throws(()=>M.evidence(raw,local));
+ raw.panels[0].visual_blocks.origin_x=8;raw.panels[0].visual_blocks.origin_y=19;a.throws(()=>M.evidence(raw,local));
+});

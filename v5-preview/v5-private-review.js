@@ -53,8 +53,10 @@ function evidence(raw,base){
   let visual=null;
   if(p.visual_blocks!==undefined){
    const v=p.visual_blocks;if(!v||!int(v.block_px,1,128)||!Array.isArray(v.cells)||v.cells.length>100000)fail('Invalid source-space review blocks');
-   const seen=new Set(),cells=v.cells.map(x=>{if(!Array.isArray(x)||x.length!==3||!point(x.slice(0,2))||x[0]%v.block_px||x[1]%v.block_px||!str(x[2],160)||seen.has(x.slice(0,2).join(',')))fail('Invalid or duplicate source-space review block');seen.add(x.slice(0,2).join(','));return x.slice()});
-   visual={size:v.block_px,cells};blocks+=cells.length;
+   const originX=v.origin_x??0,originY=v.origin_y??0;
+   if(!int(originX,0,b.width-1)||!int(originY,0,b.height-1))fail('Invalid source-space review grid origin');
+   const seen=new Set(),cells=v.cells.map(x=>{if(!Array.isArray(x)||x.length!==3||!point(x.slice(0,2))||x[0]<originX||x[1]<originY||(x[0]-originX)%v.block_px||(x[1]-originY)%v.block_px||!str(x[2],160)||seen.has(x.slice(0,2).join(',')))fail('Invalid or duplicate source-space review block');seen.add(x.slice(0,2).join(','));return x.slice()});
+   visual={size:v.block_px,originX,originY,cells};blocks+=cells.length;
   }
   regions+=surfaces.length;landmarks+=marks.length;if(regions>10000||blocks>200000||landmarks>50000)fail('Private evidence capacity exceeded');
   out.set(k,{surfaces,marks,visual});
