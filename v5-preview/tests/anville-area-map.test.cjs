@@ -1255,7 +1255,7 @@ test('Shared route preview traverses independently observed northern doorway wit
  assert.match(inside,/13 movements · 1 matched reference switches · 1 doorway transition/);
  assert.match(outside,/Exit northern house/);
  assert.match(inside,/data-anville-preview-value="north-interior:0,2"/);
- assert.doesNotMatch(M.render(id,{selected:'interior-sw',exteriorPreview:state},null,route),/data-anville-preview-controls/);
+ assert.match(M.render(id,{selected:'interior-sw',exteriorPreview:state},null,route),/data-anville-preview-controls/);
 });
 test('Shared endpoint selections persist across exterior and northern house views',()=>{
  const fs=require('node:fs'),source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
@@ -1265,7 +1265,7 @@ test('Shared endpoint selections persist across exterior and northern house view
  const click=(value)=>listeners[0]({target:{closest:()=>({dataset:{anvillePreviewAction:'pick',anvillePreviewValue:value},hasAttribute:x=>x==='data-anville-preview-action'})}});
  click('north-interior:0,-3');state.selected='town';click('exterior-140s:0,0');
  assert.deepEqual(state.anvilleExteriorPreview,{start:'north-interior:0,-3',end:'exterior-140s:0,0',mode:'start'});
- state.selected='interior-sw';click('north-interior:0,2');assert.equal(saves,2);
+ state.selected='station';click('north-interior:0,2');assert.equal(saves,2);
 });
 
 test('Grouped instructions preserve cardinal movement counts and separate door transitions',()=>{
@@ -1452,4 +1452,44 @@ test('Southern local floor joins compensate horizontal camera shifts without inf
  }
  assert.equal(M.anvilleSouthernInteriorJoin(id,route,'interior-n'),null);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true).points.length,62);
+});
+
+test('Continuous southern corridor has two matched endpoints and nine conditional eastward steps, not nine independently stopped tiles',()=>{
+ const q=M.anvilleSouthernCorridor(id,route);
+ assert.equal(q.framePairs,97);assert.equal(q.sampleRate,15);
+ assert.equal(q.estimatedSteps,9);assert.equal(q.edges.length,9);assert.equal(q.samples.length,10);
+ assert.equal(q.samples.filter(p=>p.stopped).length,2);
+ assert.ok(Math.abs(q.netGround[0]/q.pitch-9)<.02);
+ assert.ok(Math.abs(q.netFacade[0]-q.netGround[0])<3);
+ assert.ok(q.samples.every(p=>Math.abs(p.ground[1])<.2&&Math.abs(p.facade[1])<.2));
+ assert.ok(q.samples.every(p=>Math.abs(p.ground[0]-p.col*q.pitch)<5));
+ assert.equal(q.reverseObserved,false);assert.equal(q.globalExteriorMatched,false);assert.equal(q.routable,false);
+});
+test('Southern component joins both matched local doors and both room previews without joining northern coordinates',()=>{
+ const n=M.anvilleSouthernLocalNetwork(id,route);
+ assert.deepEqual([n.vertices,n.edges,n.crossings.length],[35,32,4]);
+ assert.equal(n.globalExteriorMatched,false);assert.equal(n.routable,false);
+ const state={start:'southwest-interior-mat:0,0',end:'southeast-interior-mat:2,-2'};
+ const p=M.anvilleExteriorPreview(id,route,state,true,true);
+ assert.equal(p.points.length,97);assert.equal(p.movementCount,15);assert.equal(p.crossings.length,2);
+ assert.deepEqual(p.segments.map(s=>s.plane),['southwest-interior-mat','south-houses-exterior','southeast-interior-mat']);
+ assert.deepEqual(M.anvillePreviewDirections(p).map(d=>[d.kind,d.direction||d.id,d.count]),[['door','sw-house-exit',0],['walk','East',9],['door','se-house-entry',0],['walk','North',1],['walk','East',3],['walk','North',1],['walk','West',1]]);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:'southeast-interior-mat:0,0',end:'southwest-interior-mat:0,0'},true,true).segments.length,0);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:'north-interior:0,2',end:'southwest-interior-mat:0,0'},true,true).segments.length,0);
+ for(const selected of ['south-edge','interior-sw','interior-se']){
+  const html=M.render(id,{selected,exteriorPreview:state},null,route);
+  assert.match(html,/data-anville-southern-local-network/);assert.match(html,/data-anville-southern-route-warning/);assert.match(html,/Walk east 9 steps/);
+ }
+ assert.equal(M.anvilleSouthernLocalNetwork(id,{id:'unova:route-8'}),null);
+});
+test('All expanded Anville route pairs retain separate planes and recorded cardinal edges',()=>{
+ const points=M.anvilleExteriorPreview(id,route,{},true,true).points;
+ let supported=0,unsupported=0;
+ for(const a of points)for(const b of points){
+  const q=M.anvilleExteriorPreview(id,route,{start:a.key,end:b.key},true,true);
+  if(!q.segments.length){unsupported++;continue}
+  supported++;
+  if(q.routable||q.segments.length!==q.crossings.length+1||q.segments[0].plane!==a.plane||q.segments[q.segments.length-1].plane!==b.plane||q.segments.reduce((n,s)=>n+s.steps.length-1,0)!==q.movementCount||q.segments.some(s=>s.steps.slice(1).some((p,i)=>Math.abs(p.col-s.steps[i].col)+Math.abs(p.row-s.steps[i].row)!==1))||M.anvillePreviewDirections(q).reduce((n,d)=>n+d.count,0)!==q.movementCount)throw Error('Invalid candidate route '+a.key+' -> '+b.key);
+ }
+ assert.equal(points.length,97);assert.equal(supported+unsupported,9409);assert.ok(supported>0&&unsupported>0);
 });
