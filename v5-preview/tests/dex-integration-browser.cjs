@@ -8,6 +8,10 @@ async function workflow(page,origin){
  await page.context().route('**/*',route=>{const url=route.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return route.abort()}return route.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  // Clean hosted-style profile: name tap is independent of catch tracking.
+ await page.evaluate(()=>go('Dashboard','Overview'));
+ await page.getByText('Set up your local reference library',{exact:true}).waitFor();
+ assert.match(await page.locator('#content').innerText(),/Pokémon · Not imported/);
+ assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
  const initialDex=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>go('Adventure','Pokédex'));
  const nameButton=page.locator('[data-dex-reference="25"]');
@@ -39,6 +43,8 @@ async function workflow(page,origin){
  await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
  await page.locator('#v5File').setInputFiles({name:'synthetic-itinerary.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',refs],['info/skills.json',moves],['info/items.json',items],['data/monsters.json',owned]])});
  await page.waitForFunction(()=>v5Data('owned')?.records.length===1&&v5Data('species')?.some(p=>p.id===9001));
+ await page.evaluate(()=>go('Dashboard','Overview'));
+ assert.equal(await page.getByText('Set up your local reference library',{exact:true}).count(),0);
  await page.evaluate(()=>{V().protectedV5=['synthetic-catcher'];save();go('Adventure','Find Pokémon')});
  const submit=(selector,values)=>page.locator(selector).evaluate((f,values)=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true;for(const [k,v] of Object.entries(values)){const el=f.elements.namedItem(k);if(!el)throw Error('Missing '+k);el.value=String(v)}f.requestSubmit(f.querySelector('button[type=submit]'))},values);
  const itinerary=page.locator('[data-vdetails="dex-regional-itinerary"]');
