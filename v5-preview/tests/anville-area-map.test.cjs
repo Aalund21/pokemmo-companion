@@ -1267,3 +1267,32 @@ test('Shared endpoint selections persist across exterior and northern house view
  assert.deepEqual(state.anvilleExteriorPreview,{start:'north-interior:0,-3',end:'exterior-140s:0,0',mode:'start'});
  state.selected='interior-sw';click('north-interior:0,2');assert.equal(saves,2);
 });
+
+test('Grouped instructions preserve cardinal movement counts and separate door transitions',()=>{
+ const state={start:'north-interior:0,-3',end:'exterior-140s:0,0'},q=M.anvilleExteriorPreview(id,route,state,true);
+ const d=M.anvillePreviewDirections(q);
+ assert.deepEqual(d.map(x=>[x.kind,x.direction||x.id,x.count]),[['walk','South',5],['door','north-house-exit',0],['walk','East',3],['walk','North',5]]);
+ assert.equal(d.reduce((n,x)=>n+x.count,0),q.movementCount);
+ assert.equal(d[1].nextPlane,'town-ground');
+ assert.equal(M.anvillePreviewDirections({...q,segments:[{plane:'town-ground',steps:[{col:0,row:0},{col:1,row:1}]}],crossings:[]}).length,0);
+ const entry=M.anvilleExteriorPreview(id,route,{start:'north-house-exterior-followup:0,0',end:'north-interior:0,2'},true);
+ assert.equal(M.anvillePreviewDirections(entry)[0].id,'north-house-entry');
+ assert.equal(M.anvillePreviewDirections(M.anvilleExteriorPreview(id,route,{},true)).length,0);
+ assert.match(M.render(id,{selected:'town',exteriorPreview:state},null,route),/Walk south 5 steps/);
+ assert.match(M.render(id,{selected:'town',exteriorPreview:state},null,route),/Inspect current instruction map/);
+});
+test('Manual instruction progress persists across views but resets when route changes',()=>{
+ const initial={start:'north-interior:0,-3',end:'exterior-140s:0,0'},q=M.anvilleExteriorPreview(id,route,initial,true);
+ const act=(state,value)=>M.anvilleExteriorPreviewAction(id,route,state,'progress',value);
+ let state=act(initial,'next');assert.equal(state.progress.index,1);
+ assert.equal(M.anvillePreviewProgress(q,state).index,1);
+ assert.match(M.render(id,{selected:'interior-n',exteriorPreview:state},null,route),/Instruction 2 of 4: Exit northern house/);
+ for(let i=0;i<6;i++)state=act(state,'next');
+ assert.equal(state.progress.index,4);assert.equal(M.anvillePreviewProgress(q,state).done,true);
+ assert.equal(act(state,'back').progress.index,3);assert.equal(act(state,'reset').progress.index,0);
+ assert.equal(act(state,'bogus'),null);assert.equal(act({},'next'),null);
+ assert.equal(M.anvillePreviewProgress(q,{progress:{signature:'stale',index:4}}).index,0);
+ assert.equal(M.anvilleExteriorPreviewAction(id,route,state,'swap').progress,undefined);
+ assert.equal(M.anvilleExteriorPreviewAction(id,route,state,'pick','north-interior:0,2').progress,undefined);
+ assert.equal(M.anvilleExteriorPreviewAction(id,route,state,'mode','end').progress.index,4);
+});
