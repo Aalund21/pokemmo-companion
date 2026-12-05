@@ -1316,6 +1316,35 @@ function anvilleExteriorGapReview(areaId,route){
 // Final provisional join: re-opened four source windows. Cross-recording
 // fits corroborate a stopped position north of the Movie 6 eastern stop,
 // not the movement between them. No inferred edge, even in preview.
+// Maintainer review of a continuous counted recording, kept separate
+// from visual alignment and production navigation. A blocked attempt
+// describes only that direction and context, not a permanent wall.
+function anvilleReviewCrossing(areaId,route,record){
+ if(areaId!==anvilleId||route?.id!==anvilleId||!record||record.target!=='final-east-gap')throw Error('Choose the exact exterior crossing review');
+ const validText=(v,n)=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=n;
+ if(!validText(record.id,100)||!validText(record.source,160)||record.reviewed!==true||record.origin!=='north-house-exterior-followup'||record.plane!=='town-ground'||record.anchorMatched!==true||!Array.isArray(record.attempts)||record.attempts.length<4||record.attempts.length>5)throw Error('Continuous reviewed recording and matched doorway anchor required');
+ const expected=['E','E','E','N','S'],dirs={E:[1,0],N:[0,-1],S:[0,1]};
+ let current={col:0,row:0},last=-1,north=null,reverse=null;
+ const attempts=[],edges=[],blocked=[];
+ for(let i=0;i<record.attempts.length;i++){
+  const a=record.attempts[i];
+  if(!a||a.direction!==expected[i]||!Number.isFinite(a.start)||!Number.isFinite(a.end)||a.start<0||a.start<last||a.end<=a.start||!['moved','blocked','uncertain'].includes(a.outcome)||a.beforeStop!==true||a.afterStop!==true)throw Error('Invalid ordered movement attempt');
+  if(i<3&&a.outcome!=='moved')throw Error('Three confirmed east steps required to reach crossing');
+  if(i===4&&north!=='moved')throw Error('Return requires observed north movement');
+  const [dx,dy]=dirs[a.direction],from={...current},target={col:current.col+dx,row:current.row+dy};
+  const observed=a.outcome==='moved'?{...target}:a.outcome==='blocked'?{...from}:null;
+  if(!observed||!a.observed||observed.col!==a.observed.col||observed.row!==a.observed.row){
+   if(a.outcome!=='uncertain'||a.observed!==null)throw Error('Observed endpoint contradicts attempt');
+  }
+  const v={direction:a.direction,start:a.start,end:a.end,outcome:a.outcome,from,target,observed};
+  attempts.push(v);last=a.end;
+  if(a.outcome==='moved'){edges.push({from,to:target,direction:a.direction,source:record.source,start:a.start,end:a.end});current={...target}}
+  if(a.outcome==='blocked')blocked.push({from,target,direction:a.direction,source:record.source,start:a.start,end:a.end,permanent:false});
+  if(i===3)north=a.outcome;if(i===4)reverse=a.outcome;
+ }
+ const status=north==='moved'?'Forward crossing observed':north==='blocked'?'Blocked north attempt observed':'Crossing unresolved';
+ return {id:record.id,target:record.target,source:record.source,origin:record.origin,plane:record.plane,status,attempts,edges,blocked,observedCrossing:north==='moved',reverseObserved:reverse==='moved',sharedOrigin:null,crossGridEdges:[],complete:false,tileVerified:false,routable:false};
+}
 function anvilleFinalExteriorGapReview(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return null;
  const audit=anvilleExteriorGapReview(areaId,route),gap=audit.bridgeCandidates.find(g=>g.from.col===3&&g.from.row===0&&g.to.col===3&&g.to.row===-1);
@@ -1602,5 +1631,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
