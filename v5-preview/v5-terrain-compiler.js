@@ -1,6 +1,6 @@
 /* Bulk terrain authoring, separated from reviewed production atlas data.
    Works offline on derived geometry; no game process or asset access. */
-(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-tile-path.js'):root.V5TilePath);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5TerrainCompiler=a})(globalThis,function(Tile){
+(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-tile-path.js'):typeof V5TilePath!=='undefined'?V5TilePath:root.V5TilePath);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5TerrainCompiler=a})(globalThis,function(Tile){
 'use strict';
 const integer=Number.isInteger;
 const label=x=>typeof x==='string'&&x.trim().length>0&&x.length<=200;
