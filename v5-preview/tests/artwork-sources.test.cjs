@@ -5,3 +5,8 @@ test('source status distinguishes original bundled content from unresolved or pr
  a.equal(S.status('pokeapi'),'rights-review');a.equal(S.status('local'),'private-only');
  const rows=S.catalog();a.equal(new Set(rows.map(x=>x.id)).size,rows.length);rows[0].status='changed';a.equal(S.status('interface'),'bundled');
 });
+test('gallery links are verified exact species references, not guessed URLs or forms',()=>{
+ a.equal(S.gallery('Ariados'),'https://pokemondb.net/artwork/ariados');
+ a.equal(S.gallery('Lucario'),'https://pokemondb.net/artwork/lucario');
+ for(const name of ['Mega Lucario','Ariados shiny','constructor','<script>',null])a.equal(S.gallery(name),null);
+});
