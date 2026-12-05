@@ -1102,3 +1102,22 @@ test('Aligned exterior coverage separates terrain appearance, occupancy, and dir
  assert.equal((h.match(/data-anville-coverage-cell=/g)||[]).length,q.cells.length);
  assert.doesNotMatch(M.render(id,{selected:'station'},null,route),/data-anville-exterior-coverage/);
 });
+
+test('Northern house exit joins only observed local endpoints and retains distinct coordinate planes',()=>{
+ const q=M.anvilleNorthDoorConnection(id,route);
+ assert.equal(q.observed,true);assert.equal(q.routable,false);assert.equal(q.entryMatched,false);assert.equal(q.triggerTile,null);
+ assert.deepEqual(q.from,{reference:'north-interior',col:0,row:2});
+ assert.deepEqual(q.to,{reference:'north-house-exterior-followup',col:0,row:0});
+ assert.deepEqual(q.matStop,[56,57]);assert.deepEqual(q.landing,[58.4,59]);
+ const p=M.anvilleNorthDoorPath(id,route,{reference:'north-interior',col:0,row:-3},{reference:'exterior-140s',col:0,row:0});
+ assert.equal(p.segments.length,2);assert.equal(p.crossings.length,1);assert.equal(p.movementCount,13);
+ assert.deepEqual(p.segments.map(s=>s.plane),['north-interior','town-ground']);
+ assert.deepEqual(p.segments.map(s=>s.steps.length),[6,9]);
+ assert.equal(p.routable,false);
+ assert.equal(M.anvilleNorthDoorPath(id,route,q.to,q.from).segments.length,0);
+ assert.equal(M.anvilleNorthDoorPath(id,route,{...q.from,col:99},q.to).segments.length,0);
+ assert.equal(M.anvilleNorthDoorConnection(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-north-door-connection/);
+ assert.match(M.render(id,{selected:'town'},null,route),/13 recorded candidate walking movements/);
+ assert.doesNotMatch(M.render(id,{selected:'station'},null,route),/data-anville-north-door-connection/);
+});
