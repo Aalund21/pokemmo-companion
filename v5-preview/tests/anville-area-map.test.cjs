@@ -695,7 +695,7 @@ test('Late Movie 1 southern rooms retain separate references and reject unreliab
 
 test('Unified candidate maps preserve distinct local references and repeated interval provenance',()=>{
  const maps=M.anvilleCandidateMaps(id,route);
- assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[14,14,22],[11,18,21],[21,25,34],[11,10,13]]);
+ assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[14,14,22],[11,18,21],[21,25,34],[12,11,14]]);
  assert.ok(maps.every(m=>!m.routable&&!m.tileVerified&&m.edges.every(e=>e.from.reference===m.id&&e.to.reference===m.id&&!e.routable)));
  assert.equal(M.anvilleCandidateMaps(id,{id:'unova:route-8'}).length,0);
  const ref='north-house-exterior-followup',p=(col,row)=>({reference:ref,col,row});
@@ -767,12 +767,12 @@ test('Closer northern exterior comparisons support a provisional three-reference
 
 test('Provisional exterior coverage audit deduplicates overlaps without adding movement edges',()=>{
  const q=M.anvilleExteriorGapReview(id,route);
- assert.equal(q.sourcePositionCount,43);assert.equal(q.positions.length,38);
- assert.equal(q.overlaps.length,5);assert.equal(q.sourceEdgeCount,53);assert.equal(q.edges.length,50);
- assert.deepEqual(q.components.map(c=>c.positions.length),[38]);
+ assert.equal(q.sourcePositionCount,44);assert.equal(q.positions.length,39);
+ assert.equal(q.overlaps.length,5);assert.equal(q.sourceEdgeCount,54);assert.equal(q.edges.length,51);
+ assert.deepEqual(q.components.map(c=>c.positions.length),[39]);
  assert.deepEqual(q.bridgeCandidates.map(g=>g.distance),[]);
  assert.ok(q.bridgeCandidates.every(g=>!g.movementVerified));
- assert.equal(q.missingReverse.length,24);
+ assert.equal(q.missingReverse.length,25);
  assert.ok(q.missingReverse.every(e=>!e.movementVerified));
  assert.deepEqual(q.crossGridEdges,[]);assert.equal(q.sharedOrigin,null);
  assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
@@ -1078,17 +1078,17 @@ test('Southern survey has three distinct matched standing positions and supports
 
 test('Aligned exterior coverage separates terrain appearance, occupancy, and directed movement evidence',()=>{
  const q=M.anvilleExteriorCoverage(id,route);
- assert.equal(q.observedStandingCount,38);assert.equal(q.observedDirectedCount,50);
+ assert.equal(q.observedStandingCount,39);assert.equal(q.observedDirectedCount,51);
  assert.equal(q.confirmedBlockedCount,0);assert.equal(q.complete,false);assert.equal(q.routable,false);
  assert.equal(q.cells.length,621);assert.equal(q.features.length,9);
- assert.equal(q.cells.filter(c=>c.standingObserved).length,38);
+ assert.equal(q.cells.filter(c=>c.standingObserved).length,39);
  assert.ok(q.cells.every(c=>c.collision==='unknown'&&!c.routable));
  assert.ok(q.cells.filter(c=>!c.standingObserved).every(c=>!c.directions.length&&!c.references.length));
  assert.ok(q.cells.some(c=>c.appearance.some(f=>f.kind==='path')&&!c.standingObserved));
  assert.ok(q.cells.some(c=>c.appearance.some(f=>f.kind==='structure')&&c.collision==='unknown'));
- assert.equal(q.cells.flatMap(c=>c.directions).filter(d=>d.status==='observed movement').length,50);
- assert.equal(q.reviewTargets.length,102);
- assert.deepEqual([1,2,3].map(p=>q.reviewTargets.filter(t=>t.priority===p).length),[36,38,28]);
+ assert.equal(q.cells.flatMap(c=>c.directions).filter(d=>d.status==='observed movement').length,51);
+ assert.equal(q.reviewTargets.length,105);
+ assert.deepEqual([1,2,3].map(p=>q.reviewTargets.filter(t=>t.priority===p).length),[37,39,29]);
  assert.ok(q.reviewTargets.every((t,i)=>i===0||t.priority>=q.reviewTargets[i-1].priority));
  const doorway=q.cells.find(c=>c.col===0&&c.row===0);
  assert.equal(doorway.standingObserved,true);
@@ -1164,7 +1164,7 @@ test('Southern facade review places two approximate front landmarks without crea
  assert.ok(q.facades[1].points.every(p=>p.col>0));
  const c=M.anvilleExteriorCoverage(id,route);
  assert.equal(c.facades.length,2);assert.equal(c.bounds.maxRow,11);
- assert.equal(c.observedStandingCount,38);assert.equal(c.observedDirectedCount,50);
+ assert.equal(c.observedStandingCount,39);assert.equal(c.observedDirectedCount,51);
  assert.equal(M.anvilleSouthernFacadeReview(id,{id:'unova:route-8'}),null);
  const html=M.render(id,{selected:'town'},null,route);
  assert.match(html,/data-anville-southern-facade="interior-sw"/);assert.match(html,/data-anville-southern-facade="interior-se"/);
@@ -1206,7 +1206,7 @@ test('Passage readiness distinguishes candidate door endpoints from uncalibrated
 
 test('Selectable exterior preview follows directed edges and explicit zero-movement anchor switches',()=>{
  const q=M.anvilleExteriorPreview(id,route,{start:'exterior-60s:0,-1',end:'exterior-140s:0,0'});
- assert.equal(q.points.length,43);assert.equal(q.movementCount,8);assert.equal(q.anchors.length,2);
+ assert.equal(q.points.length,44);assert.equal(q.movementCount,8);assert.equal(q.anchors.length,2);
  assert.equal(q.steps.length,9);assert.equal(q.evidence.length,8);
  assert.deepEqual(q.steps[0],{col:0,row:0});assert.deepEqual(q.steps[8],{col:3,row:-5});
  assert.ok(q.steps.slice(1).every((p,i)=>Math.abs(p.col-q.steps[i].col)+Math.abs(p.row-q.steps[i].row)===1));
@@ -1240,7 +1240,7 @@ test('Exterior path selection persists safely and rejects unknown endpoints and 
 
 test('Shared route preview traverses independently observed northern doorway without flattening coordinate planes',()=>{
  const state={start:'north-interior:0,-3',end:'exterior-140s:0,0'},q=M.anvilleExteriorPreview(id,route,state,true);
- assert.equal(q.points.length,57);assert.equal(q.movementCount,13);assert.equal(q.crossings.length,1);
+ assert.equal(q.points.length,58);assert.equal(q.movementCount,13);assert.equal(q.crossings.length,1);
  assert.equal(q.crossings[0].id,'north-house-exit');assert.equal(q.steps.length,0);
  assert.deepEqual(q.segments.map(s=>[s.plane,s.steps.length]),[['north-interior',6],['town-ground',9]]);
  assert.ok(q.segments.every(s=>s.steps.slice(1).every((p,i)=>Math.abs(p.col-s.steps[i].col)+Math.abs(p.row-s.steps[i].row)===1)));
@@ -1323,4 +1323,18 @@ test('Instruction highlights distinguish manually checked, current and remaining
  assert.equal(h(act(state,'back')).remainingSteps,5);
  assert.equal(h(act(state,'reset')).remainingSteps,13);
  assert.equal(h({progress:{signature:'stale',index:4}}).checkedSteps,0);
+});
+
+test('Dense western approach recovers only corroborated stopped tile and preserves off-lattice evidence',()=>{
+ const q=M.anvilleSouthernWestReview(id,route);
+ assert.deepEqual(q.samples.filter(s=>s.accepted).map(s=>s.time),[68,69.5]);
+ assert.equal(q.unresolved.length,8);
+ assert.deepEqual(q.positions,[{col:-2,row:2,times:[69.5]}]);
+ assert.ok(q.samples.filter(s=>!s.accepted).every(s=>s.col===null&&s.row===null&&s.maxResidual>.1));
+ assert.ok(q.samples.filter(s=>s.accepted).every(s=>s.fits.length===3&&s.maxResidual<=.1));
+ assert.equal(q.routable,false);
+ const p=M.anvilleExteriorPreview(id,route,{start:'exterior-60s:-1,2',end:'exterior-60s:-2,2'});
+ assert.deepEqual(p.steps,[{col:-1,row:3},{col:-2,row:3}]);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:'exterior-60s:-2,2',end:'exterior-60s:-1,2'}).steps.length,0);
+ assert.equal(M.anvilleSouthernWestReview(id,{id:'unova:route-8'}),null);
 });
