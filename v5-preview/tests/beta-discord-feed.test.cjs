@@ -34,8 +34,8 @@ test('reader diagnoses configured phenomena without claiming an active spawn',as
  const r=await reader();
  a.equal(calls.length,2);a.ok(calls[0].includes(channel));
  a.equal(r.reports.length,1);
- a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false,code:'reports-received',attemptedAt:now,received:1,accepted:1});
- a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true,code:'not-configured',attemptedAt:0,received:null,accepted:null});
+ a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false,code:'reports-received',attemptedAt:now,received:1,accepted:1,trusted:1,embeds:1});
+ a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true,code:'not-configured',attemptedAt:0,received:null,accepted:null,trusted:null,embeds:null});
  a.deepEqual(r.status.pheno,{supported:false,configured:true,last:now,stale:false,code:'phenomena-format-pending',attemptedAt:now,received:1,accepted:0,trusted:1,embeds:1});
 });
 
@@ -142,7 +142,7 @@ test('configuration names every invalid or duplicated variable without leaking i
 test('runtime diagnostics emit only changes in code and safe message counts',async()=>{
  let t=now,events=[],response=401;const reader=createReader({token:'secret-test',pairs:[pair]},{now:()=>t,interval:10,onStatus:s=>events.push(s),fetcher:async()=>response===200?new Response(JSON.stringify([message])):new Response('',{status:response})});
  await reader();t+=11;await reader();a.equal(events.length,1);a.equal(events[0].code,'bot-credential-rejected');
- response=200;t+=11;await reader();a.deepEqual(events[1],{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:null});
+ response=200;t+=11;await reader();a.deepEqual(events[1],{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:1,embeds:1});
  response=403;t+=11;await reader();a.equal(events[2].code,'channel-permission-denied');a.equal(events[2].received,null);
  a.ok(!JSON.stringify(events).includes('secret-test'));a.ok(!JSON.stringify(events).includes(webhook));a.ok(!JSON.stringify(events).includes(channel));a.ok(!JSON.stringify(events).includes('Pineco'));
 });
@@ -154,4 +154,45 @@ test('exact webhook URLs recover the numeric identifier and discard secret token
  for(const invalid of ['https://evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com.evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123?x=1','EXAMPLE_SECRET_SUFFIX_123']){
   a.throws(()=>config({...base,DISCORD_SWARM_WEBHOOK_ID:invalid}),e=>e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes('EXAMPLE_SECRET_SUFFIX_123'));
  }
+});
+
+test('multiple trusted embeds allow exactly one recognized report; colon-terminated fields work',()=>{
+ const e={title:'Pineco Swarm',fields:[{name:'**Region:**',value:'Johto'},{name:'Location:',value:'Route 36'}]};
+ a.equal(parse({...message,embeds:[{title:'Map illustration'},e]},pair,now).area,'Route 36');
+ a.equal(parse({...message,embeds:[e,e]},pair,now),null);
+ a.equal(parse({...message,webhook_id:'123456789012345681',embeds:[e]},pair,now),null);
+});
+test('redacted diagnostics separate mismatched webhook and unrecognized trusted payload',async()=>{
+ const reader=createReader({token:'synthetic',pairs:[pair]},{now:()=>now,fetcher:async()=>new Response(JSON.stringify([{...message,webhook_id:'123456789012345681'},{...message,embeds:[{title:'Unrecognized report'}]}]))});
+ const r=await reader();a.equal(r.status.swarm.received,2);a.equal(r.status.swarm.trusted,1);a.equal(r.status.swarm.embeds,1);a.equal(r.status.swarm.accepted,0);
+});
+
+test('decorated or colon-terminated trusted field labels work consistently',()=>{
+ const rotation={...message,embeds:[{title:'Pokemon Rotations',fields:[{name:' **JOHTO SAFARI:** ',value:'*Undiscovered*'},{name:'**Legendary Roamers:**',value:'Raikou'}]}]};
+ const result=parse(rotation,{...pair,kind:'rotation'},now);
+ a.deepEqual(result.sections,[{name:'Johto Safari',value:'Undiscovered',undiscovered:true},{name:'Legendary Roamers',value:'Raikou',undiscovered:false}]);
+ const alpha={...message,embeds:[{title:'Alpha Ariados',fields:[{name:'**Region:**',value:'Johto'},{name:'Location:',value:'Ilex Forest'},{name:'**Moveset:**',value:'- Megahorn\\n- Cross Poison'.replace(/\\n/g,'\n')}]}]};
+ a.deepEqual(parse(alpha,{...pair,kind:'alpha'},now).moves,['Megahorn','Cross Poison']);
+ a.equal(parse({...rotation,webhook_id:'123456789012345681'},{...pair,kind:'rotation'},now),null);
+});
+
+test('feed repaint detects diagnostic and corrected-report changes even when message IDs are unchanged',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const ctx={Date:{now:()=>now},kinds:[['alpha','Alphas']],snapshot:{enabled:true,reports:[],status:{alpha:{code:'not-fetched'}}},error:'',fresh:()=>true};
+ const signature=vm.runInNewContext(src.slice(src.indexOf('function paintSignature('),src.indexOf('function queueRefresh('))+'\npaintSignature',ctx);
+ const first=signature();ctx.snapshot.status.alpha={code:'no-matching-reports',received:20,trusted:0};a.notEqual(signature(),first);
+ const second=signature();ctx.error='Discord feed unavailable';a.notEqual(signature(),second);
+ ctx.snapshot.reports=[{id:message.id,kind:'alpha',area:'Route 36',expiresAt:now+1000}];
+ const third=signature();ctx.snapshot.reports[0].area='Route 37';a.notEqual(signature(),third);
+});
+
+test('feed UI reports server configuration failure and actionable webhook mismatch instead of empty encounter claims',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const helper=vm.runInNewContext(src.slice(src.indexOf('const diagnosticLabels='),src.indexOf('function fresh('))+'\ndiagnosticStatus',{timeText:String});
+ a.match(helper({enabled:false,code:'configuration-invalid'},'alpha','',now,true),/configuration invalid/);
+ a.match(helper({enabled:true,status:{alpha:{code:'no-matching-reports',received:20,trusted:0,embeds:0}}},'alpha','',now,true),/Check the publisher webhook ID/);
+ a.match(helper({enabled:true,status:{alpha:{code:'no-matching-reports',received:20,trusted:3,embeds:3}}},'alpha','',now,true),/Review notification format/);
+ a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now-300000,stale:true}}},'alpha','',now,true),/Stale/);
+ a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now}}},'alpha','failed',now,true),/unavailable/);
+ a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now}}},'alpha','',now,false),/paused/);
 });
