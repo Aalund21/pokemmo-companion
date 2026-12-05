@@ -473,3 +473,27 @@ test('Exterior north-house alignment preserves sampled positions and independent
  assert.match(M.render(id,{selected:'north-grass'},null,route),/data-anville-exterior-lattice/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-exterior-lattice/);
 });
+
+test('Southern exterior grid retains local standing samples without filling intervening steps',()=>{
+ const q=M.anvilleSouthernLattice(id,route);
+ assert.equal(q.samples.length,8);assert.equal(q.positions.length,7);
+ assert.ok(q.maxFitResidual<1.3);assert.equal(q.adjacent.length,3);
+ assert.ok(q.adjacent.every(e=>Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1&&!e.routable));
+ assert.deepEqual(q.arrival,{time:59,col:0,row:-1,positionVerified:false});
+ assert.deepEqual(q.excluded.map(s=>s.time),[72,76]);
+ assert.equal(q.globalOrigin,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleSouthernLattice(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-southern-lattice/);
+});
+test('Exterior overlap disagreement blocks a stitched map and doorway endpoint',()=>{
+ const q=M.anvilleExteriorStitchReview(id,route);
+ assert.equal(q.sharedOverlap,96);assert.equal(q.variants.length,3);
+ assert.deepEqual(q.variants.map(s=>s.via),[100,112,132]);
+ assert.ok(q.originSpread>3.5&&q.arrivalSpread>3.5);
+ assert.deepEqual(q.proposedArrival,[-3,5]);assert.equal(q.accepted,false);
+ assert.equal(q.directArrival.accepted,false);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleExteriorLattice(id,route).doorway.arrivalTile,null);
+ assert.equal(M.anvilleExteriorStitchReview(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/Exterior overlap review — not merged/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-lattice/);
+});
