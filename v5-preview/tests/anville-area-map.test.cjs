@@ -930,3 +930,34 @@ test('Route library destination click wiring persists only the selected area and
  click('clear');assert.deepEqual(u.builtInMapByAreaV5[id],{selected:'interior-se',destination:null});
  assert.equal(saves,5);assert.equal(renders,5);
 });
+
+test('Reviewed crossing records distinguish success, blocked attempts and uncertainty without certifying alignment',()=>{
+ const step=(direction,i,outcome,col,row)=>({direction,start:i*2,end:i*2+1,outcome,beforeStop:true,afterStop:true,observed:col===null?null:{col,row}});
+ const east=[step('E',0,'moved',1,0),step('E',1,'moved',2,0),step('E',2,'moved',3,0)];
+ const base={id:'synthetic-crossing',source:'Synthetic test only',target:'final-east-gap',reviewed:true,origin:'north-house-exterior-followup',plane:'town-ground',anchorMatched:true};
+ const check=(attempts,overrides={})=>M.anvilleReviewCrossing(id,route,{...base,attempts,...overrides});
+ const forward=check([...east,step('N',3,'moved',3,-1)]);
+ assert.equal(forward.observedCrossing,true);assert.equal(forward.reverseObserved,false);
+ assert.equal(forward.edges.length,4);assert.equal(forward.sharedOrigin,null);
+ assert.deepEqual(forward.crossGridEdges,[]);assert.equal(forward.routable,false);assert.equal(forward.tileVerified,false);
+ const both=check([...east,step('N',3,'moved',3,-1),step('S',4,'moved',3,0)]);
+ assert.equal(both.edges.length,5);assert.equal(both.reverseObserved,true);
+ const blocked=check([...east,step('N',3,'blocked',3,0)]);
+ assert.equal(blocked.observedCrossing,false);assert.equal(blocked.edges.length,3);
+ assert.equal(blocked.blocked.length,1);assert.equal(blocked.blocked[0].permanent,false);
+ assert.deepEqual(blocked.blocked[0].target,{col:3,row:-1});
+ const uncertain=check([...east,step('N',3,'uncertain',null,null)]);
+ assert.equal(uncertain.status,'Crossing unresolved');assert.equal(uncertain.edges.length,3);assert.equal(uncertain.blocked.length,0);
+ const reverseBlocked=check([...east,step('N',3,'moved',3,-1),step('S',4,'blocked',3,-1)]);
+ assert.equal(reverseBlocked.observedCrossing,true);assert.equal(reverseBlocked.reverseObserved,false);
+ assert.equal(reverseBlocked.edges.length,4);assert.equal(reverseBlocked.blocked.length,1);
+ assert.throws(()=>check([...east,step('N',3,'blocked',3,0),step('S',4,'moved',3,1)]));
+ assert.throws(()=>check([...east,step('N',3,'moved',4,0)]));
+ assert.throws(()=>check([...east,step('N',3,'moved',3,-1)],{anchorMatched:false}));
+ assert.throws(()=>check([...east,step('N',3,'moved',3,-1)],{reviewed:false}));
+ assert.throws(()=>check([...east,step('N',3,'moved',3,-1)],{plane:'bridge-upper'}));
+ assert.throws(()=>check([...east,{...step('N',3,'moved',3,-1),start:3}]));
+ assert.throws(()=>check([...east,{...step('N',3,'moved',3,-1),afterStop:false}]));
+ assert.throws(()=>check([east[0],step('E',1,'blocked',1,0),east[2],step('N',3,'moved',3,-1)]));
+ assert.equal(M.anvilleExteriorGapReview(id,route).bridgeCandidates.length,1);
+});
