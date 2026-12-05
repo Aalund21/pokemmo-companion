@@ -1,11 +1,11 @@
 (function(){
 'use strict';
 const A=V5PrivateReview,$=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
-let data=null,current=null,img=null,drawId=0,saved=null,busy=false,storageReady=false,activeBlob=null;
+let data=null,current=null,img=null,drawId=0,saved=null,busy=false,storageReady=false,activeBlob=null,surfaceEvidence=null;
 const S=V5PrivateReviewStorage;let profile;
 try{profile=S.scope(location.hash)}catch(e){$('status').textContent=e.message;$('file').disabled=true;return}
 $('scope').textContent=profile.label;
-function controls(){ $('file').disabled=busy;$('export').disabled=busy||!activeBlob;$('clear').disabled=busy||!saved; }
+function controls(){ $('file').disabled=busy;$('evidence-file').disabled=busy||!data;$('evidence-clear').disabled=busy||!surfaceEvidence;$('export').disabled=busy||!activeBlob;$('clear').disabled=busy||!saved; }
 const option=(parent,value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;parent.append(o)};
 const text=(id,s)=>{$(id).textContent=s};
 function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 75% 58%)'}
@@ -17,6 +17,13 @@ function draw(){
   ctx.globalAlpha=.37;for(let i=0;i<g.labels.length;i++){const l=g.labels[i];if(l==='unknown')continue;ctx.fillStyle=color(l);ctx.fillRect(g.x+(i%g.cols)*g.size,g.y+Math.floor(i/g.cols)*g.size,g.size,g.size)}ctx.globalAlpha=1;
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=0.5;ctx.beginPath();for(let i=0;i<=g.cols;i++){let x=g.x+i*g.size;ctx.moveTo(x,g.y);ctx.lineTo(x,g.y+g.rows*g.size)}for(let i=0;i<=g.rows;i++){let y=g.y+i*g.size;ctx.moveTo(g.x,y);ctx.lineTo(g.x+g.cols*g.size,y)}ctx.stroke();
   for(const l of [...new Set(g.labels)].sort()){const el=document.createElement('span');el.textContent=l;el.style.borderColor=color(l);$('legend').append(el)}
+ }
+ const surface=surfaceEvidence?.byPanel.get(p.id);
+ if(surface&&$('surface-evidence').checked){
+  const labels=new Set();
+  for(const s of surface.surfaces){labels.add(s.appearance);ctx.beginPath();s.polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color(s.appearance);ctx.globalAlpha=.16;ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle=color(s.appearance);ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1}
+  if(surface.visual){ctx.globalAlpha=.24;for(const [x,y,l] of surface.visual.cells){if(l==='unknown')continue;labels.add(l);ctx.fillStyle=color(l);ctx.fillRect(x,y,Math.min(surface.visual.size,p.width-x),Math.min(surface.visual.size,p.height-y))}ctx.globalAlpha=1}
+  for(const label of labels){const el=document.createElement('span');el.textContent='Appearance: '+label;el.style.borderColor=color(label);$('legend').append(el)}
  }
  if($('sections').checked){ctx.strokeStyle='#5bdbf5';ctx.lineWidth=2;ctx.setLineDash([4,3]);for(const b of p.sections)ctx.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.setLineDash([])}
  if($('marks').checked){ctx.font='9px sans-serif';p.landmarks.forEach((l,i)=>{ctx.strokeStyle='#fef08a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(l.x,l.y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#111827';ctx.fillRect(l.x+5,l.y-10,18,10);ctx.fillStyle='#fff';ctx.fillText(String(i+1),l.x+6,l.y-2)})}
@@ -32,12 +39,12 @@ async function verify(blob){
  return A.validate(JSON.parse(await blob.text()),async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join(''));
 }
 function show(next,blob,message){
- ++drawId;current=null;img=null;data=next;activeBlob=blob;
+ ++drawId;current=null;img=null;data=next;activeBlob=blob;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');
  $('region').replaceChildren();for(const r of [...new Set(data.panels.map(p=>p.region))])option($('region'),r,r);
  $('review').hidden=false;text('status',message+' · '+data.panels.length+' source panels checked · '+data.cells+' grid candidate cells · '+data.marks+' landmarks · navigation disabled');filter();
 }
 function empty(message){
- ++drawId;data=null;current=null;img=null;activeBlob=null;$('review').hidden=true;text('status',message);
+ ++drawId;data=null;current=null;img=null;activeBlob=null;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');$('review').hidden=true;text('status',message);
 }
 async function restore(){
  busy=true;controls();text('status','Checking for a saved local review…');
@@ -73,7 +80,14 @@ $('clear').onclick=async()=>{
  catch(e){text('status','Local copy not removed: '+e.message)}
  finally{busy=false;controls()}
 };
+$('evidence-file').addEventListener('change',async()=>{
+ const f=$('evidence-file').files[0];if(!f||busy||!data)return;busy=true;controls();
+ try{if(f.size>A.EVIDENCE_LIMIT)throw Error('Choose a surface review JSON up to 2 MiB');const checked=A.evidence(JSON.parse(await f.text()),data);surfaceEvidence=checked;text('evidence-status',checked.byPanel.size+' exact source panels · '+checked.regions+' surface outlines · '+checked.blocks+' visual blocks · session only; no navigation enabled');draw()}
+ catch(e){text('evidence-status','Surface review rejected: '+e.message+(surfaceEvidence?' · Previous overlay retained.':''))}
+ finally{busy=false;$('evidence-file').value='';controls()}
+});
+$('evidence-clear').onclick=()=>{if(busy)return;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');controls();draw()};
 restore();
-$('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections'])$(id).onchange=draw;
+$('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections','surface-evidence'])$(id).onchange=draw;
 canvas.addEventListener('click',e=>{if(!current)return;const b=canvas.getBoundingClientRect(),x=Math.min(current.width-1,Math.max(0,Math.floor((e.clientX-b.left)*current.width/b.width))),y=Math.min(current.height-1,Math.max(0,Math.floor((e.clientY-b.top)*current.height/b.height))),g=A.pixel(current,x,y),near=current.landmarks.filter(l=>Math.hypot(l.x-x,l.y-y)<=8);text('inspect','Image ('+x+', '+y+') · '+(g?'Candidate cell '+(g.col+1)+', '+(g.row+1)+': '+g.label:'No candidate grid cell')+(near.length?' · Nearby: '+near.map(l=>l.kind).join(', '):'')+' · Not verified for navigation')});
 })();

@@ -31,5 +31,35 @@ async function validate(data,digest){
  }
  return {panels,cells,marks,navigationVerified:false};
 }
-const api={LIMIT,identity,grid,pixel,validate};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+// Optional, private source-space evidence overlay. This never writes to an atlas,
+// supplies terrain to the path solver, or changes the independently checked base file.
+const EVIDENCE_LIMIT=2*1024*1024;
+function evidence(raw,base){
+ if(raw?.schema!=='private-unova-map-evidence-v1'||!Array.isArray(raw.panels)||!int(raw.panels.length,1,100)||!Array.isArray(base?.panels))fail('Unsupported private map evidence');
+ const known=new Map(base.panels.map(p=>[identity(p),p])),out=new Map();let regions=0,blocks=0,landmarks=0;
+ for(const p of raw.panels){
+  const s=p?.source,k=s&&identity(s),b=known.get(k);
+  if(!b||out.has(k)||p.tile_verified!==false||p.passages_verified!==false)fail('Evidence needs a distinct exact checksum-matched source panel');
+  const point=v=>Array.isArray(v)&&v.length===2&&int(v[0],0,b.width-1)&&int(v[1],0,b.height-1);
+  if(!Array.isArray(p.surfaces)||p.surfaces.length>500||!Array.isArray(p.landmarks)||p.landmarks.length>10000)fail('Invalid surface or landmark review');
+  const surfaces=p.surfaces.map(x=>{
+   if(!x||!str(x.appearance,160)||x.collision!=='unknown'||x.elevation!=='unverified'||!Array.isArray(x.polygon)||!int(x.polygon.length,3,500)||!x.polygon.every(point)||new Set(x.polygon.map(v=>v.join(','))).size<3)fail('Invalid unverified surface polygon');
+   return {appearance:x.appearance,polygon:x.polygon.map(v=>v.slice())};
+  });
+  const ids=new Set(),marks=p.landmarks.map(x=>{
+   if(!x||!str(x.id,120)||ids.has(x.id)||!str(x.appearance,160)||!point(x.pixel)||x.identity_verified!==false||x.destination!==null)fail('Invalid unverified landmark');
+   ids.add(x.id);return {id:x.id,appearance:x.appearance,pixel:x.pixel.slice()};
+  });
+  let visual=null;
+  if(p.visual_blocks!==undefined){
+   const v=p.visual_blocks;if(!v||!int(v.block_px,1,128)||!Array.isArray(v.cells)||v.cells.length>100000)fail('Invalid source-space review blocks');
+   const seen=new Set(),cells=v.cells.map(x=>{if(!Array.isArray(x)||x.length!==3||!point(x.slice(0,2))||x[0]%v.block_px||x[1]%v.block_px||!str(x[2],160)||seen.has(x.slice(0,2).join(',')))fail('Invalid or duplicate source-space review block');seen.add(x.slice(0,2).join(','));return x.slice()});
+   visual={size:v.block_px,cells};blocks+=cells.length;
+  }
+  regions+=surfaces.length;landmarks+=marks.length;if(regions>10000||blocks>200000||landmarks>50000)fail('Private evidence capacity exceeded');
+  out.set(k,{surfaces,marks,visual});
+ }
+ return {byPanel:out,regions,blocks,landmarks,navigationVerified:false};
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);
