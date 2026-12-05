@@ -466,6 +466,30 @@ function anvilleStationSlabs(areaId,route){
  const [first,second]=measured;
  return {frameWidth:1000,frameHeight:460,cols:2,rows:2,coordinateSpace:'local visible paving-slab units',frames:measured,maxHeldOutError:Math.max(...measured.map(f=>f.maxError)),relativeDelta:second.slabPosition.map((x,i)=>x-first.slabPosition[i]),assumption:'Patch correspondence inferred from stair and sign landmarks; whole paving slabs may not equal movement tiles',tileVerified:false,routable:false,gridOrigin:null};
 }
+// Fit an independently counted, stopped movement sequence in a common
+// rectified ground plane. The input must be measured after camera registration;
+// no inference of the number of steps, floor identity or collision.
+function anvilleCalibrateStops(areaId,input){
+ if(areaId!==anvilleId||!input||input.confirmed!==true||!['interior-se','station-lower'].includes(input.plane)||typeof input.source!=='string'||!input.source.trim()||input.source.length>160||!Array.isArray(input.stops)||input.stops.length<9||input.stops.length>41)throw Error('Need a reviewed single-plane stopped-step recording');
+ const stops=input.stops,dirs={E:[1,0],W:[-1,0],S:[0,1],N:[0,-1]},counts={E:0,W:0,S:0,N:0};
+ let col=0,row=0;
+ const points=stops.map((s,i)=>{
+  if(!s||!Number.isFinite(s.time)||s.time<0||(i&&s.time<=stops[i-1].time)||!Array.isArray(s.point)||s.point.length!==2||!s.point.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6)||(!i?s.dir!==null:!Object.hasOwn(dirs,s.dir)))throw Error('Invalid stopped foot sample');
+  if(i){const d=dirs[s.dir];counts[s.dir]++;col+=d[0];row+=d[1]}
+  return {time:s.time,col,row,x:s.point[0],y:s.point[1]};
+ });
+ if(Object.values(counts).some(n=>n<2)||col!==0||row!==0)throw Error('Record at least two counted steps in each direction and return to the starting tile');
+ // Independent per-direction samples must agree; the origin is the first
+ // stopped position. Only axis-aligned rectified measurements are accepted.
+ const sx=[],sy=[];
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=dirs[stops[i].dir];if(d[0])sx.push((b.x-a.x)*d[0]);else sy.push((b.y-a.y)*d[1]);}
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,pitchX=mean(sx),pitchY=mean(sy);
+ if(!(pitchX>0&&pitchY>0))throw Error('Movement orientation or measured spacing invalid');
+ const origin=[points[0].x,points[0].y];
+ const errors=points.map(p=>Math.hypot((p.x-origin[0])/pitchX-p.col,(p.y-origin[1])/pitchY-p.row));
+ const maxResidual=Math.max(...errors),stepResidual=Math.max(...sx.map(x=>Math.abs(x/pitchX-1)),...sy.map(y=>Math.abs(y/pitchY-1)));
+ return {plane:input.plane,source:input.source,pitchX,pitchY,origin,counts,points,maxResidual,stepResidual,accepted:maxResidual<=.15&&stepResidual<=.15,tileVerified:false,routable:false,notice:'Local scale review only; origin is a surveyed standing position. No area extent, collision, doorway or cross-plane alignment certified.'};
+}
 function anvilleStationSlabPanel(route,landmarks){
  const q=anvilleStationSlabs(anvilleId,route);if(!q)return '';
  const pos=q.frames.map(f=>({x:20+f.slabPosition[0]*80,y:20+f.slabPosition[1]*80,time:f.time}));
@@ -668,5 +692,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthExitTrace,anvilleStationSlabs,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
