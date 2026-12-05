@@ -21,6 +21,10 @@ async function workflow(page,origin){
  assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
  assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['elite','raids','gyms','trainers','legend']);
  assert.match(await page.locator('[data-activity-group="raids"]').innerText(),/Live raid rotation is not connected/);
+ assert.equal(await page.locator('[data-activity-region^="elite:"]').count(),5);
+ assert.equal(await page.locator('[data-activity-region^="gyms:"]').count(),5);
+ await page.locator('[data-activity-region="elite:Unova"] summary').click();
+ assert.match(await page.locator('[data-activity-region="elite:Unova"]').innerText(),/Unova Elite Four/);
  await page.evaluate(()=>{V().drafts.eventHubV5={victories:[],raids:[],reports:[]};const now=Date.now();V().drafts.eventHubV5.reports=V5Events.addReport([],{kind:'Alpha',region:'Unova',label:'Synthetic Alpha',area:'Route 6',observedAt:now-60000,spawnAt:now-120000,durationMinutes:10,confirmed:true},now);rerender()});
  assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);
  assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
@@ -67,6 +71,13 @@ async function workflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),1);
  await sendDialog.getByRole('button',{name:'Cancel',exact:true}).click();
  await page.evaluate(()=>{V().drafts.contextFeedbackV5=[];save()});
+ // Market quote groups do not mix variant notes or claim live GTL data.
+ await page.evaluate(()=>{V().prices=[{id:'synthetic-1',name:'Test Berry',price:100,note:'Stack',at:Date.now()-20000},{id:'synthetic-2',name:'Test Berry',price:120,note:'Stack',at:Date.now()-10000},{id:'synthetic-3',name:'Test Berry',price:90,note:'Single',at:Date.now()-15000}];go('World','Market')});
+ assert.equal(await page.locator('[data-market-quote]').count(),2);
+ assert.match(await page.locator('[data-market-quote]').first().innerText(),/2 manual observations/);
+ await page.locator('[data-market-summary] [name="q"]').fill('Single');await page.locator('[data-market-summary] button').click();
+ assert.equal(await page.locator('[data-market-quote]').count(),1);
+ await page.evaluate(()=>{V().prices=[];delete V().ui.marketSummaryV5;save()});
  // EV quick reference must remain useful without any player imports.
  await page.evaluate(()=>go('Workshop','EV locations'));
  const evq=page.locator('[data-ev-quick-reference]');

@@ -38,7 +38,7 @@ function openSend(row){
  form.addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();if(sending||state.current!==sourceOwner||!form.elements.approve.checked)return;sending=true;for(const button of form.querySelectorAll('button'))button.disabled=true;
  try{const response=await fetch('/api/problem-reports',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(envelope),signal:AbortSignal.timeout(25000)});const result=await response.json();if(!response.ok||!receiptValid(result))throw Error(response.status===503?'Development submission is not configured. Export the report locally.':response.status===429?'Submission limit reached. Local report retained.':response.status===409?'Check the development queue before retrying this report.':'Submission failed or uncertain. Check GitHub before retrying; local report retained.');
  if(state.current===sourceOwner){receipts()[row.id]={number:result.number,url:result.url};save();sendMessage='Report submitted: issue #'+result.number;close();rerender()}else{sendMessage='Report submitted: issue #'+result.number+'. Check the original character.';close()}
- }catch(err){form.querySelector('[data-send-error]').textContent=err.message||'Submission unavailable. Local report retained.'}
+ }catch(err){const message=String(err?.message||'');form.querySelector('[data-send-error]').textContent=/^(Development submission|Submission limit|Check the development queue|Submission failed or uncertain)/.test(message)?message:'Submission unavailable. Local report retained. Check connection or export the report.'}
  finally{sending=false;for(const button of form.querySelectorAll('button'))button.disabled=false}
  });
 }
