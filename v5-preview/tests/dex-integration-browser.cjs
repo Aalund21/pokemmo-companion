@@ -53,6 +53,12 @@ async function workflow(page,origin){
  assert.match(await guide.innerText(),/Both parents are consumed/);
  assert.match(await guide.innerText(),/Power Weight/);
  assert.match(await guide.innerText(),/Power Bracer/);
+ assert.equal(await guide.locator('.breed-sex-female').count()>0,true);
+ assert.equal(await guide.locator('.breed-sex-male').count()>0,true);
+ assert.equal(await guide.locator('.breed-sex-female').first().textContent(),'♀');
+ assert.equal(await guide.locator('.breed-sex-male').first().textContent(),'♂');
+ assert.match(await guide.innerText(),/Female/);
+ assert.match(await guide.innerText(),/Male/);
  await guide.getByRole('button',{name:'Next',exact:true}).click();
  assert.match(await guide.innerText(),/Step 2 \/ 3/);
  await guide.getByRole('button',{name:'Next',exact:true}).click();
