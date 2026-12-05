@@ -388,6 +388,62 @@ function anvilleNorthRepeatPanel(){
  const q=anvilleNorthRepeatReview(anvilleId,'interior-n');
  return '<section data-anville-north-repeat><h4>Independent movement and doorway review</h4><p>'+q.corroborated+' of '+q.samples.length+' later samples corroborate candidate positions under the review thresholds. Weak registrations and intermediate movement are excluded. All coordinates are conditional.</p><details><summary>Later movement samples</summary><ol>'+q.samples.map(s=>'<li>'+s.time+'s · '+s.projected.map(x=>x.toFixed(2)).join(', ')+' · '+escape(s.status)+' · '+s.held+'/'+s.total+' held-out matches</li>').join('')+'</ol></details><h4>Doorway approach and exit</h4><ol>'+q.exit.map(s=>'<li>'+s.time+'s · '+escape(s.stage)+(s.projected?' · candidate '+s.projected.map(x=>x.toFixed(2)).join(', '):'')+'</li>').join('')+'</ol><p>Five stationary patches at 55s and 57.2s match the reference at zero integer-pixel shift. The 57.2s position is in motion, not a standing tile. The exterior arrival is observed, but the trigger boundary and exterior tile are not calibrated.</p><small>Historical review only; no transition or tile is certified for routing.</small></section>';
 }
+// Review-only topology: use actual adjacent stopped observations, not
+// adjacency of visible floor. The weak upper-left fit is never bridged.
+function anvilleNorthTileReview(areaId,room){
+ const q=anvilleNorthLattice(areaId,room),repeat=anvilleNorthRepeatReview(areaId,room);if(!q||!repeat)return null;
+ const key=p=>p.col+','+p.row,vertices=new Map(),edges=new Map();
+ const add=(p,source,time)=>{const k=key(p);if(!vertices.has(k))vertices.set(k,{col:p.col,row:p.row,observations:[]});const v=vertices.get(k);if(!v.observations.some(x=>x.source===source&&x.time===time))v.observations.push({source,time});return v};
+ const first=q.samples.filter(s=>s.inlier),later=repeat.samples.filter(s=>s.status==='candidate corroboration');
+ for(const s of first)add(s,'first-loop',s.time);
+ for(const s of later)add(s,'repeat-loop',s.time);
+ const beforeMat=repeat.exit.find(s=>s.time===55),onMat=repeat.exit.find(s=>s.time===56);
+ const approach=[{col:0,row:0,time:54},{col:0,row:Math.round(beforeMat.projected[1]),time:55},{col:0,row:Math.round(onMat.projected[1]),time:56}];
+ for(const s of approach)add(s,'door-approach',s.time);
+ // Only pairs separately reviewed as one movement. Do not join across
+ // missing samples, the outlier or a scene change.
+ const groups=[
+  {source:'first-loop',samples:first,segments:[[2,4],[4,6],[6,10],[10,12],[12,14],[20,22],[22,24],[24,26],[26,28],[28,30]]},
+  {source:'repeat-loop',samples:later,segments:[[32,34],[34,36],[36,38],[38,40],[48,50],[50,52],[52,54]]},
+  {source:'door-approach',samples:approach,segments:[[54,55],[55,56]]}
+ ];
+ for(const g of groups)for(const [start,end] of g.segments){
+  const from=g.samples.find(x=>x.time===start),to=g.samples.find(x=>x.time===end);
+  if(!from||!to||Math.abs(from.col-to.col)+Math.abs(from.row-to.row)!==1)throw Error('Invalid northern house review edge');
+  const k=JSON.stringify([key(from),key(to)]),edge=edges.get(k)||{from:{col:from.col,row:from.row},to:{col:to.col,row:to.row},observations:[]};
+  edge.observations.push({source:g.source,start,end});edges.set(k,edge);
+ }
+ const inside=(p,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,ay]=poly[i],[bx,by]=poly[j];if((ay>p[1])!==(by>p[1])&&p[0]<(bx-ax)*(p[1]-ay)/(by-ay)+ax)hit=!hit}return hit};
+ const floor=q.features.find(f=>f.kind==='floor'),mat=q.features.find(f=>f.kind==='door');
+ const cells=q.cells.map(c=>{
+  const p=[c.col,c.row],v=vertices.get(key(c)),furniture=q.features.filter(f=>f.kind==='furniture'&&inside(p,f.points)).map(f=>f.id);
+  const appearance=inside(p,mat.points)?'doorway appearance':inside(p,floor.points)?'floor appearance':'outside traced floor or occluded';
+  const status=v?'candidate standing position':c.status==='registration-outlier'?'registration outlier':furniture.length?'furniture appearance':appearance;
+  return {...c,status,appearance,furniture,observations:v?.observations||[],terrain:'unknown',routable:false};
+ });
+ return {cells,vertices:[...vertices.values()],edges:[...edges.values()],floorBoundary:floor.points.map(p=>p.slice()),matBoundary:mat.points.map(p=>p.slice()),dimensionHypothesis:{columns:9,rows:[7,8],reason:'Projected approximate side edges span about nine tile widths; the back edge is partially obscured and outside measured movement.',verified:false},triggerTile:null,tileVerified:false,routable:false};
+}
+function anvilleNorthCandidatePath(areaId,room,start,end){
+ const q=anvilleNorthTileReview(areaId,room),key=p=>p?.col+','+p?.row;
+ const valid=p=>Number.isInteger(p?.col)&&Number.isInteger(p?.row);
+ if(!q||!valid(start)||!valid(end))return {status:'Unobserved endpoint',steps:[],previewOnly:true};
+ const by=new Map(q.vertices.map(v=>[key(v),v])),s=key(start),t=key(end);
+ if(!by.has(s)||!by.has(t))return {status:'Unobserved endpoint',steps:[],previewOnly:true};
+ const adj=new Map(),prev=new Map([[s,null]]),queue=[s];
+ for(const e of q.edges){const k=key(e.from);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(e)}
+ for(let i=0;i<queue.length;i++){
+  const v=queue[i];if(v===t){const steps=[],evidence=[];for(let k=v;k!==null;){const p=by.get(k);steps.push({col:p.col,row:p.row});const e=prev.get(k);if(e)evidence.push(e.observations.map(o=>({...o})));k=e?key(e.from):null}return {status:'Recorded candidate movement preview',steps:steps.reverse(),evidence:evidence.reverse(),previewOnly:true}}
+  for(const e of adj.get(v)||[]){const k=key(e.to);if(!prev.has(k)){prev.set(k,e);queue.push(k)}}
+ }
+ return {status:'No recorded candidate path',steps:[],previewOnly:true};
+}
+function anvilleNorthTileReviewPanel(){
+ const q=anvilleNorthTileReview(anvilleId,'interior-n'),p=anvilleNorthCandidatePath(anvilleId,'interior-n',{col:0,row:-3},{col:0,row:2}),scale=24,xy=v=>[(v.col+5.5)*scale+8,(v.row+6.5)*scale+8],colors={'candidate standing position':'#397d9c','registration outlier':'#b58440','furniture appearance':'#63717c','floor appearance':'#a28f6f','doorway appearance':'#cbb99b','outside traced floor or occluded':'#26343d'};
+ const cells=q.cells.map(v=>{const [x,y]=xy({col:v.col-.5,row:v.row-.5});return '<rect data-anville-tile-review="'+escape(v.status)+'" x="'+x+'" y="'+y+'" width="'+scale+'" height="'+scale+'" fill="'+colors[v.status]+'" stroke="#75838a" stroke-width=".6"><title>'+escape(v.col+', '+v.row+' · '+v.status)+'</title></rect>'}).join('');
+ const lines=q.edges.map(e=>{const [x,y]=xy(e.from),[u,v]=xy(e.to);return '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#92c5dd" stroke-width="1.5" stroke-dasharray="3 2"/>'}).join('');
+ const path=p.steps.map(s=>xy(s).join(',')).join(' ');
+ return '<section data-anville-north-tile-review><h4>Northern house — evidence-only tile review</h4><p>'+q.vertices.length+' distinct candidate standing positions; '+q.edges.length+' recorded directed edges. Approximate floor width suggests nine columns; seven or eight rows are possible, not established. All unvisited cells and furniture collisions remain unknown.</p><svg role="img" aria-label="Candidate floor cells and recorded movement connections; not verified navigation" viewBox="0 0 280 232" style="display:block;width:100%;max-width:400px;background:#26343d;margin:auto">'+cells+lines+'<polyline points="'+path+'" fill="none" stroke="#fff" stroke-width="2.5"/></svg><p>Blue: recorded candidate standing position. Grey: furniture appearance, not blocked terrain. Amber: unreliable sample. White line: recorded candidate approach from the northern side to the doorway mat ('+Math.max(0,p.steps.length-1)+' movements), not the exit transition. No reverse edges inferred.</p><small>Review-only map. Exact floor extents, collision and transition trigger are not certified; production routing remains disabled.</small></section>';
+}
 function anvilleNorthLatticePanel(landmarks){
  const q=anvilleNorthLattice(anvilleId,'interior-n'),scale=28,xy=p=>[(p[0]+5.5)*scale+8,(p[1]+6.5)*scale+8],points=p=>p.map(v=>xy(v).join(',')).join(' ');
  const colors={floor:'#b2a17d',surface:'#938e7f',furniture:'#6c7987',door:'#d6c5a3'};
@@ -447,7 +503,7 @@ function anvilleInteriorPanel(active,landmarks){
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthLatticePanel(landmarks)+anvilleNorthRepeatPanel():'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthLatticePanel(landmarks)+anvilleNorthRepeatPanel()+anvilleNorthTileReviewPanel():'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -880,5 +936,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCandidatePath,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
