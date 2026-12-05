@@ -551,3 +551,17 @@ test('Stair review preserves independently recorded ascent and descent without j
  assert.match(M.render(id,{selected:'rail-yard'},null,route),/data-anville-stair-review/);
  assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-stair-review/);
 });
+
+test('Southwestern house registers three views and keeps moving NPCs separate from collision',()=>{
+ const q=M.anvilleSouthwestReview(id,'interior-sw');
+ assert.deepEqual(q.samples.map(f=>f.time),[128,132,138]);
+ assert.equal(q.features.length,9);assert.equal(q.heldOutCount,4);
+ assert.ok(q.maxMatDiscrepancy<.012);
+ assert.ok(q.samples.every(s=>s.npcPositions.length===2&&!s.positionVerified));
+ assert.ok(q.features.every(f=>f.collision==='unknown'&&!f.positionVerified));
+ assert.equal(q.roomDimensions,null);assert.equal(q.doorway.exteriorTile,null);
+ assert.equal(q.doorway.interiorTrigger,null);assert.equal(q.routable,false);
+ assert.equal(M.anvilleSouthwestReview(id,'interior-se'),null);
+ assert.match(M.render(id,{selected:'interior-sw'},null,route),/data-anville-southwest-review/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southwest-review/);
+});
