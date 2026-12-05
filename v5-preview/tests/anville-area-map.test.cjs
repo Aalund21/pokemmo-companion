@@ -853,3 +853,31 @@ test('Final exterior gap records repeat endpoint evidence without inventing a cr
  assert.equal(M.anvilleFinalExteriorGapReview(id,{id:'unova:route-8'}),null);
  assert.equal(M.anvilleExteriorGapReview(id,route).bridgeCandidates.length,1);
 });
+
+test('Player destination previews use the selected section and preserve historical access uncertainty',()=>{
+ const q=M.anvilleDestinationPreviews(id,route,'interior-n');
+ assert.equal(q.length,5);
+ assert.deepEqual(q.map(d=>d.id),['rare-candy','weekend-trades','train-operations','turntable','return-train']);
+ assert.deepEqual(q[0].steps.map(s=>s.id),['north','town','se']);
+ assert.equal(q[0].nextView,'town');assert.equal(q[0].destinationView,'interior-se');assert.equal(q[0].transitionCount,2);
+ assert.equal(q[2].transitionCount,0);assert.equal(q[2].nextView,null);
+ assert.deepEqual(q[4].steps.map(s=>s.id),['north','town','bridge','station']);
+ assert.ok(q.every(d=>d.previewOnly&&!d.tileVerified&&!d.routable&&d.originView==='interior-n'));
+ assert.deepEqual(M.anvilleDestinationPreviews(id,route,'station')[0].steps.map(s=>s.id),['station','bridge','town','se']);
+ for(const v of ['north-grass','south-edge','unknown']){
+  const u=M.anvilleDestinationPreviews(id,route,v);
+  assert.ok(u.every(d=>d.originView===null&&d.steps.length===0&&d.nextView===null&&d.transitionCount===null));
+ }
+ assert.deepEqual(M.anvilleDestinationPreviews(id,{id:'unova:route-8'},'town'),[]);
+ const h=M.render(id,{selected:'interior-n'},null,route);
+ assert.match(h,/data-anville-destinations/);
+ assert.equal((h.match(/data-anville-destination="/g)||[]).length,5);
+ assert.match(h,/data-builtin-room="town">Inspect next section/);
+ assert.match(h,/data-builtin-room="interior-se">Inspect destination map/);
+ assert.match(h,/From the selected map section, not your detected position/);
+ const u=M.render(id,{selected:'north-grass'},null,route);
+ assert.doesNotMatch(u,/Inspect next section/);
+ assert.match(u,/Selected view has no recorded connection/);
+ assert.match(u,/summary>Local exterior measurements<\/summary>/);
+ assert.match(h,/summary>Doorway, movement and interaction evidence<\/summary>/);
+});
