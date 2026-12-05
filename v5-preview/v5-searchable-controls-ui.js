@@ -13,26 +13,32 @@ function matches(rows,q){
  };
  return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).map(r=>({r,rank:rank(r)})).sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).slice(0,12).map(x=>x.r);
 }
-const done=new WeakSet();
+const done=new WeakSet();let activeLookup=null,lookupSequence=0;
+// A null focusout.relatedTarget is common on iOS when tapping a button.
+// Close from an actual outside pointer or keyboard focus transfer, not a transient blur.
+document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target))activeLookup.hide()},true);
 function make(tag,txt){const n=document.createElement(tag);if(txt)n.textContent=txt;return n}
 function attach(control,rows,onPick,search){
  if(done.has(control))return;done.add(control);
  const label=control.closest('label'),anchor=label||control;
  const wrap=make('div');wrap.className='v5-lookup';anchor.before(wrap);wrap.append(anchor);
- const results=make('div');results.className='v5-lookup-results';results.hidden=true;
+ const results=make('div');results.className='v5-lookup-results';results.hidden=true;results.id='v5-lookup-'+(++lookupSequence);search.setAttribute('aria-controls',results.id);search.setAttribute('aria-expanded','false');search.autocomplete='off';search.setAttribute('autocorrect','off');search.setAttribute('autocapitalize','none');search.spellcheck=false;
  const status=make('small');status.setAttribute('role','status');status.className='v5-lookup-status';
  if(search!==control){const searchLabel=make('label','Search '+(label?.querySelector('span')?.textContent||control.getAttribute('aria-label')||control.name||'options'));searchLabel.className='vfield v5-lookup-search';searchLabel.append(search);wrap.prepend(searchLabel)}
  wrap.append(results,status);
- function hide(){results.hidden=true;status.textContent=''}
+ let suppressFocus=false;
+ const current={wrap,hide};
+ function hide(){results.hidden=true;search.setAttribute('aria-expanded','false');status.textContent='';if(activeLookup===current)activeLookup=null}
  function update(){
   results.replaceChildren();const q=search.value.trim();if(!q){hide();return}
-  const found=matches(rows(),q);results.hidden=false;status.textContent=found.length?found.length+' matching suggestions (up to 12)':'No matching suggestions';
+  if(activeLookup&&activeLookup!==current)activeLookup.hide();activeLookup=current;
+  const found=matches(rows(),q);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=found.length?found.length+' matching suggestions (up to 12)':'No matching suggestions';
   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
-  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('click',()=>{hide();if(search!==control)search.value='';onPick(item);if(control.isConnected)(search===control?control:search).focus({preventScroll:true})});results.append(b)}
+  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('click',e=>{e.preventDefault();hide();suppressFocus=true;if(search!==control)search.value='';if(e.detail!==0)search.blur();onPick(item);if(e.detail===0&&control.isConnected)search.focus({preventScroll:true});hide();suppressFocus=false});results.append(b)}
  }
- search.addEventListener('input',update);search.addEventListener('focus',update);
- wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();hide();search.focus()}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
- wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))hide()});
+ search.addEventListener('input',update);search.addEventListener('focus',()=>{if(!suppressFocus)update()});
+ wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
+ wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))hide()});
  if(search!==control)search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.focus()}});
 }
 function enhanceSelect(el){
@@ -58,7 +64,7 @@ function enhance(){
   const loc=f.elements.namedItem('location'),sp=f.elements.namedItem('species');
   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
  }
- for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{if(r.id)window.v5OpenAreaWorkspace?.(r.id)},el)}
+ for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{el.value=r.value;const region=f.elements.namedItem('region');if(region)region.value=r.label.split(' · ')[0];if(r.id)window.v5OpenAreaWorkspace?.(r.id)},el)}
  for(const f of root.querySelectorAll('form[data-pathgraph="add"]')){
   for(const name of ['from','to']){const el=f.elements.namedItem(name);if(el)enhanceText(el,'area',name+'Region')}
  }
