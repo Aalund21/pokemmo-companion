@@ -35,12 +35,17 @@ function config(env=process.env){
  return {token,guild,pairs,warnings,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
+function trustedMessage(message,pair){return !!(message&&message.channel_id===pair.channel&&message.webhook_id===pair.webhook&&id(message.id))}
 function parse(message,pair,now=Date.now()){
- if(!message||message.channel_id!==pair.channel||message.webhook_id!==pair.webhook||!id(message.id)||!Array.isArray(message.embeds)||message.embeds.length!==1)return null;
- const e=message.embeds[0];if(!e||typeof e!=='object')return null;const title=clean(e.title),observedAt=Date.parse(message.timestamp);
+ if(!trustedMessage(message,pair)||!Array.isArray(message.embeds)||message.embeds.length>10)return null;
+ const matches=message.embeds.map(e=>parseEmbed(message,e,pair,now)).filter(Boolean);
+ return matches.length===1?matches[0]:null;
+}
+function parseEmbed(message,e,pair,now){
+ if(!e||typeof e!=='object')return null;const title=clean(e.title),observedAt=Date.parse(message.timestamp);
  if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title)||/\btest\b/i.test(title+' '+String(e.description||''))||!Number.isFinite(observedAt)||observedAt>now+60000)return null;
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
- const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
+ const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200).replace(/[:\s*]+$/,'')+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
  const raw=chunks.join('\n').replace(/\*\*/g,'').replace(/\r/g,'');
  const get=key=>clean(raw.match(new RegExp('(?:^|\\n)'+key+':\\s*([^\\n]+)','i'))?.[1]);
  const expires=raw.match(/(?:Des[pP]awns approximately|Next rotation)[^\n]*?<t:(\d{9,12})(?::[A-Za-z])?>/i);
@@ -87,7 +92,7 @@ function parse(message,pair,now=Date.now()){
 function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=()=>{}}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
  // Report changes in result code only, not message text, IDs, URLs or credentials.
- function setStatus(kind,next){const previous=status[kind];status[kind]=next;if(previous?.code!==next.code)try{onStatus({kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null})}catch{/* Diagnostics must not interrupt the reader. */}}
+ function setStatus(kind,next){const previous=status[kind];status[kind]=next;if(previous?.code!==next.code||previous?.trusted!==next.trusted||previous?.embeds!==next.embeds)try{onStatus({kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null,embeds:next.embeds??null})}catch{/* Diagnostics must not interrupt the reader. */}}
  async function refresh(){
   lastAttempt=now();
   for(const pair of cfg.pairs){
@@ -97,14 +102,14 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
     let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
     const trusted=messages.filter(m=>m?.channel_id===pair.channel&&m?.webhook_id===pair.webhook&&id(m.id));
-    const phenoDiagnostics=pair.kind==='pheno'?{trusted:trusted.length,embeds:trusted.filter(m=>Array.isArray(m.embeds)&&m.embeds.length>0).length}:null;
+    const diagnostics={trusted:trusted.length,embeds:trusted.filter(m=>Array.isArray(m.embeds)&&m.embeds.length>0).length};
     const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&phenoDiagnostics.trusted?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,...(phenoDiagnostics||{})});
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:pair.kind==='pheno'&&diagnostics.trusted?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,...diagnostics});
    }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
  }
  return async()=>{if(pending)await pending;else if(now()-lastAttempt>=interval){pending=refresh().finally(()=>{pending=null});await pending}
- return {enabled:true,source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const supported=kind!=='pheno',configured=cfg.pairs.some(p=>p.kind===kind),s=status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2,code:!configured?'not-configured':s?.code||'not-fetched',attemptedAt:s?.attemptedAt||0,received:s?.received??null,accepted:s?.accepted??null,...(kind==='pheno'?{trusted:s?.trusted??null,embeds:s?.embeds??null}:{})}]}))}};
+ return {enabled:true,source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const supported=kind!=='pheno',configured=cfg.pairs.some(p=>p.kind===kind),s=status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2,code:!configured?'not-configured':s?.code||'not-fetched',attemptedAt:s?.attemptedAt||0,received:s?.received??null,accepted:s?.accepted??null,trusted:s?.trusted??null,embeds:s?.embeds??null}]}))}};
 }
 module.exports={config,parse,createReader};
