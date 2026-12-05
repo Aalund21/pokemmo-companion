@@ -22,3 +22,14 @@ test('Compile actual reference masks with existing terrain engine but do not pro
  assert.ok(q.map.cells.every(c=>c.terrain!=='grass'));
  assert.ok(S.render(c,local).includes('data-wiki-candidate-terrain'));
 });
+
+test('Existing southern movement, doors and item evidence are compared without promoting trial geometry',()=>{
+ const net=M.anvilleSouthernLocalNetwork(id,r),q=S.wikiCandidate(),input={...local,southernNetwork:net,items:[{id:'rare-candy',name:'Rare Candy',location:'Depot Agent in southeast house'},{id:'ultra-ball',name:'Ultra Ball',location:'Grass north of town'}]};
+ const audit=S.southernCompatibility(q,input);
+ assert.equal(audit.vertices.length,21);assert.equal(audit.edges.length,21);assert.equal(audit.portals.length,4);
+ assert.equal(audit.destinations.length,2);assert.ok(audit.destinations.every(p=>p.tile===null&&!p.verified));
+ assert.equal(audit.reviewed,false);assert.equal(audit.routable,false);assert.equal(q.map.counts.reviewed,0);
+ assert.ok(audit.compatibleVertices>=15);assert.ok(audit.compatibleEdges>=14);
+ assert.equal(S.southernCompatibility(q,{}),null);
+ assert.ok(S.render(c,input).includes('data-southern-mask-compatibility'));
+});
