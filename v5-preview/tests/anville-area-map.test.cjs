@@ -166,7 +166,8 @@ test('Historical walkthrough provides ordered reference stops without completion
 test('Verification targets are individually scoped and unresolved targets have no invented zone',()=>{
  const tasks=M.anvilleMapTasks(id,route),h=M.render(id,{},null,route);
  assert.equal(tasks.verification.length,11);
- assert.ok(tasks.verification.every(x=>!x.verified&&x.status==='Needs gameplay evidence'));
+ assert.ok(tasks.verification.every(x=>!x.verified));
+ assert.equal(tasks.verification.filter(x=>x.status==='Gameplay observed; exact tiles unverified').length,9);
  assert.deepEqual(tasks.verification.filter(x=>!x.zone).map(x=>x.id),['fly','den','traders']);
  assert.ok(tasks.verification.filter(x=>x.zone).every(x=>M.room(id,x.zone,null,route)));
  assert.match(h,/Map verification targets · 0 of 11 verified/);
@@ -176,4 +177,30 @@ test('Verification targets are individually scoped and unresolved targets have n
  assert.deepEqual(M.anvilleMapTasks(id,{id:'unova:route-8'}),{walkthrough:[],verification:[]});
  tasks.verification[0].verified=true;
  assert.equal(M.anvilleMapTasks(id,route).verification[0].verified,false);
+});
+
+test('Owner recording provides nine partially observed targets without certifying tiles',()=>{
+ const e=M.anvilleVideoEvidence(id,route),t=M.anvilleMapTasks(id,route);
+ assert.equal(e.length,10);
+ assert.equal(t.verification.filter(x=>x.observations.length).length,9);
+ assert.ok(e.every(x=>!x.tileVerified&&!x.routable&&x.start>=0&&x.end<=233));
+ assert.deepEqual(t.verification.filter(x=>!x.observations.length).map(x=>x.id),['fly','traders']);
+ assert.equal(t.verification.find(x=>x.id==='arrival').observations.length,2);
+ assert.match(t.verification.find(x=>x.id==='den').observations[0].note,/dormant/);
+ assert.match(t.verification.find(x=>x.id==='grass').observations[0].note,/pickup not established/);
+ assert.equal(M.anvilleVideoEvidence(id,{id:'unova:route-8'}).length,0);
+ assert.match(M.render(id,{},null,route),/9 targets have recorded gameplay evidence/);
+});
+test('All three separately observed house views are selectable without claiming calibrated tiles',()=>{
+ for(const k of ['interior-sw','interior-se','interior-n']){
+  assert.ok(M.room(id,k,null,route));
+  const h=M.render(id,{selected:k},null,route);
+  assert.ok(h.includes('data-anville-interior="'+k+'"'));
+  assert.match(h,/doorway both directions observed/);
+  assert.match(h,/not walkability or exact tiles/);
+ }
+ assert.match(M.render(id,{selected:'interior-se'},null,route),/Rare Candy gift observed/);
+ assert.doesNotMatch(M.render(id,{},null,route),/data-anville-interior="/);
+ assert.equal(M.anvilleLayout(id,route).interiors.length,3);
+ assert.equal(M.anvilleLayout(id,route).routable,false);
 });
