@@ -66,6 +66,17 @@ async function workflow(page,origin){
  assert.equal(await page.locator('.v5-area-results').count(),0);
  assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');
  const priorChecks=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ // Built-in schematic works in a clean profile, without a map image or game export.
+ const diagram=page.locator('[data-workspace-connections="unova:icirrus-city"]');
+ assert.match(await diagram.innerText(),/Recorded departures/);
+ assert.match(await diagram.innerText(),/Route 8/);
+ assert.match(await diagram.innerText(),/Exit direction: east/);
+ assert.match(await diagram.innerText(),/Requirements unknown/);
+ await diagram.locator('[data-workspace-neighbor="unova:route-8"]').click();
+ assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:route-8');
+ assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
+ await page.evaluate(()=>window.v5OpenAreaWorkspace('unova:icirrus-city'));
  await page.locator('[data-library-focus="travel"]').first().click();
  assert.equal(await page.locator('[data-library-focus="travel"]').first().getAttribute('aria-pressed'),'true');
  assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:icirrus-city');
