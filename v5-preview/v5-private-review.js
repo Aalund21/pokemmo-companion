@@ -66,5 +66,28 @@ function evidenceCoverage(base,attached){
  for(const p of base?.panels||[]){const k=p.region,v=counts.get(k)||{region:k,panels:0,reviewed:0,outlines:0,blocks:0,landmarks:0};v.panels++;const e=attached?.byPanel.get(identity(p));if(e){v.reviewed++;v.outlines+=e.surfaces.length;v.blocks+=e.visual?.cells.length||0;v.landmarks+=e.marks.length}counts.set(k,v)}
  return [...counts.values()];
 }
-const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+// An attached copy of the original grid is not an independent observation.
+function sameVisualGrid(panel,review){
+ const g=panel?.grid,v=review?.visual;
+ if(!g||!v||v.size!==g.size||v.cells.length!==g.labels.length)return false;
+ return v.cells.every(([x,y,label])=>{
+  const col=(x-g.x)/g.size,row=(y-g.y)/g.size;
+  return Number.isInteger(col)&&Number.isInteger(row)&&col>=0&&col<g.cols&&row>=0&&row<g.rows&&g.labels[row*g.cols+col]===label;
+ });
+}
+function polygonContains(poly,x,y){
+ let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[i],[c,d]=poly[j];
+  if((x-a)*(d-b)===(y-b)*(c-a)&&x>=Math.min(a,c)&&x<=Math.max(a,c)&&y>=Math.min(b,d)&&y<=Math.max(b,d))return true;
+  if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;
+ }
+ return inside;
+}
+function evidenceAt(panel,review,x,y){
+ if(!review||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=panel.width||y>=panel.height)return {surfaces:[],block:null,marks:[]};
+ const v=review.visual,block=v?.cells.find(([a,b])=>x>=a&&y>=b&&x<a+v.size&&y<b+v.size);
+ return {surfaces:[...new Set(review.surfaces.filter(s=>polygonContains(s.polygon,x,y)).map(s=>s.appearance))],block:block?block[2]:null,marks:[...new Set(review.marks.filter(m=>Math.hypot(m.pixel[0]-x,m.pixel[1]-y)<=8).map(m=>m.appearance))]};
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);

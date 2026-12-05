@@ -14,3 +14,18 @@ test('regional surface packets preserve separate areas and exact source identity
  a.equal(M.evidenceCoverage(local,null)[1].reviewed,0);
  multi.schema='private-unova-map-evidence-v1';a.throws(()=>M.evidence(multi,local));
 });
+
+test('identical imported grid overlay is recognized; shifted, altered or partial copies are not',()=>{
+ const p={...source,grid:{x:0,y:0,size:10,cols:2,rows:1,labels:['a','b']}},r={visual:{size:10,cells:[[10,0,'b'],[0,0,'a']]}};
+ a.equal(M.sameVisualGrid(p,r),true);
+ a.equal(M.sameVisualGrid(p,{visual:{size:10,cells:[[0,0,'b'],[10,0,'a']]}}),false);
+ a.equal(M.sameVisualGrid(p,{visual:{size:10,cells:[[0,0,'a']]}}),false);
+ a.equal(M.sameVisualGrid({...p,grid:{...p.grid,x:1}},r),false);
+});
+test('surface inspection reports overlaps and source blocks, not walkability',()=>{
+ const r=M.evidence(packet(),base).byPanel.get(M.identity(source));
+ const result=M.evidenceAt(source,r,19,18);
+ a.deepEqual(result.surfaces,['Visible floor']);a.equal(result.block,'visible');a.deepEqual(result.marks,['Door graphic']);
+ a.deepEqual(M.evidenceAt(source,r,-1,0),{surfaces:[],block:null,marks:[]});
+ a.deepEqual(M.evidenceAt(source,r,0,18).surfaces,[]);
+});
