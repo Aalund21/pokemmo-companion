@@ -453,3 +453,23 @@ test('Northern house candidate doorway path only follows observed directed edges
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-se',start,end).steps.length,0);
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',null,end).steps.length,0);
 });
+
+test('Exterior north-house alignment preserves sampled positions and independent cross-checks',()=>{
+ const q=M.anvilleExteriorLattice(id,route);
+ assert.equal(q.samples.length,22);assert.equal(q.fitCount,20);
+ assert.equal(q.positions.length,13);assert.equal(q.edges.length,9);
+ assert.ok(q.maxFitResidual<.33);
+ assert.deepEqual(q.samples.filter(s=>s.status==='intermediate motion').map(s=>s.time),[150,170]);
+ assert.deepEqual(q.crossChecks.map(s=>s.time),[100,112,132]);
+ assert.ok(q.crossChecks.every(s=>s.residual<1.3&&!s.tileVerified));
+ assert.ok(q.edges.every(e=>Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1&&!e.routable));
+ assert.equal(q.features.length,6);
+ assert.ok(q.features.every(f=>f.collision==='unknown'&&!f.positionVerified));
+ assert.equal(q.doorway.arrivalTile,null);assert.equal(q.doorway.triggerTile,null);
+ assert.equal(q.doorway.registeredToLocalLattice,false);
+ assert.equal(q.globalOrigin,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleExteriorLattice(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-exterior-lattice/);
+ assert.match(M.render(id,{selected:'north-grass'},null,route),/data-anville-exterior-lattice/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-exterior-lattice/);
+});
