@@ -308,6 +308,64 @@ function anvilleNorthLoop(areaId,room){
  for(const s of samples){const p=path[path.length-1],[dx,dy]=directions[s.dir];path.push({col:p.col+dx,row:p.row+dy,time:s.end})}
  return {source:'Owner recording 2 · Dec 5, 2026',width:2622,height:1206,samples,horizontal:summarize(horizontal),vertical:summarize(vertical),shadowWidth:88,shadowRatio:88/summarize(horizontal).mean,path,closed:path[0].col===path[path.length-1].col&&path[0].row===path[path.length-1].row,closure:{start:0,end:30,backgroundShift:[.007,-.068],fit:151,held:43,total:43,medianResidual:.209},assumption:'Each apparent stopped displacement represents one tile; sample centers and image-plane registration remain approximate.',tileVerified:false,routable:false};
 }
+// Northern house: second recording, common native 2622×1206 view at 0s.
+// Direct per-frame floor registration, then RANSAC candidate lattice fit.
+// Manual outlines are approximate projected appearances; occlusion and
+// extrapolation outside the loop prevent inferring collision or room extents.
+const anvilleNorthAlignedSamples=[
+ [2,0,0,1311.03,615.00,202,50,58],
+ [4,-1,0,1219.63,614.96,58,18,28],
+ [6,-2,0,1126.49,614.91,65,13,28],
+ [10,-3,0,1036.41,614.74,59,15,29],
+ [12,-3,-1,1045.96,544.61,39,8,23],
+ [14,-3,-2,1055.20,478.64,34,12,23],
+ [16,-3,-3,1074.63,421.83,29,7,22],
+ [20,-2,-3,1141.39,415.74,29,9,20],
+ [22,-1,-3,1226.28,415.12,35,8,22],
+ [24,0,-3,1310.64,415.04,41,9,25],
+ [26,0,-2,1310.81,477.77,59,13,27],
+ [28,0,-1,1311.28,544.00,84,19,31],
+ [30,0,0,1310.94,615.08,204,49,58]
+];
+const anvilleNorthReferencePolygons=[
+ {id:'floor',label:'Visible floor extent (partly occluded)',kind:'floor',points:[[470,125],[840,125],[882,370],[428,370]]},
+ {id:'rug',label:'Kitchen rug',kind:'surface',points:[[469,128],[591,128],[591,226],[466,226]]},
+ {id:'kitchen',label:'Kitchen counter',kind:'furniture',points:[[469,144],[499,144],[499,180],[465,180]]},
+ {id:'tv',label:'Television stand',kind:'furniture',points:[[615,143],[696,143],[696,154],[615,154]]},
+ {id:'rear-storage',label:'Back shelves and drawers',kind:'furniture',points:[[760,133],[844,133],[844,150],[760,150]]},
+ {id:'bed-upper',label:'Upper bed',kind:'furniture',points:[[759,180],[845,180],[849,230],[759,230]]},
+ {id:'bed-lower',label:'Lower bed',kind:'furniture',points:[[765,242],[850,242],[855,295],[768,295]]},
+ {id:'left-bookcase',label:'Left bookshelf',kind:'furniture',points:[[430,256],[469,256],[472,302],[432,302]]},
+ {id:'bin',label:'Wastebasket',kind:'furniture',points:[[449,341],[471,341],[474,360],[445,360]]},
+ {id:'plant',label:'Plant pot',kind:'furniture',points:[[835,338],[864,338],[866,356],[834,356]]},
+ {id:'door-mat',label:'Doorway mat, trigger unknown',kind:'door',points:[[584,346],[726,346],[730,370],[580,370]]}
+];
+function anvilleNorthLattice(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const H=[85.02941737108513,-44.196640267560895,1311.2622229227827,-3.4970068448493383,52.83894511051157,615.3300491339759,-.006159740142016453,-.03396576307118897,1];
+ const [a,b,c,d,e,f,g,h,i]=H,inv=[e*i-f*h,c*h-b*i,b*f-c*e,f*g-d*i,a*i-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d];
+ const project=(m,p)=>{const [x,y]=p,z=m[6]*x+m[7]*y+m[8];return [(m[0]*x+m[1]*y+m[2])/z,(m[3]*x+m[4]*y+m[5])/z]};
+ const samples=anvilleNorthAlignedSamples.map(([time,col,row,x,y,fit,held,total])=>{const q=project(H,[col,row]),residual=Math.hypot(q[0]-x,q[1]-y);return {time,col,row,registered:[x,y],fit,held,total,residual,inlier:time!==16,positionVerified:false}});
+ const features=anvilleNorthReferencePolygons.map(x=>({...x,points:x.points.map(p=>project(inv,p.map(v=>v*2))),sourcePoints:x.points.map(p=>p.slice()),positionVerified:false,collision:'unknown'}));
+ const npcs=[[534,177],[698,240]].map((p,i)=>({id:'npc-'+(i+1),point:project(inv,p.map(v=>v*2)),positionVerified:false}));
+ // Explicit local review window, not a claim of complete floor dimensions.
+ const window={minCol:-5,maxCol:5,minRow:-6,maxRow:2};
+ const cells=[];
+ for(let row=window.minRow;row<=window.maxRow;row++)for(let col=window.minCol;col<=window.maxCol;col++){
+  const evidence=samples.filter(x=>x.col===col&&x.row===row);
+  cells.push({col,row,status:evidence.some(x=>x.inlier)?'candidate-observed':evidence.length?'registration-outlier':'unobserved',terrain:'unknown',routable:false});
+ }
+ return {source:'Owner recording 2 · northern house · reference 0s',width:2622,height:1206,transform:H,samples,features,npcs,window,cells,fitInliers:12,maxInlierResidual:Math.max(...samples.filter(x=>x.inlier).map(x=>x.residual)),outlier:samples.find(x=>!x.inlier),heldOutLatticeResiduals:[2.55,2.03,5.82,9.16,1.98,2.67],tileVerified:false,routable:false,roomDimensions:null};
+}
+function anvilleNorthLatticePanel(landmarks){
+ const q=anvilleNorthLattice(anvilleId,'interior-n'),scale=28,xy=p=>[(p[0]+5.5)*scale+8,(p[1]+6.5)*scale+8],points=p=>p.map(v=>xy(v).join(',')).join(' ');
+ const colors={floor:'#b2a17d',surface:'#938e7f',furniture:'#6c7987',door:'#d6c5a3'};
+ const features=q.features.map(f=>'<polygon data-anville-lattice-feature="'+escape(f.id)+'" points="'+points(f.points)+'" fill="'+colors[f.kind]+'" stroke="#35434a" stroke-width="1"><title>'+escape(f.label)+'</title></polygon>').join('');
+ const grid=q.cells.map(c=>{const [x,y]=xy([c.col-.5,c.row-.5]);return '<rect data-anville-lattice-cell="'+c.status+'" x="'+x+'" y="'+y+'" width="'+scale+'" height="'+scale+'" fill="none" stroke="#e7e8e2" stroke-opacity=".36" stroke-width=".65"/>'}).join('');
+ const marks=q.cells.filter(c=>c.status!=='unobserved').map(c=>{const [x,y]=xy([c.col,c.row]);return '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+(c.status==='registration-outlier'?'#f5b654':'#77d5ff')+'" stroke="#26343d"/>'}).join('');
+ const npc=landmarks?q.npcs.map((p,i)=>{const [x,y]=xy(p.point);return '<g><circle cx="'+x+'" cy="'+y+'" r="4" fill="#c8944c" stroke="#fff"/><text x="'+x+'" y="'+(y-6)+'" text-anchor="middle" font-size="8" fill="white">NPC '+(i+1)+'</text></g>'}).join(''):'';
+ return '<section data-anville-north-lattice><h4>Northern house — aligned candidate floor map</h4><p>Original floor and furniture outlines projected into the candidate movement lattice. 12 of 13 stopped-position samples fit; maximum inlier residual '+q.maxInlierResidual.toFixed(2)+' px. The 16s sample differs by '+q.outlier.residual.toFixed(2)+' px and remains flagged. The outlines outside the measured loop are extrapolated.</p><svg role="img" aria-label="Candidate northern house floor lattice with approximate furniture, observed positions and one uncertain sample" viewBox="0 0 324 268" style="display:block;width:100%;max-width:440px;background:#26343d;margin:auto">'+features+grid+marks+npc+'</svg><p>Blue: candidate observed position · Amber: registration outlier. Furniture, floor edges, mat and NPC locations are approximate visual outlines. Grid lines show a local review window, not verified room dimensions. All terrain stays unknown and routing disabled.</p></section>';
+}
 function anvilleNorthLoopPanel(){
  const q=anvilleNorthLoop(anvilleId,'interior-n'),pt=p=>[(p.col+3)*34+23,(p.row+3)*34+23],lines=q.path.map(p=>pt(p).join(',')).join(' '),dots=q.path.slice(0,-1).map((p,i)=>{const [x,y]=pt(p);return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#93d9ff"/><text x="'+(x+7)+'" y="'+(y-5)+'" font-size="8" fill="white">'+i+'</text>'}).join('');
  const grid=Array.from({length:16},(_,i)=>'<rect x="'+(6+i%4*34)+'" y="'+(6+Math.floor(i/4)*34)+'" width="34" height="34" fill="#32414c" stroke="#657986"/>').join('');
@@ -358,7 +416,7 @@ function anvilleInteriorPanel(active,landmarks){
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel():'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthLatticePanel(landmarks):'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -791,5 +849,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
