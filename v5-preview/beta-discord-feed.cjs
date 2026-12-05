@@ -15,7 +15,7 @@ function config(env=process.env){
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 function parse(message,pair,now=Date.now()){
  if(!message||message.channel_id!==pair.channel||message.webhook_id!==pair.webhook||!id(message.id)||!Array.isArray(message.embeds)||message.embeds.length!==1)return null;
- const e=message.embeds[0],title=clean(e.title),observedAt=Date.parse(message.timestamp);
+ const e=message.embeds[0];if(!e||typeof e!=='object')return null;const title=clean(e.title),observedAt=Date.parse(message.timestamp);
  if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title)||/\btest\b/i.test(title+' '+String(e.description||''))||!Number.isFinite(observedAt)||observedAt>now+60000)return null;
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
  const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
@@ -41,11 +41,26 @@ function parse(message,pair,now=Date.now()){
   return {...base,title,sections};
  }
  if(pair.kind==='pheno')return null; // actual payload not yet verified.
- const suffix=pair.kind==='alpha'?'Alpha':'Swarm',match=title.match(new RegExp('^(.{1,80}) '+suffix+'$','i'));
+ // Provider screenshots show "Alpha Ariados" but "Lucario Swarm".
+ const match=pair.kind==='alpha'?(title.match(/^Alpha (.{1,80})$/i)||title.match(/^(.{1,80}) Alpha$/i)):title.match(/^(.{1,80}) Swarm$/i);
  if(!match)return null;
- const region=get('Region'),area=get('Location');
- if(!REGIONS.includes(region)||!area)return null;
- return {...base,title,species:clean(match[1],80),region,area,hm:get('HMs Required'),notes:get('Notes'),shinyTier:get('Shiny Tier')};
+ const region=get('Region'),location=get('Location');
+ if(!REGIONS.includes(region)||!location)return null;
+ // Only split an explicit approach qualifier, not arbitrary parentheses in area names.
+ const approachMatch=location.match(/^(.+?)\s+\((From\s+[^()]+)\)$/i);
+ const area=approachMatch?approachMatch[1].trim():location,approach=approachMatch?approachMatch[2]:'';
+ const tier=get('Shiny Tier').match(/^(\d{1,2})(?:\s*\||$)/);
+ const ratio=get('Male Ratio').match(/^(\d{1,3}(?:\.\d+)?)%$/);
+ const maleRatio=ratio&&Number(ratio[1])<=100?Number(ratio[1]):null;
+ // Rendered Discord timestamps are not raw payloads: only accept explicit Unix tags.
+ const next=raw.match(/\bNext Alpha\s*:?\s*<t:(\d{9,12})(?::[A-Za-z])?>\s*[-–—]\s*<t:(\d{9,12})(?::[A-Za-z])?>/i);
+ const from=next?Number(next[1])*1000:null,to=next?Number(next[2])*1000:null;
+ const nextAlphaWindow=pair.kind==='alpha'&&Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=observedAt&&to>from&&to<=observedAt+48*3600000?{from,to}:null;
+ // Section may be its own embed field or a Markdown heading in the description.
+ const movesField=fields.find(f=>/^\s*(?:\*\*)?Moveset(?:\*\*)?\s*$/i.test(f.name));
+ const movesSection=raw.match(/(?:^|\n)\s*(?:#{1,6}\s*)?Moveset:?\s*\n((?:\s*[-*•]\s+[^\n]+\n?){1,8})/i);
+ const moves=(movesField?.value||movesSection?.[1]||'').split(/\n/).map(s=>clean(s.replace(/^\s*[-*•]\s+/,'').replace(/\*\*/g,''),100)).filter(Boolean).slice(0,8);
+ return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
 }
 function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
