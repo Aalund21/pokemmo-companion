@@ -881,3 +881,52 @@ test('Player destination previews use the selected section and preserve historic
  assert.match(u,/summary>Local exterior measurements<\/summary>/);
  assert.match(h,/summary>Doorway, movement and interaction evidence<\/summary>/);
 });
+
+test('Selected destination follows map inspection, not live position or completion',()=>{
+ let state=M.anvilleDestinationAction(id,route,{selected:'station'},'choose','rare-candy');
+ assert.deepEqual(state,{selected:'station',destination:'rare-candy'});
+ const initial=M.render(id,state,null,route);
+ assert.match(initial,/data-anville-active-destination="rare-candy"/);
+ assert.match(initial,/3 remaining section changes in this preview/);
+ assert.match(initial,/data-anville-destination-action="next"/);
+ const sequence=[state.selected];
+ for(let i=0;i<3;i++){state=M.anvilleDestinationAction(id,route,state,'next');sequence.push(state.selected)}
+ assert.deepEqual(sequence,['station','rail-yard','town','interior-se']);
+ assert.equal(state.destination,'rare-candy');
+ assert.equal(M.anvilleDestinationAction(id,route,state,'next'),null);
+ const arrived=M.render(id,state,null,route);
+ assert.match(arrived,/In-game arrival, interaction and collection are not confirmed/);
+ assert.doesNotMatch(arrived,/data-anville-destination-action="next"/);
+ assert.deepEqual(M.anvilleDestinationAction(id,route,state,'clear'),{selected:'interior-se',destination:null});
+ assert.doesNotMatch(M.render(id,{...state,destination:null},null,route),/data-anville-active-destination/);
+ const unlinked={selected:'north-grass',destination:'rare-candy'};
+ assert.match(M.render(id,unlinked,null,route),/No recorded approach from this selected map/);
+ assert.equal(M.anvilleDestinationAction(id,route,unlinked,'next'),null);
+ assert.deepEqual(M.anvilleDestinationAction(id,route,unlinked,'inspect'),{selected:'interior-se',destination:'rare-candy'});
+ assert.equal(M.anvilleDestinationAction(id,route,state,'choose','unknown'),null);
+ assert.equal(M.anvilleDestinationAction(id,route,state,'invented'),null);
+ assert.equal(M.anvilleDestinationAction(id,route,{selected:'town',destination:'unknown'},'next'),null);
+ assert.doesNotMatch(M.render(id,{selected:'town',destination:'<script>'},null,route),/<script>/);
+ assert.equal(M.anvilleDestinationAction('unova:route-8',route,state,'clear'),null);
+ assert.equal(M.anvilleDestinationAction(id,{id:'unova:route-8'},state,'clear'),null);
+});
+test('Route library destination click wiring persists only the selected area and rejects invalid actions',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
+ assert.match(source,/destination:m\.destination/);
+ const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
+ assert.ok(start>=0&&end>start);
+ const listeners=[],u={id,focusMode:'map',builtInMapByAreaV5:{[id]:{selected:'station'},'unova:route-8':{selected:'other'}}};
+ let saves=0,renders=0;
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn)},()=>u,M,null,[route,{id:'unova:route-8'}],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
+ const click=(action,choice)=>listeners[0]({target:{closest:()=>({dataset:{anvilleDestinationAction:action,anvilleDestinationId:choice},hasAttribute:x=>x==='data-anville-destination-action'})}});
+ click('choose','rare-candy');click('next');click('next');click('next');
+ click('next');click('choose','invalid');
+ assert.deepEqual(u.builtInMapByAreaV5[id],{selected:'interior-se',destination:'rare-candy'});
+ assert.equal(saves,4);assert.equal(renders,4);
+ u.focusMode='overview';click('clear');u.focusMode='map';
+ u.id='unova:route-8';click('choose','rare-candy');u.id=id;
+ assert.equal(saves,4);assert.equal(renders,4);
+ assert.deepEqual(u.builtInMapByAreaV5['unova:route-8'],{selected:'other'});
+ click('clear');assert.deepEqual(u.builtInMapByAreaV5[id],{selected:'interior-se',destination:null});
+ assert.equal(saves,5);assert.equal(renders,5);
+});
