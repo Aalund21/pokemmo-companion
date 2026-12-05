@@ -12,6 +12,41 @@ function contains(poly,x,y){
  }
  return hit;
 }
+// Exact segment/rectangle clipping catches thin or diagonal obstacles
+// that fall between the five footprint sample points.
+function segmentHits(a,b,left,top,right,bottom){
+ let lo=0,hi=1;
+ for(const [start,end,min,max] of [[a[0],b[0],left,right],[a[1],b[1],top,bottom]]){
+  const d=end-start;
+  if(Math.abs(d)<1e-10){if(start<min||start>max)return false;continue}
+  let u=(min-start)/d,v=(max-start)/d;if(u>v)[u,v]=[v,u];
+  lo=Math.max(lo,u);hi=Math.min(hi,v);if(lo>hi)return false;
+ }
+ return true;
+}
+function boundaryHits(poly,x,y,inset){
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++)if(segmentHits(poly[j],poly[i],x-inset,y-inset,x+inset,y+inset))return true;
+ return false;
+}
+function regionGroups(cells,cols,rows,status){
+ const seen=new Set(),groups=[];
+ for(let i=0;i<cells.length;i++){
+  if(cells[i].status!==status||seen.has(i))continue;
+  const q=[i];seen.add(i);
+  let minCol=Infinity,maxCol=-Infinity,minRow=Infinity,maxRow=-Infinity,observed=0;
+  const sources=new Set();
+  for(let k=0;k<q.length;k++){
+   const j=q[k],c=cells[j],x=j%cols,y=Math.floor(j/cols);
+   minCol=Math.min(minCol,c.col);maxCol=Math.max(maxCol,c.col);minRow=Math.min(minRow,c.row);maxRow=Math.max(maxRow,c.row);
+   if(c.observed)observed++;for(const s of c.sources)sources.add(s);
+   for(const v of [x>0?j-1:-1,x+1<cols?j+1:-1,y>0?j-cols:-1,y+1<rows?j+cols:-1]){
+    if(v>=0&&!seen.has(v)&&cells[v].status===status){seen.add(v);q.push(v)}
+   }
+  }
+  groups.push({status,count:q.length,bounds:{minCol,maxCol,minRow,maxRow},observed,sources:[...sources],points:q.map(j=>({col:cells[j].col,row:cells[j].row}))});
+ }
+ return groups.sort((a,b)=>b.observed-a.observed||b.count-a.count||a.bounds.minRow-b.bounds.minRow||a.bounds.minCol-b.bounds.minCol);
+}
 function compile(spec){
  if(!spec||!label(spec.areaId)||!label(spec.plane)||!integer(spec.minCol)||!integer(spec.minRow)||Math.abs(spec.minCol)>10000||Math.abs(spec.minRow)>10000)throw Error('Exact area, plane and integer grid origin required');
  const grid=Tile.create(spec.cols,spec.rows),n=grid.cells.length,polygons=spec.polygons||[],observed=spec.observed||[],corrections=spec.corrections||[];
@@ -20,19 +55,28 @@ function compile(spec){
  const idx=p=>{if(!integer(p?.col)||!integer(p?.row)||p.col<spec.minCol||p.row<spec.minRow||p.col>=spec.minCol+grid.cols||p.row>=spec.minRow+grid.rows)throw Error('Cell outside plane');return (p.row-spec.minRow)*grid.cols+p.col-spec.minCol};
  const polys=polygons.map(p=>{
   if(!label(p.id)||ids.has(p.id)||!label(p.source)||!Tile.types.includes(p.terrain)||!Array.isArray(p.points)||p.points.length<3||p.points.length>200||p.points.some(v=>!Array.isArray(v)||v.length!==2||v.some(x=>!Number.isFinite(x)||Math.abs(x)>20000)))throw Error('Invalid terrain polygon');
-  ids.add(p.id);return {...p,reviewed:p.reviewed===true&&p.confirmed===true};
+  if(p.layer!==undefined&&!['surface','obstacle'].includes(p.layer))throw Error('Invalid terrain polygon layer');
+  if(p.layer==='obstacle'&&!['blocked','unknown'].includes(p.terrain))throw Error('Obstacle layer requires blocked or unknown terrain');
+  ids.add(p.id);return {...p,reviewed:p.reviewed===true&&p.confirmed===true,bounds:[Math.min(...p.points.map(v=>v[0])),Math.min(...p.points.map(v=>v[1])),Math.max(...p.points.map(v=>v[0])),Math.max(...p.points.map(v=>v[1]))]};
  });
  // For clear floor require full inset footprint, not just center. For
  // obstacle appearances intersecting a cell center/corner, exclude it
  // from the candidate route; this is not a confirmed collision claim.
  const offsets=[[0,0],[-.4,-.4],[-.4,.4],[.4,-.4],[.4,.4]];
  for(const c of cells){
-  const hits=polys.filter(p=>{const test=offsets.map(([x,y])=>contains(p.points,c.col+x,c.row+y));return ['blocked','unknown'].includes(p.terrain)?test.some(Boolean):test.every(Boolean)});
+  const hits=polys.filter(p=>{
+   const [l,t,r,b]=p.bounds;if(c.col+.4<l||c.col-.4>r||c.row+.4<t||c.row-.4>b)return false;
+   const test=offsets.map(([x,y])=>contains(p.points,c.col+x,c.row+y)),boundary=boundaryHits(p.points,c.col,c.row,.4);
+   return ['blocked','unknown'].includes(p.terrain)?test.some(Boolean)||boundary:test.every(Boolean)&&!boundary;
+  });
   if(!hits.length)continue;
-  c.sources=hits.map(p=>p.id);const types=[...new Set(hits.map(p=>p.terrain))];
-  const blocked=hits.some(p=>p.terrain==='blocked'||p.terrain==='unknown');
+  c.sources=hits.map(p=>p.id);
+  // Explicit footprint masks can sit on top of broad walkable surfaces.
+  // Unmarked overlapping shapes retain the original conflict behavior.
+  const masks=hits.filter(p=>p.layer==='obstacle'),effective=masks.length?masks:hits,types=[...new Set(effective.map(p=>p.terrain))];
+  const blocked=effective.some(p=>p.terrain==='blocked'||p.terrain==='unknown');
   if(types.length>1){c.conflict=true;c.status='conflict';c.terrain='unknown';continue}
-  c.terrain=types[0];c.status=hits.every(p=>p.reviewed)?'reviewed':'candidate';
+  c.terrain=types[0];c.status=effective.every(p=>p.reviewed)?'reviewed':'candidate';
   if(blocked&&c.terrain==='unknown')c.status='unknown';
  }
  for(const o of observed){
@@ -51,7 +95,8 @@ function compile(spec){
  const counts={reviewed:0,candidate:0,unknown:0,conflict:0};
  for(const c of cells)counts[c.status]++;
  const reviewTargets=cells.filter(c=>c.conflict).map(c=>({col:c.col,row:c.row,reason:'Conflicting terrain or standing evidence'}));
- return {areaId:spec.areaId,plane:spec.plane,minCol:spec.minCol,minRow:spec.minRow,cols:grid.cols,rows:grid.rows,cells,counts,reviewTargets,complete:counts.unknown===0&&counts.conflict===0&&counts.candidate===0,routable:false};
+ const reviewGroups=[...regionGroups(cells,grid.cols,grid.rows,'conflict'),...regionGroups(cells,grid.cols,grid.rows,'unknown')];
+ return {areaId:spec.areaId,plane:spec.plane,minCol:spec.minCol,minRow:spec.minRow,cols:grid.cols,rows:grid.rows,cells,counts,reviewTargets,reviewGroups,complete:counts.unknown===0&&counts.conflict===0&&counts.candidate===0,routable:false};
 }
 function asGrid(map,allowCandidate=false){
  const g=Tile.create(map.cols,map.rows);
@@ -60,6 +105,7 @@ function asGrid(map,allowCandidate=false){
 }
 function preview(map,start,end,options={}){
  const g=asGrid(map,true),point=p=>({col:p?.col-map.minCol,row:p?.row-map.minRow});
+ if(![start,end].every(p=>integer(p?.col)&&integer(p?.row)&&p.col>=map.minCol&&p.col<map.minCol+map.cols&&p.row>=map.minRow&&p.row<map.minRow+map.rows))return {status:'Choose start and destination inside the same plane',steps:[],candidateCount:0,previewOnly:true,routable:false};
  g.start=point(start);g.end=point(end);
  const r=Tile.find(g,false,false,options.unlocked||[],options.avoidEncounters===true);
  const steps=r.steps.map(p=>({...p,col:p.col+map.minCol,row:p.row+map.minRow}));
