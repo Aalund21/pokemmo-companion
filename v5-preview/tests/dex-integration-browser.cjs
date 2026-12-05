@@ -41,7 +41,10 @@ async function workflow(page,origin){
  assert.ok(ra.x+ra.width<=pr.x+1||pr.x+pr.width<=ra.x+1,'Overlapping cards must not cover one another');
  assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
  await cal.getByRole('checkbox',{name:'Personal',exact:true}).uncheck();
- assert.equal(await raid.count(),0);assert.equal(await prep.count(),0);
+ assert.equal(await raid.count(),1);assert.equal(await prep.count(),0);
+ await cal.getByRole('checkbox',{name:'Raids',exact:true}).uncheck();
+ assert.equal(await raid.count(),0);
+ await cal.getByRole('checkbox',{name:'Raids',exact:true}).check();
  await cal.getByRole('checkbox',{name:'Personal',exact:true}).check();
  await raid.waitFor();
  await cal.getByRole('button',{name:'Week',exact:true}).click();
