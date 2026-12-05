@@ -950,9 +950,26 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-map-reference-floor')){m.floorOnly=!m.floorOnly;save();rerender();return}
  const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
 });
+function referenceIntakePanel(r,m){
+ const api=globalThis.V5ReferenceIntakeUI;
+ if(!api||r.id!=='unova:anville-town'||!['town','north-grass'].includes(V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r)?.id))return '';
+ return card('Reference-first authoring',api.render(m.referenceIntake,V5BuiltInAreaMaps.anvilleExteriorCoverage(r.id,r)));
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-reference-intake-action]');if(!b)return;
+ const u=prefs(),r=rs.find(x=>x.id===u.id),api=globalThis.V5ReferenceIntakeUI;
+ if(!api||sub!=='Route library'||u.focusMode!=='map'||r?.id!=='unova:anville-town')return;
+ const m=builtInMapPrefs(u,r.id);
+ if(!['town','north-grass'].includes(V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r)?.id))return;
+ const panel=b.closest('[data-reference-intake]');if(!panel)return;
+ if(b.dataset.referenceIntakeAction==='clear')m.referenceIntake=api.normalize(null);
+ else if(b.dataset.referenceIntakeAction==='save')m.referenceIntake=api.normalize({landmarks:panel.querySelector('[data-reference-intake-field="landmarks"]')?.value,shapes:panel.querySelector('[data-reference-intake-field="shapes"]')?.value});
+ else return;
+ save();rerender();const status=document.querySelector('[data-reference-intake-status]');if(status){status.tabIndex=-1;status.focus?.({preventScroll:true})}
+});
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- const built=hasBuiltInMap(r);return card('Area map · '+esc(r.name),(built?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,hypothesis:m.hypothesis,destination:m.destination,viewport:m.anvilleViewport,exteriorPreview:m.anvilleExteriorPreview,terrainPilot:m.terrainPilot},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry. Use the connection diagram below for recorded exits, not tile-by-tile navigation.</p>')+'<div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')+mapReferenceLayers(r,m)+(api.sectionOverview(r,V5Atlas)?card('Internal passage evidence',api.sectionOverview(r,V5Atlas)):'')+mapCalibrationQueue(r)+workspaceConnections(r);
+ const built=hasBuiltInMap(r);return card('Area map · '+esc(r.name),(built?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,hypothesis:m.hypothesis,destination:m.destination,viewport:m.anvilleViewport,exteriorPreview:m.anvilleExteriorPreview,terrainPilot:m.terrainPilot},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry. Use the connection diagram below for recorded exits, not tile-by-tile navigation.</p>')+'<div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')+referenceIntakePanel(r,m)+mapReferenceLayers(r,m)+(api.sectionOverview(r,V5Atlas)?card('Internal passage evidence',api.sectionOverview(r,V5Atlas)):'')+mapCalibrationQueue(r)+workspaceConnections(r);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-relic-lattice],[data-anville-destination-action],[data-anville-viewport],[data-anville-preview-action],[data-terrain-pilot-action]');if(!b)return;
