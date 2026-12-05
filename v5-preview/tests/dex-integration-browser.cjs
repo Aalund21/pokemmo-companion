@@ -12,8 +12,11 @@ async function workflow(page,origin){
  await page.getByText('Set up your local reference library',{exact:true}).waitFor();
  assert.match(await page.locator('#content').innerText(),/Pokémon · Not imported/);
  assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
- // Temporary activities first, with no invented timer in a clean profile.
+ // Overview owns world activities and endgame groups; personal To-do must not duplicate them.
  await page.evaluate(()=>go('Dashboard','To-do'));
+ assert.equal(await page.locator('[data-world-activity]').count(),0);
+ assert.equal(await page.locator('[data-activity-group]').count(),0);
+ await page.evaluate(()=>go('Dashboard','Overview'));
  assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
  assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
  assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['elite','raids','gyms','trainers','legend']);
@@ -22,6 +25,10 @@ async function workflow(page,origin){
  assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);
  assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
  assert.equal(await page.locator('[data-world-activity="Swarm"] [data-countdown]').count(),0);
+ await page.evaluate(()=>go('Dashboard','To-do'));
+ assert.equal(await page.locator('[data-world-activity]').count(),0);
+ assert.equal(await page.locator('[data-activity-group]').count(),0);
+ assert.equal(await page.getByText('Synthetic Alpha',{exact:true}).count(),0);
  await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
  // Primary navigation stays compact and every registered destination remains accessible.
  await page.evaluate(()=>go('Adventure','Guide'));
