@@ -860,7 +860,7 @@ window.v5OpenAreaCheckpoint=function(key){
 
 function openArea(id,override=null){
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
- Object.assign(u,q.next,override||{});
+ Object.assign(u,q.next,{focusMode:focusModes.some(x=>x[0]===u.focusMode)?u.focusMode:'overview'},override||{});
  const r=rs.find(x=>x.id===id);if(u.prepTrainer&&!A.areaTrainerFilter(r,checks(),trainerFilter(r)).rows.some(t=>t.id===u.prepTrainer))(u.trainerFilters??={})[id]={};
  u.areaHistory=q.history;save();rerender();
 }
@@ -880,7 +880,7 @@ const focusModes=[['overview','Overview'],['battle','Trainers'],['collect','Coll
 function focusBar(r){
  const u=prefs(),mode=focusModes.some(x=>x[0]===u.focusMode)?u.focusMode:'full';
  const selector='<form data-quick-npc-area="1" data-workspace-area-switch><label>Current area<select name="area">'+regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Change area</button></form>';
- return card('Area workspace · '+esc(r.region+' · '+r.name),'<div class="area-workspace-tabs" role="group" aria-label="Area workspace view">'+focusModes.map(([id,label])=>'<button type="button" data-library-focus="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(mode!=='battle'?selector:'')+'<small>Choose a view; your progress stays shared.</small>');
+ return card('Area workspace · '+esc(r.region+' · '+r.name),'<button type="button" data-library-browse="1">Browse all areas</button><div class="area-workspace-tabs" role="group" aria-label="Area workspace view">'+focusModes.map(([id,label])=>'<button type="button" data-library-focus="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(mode!=='battle'?selector:'')+'<small>Choose a view; your progress stays shared.</small>');
 }
 // Original schematic generated only from the bundled directed reference graph.
 let workspaceGraph;
@@ -944,8 +944,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-library-st
 document.addEventListener('submit',e=>{if(!e.target.dataset.libraryStage)return;e.preventDefault();const f=formData(e.target),u=prefs(),r=rs.find(x=>x.id===u.id),t=r?.trainers.find(x=>x.id===u.prepTrainer);if(t&&A.battleStages(t).some(s=>s.id===f.stage)){u.prepStage=f.stage;u.prepStarter='';rerender()}});
 document.addEventListener('submit',e=>{if(!e.target.dataset.libraryPrep)return;e.preventDefault();const f=formData(e.target),u=prefs(),r=rs.find(x=>x.id===u.id),t=r?.trainers.find(x=>x.id===u.prepTrainer);if(t&&(A.selectBattleStage(t,u.prepStage||'initial').teamVariants.some(x=>x.starter===f.starter)||f.starter==='')){u.prepStarter=f.starter;rerender()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-library-trainer]');if(!b)return;const u=prefs(),r=rs.find(x=>x.id===u.id);if(r?.trainers.some(t=>t.id===b.dataset.libraryTrainer)){u.prepTrainer=b.dataset.libraryTrainer;u.prepStage='initial';u.prepStarter='';rerender()}});
-document.addEventListener('submit',e=>{if(!e.target.dataset.routeLibrary)return;e.preventDefault();const f=formData(e.target);const u=prefs();if(rs.some(r=>r.id===u.id))u.areaHistory=A.areaResume(rs,u.areaHistory,u,u.id).history;Object.assign(u,{region:f.region,q:f.q,id:''});save();rerender()});
-document.addEventListener('click',e=>{let b=e.target.closest('[data-library-route]');if(!b)return;openArea(b.dataset.libraryRoute)});
+document.addEventListener('submit',e=>{if(!e.target.dataset.routeLibrary)return;e.preventDefault();const f=formData(e.target);const u=prefs();if(rs.some(r=>r.id===u.id))u.areaHistory=A.areaResume(rs,u.areaHistory,u,u.id).history;Object.assign(u,{region:f.region,q:f.q,id:'',focusMode:null});save();rerender()});
+document.addEventListener('click',e=>{if(sub!=='Route library')return;const browse=e.target.closest('[data-library-browse]');if(browse){const u=prefs();if(rs.some(r=>r.id===u.id))u.areaHistory=A.areaResume(rs,u.areaHistory,u,u.id).history;Object.assign(u,{focusMode:null,region:'',q:''});save();rerender();return}const b=e.target.closest('[data-library-route]');if(!b||!rs.some(r=>r.id===b.dataset.libraryRoute))return;openArea(b.dataset.libraryRoute,b.closest('.v5-area-results')?{focusMode:'overview'}:null)});
 document.addEventListener('change',e=>{let b=e.target;if(!b.dataset.libraryKind)return;let r=rs.find(x=>x.id===b.dataset.libraryRouteid),k=b.dataset.libraryKind,x=r?.[k]?.find(x=>x.id===b.dataset.libraryEntry);if(r&&x){try{V().routeChecksV5=A.setCompletion(r,k,x.id,checks(),b.checked)}catch(err){alert(err.message)}rerender()}});
 moduleTabs.Adventure.push('Route library');renderers['Route library']=panel;rerender();
 })();
