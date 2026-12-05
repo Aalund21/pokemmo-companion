@@ -138,3 +138,11 @@ test('configuration names every invalid or duplicated variable without leaking i
  a.throws(()=>config(invalid),e=>e.code==='DISCORD_CONFIGURATION_INVALID'&&['DISCORD_BOT_TOKEN','DISCORD_GUILD_ID','DISCORD_ALPHA_CHANNEL_ID','DISCORD_ALPHA_WEBHOOK_ID'].every(key=>e.message.includes(key))&&!/SECRET_DO_NOT_LOG|bad-secret/.test(e.message));
  a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:channel,DISCORD_ALPHA_WEBHOOK_ID:webhook}),e=>e.message.includes('DISCORD_ALPHA_CHANNEL_ID')&&e.message.includes('DISCORD_SWARM_CHANNEL_ID')&&e.message.includes('DISCORD_ALPHA_WEBHOOK_ID')&&e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes(channel)&&!e.message.includes(webhook));
 });
+
+test('runtime diagnostics emit only changes in code and safe message counts',async()=>{
+ let t=now,events=[],response=401;const reader=createReader({token:'secret-test',pairs:[pair]},{now:()=>t,interval:10,onStatus:s=>events.push(s),fetcher:async()=>response===200?new Response(JSON.stringify([message])):new Response('',{status:response})});
+ await reader();t+=11;await reader();a.equal(events.length,1);a.equal(events[0].code,'bot-credential-rejected');
+ response=200;t+=11;await reader();a.deepEqual(events[1],{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:null});
+ response=403;t+=11;await reader();a.equal(events[2].code,'channel-permission-denied');a.equal(events[2].received,null);
+ a.ok(!JSON.stringify(events).includes('secret-test'));a.ok(!JSON.stringify(events).includes(webhook));a.ok(!JSON.stringify(events).includes(channel));a.ok(!JSON.stringify(events).includes('Pineco'));
+});
