@@ -677,3 +677,18 @@ test('Movie 1 northern room overlay excludes weak and noninteger samples without
  assert.match(h,/Goods are arranged on the shelves in a very orderly fashion/);
  assert.doesNotMatch(M.render(id,{selected:'interior-sw'},null,route),/data-anville-followup-candidate/);
 });
+
+test('Late Movie 1 southern rooms retain separate references and reject unreliable automatic fits',()=>{
+ const sw=M.anvilleSouthernRoomFollowup(id,'interior-sw'),se=M.anvilleSouthernRoomFollowup(id,'interior-se');
+ assert.equal(sw.samples.length,4);assert.equal(se.samples.length,4);
+ assert.deepEqual(sw.doorwayReturn,[117,150]);
+ assert.deepEqual(sw.samples[0].point,sw.samples[3].point);
+ assert.equal(sw.excluded.length,7);assert.equal(se.excluded.length,9);
+ assert.equal(se.maxMatDiscrepancy,2.343);
+ assert.ok(se.samples.every(s=>s.anchors.length===4&&s.checks.length===2));
+ for(const q of [sw,se]){assert.deepEqual(q.edges,[]);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);assert.ok(q.samples.every(s=>!s.positionVerified))}
+ assert.equal(M.anvilleSouthernRoomFollowup(id,'interior-n'),null);
+ assert.match(M.render(id,{selected:'interior-sw'},null,route),/data-anville-southern-room-followup="interior-sw"/);
+ assert.match(M.render(id,{selected:'interior-se'},null,route),/data-anville-southern-room-followup="interior-se"/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-room-followup/);
+});
