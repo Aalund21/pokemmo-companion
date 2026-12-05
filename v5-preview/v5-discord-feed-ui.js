@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const kinds=[['alpha','Alphas'],['swarm','Swarms'],['pheno','Phenomena'],['rotation','Rotations']];
-let snapshot=null,busy=false,lastAttempt=0,error='',enabled=false;
+let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=false;
 const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
 const completed=()=>V().drafts.discordCompletedV5??={};
 const opt=()=>V().ui.discordFeedEnabledV5===true;
@@ -18,17 +18,59 @@ function navigationDraft(r,old,graph,all){
  if(!graph.graph(all,manual).nodes.some(n=>n.id===node))return null;
  return {...old,manual,includeManual:old?.includeManual!==false,from:'',to:node,unlocked:[],zones:[],wikiDestination:{id:area.id,floor:'',kind:'workspace'}};
 }
+// Completion belongs to the exact message and encounter identity, never the species alone.
+function eventIdentity(r){return JSON.stringify([r.id,r.kind,r.species,r.region,r.area,r.observedAt])}
+function completionState(records,r){const saved=records[r.id];return saved===true?'legacy':saved?.identity===eventIdentity(r)?'done':saved?'changed':'open'}
+function toggleCompletion(records,r,now){
+ if(!['alpha','swarm'].includes(r.kind)||!/^\d{17,20}$/.test(r.id)||!Number.isFinite(now))return false;
+ if(completionState(records,r)==='done')delete records[r.id];
+ else {
+  if(!Object.hasOwn(records,r.id)&&Object.keys(records).length>=500)delete records[Object.keys(records)[0]];
+  records[r.id]={identity:eventIdentity(r),completedAt:now};
+ }
+ return true;
+}
+function reportState(r,records,isFresh,now){
+ const completion=completionState(records,r);
+ const timing=Number.isFinite(r.expiresAt)&&r.expiresAt<=now?'expired':!isFresh?'stale':Number.isFinite(r.expiresAt)?'window':'unknown';
+ return {completion,timing,history:completion==='done'||timing==='expired'};
+}
+function splitReports(rows,kind,records,isFresh,now){
+ const live=[],history=[];
+ for(const r of rows.filter(x=>x.kind===kind).sort((a,b)=>b.observedAt-a.observedAt)){
+  const state=reportState(r,records,isFresh,now);
+  (state.history?history:live).push({r,state});
+ }
+ const rank={window:0,unknown:1,stale:2,expired:3};
+ live.sort((a,b)=>rank[a.state.timing]-rank[b.state.timing]||b.r.observedAt-a.r.observedAt);
+ return {live,history};
+}
 function row(r){
- const area=exactArea(r),done=completed()[r.id]===true,active=fresh(r.kind)&&Number.isFinite(r.expiresAt)&&r.expiresAt>Date.now();
- const stateLabel=!fresh(r.kind)?'Source stale':r.expiresAt===null?'Expiry unknown':active?'Within estimated window':'Past estimated expiry';
+ const area=exactArea(r),state=reportState(r,completed(),fresh(r.kind),Date.now()),done=state.completion==='done',active=state.timing==='window';
+ const stateLabel={stale:'Source stale',unknown:'Expiry unknown',window:'Within estimated window',expired:'Past estimated expiry'}[state.timing];
+ const completionNotice=state.completion==='changed'?'Report changed since completion — review again':state.completion==='legacy'?'Previously marked; confirm this exact report':done?'Completed for this character':'';
  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
  const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':''].filter(Boolean);
- return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div><b>'+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(active?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+reportLink(r)+'</div><div class="flex">'+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Completed ✓':'Mark done')+'</button></div></div>';
+ return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div><b>'+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+(active&&!done?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+reportLink(r)+'</div><div class="flex">'+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div></div>';
 }
 function rotation(r){return '<div class="vrow"><div><b>Latest reported rotations</b><small>'+esc(timeText(r.observedAt))+' · '+esc(status('rotation'))+'</small>'+r.sections.map(s=>'<p><b>'+esc(s.name)+'</b><small>'+esc(s.undiscovered?'Undiscovered':s.value)+'</small></p>').join('')+(fresh('rotation')&&r.expiresAt>Date.now()?'<small>Reported next rotation: '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</div></div>'}
+function paintSignature(){return JSON.stringify((snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()]))}
+function queueRefresh(){
+ if(refreshQueued||busy||!opt()||!relevant()||document.hidden||Date.now()-lastAttempt<120000)return;
+ refreshQueued=true;queueMicrotask(()=>{refreshQueued=false;refresh()});
+}
+function reportGroup(rows,kind,title){
+ const matches=rows.filter(r=>r.kind===kind);
+ const header='<h3>'+title+'</h3><small>'+esc(status(kind))+'</small>';
+ if(kind==='pheno')return header+'<p><small>Phenomenon payload validation pending. No live claims yet.</small></p>';
+ if(kind==='rotation')return header+(matches.length?rotation(matches[0]):'<p><small>No accepted report.</small></p>');
+ const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
+ return header+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
+}
 function panel(){
+ queueRefresh();lastPaint=paintSignature();
  const rows=snapshot?.reports||[];
- return card('Community world reports','<p><small>Source: '+L(source,'Alphapedia')+' · Community reports, not verified game state. No reports do not prove no encounters.</small></p><div class="flex"><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button><button type="button" data-discord-refresh>Refresh now</button></div>'+(error?'<p class="danger">'+esc(error)+'</p>':'')+kinds.map(([kind,title])=>{const matches=rows.filter(r=>r.kind===kind).slice(0,kind==='rotation'?1:5);return '<h3>'+title+'</h3><small>'+esc(status(kind))+'</small>'+(kind==='pheno'?'<p><small>Phenomenon payload validation pending. No live claims yet.</small></p>':'')+(matches.length?matches.map(kind==='rotation'?rotation:row).join(''):'<p><small>No accepted report.</small></p>')}).join(''));
+ return card('Community world reports','<p><small>Source: '+L(source,'Alphapedia')+' · Community reports, not verified game state. No reports do not prove no encounters. Completion is a manual character record, not a spawn timer.</small></p><div class="flex"><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button><button type="button" data-discord-refresh>Refresh now</button></div>'+(error?'<p class="danger">'+esc(error)+'</p>':'')+kinds.map(([kind,title])=>reportGroup(rows,kind,title)).join(''));
 }
 async function refresh(manual=false){
  if(busy||(!manual&&(!opt()||!relevant()||document.hidden))||(!manual&&Date.now()-lastAttempt<120000))return;
@@ -37,9 +79,10 @@ async function refresh(manual=false){
  catch{error='Discord feed unavailable; any cached reports are stale.'}
  finally{busy=false;if(relevant()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel]');if(!b)return;if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(records[r.id])delete records[r.id];else{if(Object.keys(records).length>=500){const old=Object.keys(records)[0];delete records[old]}records[r.id]=true}save();rerender();return}if(b.dataset.discordTravel){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&(snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel]');if(!b)return;if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();return}if(b.dataset.discordTravel){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&(snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
 for(const name of ['Overview','Timers','To-do','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
 setInterval(()=>refresh(),120000);
+setInterval(()=>{if(!snapshot||!relevant()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 rerender();
 })();
