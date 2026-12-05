@@ -18,7 +18,7 @@ const done=new WeakSet();let activeLookup=null,lookupSequence=0;
 // Close from an actual outside pointer or keyboard focus transfer, not a transient blur.
 document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target))activeLookup.hide()},true);
 function make(tag,txt){const n=document.createElement(tag);if(txt)n.textContent=txt;return n}
-function attach(control,rows,onPick,search){
+function attach(control,rows,onPick,search,render=null){
  if(done.has(control))return;done.add(control);
  const label=control.closest('label'),anchor=label||control;
  const wrap=make('div');wrap.className='v5-lookup';anchor.before(wrap);wrap.append(anchor);
@@ -34,7 +34,7 @@ function attach(control,rows,onPick,search){
   if(activeLookup&&activeLookup!==current)activeLookup.hide();activeLookup=current;
   const found=matches(rows(),q);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=found.length?found.length+' matching suggestions (up to 12)':'No matching suggestions';
   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
-  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('click',e=>{e.preventDefault();hide();suppressFocus=true;if(search!==control)search.value='';if(e.detail!==0)search.blur();onPick(item);if(e.detail===0&&control.isConnected)search.focus({preventScroll:true});hide();suppressFocus=false});results.append(b)}
+  for(const item of found){const b=make('button',item.label);b.type='button';if(render){const html=render(item);if(html){b.innerHTML=html;b.classList.add('dex-result-card');b.setAttribute('aria-label',item.label)}}b.addEventListener('click',e=>{e.preventDefault();hide();suppressFocus=true;if(search!==control)search.value='';if(e.detail!==0)search.blur();onPick(item);if(e.detail===0&&control.isConnected)search.focus({preventScroll:true});hide();suppressFocus=false});results.append(b)}
  }
  search.addEventListener('input',update);search.addEventListener('focus',()=>{if(!suppressFocus)update()});
  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
@@ -64,7 +64,7 @@ function enhance(){
   const loc=f.elements.namedItem('location'),sp=f.elements.namedItem('species');
   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
  }
- for(const f of root.querySelectorAll('form[data-starter-dex]')){const el=f.elements.namedItem('query');if(el&&typeof names!=='undefined')attach(el,()=>names.map((n,i)=>({value:n,label:n+' · #'+(i+1),search:n+' '+(i+1)})),r=>{el.value=r.value;f.requestSubmit()},el)}
+ for(const f of root.querySelectorAll('form[data-starter-dex]')){const el=f.elements.namedItem('query');if(el&&typeof names!=='undefined')attach(el,()=>names.map((n,i)=>({id:i+1,value:n,label:n+' · #'+(i+1),search:n+' '+(i+1)})),r=>{el.value=r.value;f.requestSubmit()},el,r=>window.v5DexResultPreview?.(r.id))}
  for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{el.value=r.value;const region=f.elements.namedItem('region');if(region)region.value=r.label.split(' · ')[0];if(r.id)window.v5OpenAreaWorkspace?.(r.id)},el)}
  for(const f of root.querySelectorAll('form[data-pathgraph="add"]')){
   for(const name of ['from','to']){const el=f.elements.namedItem(name);if(el)enhanceText(el,'area',name+'Region')}
