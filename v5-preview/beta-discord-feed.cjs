@@ -14,7 +14,8 @@ function parse(message,pair,now=Date.now()){
  if(!message||message.channel_id!==pair.channel||message.webhook_id!==pair.webhook||!id(message.id)||!Array.isArray(message.embeds)||message.embeds.length!==1)return null;
  const e=message.embeds[0],title=clean(e.title),observedAt=Date.parse(message.timestamp);
  if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title)||/\btest\b/i.test(title+' '+String(e.description||''))||!Number.isFinite(observedAt)||observedAt>now+60000)return null;
- const chunks=[String(e.description||'').slice(0,4000),...(Array.isArray(e.fields)?e.fields.slice(0,25).map(f=>String(f.name||'').slice(0,200)+'\n'+String(f.value||'').slice(0,1000)):[])];
+ const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
+ const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
  const raw=chunks.join('\n').replace(/\*\*/g,'').replace(/\r/g,'');
  const get=key=>clean(raw.match(new RegExp('(?:^|\\n)'+key+':\\s*([^\\n]+)','i'))?.[1]);
  const expires=raw.match(/(?:Des[pP]awns approximately|Next rotation)[^\n]*?<t:(\d{9,12})(?::[A-Za-z])?>/i);
@@ -26,7 +27,7 @@ function parse(message,pair,now=Date.now()){
   const names=['Altering Cave','Johto Safari','Sinnoh Safari','Trophy Garden','Legendary Roamers'];
   const sections=[];
   for(const name of names){
-   const f=(e.fields||[]).find(f=>clean(f.name).replace(/\*\*/g,'')===name);
+   const f=fields.find(f=>clean(f.name).replace(/\*\*/g,'')===name);
    if(!f)continue;
    const v=clean(String(f.value||'').replace(/[*_]/g,''),500);
    if(v)sections.push({name,value:v,undiscovered:/^undiscovered$/i.test(v)});
@@ -48,8 +49,8 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
   for(const pair of cfg.pairs){
    try{
     const response=await fetcher('https://discord.com/api/v10/channels/'+pair.channel+'/messages?limit=20',{headers:{Authorization:'Bot '+cfg.token},redirect:'error',signal:AbortSignal.timeout(8000)});
-    if(!response.ok){if(response.status===429)break;throw Error('Discord read failed')}
-    const body=await response.text();if(body.length>1024*1024)throw Error('Oversized response');
+    if(!response.ok){if(response.status===429){for(const p of cfg.pairs)status[p.kind]={last:status[p.kind]?.last||0,error:true};break}throw Error('Discord read failed')}
+    let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
     const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
