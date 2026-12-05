@@ -960,7 +960,7 @@ document.addEventListener('click',e=>{
  const m=builtInMapPrefs(u,u.id);let focusAfter=null;
  if(b.hasAttribute('data-terrain-pilot-action')){
   if(sub!=='Route library'||u.id!=='unova:anville-town'||!['town','north-grass'].includes(api.activeRoom(u.id,m.selected,V5Atlas,r)?.id)||!globalThis.V5TerrainCompiler)return;
-  const compiler=globalThis.V5TerrainCompiler,q=compiler.anvillePilot(api.anvilleExteriorCoverage(u.id,r)),next=compiler.action(q,m.terrainPilot,b.dataset.terrainPilotAction,b.dataset.terrainPilotValue);if(!next)return;
+  const compiler=globalThis.V5TerrainCompiler,q=compiler.anvillePilot(api.anvilleExteriorCoverage(u.id,r),m.terrainPilot?.stamps),next=compiler.action(q,m.terrainPilot,b.dataset.terrainPilotAction,b.dataset.terrainPilotValue);if(!next)return;
   m.terrainPilot=next;focusAfter='[data-terrain-pilot-result]';
  }else if(b.hasAttribute('data-anville-preview-action')){
   if(sub!=='Route library'||u.id!=='unova:anville-town'||!['town','north-grass','interior-n','south-edge','interior-sw','interior-se'].includes(api.activeRoom(u.id,m.selected,V5Atlas,r)?.id))return;
