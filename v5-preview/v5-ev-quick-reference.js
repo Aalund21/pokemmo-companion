@@ -6,7 +6,7 @@ const short={hp:'hp',attack:'atk',defense:'def',sp_attack:'spa',sp_defense:'spd'
 function reduction(current,target){
  if(!Number.isInteger(current)||current<0||current>252||!Number.isInteger(target)||target<0||target>252)return null;
  const count=Math.ceil(Math.max(0,current-target)/10),after=Math.max(0,current-count*10);
- return {count,after,overshoot:after<target,missing:Math.max(0,target-after)};
+ return {count,after,overshoot:count>0&&after<target,missing:Math.max(0,target-after)};
 }
 function leads(stat,region,imported,core,fallback){
  if(!stats.some(s=>s[0]===stat))return [];
@@ -35,7 +35,7 @@ function panel(){
 }
 function update(){
  const u=stateFor();let totals=[0,0],all=true;
- E.stats.forEach((s,i)=>{const c=u.current?.[i],t=u.target?.[i],v=c!==''&&t!==''&&c!=null&&t!=null?E.reduction(Number(c),Number(t)):null,n=document.querySelector('[data-evq-result="'+i+'"]');if(!v){all=false;if(n)n.textContent='Enter both EV values';return}totals[0]+=Number(c);totals[1]+=Number(t);if(n){n.textContent=v.count+' berries · after '+v.after+' EV'+(v.overshoot?' · retrain '+v.missing+' EV':v.missing?' · train '+v.missing+' EV':'');n.classList.toggle('evq-warn',v.overshoot)}});
+ E.stats.forEach((s,i)=>{const c=u.current?.[i],t=u.target?.[i],v=c!==''&&t!==''&&c!=null&&t!=null?E.reduction(Number(c),Number(t)):null,n=document.querySelector('[data-evq-result="'+i+'"]');if(!v){all=false;if(n)n.textContent='Enter both EV values';return}totals[0]+=Number(c);totals[1]+=Number(t);if(n){n.textContent=v.count+(v.count===1?' berry':' berries')+' · after '+v.after+' EV'+(v.overshoot?' · retrain '+v.missing+' EV':v.missing?' · train '+v.missing+' EV':'');n.classList.toggle('evq-warn',v.overshoot)}});
  const total=document.querySelector('[data-evq-total]');if(total){total.textContent=all?'Current '+totals[0]+'/510 · Target '+totals[1]+'/510'+(totals.some(x=>x>510)?' · Invalid spread: total exceeds 510':''):'Complete all six rows to check the total EV cap.'}
 }
 document.addEventListener('input',e=>{const k=e.target.dataset.evq;if(sub!=='EV locations'||!k)return;const [i,field]=k.split(':'),u=stateFor();if(!['current','target'].includes(field)||!Number.isInteger(+i)||+i<0||+i>5)return;(u[field]??=Array(6).fill(''))[+i]=e.target.value;save();update()});

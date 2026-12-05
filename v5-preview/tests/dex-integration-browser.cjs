@@ -63,7 +63,7 @@ async function workflow(page,origin){
  assert.equal(await evq.locator('.evq-row').count(),6);
  assert.match(await evq.innerText(),/Hondew Berry/);assert.match(await evq.innerText(),/Grepa Berry/);assert.match(await evq.innerText(),/Basculin/);
  await evq.locator('[data-evq="0:current"]').fill('25');await evq.locator('[data-evq="0:target"]').fill('20');
- assert.match(await evq.locator('[data-evq-result="0"]').innerText(),/1 berries · after 15 EV · retrain 5 EV/);
+ assert.match(await evq.locator('[data-evq-result="0"]').innerText(),/1 berry · after 15 EV · retrain 5 EV/);
  await evq.locator('[data-evq-region]').selectOption('Kanto');
  assert.match(await evq.innerText(),/No reviewed Kanto lead/);assert.doesNotMatch(await evq.innerText(),/Basculin/);
  assert.equal(await evq.locator('[data-evq="0:current"]').inputValue(),'25');
