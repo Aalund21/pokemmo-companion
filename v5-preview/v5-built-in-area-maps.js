@@ -437,12 +437,37 @@ function anvilleNorthCandidatePath(areaId,room,start,end){
  }
  return {status:'No recorded candidate path',steps:[],previewOnly:true};
 }
+// Movie 1 first 105 seconds decoded at 1fps, 960x540. The first
+// eight sampled views align locally to the 0s frame. Cross-recording
+// automatic registration was rejected (only 5/29 held-out matches).
+// Manual floor landmarks offer a candidate overlay, not world tiles.
+function anvilleNorthFollowupReview(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const rows=[
+ [0,575,273,4.087,-3.941,437,110,110],
+ [6,507,273,2.124,-3.980,337,85,88],
+ [9,506,245,2.156,-5.071,158,43,56],
+ [12,507,255,2.164,-4.671,155,44,57],
+ [15,473,274,1.123,-3.963,220,56,66],
+ [18,438,274,.083,-3.984,102,31,52],
+ [21,412,274,-.699,-4.000,64,21,37],
+ [24,370,245,-2.089,-5.186,44,14,35]
+ ];
+ const samples=rows.map(([time,x,y,col,row,fit,held,total])=>{
+  const nearest={col:Math.round(col),row:Math.round(row)},residual=Math.hypot(col-nearest.col,row-nearest.row);
+  const accepted=held/total>=.55&&residual<=.2;
+  return {time,alignedFoot:[x,y],projected:[col,row],fit,held,total,residual,candidate:accepted?nearest:null,status:accepted?'Provisional overlay candidate':'Excluded from candidate overlay',tileVerified:false};
+ });
+ const positions=samples.filter(s=>s.candidate).map(s=>({...s.candidate,time:s.time}));
+ return {clip:'My Movie 1.mov',frameWidth:960,frameHeight:540,decodedThrough:105,referenceTime:0,sourceAnchors:[[235,461],[625,461],[279,314],[382,314]],targetAnchors:[[429,370],[883,370],[467,221],[592,221]],targetSpace:'Recording 2 reference at half native resolution',matChecks:[{source:[370,438],target:[583,346],residual:2.3681},{source:[493,438],target:[728,346],residual:1.7659}],autoMatch:{held:5,total:29,accepted:false},samples,positions,interactions:[{id:'left-bookcase',times:[63,69],text:'Goods are arranged on the shelves in a very orderly fashion.',positionVerified:false,collision:'unknown'}],edges:[],tileVerified:false,routable:false};
+}
 function anvilleNorthTileReviewPanel(){
  const q=anvilleNorthTileReview(anvilleId,'interior-n'),p=anvilleNorthCandidatePath(anvilleId,'interior-n',{col:0,row:-3},{col:0,row:2}),scale=24,xy=v=>[(v.col+5.5)*scale+8,(v.row+6.5)*scale+8],colors={'candidate standing position':'#397d9c','registration outlier':'#b58440','furniture appearance':'#63717c','floor appearance':'#a28f6f','doorway appearance':'#cbb99b','outside traced floor or occluded':'#26343d'};
  const cells=q.cells.map(v=>{const [x,y]=xy({col:v.col-.5,row:v.row-.5});return '<rect data-anville-tile-review="'+escape(v.status)+'" x="'+x+'" y="'+y+'" width="'+scale+'" height="'+scale+'" fill="'+colors[v.status]+'" stroke="#75838a" stroke-width=".6"><title>'+escape(v.col+', '+v.row+' · '+v.status)+'</title></rect>'}).join('');
  const lines=q.edges.map(e=>{const [x,y]=xy(e.from),[u,v]=xy(e.to);return '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#92c5dd" stroke-width="1.5" stroke-dasharray="3 2"/>'}).join('');
  const path=p.steps.map(s=>xy(s).join(',')).join(' ');
- return '<section data-anville-north-tile-review><h4>Northern house — evidence-only tile review</h4><p>'+q.vertices.length+' distinct candidate standing positions; '+q.edges.length+' recorded directed edges. Approximate floor width suggests nine columns; seven or eight rows are possible, not established. All unvisited cells and furniture collisions remain unknown.</p><svg role="img" aria-label="Candidate floor cells and recorded movement connections; not verified navigation" viewBox="0 0 280 232" style="display:block;width:100%;max-width:400px;background:#26343d;margin:auto">'+cells+lines+'<polyline points="'+path+'" fill="none" stroke="#fff" stroke-width="2.5"/></svg><p>Blue: recorded candidate standing position. Grey: furniture appearance, not blocked terrain. Amber: unreliable sample. White line: recorded candidate approach from the northern side to the doorway mat ('+Math.max(0,p.steps.length-1)+' movements), not the exit transition. No reverse edges inferred.</p><small>Review-only map. Exact floor extents, collision and transition trigger are not certified; production routing remains disabled.</small></section>';
+ const follow=anvilleNorthFollowupReview(anvilleId,'interior-n'),overlay=follow.positions.map(s=>{const [x,y]=xy(s);return '<circle data-anville-followup-candidate cx="'+x+'" cy="'+y+'" r="6" fill="none" stroke="#a9e5a5" stroke-width="2"><title>Movie 1 '+s.time+'s · provisional position</title></circle>'}).join('');
+ return '<section data-anville-north-tile-review><h4>Northern house — evidence-only tile review</h4><p>'+q.vertices.length+' distinct candidate standing positions; '+q.edges.length+' recorded directed edges. Approximate floor width suggests nine columns; seven or eight rows are possible, not established. All unvisited cells and furniture collisions remain unknown.</p><svg role="img" aria-label="Candidate floor cells and recorded movement connections; not verified navigation" viewBox="0 0 280 232" style="display:block;width:100%;max-width:400px;background:#26343d;margin:auto">'+cells+lines+'<polyline points="'+path+'" fill="none" stroke="#fff" stroke-width="2.5"/>'+overlay+'</svg><p>Green rings: five additional provisional positions from Movie 1, aligned using four manual floor landmarks; independent mat check discrepancy up to 2.37 pixels at the older half-resolution reference. No new edges or collision data. Left bookshelf interaction observed at 63s and 69s: '+escape(follow.interactions[0].text)+'</p><p>Blue: recorded candidate standing position. Grey: furniture appearance, not blocked terrain. Amber: unreliable sample. White line: recorded candidate approach from the northern side to the doorway mat ('+Math.max(0,p.steps.length-1)+' movements), not the exit transition. No reverse edges inferred.</p><small>Review-only map. Exact floor extents, collision and transition trigger are not certified; production routing remains disabled.</small></section>';
 }
 function anvilleNorthLatticePanel(landmarks){
  const q=anvilleNorthLattice(anvilleId,'interior-n'),scale=28,xy=p=>[(p[0]+5.5)*scale+8,(p[1]+6.5)*scale+8],points=p=>p.map(v=>xy(v).join(',')).join(' ');
@@ -1264,5 +1289,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleHouseDoorReview,anvilleMovie8Review,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleHouseDoorReview,anvilleMovie8Review,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
