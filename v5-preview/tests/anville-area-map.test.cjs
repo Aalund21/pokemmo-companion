@@ -429,3 +429,27 @@ test('Northern house independent repeat preserves weak samples and distinguishes
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-north-repeat/);
  assert.equal(M.anvilleNorthLattice(id,'interior-n').features.find(f=>f.id==='door-mat').sourcePoints[2][1],410);
 });
+
+test('Northern house tile review combines observed positions without assuming collision or complete room dimensions',()=>{
+ const q=M.anvilleNorthTileReview(id,'interior-n');
+ assert.equal(q.cells.length,99);assert.equal(q.vertices.length,13);assert.equal(q.edges.length,12);
+ assert.equal(q.cells.filter(c=>c.status==='candidate standing position').length,13);
+ assert.equal(q.cells.filter(c=>c.status==='registration outlier').length,1);
+ assert.ok(q.cells.every(c=>c.terrain==='unknown'&&!c.routable));
+ assert.ok(q.edges.every(e=>Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1&&e.observations.length));
+ assert.deepEqual(q.dimensionHypothesis.rows,[7,8]);assert.equal(q.dimensionHypothesis.verified,false);
+ assert.equal(q.triggerTile,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleNorthTileReview(id,'interior-se'),null);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-north-tile-review/);
+});
+test('Northern house candidate doorway path only follows observed directed edges',()=>{
+ const start={col:0,row:-3},end={col:0,row:2},q=M.anvilleNorthCandidatePath(id,'interior-n',start,end);
+ assert.deepEqual(q.steps,Array.from({length:6},(_,i)=>({col:0,row:i-3})));
+ assert.equal(q.evidence.length,5);assert.equal(q.previewOnly,true);
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',end,start).steps.length,0);
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-2},end).steps.length,0);
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-3},end).status,'Unobserved endpoint');
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:1,row:1},end).status,'Unobserved endpoint');
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-se',start,end).steps.length,0);
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',null,end).steps.length,0);
+});
