@@ -1163,6 +1163,38 @@ function anvilleExteriorNorthernJoin(areaId,route){
  const prior=anvilleExteriorAnchorReview(areaId,route).translation,implied=[s.translation.col-translation.col,s.translation.row-translation.row];
  return {from:'exterior-140s',to:n.referenceId,translation,bias,comparisons,supportedCount:supported.length,supportedLocations:[...new Set(supported.map(p=>p.time))],maxSupportedResidual:Math.max(...supported.map(p=>p.residual)),overlay,priorOffset:prior.slice(),impliedOffset:implied,consistentWithEarlierOffset:prior.every((v,i)=>v===implied[i]),sharedOrigin:null,crossGridEdges:[],tileVerified:false,routable:false};
 }
+// Audit the proposed common exterior coordinates without converting
+// visual overlap or unobserved adjacency into a movement edge.
+function anvilleExteriorGapReview(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const maps=anvilleCandidateMaps(areaId,route).filter(m=>m.section==='town');
+ const offsets={'north-house-exterior-followup':{col:0,row:0},'exterior-60s':anvilleExteriorReferenceJoin(areaId,route).translation,'exterior-140s':anvilleExteriorNorthernJoin(areaId,route).translation};
+ const key=p=>p.col+','+p.row,by=new Map(),directed=new Map();
+ for(const m of maps){
+  const o=offsets[m.id],project=p=>({col:p.col+o.col,row:p.row+o.row});
+  for(const v of m.vertices){const p=project(v),k=key(p),q=by.get(k)||{...p,references:[]};q.references.push(m.id);by.set(k,q)}
+  for(const e of m.edges){const from=project(e.from),to=project(e.to),k=key(from)+'>'+key(to),q=directed.get(k)||{from,to,references:[]};q.references.push(m.id);directed.set(k,q)}
+ }
+ const positions=[...by.values()],edges=[...directed.values()],overlaps=positions.filter(p=>p.references.length>1);
+ const components=[],seen=new Set(),adj=new Map(positions.map(p=>[key(p),[]]));
+ // Undirected components only diagnose geometric coverage gaps. They
+ // never provide a path; direction is retained in the original graphs.
+ for(const e of edges){adj.get(key(e.from)).push(key(e.to));adj.get(key(e.to)).push(key(e.from))}
+ for(const p of positions){const k=key(p);if(seen.has(k))continue;const queue=[k];seen.add(k);for(let i=0;i<queue.length;i++)for(const v of adj.get(queue[i]))if(!seen.has(v)){seen.add(v);queue.push(v)}components.push({id:components.length,positions:queue.map(v=>by.get(v))})}
+ const distance=(a,b)=>Math.abs(a.col-b.col)+Math.abs(a.row-b.row),gaps=[];
+ for(let i=0;i<components.length;i++)for(let j=i+1;j<components.length;j++){
+  let best=null;
+  for(const from of components[i].positions)for(const to of components[j].positions){const d=distance(from,to);if(!best||d<best.distance)best={from:{col:from.col,row:from.row},to:{col:to.col,row:to.row},distance:d,components:[i,j],movementVerified:false}}
+  gaps.push(best);
+ }
+ gaps.sort((a,b)=>a.distance-b.distance||a.components[0]-b.components[0]||a.components[1]-b.components[1]);
+ const bridgeCandidates=[];
+ // A minimum-distance forest is a review priority, not a walking route.
+ const parent=components.map(c=>c.id),root=i=>{while(parent[i]!==i)i=parent[i];return i};
+ for(const g of gaps){const a=root(g.components[0]),b=root(g.components[1]);if(a===b)continue;parent[b]=a;bridgeCandidates.push(g)}
+ const missingReverse=edges.filter(e=>!directed.has(key(e.to)+'>'+key(e.from))).map(e=>({from:e.to,to:e.from,movementVerified:false}));
+ return {positions,edges,overlaps,components,gaps,bridgeCandidates,missingReverse,sourcePositionCount:maps.reduce((n,m)=>n+m.vertices.length,0),sourceEdgeCount:maps.reduce((n,m)=>n+m.edges.length,0),sharedOrigin:null,crossGridEdges:[],tileVerified:false,routable:false};
+}
 function anvilleExteriorReferenceJoinPanel(route){
  const q=anvilleExteriorReferenceJoin(anvilleId,route),n=anvilleDoorwayCalibration(anvilleId,route),u=anvilleExteriorNorthernJoin(anvilleId,route);if(!q||!n||!u)return '';
  const xy=p=>[18+(p.col+3)*24,18+(p.row+7)*24],grid=[];
@@ -1436,5 +1468,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
