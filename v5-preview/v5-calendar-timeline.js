@@ -53,7 +53,7 @@ function layout(events,d){
 // Point events are transparent zero-duration reminders, never artificial busy intervals.
 function calendarFile(events,{now=Date.now(),owner='',lead=10}={}){
  const fmt=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
- const clean=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,'\\return {categories,key,date,shift,week,project,onDay,layout,elapsedLabel,HOUR,MIN_HEIGHT};').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'');
+ const clean=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,ch=>'\\'+ch).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'');
  const encoder=new TextEncoder(),fold=line=>{const rows=[];let part='',bytes=0;for(const ch of line){const n=encoder.encode(ch).length;if(bytes+n>75){rows.push(part);part=' ';bytes=1}part+=ch;bytes+=n}rows.push(part);return rows.join('\r\n')};
  const leadMinutes=Number.isInteger(lead)&&lead>=0&&lead<=1440?lead:10,lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PokeMMO Companion//Calendar Timeline//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'],seen=new Set();
  for(const e of events||[]){

@@ -181,6 +181,12 @@ async function workflow(page,origin){
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
  // Target-first breeding template is visible without imported inventory.
  await page.evaluate(()=>{V().drafts.breed={species:'Pikachu',nature:'Any',family:'normal',iv0:true,iv1:true,iv2:true,braceCost:10000,parentCost:0,stoneCost:7500,genderCost:0};go('Workshop','Breeding')});
+ const targetForm=page.locator('form[data-vform="breed"]'),speciesInput=targetForm.locator('[name="species"]');
+ assert.equal(await targetForm.locator('[name="nature"]').count(),1);
+ assert.equal(await targetForm.locator('[name="nature"]').locator('xpath=ancestor::div[contains(@class,"v5-lookup")]').count(),0);
+ await speciesInput.fill('pika');
+ await speciesInput.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Pikachu',exact:true}).click();
+ assert.equal(await speciesInput.inputValue(),'Pikachu');
  const guide=page.locator('.card').filter({has:page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true})}).first();
  await guide.waitFor();
  assert.match(await guide.innerText(),/Step 1 \/ 3/);

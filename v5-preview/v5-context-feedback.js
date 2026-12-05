@@ -19,7 +19,13 @@ const features=Object.freeze([
  ['rematch-route','[data-rematch-recommend]','Rematch route'],
  ['gtl-production','[data-gtl-production]','Market production estimate'],
  ['gtl-cost','[data-gtl-cost-link]','Market cost allocation'],
- ['beta-check','[data-beta-check]','Beta verification checklist']
+ ['beta-check','[data-beta-check]','Beta verification checklist'],
+ ['calendar-timeline','[data-cal-scroll],[data-cal-action],[data-cal-form]','Calendar timeline'],
+ ['world-feed','[data-discord-report],[data-discord-refresh],[data-discord-toggle]','Community world reports'],
+ ['breeding-tree','[data-guided-breed-step],.breed-tree-scroll,.breed-parent-grid','Breeding pairing guide'],
+ ['area-workspace','[data-library-focus],[data-library-browse],[data-library-map-open]','Area workspace'],
+ ['dex-tracker','[data-dex-reference],[data-dex]','Pokédex tracker'],
+ ['ev-reference','[data-ev-quick-reference]','EV quick reference']
 ].map(x=>Object.freeze(x)));
 const featureIds=new Set(features.map(x=>x[0]));
 function label(v,max){return typeof v==='string'&&v.trim()&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v)}
