@@ -620,3 +620,21 @@ test('Follow-up exterior calibration retains candidate steps, rejected sample an
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-doorway-calibration/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-doorway-calibration/);
 });
+
+test('Movie 7 doorway review uses stationary samples and rejects facade aliasing',()=>{
+ const q=M.anvilleHouseDoorReview(id,route);
+ assert.equal(q.doors.length,2);
+ assert.ok(q.doors[0].maxAgreement<.16);
+ assert.ok(q.doors[1].maxAgreement<.27);
+ assert.deepEqual(q.doors[0].entryWindow,[1,3]);assert.deepEqual(q.doors[0].exitWindow,[10,12]);
+ assert.deepEqual(q.doors[1].entryWindow,[56,58]);assert.deepEqual(q.doors[1].exitWindow,[64,66]);
+ assert.ok(q.doors.every(d=>d.interiorTrigger===null&&!d.routable&&!d.tileVerified));
+ assert.equal(q.corridor.length,6);assert.ok(q.corridor.every(s=>!s.stopped&&!s.edgeCertified));
+ assert.deepEqual(q.rejected.map(s=>s.time),[16,74]);
+ assert.equal(q.sharedOrigin,null);assert.deepEqual(q.crossGridEdges,[]);
+ assert.equal(M.anvilleDoorwayCalibration(id,route).outside[1].time,15);
+ assert.equal(M.anvilleHouseDoorReview(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-house-door-review/);
+ assert.match(M.render(id,{selected:'interior-sw'},null,route),/data-anville-house-door-review/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-house-door-review/);
+});
