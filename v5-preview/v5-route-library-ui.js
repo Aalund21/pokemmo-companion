@@ -959,7 +959,7 @@ function referenceCoveragePanel(r){
 function referenceIntakePanel(r,m){
  const api=globalThis.V5ReferenceIntakeUI;
  if(!api||r.id!=='unova:anville-town'||!['town','north-grass'].includes(V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r)?.id))return '';
- return card('Reference-first authoring',api.render(m.referenceIntake,V5BuiltInAreaMaps.anvilleExteriorCoverage(r.id,r),{corridorSteps:V5BuiltInAreaMaps.anvilleSouthernCorridor(r.id,r)?.edges?.length}));
+ return card('Reference-first authoring',api.render(m.referenceIntake,V5BuiltInAreaMaps.anvilleExteriorCoverage(r.id,r),{corridorSteps:V5BuiltInAreaMaps.anvilleSouthernCorridor(r.id,r)?.estimatedSteps,edges:V5BuiltInAreaMaps.anvilleSouthernCorridor(r.id,r)?.edges}));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-reference-intake-action]');if(!b)return;
