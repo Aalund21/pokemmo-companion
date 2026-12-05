@@ -6,7 +6,7 @@ const server=createServer();
 const hostedOrigin=process.env.BETA_HOSTED_SMOKE_ORIGIN||'',hostedPassword=process.env.BETA_HOSTED_SMOKE_PASSWORD||'';
 if(hostedOrigin&&(!/^http:\/\/127\.0\.0\.1:\d+$/.test(hostedOrigin)||!hostedPassword))throw Error('Hosted smoke must use synthetic authenticated localhost container');
 // The route index and related-area panels can intentionally link to the same area.
-const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
+const indexOpen=(page,id)=>({click:async()=>{const browse=page.locator('[data-library-browse]');if(await browse.count())await browse.click();await page.locator('.v5-area-results [data-library-route="'+id+'"]').click();assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');await page.locator('.area-workspace-tabs [data-library-focus="full"]').click()}});
 // Canonical JSON stays rebuildable; the separate reviewed layer must survive a real browser load.
 async function reviewedRouteEvidenceWorkflow(page){
  const fs=require('node:fs'),path=require('node:path'),E=require('../v5-reviewed-route-evidence.js');

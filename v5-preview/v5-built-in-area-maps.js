@@ -14,8 +14,37 @@ function relicViews(areaId,atlas){
  if(areaId!==relicId||!atlas)return [];
  return [...atlas.recordedGeometry(areaId),...(atlas.relicSupplementalEvidence(areaId)?.frames||[])].filter(f=>floors.includes(f.floor));
 }
-function available(areaId,atlas){return areaId===id||relicViews(areaId,atlas).length>0}
-function room(areaId,roomId,atlas){return (areaId===id?rooms:relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+const towerId='unova:dragonspiral-tower';
+function towerViews(areaId,atlas,route){
+ if(areaId!==towerId||route?.id!==towerId||typeof atlas?.gameplayLocalGrids!=='function')return [];
+ return atlas.gameplayLocalGrids(route).filter(p=>p.floor==='3F'&&p.cols*p.rows<=400);
+}
+const iceId='unova:icirrus-city';
+function iceViews(areaId,atlas,route){if(areaId!==iceId||route?.id!==iceId||typeof atlas?.gameplaySections!=='function')return [];const g=atlas.gameplaySections(route);return ['Gym entrance','Ice section A','Ice section B','Ice section C','Brycen platform'].filter(x=>g.nodes.includes(x)).map((name,i)=>({id:'ice-'+i,name}))}
+function available(areaId,atlas,route){return areaId===id||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0||iceViews(areaId,atlas,route).length===5}
+function room(areaId,roomId,atlas,route){return (areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===iceId?iceViews(areaId,atlas,route):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+// Match the renderer's default selection without guessing a floor from a room name.
+function activeRoom(areaId,selected,atlas,route){
+ const exact=room(areaId,selected,atlas,route);if(exact)return exact;
+ if(areaId===id)return rooms[3];
+ if(areaId===towerId)return towerViews(areaId,atlas,route)[0]||null;
+ if(areaId===iceId){const v=iceViews(areaId,atlas,route);return v.length===5?v[0]:null}
+ const frames=relicViews(areaId,atlas);return frames.find(f=>f.floor==='1F')||frames[0]||null;
+}
+function towerRender(areaId,{selected,landmarks=true},atlas,route){
+ const views=towerViews(areaId,atlas,route);if(!views.length)return '';
+ const active=views.find(v=>v.id===selected)||views[0];
+ const w=36,h=36,margin=12,rows=Array.from({length:active.cols*active.rows},(_,i)=>{
+ const col=i%active.cols+1,row=Math.floor(i/active.cols)+1,x=margin+(col-1)*w,y=margin+(row-1)*h,m=active.marks.find(m=>m.col===col&&m.row===row);
+ const label=landmarks&&m?(m.kind==='Item object'?'I':m.kind==='Player position'?'P':'?'):'';
+ return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#82714c" stroke="#d0bd8c" stroke-width="1"/>'+(label?'<circle cx="'+(x+w/2)+'" cy="'+(y+h/2)+'" r="12" fill="'+(label==='I'?'#df9a55':'#477fa9')+'"/><text x="'+(x+w/2)+'" y="'+(y+h/2+4)+'" text-anchor="middle" fill="#fff" font-size="12">'+label+'</text>':'')+'</g>';
+ }).join('');
+ const evidence=route.gameplayEvidence;
+ const sequence=atlas.gameplayLandmarkSequences(route).filter(s=>/3F|5F/.test(s.label));
+ const transitions=(evidence.transitions||[]).filter(t=>typeof t.from==='string'&&typeof t.to==='string'&&typeof t.status==='string');
+ return '<p>Dragonspiral Tower · '+views.length+' separate observed local surfaces on 3F.</p><p>Partial original diagrams, not complete floors or a walkable grid. Platform sizes are uncalibrated; no jump links, collision or current player position are inferred.</p><div class="flex" role="group" aria-label="Choose observed platform">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.label)+'</button>').join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+escape(active.id)+'" role="img" aria-label="'+escape(active.label+' approximate local surface')+'" viewBox="0 0 '+(active.cols*w+2*margin)+' '+(active.rows*h+2*margin)+'" style="display:block;width:100%;max-width:420px;margin:12px auto;background:#182631;border-radius:12px">'+rows+'</svg>'+(landmarks?active.marks.map(m=>'<p>'+escape((m.kind==='Item object'?'I':m.kind==='Player position'?'P':'?')+' · C'+m.col+' R'+m.row+' · '+m.note)+'</p>').join(''):'')+'<small>'+escape(active.clip+' @ '+active.seconds+'s · '+active.coordinateStatus)+'</small><h3>Observed floor progression</h3><p>Recorded connections only. Return access is not assumed.</p><ol>'+transitions.map(t=>'<li>'+escape(t.from+' → '+t.to+(t.requires?.length?' · Requires '+t.requires.join(', '):''))+'<small style="display:block">'+escape(t.status)+'</small></li>').join('')+'</ol>'+sequence.map(s=>'<details><summary>'+escape(s.label)+'</summary><p>'+escape(s.note)+'</p><ol>'+s.steps.map(t=>'<li>'+escape(t.seconds+'s · '+t.label)+'</li>').join('')+'</ol></details>').join('');
+}
+
 function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  const frames=relicViews(areaId,atlas);if(!frames.length)return '';
  const active=frames.find(f=>f.id===selected)||frames.find(f=>f.floor==='1F')||frames[0];
@@ -30,7 +59,27 @@ function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  const views=ground?patches:[active];
  return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f)+legend(f)+'</div>').join('')+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
 }
-function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false}={},atlas){
+// Original landmark schematic from recorded observations, not a tile map.
+// Each section has independent approximate screen-relative landmark placement.
+function iceRender(areaId,{selected,landmarks=true,symbols=true},atlas,route){
+ const views=iceViews(areaId,atlas,route);if(views.length!==5)return '';
+ const active=views.find(v=>v.id===selected)||views[0],section=active.name;
+ const puzzles=atlas.gameplayPuzzleObservations(route).filter(x=>x.section===section),moves=atlas.gameplayMovementEpisodes(route).filter(x=>x.section===section),edges=atlas.gameplaySections(route).edges.filter(e=>e.from===section);
+ const labels={
+ 'Gym entrance':[[150,196,'Entrance / welcome figure','pad'],[150,44,'Approach to ice','pad']],
+ 'Ice section A':[[150,110,'Central guide','guide'],[249,151,'Red switch','switch'],[242,38,'Northeastern dry pad','pad'],[225,72,'Large rock','rock']],
+ 'Ice section B':[[150,110,'Central guide','guide'],[251,110,'Eastern switch','switch'],[150,39,'Northern trainer pad','trainer'],[241,185,'Southeastern dry pad','pad']],
+ 'Ice section C':[[150,110,'Central guide','guide'],[65,39,'Northern-left trainer','trainer'],[128,39,'Red switch','switch'],[249,116,'Eastern cyan square','pad'],[150,19,'Northern cyan square','pad'],[201,69,'Rock row','rock']],
+ 'Brycen platform':[[150,60,'Brycen platform','trainer'],[150,180,'Arrival stairs','pad']]
+ };
+ const color={pad:'#4385a2',guide:'#427d88',switch:'#d95c57',trainer:'#b7a572',rock:'#687480'};
+ const draw=landmarks?labels[section].map(([x,y,label,kind],i)=>'<g><circle cx="'+x+'" cy="'+y+'" r="12" fill="'+color[kind]+'" stroke="#fff" stroke-width="1"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" fill="#fff" font-size="10">'+(i+1)+'</text><title>'+escape(label)+'</title></g>').join(''):'';
+ const orientation=puzzles.find(x=>x.status==='Rotation observed'),guide=(v)=>{const arms={'left-down':'M45 20H20V45','up-right':'M20 5V20H45','down-right':'M20 45V20H45','up-left':'M20 5V20H5'};return '<svg role="img" aria-label="'+escape(v)+'" viewBox="0 0 50 50" width="50" height="50"><path d="'+arms[v]+'" fill="none" stroke="#8ad9e7" stroke-width="8" stroke-linecap="round"/></svg>'};
+ return '<p>Built-in Icirrus Gym · five observed sections, before completion.</p><p>Original approximate landmark diagram, not a calibrated ice puzzle tile map. Positions are relative to observed landmarks; no collision, exact inputs or guaranteed sliding route inferred.</p><div class="flex" role="group" aria-label="Choose gym section">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(v.id===active.id)+'">'+escape(v.name)+'</button>').join('')+'</div><h3>'+escape(section)+'</h3><div class="flex"><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><button type="button" data-builtin-layer="symbols" aria-pressed="'+symbols+'">Switch observations '+(symbols?'on':'off')+'</button></div><svg role="img" data-builtin-view="'+active.id+'" aria-label="'+escape(section+' approximate landmark layout')+'" viewBox="0 0 300 220" style="display:block;width:100%;max-width:520px;margin:12px auto;border-radius:12px;background:#1e3442"><rect x="12" y="12" width="276" height="196" rx="10" fill="'+(section.startsWith('Ice')?'#b3dce5':'#496475')+'" stroke="#d7eef2" stroke-dasharray="5 4"/>'+draw+'</svg>'+(landmarks?'<ol>'+labels[section].map(x=>'<li>'+escape(x[2])+'</li>').join('')+'</ol>':'')+(symbols&&orientation?'<h3>Observed guide rotation</h3><div class="flex">'+guide(orientation.before)+'<span>→</span>'+guide(orientation.after)+'</div>':'')+(symbols?puzzles.map(p=>'<details><summary>'+escape(p.status+' · '+p.start+'–'+p.end+'s')+'</summary><p>'+escape(p.position+' · '+p.before+' → '+p.after)+'</p><p>'+escape(p.followUp)+'</p><small>'+escape(p.limit)+'</small></details>').join(''):'')+(moves.length?'<h3>Sampled movement landmarks</h3>'+moves.map(m=>'<details><summary>'+escape(m.start+'–'+m.end+'s · '+m.steps.length+' observations')+'</summary><ol>'+m.steps.map(x=>'<li>'+escape(x.seconds+'s · '+x.position+' · '+x.motion)+'</li>').join('')+'</ol><small>'+escape(m.limit)+'</small></details>').join(''):'')+'<h3>Observed onward connections</h3>'+edges.map(e=>'<p>'+escape(e.to+' · '+e.status)+'</p>').join('')+'<small>Source: reviewed Icirrus Gym gameplay, U-video-4 and U-video-5. No game image copied; city exterior and exact puzzle geometry remain unmapped.</small>';
+}
+function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false}={},atlas,route){
+ if(areaId===iceId)return iceRender(areaId,{selected,landmarks,symbols},atlas,route);
+ if(areaId===towerId)return towerRender(areaId,{selected,landmarks},atlas,route);
  if(areaId===relicId)return relicRender(areaId,{selected,landmarks,perspective},atlas);
  if(areaId!==id)return '';
  const active=room(areaId,selected)||rooms[3];
@@ -40,5 +89,28 @@ function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective
  const connectors=[100,202,304].map(y=>'<path d="M120 '+y+'v16" stroke="#a8b6bd" stroke-width="7" stroke-dasharray="3 3"/>').join('');
  return '<p>Built-in original room diagram • Striaton Gym • post-progression visit</p><p>Room arrangement only. Not to scale; dashed joins indicate observed room sequence, not exact door tiles. Unbeaten puzzle gates, collision and city exterior are not mapped.</p><svg role="img" aria-label="Striaton Gym four observed rooms, entrance below leader platform" viewBox="0 0 240 446" style="display:block;width:100%;max-width:340px;margin:8px auto;background:#182631;border-radius:12px">'+diagram+connectors+label(120,437,'To city plaza')+'</svg><div class="flex" role="group" aria-label="Inspect room">'+rooms.slice().reverse().map(r=>'<button type="button" data-builtin-room="'+r.id+'" aria-pressed="'+(active.id===r.id)+'" class="'+(active.id===r.id?'primary':'')+'">'+escape(r.name)+'</button>').join('')+'</div><div class="flex"><button type="button" data-builtin-layer="symbols" aria-pressed="'+symbols+'">Type symbols '+(symbols?'on':'off')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><small>Observed Dec 4, 2026 • gym recording '+escape(active.sample)+' • no game art copied.</small>';
 }
-return {available,room,render};
+// Layer data is exact-area and optionally exact-floor. Source references have no
+// verified map positions; callers must not turn them into coordinate markers.
+function referenceLayers(route,floor=''){
+ const normalize=x=>typeof x==='string'?x.trim().toLowerCase():'';
+ const wanted=normalize(floor);
+ const collect=(rows,kind)=>{const result={matching:[],unplaced:[],elsewhere:[]};
+ for(const x of rows||[]){
+  if(!x||typeof x.id!=='string'||typeof x.name!=='string')continue;
+  const entry={id:x.id,name:x.name,floor:typeof x.floor==='string'?x.floor:'',location:typeof x.location==='string'?x.location:'',kind,positionVerified:false};
+  const f=normalize(entry.floor);
+  if(!wanted||f===wanted)result.matching.push(entry);
+  else if(!f)result.unplaced.push(entry);
+  else result.elsewhere.push(entry);
+ }return result};
+ return {trainers:collect(route?.trainers,'trainers'),items:collect(route?.items,'items')};
+}
+function sectionOverview(route,atlas){
+ if(!route?.gameplayEvidence||typeof atlas?.gameplaySections!=='function')return '';
+ const g=atlas.gameplaySections(route);
+ if(!g.edges.length)return '';
+ const nodes=g.nodes.map(n=>'<div class="vrow"><b>'+escape(n)+'</b><small>Observed section or boundary</small></div>').join('');
+ return '<div data-map-section-evidence><h3>Recorded internal sections & transitions</h3><p>Observed sequence only; not tile coordinates or inferred reverse passages.</p>'+nodes+'<ol>'+g.edges.map(e=>'<li><b>'+escape(e.from+' → '+e.to)+'</b><small style="display:block">'+escape(e.status+' · '+e.clip+' '+e.start+'–'+e.end+'s')+'</small>'+(e.requires.length?'<small>'+escape('Requires '+e.requires.join(', '))+'</small>':'')+'</li>').join('')+'</ol></div>';
+}
+return {available,room,activeRoom,render,referenceLayers,sectionOverview};
 });

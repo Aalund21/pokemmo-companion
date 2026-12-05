@@ -31,5 +31,65 @@ async function validate(data,digest){
  }
  return {panels,cells,marks,navigationVerified:false};
 }
-const api={LIMIT,identity,grid,pixel,validate};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+// Optional, private source-space evidence overlay. This never writes to an atlas,
+// supplies terrain to the path solver, or changes the independently checked base file.
+const EVIDENCE_LIMIT=2*1024*1024;
+function evidence(raw,base){
+ if(!['private-unova-map-evidence-v1','private-map-surface-evidence-v1'].includes(raw?.schema)||!Array.isArray(raw.panels)||!int(raw.panels.length,1,500)||!Array.isArray(base?.panels))fail('Unsupported private map evidence');
+ const known=new Map(base.panels.map(p=>[identity(p),p])),out=new Map();let regions=0,blocks=0,landmarks=0;
+ for(const p of raw.panels){
+  const s=p?.source,k=s&&identity(s),b=known.get(k);
+  if(!b||out.has(k)||raw.schema==='private-unova-map-evidence-v1'&&s.region!=='Unova'||p.tile_verified!==false||p.passages_verified!==false)fail('Evidence needs a distinct exact checksum-matched source panel');
+  const point=v=>Array.isArray(v)&&v.length===2&&int(v[0],0,b.width-1)&&int(v[1],0,b.height-1);
+  if(!Array.isArray(p.surfaces)||p.surfaces.length>500||!Array.isArray(p.landmarks)||p.landmarks.length>10000)fail('Invalid surface or landmark review');
+  const surfaces=p.surfaces.map(x=>{
+   if(!x||!str(x.appearance,160)||x.collision!=='unknown'||x.elevation!=='unverified'||!Array.isArray(x.polygon)||!int(x.polygon.length,3,500)||!x.polygon.every(point)||new Set(x.polygon.map(v=>v.join(','))).size<3)fail('Invalid unverified surface polygon');
+   return {appearance:x.appearance,polygon:x.polygon.map(v=>v.slice())};
+  });
+  const ids=new Set(),marks=p.landmarks.map(x=>{
+   if(!x||!str(x.id,120)||ids.has(x.id)||!str(x.appearance,160)||!point(x.pixel)||x.identity_verified!==false||x.destination!==null)fail('Invalid unverified landmark');
+   ids.add(x.id);return {id:x.id,appearance:x.appearance,pixel:x.pixel.slice()};
+  });
+  let visual=null;
+  if(p.visual_blocks!==undefined){
+   const v=p.visual_blocks;if(!v||!int(v.block_px,1,128)||!Array.isArray(v.cells)||v.cells.length>100000)fail('Invalid source-space review blocks');
+   const originX=v.origin_x??0,originY=v.origin_y??0;
+   if(!int(originX,0,b.width-1)||!int(originY,0,b.height-1))fail('Invalid source-space review grid origin');
+   const seen=new Set(),cells=v.cells.map(x=>{if(!Array.isArray(x)||x.length!==3||!point(x.slice(0,2))||x[0]<originX||x[1]<originY||(x[0]-originX)%v.block_px||(x[1]-originY)%v.block_px||!str(x[2],160)||seen.has(x.slice(0,2).join(',')))fail('Invalid or duplicate source-space review block');seen.add(x.slice(0,2).join(','));return x.slice()});
+   visual={size:v.block_px,originX,originY,cells};blocks+=cells.length;
+  }
+  regions+=surfaces.length;landmarks+=marks.length;if(regions>10000||blocks>200000||landmarks>50000)fail('Private evidence capacity exceeded');
+  out.set(k,{surfaces,marks,visual});
+ }
+ return {byPanel:out,regions,blocks,landmarks,navigationVerified:false};
+}
+function evidenceCoverage(base,attached){
+ const counts=new Map();
+ for(const p of base?.panels||[]){const k=p.region,v=counts.get(k)||{region:k,panels:0,reviewed:0,outlines:0,blocks:0,landmarks:0};v.panels++;const e=attached?.byPanel.get(identity(p));if(e){v.reviewed++;v.outlines+=e.surfaces.length;v.blocks+=e.visual?.cells.length||0;v.landmarks+=e.marks.length}counts.set(k,v)}
+ return [...counts.values()];
+}
+// An attached copy of the original grid is not an independent observation.
+function sameVisualGrid(panel,review){
+ const g=panel?.grid,v=review?.visual;
+ if(!g||!v||v.size!==g.size||v.cells.length!==g.labels.length)return false;
+ return v.cells.every(([x,y,label])=>{
+  const col=(x-g.x)/g.size,row=(y-g.y)/g.size;
+  return Number.isInteger(col)&&Number.isInteger(row)&&col>=0&&col<g.cols&&row>=0&&row<g.rows&&g.labels[row*g.cols+col]===label;
+ });
+}
+function polygonContains(poly,x,y){
+ let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[i],[c,d]=poly[j];
+  if((x-a)*(d-b)===(y-b)*(c-a)&&x>=Math.min(a,c)&&x<=Math.max(a,c)&&y>=Math.min(b,d)&&y<=Math.max(b,d))return true;
+  if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;
+ }
+ return inside;
+}
+function evidenceAt(panel,review,x,y){
+ if(!review||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=panel.width||y>=panel.height)return {surfaces:[],block:null,marks:[]};
+ const v=review.visual,block=v?.cells.find(([a,b])=>x>=a&&y>=b&&x<a+v.size&&y<b+v.size);
+ return {surfaces:[...new Set(review.surfaces.filter(s=>polygonContains(s.polygon,x,y)).map(s=>s.appearance))],block:block?block[2]:null,marks:[...new Set(review.marks.filter(m=>Math.hypot(m.pixel[0]-x,m.pixel[1]-y)<=8).map(m=>m.appearance))]};
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);
