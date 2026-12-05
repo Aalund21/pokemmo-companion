@@ -605,3 +605,18 @@ test('Anville contextual section links use observed directional records and keep
  assert.match(M.render(id,{selected:'station'},null,route),/Nimbasa Gear Station · train \(external area\)/);
  assert.match(M.render(id,{selected:'south-edge'},null,route),/No recorded section connection is assigned/);
 });
+
+test('Follow-up exterior calibration retains candidate steps, rejected sample and matching doorway reference',()=>{
+ const q=M.anvilleDoorwayCalibration(id,route);
+ assert.equal(q.samples.length,19);assert.equal(q.positions.length,10);assert.equal(q.edges.length,16);
+ assert.ok(q.pitchX>33&&q.pitchX<34);assert.ok(q.verticalResidual<.36);
+ assert.equal(q.samples.find(s=>s.time===2).stoppedCandidate,false);
+ assert.ok(q.edges.every(e=>e.start!==2&&e.end!==2&&!e.routable&&Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1));
+ assert.equal(q.returns.length,3);assert.ok(q.returns.every(s=>Math.hypot(...s.delta)<.16));
+ assert.equal(q.outside.length,2);assert.ok(q.outside.every(s=>s.referenceAgreement<.27&&!s.tileVerified));
+ assert.equal(q.interiorTrigger,null);assert.equal(q.globalOrigin,null);assert.equal(q.indoorObservation.localTile,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleDoorwayCalibration(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-doorway-calibration/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-doorway-calibration/);
+});
