@@ -33,7 +33,7 @@ function enhanceSelect(el){
 function areaRows(region){
  if(typeof V5Routes==='undefined')return [];
  const out=new Map();
- for(const r of V5Routes){if(region&&r.region!==region)continue;const key=r.region+'|'+r.name;if(!out.has(key))out.set(key,{value:r.name,label:r.region+' · '+r.name,search:r.name})}
+ for(const r of V5Routes){if(region&&r.region!==region)continue;const key=r.region+'|'+r.name;if(!out.has(key))out.set(key,{id:r.id,value:r.name,label:r.region+' · '+r.name,search:r.name})}
  return [...out.values()];
 }
 function enhanceText(el,kind,regionName){
@@ -48,6 +48,7 @@ function enhance(){
   const loc=f.elements.namedItem('location'),sp=f.elements.namedItem('species');
   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
  }
+ for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{if(r.id)window.v5OpenAreaReference?.(r.id)},el)}
  for(const f of root.querySelectorAll('form[data-pathgraph="add"]')){
   for(const name of ['from','to']){const el=f.elements.namedItem(name);if(el)enhanceText(el,'area',name+'Region')}
  }
