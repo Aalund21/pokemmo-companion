@@ -66,6 +66,23 @@ function towerRender(areaId,{selected,landmarks=true},atlas,route){
  return '<p>Dragonspiral Tower · '+views.length+' separate observed local surfaces on 3F.</p><p>Partial original diagrams, not complete floors or a walkable grid. Platform sizes are uncalibrated; no jump links, collision or current player position are inferred.</p><div class="flex" role="group" aria-label="Choose observed platform">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.label)+'</button>').join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+escape(active.id)+'" role="img" aria-label="'+escape(active.label+' approximate local surface')+'" viewBox="0 0 '+(active.cols*w+2*margin)+' '+(active.rows*h+2*margin)+'" style="display:block;width:100%;max-width:420px;margin:12px auto;background:#182631;border-radius:12px">'+rows+'</svg>'+(landmarks?active.marks.map(m=>'<p>'+escape((m.kind==='Item object'?'I':m.kind==='Player position'?'P':'?')+' · C'+m.col+' R'+m.row+' · '+m.note)+'</p>').join(''):'')+'<small>'+escape(active.clip+' @ '+active.seconds+'s · '+active.coordinateStatus)+'</small>'+towerFrameOverview(areaId,active,atlas,route)+'<h3>Observed floor progression</h3><p>Recorded connections only. Return access is not assumed.</p><ol>'+transitions.map(t=>'<li>'+escape(t.from+' → '+t.to+(t.requires?.length?' · Requires '+t.requires.join(', '):''))+'<small style="display:block">'+escape(t.status)+'</small></li>').join('')+'</ol>'+sequence.map(s=>'<details><summary>'+escape(s.label)+'</summary><p>'+escape(s.note)+'</p><ol>'+s.steps.map(t=>'<li>'+escape(t.seconds+'s · '+t.label)+'</li>').join('')+'</ol></details>').join('');
 }
 
+// Keep source coordinates when displaying multiple ground planes of one frame.
+// Normalized local patch coordinates are not a shared world origin.
+function relicPatchOverview(frame,patches,atlas){
+ if(patches.length<2||patches.some(p=>p.frame!==frame.id||p.clip!==frame.clip||p.floor!==frame.floor||p.at!==patches[0].at))return '';
+ const outline=patches.map((p,i)=>{
+  const [x,y]=p.corners.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]);
+  return '<g data-relic-patch-outline="'+escape(p.id)+'"><polygon points="'+p.corners.map(q=>q.join(',')).join(' ')+'" fill="none" stroke="#7de7f0" stroke-dasharray="9 5" stroke-width="4"/><rect x="'+(x-18)+'" y="'+(y-17)+'" width="36" height="30" rx="5" fill="#142c39"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" fill="#fff" font-size="20">'+(i+1)+'</text></g>';
+ }).join('');
+ const svg=atlas.recordedGeometrySvg({...frame,marks:[]}).replace('</svg>',outline+'</svg>');
+ return '<div data-relic-patch-overview><h4>Shared source-frame context</h4><p>Separate ground patches are shown at their recorded positions before rectification. Their scale and connectivity remain unknown.</p>'+svg+'<ol>'+patches.map(p=>'<li>'+escape(p.note)+'</li>').join('')+'</ol></div>';
+}
+function relicOverlapPanel(areaId,active,atlas){
+ if(active.floor!=='B4F'||typeof atlas.recordedGroundOverlapDiagnostic!=='function')return '';
+ const q=atlas.recordedGroundOverlapDiagnostic(areaId);if(!q)return '';
+ const model=q.rows.find(x=>x.id==='similarity');if(!model)return '';
+ return '<details data-relic-overlap><summary>B4F candidate overlap — not a stitched map</summary><p>'+escape(q.notice)+'</p>'+atlas.recordedGroundOverlapSvg(areaId,'similarity')+'<p>Amber: first view. Cyan dashed: second view under conditional fit. '+q.fitAnchors+' candidate fit anchors; '+q.independentAnchors+' independent checks. Do not use for navigation.</p>'+model.shapes.map(x=>'<p>'+escape(x.kind)+' · '+(x.iou===null?'No sampled overlap':Math.round(x.iou*100)+'% outline agreement in shared footprint')+'</p>').join('')+'</details>';
+}
 function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  const frames=relicViews(areaId,atlas);if(!frames.length)return '';
  const active=frames.find(f=>f.id===selected)||frames.find(f=>f.floor==='1F')||frames[0];
@@ -78,7 +95,7 @@ function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  const floorButtons=floors.map(floor=>{const f=frames.find(f=>f.floor===floor);return f?button(f,floor,active.floor===floor):''}).join('');
  const roomsOnFloor=frames.filter(f=>f.floor===active.floor);
  const views=ground?patches:[active];
- return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f)+legend(f)+'</div>').join('')+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
+ return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+ (ground?relicPatchOverview(active,patches,atlas):'')+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f) +legend(f)+'</div>').join('')+relicOverlapPanel(areaId,active,atlas)+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
 }
 // Original landmark schematic from recorded observations, not a tile map.
 // Each section has independent approximate screen-relative landmark placement.
@@ -137,7 +154,14 @@ function sectionOverview(route,atlas){
 function calibrationQueue(routes,atlas){
  const rows=[];
  for(const r of routes||[]){
-  if(!r?.gameplayEvidence)continue;
+  if(!r)continue;
+  if(r.id===relicId){
+   const patches=atlas.recordedGroundGeometry(r.id);
+   for(const p of patches)rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Local surface',label:p.floor+' · '+p.id,clip:p.clip,start:p.at,end:p.at,priority:p.marks.some(m=>m.kind==='item')?1:3,action:'Measure tile intersections and independent check on this exact ground plane. '+p.note,verified:false});
+   const windows=atlas.recordingFloorReview(r.id)?.windows||[];
+   for(const p of windows)rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Passage',label:p.from+' → '+p.to,clip:p.clip,start:p.start,end:p.end,priority:4,action:'Review actual departure, trigger and landing; do not infer a reverse route or continuous floor connection.',verified:false});
+  }
+  if(!r.gameplayEvidence)continue;
   for(const p of atlas.gameplayLocalGrids(r))rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Local surface',label:p.label,clip:p.clip,start:p.seconds,end:p.seconds,priority:p.marks.some(m=>m.kind==='Item object')?1:3,action:'Check exact tile scale and observed occupancy; retain separate elevation and origin.',verified:false});
   for(const p of atlas.gameplayReviewTargets(r))rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Passage',label:p.from+' → '+p.to,clip:p.clip,start:p.start,end:p.end,priority:p.requires.length?2:4,action:p.action,verified:false});
   for(const p of atlas.gameplayPuzzleObservations(r))rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Puzzle state',label:p.section+' · '+p.status,clip:p.clip,start:p.start,end:p.end,priority:5,action:'Review switch state and movement separately; establish exact tile and state before routing.',verified:false});

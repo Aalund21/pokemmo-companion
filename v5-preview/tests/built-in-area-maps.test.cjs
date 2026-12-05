@@ -85,3 +85,9 @@ test('calibration queue ranks observed local item surface and field-move passage
  const rows=M.calibrationQueue([record,iceRecord],Atlas);
  a.equal(rows[0].kind,'Local surface');a.match(rows[0].label,/Shiny Stone/);a.ok(rows.some(x=>x.priority===2&&x.kind==='Passage'));a.ok(rows.some(x=>x.kind==='Puzzle state'));a.ok(rows.every(x=>x.verified===false));a.ok(rows.every((x,i)=>i===0||rows[i-1].priority<=x.priority));
 });
+
+test('Relic entrance shows both separate patches in original frame context; B4F fit remains diagnostic',()=>{
+ const h=M.render(relic,{selected:'rc-c-1f-fossil'},Atlas);a.match(h,/Shared source-frame context/);a.equal((h.match(/data-relic-patch-outline=/g)||[]).length,2);a.match(h,/rc-c-1f-west-ground/);a.match(h,/rc-c-1f-east-ground/);a.doesNotMatch(h,/data-relic-overlap/);
+ const b=M.render(relic,{selected:'rc-b4-landing'},Atlas);a.match(b,/B4F candidate overlap/);a.match(b,/0 independent checks/);a.match(b,/Do not use for navigation/);a.doesNotMatch(b,/data-relic-patch-overview/);
+ const q=M.calibrationQueue([{id:relic,name:'Relic Castle',region:'Unova'}],Atlas);a.equal(q.filter(x=>x.kind==='Local surface').length,Atlas.recordedGroundGeometry(relic).length);a.equal(q.filter(x=>x.kind==='Passage').length,Atlas.recordingFloorReview(relic).windows.length);a.ok(q.every(x=>x.verified===false));
+});
