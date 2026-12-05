@@ -8,7 +8,7 @@ x=await browser.newContext({viewport:{width:1280,height:900}});y=await browser.n
 const pc=await x.newPage(),phone=await y.newPage(),errors=[],outside=[];
 for(const c of [x,y])await c.route('**/*',route=>{if(!route.request().url().startsWith(origin+'/')){outside.push(route.request().url());return route.abort()}return route.continue()});
 for(const p of [pc,phone]){p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/test');}
-const wait=(p,text)=>p.waitForFunction(t=>document.querySelector('#status')?.textContent.includes(t),text);
+const wait=async(p,text)=>{try{return await p.waitForFunction(t=>document.querySelector('#status')?.textContent.includes(t),text)}catch(e){const status=await p.locator('#status').textContent().catch(()=>null);const safeStatus=String(status||'Unavailable').replace(/[A-Za-z0-9_-]{24,}/g,'[redacted]');throw Error('Disposable sync harness expected status: '+text+'; observed: '+safeStatus.slice(0,160)+'; page error count: '+errors.length,{cause:e})}};
 await pc.locator('#token').fill(seed.token);await pc.locator('#attach').click();await wait(pc,'Connected test device');a.equal(await pc.locator('#token').inputValue(),'');
 await pc.locator('#invite').click();await wait(pc,'Test invitation generated');const code=await pc.locator('#invitation').textContent();
 await phone.locator('#invite-input').fill(code);await phone.locator('#link').click();await wait(phone,'Linked new test device');a.equal(await phone.locator('#invite-input').inputValue(),'');
