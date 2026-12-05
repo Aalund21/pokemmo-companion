@@ -61,25 +61,52 @@ function route8Render(areaId,{selected,landmarks=true},route){
 }
 
 const anvilleId='unova:anville-town';
-// Original zone-level exterior overview, based on the owner-supplied Anville Town
-// wiki PDF, page 1 (reviewed 2026-12-05). No source pixels or calibrated tiles.
+// Approximate feature positions measured on the 339 × 344 source panel,
+// owner-supplied Anville Town wiki PDF p1, image object 74. Original neutral
+// symbols; source pixels are not included. These are image-space bounds,
+// NOT world tiles, collision, portal triggers, or interaction coordinates.
 const anvilleZones=[
- {id:'rail-yard',name:'Rail yard',x:14,y:14,w:188,h:116,note:'Turntable and radial tracks occupy the northwestern yard. Rail collision and access are unverified.'},
- {id:'north-grass',name:'Northern grass',x:212,y:14,w:94,h:116,note:'Northern grass is the source-listed hidden Ultra Ball location; exact interaction tile unknown.'},
- {id:'station',name:'Southwest station area',x:14,y:140,w:104,h:88,note:'Building and track approach visible. Train connection from Nimbasa Gear Station is source-listed; exact arrival tile and doors unknown.'},
- {id:'town',name:'Town paths and houses',x:128,y:140,w:178,h:88,note:'Paths, trees and houses are visible in the eastern settlement. Southeast house contains the source-listed Depot Agent; exact door and indoor layout unknown.'},
- {id:'south-edge',name:'Southern boundary',x:14,y:238,w:292,h:44,note:'Southern tree and raised-edge band visible; exact boundary and movement rules unknown.'}
+ {id:'rail-yard',name:'Rail yard',x:2,y:2,w:220,h:190,note:'Turntable and radial tracks occupy the northwestern yard. Rail collision and access are unverified.'},
+ {id:'north-grass',name:'Northern grass',x:227,y:5,w:110,h:137,note:'Northern grass is the source-listed hidden Ultra Ball location; exact interaction tile unknown.'},
+ {id:'station',name:'Southwest station area',x:2,y:185,w:150,h:157,note:'Station platform, stairs and track approach visible. Train connection from Nimbasa Gear Station is source-listed; exact arrival tile and doors unknown.'},
+ {id:'town',name:'Town paths and houses',x:153,y:145,w:183,h:134,note:'Three houses visible, including the southeast house with the source-listed Depot Agent; exact door and indoor layout unknown.'},
+ {id:'south-edge',name:'Southern boundary',x:127,y:280,w:211,h:63,note:'Raised southern bank and tree boundary visible; exact boundary and movement rules unknown.'}
+];
+const anvilleFeatures=[
+ {id:'turntable',kind:'rail',label:'Rail turntable',x:34,y:82,w:124,h:108},
+ {id:'station-platform',kind:'platform',label:'Station platform',x:14,y:254,w:69,h:78},
+ {id:'station-stairs',kind:'stairs',label:'Station stairs',x:25,y:214,w:29,h:40},
+ {id:'north-house',kind:'building',label:'Northern house',x:198,y:145,w:34,h:44},
+ {id:'southwest-house',kind:'building',label:'Southwestern house',x:159,y:206,w:38,h:42},
+ {id:'southeast-house',kind:'building',label:'Southeastern house (Depot Agent reference)',x:228,y:205,w:37,h:43},
+ {id:'north-bank',kind:'bank',label:'Northeast raised ground',x:225,y:50,w:55,h:65},
+ {id:'south-bank',kind:'bank',label:'Southern raised bank',x:129,y:280,w:210,h:26},
+ {id:'east-trees',kind:'vegetation',label:'Eastern tree belt',x:278,y:145,w:61,h:132},
+ {id:'south-trees',kind:'vegetation',label:'Southern tree belt',x:134,y:306,w:205,h:38}
+];
+const anvilleReview=[
+ 'Confirm current exterior extents and a shared tile origin using observed cardinal steps.',
+ 'Walk the station approach and record train arrival and departure trigger tiles in both directions.',
+ 'Walk each accessible town corridor; distinguish trees, banks, stairs, rails, and elevation transitions from collision.',
+ 'Enter and exit all three visible houses; record each room and both portal endpoints.',
+ 'Locate the hidden Ultra Ball interaction tile and the Depot Agent; verify state-dependent traders separately.',
+ 'Review exact tile coverage and movement edges before enabling any pathfinding.'
 ];
 function anvilleViews(areaId,route){return areaId===anvilleId&&route?.id===anvilleId?anvilleZones:[]}
-function anvilleRender(areaId,{selected,landmarks=true},route){
- const views=anvilleViews(areaId,route);if(!views.length)return '';
- const active=views.find(v=>v.id===selected)||views[0],colors=['#645f58','#52734f','#536e80','#637e58','#3d604e'];
- const labels=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#fff" font-size="11">'+escape(t)+'</text>';
- const rects=views.map((v,i)=>'<g data-anville-zone="'+v.id+'"><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" rx="6" fill="'+colors[i]+'" stroke="'+(active===v?'#ffe292':'#b4c4c9')+'" stroke-width="'+(active===v?3:1)+'"/>'+labels(v.x+v.w/2,v.y+15,['Rail yard','North grass','Station area','Town paths','Southern boundary'][i])+'</g>').join('');
- const features='<g data-anville-landmarks><circle cx="105" cy="82" r="23" fill="#9c8270" stroke="#d5c6af" stroke-width="2"/><path d="M105 59L28 40M105 59L62 34M105 59L105 34M105 59L148 34M105 59L185 40" stroke="#d5c6af" stroke-width="4" fill="none"/>'+labels(105,117,'Turntable')+'<rect x="39" y="172" width="54" height="36" rx="4" fill="#8292a4"/>'+labels(66,194,'Rail access')+'<rect x="157" y="165" width="42" height="24" rx="4" fill="#92765f"/><rect x="242" y="188" width="49" height="24" rx="4" fill="#92765f"/>'+labels(262,183,'SE house')+'<circle cx="261" cy="77" r="12" fill="#795d35" stroke="#fff"/>'+labels(261,81,'?')+labels(260,106,'Hidden item')+'</g>';
- return '<p>Anville Town · full exterior overview (schematic, not to scale).</p><p>All pictured exterior zones are represented; this is not a verified tile map. Zone sizes, features and item symbols are approximate, not interaction coordinates. Indoor maps, collision, entrances and exact boundaries remain unverified.</p><div class="flex" role="group" aria-label="Inspect Anville Town zone">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg role="img" aria-label="Anville Town original exterior zone overview, not a tile grid" data-builtin-view="anville-exterior" viewBox="0 0 320 296" style="display:block;width:100%;max-width:480px;margin:12px auto;background:#182631;border-radius:12px">'+rects+(landmarks?features:'')+'</svg><h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><h3>Source-listed points of interest</h3><p>Nimbasa Gear Station train · Depot Agent gift and streak rewards · weekend item exchanges (conditions unverified) · hidden Ultra Ball in northern grass.</p><small>Source: Anville Town – PokeMMO Wiki, page 1, owner-supplied PDF; independently drawn zone schematic, no game artwork copied. Not available for tile routing.</small>';
+function anvilleLayout(areaId,route){
+ if(!anvilleViews(areaId,route).length)return null;
+ return {width:339,height:344,coordinateSpace:'source-image pixels (approximate)',routable:false,features:anvilleFeatures.map(f=>({...f,positionVerified:false})),review:anvilleReview.slice()};
 }
-
+function anvilleRender(areaId,{selected,landmarks=true},route){
+ const views=anvilleViews(areaId,route),layout=anvilleLayout(areaId,route);if(!layout)return '';
+ const active=views.find(v=>v.id===selected)||views[0];
+ const palette={rail:'#757b80',platform:'#858d97',stairs:'#9a9482',building:'#a29cbb',bank:'#93724e',vegetation:'#477d59'};
+ const labels=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#fff" font-size="10">'+escape(t)+'</text>';
+ const rects=views.map(v=>'<g data-anville-zone="'+v.id+'"><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" rx="5" fill="'+(active===v?'#ddb85c18':'none')+'" stroke="'+(active===v?'#ffe292':'#8aa5a5')+'" stroke-width="'+(active===v?2:1)+'" stroke-dasharray="5 4"/></g>').join('');
+ const features=layout.features.map(f=>'<g data-anville-feature="'+f.id+'"><title>'+escape(f.label)+'</title>'+(f.kind==='rail'?'<ellipse cx="'+(f.x+f.w/2)+'" cy="'+(f.y+f.h/2)+'" rx="'+f.w/2+'" ry="'+f.h/2+'" fill="'+palette[f.kind]+'" stroke="#c4c8c9"/>':'<rect x="'+f.x+'" y="'+f.y+'" width="'+f.w+'" height="'+f.h+'" rx="3" fill="'+palette[f.kind]+'" stroke="#182631"/>')+'</g>').join('');
+ const marks='<g data-anville-landmarks>'+labels(96,140,'Turntable')+labels(49,296,'Station')+labels(215,167,'1')+labels(178,228,'2')+labels(246,227,'3')+labels(234,297,'Raised bank')+'</g>';
+ return '<p>Anville Town · full exterior overview (schematic, not to scale).</p><p>Ten approximate feature bounds from the complete pictured extent, in source-image space. This is not a verified tile map. Indoor maps, collision, entrances and exact boundaries remain unverified.</p><div class="flex" role="group" aria-label="Inspect Anville Town zone">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg role="img" aria-label="Anville Town original exterior feature map, not a tile grid" data-builtin-view="anville-exterior" viewBox="0 0 339 344" style="display:block;width:100%;max-width:480px;margin:12px auto;background:#314c46;border-radius:12px">'+features+rects+(landmarks?marks:'')+'</svg>'+(landmarks?'<p>1 · Northern house · 2 · Southwestern house · 3 · Southeastern house (Depot Agent reference)</p>':'')+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><h3>Source-listed points of interest</h3><p>Nimbasa Gear Station train · Depot Agent gift and streak rewards · weekend item exchanges (conditions unverified) · hidden Ultra Ball in northern grass. No exact item pin.</p><details><summary>Remaining map verification ('+layout.review.length+')</summary><ol>'+layout.review.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol></details><small>Source: Anville Town – PokeMMO Wiki, page 1, owner-supplied PDF; independently drawn neutral features, no game artwork copied. Not available for tile routing.</small>';
+}
 function available(areaId,atlas,route){return anvilleViews(areaId,route).length>0||route8Views(areaId,route).length>0||areaId===id||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0||iceViews(areaId,atlas,route).length===5}
 function room(areaId,roomId,atlas,route){return (areaId===anvilleId?anvilleViews(areaId,route):areaId===route8Id?route8Views(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===iceId?iceViews(areaId,atlas,route):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
 // Match the renderer's default selection without guessing a floor from a room name.
@@ -259,5 +286,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
