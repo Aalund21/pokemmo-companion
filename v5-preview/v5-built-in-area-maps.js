@@ -23,6 +23,14 @@ const iceId='unova:icirrus-city';
 function iceViews(areaId,atlas,route){if(areaId!==iceId||route?.id!==iceId||typeof atlas?.gameplaySections!=='function')return [];const g=atlas.gameplaySections(route);return ['Gym entrance','Ice section A','Ice section B','Ice section C','Brycen platform'].filter(x=>g.nodes.includes(x)).map((name,i)=>({id:'ice-'+i,name}))}
 function available(areaId,atlas,route){return areaId===id||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0||iceViews(areaId,atlas,route).length===5}
 function room(areaId,roomId,atlas,route){return (areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===iceId?iceViews(areaId,atlas,route):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+// Match the renderer's default selection without guessing a floor from a room name.
+function activeRoom(areaId,selected,atlas,route){
+ const exact=room(areaId,selected,atlas,route);if(exact)return exact;
+ if(areaId===id)return rooms[3];
+ if(areaId===towerId)return towerViews(areaId,atlas,route)[0]||null;
+ if(areaId===iceId){const v=iceViews(areaId,atlas,route);return v.length===5?v[0]:null}
+ const frames=relicViews(areaId,atlas);return frames.find(f=>f.floor==='1F')||frames[0]||null;
+}
 function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const views=towerViews(areaId,atlas,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0];
@@ -104,5 +112,5 @@ function sectionOverview(route,atlas){
  const nodes=g.nodes.map(n=>'<div class="vrow"><b>'+escape(n)+'</b><small>Observed section or boundary</small></div>').join('');
  return '<div data-map-section-evidence><h3>Recorded internal sections & transitions</h3><p>Observed sequence only; not tile coordinates or inferred reverse passages.</p>'+nodes+'<ol>'+g.edges.map(e=>'<li><b>'+escape(e.from+' → '+e.to)+'</b><small style="display:block">'+escape(e.status+' · '+e.clip+' '+e.start+'–'+e.end+'s')+'</small>'+(e.requires.length?'<small>'+escape('Requires '+e.requires.join(', '))+'</small>':'')+'</li>').join('')+'</ol></div>';
 }
-return {available,room,render,referenceLayers,sectionOverview};
+return {available,room,activeRoom,render,referenceLayers,sectionOverview};
 });

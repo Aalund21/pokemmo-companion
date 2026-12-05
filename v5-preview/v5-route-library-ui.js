@@ -630,7 +630,7 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)r
 function hasBuiltInMap(r){return V5BuiltInAreaMaps.available(r.id,V5Atlas,r)}
 function mapDirectory(){const rows=rs.filter(hasBuiltInMap);return card('Built-in map directory','<p>'+rows.length+' of '+rs.length+' reference areas have a built-in partial diagram. <b>Zero areas have complete verified built-in tile navigation.</b> Local reviewed maps are separate.</p><div class="vgrid">'+rows.map(r=>'<button type="button" data-library-map-open="'+esc(r.id)+'"><b>'+esc(r.region+' · '+r.name)+'</b><small style="display:block">Open reviewed diagram</small></button>').join('')+'</div>')}
 function areaMapEntry(r){const built=hasBuiltInMap(r);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+'<button type="button" data-library-focus="map">'+(built?'View built-in diagram':'View connection diagram')+'</button>'+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-area-atlas]');if(!b)return;const r=rs.find(x=>x.id===b.dataset.areaAtlas);if(!r)return;const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:r.id,returnMode:prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-area-atlas]');if(!b)return;const r=rs.find(x=>x.id===b.dataset.areaAtlas);if(!r)return;const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:r.id,returnMode:['map','overview'].includes(prefs().focusMode)?prefs().focusMode:'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')});
 function npcPrerequisitePanel(r,i){
  const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks()),groups=[...new Set(rows.map(x=>x.group).filter(Boolean))];
  const summary=groups.map(g=>{const list=rows.filter(x=>x.group===g);return '<p><b>'+esc(list.filter(x=>x.marked).length+' / '+list.length+' required items marked collected')+'</b><small>All listed items in this group are required; checklist status is not proof of possession or redemption.</small></p>'}).join('');
@@ -852,6 +852,12 @@ window.v5OpenAreaWorkspace=function(id){
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
  Object.assign(u,q.next,{areaHistory:q.history,focusMode:'overview',focusItemKey:null});save();go('Adventure','Route library');return true;
 };
+window.v5OpenBuiltInMap=function(id){
+ const r=rs.find(x=>x.id===id);if(!r||!hasBuiltInMap(r))return false;
+ const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
+ Object.assign(u,q.next,{areaHistory:q.history,focusMode:'map',focusItemKey:null});save();go('Adventure','Route library');return true;
+};
+window.v5HasBuiltInMap=function(id){const r=rs.find(x=>x.id===id);return !!r&&hasBuiltInMap(r)};
 window.v5OpenAreaCheckpoint=function(key){
  const x=A.checkpoint(rs,key);if(!x)return false;
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,x.route.id);
@@ -917,8 +923,8 @@ function builtInMapPrefs(u,areaId){
  return (u.builtInMapByAreaV5??={})[areaId]??={};
 }
 function mapReferenceLayers(r,m){
- const api=V5BuiltInAreaMaps,selected=api.room(r.id,m.selected,V5Atlas,r);
- // Default floor is unknown until explicitly selected; never use a room label as a floor.
+ const api=V5BuiltInAreaMaps,selected=api.activeRoom(r.id,m.selected,V5Atlas,r);
+ // Use the displayed evidence frame's recorded floor, never a room label.
  const floor=typeof selected?.floor==='string'?selected.floor:'',data=api.referenceLayers(r,m.floorOnly&&floor?floor:''),mode=['trainers','items','both'].includes(m.referenceLayer)?m.referenceLayer:'none';
  const tabs=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both']];
  const row=x=>'<div class="vrow" data-map-reference-row="'+esc(x.kind)+'"><div><b>'+esc(x.name)+'</b><small>'+esc([x.floor||'Floor unknown',x.location||'Location unplaced',checks()[JSON.stringify([r.id,x.kind,x.id])]?'Marked complete':'Not marked complete'].join(' · '))+'</small></div><button type="button" data-map-reference-key="'+esc(JSON.stringify([r.id,x.kind,x.id]))+'">Open</button></div>';

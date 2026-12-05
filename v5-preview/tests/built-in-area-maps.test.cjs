@@ -65,3 +65,12 @@ test('Celestial Tower internal passage overview is evidence, not a walkable map'
  const route=require('../routes/unova-celestial-tower.json'),html=M.sectionOverview(route,Atlas);
  a.match(html,/1F → 2F/);a.match(html,/4F → Rooftop/);a.match(html,/not tile coordinates/);a.equal(M.available(route.id,Atlas,route),false);
 });
+
+test('active evidence frame follows the displayed floor and rejects cross-area selections',()=>{
+ a.equal(M.activeRoom(relic,undefined,Atlas).floor,'1F');
+ a.equal(M.activeRoom(relic,'rc-c-b1-revive',Atlas).floor,'B1F');
+ a.equal(M.activeRoom(relic,'leaders',Atlas).floor,'1F');
+ a.equal(M.activeRoom(tower,undefined,Atlas,record).floor,'3F');
+ a.equal(M.activeRoom(id,undefined).id,'entry');
+ a.equal(M.activeRoom('unova:route-2','entry'),null);
+});
