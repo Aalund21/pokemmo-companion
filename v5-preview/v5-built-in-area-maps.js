@@ -156,7 +156,21 @@ function referenceLayers(route,floor=''){
  }return result};
  return {trainers:collect(route?.trainers,'trainers'),items:collect(route?.items,'items')};
 }
+// Observed acquisitions corroborate item identity and floor, not a user's progress or a tile.
+function itemEvidence(route,atlas){
+ if(route?.id!==relicId||typeof atlas?.relicRecordedObjectReferences!=='function')return [];
+ return atlas.relicRecordedObjectReferences(route).flatMap(o=>o.items.filter(x=>x.itemId).map(x=>({id:x.itemId,name:x.name,floor:o.floor,clip:o.clip,start:o.start,end:o.end,observedAcquisition:x.observedAcquisition,choiceGroup:x.choiceGroup,positionVerified:false,profileCompleted:false})));
+}
+function relicPassageOverview(route,atlas){
+ const rows=atlas.groundPassageWindows(route.id);
+ if(!rows.length)return '';
+ return '<div data-map-section-evidence><h3>Recorded floor changes</h3><p>Historical recording evidence only. Exact endpoints, repeat access and reverse movement remain unverified.</p><ol>'+rows.map(w=>{
+  const d=atlas.recordedPassageDetail(w);
+  return '<li><b>'+escape(w.from+' → '+w.to)+'</b><small style="display:block">'+escape(w.clip+' '+w.start+'–'+w.end+'s · '+(d?.mechanism||'Mechanism unresolved'))+'</small>'+(d?'<details><summary>Observed departure and arrival</summary><p>'+escape(d.departure)+'</p><p>'+escape(d.arrival)+'</p><p>'+escape(d.direction)+'</p></details>':'')+'</li>';
+ }).join('')+'</ol></div>';
+}
 function sectionOverview(route,atlas){
+ if(route?.id===relicId&&typeof atlas?.groundPassageWindows==='function')return relicPassageOverview(route,atlas);
  if(!route?.gameplayEvidence||typeof atlas?.gameplaySections!=='function')return '';
  const g=atlas.gameplaySections(route);
  if(!g.edges.length)return '';
@@ -171,7 +185,7 @@ function calibrationQueue(routes,atlas){
   if(r.id===relicId){
    const patches=atlas.recordedGroundGeometry(r.id);
    for(const p of patches)rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Local surface',label:p.floor+' · '+p.id,clip:p.clip,start:p.at,end:p.at,priority:p.marks.some(m=>m.kind==='item')?1:3,action:'Measure tile intersections and independent check on this exact ground plane. '+p.note,verified:false});
-   const windows=atlas.recordingFloorReview(r.id)?.windows||[];
+   const windows=atlas.groundPassageWindows(r.id);
    for(const p of windows)rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Passage',label:p.from+' → '+p.to,clip:p.clip,start:p.start,end:p.end,priority:4,action:'Review actual departure, trigger and landing; do not infer a reverse route or continuous floor connection.',verified:false});
   }
   if(!r.gameplayEvidence)continue;
@@ -181,5 +195,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,referenceLayers,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
