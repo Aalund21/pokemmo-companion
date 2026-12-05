@@ -410,3 +410,22 @@ test('Northern house perspective lattice aligns appearance and separates uncerta
  q.features[0].sourcePoints[0][0]=0;
  assert.equal(M.anvilleNorthLattice(id,'interior-n').features[0].sourcePoints[0][0],470);
 });
+
+test('Northern house independent repeat preserves weak samples and distinguishes doorway standing from motion',()=>{
+ const q=M.anvilleNorthRepeatReview(id,'interior-n');
+ assert.equal(q.samples.length,14);assert.equal(q.corroborated,11);
+ assert.deepEqual(q.samples.filter(s=>s.status==='weak registration').map(s=>s.time),[42,44]);
+ assert.equal(q.samples.find(s=>s.time===46).status,'intermediate motion');
+ assert.ok(q.samples.every(s=>!s.tileVerified));
+ assert.ok(Math.abs(q.exit.find(s=>s.time===55).projected[1]-1)<.04);
+ assert.ok(Math.abs(q.exit.find(s=>s.time===56).projected[1]-2)<.02);
+ assert.equal(q.exit.find(s=>s.time===57.2).stopped,false);
+ assert.ok(q.exit.find(s=>s.time===57.2).projected[1]>2&&q.exit.find(s=>s.time===57.2).projected[1]<3);
+ assert.equal(q.exit.find(s=>s.time===59).projected,null);
+ assert.equal(q.triggerTile,null);assert.equal(q.outsideTile,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleNorthRepeatReview(id,'interior-se'),null);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-north-repeat/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-north-repeat/);
+ assert.equal(M.anvilleNorthLattice(id,'interior-n').features.find(f=>f.id==='door-mat').sourcePoints[2][1],410);
+});
