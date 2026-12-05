@@ -726,3 +726,23 @@ test('Movie 8 tail keeps player and other characters separate and retains observ
  assert.match(h,/data-anville-movie8-north-room/);assert.match(h,/photo collections/);assert.match(h,/cabinet full of Pokémon goods/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-movie8-north-room/);
 });
+
+test('Cross-recording origin hypothesis distinguishes fitted bias from independent support and never joins routes',()=>{
+ const q=M.anvilleExteriorReferenceJoin(id,route);
+ assert.deepEqual(q.translation,{col:0,row:1});
+ assert.equal(q.comparisons.length,7);assert.equal(q.supportedCount,3);
+ assert.equal(q.independentSupportedLocations,2);
+ assert.deepEqual(q.comparisons.filter(s=>s.usedForBias).map(s=>s.time),[60,80]);
+ assert.deepEqual(q.comparisons.filter(s=>s.supportsHypothesis&&!s.usedForBias).map(s=>s.time),[84]);
+ assert.ok(q.maxSupportedResidual<.22);
+ assert.equal(q.overlay.length,7);assert.equal(q.overlay.filter(s=>s.overlap).length,3);
+ assert.ok(q.overlay.every(s=>!s.tileVerified));
+ assert.equal(q.otherReferenceChecks.length,2);
+ assert.equal(q.sharedOrigin,null);assert.deepEqual(q.crossGridEdges,[]);
+ assert.equal(q.routable,false);assert.equal(q.tileVerified,false);
+ assert.equal(M.anvilleExteriorReferenceJoin(id,{id:'unova:route-8'}),null);
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.match(h,/data-anville-reference-join/);
+ assert.equal((h.match(/data-anville-join-overlay/g)||[]).length,7);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-reference-join/);
+});
