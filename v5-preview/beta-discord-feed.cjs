@@ -28,8 +28,10 @@ function parse(message,pair,now=Date.now()){
   const sections=[];
   for(const name of names){
    const f=fields.find(f=>clean(f.name).replace(/\*\*/g,'')===name);
-   if(!f)continue;
-   const v=clean(String(f.value||'').replace(/[*_]/g,''),500);
+   const lines=raw.split('\n');const start=lines.findIndex(l=>l.trim().replace(/^#+\s*/,'').replace(/:$/,'')===name);
+   let body=f?.value;
+   if(!body&&start>=0){const following=lines.slice(start+1);const end=following.findIndex(l=>names.includes(l.trim().replace(/^#+\s*/,'').replace(/:$/,''))||/^Next rotation/i.test(l.trim()));body=following.slice(0,end<0?following.length:end).filter(l=>!/^[-─]{2,}$/.test(l.trim())).join(' ')}
+   const v=clean(String(body||'').replace(/[*_]/g,''),500);
    if(v)sections.push({name,value:v,undiscovered:/^undiscovered$/i.test(v)});
   }
   if(!sections.length)return null;
