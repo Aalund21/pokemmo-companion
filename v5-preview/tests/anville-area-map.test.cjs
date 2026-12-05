@@ -216,3 +216,30 @@ test('Recorded directional connections retain separate timestamps and no invente
  assert.equal(M.anvilleObservedTransitions(id,{id:'unova:route-8'}).length,0);
  assert.match(M.render(id,{},null,route),/Observed section transitions \(12\)/);
 });
+
+test('Depot Agent corridor has independently checked source-frame samples, not guessed tile counts',()=>{
+ const q=M.anvilleInteriorTrace(id,'interior-se');
+ assert.equal(q.width,1000);assert.equal(q.height,456);
+ assert.equal(q.samples.length,4);assert.equal(q.furniture.length,8);
+ assert.ok(q.samples.every(s=>s.checkMaxPixels<=1.8&&s.corners.length===4&&s.check.length===3));
+ assert.ok(q.samples[0].aligned[1]>q.samples[1].aligned[1]);
+ assert.ok(q.samples[3].aligned[1]>q.samples[2].aligned[1]);
+ assert.equal(q.samples[1].aligned[1],q.samples[2].aligned[1]);
+ assert.equal(q.tileCount,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleInteriorTrace(id,'interior-sw'),null);
+ assert.equal(M.anvilleInteriorTrace('unova:route-8','interior-se'),null);
+ q.samples[0].aligned[1]=-10;
+ assert.equal(M.anvilleInteriorTrace(id,'interior-se').samples[0].aligned[1],313.4);
+});
+test('Measured corridor overlay is restricted to southeastern interior and respects landmark visibility',()=>{
+ const h=M.render(id,{selected:'interior-se'},null,route);
+ assert.match(h,/data-anville-calibration="interior-se"/);
+ assert.equal((h.match(/data-anville-motion-sample=/g)||[]).length,4);
+ assert.match(h,/tile spacing and count unknown/);
+ assert.match(h,/not a global error bound/);
+ assert.match(h,/No walkable grid or NPC interaction tile generated/);
+ const off=M.render(id,{selected:'interior-se',landmarks:false},null,route);
+ assert.doesNotMatch(off,/data-anville-motion-sample=/);
+ assert.equal((off.match(/data-anville-room-feature=/g)||[]).length,8);
+ assert.doesNotMatch(M.render(id,{selected:'interior-sw'},null,route),/data-anville-calibration=/);
+});
