@@ -203,6 +203,34 @@ const initialChanges=[
     "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F201571-changelog-november-5th-2026%2F=&comment=2250239&do=findComment",
     "category": "timers",
     "summary": "Charm timer rounding reverted; verify displayed countdown interpretation."
+  },
+  {
+    "version": "changelog 2026-10-30",
+    "date": "2026-10-30",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
+    "category": "encounters",
+    "summary": "The October 30 patch temporarily removed some Altering Cave species. Recheck each regional cave against a current encounter export. Archived rotations do not establish present availability or a return date."
+  },
+  {
+    "version": "changelog 2026-10-30",
+    "date": "2026-10-30",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
+    "category": "encounters",
+    "summary": "The October 30 patch restored the Trial Chamber dust cloud encounter. Confirm its exact area identity, species and spawn conditions separately; do not assume current access or a reliable timer."
+  },
+  {
+    "version": "changelog 2026-10-30",
+    "date": "2026-10-30",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
+    "category": "economy",
+    "summary": "The October 30 patch corrected wild Blue-Striped Basculin’s held item to Deep Sea Scale, not Deep Sea Tooth. This is form-specific held-item evidence, not a defeat drop or a published hold rate."
+  },
+  {
+    "version": "changelog 2026-10-30",
+    "date": "2026-10-30",
+    "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
+    "category": "combat",
+    "summary": "The October 30 patch removed the Dusk Ball cave bonus in Twist Mountain Center. Review the open center separately from indoor sections; this note does not establish a nighttime bonus or a catch-rate multiplier."
   }
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
