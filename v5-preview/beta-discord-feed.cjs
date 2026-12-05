@@ -8,9 +8,8 @@ function config(env=process.env){
  // Permit staged setup. A half-configured or duplicated pair is an error, not a fallback.
  const pairs=KINDS.flatMap(kind=>{const key='DISCORD_'+kind.toUpperCase(),channel=env[key+'_CHANNEL_ID'],webhook=env[key+'_WEBHOOK_ID'];if(!channel&&!webhook)return [];if(!id(channel)||!id(webhook))throw Error('Missing trusted '+kind+' channel/webhook IDs');return [{kind,channel,webhook}]});
  if(new Set(pairs.map(p=>p.channel)).size!==pairs.length||new Set(pairs.map(p=>p.webhook)).size!==pairs.length)throw Error('Feed IDs must be unique');
- const supported=pairs.filter(p=>p.kind!=='pheno');
- if(!supported.length)throw Error('Configure at least one supported Discord feed pair');
- return {token,guild,pairs:supported,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
+ if(!pairs.length)throw Error('Configure at least one Discord feed pair');
+ return {token,guild,pairs,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 function parse(message,pair,now=Date.now()){
@@ -66,19 +65,21 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
  async function refresh(){
   lastAttempt=now();
-  for(const pair of cfg.pairs.filter(p=>p.kind!=='pheno')){
+  for(const pair of cfg.pairs){
    try{
     const response=await fetcher('https://discord.com/api/v10/channels/'+pair.channel+'/messages?limit=20',{headers:{Authorization:'Bot '+cfg.token},redirect:'error',signal:AbortSignal.timeout(8000)});
     if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';status[pair.kind]={...status[pair.kind],error:true,code,attemptedAt:now()};if(response.status===429)break;continue}
     let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
+    const trusted=messages.filter(m=>m?.channel_id===pair.channel&&m?.webhook_id===pair.webhook&&id(m.id));
+    const phenoDiagnostics=pair.kind==='pheno'?{trusted:trusted.length,embeds:trusted.filter(m=>Array.isArray(m.embeds)&&m.embeds.length>0).length}:null;
     const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];status[pair.kind]={last:now(),error:false,attemptedAt:now(),code:fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length};
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];status[pair.kind]={last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&phenoDiagnostics.trusted?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,...(phenoDiagnostics||{})};
    }catch{status[pair.kind]={...status[pair.kind],error:true,code:'provider-unavailable',attemptedAt:now()}}
   }
  }
  return async()=>{if(pending)await pending;else if(now()-lastAttempt>=interval){pending=refresh().finally(()=>{pending=null});await pending}
- return {enabled:true,source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const supported=kind!=='pheno',configured=supported&&cfg.pairs.some(p=>p.kind===kind),s=status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2,code:!supported?'unsupported':!configured?'not-configured':s?.code||'not-fetched',attemptedAt:s?.attemptedAt||0,received:s?.received??null,accepted:s?.accepted??null}]}))}};
+ return {enabled:true,source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const supported=kind!=='pheno',configured=cfg.pairs.some(p=>p.kind===kind),s=status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2,code:!configured?'not-configured':s?.code||'not-fetched',attemptedAt:s?.attemptedAt||0,received:s?.received??null,accepted:s?.accepted??null,...(kind==='pheno'?{trusted:s?.trusted??null,embeds:s?.embeds??null}:{})}]}))}};
 }
 module.exports={config,parse,createReader};
