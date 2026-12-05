@@ -719,16 +719,21 @@ function focusBar(r){
  const selector='<form data-quick-npc-area="1"><label>Current area<select name="area">'+regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Change area</button></form>';
  return card('Area workspace · '+esc(r.region+' · '+r.name),'<div class="flex" role="group" aria-label="Area workspace view">'+focusModes.map(([id,label])=>'<button type="button" data-library-focus="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(['collect','travel','map'].includes(mode)?selector:'')+'<small>Views share the same character progress. Switch back to Full reference for every research, map evidence and regional audit tool.</small>')+resumePanel(r);
 }
+function builtInMapPrefs(u,areaId){
+ // Retain the original Striaton preferences and isolate every new area's view state.
+ if(areaId==='unova:striaton-city')return u.builtInMapV5??={};
+ return (u.builtInMapByAreaV5??={})[areaId]??={};
+}
 function builtInMapPanel(r){
- const u=prefs(),m=(u.builtInMapV5??={}),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),api.available(r.id)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false}):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'));
+ const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
+ return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
- const u=prefs(),api=V5BuiltInAreaMaps;if(u.focusMode!=='map'||!api.available(u.id))return;
- const m=u.builtInMapV5??={};
- if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom))return;m.selected=b.dataset.builtinRoom}
- else {const layer=b.dataset.builtinLayer;if(!['symbols','landmarks'].includes(layer))return;m[layer]=m[layer]===false}
+ const u=prefs(),api=V5BuiltInAreaMaps;if(u.focusMode!=='map'||!api.available(u.id,V5Atlas))return;
+ const m=builtInMapPrefs(u,u.id);
+ if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas))return;m.selected=b.dataset.builtinRoom}
+ else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:relic-castle'?['perspective','landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=layer==='perspective'?m[layer]!==true:m[layer]===false}
  save();rerender();
 });
 function focusTravel(r){

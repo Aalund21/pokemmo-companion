@@ -9,10 +9,30 @@ const rooms=[
  {id:'entry',name:'Reception & entrance',y:320,h:100,fill:'#426477',note:'Reception counter on left, entrance mat at bottom, three floor symbols behind reception. Front door leads to Striaton plaza.',sample:'0–15s'}
 ];
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function available(areaId){return areaId===id}
-function room(areaId,roomId){return available(areaId)?rooms.find(r=>r.id===roomId)||null:null}
-function render(areaId,{selected='entry',symbols=true,landmarks=true}={}){
- if(!available(areaId))return '';
+const relicId='unova:relic-castle',floors=['1F','B1F','B2F','B3F','B4F','B5F'];
+function relicViews(areaId,atlas){
+ if(areaId!==relicId||!atlas)return [];
+ return [...atlas.recordedGeometry(areaId),...(atlas.relicSupplementalEvidence(areaId)?.frames||[])].filter(f=>floors.includes(f.floor));
+}
+function available(areaId,atlas){return areaId===id||relicViews(areaId,atlas).length>0}
+function room(areaId,roomId,atlas){return (areaId===id?rooms:relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
+ const frames=relicViews(areaId,atlas);if(!frames.length)return '';
+ const active=frames.find(f=>f.id===selected)||frames.find(f=>f.floor==='1F')||frames[0];
+ const patches=atlas.recordedGroundGeometry(areaId).filter(p=>p.frame===active.id&&p.floor===active.floor);
+ const ground=!perspective&&patches.length>0;
+ const strip=f=>({...f,marks:landmarks?f.marks:[]});
+ const legend=f=>landmarks?'<ol>'+f.marks.map(m=>'<li>'+escape(m.label)+'</li>').join('')+'</ol>':'';
+ const renderView=f=>ground?atlas.recordedGroundSvg(strip(f)):atlas.recordedGeometrySvg(strip(f));
+ const button=(f,label,pressed)=>'<button type="button" data-builtin-room="'+escape(f.id)+'" aria-pressed="'+pressed+'" class="'+(pressed?'primary':'')+'">'+escape(label)+'</button>';
+ const floorButtons=floors.map(floor=>{const f=frames.find(f=>f.floor===floor);return f?button(f,floor,active.floor===floor):''}).join('');
+ const roomsOnFloor=frames.filter(f=>f.floor===active.floor);
+ const views=ground?patches:[active];
+ return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f)+legend(f)+'</div>').join('')+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
+}
+function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false}={},atlas){
+ if(areaId===relicId)return relicRender(areaId,{selected,landmarks,perspective},atlas);
+ if(areaId!==id)return '';
  const active=room(areaId,selected)||rooms[3];
  const circles=y=>symbols?['#70bc6c','#ed7952','#73b8f4'].map((c,i)=>'<circle cx="'+(84+i*36)+'" cy="'+y+'" r="13" fill="'+c+'" stroke="#17232c" stroke-width="2"/>').join(''):'';
  const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="#fff" font-size="10" text-anchor="middle">'+escape(t)+'</text>';
