@@ -390,6 +390,21 @@ function anvilleNorthRepeatPanel(){
 }
 // Review-only topology: use actual adjacent stopped observations, not
 // adjacency of visible floor. The weak upper-left fit is never bridged.
+// The earlier direct fit at 16s remains an outlier. Independently
+// recover the corner using the fixed-camera east step to the known
+// 20s stop and a second recorded traversal, not by rounding that fit.
+function anvilleNorthCornerReview(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const sameCamera=[[16,17,.937],[16,18,.973],[16,20,.937],[16,42,.976],[16,43,.976],[20,44.5,.971],[20,45,.936],[42,44.5,.937]].map(([start,end,minCorrelation])=>({start,end,patchCount:20,zeroOffsetCount:20,minCorrelation,offset:[0,0]}));
+ const fits=[[14,16,-3.063,27.119,121,36,54],[14,17,-2.748,28.452,126,38,52],[14,18,-2.485,29.002,133,40,53],[14,42,-7.993,29.095,113,34,55],[16,20,-.003,.003,416,107,110],[42,44.5,.013,-.003,429,109,112]].map(([start,end,x,y,fit,held,total])=>({start,end,delta:[x,y],fit,held,total}));
+ const corner={col:-3,row:-3},east={col:-2,row:-3};
+ return {source:'Recording 2 · dense northern interior review',resolution:[960,442],corner,east,sameCamera,fits,approximateFootX:[419,452],rawFitStillOutlier:true,
+  // Two visible eastward intervals in the same static camera. The
+  // preceding north move has camera displacement; preserve that as
+  // a weaker candidate, not a certified grid measurement.
+  intervals:[{from:{col:-3,row:-2},to:corner,start:14,end:16,confidence:'visual cardinal movement; camera shifted'},{from:corner,to:east,start:18,end:20,confidence:'fixed-camera repeated east movement'},{from:corner,to:east,start:43,end:44.5,confidence:'fixed-camera repeated east movement'}],
+  tileVerified:false,routable:false};
+}
 function anvilleNorthTileReview(areaId,room){
  const q=anvilleNorthLattice(areaId,room),repeat=anvilleNorthRepeatReview(areaId,room);if(!q||!repeat)return null;
  const key=p=>p.col+','+p.row,vertices=new Map(),edges=new Map();
@@ -413,6 +428,10 @@ function anvilleNorthTileReview(areaId,room){
   const k=JSON.stringify([key(from),key(to)]),edge=edges.get(k)||{from:{col:from.col,row:from.row},to:{col:to.col,row:to.row},observations:[]};
   edge.observations.push({source:g.source,start,end});edges.set(k,edge);
  }
+ const corner=anvilleNorthCornerReview(areaId,room);
+ for(const time of [16,17,18,42,43])add(corner.corner,corner.source,time);
+ for(const time of [20,44.5,45])add(corner.east,corner.source,time);
+ for(const e of corner.intervals){const k=JSON.stringify([key(e.from),key(e.to)]),edge=edges.get(k)||{from:{...e.from},to:{...e.to},observations:[]};edge.observations.push({source:corner.source,start:e.start,end:e.end,confidence:e.confidence});edges.set(k,edge)}
  const inside=(p,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,ay]=poly[i],[bx,by]=poly[j];if((ay>p[1])!==(by>p[1])&&p[0]<(bx-ax)*(p[1]-ay)/(by-ay)+ax)hit=!hit}return hit};
  const floor=q.features.find(f=>f.kind==='floor'),mat=q.features.find(f=>f.kind==='door');
  const cells=q.cells.map(c=>{
@@ -1778,5 +1797,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
