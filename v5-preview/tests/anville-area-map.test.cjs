@@ -695,7 +695,7 @@ test('Late Movie 1 southern rooms retain separate references and reject unreliab
 
 test('Unified candidate maps preserve distinct local references and repeated interval provenance',()=>{
  const maps=M.anvilleCandidateMaps(id,route);
- assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[13,12,19],[10,16,16],[13,9,9],[7,3,3]]);
+ assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[13,12,19],[10,16,16],[18,14,14],[7,3,3]]);
  assert.ok(maps.every(m=>!m.routable&&!m.tileVerified&&m.edges.every(e=>e.from.reference===m.id&&e.to.reference===m.id&&!e.routable)));
  assert.equal(M.anvilleCandidateMaps(id,{id:'unova:route-8'}).length,0);
  const ref='north-house-exterior-followup',p=(col,row)=>({reference:ref,col,row});
@@ -753,7 +753,7 @@ test('Closer northern exterior comparisons support a provisional three-reference
  assert.equal(q.comparisons.length,12);assert.equal(q.supportedCount,7);
  assert.deepEqual(q.supportedLocations,[100,112,132,140]);
  assert.ok(q.maxSupportedResidual<2.5);
- assert.equal(q.overlay.length,13);assert.ok(q.overlay.every(p=>!p.tileVerified));
+ assert.equal(q.overlay.length,18);assert.ok(q.overlay.every(p=>!p.tileVerified));
  assert.deepEqual(q.priorOffset,[-3,6]);assert.deepEqual(q.impliedOffset,[-3,6]);
  assert.equal(q.consistentWithEarlierOffset,true);
  assert.equal(q.sharedOrigin,null);assert.deepEqual(q.crossGridEdges,[]);
@@ -761,18 +761,18 @@ test('Closer northern exterior comparisons support a provisional three-reference
  assert.equal(M.anvilleExteriorNorthernJoin(id,{id:'unova:route-8'}),null);
  const h=M.render(id,{selected:'town'},null,route);
  assert.equal((h.match(/data-anville-join-overlay/g)||[]).length,7);
- assert.equal((h.match(/data-anville-northern-join-overlay/g)||[]).length,13);
+ assert.equal((h.match(/data-anville-northern-join-overlay/g)||[]).length,18);
  assert.equal(M.anvilleLocalCandidatePath(id,route,{reference:'exterior-140s',col:0,row:0},{reference:'north-house-exterior-followup',col:3,row:-5}).status,'Separate local references');
 });
 
 test('Provisional exterior coverage audit deduplicates overlaps without adding movement edges',()=>{
  const q=M.anvilleExteriorGapReview(id,route);
- assert.equal(q.sourcePositionCount,30);assert.equal(q.positions.length,27);
- assert.equal(q.overlaps.length,3);assert.equal(q.sourceEdgeCount,28);assert.equal(q.edges.length,27);
- assert.deepEqual(q.components.map(c=>c.positions.length),[11,5,1,2,2,3,1,2]);
- assert.deepEqual(q.bridgeCandidates.map(g=>g.distance),[1,1,1,2,2,2,4]);
+ assert.equal(q.sourcePositionCount,35);assert.equal(q.positions.length,32);
+ assert.equal(q.overlaps.length,3);assert.equal(q.sourceEdgeCount,33);assert.equal(q.edges.length,32);
+ assert.deepEqual(q.components.map(c=>c.positions.length),[11,10,1,2,2,3,1,2]);
+ assert.deepEqual(q.bridgeCandidates.map(g=>g.distance),[1,1,1,1,2,2,2]);
  assert.ok(q.bridgeCandidates.every(g=>!g.movementVerified));
- assert.equal(q.missingReverse.length,11);
+ assert.equal(q.missingReverse.length,16);
  assert.ok(q.missingReverse.every(e=>!e.movementVerified));
  assert.deepEqual(q.crossGridEdges,[]);assert.equal(q.sharedOrigin,null);
  assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
@@ -781,4 +781,19 @@ test('Provisional exterior coverage audit deduplicates overlaps without adding m
  assert.equal((h.match(/data-anville-review-gap/g)||[]).length,7);
  assert.match(h,/data-anville-gap-audit/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-gap-audit/);
+});
+
+test('Dense northern approach extends the local directed graph with independently compared sample positions',()=>{
+ const q=M.anvilleNorthernApproachReview(id,route);
+ assert.equal(q.samples.length,11);assert.equal(q.positions.length,7);assert.equal(q.edges.length,5);
+ assert.deepEqual(q.nearReferenceHeld,[35,48]);
+ assert.ok(q.samples.every(s=>Math.hypot(s.direct.projected[0]-s.col,s.direct.projected[1]-s.row)<.06));
+ assert.ok(q.samples.filter(s=>s.near).every(s=>s.near.held/s.near.total>=.55&&Math.hypot(s.near.projected[0]-s.col,s.near.projected[1]-s.row)<.06));
+ assert.ok(q.edges.every(e=>Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1&&!e.routable));
+ assert.equal(q.routable,false);assert.equal(q.tileVerified,false);
+ const p=(col,row)=>({reference:'exterior-140s',col,row}),path=M.anvilleLocalCandidatePath(id,route,p(2,4),p(0,-1));
+ assert.deepEqual(path.steps.map(s=>[s.col,s.row]),[[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[0,-1]]);
+ assert.equal(path.evidence.length,7);assert.equal(path.previewOnly,true);
+ assert.equal(M.anvilleLocalCandidatePath(id,route,p(0,-1),p(2,4)).status,'No recorded candidate path');
+ assert.equal(M.anvilleNorthernApproachReview(id,{id:'unova:route-8'}),null);
 });
