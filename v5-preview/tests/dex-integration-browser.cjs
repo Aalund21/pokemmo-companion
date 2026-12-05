@@ -45,6 +45,23 @@ async function workflow(page,origin){
  await area.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Unova · Icirrus City',exact:true}).click();
  await page.locator('[data-area-atlas="unova:icirrus-city"]').waitFor();
  assert.equal(await page.locator('.v5-area-results').count(),1);
+ // Target-first breeding template is visible without imported inventory.
+ await page.evaluate(()=>{V().drafts.breed={species:'Pikachu',nature:'Any',family:'normal',iv0:true,iv1:true,iv2:true,braceCost:10000,parentCost:0,stoneCost:7500,genderCost:0};go('Workshop','Breeding')});
+ const guide=page.locator('.card').filter({has:page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true})}).first();
+ await guide.waitFor();
+ assert.match(await guide.innerText(),/Step 1 \/ 3/);
+ assert.match(await guide.innerText(),/Both parents are consumed/);
+ assert.match(await guide.innerText(),/Power Weight/);
+ assert.match(await guide.innerText(),/Power Bracer/);
+ await guide.getByRole('button',{name:'Next',exact:true}).click();
+ assert.match(await guide.innerText(),/Step 2 \/ 3/);
+ await guide.getByRole('button',{name:'Next',exact:true}).click();
+ assert.match(await guide.innerText(),/Step 3 \/ 3/);
+ assert.match(await guide.innerText(),/Use offspring from Step 1/);
+ assert.match(await guide.innerText(),/Keep the final offspring/);
+ assert.equal(await guide.getByRole('button',{name:'Next',exact:true}).isDisabled(),true);
+ await page.evaluate(()=>{V().drafts.breed.family='special';rerender()});
+ assert.equal(await page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true}).count(),0);
  const initialDex=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>go('Adventure','Pokédex'));
  const nameButton=page.locator('[data-dex-reference="25"]');
