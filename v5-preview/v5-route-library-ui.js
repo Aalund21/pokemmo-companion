@@ -885,8 +885,16 @@ function focusBar(r){
 function areaOverview(r){
  const q=A.areaNPCs(r,checks()),items=r.items.filter(i=>checks()[key(r,'items',i)]===true).length;
  const button=(mode,label,summary)=>'<button type="button" data-library-focus="'+mode+'" style="text-align:left;min-height:72px;white-space:normal"><b>'+esc(label)+'</b><small style="display:block">'+esc(summary)+'</small></button>';
- return card('Explore this area','<div class="vgrid">'+button('battle','Trainers & NPCs',q.remaining+' of '+q.trainers.length+' listed trainers left')+button('collect','Pokémon & collectibles',items+'/'+r.items.length+' listed item flags marked')+button('travel','Exits & access',r.connections.length+' listed connections')+button('full','Full area reference','All evidence, details and tools')+'</div><p><small>Counts reflect listed references and your checklist, not confirmed full completion or live player location.</small></p>')+areaMapEntry(r);
+ return card('Explore this area','<div class="vgrid">'+button('battle','Trainers & NPCs',q.remaining+' of '+q.trainers.length+' listed trainers left')+button('collect','Pokémon & collectibles',items+'/'+r.items.length+' listed item flags marked')+button('travel','Exits & access',r.connections.length+' listed connections')+'<button type="button" data-workspace-travel="'+esc(r.id)+'" style="min-height:72px;text-align:left;white-space:normal"><b>Navigate here</b><small style="display:block">Choose your actual starting area</small></button>'+button('full','Full area reference','All evidence, details and tools')+'</div><p><small>Counts reflect listed references and your checklist, not confirmed full completion or live player location.</small></p>')+areaMapEntry(r);
 }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-workspace-travel]');if(!b||sub!=='Route library'||prefs().id!==b.dataset.workspaceTravel)return;
+ const d=V5WikiNavigation.destination(rs,b.dataset.workspaceTravel);if(!d)return;
+ const old=V().drafts.pathGraphV5||{},manual=Array.isArray(old.manual)?old.manual:[],node=V5PathGraph.key(d.region,d.name);
+ if(!V5PathGraph.graph(rs,manual).nodes.some(n=>n.id===node))return;
+ V().drafts.pathGraphV5={...old,manual,includeManual:old.includeManual!==false,from:'',to:node,unlocked:[],zones:[],wikiDestination:{id:d.id,floor:d.floor,kind:'workspace'}};
+ save();go('Adventure','Map connections');
+});
 function focusTravel(r){
  const g=A.connections(rs),edges=g.edges.filter(e=>e.from===r.id);
  const rows=edges.map(e=>{const target=e.to&&g.byId.get(e.to),req=e.requires===null?'Field requirements unknown':e.requires.length?'Listed field requirements: '+e.requires.join(', '):'No field move listed';return '<div class="vrow"><div><b>'+esc(e.name)+'</b><small>'+esc([e.direction,e.region,req,e.status].join(' · '))+'</small></div>'+(target?'<button type="button" data-library-route="'+esc(target.id)+'">Open area</button>':'<small>Destination unresolved</small>')+'</div>'}).join('');
