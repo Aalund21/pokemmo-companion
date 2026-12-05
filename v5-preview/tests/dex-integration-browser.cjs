@@ -143,7 +143,12 @@ async function workflow(page,origin){
  await speciesField.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Pikachu',exact:true}).click();
  assert.equal(await speciesField.inputValue(),'Pikachu');
  await page.evaluate(()=>go('Adventure','Route library'));
- assert.equal(await page.locator('[data-library-map-open]').count(),3);
+ assert.equal(await page.locator('[data-library-map-open]').count(),4);
+ await page.locator('[data-library-map-open="unova:icirrus-city"]').click();
+ await page.locator('[data-builtin-room="ice-2"]').click();
+ assert.match(await page.locator('#content').innerText(),/Observed guide rotation/);
+ assert.match(await page.locator('#content').innerText(),/Sampled movement landmarks/);
+ await page.locator('[data-library-browse]').click();
  await page.locator('[data-library-map-open="unova:dragonspiral-tower"]').click();
  assert.match(await page.locator('#content').innerText(),/separate observed local surfaces/);
  await page.locator('[data-library-browse]').click();

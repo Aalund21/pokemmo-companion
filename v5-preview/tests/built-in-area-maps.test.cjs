@@ -48,3 +48,11 @@ test('Dragonspiral built-in map uses exact recorded route and separate local 3F 
  const k=M.render(tower,{selected:'3f-lower-central-strip',landmarks:false},Atlas,record);a.match(k,/data-builtin-view="3f-lower-central-strip"/);a.doesNotMatch(k,/<circle/);a.match(k,/Landmarks off/);
  a.equal(M.render(tower,{},Atlas,{...record,id:'unova:route-8'}),'');
 });
+
+const ice='unova:icirrus-city',iceRecord=require('../routes/unova-icirrus-city.json');
+test('Icirrus original gym schematic exposes observed sections, switch rotation and movement evidence without claiming tiles',()=>{
+ a.equal(M.available(ice,Atlas,iceRecord),true);a.equal(M.available(ice,Atlas,{...iceRecord,id:'unova:other'}),false);
+ const h=M.render(ice,{selected:'ice-2'},Atlas,iceRecord);
+ a.match(h,/five observed sections/);a.match(h,/Ice section B/);a.match(h,/Observed guide rotation/);a.match(h,/Approach observed; rotation not established/);a.match(h,/Sampled movement landmarks/);a.match(h,/not a calibrated ice puzzle tile map/);
+ a.match(h,/data-builtin-view="ice-2"/);a.doesNotMatch(M.render(ice,{selected:'ice-2',landmarks:false,symbols:false},Atlas,iceRecord),/Observed guide rotation/);
+});
