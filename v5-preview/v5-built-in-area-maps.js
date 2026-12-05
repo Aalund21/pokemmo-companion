@@ -280,6 +280,39 @@ function anvilleNorthMovement(areaId,room){
  const min=Math.min(...ratios),max=Math.max(...ratios);
  return {frames,frameWidth:1000,frameHeight:460,spacingPixels:spacing,relativeDisplacementPixels:displacement,ratio:Math.abs(displacement)/spacing,min,max,stepHypotheses:[1,2,3,4,5,6].filter(n=>n>=min&&n<=max),direction:'west',assumption:'Initial player–NPC separation equals one tile and both foot positions lie on the same horizontal floor row',sameRoomOnly:true,tileCount:null,tileVerified:false,routable:false};
 }
+// Second owner recording, 2622 x 1206 native landscape frames.
+// Approximate shadow-center samples; camera motion estimated with SIFT
+// floor-region matches and a projective transform (RANSAC). Values are
+// destination-frame local pixels, not a single rectified coordinate system.
+// The apparent one-step interpretation is conditional on the observed
+// stopped sequence. No collision, room-wide tile origin, or route certified.
+const anvilleNorthLoopSamples=[
+ {start:2,end:4,dir:'W',delta:[-91.3,.1],fit:86,held:21,total:30},
+ {start:4,end:6,dir:'W',delta:[-93.2,-.1],fit:163,held:45,total:58},
+ {start:8,end:10,dir:'W',delta:[-90,0],fit:355,held:95,total:98},
+ {start:10,end:12,dir:'N',delta:[5.8,-75.9],fit:84,held:23,total:42},
+ {start:12,end:14,dir:'N',delta:[6.1,-76.2],fit:97,held:20,total:48},
+ {start:14,end:16,dir:'N',delta:[6,-76.2],fit:119,held:33,total:51},
+ {start:18,end:20,dir:'E',delta:[90,0],fit:397,held:97,total:100},
+ {start:20,end:22,dir:'E',delta:[93.2,0],fit:212,held:50,total:62},
+ {start:22,end:24,dir:'E',delta:[91.8,0],fit:133,held:33,total:47},
+ {start:24,end:26,dir:'S',delta:[-.4,71.4],fit:147,held:41,total:47},
+ {start:26,end:28,dir:'S',delta:[-.3,71.2],fit:113,held:34,total:42},
+ {start:28,end:30,dir:'S',delta:[.1,71],fit:98,held:23,total:35}
+];
+function anvilleNorthLoop(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const samples=anvilleNorthLoopSamples.map(s=>({...s,delta:s.delta.slice()})),horizontal=samples.filter(s=>['W','E'].includes(s.dir)).map(s=>Math.abs(s.delta[0])),vertical=samples.filter(s=>['N','S'].includes(s.dir)).map(s=>Math.abs(s.delta[1]));
+ const summarize=a=>({min:Math.min(...a),max:Math.max(...a),mean:a.reduce((x,y)=>x+y,0)/a.length});
+ const directions={W:[-1,0],N:[0,-1],E:[1,0],S:[0,1]},path=[{col:0,row:0,time:2}];
+ for(const s of samples){const p=path[path.length-1],[dx,dy]=directions[s.dir];path.push({col:p.col+dx,row:p.row+dy,time:s.end})}
+ return {source:'Owner recording 2 · Dec 5, 2026',width:2622,height:1206,samples,horizontal:summarize(horizontal),vertical:summarize(vertical),shadowWidth:88,shadowRatio:88/summarize(horizontal).mean,path,closed:path[0].col===path[path.length-1].col&&path[0].row===path[path.length-1].row,closure:{start:0,end:30,backgroundShift:[.007,-.068],fit:151,held:43,total:43,medianResidual:.209},assumption:'Each apparent stopped displacement represents one tile; sample centers and image-plane registration remain approximate.',tileVerified:false,routable:false};
+}
+function anvilleNorthLoopPanel(){
+ const q=anvilleNorthLoop(anvilleId,'interior-n'),pt=p=>[(p.col+3)*34+23,(p.row+3)*34+23],lines=q.path.map(p=>pt(p).join(',')).join(' '),dots=q.path.slice(0,-1).map((p,i)=>{const [x,y]=pt(p);return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#93d9ff"/><text x="'+(x+7)+'" y="'+(y-5)+'" font-size="8" fill="white">'+i+'</text>'}).join('');
+ const grid=Array.from({length:16},(_,i)=>'<rect x="'+(6+i%4*34)+'" y="'+(6+Math.floor(i/4)*34)+'" width="34" height="34" fill="#32414c" stroke="#657986"/>').join('');
+ return '<section data-anville-north-loop><h4>Recorded northern house movement loop — candidate grid</h4><p>12 apparent single steps (3 west, north, east and south). Registered local horizontal spacing '+q.horizontal.min.toFixed(1)+'–'+q.horizontal.max.toFixed(1)+' px; vertical '+q.vertical.min.toFixed(1)+'–'+q.vertical.max.toFixed(1)+' px. Shadow width ≈'+q.shadowWidth+' px ('+(100*q.shadowRatio).toFixed(1)+'% of mean horizontal spacing).</p><svg role="img" aria-label="Conditional three-by-three movement loop, not a complete room map" viewBox="0 0 148 148" style="display:block;width:100%;max-width:300px;margin:auto;background:#26343d">'+grid+'<polyline points="'+lines+'" fill="none" stroke="#93d9ff" stroke-width="3"/>'+dots+'</svg><p>Independent 0–30s static-background fit: '+q.closure.held+' of '+q.closure.total+' held-out matches within 2.5 px; near-zero apparent background shift at the original shadow center. This supports a closed loop, not a room-wide grid or authenticated step count.</p><small>Source-frame pixel values are local and perspective-dependent. Center sampling, matching errors and occlusion remain limitations; unobserved cells and all edges remain unavailable for production routing.</small></section>';
+}
 function anvilleNorthMovementPanel(landmarks){
  const q=anvilleNorthMovement(anvilleId,'interior-n'),[a,b]=q.frames;
  return '<section data-anville-north-motion><h4>Independent northern house movement review</h4><p>184.1–185.0s · NPC-relative leftward movement: '+Math.abs(q.relativeDisplacementPixels)+' resized-frame pixels; initial interaction spacing: '+q.spacingPixels+' px. Ratio '+q.ratio.toFixed(2)+'; illustrative ±2 px point sensitivity '+q.min.toFixed(2)+'–'+q.max.toFixed(2)+'.</p>'+(landmarks?'<svg role="img" aria-label="Relative horizontal positions from two frames, not tiles" viewBox="0 0 180 44" style="width:100%;max-width:360px;background:#26343d"><path d="M20 22H160" stroke="#8699a6"/><circle cx="160" cy="22" r="4" fill="#ffdd9f"/><circle cx="125" cy="22" r="4" fill="#93d9ff"/><circle cx="20" cy="22" r="4" fill="#93d9ff"/><path d="M125 22H20" stroke="#93d9ff" stroke-dasharray="4 3"/><g fill="white" font-size="6"><text x="160" y="13" text-anchor="middle">NPC</text><text x="125" y="35" text-anchor="middle">Start</text><text x="20" y="35" text-anchor="middle">End</text></g></svg>':'')+'<p>Conditional integer step hypothesis: '+q.stepHypotheses.join(', ')+'. '+escape(q.assumption)+'. The movement was not independently counted tile by tile; this is not a verified grid or route. Do not transfer this spacing to other rooms without calibration.</p></section>';
@@ -325,7 +358,7 @@ function anvilleInteriorPanel(active,landmarks){
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks):'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel():'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -758,5 +791,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
