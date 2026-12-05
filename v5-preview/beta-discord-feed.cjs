@@ -1,14 +1,28 @@
 'use strict';
 // Read only explicitly configured channel/webhook pairs. No general channel or user data retained.
 const SOURCE='https://alpha.pokemmotools.org/',KINDS=['alpha','swarm','pheno','rotation'],REGIONS=['Kanto','Johto','Hoenn','Sinnoh','Unova'],id=v=>typeof v==='string'&&/^\d{17,20}$/.test(v);
+// Static error descriptions contain variable names only, never credential values.
 function config(env=process.env){
  if(env.BETA_DISCORD_FEED!=='1')return null;
- const token=env.DISCORD_BOT_TOKEN;if(typeof token!=='string'||!token||/\s/.test(token))throw Error('Missing Discord bot credential');
- const guild=env.DISCORD_GUILD_ID;if(!id(guild))throw Error('Invalid Discord guild ID');
- // Permit staged setup. A half-configured or duplicated pair is an error, not a fallback.
- const pairs=KINDS.flatMap(kind=>{const key='DISCORD_'+kind.toUpperCase(),channel=env[key+'_CHANNEL_ID'],webhook=env[key+'_WEBHOOK_ID'];if(!channel&&!webhook)return [];if(!id(channel)||!id(webhook))throw Error('Missing trusted '+kind+' channel/webhook IDs');return [{kind,channel,webhook}]});
- if(new Set(pairs.map(p=>p.channel)).size!==pairs.length||new Set(pairs.map(p=>p.webhook)).size!==pairs.length)throw Error('Feed IDs must be unique');
- if(!pairs.length)throw Error('Configure at least one Discord feed pair');
+ const problems=[];
+ const token=typeof env.DISCORD_BOT_TOKEN==='string'?env.DISCORD_BOT_TOKEN.trim():'';
+ if(!token||/\s/.test(token)||/^["']|["']$/.test(token)||/^Bot\s/i.test(token))problems.push('Missing Discord bot credential or invalid format: DISCORD_BOT_TOKEN');
+ const guild=typeof env.DISCORD_GUILD_ID==='string'?env.DISCORD_GUILD_ID.trim():'';
+ if(!id(guild))problems.push('Invalid Discord guild ID: DISCORD_GUILD_ID');
+ const pairs=KINDS.flatMap(kind=>{
+  const key='DISCORD_'+kind.toUpperCase(),channel=String(env[key+'_CHANNEL_ID']||'').trim(),webhook=String(env[key+'_WEBHOOK_ID']||'').trim();
+  if(!channel&&!webhook)return [];
+  if(!id(channel))problems.push('Missing trusted '+kind+' channel/webhook IDs: '+key+'_CHANNEL_ID');
+  if(!id(webhook))problems.push('Missing trusted '+kind+' channel/webhook IDs: '+key+'_WEBHOOK_ID');
+  return id(channel)&&id(webhook)?[{kind,channel,webhook}]:[];
+ });
+ for(const field of ['channel','webhook']){
+  const groups=new Map();
+  for(const p of pairs){const same=groups.get(p[field])||[];same.push('DISCORD_'+p.kind.toUpperCase()+'_'+field.toUpperCase()+'_ID');groups.set(p[field],same)}
+  for(const same of groups.values())if(same.length>1)problems.push('Feed IDs must be unique: '+same.join(', '));
+ }
+ if(!pairs.length)problems.push('Configure at least one Discord feed pair');
+ if(problems.length){const err=Error(problems.join('; '));err.code='DISCORD_CONFIGURATION_INVALID';err.safeProblems=problems;throw err}
  return {token,guild,pairs,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
