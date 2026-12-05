@@ -39,3 +39,12 @@ test('new area preferences preserve the existing gym state and isolate selection
  a.equal(fn(u,id).selected,'leaders');a.equal(fn(u,id).landmarks,false);
  a.equal(fn(u,relic).selected,'rc-b5-story');a.equal(fn(u,id).perspective,undefined);
 });
+
+const tower='unova:dragonspiral-tower',record=require('../routes/unova-dragonspiral-tower.json');
+test('Dragonspiral built-in map uses exact recorded route and separate local 3F surfaces',()=>{
+ a.equal(M.available(tower,Atlas,record),true);a.equal(M.available(tower,Atlas),false);a.equal(M.available('unova:route-8',Atlas,record),false);
+ a.equal(M.room(tower,'3f-shiny-platform',Atlas,record).cols,6);
+ const h=M.render(tower,{},Atlas,record);a.match(h,/5 separate observed local surfaces/);a.match(h,/not complete floors or a walkable grid/);a.match(h,/Shiny Stone pickup message/);a.match(h,/Requires Surf/);a.match(h,/not an ordinary stair or reversible link/);a.match(h,/5F ring path landmarks/);a.equal((h.match(/data-builtin-view=/g)||[]).length,1);
+ const k=M.render(tower,{selected:'3f-lower-central-strip',landmarks:false},Atlas,record);a.match(k,/data-builtin-view="3f-lower-central-strip"/);a.doesNotMatch(k,/<circle/);a.match(k,/Landmarks off/);
+ a.equal(M.render(tower,{},Atlas,{...record,id:'unova:route-8'}),'');
+});
