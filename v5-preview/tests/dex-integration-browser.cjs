@@ -103,6 +103,10 @@ async function workflow(page,origin){
  await speciesField.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Pikachu',exact:true}).click();
  assert.equal(await speciesField.inputValue(),'Pikachu');
  await page.evaluate(()=>go('Adventure','Route library'));
+ assert.equal(await page.locator('[data-library-map-open]').count(),3);
+ await page.locator('[data-library-map-open="unova:dragonspiral-tower"]').click();
+ assert.match(await page.locator('#content').innerText(),/separate observed local surfaces/);
+ await page.locator('[data-library-browse]').click();
  const lib=page.locator('form[data-route-library]'),area=lib.locator('[name="q"]');
  await area.fill('Icirrus');
  await area.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Unova · Icirrus City',exact:true}).click();
@@ -154,6 +158,8 @@ async function workflow(page,origin){
  await page.evaluate(()=>window.v5OpenAreaWorkspace('unova:route-2'));
  await page.locator('[data-library-focus="map"]').first().click();
  assert.match(await page.locator('#content').innerText(),/No built-in area map available yet/);
+ assert.equal(await page.locator('[data-workspace-connections]').count(),1);
+ assert.match(await page.locator('[data-workspace-connections]').innerText(),/Recorded departures/);
  assert.equal(await page.locator('[data-builtin-room]').count(),0);
  await page.evaluate(()=>window.v5OpenAreaWorkspace('unova:icirrus-city'));
  await page.locator('[data-workspace-travel="unova:icirrus-city"]').click();
