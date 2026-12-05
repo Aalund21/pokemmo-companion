@@ -863,6 +863,10 @@ window.v5OpenBuiltInMap=function(id){
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
  Object.assign(u,q.next,{areaHistory:q.history,focusMode:'map',focusItemKey:null});save();go('Adventure','Route library');return true;
 };
+window.v5OpenAlphaArea=function(id){
+ const r=rs.find(x=>x.id===id);if(!r||!V5CommunityHistoricalReference.alphaAreaIndex(rs).byArea.has(id))return false;
+ const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);Object.assign(u,q.next,{areaHistory:q.history,focusMode:'map',focusItemKey:null});builtInMapPrefs(u,id).referenceLayer='alpha';save();go('Adventure','Route library');return true;
+};
 window.v5HasBuiltInMap=function(id){const r=rs.find(x=>x.id===id);return !!r&&hasBuiltInMap(r)};
 window.v5OpenAreaCheckpoint=function(key){
  const x=A.checkpoint(rs,key);if(!x)return false;
@@ -931,18 +935,18 @@ function builtInMapPrefs(u,areaId){
 function mapReferenceLayers(r,m){
  const api=V5BuiltInAreaMaps,selected=api.activeRoom(r.id,m.selected,V5Atlas,r);
  // Use the displayed evidence frame's recorded floor, never a room label.
- const floor=typeof selected?.floor==='string'?selected.floor:'',data=api.referenceLayers(r,m.floorOnly&&floor?floor:''),mode=['trainers','items','both'].includes(m.referenceLayer)?m.referenceLayer:'none';
- const tabs=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both']];
- const recorded=api.itemEvidence(r,V5Atlas);
+ const floor=typeof selected?.floor==='string'?selected.floor:'',data=api.referenceLayers(r,m.floorOnly&&floor?floor:''),mode=['trainers','items','both','alpha'].includes(m.referenceLayer)?m.referenceLayer:'none';
+ const tabs=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both'],['alpha','Alpha sightings']];
+ const recorded=api.itemEvidence(r,V5Atlas),alpha=V5CommunityHistoricalReference.alphaAreaIndex(rs).byArea.get(r.id)||[];
  const row=x=>'<div class="vrow" data-map-reference-row="'+esc(x.kind)+'"><div><b>'+esc(x.name)+'</b><small>'+esc([x.floor||'Floor unknown',x.location||'Location unplaced',checks()[JSON.stringify([r.id,x.kind,x.id])]?'Marked complete':'Not marked complete'].join(' · '))+'</small>'+(x.kind==='items'?recorded.filter(e=>e.id===x.id).map(e=>'<small style="display:block" data-item-recording-evidence>'+esc((e.observedAcquisition?'Acquisition observed in recording':'Choice offered in recording — not acquired')+' · '+e.clip+' '+e.start+'–'+e.end+'s · exact tile unknown')+'</small>').join(''):'')+'</div><button type="button" data-map-reference-key="'+esc(JSON.stringify([r.id,x.kind,x.id]))+'">Open</button></div>';
  const list=(kind,title)=>{const v=data[kind];return '<h3>'+title+'</h3>'+(v.matching.map(row).join('')||'<p>No references in this selected scope.</p>')+(v.unplaced.length?'<details><summary>Floor unknown ('+v.unplaced.length+')</summary>'+v.unplaced.map(row).join('')+'</details>':'')+(v.elsewhere.length?'<details><summary>Other recorded floors ('+v.elsewhere.length+')</summary>'+v.elsewhere.map(row).join('')+'</details>':'')};
- return card('Map reference layers','<p><small>Switch reference layers without losing the selected map. Listed trainers and collectibles are unplaced until their exact interaction tiles are verified; no guessed pins appear on the map.</small></p><div class="flex" role="group" aria-label="Map reference layers">'+tabs.map(([id,label])=>'<button type="button" data-map-reference-layer="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(mode!=='none'&&floor?'<button type="button" data-map-reference-floor aria-pressed="'+!!m.floorOnly+'">'+(m.floorOnly?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'')+(mode==='trainers'||mode==='both'?list('trainers','Trainer references'):'')+(mode==='items'||mode==='both'?list('items','Collectible references'):''));
+ return card('Map reference layers','<p><small>Switch reference layers without losing the selected map. Listed trainers and collectibles are unplaced until their exact interaction tiles are verified; no guessed pins appear on the map.</small></p><div class="flex" role="group" aria-label="Map reference layers">'+tabs.map(([id,label])=>'<button type="button" data-map-reference-layer="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(mode!=='none'&&mode!=='alpha'&&floor?'<button type="button" data-map-reference-floor aria-pressed="'+!!m.floorOnly+'">'+(m.floorOnly?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'')+(mode==='trainers'||mode==='both'?list('trainers','Trainer references'):'')+(mode==='items'||mode==='both'?list('items','Collectible references'):'')+(mode==='alpha'?'<h3>Historical Alpha sightings · entire area</h3><p>Exact area-name matches only; observation date, floor and tile unknown. Not live sightings. Access notes are source claims, not verified routes.</p>'+(alpha.map(({row:x})=>'<div class="vrow"><div><b>'+esc(x.species)+'</b><small>'+esc([x.zone,x.subzone].filter(Boolean).join(' · '))+'</small><small>Access: '+esc(x.access||'Not specified')+'</small><small>'+esc((x.hiddenAbility||'HA not shown')+' · '+x.moves.join(' · '))+'</small>'+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div></div>').join('')||'<p>No linked historical sighting references for this area.</p>'):''));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-map-reference-layer],[data-map-reference-floor],[data-map-reference-key]');if(!b||sub!=='Route library'||prefs().focusMode!=='map')return;
  const r=rs.find(x=>x.id===prefs().id);if(!r)return;
  const m=builtInMapPrefs(prefs(),r.id);
- if(b.hasAttribute('data-map-reference-layer')){if(!['none','trainers','items','both'].includes(b.dataset.mapReferenceLayer))return;m.referenceLayer=b.dataset.mapReferenceLayer;save();rerender();return}
+ if(b.hasAttribute('data-map-reference-layer')){if(!['none','trainers','items','both','alpha'].includes(b.dataset.mapReferenceLayer))return;m.referenceLayer=b.dataset.mapReferenceLayer;save();rerender();return}
  if(b.hasAttribute('data-map-reference-floor')){m.floorOnly=!m.floorOnly;save();rerender();return}
  const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
 });
