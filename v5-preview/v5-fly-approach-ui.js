@@ -98,14 +98,14 @@ function routeHandoff(region,area){return '<button type="button" data-fly-route-
 const originalLibrary=renderers['Route library'];
 if(typeof originalLibrary==='function')renderers['Route library']=function(){
  const html=originalLibrary(),r=V5Routes.find(x=>x.id===V().ui.routeLibraryV5?.id);
- return r?card('Navigate to selected area',routeHandoff(r.region,r.name))+html:html;
+ return r&&V().ui.routeLibraryV5?.focusMode!=='overview'?html+details('Compare walking and Fly to this area',routeHandoff(r.region,r.name),'v5-area-fly-shortcut'):html;
 };
 const originalConnections=renderers['Map connections'];
 if(typeof originalConnections==='function')renderers['Map connections']=function(){
  const html=originalConnections(),id=V().drafts.pathGraphV5?.to;
  if(!id)return html;
  const n=planner().nodes.find(x=>x.id===id);
- return n?card('Compare walking and Fly',routeHandoff(n.region,n.area))+html:html;
+ return n?html+details('Compare walking and Fly',routeHandoff(n.region,n.area),'v5-connection-fly-shortcut'):html;
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-fly-route-target]');if(!b)return;
