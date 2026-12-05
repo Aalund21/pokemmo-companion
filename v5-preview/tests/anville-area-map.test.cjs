@@ -71,3 +71,33 @@ test('Anville renders source surface outlines, not movement arrows or guessed ro
  assert.match(h,/counted east\/west and north\/south single-tile moves/);
  assert.equal(M.anvilleLayout(id,route).capture.length,5);
 });
+
+const point=(col,row)=>({col,row});
+const movement=(recordId,start,steps,extra={})=>({id:recordId,areaId:id,floor:'Exterior',confirmed:true,source:'synthetic test only',origin:'station-anchor',start,steps,...extra});
+test('Anville survey never infers reverse steps, adjacent connections or unknown endpoints',()=>{
+ const records=[movement('a',point(0,0),'EEN'),movement('b',point(2,-1),'W')];
+ const q=M.anvilleSurvey(id,records);
+ assert.equal(q.vertices.length,5);assert.equal(q.edges.length,4);
+ assert.equal(q.complete,false);assert.equal(q.routable,false);
+ const forward=M.anvilleSurveyPath(id,records,point(0,0),point(1,-1));
+ assert.deepEqual(forward.steps,[point(0,0),point(1,0),point(2,0),point(2,-1),point(1,-1)]);
+ assert.equal(forward.previewOnly,true);
+ assert.equal(M.anvilleSurveyPath(id,records,point(1,-1),point(1,0)).status,'No observed directed path');
+ assert.equal(M.anvilleSurveyPath(id,records,point(2,-1),point(0,0)).steps.length,0);
+ assert.equal(M.anvilleSurveyPath(id,records,point(8,8),point(0,0)).status,'Unobserved endpoint');
+});
+test('Anville survey rejects incompatible origins, floors, unreviewed steps and duplicate IDs',()=>{
+ const a=movement('a',point(0,0),'E');
+ for(const b of [movement('b',point(1,0),'W',{origin:'different'}),movement('b',point(1,0),'W',{floor:'1F'}),movement('b',point(1,0),'W',{confirmed:false}),movement('b',point(200,0),'E'),movement('b',point(0,0),'X'),movement('b',point(1,0),'W',{areaId:'unova:route-8'}),a])
+  assert.throws(()=>M.anvilleSurvey(id,[a,b]));
+ assert.throws(()=>M.anvilleSurvey('unova:route-8',[a]));
+});
+test('Anville survey retains unique record provenance and only adds observed reverse edges',()=>{
+ const a=movement('a',point(0,0),'EW'),b=movement('b',point(0,0),'E');
+ const q=M.anvilleSurvey(id,[a,b]);
+ assert.deepEqual(q.edges[0].records,['a','b']);
+ assert.equal(q.edges.length,2);
+ assert.equal(M.anvilleSurveyPath(id,[a],point(1,0),point(0,0)).steps.length,2);
+ assert.equal(M.anvilleSurvey(id,[]).edges.length,0);
+ assert.equal(M.anvilleSurvey(id,[]).origin,null);
+});
