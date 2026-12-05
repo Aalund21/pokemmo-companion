@@ -101,3 +101,37 @@ test('Anville survey retains unique record provenance and only adds observed rev
  assert.equal(M.anvilleSurvey(id,[]).edges.length,0);
  assert.equal(M.anvilleSurvey(id,[]).origin,null);
 });
+
+const section=(name,floor,plane)=>({id:name,areaId:id,floor,origin:name+'-anchor',plane,records:[movement(name+'-record',point(0,0),'EW',{floor,origin:name+'-anchor',plane})]});
+const endpoint=(s,col,row=0)=>({section:s.id,floor:s.floor,origin:s.origin,plane:s.plane,col,row});
+const transition=(name,from,to,extra={})=>({id:name,areaId:id,confirmed:true,source:'synthetic',kind:'door',access:'observed-only',from,to,...extra});
+test('Network keeps identical coordinates in different rooms isolated and connects only reviewed doors',()=>{
+ const outside=section('outside','Exterior','ground'),house=section('house','1F','room');
+ const sections=[outside,house],door=transition('door',endpoint(outside,1),endpoint(house,0));
+ const q=M.anvilleSurveyNetwork(id,sections,[door]);
+ assert.equal(q.vertices.length,4);assert.equal(q.edges.length,5);
+ assert.equal(q.complete,false);assert.equal(q.routable,false);
+ const p=M.anvilleNetworkPath(id,sections,[door],endpoint(outside,0),endpoint(house,1));
+ assert.equal(p.steps.length,4);assert.equal(p.crossings.length,1);
+ assert.equal(p.crossings[0].kind,'door');assert.deepEqual(p.crossings[0].records,['door']);
+ assert.equal(p.previewOnly,true);
+ assert.equal(M.anvilleNetworkPath(id,sections,[],endpoint(outside,0),endpoint(house,0)).steps.length,0);
+ assert.equal(M.anvilleNetworkPath(id,sections,[door],endpoint(house,0),endpoint(outside,0)).steps.length,0);
+ const back=transition('back',door.to,door.from);
+ assert.equal(M.anvilleNetworkPath(id,sections,[door,back],endpoint(house,0),endpoint(outside,0)).steps.length,3);
+});
+test('Network requires exact endpoints, provenance and independent transition access review',()=>{
+ const a=section('ground','Exterior','lower'),b=section('raised','Exterior','upper'),sections=[a,b];
+ const t=transition('stairs',endpoint(a,1),endpoint(b,0),{kind:'stairs'});
+ for(const invalid of [{...t,to:endpoint(b,2)},{...t,to:{...t.to,plane:'wrong'}},{...t,confirmed:false},{...t,to:endpoint(a,0)},{...t,id:a.records[0].id},{...t,areaId:'unova:route-8'}])
+  assert.throws(()=>M.anvilleSurveyNetwork(id,sections,[invalid]));
+ assert.throws(()=>M.anvilleSurveyNetwork(id,sections,[t,{...t,id:'other',access:'conditional'}]));
+ assert.throws(()=>M.anvilleSurveyNetwork(id,[a,{...b,records:a.records}],[t]));
+ assert.equal(M.anvilleNetworkPath(id,sections,[t],{...endpoint(a,0),origin:'wrong'},endpoint(b,1)).status,'Unobserved endpoint');
+ for(const access of ['conditional','unknown']){
+  const x={...t,access};assert.equal(M.anvilleSurveyNetwork(id,sections,[x]).edges.length,5);
+  assert.equal(M.anvilleNetworkPath(id,sections,[x],endpoint(a,0),endpoint(b,1)).steps.length,0);
+ }
+ const p=M.anvilleNetworkPath(id,sections,[t,{...t,id:'repeat'}],endpoint(a,0),endpoint(b,1));
+ assert.deepEqual(p.crossings[0].records,['stairs','repeat']);
+});
