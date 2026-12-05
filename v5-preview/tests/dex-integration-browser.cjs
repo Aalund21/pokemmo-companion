@@ -145,7 +145,9 @@ async function workflow(page,origin){
  await page.locator('[data-area-atlas="unova:route-4"]').click();
  await page.locator('[data-atlas-area-return="unova:route-4"]').waitFor();
  assert.match(await page.locator('#content').innerText(),/No source-linked local map yet/);
- assert.match(await page.locator('#content').innerText(),/No map images are stored in this browser/);
+ assert.equal(await page.locator('[data-workspace-connections="unova:route-4"]').count(),1);
+ assert.equal(await page.locator('[data-vdetails="v5-atlas-empty-tools"]').getAttribute('open'),null);
+ assert.equal(await page.locator('#v5-atlas-restore').isVisible(),false);
  assert.equal(await page.locator('#v5-map-image').count(),0);
  assert.equal(await page.locator('#v5-atlas-restore').count(),1);
  await page.locator('[data-atlas-area-return="unova:route-4"]').click();
