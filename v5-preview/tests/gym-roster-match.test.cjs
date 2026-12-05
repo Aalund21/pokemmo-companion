@@ -35,3 +35,19 @@ test('malformed or duplicate group, variant and incomplete roster fail closed',(
   const c=structuredClone(seed);edit(c);a.throws(()=>match(c,scope));
  }
 });
+
+test('Misty: shared Starmie, overlapping Politoed and distinguishing Kingdra',()=>{
+ const s={...scope,areaId:'kanto:cerulean-city',trainerId:'gym-leader-misty'};
+ a.equal(match(seed,s,['Starmie']).candidateIds.length,5);
+ a.deepEqual(match(seed,s,['Politoed']).candidateIds,['misty-1','misty-3','misty-5']);
+ a.deepEqual(match(seed,s,['Politoed','Kingdra']).candidateIds,['misty-5']);
+ a.equal(match(seed,s,['Kingdra']).canAutoSelect,false);
+});
+test('Brycen: candidate matching binds the exact Icirrus leader and separates the Frost form',()=>{
+ const s={region:'Unova',areaId:'unova:icirrus-city',trainerId:'npc:unova:icirrus-city:leader-brycen',stage:'gym-rematch'};
+ a.equal(match(seed,s,['Beartic']).candidateIds.length,5);
+ a.deepEqual(match(seed,s,['Mamoswine','Walrein']).candidateIds,['brycen-5']);
+ a.deepEqual(match(seed,s,['Rotom (Frost)']).candidateIds,['brycen-1']);
+ a.equal(match(seed,s,['Rotom']).state,'no-known-match');
+ a.equal(match(seed,s,['Steelix']).state,'no-known-match');
+});

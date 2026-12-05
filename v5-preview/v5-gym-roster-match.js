@@ -3,7 +3,9 @@
 (function(root,factory){
  const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5GymRosterMatch=api;
 })(globalThis,function(){
- const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';
+ const label=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';
+ // Explicit form aliases only: do not use base Rotom to certify the Frost form.
+ const norm=x=>{const n=label(x);return ['rotom (frost)','rotom-frost','rotom frost'].includes(n)?'frost rotom':n};
  const regions=new Set(['Kanto','Johto','Hoenn','Sinnoh','Unova']);
  const token=x=>typeof x==='string'&&/^[a-z][a-z0-9:_-]{0,119}$/.test(x);
  function scopeKey(s){
