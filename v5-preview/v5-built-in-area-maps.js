@@ -1039,11 +1039,33 @@ function anvilleMovie8Review(areaId,route){
  const visits=[{time:96,plane:'bridge-upper'},{time:104,plane:'station-lower'},{time:106,plane:'bridge-upper'},{time:110,plane:'station-lower'},{time:112,plane:'bridge-upper'},{time:114,plane:'station-lower'},{time:116,plane:'bridge-upper'},{time:118,plane:'station-lower'},{time:122,plane:'bridge-upper'},{time:126,plane:'station-lower'},{time:128,plane:'bridge-upper'}];
  return {clip:'My Movie 8.mov',southeast,lower:{referenceTime:60,samples:lower,maxAgreement:Math.max(...lower.map(s=>s.displacement)),sweep:lowerSweep},bridge:{referenceTime:34,samples:bridge,candidatePositions:new Set(bridge.map(s=>s.col+','+s.row)).size,maxResidual:Math.max(...bridge.map(s=>s.residual))},visits,stairCount:null,sharedOrigin:null,transitionTiles:null,edges:[],tileVerified:false,routable:false};
 }
+// Movie 8: final 23-second segment decoded at 2fps; nominal
+// times, resized 960x540. Track the character entering from the mat,
+// not either of the two other characters in the room. Manual
+// floor registration uses rug-front and front-floor corners.
+function anvilleMovie8NorthRoom(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const rows=[
+ [137,[[344,211],[431,211],[314,321],[646,321]],[[427,303],[531,303]],[480,301],[480,301],[511,223],[0,0]],
+ [165,[[295,261],[393,261],[250,386],[614,386]],[[378,365],[492,365]],[541,272],[563.850,220.444],[503.340,220.444],[1.751,1.348]],
+ [169,[[285,286],[389,286],[245,422],[621,422]],[[372,399],[493,399]],[508,272],[529.028,200.330],[502.845,223.337],[2.906,1.600]],
+ [173,[[274,316],[385,316],[235,462],[626,462]],[[369,437],[493,437]],[508,273],[522.514,181.758],[501.410,220.809],[2.311,2.395]]
+ ];
+ const samples=rows.map(([time,anchors,mat,foot,alignedFoot,otherCharacter,checks])=>({time,anchors,mat,foot,alignedFoot,otherCharacter,checks,positionVerified:false}));
+ return {clip:'My Movie 8.mov',room,frameWidth:960,frameHeight:540,referenceTime:137,finalSegmentStart:165,finalSegmentFrames:46,sampleRate:2,entryWindow:[135,137],entryObservation:{time:137,alignedFoot:[480,301],indoorTrigger:null,exteriorTile:null},samples,maxMatDiscrepancy:Math.max(...samples.flatMap(s=>s.checks)),interactions:[
+ {id:'rear-bookshelf',time:183,alignedFoot:[573.864,181.758],text:"It's chock full of Pokémon books and photo collections.",positionVerified:false,itemGranted:false},
+ {id:'rear-cabinet',time:187.5,alignedFoot:[547.039,181.758],text:'It looks like a cabinet full of Pokémon goods.',positionVerified:false,itemGranted:false}
+ ],globalOrigin:null,edges:[],tileVerified:false,routable:false};
+}
 function anvilleMovie8Panel(route,selected){
  const q=anvilleMovie8Review(anvilleId,route);if(!q)return '';
  if(['town','interior-se'].includes(selected)){
   const d=q.southeast;
   return '<section data-anville-southeast-followup><h4>Southeastern house — repeat doorway reference</h4><p>Eight exterior samples in Movies 7 and 8 agree within '+d.maxAgreement.toFixed(2)+' resized pixels. Interior near doorway observed at 2–12s; exterior exit at 12–14s in Movie 8. Exact entry and exit triggers remain unknown.</p><button type="button" data-builtin-room="'+(selected==='town'?'interior-se':'town')+'">'+(selected==='town'?'Inspect interior':'Inspect exterior')+'</button><small>Separate local reference; no tile routing.</small></section>';
+ }
+ if(selected==='interior-n'){
+  const n=anvilleMovie8NorthRoom(anvilleId,selected);
+  return '<details data-anville-movie8-north-room><summary>Northern house · additional recorded interactions</summary><p>Movie 8 entry observed at '+n.entryWindow.join('–')+'s; initial indoor mat approach and three later player positions registered locally. Six independent mat checks agree within '+n.maxMatDiscrepancy.toFixed(2)+' resized pixels. Two other characters remain separate from player observations.</p>'+n.interactions.map(x=>'<div class="vrow"><div><b>'+escape(x.id==='rear-bookshelf'?'Rear bookshelf':'Rear cabinet')+'</b><p>'+escape(x.text)+'</p><small>'+x.time+'s · interaction observed; no item reward observed or exact interaction tile established.</small></div></div>').join('')+'<small>No certified door trigger, new tile edges or collision data.</small></details>';
  }
  if(!['station','rail-yard'].includes(selected))return '';
  const xy=p=>[32+p.col*44,32+p.row*44],dots=q.bridge.samples.map(s=>{const [x,y]=xy(s);return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#77d5ff"><title>'+s.time+'s</title></circle>'}).join('');
@@ -1361,5 +1383,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
