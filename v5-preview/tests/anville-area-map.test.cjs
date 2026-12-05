@@ -298,3 +298,19 @@ test('Northern exit trace uses fixed camera references and remains non-routable'
  assert.doesNotMatch(off,/data-anville-north-exit-sample/);
  assert.equal((off.match(/data-anville-north-feature/g)||[]).length,8);
 });
+
+test('Station paving registration checks independent seam intersections without claiming game tiles',()=>{
+ const q=M.anvilleStationSlabs(id,route);
+ assert.equal(q.frames.length,2);assert.equal(q.cols,2);assert.equal(q.rows,2);
+ assert.ok(q.frames.every(f=>f.checkErrors.length===5&&f.maxError<.05));
+ assert.ok(q.maxHeldOutError>.04&&q.maxHeldOutError<.05);
+ assert.ok(q.relativeDelta[0]<-1&&q.relativeDelta[1]<-.6);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);assert.equal(q.gridOrigin,null);
+ assert.equal(M.anvilleStationSlabs(id,{id:'unova:route-8'}),null);
+ const h=M.render(id,{selected:'station'},null,route);
+ assert.match(h,/data-anville-station-slabs/);
+ assert.equal((h.match(/data-anville-station-sample/g)||[]).length,2);
+ assert.match(h,/not a straight-line route/);
+ assert.doesNotMatch(M.render(id,{selected:'station',landmarks:false},null,route),/data-anville-station-sample/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-station-slabs/);
+});
