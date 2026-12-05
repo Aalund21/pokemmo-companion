@@ -110,3 +110,34 @@ test('Anville draft rectangles redraw from stored local state and candidate coun
   assert.ok(h.includes(updated.counts.candidate+' candidate'));
  }finally{if(old===undefined)delete globalThis.V5TerrainCompiler;else globalThis.V5TerrainCompiler=old}
 });
+
+test('Flood fill stops at terrain boundaries, reviewed cells and conflicts; undo is one stroke',()=>{
+ const setup={...spec,minCol:0,cols:5,rows:4,polygons:[rect('floor','walk',0,0,5,4),{...rect('wall','blocked',2,0,1,4),layer:'obstacle'}],corrections:[{col:1,row:1,terrain:'walk',source:'reviewed',confirmed:true}],observed:[{col:2,row:2,source:'standing'}]};
+ const q=C.compile(setup);
+ assert.deepEqual(C.floodRegion(q,{col:0,row:0}),{count:7,runs:[[0,0,1],[1,0,0],[2,0,1],[3,0,1]]});
+ assert.equal(C.floodRegion(q,{col:1,row:1}).count,0);
+ assert.equal(C.floodRegion(q,{col:2,row:2}).count,0);
+ let st=C.action(q,null,'tool','fill');st=C.action(q,st,'brush','grass');st=C.action(q,st,'pick','0,0');
+ assert.ok(C.renderPilot(q,st).includes('7 connected cells selected'));
+ assert.ok(C.renderPilot(q,st).includes('data-terrain-fill-selection'));
+ st=C.action(q,st,'paint','');assert.equal(st.stamps.length,1);assert.equal(st.stamps[0].runs.length,4);
+ const updated=C.compile({...setup,proposals:st.stamps});
+ assert.equal(updated.cells.filter(c=>c.terrain==='grass').length,7);
+ assert.equal(updated.counts.reviewed,1);assert.equal(updated.counts.conflict,1);
+ assert.equal(C.asGrid(updated).cells.filter(c=>c==='grass').length,0);
+ assert.equal(C.action(updated,st,'undo','').stamps.length,0);
+ assert.equal(C.action(updated,st,'reset-draft','').stamps.length,0);
+});
+test('Region drafts persist exact holes, reject malformed spans and restore in Anville',()=>{
+ const id='unova:anville-town',route={id},coverage=M.anvilleExteriorCoverage(id,route),q=C.anvillePilot(coverage);
+ const seed=q.cells.find(c=>c.status==='unknown');
+ let st=C.action(q,null,'tool','fill');st=C.action(q,st,'pick',seed.col+','+seed.row);st=C.action(q,st,'paint','');
+ const count=C.floodRegion(q,seed).count,updated=C.anvillePilot(coverage,st.stamps);
+ assert.equal(updated.cells.filter(c=>c.drafted).length,count);assert.equal(updated.counts.reviewed,0);
+ assert.ok(C.renderPilot(updated,st).includes('1/40 draft strokes'));
+ assert.throws(()=>C.compile({...spec,proposals:[{terrain:'walk',source:'test',runs:[[0,-2,0],[0,0,1]]}]}));
+ assert.throws(()=>C.compile({...spec,proposals:[{terrain:'walk',source:'test',runs:[[0,-2,99]]}]}));
+ assert.equal(C.action(q,{stamps:[{terrain:'walk',runs:[[0,999,999]]}]},'edit','').stamps.length,0);
+ const small=C.compile({...spec,minCol:0,cols:2,rows:2,corrections:[{col:1,row:0,terrain:'blocked',source:'checked',confirmed:true},{col:0,row:1,terrain:'blocked',source:'checked',confirmed:true}]});
+ assert.equal(C.floodRegion(small,{col:0,row:0}).count,1);
+});
