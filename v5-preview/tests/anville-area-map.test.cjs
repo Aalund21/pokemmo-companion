@@ -144,11 +144,36 @@ test('Current Anville destinations are area references, never exact pins or rout
  assert.match(h,/Meloetta permanent raid den/);
  assert.match(h,/Mt\. Silver unlocked/);
  assert.match(h,/Fly destination/);
- assert.match(h,/Reported; unlock and landing tile unverified/);
+ assert.match(h,/Officially added; unlock and landing tile unverified/);
  assert.match(h,/No map pins or routes are generated/);
  assert.match(h,/rel="noopener noreferrer"/);
  assert.match(M.anvilleLayout(id,route).capture[0].instruction,/landing tile/);
  assert.match(M.anvilleLayout(id,route).capture[4].instruction,/no raid completion needed/);
  rows[0].sources.pop();
  assert.equal(M.anvilleReferences(id,route)[0].sources.length,2);
+});
+
+test('Historical walkthrough provides ordered reference stops without completion or routing claims',()=>{
+ const tasks=M.anvilleMapTasks(id,route),h=M.render(id,{},null,route);
+ assert.deepEqual(tasks.walkthrough.map(x=>x.id),['arrive','rare-candy','ultra-ball','depart']);
+ assert.ok(tasks.walkthrough.every(x=>!x.positionVerified&&!x.routable));
+ assert.match(h,/Historical item walkthrough \(4 stops\)/);
+ assert.match(h,/not a live route, exact path or recorded completion/);
+ assert.match(h,/Southeast house — Rare Candy/);
+ assert.match(h,/Northern grass — hidden Ultra Ball/);
+ assert.equal(M.anvilleReferences(id,route).find(x=>x.id==='fly-arrival').sources.length,2);
+});
+test('Verification targets are individually scoped and unresolved targets have no invented zone',()=>{
+ const tasks=M.anvilleMapTasks(id,route),h=M.render(id,{},null,route);
+ assert.equal(tasks.verification.length,11);
+ assert.ok(tasks.verification.every(x=>!x.verified&&x.status==='Needs gameplay evidence'));
+ assert.deepEqual(tasks.verification.filter(x=>!x.zone).map(x=>x.id),['fly','den','traders']);
+ assert.ok(tasks.verification.filter(x=>x.zone).every(x=>M.room(id,x.zone,null,route)));
+ assert.match(h,/Map verification targets · 0 of 11 verified/);
+ assert.match(h,/Inspecting a section does not mark anything verified/);
+ assert.equal((h.match(/data-anville-target=/g)||[]).length,11);
+ assert.equal((h.match(/Section not located/g)||[]).length,3);
+ assert.deepEqual(M.anvilleMapTasks(id,{id:'unova:route-8'}),{walkthrough:[],verification:[]});
+ tasks.verification[0].verified=true;
+ assert.equal(M.anvilleMapTasks(id,route).verification[0].verified,false);
 });
