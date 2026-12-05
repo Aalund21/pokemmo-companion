@@ -34,8 +34,8 @@ test('reader diagnoses configured phenomena without claiming an active spawn',as
  const r=await reader();
  a.equal(calls.length,2);a.ok(calls[0].includes(channel));
  a.equal(r.reports.length,1);
- a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false,code:'reports-received',attemptedAt:now,received:1,accepted:1});
- a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true,code:'not-configured',attemptedAt:0,received:null,accepted:null});
+ a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false,code:'reports-received',attemptedAt:now,received:1,accepted:1,trusted:1,embeds:1});
+ a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true,code:'not-configured',attemptedAt:0,received:null,accepted:null,trusted:null,embeds:null});
  a.deepEqual(r.status.pheno,{supported:false,configured:true,last:now,stale:false,code:'phenomena-format-pending',attemptedAt:now,received:1,accepted:0,trusted:1,embeds:1});
 });
 
@@ -142,7 +142,7 @@ test('configuration names every invalid or duplicated variable without leaking i
 test('runtime diagnostics emit only changes in code and safe message counts',async()=>{
  let t=now,events=[],response=401;const reader=createReader({token:'secret-test',pairs:[pair]},{now:()=>t,interval:10,onStatus:s=>events.push(s),fetcher:async()=>response===200?new Response(JSON.stringify([message])):new Response('',{status:response})});
  await reader();t+=11;await reader();a.equal(events.length,1);a.equal(events[0].code,'bot-credential-rejected');
- response=200;t+=11;await reader();a.deepEqual(events[1],{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:null});
+ response=200;t+=11;await reader();a.deepEqual(events[1],{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:1,embeds:1});
  response=403;t+=11;await reader();a.equal(events[2].code,'channel-permission-denied');a.equal(events[2].received,null);
  a.ok(!JSON.stringify(events).includes('secret-test'));a.ok(!JSON.stringify(events).includes(webhook));a.ok(!JSON.stringify(events).includes(channel));a.ok(!JSON.stringify(events).includes('Pineco'));
 });
@@ -154,4 +154,15 @@ test('exact webhook URLs recover the numeric identifier and discard secret token
  for(const invalid of ['https://evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com.evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123?x=1','EXAMPLE_SECRET_SUFFIX_123']){
   a.throws(()=>config({...base,DISCORD_SWARM_WEBHOOK_ID:invalid}),e=>e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes('EXAMPLE_SECRET_SUFFIX_123'));
  }
+});
+
+test('multiple trusted embeds allow exactly one recognized report; colon-terminated fields work',()=>{
+ const e={title:'Pineco Swarm',fields:[{name:'**Region:**',value:'Johto'},{name:'Location:',value:'Route 36'}]};
+ a.equal(parse({...message,embeds:[{title:'Map illustration'},e]},pair,now).area,'Route 36');
+ a.equal(parse({...message,embeds:[e,e]},pair,now),null);
+ a.equal(parse({...message,webhook_id:'123456789012345681',embeds:[e]},pair,now),null);
+});
+test('redacted diagnostics separate mismatched webhook and unrecognized trusted payload',async()=>{
+ const reader=createReader({token:'synthetic',pairs:[pair]},{now:()=>now,fetcher:async()=>new Response(JSON.stringify([{...message,webhook_id:'123456789012345681'},{...message,embeds:[{title:'Unrecognized report'}]}]))});
+ const r=await reader();a.equal(r.status.swarm.received,2);a.equal(r.status.swarm.trusted,1);a.equal(r.status.swarm.embeds,1);a.equal(r.status.swarm.accepted,0);
 });
