@@ -4,6 +4,7 @@ on:
     branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation', 'chatgpt/v5-local-npc-art-picker', 'chatgpt/v5-hosted-dex-usability', 'chatgpt/v5-railway-private-beta-20261204', 'chatgpt/v5-searchable-navigation']
     paths:
       - 'v5-preview/**'
+      - 'scripts/assert-v5-keyboard-navigation.cjs'
       - '.github/workflows/v5-development-tests.yml'
   workflow_dispatch:
 permissions:
