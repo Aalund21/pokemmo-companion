@@ -12,6 +12,32 @@ async function workflow(page,origin){
  await page.getByText('Set up your local reference library',{exact:true}).waitFor();
  assert.match(await page.locator('#content').innerText(),/Pokémon · Not imported/);
  assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
+ // Import-free EV reference, region changes and precise berry correction.
+ await page.evaluate(()=>go('Workshop','EV locations'));
+ const quick=page.locator('[data-ev-quick]');
+ await quick.waitFor();
+ assert.equal(await quick.locator('[data-ev-stat]').count(),7);
+ assert.ok(await quick.locator('.v5-ev-spot').count()>7);
+ assert.match(await quick.innerText(),/Pomeg Berry/);
+ assert.match(await quick.innerText(),/Tamato Berry/);
+ assert.match(await quick.innerText(),/Nidorina/);
+ await page.locator('[data-ev-quick-region]').selectOption('Unova');
+ assert.match(await quick.innerText(),/Stunfisk/);
+ assert.match(await quick.innerText(),/winter/);
+ assert.match(await quick.innerText(),/Swadloon/);
+ assert.match(await quick.innerText(),/Litwick/);
+ await quick.locator('[data-ev-quick-area="unova:icirrus-city"]').first().click();
+ assert.equal(await page.evaluate(()=>sub),'Map atlas');
+ assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'unova:icirrus-city');
+ await page.evaluate(()=>go('Workshop','EV locations'));
+ assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+ await page.locator('[data-vdetails="v5-ev-quick-correction"] summary').click();
+ const correct=page.locator('[data-ev-quick-correct]');
+ await correct.locator('[name="current"]').fill('13,252,0,17,0,20');
+ await correct.locator('[name="target"]').fill('4,252,0,0,0,10');
+ await correct.getByRole('button',{name:'Calculate',exact:true}).click();
+ assert.match(await page.locator('[data-vdetails="v5-ev-quick-correction"]').innerText(),/4 berries needed/);
+ assert.match(await page.locator('[data-vdetails="v5-ev-quick-correction"]').innerText(),/train 1 EV back/);
  // Primary navigation stays compact and every registered destination remains accessible.
  await page.evaluate(()=>go('Adventure','Guide'));
  const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
