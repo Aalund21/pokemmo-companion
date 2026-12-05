@@ -1,6 +1,6 @@
 /* Original coarse feature observations from the public Anville BW reference.
    Source pixel space only; not a collision map or a copy of artwork. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5AnvilleReferenceSurvey=api})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./v5-terrain-compiler.js'):root.V5TerrainCompiler);if(typeof module==='object'&&module.exports)module.exports=api;else root.V5AnvilleReferenceSurvey=api})(globalThis,function(C){
 'use strict';
 const source={url:'https://archives.bulbagarden.net/wiki/File:Anville_Town_Spring_BW.png',revision:'1220443',width:848,height:754,edition:'BW',status:'reference-only'};
 const feature=(id,kind,plane,points,note)=>({id,kind,plane,points,note,reviewed:false});
@@ -56,11 +56,53 @@ function wikiCorridor(local){
  const startX=179,endX=247,y=253;
  return {source:'existing southern corridor',steps,horizontalPixelsPerConditionalStep:(endX-startX)/steps,points:[{x:startX,y},...edges.map(e=>({x:startX+(endX-startX)*e.to.col/steps,y}))],reviewed:false,routable:false};
 }
+// Trial source-local grid, not a global map transform. Horizontal pitch
+// corroborates the existing nine-step corridor; vertical pitch assumes
+// two tiles per repeated 12px tree spacing (not yet gameplay-confirmed).
+const trialGrid=Object.freeze({originX:179.5,originY:253,pitchX:7.5,pitchY:6,minCol:-5,minRow:-19,cols:27,rows:24});
+const rect=(id,terrain,l,t,r,b)=>({id,terrain,points:[[l,t],[r,t],[r,b],[l,b]]});
+const wikiGroundMasks=[
+ // Conservative open areas on the town ground, not roof or bridge pixels.
+ rect('southern-open-ground','walk',149,248,278,270),
+ rect('central-open-ground','walk',153,190,278,204),
+ rect('between-southern-houses','walk',198,200,229,248),
+ rect('east-of-southern-house','walk',266,200,278,248),
+ rect('east-of-north-house','walk',235,145,257,191),
+ rect('north-east-open-strip','walk',238,133,264,145),
+ // Exclude entire apparent building silhouettes, shrubs, tree belt and
+ // cliff/fence uncertainty from candidate routes; not certified collision.
+ rect('north-house-envelope','blocked',198,145,233,191),
+ rect('sw-house-envelope','blocked',161,204,197,249),
+ rect('se-house-envelope','blocked',229,204,264,249),
+ rect('sw-shrub-envelope','blocked',153,228,161,249),
+ rect('se-shrub-envelope','blocked',264,228,273,248),
+ rect('north-shrub-envelope','blocked',190,172,198,191),
+ rect('east-dense-trees','blocked',279,145,338,274),
+ rect('southern-cliff','blocked',135,280,338,310),
+ rect('west-fence-envelope','unknown',145,271,180,279),
+ rect('center-fence-envelope','unknown',197,271,218,279),
+ rect('east-fence-envelope','unknown',227,271,269,279)
+];
+function wikiCandidate(){
+ if(!C)return null;
+ const g=trialGrid,polygons=wikiGroundMasks.map(p=>({id:p.id,terrain:p.terrain,source:'Existing wiki panel object 74; coarse conservative appearance',layer:p.terrain==='walk'?'surface':'obstacle',points:p.points.map(([x,y])=>[(x-g.originX)/g.pitchX,(y-g.originY)/g.pitchY])}));
+ const map=C.compile({areaId:wikiPanel.areaId,plane:'wiki-town-ground-hypothesis',minCol:g.minCol,minRow:g.minRow,cols:g.cols,rows:g.rows,polygons});
+ const path=C.preview(map,{col:0,row:0},{col:9,row:0});
+ return {map,path,grid:g,reviewed:false,routable:false,alignment:'source-local hypothesis only'};
+}
+function renderWikiCandidate(){
+ const q=wikiCandidate();if(!q)return '';
+ const m=q.map,g=q.grid,colors={walk:'#b9ab85',blocked:'#677583',unknown:'#27363e',conflict:'#cb884b'};
+ const x=c=>c-g.minCol,y=r=>r-g.minRow;
+ const cells=m.cells.map(c=>'<rect x="'+x(c.col)+'" y="'+y(c.row)+'" width=".96" height=".96" fill="'+(colors[c.status==='conflict'?'conflict':c.terrain]||colors.unknown)+'"><title>Source-local '+c.col+','+c.row+' · '+c.terrain+' · '+c.status+'</title></rect>').join('');
+ const route=q.path.steps.length>1?'<polyline points="'+q.path.steps.map(p=>(x(p.col)+.5)+','+(y(p.row)+.5)).join(' ')+'" fill="none" stroke="#f8db72" stroke-width=".24" stroke-linejoin="round"/>':'';
+ return '<section data-wiki-candidate-terrain><h4>Reference-derived candidate grid — trial scale</h4><p>'+m.counts.candidate+' candidate · '+m.counts.unknown+' unknown · '+m.counts.conflict+' conflicting · '+m.counts.reviewed+' reviewed cells.</p><svg role="img" aria-label="Source-local candidate terrain, not verified collision" viewBox="0 0 '+m.cols+' '+m.rows+'" style="display:block;width:100%;max-width:420px;margin:auto">'+cells+route+'</svg><p>Tan: possible walking surface. Gray: excluded obstacle envelope, not confirmed collision. Dark: unclassified. '+(q.path.steps.length?'Gold: '+(q.path.steps.length-1)+'-step candidate southern corridor using the existing tile path engine.':'Southern corridor is not connected under these assumptions.')+'</p><small>Trial pitch '+g.pitchX+' × '+g.pitchY+' source pixels, unverified origin and vertical scale. No inferred encounter grass, elevated routes, trigger tiles or global joins. Do not use for production navigation.</small></section>';
+}
 function renderWikiPanel(local,colors){
  const q=wikiCorridor(local);
  const polygons=wikiFeatures.map(f=>'<polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'" fill="'+colors[f.kind]+'" fill-opacity=".4" stroke="'+colors[f.kind]+'" stroke-width="1.2"><title>'+f.id+' · '+f.plane+' · '+f.note+'</title></polygon>').join('');
  const line=q?'<polyline data-existing-corridor-overlay points="'+q.points.map(p=>p.x+','+p.y).join(' ')+'" fill="none" stroke="#ffda73" stroke-width="2" stroke-dasharray="3 2"/>'+q.points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="1.7" fill="#ffda73"/>').join(''):'';
- return '<section data-anville-wiki-panel><h4>Recovered existing PokeMMO wiki panel</h4><p>Page 1 · image object 74 · 339 × 344 pixels · '+wikiFeatures.length+' reference feature regions.</p><svg role="img" aria-label="Original coarse feature diagram from the previously supplied wiki map" viewBox="0 0 339 344" style="display:block;width:100%;max-width:420px;margin:auto;background:#27363e">'+polygons+line+'</svg>'+(q?'<p>Gold: existing nine-step eastward corridor, schematically overlaid between approximate house frontages. Conditional horizontal scale '+q.horizontalPixelsPerConditionalStep.toFixed(2)+' source pixels per step. No standing coordinates or vertical scale certified.</p>':'<p>Existing corridor evidence unavailable for overlay.</p>')+'<small>Artwork not embedded. Source pixels are separate from the alternate BW map and game tile grid.</small></section>';
+ return '<section data-anville-wiki-panel><h4>Recovered existing PokeMMO wiki panel</h4><p>Page 1 · image object 74 · 339 × 344 pixels · '+wikiFeatures.length+' reference feature regions.</p><svg role="img" aria-label="Original coarse feature diagram from the previously supplied wiki map" viewBox="0 0 339 344" style="display:block;width:100%;max-width:420px;margin:auto;background:#27363e">'+polygons+line+'</svg>'+(q?'<p>Gold: existing nine-step eastward corridor, schematically overlaid between approximate house frontages. Conditional horizontal scale '+q.horizontalPixelsPerConditionalStep.toFixed(2)+' source pixels per step. No standing coordinates or vertical scale certified.</p>':'<p>Existing corridor evidence unavailable for overlay.</p>')+'<small>Artwork not embedded. Source pixels are separate from the alternate BW map and game tile grid.</small>'+renderWikiCandidate()+'</section>';
 }
 function compare(coverage,local){
  const sw=coverage?.facades?.find(x=>x.id==='interior-sw'),se=coverage?.facades?.find(x=>x.id==='interior-se');
@@ -80,5 +122,5 @@ function render(coverage,local){
  const detail=q.status==='needs-review'?'<p>Southern frontage comparison: reference 144px east; provisional gameplay facade projection '+q.projectedFacadeDelta[0].toFixed(2)+' columns and '+q.projectedFacadeDelta[1].toFixed(2)+' rows; local corridor '+q.corridorDelta[0]+' conditional east steps. Alignment not accepted.</p>':'<p>Local evidence unavailable for comparison.</p>';
  return '<section data-anville-reference-survey><h4>Reference feature survey — source pixels only</h4><p>'+features.length+' coarse feature regions · '+landmarks.length+' approximate landmarks · no imported collision tiles. Original map link above/below.</p><svg role="img" aria-label="Original coarse reference feature annotations, not a navigable map" viewBox="0 0 848 754" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+p+dots+'</svg>'+detail+'<details><summary>Feature notes and separate planes</summary><ul>'+features.map(f=>'<li>'+f.id+' · '+f.plane+' · '+f.note+'</li>').join('')+'</ul></details>'+renderWikiPanel(local,colors)+'<small>Reference appearance only; no assets copied, no ground registration, no production routing.</small></section>';
 }
-return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor};
+return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid};
 });
