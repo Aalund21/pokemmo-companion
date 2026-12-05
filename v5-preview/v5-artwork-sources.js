@@ -16,12 +16,20 @@ const galleries={Ariados:'https://pokemondb.net/artwork/ariados',Lucario:'https:
 function gallery(name){return typeof name==='string'&&Object.hasOwn(galleries,name)?galleries[name]:null}
 const credit='Pokémon artwork © The Pokémon Company. Image source: PokéAPI. Unofficial fan companion; not affiliated or endorsed.';
 const key=s=>typeof s==='string'?s.normalize('NFC').trim().toLowerCase().replace(/’/g,"'"):'';
-function officialReference(name,nationalNames){
+function officialReference(name,nationalNames,variant='normal'){
+ if(!['normal','shiny','alpha','shiny-alpha'].includes(variant))return null;
  if(!Array.isArray(nationalNames)||nationalNames.length!==649||!key(name))return null;
  const hits=nationalNames.map((n,i)=>({name:n,id:i+1})).filter(n=>key(n.name)===key(name));
  if(hits.length!==1)return null;
- const id=hits[0].id;
- return {id,name:hits[0].name,url:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png',credit,appearance:'Standard species artwork, not verified in-game form, gender or shiny appearance.'};
+ const id=hits[0].id,shiny=variant==='shiny'||variant==='shiny-alpha',alpha=variant==='alpha'||variant==='shiny-alpha';
+ return {id,name:hits[0].name,url:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+(shiny?'shiny/':'')+id+'.png',credit,variant,alpha,shiny,appearance:(shiny?'Shiny species reference':'Standard species reference')+(alpha?' · illustrative Alpha aura':'')+'; not a verified in-game form or encounter appearance.'};
 }
-return {catalog,status,bundled,gallery,officialReference,credit};
+function markup(ref,size=112){
+ if(!ref||!Number.isInteger(ref.id)||ref.id<1||ref.id>649||![42,88,112,160].includes(size))return '';
+ const expected='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+(ref.shiny?'shiny/':'')+ref.id+'.png';
+ if(ref.url!==expected)return '';
+ const e=x=>String(x).replace(/[&<>"']/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[z]));
+ return '<span data-official-art="'+ref.id+'" data-art-variant="'+e(ref.variant)+'" style="display:inline-flex;flex-direction:column;align-items:center;max-width:100%;vertical-align:middle"><img src="'+expected+'" alt="'+e(ref.name+' '+(ref.shiny?'shiny ':'')+'species reference')+'" width="'+size+'" height="'+size+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-fit:contain;max-width:100%;height:auto;'+(ref.alpha?'filter:drop-shadow(0 0 6px #df3535) drop-shadow(0 0 3px #ed6060);':'')+'">'+(ref.alpha?'<small>Alpha · illustrative aura</small>':'')+'<small title="'+e(credit)+'">© The Pokémon Company · PokéAPI</small></span>';
+}
+return {catalog,status,bundled,gallery,officialReference,credit,markup};
 });
