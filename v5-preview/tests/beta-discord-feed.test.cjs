@@ -109,3 +109,17 @@ test('fresh unfinished encounters rank above unknown or stale and history cannot
  a.equal(api.reportState(active,records,true,now+1000).history,true);
  a.equal(api.splitReports([active],'alpha',records,true,now).live.length,0);
 });
+
+test('dashboard entry queues at most one enabled visible refresh and honors the cooldown',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const tasks=[];let calls=0,clock=now;const document={hidden:false};
+ const ctx={Date:{now:()=>clock},document,queueMicrotask:fn=>tasks.push(fn),refresh:()=>{calls++}};
+ const api=vm.runInNewContext('let refreshQueued=false,busy=false,lastAttempt=0,enabled=true,visible=true;const opt=()=>enabled,relevant=()=>visible;\n'+src.slice(src.indexOf('function queueRefresh('),src.indexOf('function reportGroup('))+'\n({queueRefresh,set:(x)=>{if(x.enabled!==undefined)enabled=x.enabled;if(x.visible!==undefined)visible=x.visible;if(x.busy!==undefined)busy=x.busy;if(x.lastAttempt!==undefined)lastAttempt=x.lastAttempt}})',ctx);
+ api.queueRefresh();api.queueRefresh();a.equal(tasks.length,1);tasks.shift()();a.equal(calls,1);
+ api.set({lastAttempt:now});api.queueRefresh();a.equal(tasks.length,0);clock+=120000;
+ document.hidden=true;api.queueRefresh();a.equal(tasks.length,0);document.hidden=false;
+ api.set({enabled:false});api.queueRefresh();a.equal(tasks.length,0);
+ api.set({enabled:true,visible:false});api.queueRefresh();a.equal(tasks.length,0);
+ api.set({visible:true,busy:true});api.queueRefresh();a.equal(tasks.length,0);
+ api.set({busy:false});api.queueRefresh();a.equal(tasks.length,1);
+});
