@@ -32,3 +32,10 @@ Store real movement facts only after independent human review; never commit priv
 - Integrate reviewed geometry with the existing atlas and verify actual routes on mobile and desktop; do not label the current preview as complete.
 
 No synthetic records are bundled as gameplay facts. No game integration, live monitoring, source artwork publication or deployment.
+
+## Multi-section transition review
+`anvilleSurveyNetwork(areaId, sections, transitions)` and `anvilleNetworkPath(areaId, sections, transitions, start, end)` extend the single-plane review without treating identical coordinates in separate rooms as adjacent.
+
+Each section has an exact ID, areaId, floor, origin, plane and its reviewed movement records. Each transition has a distinct ID, areaId, confirmed flag, source, kind (door, stairs, elevation, other), access status and two independently observed endpoints. Endpoints include section, floor, origin, plane, col and row. Movement records and transition IDs must be unique. Record reverse travel separately. Conditional and unknown transitions stay in evidence but are excluded from preview paths. Conflicting transition observations fail closed. A historical observed-only transition is not a guarantee of current availability.
+
+No external train destination is included in this same-area network. Nimbasa train access will require a separately reviewed cross-area connection. No real room survey or transition records have been supplied. These APIs are offline maintainer previews, not integrated player routing.
