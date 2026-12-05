@@ -1,0 +1,65 @@
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../v5-anville-reference-survey.js'),M=require('../v5-built-in-area-maps.js');
+const id='unova:anville-town',r={id},c=M.anvilleExteriorCoverage(id,r),local={corridorSteps:M.anvilleSouthernCorridor(id,r).edges.length};
+test('Actual reference survey is bounded, separate-plane and appearance only',()=>{assert.equal(S.features.length,13);assert.equal(S.landmarks.length,5);assert.ok(S.features.every(f=>!f.reviewed&&f.points.every(([x,y])=>x>=0&&x<=848&&y>=0&&y<=754)));assert.equal(new Set(S.features.map(f=>f.plane)).size,5);});
+test('Reference and gameplay frontage comparison remains unresolved',()=>{const q=S.compare(c,local);assert.equal(q.status,'needs-review');assert.equal(q.corridorDelta[0],9);assert.equal(q.referencePixelsPerConditionalHorizontalStep,16);assert.ok(q.horizontalDiscrepancy>1);assert.ok(q.verticalDiscrepancy>1);assert.equal(q.reviewed,false);assert.equal(q.routable,false);assert.equal(S.compare(null,local).status,'missing-local-evidence');assert.ok(S.render(c,local).includes('Alignment not accepted'));});
+
+test('Recovered existing wiki panel remains distinct and reuses only the recorded east corridor',()=>{
+ const evidence=M.anvilleSouthernCorridor(id,r),input={corridorSteps:evidence.estimatedSteps,edges:evidence.edges};
+ assert.equal(S.wikiPanel.imageObject,74);assert.equal(S.wikiPanel.width,339);assert.equal(S.wikiPanel.height,344);
+ assert.equal(S.wikiFeatures.length,14);assert.ok(S.wikiFeatures.every(f=>!f.reviewed&&f.points.every(([x,y])=>x>=0&&x<=339&&y>=0&&y<=344)));
+ const q=S.wikiCorridor(input);assert.equal(q.steps,9);assert.equal(q.points.length,10);assert.equal(q.horizontalPixelsPerConditionalStep,68/9);
+ assert.equal(q.reviewed,false);assert.equal(q.routable,false);
+ assert.equal(S.wikiCorridor({corridorSteps:9,edges:[]}),null);assert.equal(S.wikiCorridor({corridorSteps:9,edges:evidence.edges.slice().reverse()}),null);
+ const html=S.render(c,input);assert.ok(html.includes('data-anville-wiki-panel'));assert.ok(html.includes('data-existing-corridor-overlay'));assert.ok(!html.includes('<img'));
+});
+
+test('Compile actual reference masks with existing terrain engine but do not promote them',()=>{
+ const q=S.wikiCandidate();assert.equal(q.map.plane,'wiki-town-ground-hypothesis');
+ assert.equal(q.map.cols*q.map.rows,648);assert.equal(q.map.counts.reviewed,0);assert.ok(q.map.counts.candidate>100);
+ assert.equal(q.reviewed,false);assert.equal(q.routable,false);assert.equal(q.map.routable,false);
+ assert.equal(q.path.steps.length,10);assert.equal(q.path.previewOnly,true);assert.equal(q.path.routable,false);
+ assert.ok(q.map.cells.some(c=>c.terrain==='blocked'));assert.ok(q.map.cells.some(c=>c.status==='unknown'));
+ assert.ok(q.map.cells.every(c=>c.terrain!=='grass'));
+ assert.ok(S.render(c,local).includes('data-wiki-candidate-terrain'));
+});
+
+test('Existing southern movement, doors and item evidence are compared without promoting trial geometry',()=>{
+ const net=M.anvilleSouthernLocalNetwork(id,r),q=S.wikiCandidate(),input={...local,southernNetwork:net,items:[{id:'rare-candy',name:'Rare Candy',location:'Depot Agent in southeast house'},{id:'ultra-ball',name:'Ultra Ball',location:'Grass north of town'}]};
+ const audit=S.southernCompatibility(q,input);
+ assert.equal(audit.vertices.length,21);assert.equal(audit.edges.length,21);assert.equal(audit.portals.length,4);
+ assert.equal(audit.destinations.length,2);assert.ok(audit.destinations.every(p=>p.tile===null&&!p.verified));
+ assert.equal(audit.reviewed,false);assert.equal(audit.routable,false);assert.equal(q.map.counts.reviewed,0);
+ assert.ok(audit.compatibleVertices>=15);assert.ok(audit.compatibleEdges>=14);
+ assert.equal(S.southernCompatibility(q,{}),null);
+ assert.ok(S.render(c,input).includes('data-southern-mask-compatibility'));
+});
+
+test('Northern reference search exposes discrepancies without joining the existing maps',()=>{
+ const q=S.wikiCandidate({rawEnvelopes:true}),n=S.northOffsetReview(q,c);
+ assert.equal(n.tested,25);assert.equal(n.standing,43);assert.equal(n.best.dx,5);assert.equal(n.best.dy,-9);
+ assert.equal(n.best.compatible,36);assert.equal(n.best.contradictions,7);
+ assert.equal(n.best.unknown,0);assert.equal(n.best.outside,0);
+ assert.equal(n.groups.reduce((sum,g)=>sum+g.positions.length,0),7);
+ assert.equal(n.joined,false);assert.equal(n.reviewed,false);assert.equal(n.routable,false);
+ assert.ok(n.best.compatibleEdges<n.edges);assert.equal(S.northOffsetReview(q,null),null);
+ assert.equal(S.northOffsetReview(q,{cells:[]}),null);
+ assert.ok(S.render(c,local).includes('data-north-offset-review'));
+ assert.equal(q.map.counts.reviewed,0);
+});
+
+test('Silhouette uncertainty is geometric, general and never opens blocked tiles',()=>{
+ const raw=S.wikiCandidate({rawEnvelopes:true}),q=S.wikiCandidate(),u=q.boundaryUncertainty;
+ assert.ok(u.positions.length>7);assert.equal(q.map.counts.reviewed,0);
+ assert.equal(q.map.counts.unknown,raw.map.counts.unknown+u.positions.length);
+ assert.equal(q.map.counts.candidate,raw.map.counts.candidate-u.positions.length);
+ const indices=new Set(u.positions.map(p=>p.col+','+p.row));
+ assert.ok(q.map.cells.every((p,i)=>indices.has(p.col+','+p.row)?p.status==='unknown'&&p.terrain==='unknown'&&raw.map.cells[i].terrain==='blocked':p.terrain===raw.map.cells[i].terrain&&p.status===raw.map.cells[i].status));
+ assert.equal(q.path.steps.length,10);
+ const n=S.northOffsetReview(q,c),baseline=S.northOffsetReview(raw,c);
+ assert.equal(n.best.compatible,baseline.best.compatible);
+ assert.ok(n.best.contradictions<baseline.best.contradictions);
+ assert.equal(n.joined,false);assert.equal(n.routable,false);
+ const southern=S.southernCompatibility(q,{southernNetwork:M.anvilleSouthernLocalNetwork(id,r)});
+ assert.equal(southern.compatibleVertices,21);assert.equal(southern.compatibleEdges,21);
+ assert.ok(S.render(c,local).includes('silhouette-edge cells kept unknown'));
+});
