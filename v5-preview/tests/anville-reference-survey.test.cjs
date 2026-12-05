@@ -2,3 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),S=require('
 const id='unova:anville-town',r={id},c=M.anvilleExteriorCoverage(id,r),local={corridorSteps:M.anvilleSouthernCorridor(id,r).edges.length};
 test('Actual reference survey is bounded, separate-plane and appearance only',()=>{assert.equal(S.features.length,13);assert.equal(S.landmarks.length,5);assert.ok(S.features.every(f=>!f.reviewed&&f.points.every(([x,y])=>x>=0&&x<=848&&y>=0&&y<=754)));assert.equal(new Set(S.features.map(f=>f.plane)).size,5);});
 test('Reference and gameplay frontage comparison remains unresolved',()=>{const q=S.compare(c,local);assert.equal(q.status,'needs-review');assert.equal(q.corridorDelta[0],9);assert.equal(q.referencePixelsPerConditionalHorizontalStep,16);assert.ok(q.horizontalDiscrepancy>1);assert.ok(q.verticalDiscrepancy>1);assert.equal(q.reviewed,false);assert.equal(q.routable,false);assert.equal(S.compare(null,local).status,'missing-local-evidence');assert.ok(S.render(c,local).includes('Alignment not accepted'));});
+
+test('Recovered existing wiki panel remains distinct and reuses only the recorded east corridor',()=>{
+ const evidence=M.anvilleSouthernCorridor(id,r),input={corridorSteps:evidence.estimatedSteps,edges:evidence.edges};
+ assert.equal(S.wikiPanel.imageObject,74);assert.equal(S.wikiPanel.width,339);assert.equal(S.wikiPanel.height,344);
+ assert.equal(S.wikiFeatures.length,14);assert.ok(S.wikiFeatures.every(f=>!f.reviewed&&f.points.every(([x,y])=>x>=0&&x<=339&&y>=0&&y<=344)));
+ const q=S.wikiCorridor(input);assert.equal(q.steps,9);assert.equal(q.points.length,10);assert.equal(q.horizontalPixelsPerConditionalStep,68/9);
+ assert.equal(q.reviewed,false);assert.equal(q.routable,false);
+ assert.equal(S.wikiCorridor({corridorSteps:9,edges:[]}),null);assert.equal(S.wikiCorridor({corridorSteps:9,edges:evidence.edges.slice().reverse()}),null);
+ const html=S.render(c,input);assert.ok(html.includes('data-anville-wiki-panel'));assert.ok(html.includes('data-existing-corridor-overlay'));assert.ok(!html.includes('<img'));
+});
