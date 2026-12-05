@@ -185,3 +185,13 @@ test('feed repaint detects diagnostic and corrected-report changes even when mes
  ctx.snapshot.reports=[{id:message.id,kind:'alpha',area:'Route 36',expiresAt:now+1000}];
  const third=signature();ctx.snapshot.reports[0].area='Route 37';a.notEqual(signature(),third);
 });
+
+test('feed UI reports server configuration failure and actionable webhook mismatch instead of empty encounter claims',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const helper=vm.runInNewContext(src.slice(src.indexOf('const diagnosticLabels='),src.indexOf('function fresh('))+'\ndiagnosticStatus',{timeText:String});
+ a.match(helper({enabled:false,code:'configuration-invalid'},'alpha','',now,true),/configuration invalid/);
+ a.match(helper({enabled:true,status:{alpha:{code:'no-matching-reports',received:20,trusted:0,embeds:0}}},'alpha','',now,true),/Check the publisher webhook ID/);
+ a.match(helper({enabled:true,status:{alpha:{code:'no-matching-reports',received:20,trusted:3,embeds:3}}},'alpha','',now,true),/Review notification format/);
+ a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now-300000,stale:true}}},'alpha','',now,true),/Stale/);
+ a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now}}},'alpha','failed',now,true),/unavailable/);
+});

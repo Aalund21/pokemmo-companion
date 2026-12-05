@@ -9,7 +9,19 @@ const opt=()=>V().ui.discordFeedEnabledV5!==false;
 const relevant=()=>['Overview','Sightings','Calendar'].includes(sub);
 const source='https://alpha.pokemmotools.org/';
 const diagnosticLabels={'server-disabled':'Server feed not enabled — Railway configuration required','configuration-invalid':'Server feed configuration invalid','bot-credential-rejected':'Discord bot credential rejected','channel-permission-denied':'Bot cannot read channel — check permissions','channel-not-found':'Discord channel not found','rate-limited':'Discord rate limited — waiting for next refresh','provider-unavailable':'Discord read failed','no-matching-reports':'Messages received but none matched the approved webhook and format','channel-empty':'Channel is empty','not-configured':'Channel/webhook pair not configured','not-fetched':'Not fetched','unsupported':'Unsupported · awaiting validated payload','phenomena-format-pending':'Trusted notifications received · format validation pending'};
-function status(kind){const s=snapshot?.status?.[kind];if(kind==='pheno'&&s?.configured&&s?.code==='phenomena-format-pending')return diagnosticLabels['phenomena-format-pending']+' · '+s.trusted+' matching webhook messages';if(s?.supported===false&&!s?.configured&&s?.code==='unsupported')return diagnosticLabels.unsupported;if(s?.code==='no-matching-reports'&&Number.isInteger(s.trusted))return s.trusted===0?'Messages received; none from the configured webhook ('+s.received+' received)':s.trusted+' trusted messages · '+s.embeds+' with embeds · format not recognized';if(s?.code&&diagnosticLabels[s.code])return diagnosticLabels[s.code]+(Number.isInteger(s.received)?' · '+s.accepted+' / '+s.received+' accepted':'');if(error||s?.stale||s?.last&&Date.now()-s.last>240000)return 'Stale · check source';return s?.last?'Fetched '+timeText(s.last):opt()?'Waiting for feed check':'Automatic refresh paused'}
+function diagnosticStatus(snap,kind,err,now,enabled){
+ const s=snap?.status?.[kind];
+ if(snap?.enabled===false)return diagnosticLabels[snap.code]||diagnosticLabels['server-disabled'];
+ if(err)return 'Feed unavailable · last reports stale';
+ if(!s)return enabled?'Waiting for feed check':'Automatic refresh paused';
+ if(s.code==='no-matching-reports'&&Number.isInteger(s.trusted))return s.trusted===0?'Messages received; none from the configured webhook ('+s.received+' received). Check the publisher webhook ID.':s.trusted+' trusted messages · '+s.embeds+' with embeds · format not recognized. Review notification format.';
+ if(kind==='pheno'&&s.configured&&s.code==='phenomena-format-pending')return diagnosticLabels['phenomena-format-pending']+' · '+s.trusted+' matching webhook messages';
+ if(s.code&&diagnosticLabels[s.code])return diagnosticLabels[s.code]+(Number.isInteger(s.received)?' · '+s.accepted+' / '+s.received+' accepted':'');
+ if(s.stale||s.last&&now-s.last>240000)return 'Stale · check source';
+ if(s.last)return (enabled?'Fetched ':'Refresh paused · last fetched ')+timeText(s.last);
+ return enabled?'Waiting for feed check':'Automatic refresh paused';
+}
+function status(kind){return diagnosticStatus(snapshot,kind,error,Date.now(),opt())}
 function fresh(kind){const s=snapshot?.status?.[kind];return s?.supported!==false&&s?.configured!==false&&!!s?.last&&!s.stale&&Date.now()-s.last<=240000&&!error}
 function exactArea(r){const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';const region=norm(r.region),area=norm(r.area);if(!region||!area)return null;const a=areas().filter(x=>norm(x.region)===region&&norm(x.name)===area);return a.length===1?a[0]:null}
 function reportLink(r){return typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?L(r.messageUrl,'Original Discord report'):''}
@@ -75,7 +87,7 @@ globalThis.rootCalendarReports=()=>{queueRefresh();lastPaint=paintSignature();if
 function panel(){
  queueRefresh();lastPaint=paintSignature();
  const rows=snapshot?.reports||[];
- return card('Community world reports','<p><small>Source: '+L(source,'Alphapedia')+' · Community reports, not verified game state. No reports do not prove no encounters. Completion is a manual character record, not a spawn timer.</small></p><div class="flex"><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button><button type="button" data-discord-refresh>Refresh now</button></div>'+(error?'<p class="danger">'+esc(error)+'</p>':'')+kinds.map(([kind,title])=>reportGroup(rows,kind,title)).join(''));
+ return card('Community world reports','<p><small>Source: '+L(source,'Alphapedia')+' · Community reports, not verified game state. No reports do not prove no encounters. Completion is a manual character record, not a spawn timer.</small></p><div class="flex"><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button><button type="button" data-discord-refresh>Refresh now</button></div>'+(error?'<p class="danger">'+esc(error)+'</p>':'')+(snapshot?.enabled===false?'<p class="danger" role="status">'+esc(diagnosticLabels[snapshot.code]||diagnosticLabels['server-disabled'])+'</p>':'')+kinds.map(([kind,title])=>reportGroup(rows,kind,title)).join(''));
 }
 async function refresh(manual=false){
  if(busy||(!manual&&(snapshot?.enabled===false||!opt()||!relevant()||document.hidden))||(!manual&&Date.now()-lastAttempt<120000))return;
