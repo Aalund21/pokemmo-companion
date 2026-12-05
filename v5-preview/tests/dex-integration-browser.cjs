@@ -5,7 +5,7 @@ const loc=(area,season)=>({region_name:'Kanto',location_name:area,type:'grass',s
 const refs=[species(9001,'Eevee',[loc('Route 1','Summer'),loc('Route 2','Winter')],[{id:9002,name:'Vaporeon',type:'ITEM',val:99}]),species(9002,'Vaporeon',[],[],['WATER']),species(9003,'Breloom',[],[],['GRASS','FIGHTING'])],moves=[{id:9001,name:'False Swipe',type:'NORMAL',skill_damage_type:'Physical',base_power:40,base_accuracy:100},{id:9002,name:'Spore',type:'GRASS',skill_damage_type:'Status',base_power:0,base_accuracy:100}],items=[{id:9901,name:'Ultra Ball',desc:'Synthetic test',icon_id:0}],owned={pc:[],party:[{object_id:'synthetic-catcher',species_id:9003,species_name:'Breloom',form_id:0,gender:0,ivs:'31/0/0/0/0/0',evs:'0/0/0/0/0/0',level:30,moves:[{move_id:9001,move_name:'False Swipe'},{move_id:9002,move_name:'Spore'}]}],accountPC:[]};
 async function workflow(page,origin){
  const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
- await page.context().route('**/*',route=>{const url=route.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return route.abort()}return route.continue()});
+ await page.context().route('**/*',route=>{if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+\.png$/.test(route.request().url()))return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="475" height="475"><rect width="475" height="475" fill="#999"/></svg>'});const url=route.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return route.abort()}return route.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  // Clean hosted-style profile: name tap is independent of catch tracking.
  await page.evaluate(()=>go('Dashboard','Overview'));
@@ -208,7 +208,7 @@ async function workflow(page,origin){
  assert.match(await page.locator('[data-vdetails="dex-itinerary-prep"]').textContent(),/Ultra Ball × 5 planned maximum throws/);
  const before=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>v5OpenRequestedSpecies('Vaporeon'));
- const detail=page.locator('#starter-dex-detail');assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
+ const detail=page.locator('#starter-dex-detail');await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5Data('owned')?.records.length===1);
  await page.evaluate(()=>go('Adventure','Find Pokémon'));
