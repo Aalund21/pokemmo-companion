@@ -24,3 +24,11 @@ test('calendar preserves all overlapping events rather than silently dropping a 
  const events=Array.from({length:9},(_,i)=>({id:String(i),start:at(10),end:null}));
  const p=C.layout(events,day);a.equal(p.rows.length,9);a.equal(p.columns,9);a.equal(new Set(p.rows.map(e=>e.lane)).size,9);
 });
+
+test('elapsed labels distinguish cooldowns, scheduled starts, farm due times and report expiries',()=>{
+ a.match(C.elapsedLabel({label:'Check eligibility'}),/check eligibility/);
+ a.match(C.elapsedLabel({label:'Reported expiry'}),/window elapsed/);
+ a.match(C.elapsedLabel({label:'Starts'}),/scheduled time reached/);
+ a.match(C.elapsedLabel({label:'Due'}),/Due/);
+ a.match(C.elapsedLabel({label:'Reported rotation'}),/rotation time reached/);
+});
