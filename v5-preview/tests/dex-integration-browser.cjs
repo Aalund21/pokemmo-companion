@@ -12,6 +12,17 @@ async function workflow(page,origin){
  await page.getByText('Set up your local reference library',{exact:true}).waitFor();
  assert.match(await page.locator('#content').innerText(),/Pokémon · Not imported/);
  assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
+ // Temporary activities first, with no invented timer in a clean profile.
+ await page.evaluate(()=>go('Dashboard','To-do'));
+ assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
+ assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
+ assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['elite','raids','gyms','trainers','legend']);
+ assert.match(await page.locator('[data-activity-group="raids"]').innerText(),/Live raid rotation is not connected/);
+ await page.evaluate(()=>{V().drafts.eventHubV5={victories:[],raids:[],reports:[]};const now=Date.now();V().drafts.eventHubV5.reports=V5Events.addReport([],{kind:'Alpha',region:'Unova',label:'Synthetic Alpha',area:'Route 6',observedAt:now-60000,spawnAt:now-120000,durationMinutes:10,confirmed:true},now);rerender()});
+ assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);
+ assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
+ assert.equal(await page.locator('[data-world-activity="Swarm"] [data-countdown]').count(),0);
+ await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
  // Primary navigation stays compact and every registered destination remains accessible.
  await page.evaluate(()=>go('Adventure','Guide'));
  const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
