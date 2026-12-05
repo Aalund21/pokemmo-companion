@@ -25,7 +25,7 @@ function pairingGenderNotice(t,reference){
  const fixed=V5Optimizer.possibleGenders(refs.find(x=>x.id===t.speciesId)).length===1;
  const select=fixed?'Natural fixed offspring gender: '+gender(t)+'. No gender selection required.':t.gender===null?'Final gender unrestricted in this plan.':t.gender===1?'Select FEMALE for this offspring.':t.gender===0?'Select MALE for this offspring.':'Review genderless offspring.';
  const price=Number.isFinite(t.genderFee)?' Modeled gender fee: '+money(t.genderFee)+(t.genderFeeSource?' ('+t.genderFeeSource+')':'')+'.':' Gender fee not recorded.';
- const tag=p=>'<span style="display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 6px;font-weight:bold">'+esc((p.gender===1?'♀ ':p.gender===0?'♂ ':'')+gender(p))+'</span>';
+ const tag=p=>'<span style="display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 6px;font-weight:bold">'+(p.gender===1?'<span aria-hidden="true" class="breed-sex-female">♀</span> ':p.gender===0?'<span aria-hidden="true" class="breed-sex-male">♂</span> ':'')+esc(gender(p))+'</span>';
  return '<div style="border:1px solid #8885;border-radius:6px;padding:8px"><p>Parent A '+tag(a)+' · Parent B '+tag(b)+'</p><p><b>Both parents are consumed.</b> '+esc(family)+'</p><p><b>'+esc(select)+'</b>'+esc(price)+' Verify the in-game selection before confirming the breed.</p></div>';
 }
 function breedingMoveName(id){return (v5Data('moves')||[]).find(x=>x.id===id)?.name||'Move #'+id;}
@@ -70,7 +70,7 @@ function visualBreedingTree(root,progress=null){
  const body=nodes.map(n=>{
   const t=n.t,x=X(n),y=Y(n),breed=t.kind==='breed',p=statuses.get(n.id),status=breed?(p?.record?(p.record.matches?'Confirmed match':'Unexpected offspring'):p?(p.ready?'Ready for review':'Waiting'):'Planned'):(t.kind==='owned'?'Owned parent':'Market parent');
   const border=p?.record?(p.record.matches?'#51c695':'#e78b78'):p?.ready?'#e6b76b':'#63768b';
-  const gender=t.gender===null?'Any gender':t.gender===1?'Female':t.gender===0?'Male':'Genderless';
+  const gender=t.gender===null?'Any gender':t.gender===1?'♀ Female':t.gender===0?'♂ Male':'Genderless';
   const name=breed?t.species:t.name,iv=breed?short.map((_,i)=>t.guaranteed.includes(i)?31:null):t.ivs;
   const cost=breed?'Branch: '+money(t.cost):t.kind==='market'?'Purchase: '+money(t.price):'Owned · opportunity cost '+money(t.opportunityCost??0);
   const local=breed&&Number.isFinite(t.itemCost)&&Number.isFinite(t.genderFee)?'Items + gender: '+money(t.itemCost+t.genderFee):'';
@@ -119,10 +119,11 @@ function compactArtwork(node,held,incense=null){
 function compactPairCard(row,artwork=false,rows=[row]){
  const t=row.node;
  const gender=p=>p.gender===1?'Female':p.gender===0?'Male':p.gender===null?'Any gender':'Genderless';
+ const genderIcon=p=>p.gender===1?'<span aria-hidden="true" class="breed-sex-female">♀</span> ':p.gender===0?'<span aria-hidden="true" class="breed-sex-male">♂</span> ':'';
  const statCells=p=>breedShort.map((label,i)=>{const v=p.kind==='breed'?(p.guaranteed.includes(i)?31:null):p.ivs?.[i];return '<div style="background:'+(v==null?neutralBreedColor:breedColors[i])+';color:white;border-radius:4px;padding:4px 1px;text-align:center;min-width:0"><span style="display:block;font-size:10px">'+label+'</span><b>'+(v==null?'?':esc(v))+'</b></div>'}).join('');
  const statGrid=p=>'<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px">'+statCells(p)+'</div>';
- const parents=t.parents.map((p,i)=>'<div style="border:1px solid #8885;border-radius:8px;padding:8px;min-width:0"><b>'+esc('Parent '+(i?'B':'A')+' · '+(p.kind==='breed'?p.species:p.name))+'</b><small>'+esc(gender(p)+' · '+(p.nature||'Nature not guaranteed')+' · '+(p.kind==='breed'?'Prior offspring':p.kind==='owned'?'Owned':'Market'))+'</small>'+statGrid(p)+'<p>'+heldBadge(t.items[i],t.incenseItem)+'</p>'+(artwork?compactArtwork(p,t.items[i],t.incenseItem):'')+'</div>').join('');
- return '<p><b>Step '+row.number+' · '+esc(row.status)+'</b></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px">'+parents+'</div><div style="text-align:center;margin:6px">↓</div><div style="border:1px solid #8885;border-radius:8px;padding:8px"><b>'+esc('Planned offspring · '+t.species)+'</b><small>'+esc(gender(t)+' · '+(t.nature||'Nature not guaranteed'))+'</small>'+statGrid(t)+(artwork?compactArtwork(t,null):'')+'<p>'+esc('Branch total '+money(t.cost))+(Number.isFinite(t.itemCost)&&Number.isFinite(t.genderFee)?' · '+esc('This pairing items + gender '+money(t.itemCost+t.genderFee)):'')+'</p></div>'+plannedPairInstructions(t)+pairHandoff(row,rows)+actualOffspringDifferences(t,row.record)+(row.record?'<p>Recorded actual offspring: '+esc(row.record.offspring?.iv?.join('/')||'IVs unavailable')+' · '+esc(row.status)+'</p>':'');
+ const parents=t.parents.map((p,i)=>'<div style="border:1px solid #8885;border-radius:8px;padding:8px;min-width:0"><b>'+esc('Parent '+(i?'B':'A')+' · '+(p.kind==='breed'?p.species:p.name))+'</b><small>'+genderIcon(p)+esc(gender(p)+' · '+(p.nature||'Nature not guaranteed')+' · '+(p.kind==='breed'?'Prior offspring':p.kind==='owned'?'Owned':'Market'))+'</small>'+statGrid(p)+'<p>'+heldBadge(t.items[i],t.incenseItem)+'</p>'+(artwork?compactArtwork(p,t.items[i],t.incenseItem):'')+'</div>').join('');
+ return '<p><b>Step '+row.number+' · '+esc(row.status)+'</b></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px">'+parents+'</div><div style="text-align:center;margin:6px">↓</div><div style="border:1px solid #8885;border-radius:8px;padding:8px"><b>'+esc('Planned offspring · '+t.species)+'</b><small>'+genderIcon(t)+esc(gender(t)+' · '+(t.nature||'Nature not guaranteed'))+'</small>'+statGrid(t)+(artwork?compactArtwork(t,null):'')+'<p>'+esc('Branch total '+money(t.cost))+(Number.isFinite(t.itemCost)&&Number.isFinite(t.genderFee)?' · '+esc('This pairing items + gender '+money(t.itemCost+t.genderFee)):'')+'</p></div>'+plannedPairInstructions(t)+pairHandoff(row,rows)+actualOffspringDifferences(t,row.record)+(row.record?'<p>Recorded actual offspring: '+esc(row.record.offspring?.iv?.join('/')||'IVs unavailable')+' · '+esc(row.status)+'</p>':'');
 }
 function compactTreePanel(t,p=null){
  const rows=compactPairRows(t,p?V5Optimizer.stepProgress(p):null);if(!rows.length)return '';
