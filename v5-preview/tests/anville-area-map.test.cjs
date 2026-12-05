@@ -22,7 +22,7 @@ test('Anville zone selection and landmark toggle are independent',()=>{
  const h=M.render(id,{selected:'town',landmarks:false},null,route);
  assert.match(h,/data-builtin-room="town" aria-pressed="true"/);
  assert.doesNotMatch(h,/data-anville-landmarks/);
- assert.match(h,/exact door and indoor layout unknown/);
+ assert.match(h,/no shared routing origin/);
  assert.match(M.render(id,{},null,route),/data-anville-landmarks/);
  assert.equal(M.room(id,'town',null,route).name,'Town paths and houses');
 });
@@ -365,7 +365,7 @@ test('Shared calibration queue includes Anville footage without fabricating new 
 });
 test('Interior selection does not falsely select or describe an exterior zone',()=>{
  const h=M.render(id,{selected:'interior-se'},null,route);
- assert.match(h,/Exterior overview for context/);
+ assert.match(h,/data-anville-section-status/);
  assert.doesNotMatch(h,/<h3>Rail yard<\/h3>/);
  assert.match(h,/data-builtin-room="interior-se" aria-pressed="true"/);
  assert.doesNotMatch(h,/data-builtin-room="rail-yard" aria-pressed="true"/);
@@ -564,4 +564,22 @@ test('Southwestern house registers three views and keeps moving NPCs separate fr
  assert.equal(M.anvilleSouthwestReview(id,'interior-se'),null);
  assert.match(M.render(id,{selected:'interior-sw'},null,route),/data-anville-southwest-review/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southwest-review/);
+});
+
+test('Anville overview provides selectable zones and houses with honest section statuses',()=>{
+ const q=M.anvilleSectionStatus(id,route);
+ assert.equal(q.length,8);assert.ok(q.every(s=>!s.tileVerified&&!s.routable));
+ assert.equal(q.find(s=>s.id==='town').stage,'Provisional composite');
+ assert.equal(q.find(s=>s.id==='south-edge').stage,'Approximate overview');
+ assert.equal(M.anvilleSectionStatus(id,{id:'unova:route-8'}).length,0);
+ const h=M.render(id,{selected:'town'},null,route);
+ for(const v of ['interior-n','interior-sw','interior-se'])assert.ok(h.includes('data-builtin-room="'+v+'" data-anville-house-target'));
+ assert.match(h,/data-anville-section-status/);
+ assert.ok(h.indexOf('data-anville-exterior-composite')<h.indexOf('data-anville-exterior-lattice'));
+ assert.match(h,/data-anville-map-evidence/);
+ assert.equal(M.anvilleFollowupCapture(id,route).length,4);
+ assert.match(h,/data-anville-followup/);
+ const n=M.render(id,{selected:'interior-n'},null,route);
+ assert.ok(n.indexOf('data-builtin-view="anville-exterior"')<n.indexOf('data-anville-interior="interior-n"'));
+ assert.doesNotMatch(n,/data-anville-exterior-composite/);
 });
