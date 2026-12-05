@@ -11,5 +11,8 @@ const entries=[
 function catalog(){return entries.map(x=>({...x}))}
 function status(id){return entries.find(x=>x.id===id)?.status||'unknown'}
 function bundled(id){return ['bundled','bundled-partial'].includes(status(id))}
-return {catalog,status,bundled};
+// Individually verified species-level references; never assume exported form IDs are National Dex IDs.
+const galleries={Ariados:'https://pokemondb.net/artwork/ariados',Lucario:'https://pokemondb.net/artwork/lucario'};
+function gallery(name){return typeof name==='string'&&Object.hasOwn(galleries,name)?galleries[name]:null}
+return {catalog,status,bundled,gallery};
 });
