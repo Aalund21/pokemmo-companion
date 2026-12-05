@@ -177,6 +177,12 @@ async function workflow(page,origin){
  const guide=page.locator('.card').filter({has:page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true})}).first();
  await guide.waitFor();
  assert.match(await guide.innerText(),/Step 1 \/ 3/);
+ await guide.getByText('Visual pairing tree · 3 steps',{exact:true}).click();
+ assert.equal(await guide.locator('.breed-tree-card button').count(),3);
+ assert.equal(await guide.locator('.breed-tree-card').count(),7);
+ await guide.getByRole('button',{name:'View dependency step 2',exact:true}).click();
+ assert.match(await guide.innerText(),/Step 2 \/ 3/);
+ await guide.getByRole('button',{name:'Previous',exact:true}).click();
  assert.match(await guide.innerText(),/Both parents are consumed/);
  assert.match(await guide.innerText(),/Power Weight/);
  assert.match(await guide.innerText(),/Power Bracer/);
