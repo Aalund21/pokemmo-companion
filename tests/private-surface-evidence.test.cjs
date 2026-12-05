@@ -69,7 +69,7 @@ test('movement imports merge exact state, preserve conflicts and reject an entir
  const duplicate=M.movementImport({panels:[p]},raw,one);a.equal(duplicate.get(id).packet.observations.length,1);
  const blocked={...raw,observations:[{...raw.observations[0],outcome:'Blocked',reference:'Clip B 2s',note:'Stopped'}]};
  const both=M.movementImport({panels:[p]},blocked,one);a.equal(both.get(id).conflicts,1);a.equal(one.get(id).conflicts,0);
- const cells=M.movementCoverage(p,both.get(id));a.equal(cells[0].observedOccupancy,true);a.equal(cells[0].conflict,true);a.equal(cells[1].observedOccupancy,false);a.equal(cells[1].conflict,true);a.ok(cells.every(c=>c.terrain==='unknown'&&!c.verified));
+ const cells=M.movementCoverage(p,both.get(id));a.equal(cells[0].observedOccupancy,true);a.equal(cells[0].conflict,true);a.equal(cells[1].observedOccupancy,true);a.equal(cells[1].conflict,true);a.equal(cells.filter(c=>c.observedOccupancy).length,both.get(id).occupied);a.ok(cells.every(c=>c.terrain==='unknown'&&!c.verified));
  a.throws(()=>M.movementImport({panels:[p]},{...raw,state:'After puzzle'},one));a.throws(()=>M.movementImport({panels:[p]},{schema:'private-map-movement-bundle-v1',reviews:[raw,raw]},one));
  a.throws(()=>M.movementImport({panels:[p]},{...raw,source:{...raw.source,sha256:'b'.repeat(64)}},one));
  a.equal(one.get(id).packet.observations.length,1);

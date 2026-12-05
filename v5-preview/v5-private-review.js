@@ -140,7 +140,7 @@ function movementCoverage(panel,review){
  const w=calibrationWorksheet(panel),g=w.grid,by=new Map(),key=c=>c.col+','+c.row;
  const add=(c,outcome)=>{const k=key(c),v=by.get(k)||{occupied:false,departures:[],arrivals:[]};if(outcome==='occupied')v.occupied=true;by.set(k,v);return v};
  for(const e of review?.directions||[]){
-  const from=add(e.from,'occupied'),to=add(e.to,e.status==='Moved'?'occupied':null);
+  const from=add(e.from,'occupied'),to=add(e.to,e.outcomes.includes('Moved')?'occupied':null);
   from.departures.push(e);to.arrivals.push(e);
  }
  return w.cells.map(c=>{const v=by.get(key(c)),conflict=!!v&&[...v.departures,...v.arrivals].some(e=>e.status==='Conflicting');return {...c,observedOccupancy:!!v?.occupied,conflict,observedDepartures:v?.departures.length||0,observedArrivals:v?.arrivals.length||0}});
