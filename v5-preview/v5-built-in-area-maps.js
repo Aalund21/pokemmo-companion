@@ -1435,7 +1435,7 @@ function anvilleExteriorReferenceJoin(areaId,route){
   return {time,old:{col:old.col,row:old.row},candidate,delta:[x,y],expected,fit,held,total,residual,usedForBias:time===60||time===80,supportsHypothesis:held/total>=.55&&residual<2.5,tileVerified:false};
  });
  const supported=comparisons.filter(s=>s.supportsHypothesis),overlap=new Set(newer.positions.map(p=>p.col+','+p.row));
- const overlay=anvilleSouthernExtendedPositions(areaId,route).map(p=>({col:p.col+translation.col,row:p.row+translation.row,source:'exterior-60s',times:p.times.slice(),overlap:overlap.has((p.col+translation.col)+','+(p.row+translation.row)),tileVerified:false}));
+ const overlay=anvilleSouthernExtendedPositions(areaId,route,false).map(p=>({col:p.col+translation.col,row:p.row+translation.row,source:'exterior-60s',times:p.times.slice(),overlap:overlap.has((p.col+translation.col)+','+(p.row+translation.row)),tileVerified:false}));
  return {from:'exterior-60s',to:newer.referenceId,translation,bias,comparisons,supportedCount:supported.length,independentSupportedLocations:new Set(supported.map(s=>s.candidate.col+','+s.candidate.row)).size,overlay,otherReferenceChecks:[{time:132,delta:[96.5,-23.38],held:11,total:22},{time:140,delta:[84.67,-111.68],held:4,total:18}],maxSupportedResidual:Math.max(...supported.map(s=>s.residual)),sharedOrigin:null,crossGridEdges:[],tileVerified:false,routable:false};
 }
 // Repeat the cross-recording fit against closer camera viewpoints from
