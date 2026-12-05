@@ -959,7 +959,7 @@ document.addEventListener('click',e=>{
  const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);let focusAfter=null;
  if(b.hasAttribute('data-anville-preview-action')){
-  if(sub!=='Route library'||u.id!=='unova:anville-town'||!['town','north-grass','interior-n'].includes(api.activeRoom(u.id,m.selected,V5Atlas,r)?.id))return;
+  if(sub!=='Route library'||u.id!=='unova:anville-town'||!['town','north-grass','interior-n','south-edge','interior-sw','interior-se'].includes(api.activeRoom(u.id,m.selected,V5Atlas,r)?.id))return;
   const next=api.anvilleExteriorPreviewAction(u.id,r,m.anvilleExteriorPreview,b.dataset.anvillePreviewAction,b.dataset.anvillePreviewValue);if(!next)return;
   m.anvilleExteriorPreview=next;focusAfter=b.dataset.anvillePreviewAction==='progress'?'[data-anville-preview-progress]':'[data-anville-preview-result]';
  }else if(b.hasAttribute('data-anville-viewport')){
