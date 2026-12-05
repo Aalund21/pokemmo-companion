@@ -243,3 +243,22 @@ test('Measured corridor overlay is restricted to southeastern interior and respe
  assert.equal((off.match(/data-anville-room-feature=/g)||[]).length,8);
  assert.doesNotMatch(M.render(id,{selected:'interior-sw'},null,route),/data-anville-calibration=/);
 });
+
+test('Conditional tile pitch diagnostic preserves competing dimensions and rejects certification',()=>{
+ const q=M.anvillePitchDiagnostic(id,'interior-se');
+ assert.deepEqual(q.horizontal.candidates,[9,10,11,12]);
+ assert.deepEqual(q.vertical.candidates,[5,6,7]);
+ assert.equal(q.combinations,12);
+ assert.ok(Math.abs(q.horizontal.observedFraction-.102426)<.00001);
+ assert.ok(Math.abs(q.vertical.observedFraction-.171463)<.00001);
+ assert.ok(q.matAgreement<.004);
+ assert.ok(q.npcCrossAxisDrift>.03);
+ assert.equal(q.gridOrigin,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(q.pointSensitivityPixels,3);
+ assert.equal(M.anvillePitchDiagnostic(id,'interior-sw'),null);
+ assert.equal(M.anvillePitchDiagnostic('unova:route-8','interior-se'),null);
+ const h=M.render(id,{selected:'interior-se'},null,route);
+ assert.match(h,/Candidate tile spacing — 12 unresolved combinations/);
+ assert.match(h,/Neither the one-tile assumption nor integer floor extent is established/);
+ assert.match(h,/No candidate grid or path is generated/);
+});
