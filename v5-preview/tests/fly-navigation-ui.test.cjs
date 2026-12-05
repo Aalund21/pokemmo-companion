@@ -6,9 +6,9 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
  const globalThis={},document={addEventListener:(k,fn)=>(events[k]??=[]).push(fn)},moduleTabs={Adventure:[]},renderers={'Route library':()=>'<p>Existing library</p>','Map connections':()=>'<p>Existing connections</p>'};
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const select=(n,l,opts,val)=>'<select name="'+n+'">'+opts.map(o=>{let [k,t]=Array.isArray(o)?o:[o,o];return '<option value="'+esc(k)+'" '+(k===val?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>';
- const V=()=>profiles[active],p=V,grid=s=>s,card=(t,b)=>'<h2>'+t+'</h2>'+b,section=(t,b)=>'<h1>'+t+'</h1>'+b,btn=(a,l)=>'<button>'+l+'</button>',save=()=>{},go=(m,t)=>nav.push([m,t]),rerender=()=>{},alert=x=>alerts.push(x),formData=f=>f.values,V5TilePath={regionalAccess:records=>({status:records}),fieldAbilities:['Fly','Rock Smash']},V5HMReference={entries:[]};
+ const V=()=>profiles[active],p=V,grid=s=>s,card=(t,b)=>'<h2>'+t+'</h2>'+b,details=(t,b)=>'<details><summary>'+t+'</summary>'+b+'</details>',section=(t,b)=>'<h1>'+t+'</h1>'+b,btn=(a,l)=>'<button>'+l+'</button>',save=()=>{},go=(m,t)=>nav.push([m,t]),rerender=()=>{},alert=x=>alerts.push(x),formData=f=>f.values,V5TilePath={regionalAccess:records=>({status:records}),fieldAbilities:['Fly','Rock Smash']},V5HMReference={entries:[]};
  let builds=0;const countedAdapter={...A,buildFlyAreaPlanner(args){builds++;return A.buildFlyAreaPlanner(args)}};
- const globals={globalThis,document,moduleTabs,renderers,V5FlyAreaAdapter:countedAdapter,V5PathGraph:G,V5RouteAlternatives:R,V5FlyApproach:F,V5Routes:routes,V5TilePath,V5HMReference,V,p,regions,esc,select,grid,card,section,btn,save,go,rerender,alert,formData};
+ const globals={globalThis,document,moduleTabs,renderers,V5FlyAreaAdapter:countedAdapter,V5PathGraph:G,V5RouteAlternatives:R,V5FlyApproach:F,V5Routes:routes,V5TilePath,V5HMReference,V,p,regions,esc,select,grid,card,details,section,btn,save,go,rerender,alert,formData};
  new Function(...Object.keys(globals),uiSource)(...Object.values(globals));
  const submit=(kind,values)=>{const e={target:{dataset:{flyApproach:kind},values},preventDefault(){}};for(const fn of events.submit)fn(e)};
  const panel=()=>renderers['Walking & Fly'](),key=(r,a)=>G.key(r,a);
@@ -23,6 +23,7 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
  check('origin resets departure',()=>{const form={elements:{departure:{value:'yes'}}};for(const fn of events.change)fn({target:{name:'from',closest:()=>form}});assert(form.elements.departure.value==='unknown','reset')});
  check('profile isolation',()=>{active=1;assert(!panel().includes('Approaches to')&&V().drafts.flyApproachV5.landings.length===0,'second');active=0;assert(V().drafts.flyApproachV5.landings.length===1,'first')});
  check('library handoff',()=>{V().ui.routeLibraryV5={id:'unova:route-8'};const html=renderers['Route library']();assert(html.includes('Unova · Route 8')&&html.includes('Existing library'),'library')});
+ check('compact area overview avoids duplicate travel panel',()=>{V().ui.routeLibraryV5.focusMode='overview';const html=renderers['Route library']();assert(html==='<p>Existing library</p>','overview contains redundant Fly panel');delete V().ui.routeLibraryV5.focusMode});
  check('map handoff',()=>{V().drafts.pathGraphV5={to:key('Unova','Route 8')};const html=renderers['Map connections']();assert(html.includes('Unova · Route 8')&&html.includes('Existing connections'),'map')});
  check('cross-region landing rejected',()=>{const before=V().drafts.flyApproachV5.landings.length;submit('landing',{area:key('Kanto','Route 1'),state:'yes'});assert(alerts.length===1&&V().drafts.flyApproachV5.landings.length===before,'cross-region')});
  return count;
