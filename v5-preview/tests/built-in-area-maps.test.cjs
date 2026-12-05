@@ -56,3 +56,12 @@ test('Icirrus original gym schematic exposes observed sections, switch rotation 
  a.match(h,/five observed sections/);a.match(h,/Ice section B/);a.match(h,/Observed guide rotation/);a.match(h,/Approach observed; rotation not established/);a.match(h,/Sampled movement landmarks/);a.match(h,/not a calibrated ice puzzle tile map/);
  a.match(h,/data-builtin-view="ice-2"/);a.doesNotMatch(M.render(ice,{selected:'ice-2',landmarks:false,symbols:false},Atlas,iceRecord),/Observed guide rotation/);
 });
+
+test('map reference layers isolate exact floor and do not fabricate markers',()=>{
+ const route={trainers:[{id:'a',name:'Trainer A',floor:'1F'},{id:'b',name:'Trainer B',floor:'2F'},{id:'c',name:'Trainer C'}],items:[{id:'i',name:'Item',floor:'1f',location:'Listed only'}]};
+ const x=M.referenceLayers(route,'1F');a.deepEqual(x.trainers.matching.map(x=>x.id),['a']);a.deepEqual(x.trainers.elsewhere.map(x=>x.id),['b']);a.deepEqual(x.trainers.unplaced.map(x=>x.id),['c']);a.equal(x.items.matching[0].positionVerified,false);a.equal(M.referenceLayers(route).trainers.matching.length,3);
+});
+test('Celestial Tower internal passage overview is evidence, not a walkable map',()=>{
+ const route=require('../routes/unova-celestial-tower.json'),html=M.sectionOverview(route,Atlas);
+ a.match(html,/1F → 2F/);a.match(html,/4F → Rooftop/);a.match(html,/not tile coordinates/);a.equal(M.available(route.id,Atlas,route),false);
+});

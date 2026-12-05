@@ -81,5 +81,28 @@ function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective
  const connectors=[100,202,304].map(y=>'<path d="M120 '+y+'v16" stroke="#a8b6bd" stroke-width="7" stroke-dasharray="3 3"/>').join('');
  return '<p>Built-in original room diagram • Striaton Gym • post-progression visit</p><p>Room arrangement only. Not to scale; dashed joins indicate observed room sequence, not exact door tiles. Unbeaten puzzle gates, collision and city exterior are not mapped.</p><svg role="img" aria-label="Striaton Gym four observed rooms, entrance below leader platform" viewBox="0 0 240 446" style="display:block;width:100%;max-width:340px;margin:8px auto;background:#182631;border-radius:12px">'+diagram+connectors+label(120,437,'To city plaza')+'</svg><div class="flex" role="group" aria-label="Inspect room">'+rooms.slice().reverse().map(r=>'<button type="button" data-builtin-room="'+r.id+'" aria-pressed="'+(active.id===r.id)+'" class="'+(active.id===r.id?'primary':'')+'">'+escape(r.name)+'</button>').join('')+'</div><div class="flex"><button type="button" data-builtin-layer="symbols" aria-pressed="'+symbols+'">Type symbols '+(symbols?'on':'off')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><small>Observed Dec 4, 2026 • gym recording '+escape(active.sample)+' • no game art copied.</small>';
 }
-return {available,room,render};
+// Layer data is exact-area and optionally exact-floor. Source references have no
+// verified map positions; callers must not turn them into coordinate markers.
+function referenceLayers(route,floor=''){
+ const normalize=x=>typeof x==='string'?x.trim().toLowerCase():'';
+ const wanted=normalize(floor);
+ const collect=(rows,kind)=>{const result={matching:[],unplaced:[],elsewhere:[]};
+ for(const x of rows||[]){
+  if(!x||typeof x.id!=='string'||typeof x.name!=='string')continue;
+  const entry={id:x.id,name:x.name,floor:typeof x.floor==='string'?x.floor:'',location:typeof x.location==='string'?x.location:'',kind,positionVerified:false};
+  const f=normalize(entry.floor);
+  if(!wanted||f===wanted)result.matching.push(entry);
+  else if(!f)result.unplaced.push(entry);
+  else result.elsewhere.push(entry);
+ }return result};
+ return {trainers:collect(route?.trainers,'trainers'),items:collect(route?.items,'items')};
+}
+function sectionOverview(route,atlas){
+ if(!route?.gameplayEvidence||typeof atlas?.gameplaySections!=='function')return '';
+ const g=atlas.gameplaySections(route);
+ if(!g.edges.length)return '';
+ const nodes=g.nodes.map(n=>'<div class="vrow"><b>'+escape(n)+'</b><small>Observed section or boundary</small></div>').join('');
+ return '<div data-map-section-evidence><h3>Recorded internal sections & transitions</h3><p>Observed sequence only; not tile coordinates or inferred reverse passages.</p>'+nodes+'<ol>'+g.edges.map(e=>'<li><b>'+escape(e.from+' → '+e.to)+'</b><small style="display:block">'+escape(e.status+' · '+e.clip+' '+e.start+'–'+e.end+'s')+'</small>'+(e.requires.length?'<small>'+escape('Requires '+e.requires.join(', '))+'</small>':'')+'</li>').join('')+'</ol></div>';
+}
+return {available,room,render,referenceLayers,sectionOverview};
 });

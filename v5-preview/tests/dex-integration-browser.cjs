@@ -151,6 +151,11 @@ async function workflow(page,origin){
  await page.locator('[data-library-browse]').click();
  await page.locator('[data-library-map-open="unova:dragonspiral-tower"]').click();
  assert.match(await page.locator('#content').innerText(),/separate observed local surfaces/);
+ await page.locator('[data-map-reference-layer="both"]').click();
+ assert.match(await page.locator('#content').innerText(),/Trainer references/);
+ assert.match(await page.locator('#content').innerText(),/Collectible references/);
+ assert.match(await page.locator('#content').innerText(),/no guessed pins/);
+ assert.equal(await page.locator('[data-builtin-view]').count(),1);
  await page.locator('[data-library-browse]').click();
  const lib=page.locator('form[data-route-library]'),area=lib.locator('[name="q"]');
  await area.fill('Icirrus');

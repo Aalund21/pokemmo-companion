@@ -628,7 +628,7 @@ function trainerFloorForm(r,q){
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)return;e.preventDefault();const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;const f=formData(e.target),v=A.areaTrainerFilter(r,checks(),f);(u.trainerFilters??={})[r.id]={floor:f.floor,status:f.status};if(!v.rows.some(t=>t.id===u.prepTrainer))Object.assign(u,{prepTrainer:null,prepStage:'initial',prepStarter:''});save();rerender()});
 
 function hasBuiltInMap(r){return V5BuiltInAreaMaps.available(r.id,V5Atlas,r)}
-function mapDirectory(){const rows=rs.filter(hasBuiltInMap);return card('Built-in map directory','<p>'+rows.length+' areas have reviewed partial geometry. Full tile maps and walking paths are not implied.</p><div class="vgrid">'+rows.map(r=>'<button type="button" data-library-map-open="'+esc(r.id)+'"><b>'+esc(r.region+' · '+r.name)+'</b><small style="display:block">Open reviewed diagram</small></button>').join('')+'</div>')}
+function mapDirectory(){const rows=rs.filter(hasBuiltInMap);return card('Built-in map directory','<p>'+rows.length+' of '+rs.length+' reference areas have a built-in partial diagram. <b>Zero areas have complete verified built-in tile navigation.</b> Local reviewed maps are separate.</p><div class="vgrid">'+rows.map(r=>'<button type="button" data-library-map-open="'+esc(r.id)+'"><b>'+esc(r.region+' · '+r.name)+'</b><small style="display:block">Open reviewed diagram</small></button>').join('')+'</div>')}
 function areaMapEntry(r){const built=hasBuiltInMap(r);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+'<button type="button" data-library-focus="map">'+(built?'View built-in diagram':'View connection diagram')+'</button>'+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-area-atlas]');if(!b)return;const r=rs.find(x=>x.id===b.dataset.areaAtlas);if(!r)return;const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:r.id,returnMode:prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')});
 function npcPrerequisitePanel(r,i){
@@ -916,9 +916,26 @@ function builtInMapPrefs(u,areaId){
  if(areaId==='unova:striaton-city')return u.builtInMapV5??={};
  return (u.builtInMapByAreaV5??={})[areaId]??={};
 }
+function mapReferenceLayers(r,m){
+ const api=V5BuiltInAreaMaps,selected=api.room(r.id,m.selected,V5Atlas,r);
+ // Default floor is unknown until explicitly selected; never use a room label as a floor.
+ const floor=typeof selected?.floor==='string'?selected.floor:'',data=api.referenceLayers(r,m.floorOnly&&floor?floor:''),mode=['trainers','items','both'].includes(m.referenceLayer)?m.referenceLayer:'none';
+ const tabs=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both']];
+ const row=x=>'<div class="vrow" data-map-reference-row="'+esc(x.kind)+'"><div><b>'+esc(x.name)+'</b><small>'+esc([x.floor||'Floor unknown',x.location||'Location unplaced',checks()[JSON.stringify([r.id,x.kind,x.id])]?'Marked complete':'Not marked complete'].join(' · '))+'</small></div><button type="button" data-map-reference-key="'+esc(JSON.stringify([r.id,x.kind,x.id]))+'">Open</button></div>';
+ const list=(kind,title)=>{const v=data[kind];return '<h3>'+title+'</h3>'+(v.matching.map(row).join('')||'<p>No references in this selected scope.</p>')+(v.unplaced.length?'<details><summary>Floor unknown ('+v.unplaced.length+')</summary>'+v.unplaced.map(row).join('')+'</details>':'')+(v.elsewhere.length?'<details><summary>Other recorded floors ('+v.elsewhere.length+')</summary>'+v.elsewhere.map(row).join('')+'</details>':'')};
+ return card('Map reference layers','<p><small>Switch reference layers without losing the selected map. Listed trainers and collectibles are unplaced until their exact interaction tiles are verified; no guessed pins appear on the map.</small></p><div class="flex" role="group" aria-label="Map reference layers">'+tabs.map(([id,label])=>'<button type="button" data-map-reference-layer="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(mode!=='none'&&floor?'<button type="button" data-map-reference-floor aria-pressed="'+!!m.floorOnly+'">'+(m.floorOnly?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'')+(mode==='trainers'||mode==='both'?list('trainers','Trainer references'):'')+(mode==='items'||mode==='both'?list('items','Collectible references'):''));
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-map-reference-layer],[data-map-reference-floor],[data-map-reference-key]');if(!b||sub!=='Route library'||prefs().focusMode!=='map')return;
+ const r=rs.find(x=>x.id===prefs().id);if(!r)return;
+ const m=builtInMapPrefs(prefs(),r.id);
+ if(b.hasAttribute('data-map-reference-layer')){if(!['none','trainers','items','both'].includes(b.dataset.mapReferenceLayer))return;m.referenceLayer=b.dataset.mapReferenceLayer;save();rerender();return}
+ if(b.hasAttribute('data-map-reference-floor')){m.floorOnly=!m.floorOnly;save();rerender();return}
+ const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
+});
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- const built=hasBuiltInMap(r);return card('Area map · '+esc(r.name),(built?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry. Use the connection diagram below for recorded exits, not tile-by-tile navigation.</p>')+'<div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')+workspaceConnections(r);
+ const built=hasBuiltInMap(r);return card('Area map · '+esc(r.name),(built?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry. Use the connection diagram below for recorded exits, not tile-by-tile navigation.</p>')+'<div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')+mapReferenceLayers(r,m)+(api.sectionOverview(r,V5Atlas)?card('Internal passage evidence',api.sectionOverview(r,V5Atlas)):'')+workspaceConnections(r);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
