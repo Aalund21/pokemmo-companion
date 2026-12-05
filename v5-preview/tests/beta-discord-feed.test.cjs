@@ -38,3 +38,22 @@ test('reader never polls unsupported phenomena and distinguishes absent scopes f
  a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true});
  a.deepEqual(r.status.pheno,{supported:false,configured:false,last:0,stale:true});
 });
+
+test('screenshot-derived Alpha prefix, approach, moves and separate next window',()=>{
+ // Synthetic raw embed reconstruction: screenshots establish visible content, not wire format or Unix values.
+ const alpha={...pair,kind:'alpha'},description='**Region:** Johto\n**Location:** Ilex Forest (**From Goldenrod**)\n**HMs Required:** None required\n## Information\n**Male Ratio:** 50%\n**Egg Group:** Bug\n**Ability:** Sniper\n**Despawns approximately:** <t:1800002880:R>\n## Moveset\n- Megahorn\n- Cross Poison\n- Sleep Talk\n- Rest - Heals';
+ const msg={...message,embeds:[{title:'Alpha Ariados',description,footer:{text:'Shiny Tier: 4 | Next Alpha <t:1800018000:t> - <t:1800035100:t>'}}]};
+ const r=parse(msg,alpha,now);
+ a.equal(r.species,'Ariados');a.equal(r.area,'Ilex Forest');a.equal(r.approach,'From Goldenrod');a.equal(r.location,'Ilex Forest (From Goldenrod)');
+ a.equal(r.maleRatio,50);a.equal(r.eggGroup,'Bug');a.equal(r.ability,'Sniper');a.deepEqual(r.moves,['Megahorn','Cross Poison','Sleep Talk','Rest - Heals']);
+ a.equal(r.shinyTier,'4');a.equal(r.expiresAt,now+2880000);a.deepEqual(r.nextAlphaWindow,{from:now+18000000,to:now+35100000});
+ a.equal(parse(msg,pair,now),null);
+ const rendered={...msg,embeds:[{...msg.embeds[0],description:description.replace('<t:1800002880:R>','in 48 minutes'),footer:{text:'Shiny Tier: 4 | Next Alpha 6:00 AM - 10:45 AM'}}]};
+ const unknown=parse(rendered,alpha,now);a.equal(unknown.expiresAt,null);a.equal(unknown.nextAlphaWindow,null);a.equal(unknown.shinyTier,'4');
+});
+test('Lucario Swarm keeps tier zero, distinguishes an attached illustration from map data',()=>{
+ const msg={...message,embeds:[{title:'Lucario Swarm',fields:[{name:'Region',value:'Sinnoh'},{name:'Location',value:'Iron Island'},{name:'HMs Required',value:'None required'},{name:'Information',value:'**Despawns approximately:** <t:1800001080:R>'}],footer:{text:'Shiny Tier: 0'},image:{url:'https://example.invalid/route.png'}}]};
+ const r=parse(msg,pair,now);a.equal(r.area,'Iron Island');a.equal(r.shinyTier,'0');a.equal(r.expiresAt,now+1080000);a.equal(r.hasRouteIllustration,true);a.equal(r.image,undefined);a.equal(r.nextAlphaWindow,null);a.deepEqual(r.moves,[]);
+ const other=parse({...msg,embeds:[{...msg.embeds[0],fields:msg.embeds[0].fields.map(f=>f.name==='Location'?{...f,value:'Desert Resort (Inner)'}:f)}]},pair,now);a.equal(other.area,'Desert Resort (Inner)');a.equal(other.approach,'');
+});
+test('malformed embeds are rejected instead of breaking the shared cache',()=>{a.equal(parse({...message,embeds:[null]},pair,now),null)});
