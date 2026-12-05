@@ -132,7 +132,7 @@ function anvillePilot(coverage,stamps=[]){
  observed:coverage.cells.filter(c=>c.standingObserved).map(c=>({col:c.col,row:c.row,source:'Existing candidate standing observation'})),proposals:validStamps({minCol:b.minCol,minRow:b.minRow,cols:b.maxCol-b.minCol+1,rows:b.maxRow-b.minRow+1},stamps)});
 }
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const terrainColors={walk:'#b9ab85',grass:'#77a56a',blocked:'#677583',unknown:'#27363e',conflict:'#cb884b'};
+const terrainColors={walk:'#b9ab85',grass:'#77a56a',blocked:'#677583',unknown:'#27363e',conflict:'#cb884b',surf:'#4f8cb7','shallow-water':'#78b6c7','cut-tree':'#496e40','smash-rock':'#968c82'};
 const brushTypes=['walk','grass','blocked','unknown','surf','shallow-water','cut-tree','smash-rock'];
 function inside(map,p){return p&&integer(p.col)&&integer(p.row)&&p.col>=map.minCol&&p.col<map.minCol+map.cols&&p.row>=map.minRow&&p.row<map.minRow+map.rows}
 function validStamps(map,stamps){
