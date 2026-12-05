@@ -9,6 +9,10 @@ function controls(){ $('file').disabled=busy;$('evidence-file').disabled=busy||!
 const option=(parent,value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;parent.append(o)};
 const text=(id,s)=>{$(id).textContent=s};
 function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 75% 58%)'}
+function coverage(){
+ const host=$('evidence-coverage');host.replaceChildren();
+ for(const r of A.evidenceCoverage(data,surfaceEvidence)){const li=document.createElement('li');li.textContent=r.region+' · '+r.reviewed+'/'+r.panels+' source panels attached · '+r.outlines+' outlines · '+r.blocks+' visual blocks · '+r.landmarks+' candidate landmarks';host.append(li)}
+}
 function draw(){
  if(!current||!img)return;const p=current,g=p.grid;
  canvas.width=p.width;canvas.height=p.height;ctx.drawImage(img,0,0);
@@ -41,7 +45,7 @@ async function verify(blob){
 function show(next,blob,message){
  ++drawId;current=null;img=null;data=next;activeBlob=blob;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');
  $('region').replaceChildren();for(const r of [...new Set(data.panels.map(p=>p.region))])option($('region'),r,r);
- $('review').hidden=false;text('status',message+' · '+data.panels.length+' source panels checked · '+data.cells+' grid candidate cells · '+data.marks+' landmarks · navigation disabled');filter();
+ $('review').hidden=false;coverage();text('status',message+' · '+data.panels.length+' source panels checked · '+data.cells+' grid candidate cells · '+data.marks+' landmarks · navigation disabled');filter();
 }
 function empty(message){
  ++drawId;data=null;current=null;img=null;activeBlob=null;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');$('review').hidden=true;text('status',message);
@@ -82,11 +86,11 @@ $('clear').onclick=async()=>{
 };
 $('evidence-file').addEventListener('change',async()=>{
  const f=$('evidence-file').files[0];if(!f||busy||!data)return;busy=true;controls();
- try{if(f.size>A.EVIDENCE_LIMIT)throw Error('Choose a surface review JSON up to 2 MiB');const checked=A.evidence(JSON.parse(await f.text()),data);surfaceEvidence=checked;text('evidence-status',checked.byPanel.size+' exact source panels · '+checked.regions+' surface outlines · '+checked.blocks+' visual blocks · session only; no navigation enabled');draw()}
+ try{if(f.size>A.EVIDENCE_LIMIT)throw Error('Choose a surface review JSON up to 2 MiB');const checked=A.evidence(JSON.parse(await f.text()),data);surfaceEvidence=checked;coverage();text('evidence-status',checked.byPanel.size+' exact source panels · '+checked.regions+' surface outlines · '+checked.blocks+' visual blocks · session only; no navigation enabled');draw()}
  catch(e){text('evidence-status','Surface review rejected: '+e.message+(surfaceEvidence?' · Previous overlay retained.':''))}
  finally{busy=false;$('evidence-file').value='';controls()}
 });
-$('evidence-clear').onclick=()=>{if(busy)return;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');controls();draw()};
+$('evidence-clear').onclick=()=>{if(busy)return;surfaceEvidence=null;coverage();text('evidence-status','No surface evidence attached for this session.');controls();draw()};
 restore();
 $('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections','surface-evidence'])$(id).onchange=draw;
 canvas.addEventListener('click',e=>{if(!current)return;const b=canvas.getBoundingClientRect(),x=Math.min(current.width-1,Math.max(0,Math.floor((e.clientX-b.left)*current.width/b.width))),y=Math.min(current.height-1,Math.max(0,Math.floor((e.clientY-b.top)*current.height/b.height))),g=A.pixel(current,x,y),near=current.landmarks.filter(l=>Math.hypot(l.x-x,l.y-y)<=8);text('inspect','Image ('+x+', '+y+') · '+(g?'Candidate cell '+(g.col+1)+', '+(g.row+1)+': '+g.label:'No candidate grid cell')+(near.length?' · Nearby: '+near.map(l=>l.kind).join(', '):'')+' · Not verified for navigation')});

@@ -35,11 +35,11 @@ async function validate(data,digest){
 // supplies terrain to the path solver, or changes the independently checked base file.
 const EVIDENCE_LIMIT=2*1024*1024;
 function evidence(raw,base){
- if(raw?.schema!=='private-unova-map-evidence-v1'||!Array.isArray(raw.panels)||!int(raw.panels.length,1,100)||!Array.isArray(base?.panels))fail('Unsupported private map evidence');
+ if(!['private-unova-map-evidence-v1','private-map-surface-evidence-v1'].includes(raw?.schema)||!Array.isArray(raw.panels)||!int(raw.panels.length,1,500)||!Array.isArray(base?.panels))fail('Unsupported private map evidence');
  const known=new Map(base.panels.map(p=>[identity(p),p])),out=new Map();let regions=0,blocks=0,landmarks=0;
  for(const p of raw.panels){
   const s=p?.source,k=s&&identity(s),b=known.get(k);
-  if(!b||out.has(k)||p.tile_verified!==false||p.passages_verified!==false)fail('Evidence needs a distinct exact checksum-matched source panel');
+  if(!b||out.has(k)||raw.schema==='private-unova-map-evidence-v1'&&s.region!=='Unova'||p.tile_verified!==false||p.passages_verified!==false)fail('Evidence needs a distinct exact checksum-matched source panel');
   const point=v=>Array.isArray(v)&&v.length===2&&int(v[0],0,b.width-1)&&int(v[1],0,b.height-1);
   if(!Array.isArray(p.surfaces)||p.surfaces.length>500||!Array.isArray(p.landmarks)||p.landmarks.length>10000)fail('Invalid surface or landmark review');
   const surfaces=p.surfaces.map(x=>{
@@ -61,5 +61,10 @@ function evidence(raw,base){
  }
  return {byPanel:out,regions,blocks,landmarks,navigationVerified:false};
 }
-const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+function evidenceCoverage(base,attached){
+ const counts=new Map();
+ for(const p of base?.panels||[]){const k=p.region,v=counts.get(k)||{region:k,panels:0,reviewed:0,outlines:0,blocks:0,landmarks:0};v.panels++;const e=attached?.byPanel.get(identity(p));if(e){v.reviewed++;v.outlines+=e.surfaces.length;v.blocks+=e.visual?.cells.length||0;v.landmarks+=e.marks.length}counts.set(k,v)}
+ return [...counts.values()];
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);

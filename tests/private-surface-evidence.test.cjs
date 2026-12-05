@@ -4,3 +4,13 @@ const base={panels:[{...source,id:M.identity(source)}]};
 const packet=()=>({schema:'private-unova-map-evidence-v1',panels:[{source:{...source},tile_verified:false,passages_verified:false,surfaces:[{appearance:'Visible floor',collision:'unknown',elevation:'unverified',polygon:[[0,0],[19,0],[19,18]]}],landmarks:[{id:'a',appearance:'Door graphic',pixel:[19,18],identity_verified:false,destination:null}],visual_blocks:{block_px:10,cells:[[0,0,'unknown'],[10,10,'visible']]}}]});
 test('private surface review binds to exact source and cannot enable navigation',()=>{const raw=packet(),before=JSON.stringify(base);const x=M.evidence(raw,base);a.equal(x.byPanel.size,1);a.equal(x.regions,1);a.equal(x.blocks,2);a.equal(x.landmarks,1);a.equal(x.navigationVerified,false);a.equal(JSON.stringify(base),before);raw.panels[0].surfaces[0].polygon[0][0]=5;a.equal(x.byPanel.get(M.identity(source)).surfaces[0].polygon[0][0],0)});
 test('reject stale identity, wrong floor, duplicate source and navigation claims',()=>{for(const change of [p=>p.source.sha256='b'.repeat(64),p=>p.source.label='2F',p=>p.tile_verified=true,p=>p.passages_verified=true,p=>p.surfaces[0].collision='walk',p=>p.landmarks[0].destination='2F',p=>p.landmarks[0].identity_verified=true,p=>p.surfaces[0].polygon[0]=[20,0],p=>p.visual_blocks.cells.push([10,10,'water'])]){const x=packet();change(x.panels[0]);a.throws(()=>M.evidence(x,base))}const x=packet();x.panels.push(x.panels[0]);a.throws(()=>M.evidence(x,base))});
+
+test('regional surface packets preserve separate areas and exact source identity',()=>{
+ const other={...source,region:'Sinnoh',area:'Synthetic mountain',sha256:'b'.repeat(64)};
+ const multi=packet();multi.schema='private-map-surface-evidence-v1';multi.panels.push({...packet().panels[0],source:other});
+ const local={panels:[...base.panels,{...other,id:M.identity(other)}]};
+ const attached=M.evidence(multi,local);a.equal(attached.byPanel.size,2);
+ a.deepEqual(M.evidenceCoverage(local,attached),[{region:'Unova',panels:1,reviewed:1,outlines:1,blocks:2,landmarks:1},{region:'Sinnoh',panels:1,reviewed:1,outlines:1,blocks:2,landmarks:1}]);
+ a.equal(M.evidenceCoverage(local,null)[1].reviewed,0);
+ multi.schema='private-unova-map-evidence-v1';a.throws(()=>M.evidence(multi,local));
+});
