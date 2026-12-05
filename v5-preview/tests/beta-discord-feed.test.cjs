@@ -130,3 +130,11 @@ test('diagnostics distinguish accepted messages, mismatched webhook, empty chann
  a.equal(r.enabled,true);a.equal(r.status.swarm.code,code);a.equal(r.status.swarm.accepted,count);a.equal(JSON.stringify(r).includes('secret-test'),false);a.equal(JSON.stringify(r).includes(webhook),false);
  }
 });
+
+test('configuration names every invalid or duplicated variable without leaking input values',()=>{
+ const base={BETA_DISCORD_FEED:'1',DISCORD_BOT_TOKEN:' synthetic-token ',DISCORD_GUILD_ID:' 123456789012345677 ',DISCORD_SWARM_CHANNEL_ID:' '+channel+' ',DISCORD_SWARM_WEBHOOK_ID:' '+webhook+' '};
+ a.equal(config(base).token,'synthetic-token');a.deepEqual(config(base).pairs,[pair]);
+ const invalid={...base,DISCORD_BOT_TOKEN:'Bot SECRET_DO_NOT_LOG',DISCORD_GUILD_ID:'bad-secret-guild',DISCORD_ALPHA_CHANNEL_ID:'bad-secret-channel',DISCORD_ALPHA_WEBHOOK_ID:'bad-secret-webhook'};
+ a.throws(()=>config(invalid),e=>e.code==='DISCORD_CONFIGURATION_INVALID'&&['DISCORD_BOT_TOKEN','DISCORD_GUILD_ID','DISCORD_ALPHA_CHANNEL_ID','DISCORD_ALPHA_WEBHOOK_ID'].every(key=>e.message.includes(key))&&!/SECRET_DO_NOT_LOG|bad-secret/.test(e.message));
+ a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:channel,DISCORD_ALPHA_WEBHOOK_ID:webhook}),e=>e.message.includes('DISCORD_ALPHA_CHANNEL_ID')&&e.message.includes('DISCORD_SWARM_CHANNEL_ID')&&e.message.includes('DISCORD_ALPHA_WEBHOOK_ID')&&e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes(channel)&&!e.message.includes(webhook));
+});
