@@ -146,3 +146,12 @@ test('runtime diagnostics emit only changes in code and safe message counts',asy
  response=403;t+=11;await reader();a.equal(events[2].code,'channel-permission-denied');a.equal(events[2].received,null);
  a.ok(!JSON.stringify(events).includes('secret-test'));a.ok(!JSON.stringify(events).includes(webhook));a.ok(!JSON.stringify(events).includes(channel));a.ok(!JSON.stringify(events).includes('Pineco'));
 });
+
+test('exact webhook URLs recover the numeric identifier and discard secret tokens',()=>{
+ const base={BETA_DISCORD_FEED:'1',DISCORD_BOT_TOKEN:'test-token',DISCORD_GUILD_ID:'123456789012345677',DISCORD_SWARM_CHANNEL_ID:channel,DISCORD_SWARM_WEBHOOK_ID:'https://discord.com/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123'};
+ const r=config(base);
+ a.deepEqual(r.pairs,[pair]);a.equal(r.warnings.length,1);a.ok(r.warnings[0].includes('DISCORD_SWARM_WEBHOOK_ID'));a.ok(!JSON.stringify(r).includes('EXAMPLE_SECRET_SUFFIX_123'));
+ for(const invalid of ['https://evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com.evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123?x=1','EXAMPLE_SECRET_SUFFIX_123']){
+  a.throws(()=>config({...base,DISCORD_SWARM_WEBHOOK_ID:invalid}),e=>e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes('EXAMPLE_SECRET_SUFFIX_123'));
+ }
+});
