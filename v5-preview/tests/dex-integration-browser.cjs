@@ -63,6 +63,14 @@ async function workflow(page,origin){
  await page.locator('[data-path-workspace-return="unova:icirrus-city"]').click();
  assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
+ // Changing a workspace area via a region-qualified suggestion is one action.
+ const areaSwitch=page.locator('[data-workspace-area-switch]');
+ assert.equal(await areaSwitch.count(),1);
+ await areaSwitch.locator('[data-v5-option-search]').fill('Unova Route 6');
+ await areaSwitch.getByRole('button',{name:'Unova · Route 6',exact:true}).click();
+ assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:route-6');
+ assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
  // Target-first breeding template is visible without imported inventory.
  await page.evaluate(()=>{V().drafts.breed={species:'Pikachu',nature:'Any',family:'normal',iv0:true,iv1:true,iv2:true,braceCost:10000,parentCost:0,stoneCost:7500,genderCost:0};go('Workshop','Breeding')});
  const guide=page.locator('.card').filter({has:page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true})}).first();
