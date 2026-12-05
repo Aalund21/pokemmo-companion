@@ -258,12 +258,38 @@ function anvilleInteriorTracePanel(landmarks){
  const samples=q.samples.map((s,i)=>'<circle data-anville-motion-sample="'+i+'" cx="'+s.aligned[0]+'" cy="'+s.aligned[1]+'" r="3.5" fill="'+(i<2?'#ffe0a0':'#93d9ff')+'" stroke="#17262e"/>').join('');
  return '<section data-anville-calibration="interior-se"><h4>Recorded Depot Agent corridor</h4><p>Four manually measured foot positions aligned to a common room view. Approximate source-frame geometry; tile spacing and count unknown.</p><svg role="img" aria-label="Recorded approach and return sample positions, not tile directions" viewBox="295 120 410 250" style="display:block;width:100%;max-width:440px;margin:auto;background:#26343d"><polygon points="'+points(q.corners)+'" fill="#b19b78" stroke="#647782"/>'+furniture+'<rect x="441" y="329" width="118" height="31" fill="#d9cdb3"/>'+(landmarks?'<path d="M500 313.4V235" stroke="#ffe0a0" stroke-width="5" fill="none" stroke-dasharray="7 4"/><path d="M505 235V334.6" stroke="#93d9ff" stroke-width="3" fill="none" stroke-dasharray="7 4"/>'+samples:'')+'</svg><p>Approach: 146.667–147.600s. Return: 169.733–170.733s. Doorway mat check: maximum observed discrepancy about 1.8 resized-frame pixels, not a global error bound. Repeating floor textures made automated alignment unreliable.</p><small>No walkable grid or NPC interaction tile generated.</small>'+anvillePitchPanel()+'</section>';
 }
+// Independent northern house observations, sampled at 10 fps from the
+// supplied Dec 5 recording. Approximate foot centers in 1000×460 frames.
+// A stationary NPC is the local horizontal reference, not a world origin.
+function anvilleNorthMovement(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const frames=[
+  {time:184.1,player:[500,234],npc:[535,234],mat:[500,329]},
+  {time:185.0,player:[438,235],npc:[578,235],mat:[548,329]}
+ ];
+ const [a,b]=frames;
+ const relative=f=>f.player[0]-f.npc[0];
+ const spacing=Math.abs(relative(a)),displacement=relative(b)-relative(a);
+ // Vary each manually read x coordinate by ±2 px, keeping same-row
+ // assumption fixed. This is sensitivity, not a confidence interval.
+ const ratios=[];
+ for(const px of [-2,2])for(const nx of [-2,2])for(const qx of [-2,2])for(const mx of [-2,2]){
+  const x=a.player[0]+px-a.npc[0]-nx,y=b.player[0]+qx-b.npc[0]-mx;
+  ratios.push(Math.abs(y-x)/Math.abs(x));
+ }
+ const min=Math.min(...ratios),max=Math.max(...ratios);
+ return {frames,frameWidth:1000,frameHeight:460,spacingPixels:spacing,relativeDisplacementPixels:displacement,ratio:Math.abs(displacement)/spacing,min,max,stepHypotheses:[1,2,3,4,5,6].filter(n=>n>=min&&n<=max),direction:'west',assumption:'Initial player–NPC separation equals one tile and both foot positions lie on the same horizontal floor row',sameRoomOnly:true,tileCount:null,tileVerified:false,routable:false};
+}
+function anvilleNorthMovementPanel(landmarks){
+ const q=anvilleNorthMovement(anvilleId,'interior-n'),[a,b]=q.frames;
+ return '<section data-anville-north-motion><h4>Independent northern house movement review</h4><p>184.1–185.0s · NPC-relative leftward movement: '+Math.abs(q.relativeDisplacementPixels)+' resized-frame pixels; initial interaction spacing: '+q.spacingPixels+' px. Ratio '+q.ratio.toFixed(2)+'; illustrative ±2 px point sensitivity '+q.min.toFixed(2)+'–'+q.max.toFixed(2)+'.</p>'+(landmarks?'<svg role="img" aria-label="Relative horizontal positions from two frames, not tiles" viewBox="0 0 180 44" style="width:100%;max-width:360px;background:#26343d"><path d="M20 22H160" stroke="#8699a6"/><circle cx="160" cy="22" r="4" fill="#ffdd9f"/><circle cx="125" cy="22" r="4" fill="#93d9ff"/><circle cx="20" cy="22" r="4" fill="#93d9ff"/><path d="M125 22H20" stroke="#93d9ff" stroke-dasharray="4 3"/><g fill="white" font-size="6"><text x="160" y="13" text-anchor="middle">NPC</text><text x="125" y="35" text-anchor="middle">Start</text><text x="20" y="35" text-anchor="middle">End</text></g></svg>':'')+'<p>Conditional integer step hypothesis: '+q.stepHypotheses.join(', ')+'. '+escape(q.assumption)+'. The movement was not independently counted tile by tile; this is not a verified grid or route. Do not transfer this spacing to other rooms without calibration.</p></section>';
+}
 function anvilleInteriorPanel(active,landmarks){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks):'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -571,5 +597,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
