@@ -45,30 +45,15 @@ function splitReports(rows,kind,records,isFresh,now){
  live.sort((a,b)=>rank[a.state.timing]-rank[b.state.timing]||b.r.observedAt-a.r.observedAt);
  return {live,history};
 }
-// Explicit per-image preview, no background requests, copied assets, proxy or server image cache.
-function officialArtworkControl(r){
- const a=V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names);
- if(!a)return '';
- return '<div class="v5-official-art"><button type="button" data-discord-art="'+esc(r.id)+'">Preview official artwork</button><small>'+esc(a.credit)+'</small><small>'+esc(a.appearance)+'</small></div>';
-}
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-discord-art]');if(!b)return;
- const host=b.closest('.v5-official-art'),r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordArt);
- if(!host||!r)return;
- const a=V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names);if(!a)return;
- const old=host.querySelector('img');if(old){old.remove();b.textContent='Preview official artwork';return}
- const im=document.createElement('img');im.alt=a.name+' standard species artwork';im.width=112;im.height=112;im.referrerPolicy='no-referrer';im.decoding='async';im.style.cssText='display:block;object-fit:contain;max-width:100%;height:auto';
- im.onerror=()=>{im.remove();b.textContent='Artwork unavailable — retry'};
- host.insertBefore(im,b);b.textContent='Hide official artwork';im.src=a.url;
-});
 function row(r){
+ const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names,r.kind==='alpha'?'alpha':'normal'),88):'';
  const area=exactArea(r),state=reportState(r,completed(),fresh(r.kind),Date.now()),done=state.completion==='done',active=state.timing==='window';
  const stateLabel={stale:'Source stale',unknown:'Expiry unknown',window:'Within estimated window',expired:'Past estimated expiry'}[state.timing];
  const completionNotice=state.completion==='changed'?'Report changed since completion — review again':state.completion==='legacy'?'Previously marked; confirm this exact report':done?'Completed for this character':'';
  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
  const gallery=V5ArtworkSources.gallery(r.species);
  const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':''].filter(Boolean);
- return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div><b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+(active&&!done?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+officialArtworkControl(r)+reportLink(r)+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+'</div><div class="flex">'+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div></div>';
+ return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div>'+art+'<b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+(active&&!done?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+reportLink(r)+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+'</div><div class="flex">'+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div></div>';
 }
 function rotation(r){return '<div class="vrow"><div><b>Latest reported rotations</b><small>'+esc(timeText(r.observedAt))+' · '+esc(status('rotation'))+'</small>'+r.sections.map(s=>'<p><b>'+esc(s.name)+'</b><small>'+esc(s.undiscovered?'Undiscovered':s.value)+'</small></p>').join('')+(fresh('rotation')&&r.expiresAt>Date.now()?'<small>Reported next rotation: '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</div></div>'}
 function paintSignature(){return JSON.stringify((snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()]))}
