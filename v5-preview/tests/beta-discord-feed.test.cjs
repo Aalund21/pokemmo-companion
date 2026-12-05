@@ -57,3 +57,27 @@ test('Lucario Swarm keeps tier zero, distinguishes an attached illustration from
  const other=parse({...msg,embeds:[{...msg.embeds[0],fields:msg.embeds[0].fields.map(f=>f.name==='Location'?{...f,value:'Desert Resort (Inner)'}:f)}]},pair,now);a.equal(other.area,'Desert Resort (Inner)');a.equal(other.approach,'');
 });
 test('malformed embeds are rejected instead of breaking the shared cache',()=>{a.equal(parse({...message,embeds:[null]},pair,now),null)});
+
+test('original Discord message links are opt-in and use only trusted configured IDs',async()=>{
+ const guild='123456789012345677',env={BETA_DISCORD_FEED:'1',DISCORD_BOT_TOKEN:'synthetic',DISCORD_GUILD_ID:guild,DISCORD_SWARM_CHANNEL_ID:channel,DISCORD_SWARM_WEBHOOK_ID:webhook};
+ const fetcher=async()=>new Response(JSON.stringify([{...message,embeds:[{...message.embeds[0],url:'https://untrusted.invalid/'}]}]));
+ const read=async cfg=>createReader(cfg,{now:()=>now,fetcher})();
+ a.equal((await read(config(env))).reports[0].messageUrl,undefined);
+ a.equal((await read(config({...env,BETA_DISCORD_MESSAGE_LINKS:'1'}))).reports[0].messageUrl,'https://discord.com/channels/'+guild+'/'+channel+'/'+message.id);
+});
+test('event navigation requires a unique same-region area and resets only route-query access',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const routes=[{id:'johto:ilex-forest',region:'Johto',name:'Ilex Forest'},{id:'sinnoh:iron-island',region:'Sinnoh',name:'Iron Island'}];
+ const ctx={areas:()=>routes,L:(url,label)=>({url,label})};
+ const api=vm.runInNewContext(src.slice(src.indexOf('function exactArea('),src.indexOf('function row('))+'\n({exactArea,reportLink,navigationDraft})',ctx);
+ const report={id:message.id,region:'Johto',area:' ilex   forest ',approach:'From Goldenrod'};
+ a.equal(api.exactArea(report).id,'johto:ilex-forest');a.equal(api.exactArea({...report,region:'Sinnoh'}),null);a.equal(api.exactArea({...report,area:'Ilex Forest east'}),null);
+ const graph={key:(r,n)=>r+':'+n,graph:()=>({nodes:[{id:'Johto:Ilex Forest'}]})},old={from:'stale',to:'old',unlocked:['Surf'],zones:['old'],manual:[{id:'private'}],includeManual:false};
+ const next=api.navigationDraft(report,old,graph,routes);
+ a.equal(next.from,'');a.equal(next.to,'Johto:Ilex Forest');a.equal(next.unlocked.length,0);a.equal(next.zones.length,0);a.equal(next.manual,old.manual);a.equal(next.includeManual,false);a.equal(next.wikiDestination.id,'johto:ilex-forest');
+ a.equal(api.navigationDraft({...report,region:'Kanto'},old,graph,routes),null);
+ routes.push({...routes[0],id:'duplicate'});a.equal(api.exactArea(report),null);
+ a.equal(api.reportLink({...report,messageUrl:'https://evil.invalid/'+message.id}),'');
+ a.equal(api.reportLink({...report,messageUrl:'https://discord.com/channels/123456789012345677/'+channel+'/123456789012345681'}),'');
+ const url='https://discord.com/channels/123456789012345677/'+channel+'/'+message.id;a.equal(api.reportLink({...report,messageUrl:url}).url,url);
+});

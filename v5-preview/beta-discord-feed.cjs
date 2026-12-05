@@ -10,7 +10,7 @@ function config(env=process.env){
  if(new Set(pairs.map(p=>p.channel)).size!==pairs.length||new Set(pairs.map(p=>p.webhook)).size!==pairs.length)throw Error('Feed IDs must be unique');
  const supported=pairs.filter(p=>p.kind!=='pheno');
  if(!supported.length)throw Error('Configure at least one supported Discord feed pair');
- return {token,guild,pairs:supported};
+ return {token,guild,pairs:supported,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 function parse(message,pair,now=Date.now()){
@@ -72,7 +72,7 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
     if(!response.ok){if(response.status===429){for(const p of cfg.pairs)status[p.kind]={last:status[p.kind]?.last||0,error:true};break}throw Error('Discord read failed')}
     let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
-    const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean);
+    const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
     rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];status[pair.kind]={last:now(),error:false};
    }catch{status[pair.kind]={last:status[pair.kind]?.last||0,error:true}}
