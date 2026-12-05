@@ -57,6 +57,16 @@ async function workflow(page,origin){
  await raid.waitFor();
  const download=page.waitForEvent('download');await cal.getByRole('button',{name:'Export upcoming (.ics)',exact:true}).click();const file=await download;assert.equal(file.suggestedFilename(),'pokemmo-calendar.ics');const exported=require('node:fs').readFileSync(await file.path(),'utf8').replace(/\r\n /g,'');assert.match(exported,/SUMMARY:Synthetic calendar raid · Starts/);assert.match(exported,/DTEND:/);assert.match(exported,/SUMMARY:Synthetic calendar prep · Starts/);
  await page.evaluate(()=>{V().tasks=V().tasks.filter(t=>!t.name.startsWith('Synthetic calendar '));delete V().ui.calendarTimelineV5;save()});
+ // Explicit review and local fallback for problem reports; no real GitHub write in browser tests.
+ await page.evaluate(()=>{V().drafts.contextFeedbackV5=V5ContextFeedback.create({id:'synthetic-browser-feedback',build:'test',target:{module:'Dashboard',page:'Overview',kind:'page',path:[]},component:'',category:'Layout or controls',description:'Synthetic browser report',confirmed:true},[]);save();go('Settings','Problem reports')});
+ await page.locator('[data-v5-report-send="synthetic-browser-feedback"]').click();
+ const sendDialog=page.locator('dialog[open]');assert.match(await sendDialog.innerText(),/publicly visible/);assert.match(await sendDialog.locator('pre').innerText(),/Synthetic browser report/);
+ await sendDialog.locator('[name="approve"]').check();await sendDialog.getByRole('button',{name:'Send to development',exact:true}).click();
+ await sendDialog.locator('[data-send-error]').waitFor();await page.waitForFunction(()=>!!document.querySelector('[data-send-error]')?.textContent);
+ assert.match(await sendDialog.locator('[data-send-error]').innerText(),/not configured|Submission failed or uncertain|Submission unavailable/);
+ assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),1);
+ await sendDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+ await page.evaluate(()=>{V().drafts.contextFeedbackV5=[];save()});
  // EV quick reference must remain useful without any player imports.
  await page.evaluate(()=>go('Workshop','EV locations'));
  const evq=page.locator('[data-ev-quick-reference]');
