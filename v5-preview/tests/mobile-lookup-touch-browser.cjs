@@ -15,8 +15,12 @@ async function run(browser,origin,width){
   await fit(page,width,'Initial dashboard');
   await page.evaluate(()=>go('Adventure','Find Pokémon'));
   await page.locator('form[data-starter-dex]').waitFor();
-  const formDex=page.locator('form[data-starter-dex]');await formDex.locator('[name="query"]').fill('Fearow');await formDex.locator('button[type="submit"]').click();
-  await page.locator('[data-starter-select="22"]').first().click();
+  const formDex=page.locator('form[data-starter-dex]');assert.equal(await formDex.locator('.dex-search-filters').getAttribute('open'),null);await formDex.locator('[name="query"]').fill('Snorl');
+  const suggestion=formDex.getByRole('button',{name:'Snorlax · #143',exact:true});await suggestion.tap();await page.locator('[data-official-art="143"]').waitFor();
+  assert.equal(await page.locator('[data-starter-select="143"]').count(),1);assert.equal(await page.locator('[data-starter-page]').count(),0);
+  assert.ok(await page.evaluate(()=>document.querySelector('#starter-dex-detail').compareDocumentPosition(document.querySelector('.dex-result-card'))&Node.DOCUMENT_POSITION_FOLLOWING));
+  await formDex.locator('[name="query"]').fill('Fearow');await formDex.locator('button[type="submit"]').click();
+  await page.locator('[data-official-art="22"]').waitFor();
   const variant=page.locator('[data-dex-art-variant="alpha"]');await variant.tap();
   await page.locator('[data-official-art="22"][data-art-variant="alpha"]').waitFor();
   assert.equal(await variant.getAttribute('aria-pressed'),'true');
