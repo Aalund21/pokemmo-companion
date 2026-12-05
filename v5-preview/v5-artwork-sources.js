@@ -31,5 +31,16 @@ function markup(ref,size=112){
  const e=x=>String(x).replace(/[&<>"']/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[z]));
  return '<span data-official-art="'+ref.id+'" data-art-variant="'+e(ref.variant)+'" style="display:inline-flex;flex-direction:column;align-items:center;max-width:100%;vertical-align:middle"><img src="'+expected+'" alt="'+e(ref.name+' '+(ref.shiny?'shiny ':'')+'species reference')+'" width="'+size+'" height="'+size+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-fit:contain;max-width:100%;height:auto;'+(ref.alpha?'filter:drop-shadow(0 0 6px #df3535) drop-shadow(0 0 3px #ed6060);':'')+'">'+(ref.alpha?'<small>Alpha · illustrative aura</small>':'')+'<small title="'+e(credit)+'">© The Pokémon Company · PokéAPI</small></span>';
 }
-return {catalog,status,bundled,gallery,officialReference,credit,markup};
+const itemBase='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/';
+function itemReference(name,registry){
+ const id=registry?.identifier(name);
+ if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id))return null;
+ return {name,id,url:itemBase+id+'.png'};
+}
+function itemMarkup(ref,size=42){
+ if(!ref||typeof ref.id!=='string'||!/^[a-z0-9-]+$/.test(ref.id)||ref.url!==itemBase+ref.id+'.png'||![32,42,64,88].includes(size))return '';
+ const e=x=>String(x).replace(/[&<>"']/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[z]));
+ return '<span data-item-art="'+e(ref.id)+'" style="display:inline-flex;align-items:center;flex-direction:column;max-width:100%;vertical-align:middle"><img src="'+ref.url+'" alt="'+e(ref.name+' item reference')+'" width="'+size+'" height="'+size+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-fit:contain;image-rendering:pixelated;max-width:100%;height:auto"><small title="'+e(credit)+'">© Pokémon / PokéAPI</small></span>';
+}
+return {catalog,status,bundled,gallery,officialReference,credit,markup,itemReference,itemMarkup};
 });
