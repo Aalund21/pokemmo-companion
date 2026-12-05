@@ -278,3 +278,23 @@ test('Independent northern house movement isolates camera displacement and retai
  assert.match(h,/not independently counted tile by tile/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-north-motion/);
 });
+
+test('Northern exit trace uses fixed camera references and remains non-routable',()=>{
+ const q=M.anvilleNorthExitTrace(id,'interior-n');
+ assert.equal(q.frameWidth,1000);assert.equal(q.frameHeight,460);
+ assert.equal(q.samples.length,4);assert.equal(q.relativeDisplacementPixels,62);
+ assert.equal(q.direction,'south');assert.equal(q.checks.length,3);
+ assert.ok(q.checks.every(x=>x.shifts.length===4&&x.shifts.every(s=>s[0]===0&&s[1]===0)));
+ assert.ok(q.samples.every((s,i)=>!i||s.foot[1]>q.samples[i-1].foot[1]));
+ assert.equal(q.furniture.length,8);
+ assert.equal(q.tileCount,null);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleNorthExitTrace(id,'interior-se'),null);
+ assert.equal(M.anvilleNorthExitTrace('unova:route-8','interior-n'),null);
+ const h=M.render(id,{selected:'interior-n'},null,route);
+ assert.match(h,/data-anville-north-exit/);
+ assert.equal((h.match(/data-anville-north-exit-sample/g)||[]).length,4);
+ assert.match(h,/not independently counted tile stops/);
+ const off=M.render(id,{selected:'interior-n',landmarks:false},null,route);
+ assert.doesNotMatch(off,/data-anville-north-exit-sample/);
+ assert.equal((off.match(/data-anville-north-feature/g)||[]).length,8);
+});
