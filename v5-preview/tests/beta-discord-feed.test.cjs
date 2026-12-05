@@ -166,3 +166,12 @@ test('redacted diagnostics separate mismatched webhook and unrecognized trusted 
  const reader=createReader({token:'synthetic',pairs:[pair]},{now:()=>now,fetcher:async()=>new Response(JSON.stringify([{...message,webhook_id:'123456789012345681'},{...message,embeds:[{title:'Unrecognized report'}]}]))});
  const r=await reader();a.equal(r.status.swarm.received,2);a.equal(r.status.swarm.trusted,1);a.equal(r.status.swarm.embeds,1);a.equal(r.status.swarm.accepted,0);
 });
+
+test('decorated or colon-terminated trusted field labels work consistently',()=>{
+ const rotation={...message,embeds:[{title:'Pokemon Rotations',fields:[{name:' **JOHTO SAFARI:** ',value:'*Undiscovered*'},{name:'**Legendary Roamers:**',value:'Raikou'}]}]};
+ const result=parse(rotation,{...pair,kind:'rotation'},now);
+ a.deepEqual(result.sections,[{name:'Johto Safari',value:'Undiscovered',undiscovered:true},{name:'Legendary Roamers',value:'Raikou',undiscovered:false}]);
+ const alpha={...message,embeds:[{title:'Alpha Ariados',fields:[{name:'**Region:**',value:'Johto'},{name:'Location:',value:'Ilex Forest'},{name:'**Moveset:**',value:'- Megahorn\\n- Cross Poison'.replace(/\\n/g,'\n')}]}]};
+ a.deepEqual(parse(alpha,{...pair,kind:'alpha'},now).moves,['Megahorn','Cross Poison']);
+ a.equal(parse({...rotation,webhook_id:'123456789012345681'},{...pair,kind:'rotation'},now),null);
+});
