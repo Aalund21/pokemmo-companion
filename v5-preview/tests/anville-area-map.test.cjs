@@ -961,3 +961,22 @@ test('Reviewed crossing records distinguish success, blocked attempts and uncert
  assert.throws(()=>check([east[0],step('E',1,'blocked',1,0),east[2],step('N',3,'moved',3,-1)]));
  assert.equal(M.anvilleExteriorGapReview(id,route).bridgeCandidates.length,1);
 });
+
+
+test('Final owner recording retains local north/south evidence without certifying older origin',()=>{
+ const q=M.anvilleFinalExteriorGapReview(id,route),a=q.followup;
+ assert.equal(a.localNorthSouthObserved,true);
+ assert.equal(a.candidateTileCount,1);
+ assert.equal(a.olderAnchorMatched,false);
+ assert.equal(a.globalJoinVerified,false);
+ assert.equal(a.routable,false);
+ assert.ok(a.northDisplacement.every(([x,y])=>Math.abs(x)<.3&&y < -26&&y > -28));
+ assert.ok(a.crossingFitHeld.every(([n,d])=>n/d<.55));
+ assert.equal(q.observedCrossing,false);
+ assert.deepEqual(q.edges,[]);
+ assert.equal(M.anvilleExteriorGapReview(id,route).bridgeCandidates.length,1);
+ const html=M.render(id,{selected:'town'},null,route);
+ assert.match(html,/data-anville-final-local-crossing/);
+ assert.match(html,/older survey origin not yet matched/);
+ assert.doesNotMatch(html,/Stand immediately outside the northern house doorway as at the start of Movie 6/);
+});
