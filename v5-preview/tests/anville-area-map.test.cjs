@@ -1418,3 +1418,22 @@ test('Reopened staircase approach comparisons reject moving views and preserve u
  assert.match(M.render(id,{selected:'station'},null,route),/data-anville-stair-approaches/);
  assert.equal(M.anvilleStairApproachMatches(id,{id:'unova:route-8'}),null);
 });
+
+test('Southern interior stationary-camera movement keeps independent local origins and excludes detours',()=>{
+ const sw=M.anvilleSouthernInteriorMovement(id,route,'interior-sw'),se=M.anvilleSouthernInteriorMovement(id,route,'interior-se');
+ assert.deepEqual([sw.positions,sw.directedEdges,se.positions,se.directedEdges],[5,2,5,3]);
+ for(const q of [sw,se]){
+  assert.equal(q.globalJoinVerified,false);assert.equal(q.collision,'unknown');assert.equal(q.routable,false);
+  assert.equal(q.weakJoin.accepted,false);assert.ok(q.weakJoin.held/q.weakJoin.total<.6);
+  assert.ok(q.maps.every(m=>m.observations.every(o=>o.stationaryCamera)));
+  assert.ok(q.maps.every(m=>m.edges.every(e=>Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1&&!e.routable)));
+  assert.equal(q.maps[0].edges.length,1);
+  assert.deepEqual(q.maps[0].edges[0].to,{col:0,row:-1});
+  assert.match(M.render(id,{selected:q.room},null,route),/data-anville-southern-interior-movement/);
+ }
+ assert.equal(sw.excluded.length,1);assert.equal(sw.maps[1].edges.length,1);
+ assert.equal(se.maps[1].edges.length,2);assert.deepEqual(se.maps[1].edges[1].to,{col:-1,row:-1});
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true).points.length,62);
+ assert.equal(M.anvilleSouthernInteriorMovement(id,route,'interior-n'),null);
+ assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-southern-interior-movement/);
+});
