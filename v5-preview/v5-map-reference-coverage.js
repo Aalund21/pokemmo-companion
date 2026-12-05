@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5MapReferenceCoverage=api})(globalThis,function(){
 'use strict';
 const esc=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const validUrl=x=>typeof x==='string'&&/^https:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(x)&&!/[<>"']/.test(x);
+const validUrl=x=>typeof x==='string'&&/^https:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(x)&&!/[<>"]/.test(x);
 function describe(r,built=false){
  const links=[];
  if(validUrl(r.map?.url))links.push({url:r.map.url,label:r.map.url===r.source?.url?'Existing area/map reference':'Existing map reference',kind:r.map.url===r.source?.url?'area-page':'map-link'});
