@@ -34,9 +34,9 @@ test('reader never polls unsupported phenomena and distinguishes absent scopes f
  const r=await reader();
  a.equal(calls.length,1);a.ok(calls[0].includes(channel));
  a.equal(r.reports.length,1);
- a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false});
- a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true});
- a.deepEqual(r.status.pheno,{supported:false,configured:false,last:0,stale:true});
+ a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false,code:'reports-received',attemptedAt:now,received:1,accepted:1});
+ a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true,code:'not-configured',attemptedAt:0,received:null,accepted:null});
+ a.deepEqual(r.status.pheno,{supported:false,configured:false,last:0,stale:true,code:'unsupported',attemptedAt:0,received:null,accepted:null});
 });
 
 test('screenshot-derived Alpha prefix, approach, moves and separate next window',()=>{
@@ -114,7 +114,7 @@ test('dashboard entry queues at most one enabled visible refresh and honors the 
  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
  const tasks=[];let calls=0,clock=now;const document={hidden:false};
  const ctx={Date:{now:()=>clock},document,queueMicrotask:fn=>tasks.push(fn),refresh:()=>{calls++}};
- const api=vm.runInNewContext('let refreshQueued=false,busy=false,lastAttempt=0,enabled=true,visible=true;const opt=()=>enabled,relevant=()=>visible;\n'+src.slice(src.indexOf('function queueRefresh('),src.indexOf('function reportGroup('))+'\n({queueRefresh,set:(x)=>{if(x.enabled!==undefined)enabled=x.enabled;if(x.visible!==undefined)visible=x.visible;if(x.busy!==undefined)busy=x.busy;if(x.lastAttempt!==undefined)lastAttempt=x.lastAttempt}})',ctx);
+ const api=vm.runInNewContext('let refreshQueued=false,busy=false,lastAttempt=0,enabled=true,visible=true,snapshot=null;const opt=()=>enabled,relevant=()=>visible;\n'+src.slice(src.indexOf('function queueRefresh('),src.indexOf('function reportGroup('))+'\n({queueRefresh,set:(x)=>{if(x.enabled!==undefined)enabled=x.enabled;if(x.visible!==undefined)visible=x.visible;if(x.busy!==undefined)busy=x.busy;if(x.lastAttempt!==undefined)lastAttempt=x.lastAttempt}})',ctx);
  api.queueRefresh();api.queueRefresh();a.equal(tasks.length,1);tasks.shift()();a.equal(calls,1);
  api.set({lastAttempt:now});api.queueRefresh();a.equal(tasks.length,0);clock+=120000;
  document.hidden=true;api.queueRefresh();a.equal(tasks.length,0);document.hidden=false;
@@ -122,4 +122,11 @@ test('dashboard entry queues at most one enabled visible refresh and honors the 
  api.set({enabled:true,visible:false});api.queueRefresh();a.equal(tasks.length,0);
  api.set({visible:true,busy:true});api.queueRefresh();a.equal(tasks.length,0);
  api.set({busy:false});api.queueRefresh();a.equal(tasks.length,1);
+});
+
+test('diagnostics distinguish accepted messages, mismatched webhook, empty channel and permission errors',async()=>{
+ for(const [response,code,count] of [[()=>new Response(JSON.stringify([message])),'reports-received',1],[()=>new Response(JSON.stringify([{...message,webhook_id:'123456789012345681'}])),'no-matching-reports',0],[()=>new Response('[]'),'channel-empty',0],[()=>new Response('',{status:401}),'bot-credential-rejected',null],[()=>new Response('',{status:403}),'channel-permission-denied',null],[()=>new Response('',{status:404}),'channel-not-found',null],[()=>new Response('',{status:429}),'rate-limited',null]]){
+ const r=await createReader({token:'secret-test',pairs:[pair]},{now:()=>now,fetcher:async()=>response()})();
+ a.equal(r.enabled,true);a.equal(r.status.swarm.code,code);a.equal(r.status.swarm.accepted,count);a.equal(JSON.stringify(r).includes('secret-test'),false);a.equal(JSON.stringify(r).includes(webhook),false);
+ }
 });
