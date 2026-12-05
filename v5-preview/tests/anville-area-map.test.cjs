@@ -692,3 +692,21 @@ test('Late Movie 1 southern rooms retain separate references and reject unreliab
  assert.match(M.render(id,{selected:'interior-se'},null,route),/data-anville-southern-room-followup="interior-se"/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-room-followup/);
 });
+
+test('Unified candidate maps preserve distinct local references and repeated interval provenance',()=>{
+ const maps=M.anvilleCandidateMaps(id,route);
+ assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[13,12,19],[10,16,16],[13,9,9],[7,3,3]]);
+ assert.ok(maps.every(m=>!m.routable&&!m.tileVerified&&m.edges.every(e=>e.from.reference===m.id&&e.to.reference===m.id&&!e.routable)));
+ assert.equal(M.anvilleCandidateMaps(id,{id:'unova:route-8'}).length,0);
+ const ref='north-house-exterior-followup',p=(col,row)=>({reference:ref,col,row});
+ const q=M.anvilleLocalCandidatePath(id,route,p(3,0),p(0,3));
+ assert.equal(q.steps.length,7);assert.equal(q.evidence.length,6);assert.equal(q.previewOnly,true);
+ assert.deepEqual(q.steps.map(s=>[s.col,s.row]),[[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]]);
+ assert.equal(M.anvilleLocalCandidatePath(id,route,p(-1,0),p(-3,0)).status,'No recorded candidate path');
+ assert.equal(M.anvilleLocalCandidatePath(id,route,p(0,0),{reference:'north-interior',col:0,row:0}).status,'Separate local references');
+ assert.equal(M.anvilleLocalCandidatePath(id,route,p(0,0),p(9,9)).status,'Unobserved endpoint');
+ assert.equal(M.anvilleLocalCandidatePath(id,route,null,p(0,0)).steps.length,0);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-local-path-preview/);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-local-movement/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-local-path-preview/);
+});
