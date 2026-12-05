@@ -577,7 +577,7 @@ test('Anville overview provides selectable zones and houses with honest section 
  assert.match(h,/data-anville-section-status/);
  assert.ok(h.indexOf('data-anville-exterior-composite')<h.indexOf('data-anville-exterior-lattice'));
  assert.match(h,/data-anville-map-evidence/);
- assert.equal(M.anvilleFollowupCapture(id,route).length,5);
+ assert.equal(M.anvilleFollowupCapture(id,route).length,4);
  assert.match(h,/data-anville-followup/);
  const n=M.render(id,{selected:'interior-n'},null,route);
  assert.ok(n.indexOf('data-builtin-view="anville-exterior"')<n.indexOf('data-anville-interior="interior-n"'));
@@ -845,7 +845,7 @@ test('Final exterior gap records repeat endpoint evidence without inventing a cr
  assert.equal(q.observedCrossing,false);assert.equal(q.reverseObserved,false);
  assert.deepEqual(q.edges,[]);assert.equal(q.sharedOrigin,null);
  assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
- assert.equal(M.anvilleFollowupCapture(id,route)[0].id,'final-east-gap');
+ assert.ok(!M.anvilleFollowupCapture(id,route).some(x=>x.id==='final-east-gap'));
  assert.match(q.capture.instruction,/east three single steps/);
  assert.match(q.capture.instruction,/one north step/);
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-final-gap-check/);
@@ -979,4 +979,18 @@ test('Final owner recording retains local north/south evidence without certifyin
  assert.match(html,/data-anville-final-local-crossing/);
  assert.match(html,/older survey origin not yet matched/);
  assert.doesNotMatch(html,/Stand immediately outside the northern house doorway as at the start of Movie 6/);
+});
+
+test('Completed capture is not requested again and independent local return stays separate from shared graph',()=>{
+ const q=M.anvilleFinalExteriorGapReview(id,route);
+ assert.deepEqual(q.followup.patchRepeat.exactPeakCounts,[18,18]);
+ assert.deepEqual(q.followup.patchRepeat.returns,[36.25,40]);
+ assert.ok(q.followup.patchRepeat.minCorrelation.every(x=>x>=.86));
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.match(h,/data-anville-local-crossing-diagram/);
+ assert.match(h,/those older clips did not contain a continuous crossing/);
+ assert.doesNotMatch(h,/Stand immediately outside the northern house doorway as at the start of Movie 6/);
+ assert.equal(M.anvilleExteriorGapReview(id,route).components.length,2);
+ assert.deepEqual(q.edges,[]);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-local-crossing-diagram/);
 });
