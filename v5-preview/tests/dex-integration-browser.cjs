@@ -12,6 +12,19 @@ async function workflow(page,origin){
  await page.getByText('Set up your local reference library',{exact:true}).waitFor();
  assert.match(await page.locator('#content').innerText(),/Pokémon · Not imported/);
  assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
+ // Primary navigation stays compact and every registered destination remains accessible.
+ await page.evaluate(()=>go('Adventure','Guide'));
+ const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
+ assert.equal(await primary.locator('button').count(),3);
+ assert.equal(await more.getAttribute('open'),null);
+ const registered=await page.evaluate(()=>[...new Set(moduleTabs.Adventure)].sort());
+ assert.deepEqual((await nav.locator('button[data-vact="go"]').evaluateAll(bs=>bs.map(b=>b.dataset.value.split('|')[1]))).sort(),registered);
+ await more.locator('summary').click();
+ await more.getByRole('button',{name:'Map connections',exact:true}).click();
+ assert.equal(await page.evaluate(()=>sub),'Map connections');
+ assert.equal(await primary.getByRole('button',{name:'Map connections',exact:true}).getAttribute('aria-current'),'page');
+ assert.equal(await more.getAttribute('open'),null);
+ assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
  // Shared selectors: exercise real text entry and explicit selection on a fresh profile.
  await page.evaluate(()=>go('Adventure','Map connections'));
  const routeForm=page.locator('form[data-pathgraph="find"]');
