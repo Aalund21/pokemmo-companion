@@ -497,3 +497,25 @@ test('Exterior overlap disagreement blocks a stitched map and doorway endpoint',
  assert.match(M.render(id,{selected:'town'},null,route),/Exterior overlap review — not merged/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-lattice/);
 });
+
+test('Manual exterior anchor comparisons support a visual hypothesis without overriding the merge gate',()=>{
+ const q=M.anvilleExteriorAnchorReview(id,route);
+ assert.equal(q.pairCount,4);assert.equal(q.anchorCount,5);
+ assert.ok(q.comparisons.every(f=>f.anchors.length===5));
+ assert.deepEqual(q.translation,[-3,6]);assert.ok(q.maxResidual>.15&&q.maxResidual<.4);
+ assert.equal(q.accepted,false);assert.equal(q.reviewOnly,true);assert.equal(q.routable,false);
+ assert.equal(M.anvilleExteriorStitchReview(id,route).accepted,false);
+ assert.equal(M.anvilleExteriorAnchorReview(id,{id:'unova:route-8'}),null);
+});
+test('Combined exterior preview preserves local origins and never creates cross-grid edges',()=>{
+ const q=M.anvilleExteriorComposite(id,route);
+ assert.equal(q.positions.length,20);assert.equal(q.features.length,9);
+ assert.equal(q.positions.filter(p=>p.source==='north').length,13);
+ assert.equal(q.positions.filter(p=>p.source==='south').length,7);
+ assert.ok(q.positions.filter(p=>p.source==='south').every(p=>p.col===p.local[0]-3&&p.row===p.local[1]+6));
+ assert.deepEqual(q.doorwayCandidate,[-3,5]);assert.deepEqual(q.connections,[]);
+ assert.equal(q.worldCoordinates,null);assert.equal(q.accepted,false);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleExteriorLattice(id,route).doorway.arrivalTile,null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-exterior-composite/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-exterior-composite/);
+});
