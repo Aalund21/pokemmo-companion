@@ -577,7 +577,7 @@ test('Anville overview provides selectable zones and houses with honest section 
  assert.match(h,/data-anville-section-status/);
  assert.ok(h.indexOf('data-anville-exterior-composite')<h.indexOf('data-anville-exterior-lattice'));
  assert.match(h,/data-anville-map-evidence/);
- assert.equal(M.anvilleFollowupCapture(id,route).length,4);
+ assert.equal(M.anvilleFollowupCapture(id,route).length,5);
  assert.match(h,/data-anville-followup/);
  const n=M.render(id,{selected:'interior-n'},null,route);
  assert.ok(n.indexOf('data-builtin-view="anville-exterior"')<n.indexOf('data-anville-interior="interior-n"'));
@@ -832,4 +832,24 @@ test('Dense southern review retains local movements while excluding drifting wes
  const audit=M.anvilleExteriorGapReview(id,route);
  assert.deepEqual(audit.bridgeCandidates[0].from,{col:3,row:0});assert.deepEqual(audit.bridgeCandidates[0].to,{col:3,row:-1});
  assert.equal(audit.bridgeCandidates[0].movementVerified,false);
+});
+
+test('Final exterior gap records repeat endpoint evidence without inventing a crossing',()=>{
+ const q=M.anvilleFinalExteriorGapReview(id,route);
+ assert.deepEqual(q.gap,{from:{col:3,row:0},to:{col:3,row:-1}});
+ assert.equal(q.comparison.samples.length,6);
+ assert.equal(q.comparison.samples.filter(s=>s.accepted).length,5);
+ assert.deepEqual(q.comparison.samples.filter(s=>!s.accepted).map(s=>s.time),[133]);
+ assert.ok(q.comparison.maxSpread<.27);
+ assert.equal(q.reviewedApproaches.length,2);
+ assert.equal(q.observedCrossing,false);assert.equal(q.reverseObserved,false);
+ assert.deepEqual(q.edges,[]);assert.equal(q.sharedOrigin,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleFollowupCapture(id,route)[0].id,'final-east-gap');
+ assert.match(q.capture.instruction,/east three single steps/);
+ assert.match(q.capture.instruction,/one north step/);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-final-gap-check/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-final-gap-check/);
+ assert.equal(M.anvilleFinalExteriorGapReview(id,{id:'unova:route-8'}),null);
+ assert.equal(M.anvilleExteriorGapReview(id,route).bridgeCandidates.length,1);
 });
