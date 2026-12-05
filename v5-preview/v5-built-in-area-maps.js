@@ -284,12 +284,48 @@ function anvilleNorthMovementPanel(landmarks){
  const q=anvilleNorthMovement(anvilleId,'interior-n'),[a,b]=q.frames;
  return '<section data-anville-north-motion><h4>Independent northern house movement review</h4><p>184.1–185.0s · NPC-relative leftward movement: '+Math.abs(q.relativeDisplacementPixels)+' resized-frame pixels; initial interaction spacing: '+q.spacingPixels+' px. Ratio '+q.ratio.toFixed(2)+'; illustrative ±2 px point sensitivity '+q.min.toFixed(2)+'–'+q.max.toFixed(2)+'.</p>'+(landmarks?'<svg role="img" aria-label="Relative horizontal positions from two frames, not tiles" viewBox="0 0 180 44" style="width:100%;max-width:360px;background:#26343d"><path d="M20 22H160" stroke="#8699a6"/><circle cx="160" cy="22" r="4" fill="#ffdd9f"/><circle cx="125" cy="22" r="4" fill="#93d9ff"/><circle cx="20" cy="22" r="4" fill="#93d9ff"/><path d="M125 22H20" stroke="#93d9ff" stroke-dasharray="4 3"/><g fill="white" font-size="6"><text x="160" y="13" text-anchor="middle">NPC</text><text x="125" y="35" text-anchor="middle">Start</text><text x="20" y="35" text-anchor="middle">End</text></g></svg>':'')+'<p>Conditional integer step hypothesis: '+q.stepHypotheses.join(', ')+'. '+escape(q.assumption)+'. The movement was not independently counted tile by tile; this is not a verified grid or route. Do not transfer this spacing to other rooms without calibration.</p></section>';
 }
+// Owner recording, northern house exit, 1000×460 resized frames at 5 fps.
+// Three independent static patches matched at zero integer-pixel shift.
+// Approximate visual foot centers; animation and perspective are unresolved.
+function anvilleNorthExitTrace(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const samples=[
+  {time:190.8,foot:[500,237]},
+  {time:191.0,foot:[500,258]},
+  {time:191.2,foot:[500,280]},
+  {time:191.4,foot:[500,299]}
+ ];
+ const checks=[
+  {label:'Kitchen and wall',rect:[330,85,90,95]},
+  {label:'Beds and floor',rect:[570,125,90,100]},
+  {label:'Floor beside doorway',rect:[430,264,38,35]}
+ ].map(x=>({...x,shifts:[[0,0],[0,0],[0,0],[0,0]],minCorrelationRounded:1}));
+ const floor=[[365,95],[635,95],[674,282],[326,282]];
+ const furniture=[
+  {label:'Kitchen',rect:[351,103,92,65]},
+  {label:'TV',rect:[461,77,78,31]},
+  {label:'Shelves',rect:[545,76,70,29]},
+  {label:'Upper bed',rect:[577,135,69,38]},
+  {label:'Lower bed',rect:[582,184,70,42]},
+  {label:'Cabinet',rect:[333,168,31,57]},
+  {label:'Bin',rect:[335,244,29,30]},
+  {label:'Plant',rect:[626,212,48,52]}
+ ];
+ return {frameWidth:1000,frameHeight:460,samples,checks,floor,furniture,doorway:[445,266,110,46],direction:'south',relativeDisplacementPixels:samples[3].foot[1]-samples[0].foot[1],coordinateSpace:'fixed resized source-frame pixels',tileCount:null,tileVerified:false,routable:false};
+}
+function anvilleNorthExitPanel(landmarks){
+ const q=anvilleNorthExitTrace(anvilleId,'interior-n');
+ const rect=(p,fill)=>'<rect x="'+p[0]+'" y="'+p[1]+'" width="'+p[2]+'" height="'+p[3]+'" fill="'+fill+'" stroke="#34414a"/>';
+ const boxes=q.furniture.map(f=>'<g data-anville-north-feature><title>'+escape(f.label)+'</title>'+rect(f.rect,'#788a97')+'</g>').join('');
+ const trace='<polyline points="'+q.samples.map(s=>s.foot.join(',')).join(' ')+'" fill="none" stroke="#93d9ff" stroke-width="4" stroke-dasharray="6 4"/>'+q.samples.map(s=>'<circle data-anville-north-exit-sample cx="'+s.foot[0]+'" cy="'+s.foot[1]+'" r="4" fill="#93d9ff" stroke="#26343d"><title>'+s.time.toFixed(1)+'s</title></circle>').join('');
+ return '<section data-anville-north-exit><h4>Stationary-camera doorway approach</h4><svg role="img" aria-label="Northern house recorded exit corridor in source-frame coordinates, not game tiles" viewBox="310 65 380 260" style="display:block;width:100%;max-width:420px;margin:auto;background:#26343d"><polygon points="'+q.floor.map(p=>p.join(',')).join(' ')+'" fill="#b19b78" stroke="#647782"/>'+boxes+rect(q.doorway,'#d9cdb3')+(landmarks?trace:'')+'</svg><p>Four samples, 190.8–191.4s: approximately '+q.relativeDisplacementPixels+' pixels south toward and onto the doorway mat. Three static room patches registered at zero integer-pixel shift (correlation 1.000 rounded). These are visual foot positions during continuous movement, not independently counted tile stops.</p><small>No tile grid or interaction coordinates generated; the exact doorway trigger and landing remain uncalibrated.</small></section>';
+}
 function anvilleInteriorPanel(active,landmarks){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks):'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks):'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -597,5 +633,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthExitTrace,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
