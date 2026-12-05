@@ -91,5 +91,24 @@ function evidenceAt(panel,review,x,y){
  const v=review.visual,block=v?.cells.find(([a,b])=>x>=a&&y>=b&&x<a+v.size&&y<b+v.size);
  return {surfaces:[...new Set(review.surfaces.filter(s=>polygonContains(s.polygon,x,y)).map(s=>s.appearance))],block:block?block[2]:null,marks:[...new Set(review.marks.filter(m=>Math.hypot(m.pixel[0]-x,m.pixel[1]-y)<=8).map(m=>m.appearance))]};
 }
-const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+// A capture worksheet is a source-image hypothesis, not a game path.
+// Every cell remains unverified even when its appearance is "floor".
+function calibrationWorksheet(panel){
+ if(!panel?.grid)fail('No candidate grid on this source panel');
+ const g=grid(panel.grid,panel.width,panel.height),source=Object.fromEntries(['region','area','file','page','object','label','width','height','sha256'].map(k=>[k,panel[k]]));
+ const cells=g.labels.map((appearance,i)=>{const col=i%g.cols+1,row=Math.floor(i/g.cols)+1;return {col,row,pixel:[g.x+(col-1)*g.size,g.y+(row-1)*g.size],appearance,terrain:'unknown',verified:false}});
+ return {schema:'private-map-calibration-worksheet-v1',source,grid:{x:g.x,y:g.y,size:g.size,cols:g.cols,rows:g.rows},cells,navigationVerified:false};
+}
+function captureWalk(panel,label,start){
+ const w=calibrationWorksheet(panel),g=w.grid;
+ if(typeof label!=='string'||label==='unknown'||!int(start?.col,1,g.cols)||!int(start?.row,1,g.rows))fail('Choose an appearance and a starting candidate cell');
+ const id=(c,r)=>(r-1)*g.cols+c-1,begin=id(start.col,start.row),eligible=new Set(w.cells.filter(c=>c.appearance===label).map(c=>id(c.col,c.row)));
+ if(!eligible.has(begin)||eligible.size>2000)fail('Choose a starting cell with this appearance on a grid with at most 2,000 matching candidates');
+ const seen=new Set([begin]),steps=[begin],stack=[begin];
+ const neighbor=i=>{const c=i%g.cols+1,r=Math.floor(i/g.cols)+1;return [[c,r-1],[c+1,r],[c,r+1],[c-1,r]].filter(([x,y])=>int(x,1,g.cols)&&int(y,1,g.rows)).map(([x,y])=>id(x,y)).find(x=>eligible.has(x)&&!seen.has(x))};
+ while(stack.length){const next=neighbor(stack[stack.length-1]);if(next!==undefined){seen.add(next);steps.push(next);stack.push(next)}else{stack.pop();if(stack.length)steps.push(stack[stack.length-1])}}
+ const cell=i=>({col:i%g.cols+1,row:Math.floor(i/g.cols)+1});
+ return {...w,appearance:label,hypothesis:{start:cell(begin),matching:eligible.size,reachableCandidates:seen.size,unvisited:[...eligible].filter(i=>!seen.has(i)).map(cell),steps:steps.map(cell),moves:steps.length-1,verified:false},notice:'Source-image adjacency only. Confirm the actual room and grid scale using observed movement first. Stop on any mismatch, obstruction, warp or elevation change. No game interaction or terrain classification is performed.'};
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt,calibrationWorksheet,captureWalk};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);

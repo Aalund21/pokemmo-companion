@@ -42,3 +42,11 @@ test('offset candidate grid copies remain bound to the original image coordinate
  raw.panels[0].visual_blocks.origin_x=-1;a.throws(()=>M.evidence(raw,local));
  raw.panels[0].visual_blocks.origin_x=8;raw.panels[0].visual_blocks.origin_y=19;a.throws(()=>M.evidence(raw,local));
 });
+
+test('calibration worksheet keeps exact image origins and all gameplay cells unknown',()=>{
+ const p={...source,grid:{x:2,y:3,size:4,cols:3,rows:2,labels:['floor','floor','wall','floor','wall','floor']}};
+ const w=M.calibrationWorksheet(p);a.equal(w.navigationVerified,false);a.equal(w.cells.length,6);a.deepEqual(w.cells[5].pixel,[10,7]);a.ok(w.cells.every(c=>c.terrain==='unknown'&&!c.verified));a.equal(M.identity(w.source),M.identity(p));
+ const q=M.captureWalk(p,'floor',{col:1,row:1});a.equal(q.hypothesis.reachableCandidates,3);a.equal(q.hypothesis.matching,4);a.deepEqual(q.hypothesis.unvisited,[{col:3,row:2}]);a.equal(q.hypothesis.moves,4);a.equal(q.hypothesis.verified,false);a.deepEqual(q.hypothesis.steps[0],q.hypothesis.steps.at(-1));
+ for(let i=1;i<q.hypothesis.steps.length;i++){const b=q.hypothesis.steps[i-1],c=q.hypothesis.steps[i];a.equal(Math.abs(b.col-c.col)+Math.abs(b.row-c.row),1);a.equal(p.grid.labels[(c.row-1)*3+c.col-1],'floor')}
+ a.throws(()=>M.captureWalk(p,'floor',{col:3,row:1}));a.throws(()=>M.captureWalk(p,'unknown',{col:1,row:1}));a.throws(()=>M.captureWalk({...p,grid:null},'floor',{col:1,row:1}));
+});
