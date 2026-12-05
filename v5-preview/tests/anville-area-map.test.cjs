@@ -536,3 +536,18 @@ test('Bridge review registers three local deck views without joining the lower r
  assert.match(M.render(id,{selected:'rail-yard'},null,route),/data-anville-bridge-review/);
  assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-bridge-review/);
 });
+
+test('Stair review preserves independently recorded ascent and descent without joining railway plane',()=>{
+ const q=M.anvilleStairReview(id,route);
+ assert.equal(q.ascent.length,4);assert.equal(q.descent.length,5);
+ assert.equal(q.monotonicAscent,true);assert.equal(q.monotonicDescent,true);
+ assert.ok([...q.ascent,...q.descent].every(s=>s.projectedProgress>0&&s.projectedProgress<1&&!s.stopped&&!s.positionVerified));
+ assert.deepEqual(q.observedConnections.map(e=>[e.from,e.to]),[['station-lower','station-stairs'],['station-stairs','bridge-upper'],['bridge-upper','station-stairs'],['station-stairs','station-lower']]);
+ assert.equal(q.separateRailPlane,true);assert.equal(q.tileCount,null);
+ assert.equal(q.worldHeight,null);assert.equal(q.triggerTiles,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleStairReview(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'station'},null,route),/data-anville-stair-review/);
+ assert.match(M.render(id,{selected:'rail-yard'},null,route),/data-anville-stair-review/);
+ assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-stair-review/);
+});
