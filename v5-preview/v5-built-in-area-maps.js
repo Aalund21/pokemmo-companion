@@ -31,6 +31,27 @@ function activeRoom(areaId,selected,atlas,route){
  if(areaId===iceId){const v=iceViews(areaId,atlas,route);return v.length===5?v[0]:null}
  const frames=relicViews(areaId,atlas);return frames.find(f=>f.floor==='1F')||frames[0]||null;
 }
+// Group only surfaces measured in the identical source frame and floor.
+// These are screen-space polygons, not a registration between frames.
+function towerFrameGroups(areaId,atlas,route){
+ const groups=new Map();
+ for(const p of towerViews(areaId,atlas,route)){
+  const key=JSON.stringify([p.floor,p.clip,p.seconds,p.frameWidth,p.frameHeight]);
+  const g=groups.get(key)||{floor:p.floor,clip:p.clip,seconds:p.seconds,width:p.frameWidth,height:p.frameHeight,surfaces:[]};
+  g.surfaces.push(p);groups.set(key,g);
+ }
+ return [...groups.values()].sort((a,b)=>a.seconds-b.seconds);
+}
+function towerFrameOverview(areaId,active,atlas,route){
+ const g=towerFrameGroups(areaId,atlas,route).find(q=>q.surfaces.some(p=>p.id===active.id));
+ if(!g||g.surfaces.length<2)return '';
+ const points=g.surfaces.flatMap(p=>p.corners),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),left=Math.max(0,Math.min(...xs)-20),top=Math.max(0,Math.min(...ys)-24),right=Math.min(g.width,Math.max(...xs)+20),bottom=Math.min(g.height,Math.max(...ys)+24);
+ const shapes=g.surfaces.map((p,i)=>{
+  const center=p.corners.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]);
+  return '<g data-frame-surface="'+escape(p.id)+'"><polygon points="'+p.corners.map(q=>q.join(',')).join(' ')+'" fill="'+(p.id===active.id?'#987745':'#4d697b')+'" stroke="'+(p.id===active.id?'#ffe292':'#93b8ce')+'" stroke-width="2"/><text x="'+center[0]+'" y="'+center[1]+'" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="13">'+(i+1)+'</text></g>';
+ }).join('');
+ return '<h3>Same-frame platform layout</h3><p>'+escape(g.clip+' @ '+g.seconds+'s · '+g.floor)+' · '+g.surfaces.length+' observed surface outlines. Blank space is unreviewed, not necessarily impassable. This is original screen-perspective geometry; no jumps, adjacency or common tile origin established.</p><svg role="img" aria-label="Separate platform outlines from the same recorded frame" data-tower-frame-overview viewBox="'+[left,top,right-left,bottom-top].join(' ')+'" style="width:100%;max-width:580px;display:block;margin:8px auto;background:#182631;border-radius:10px">'+shapes+'</svg><div class="flex">'+g.surfaces.map((p,i)=>'<button type="button" data-builtin-room="'+escape(p.id)+'" aria-pressed="'+(active.id===p.id)+'">'+(i+1)+'. '+escape(p.label)+'</button>').join('')+'</div>';
+}
 function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const views=towerViews(areaId,atlas,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0];
@@ -42,7 +63,7 @@ function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const evidence=route.gameplayEvidence;
  const sequence=atlas.gameplayLandmarkSequences(route).filter(s=>/3F|5F/.test(s.label));
  const transitions=(evidence.transitions||[]).filter(t=>typeof t.from==='string'&&typeof t.to==='string'&&typeof t.status==='string');
- return '<p>Dragonspiral Tower · '+views.length+' separate observed local surfaces on 3F.</p><p>Partial original diagrams, not complete floors or a walkable grid. Platform sizes are uncalibrated; no jump links, collision or current player position are inferred.</p><div class="flex" role="group" aria-label="Choose observed platform">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.label)+'</button>').join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+escape(active.id)+'" role="img" aria-label="'+escape(active.label+' approximate local surface')+'" viewBox="0 0 '+(active.cols*w+2*margin)+' '+(active.rows*h+2*margin)+'" style="display:block;width:100%;max-width:420px;margin:12px auto;background:#182631;border-radius:12px">'+rows+'</svg>'+(landmarks?active.marks.map(m=>'<p>'+escape((m.kind==='Item object'?'I':m.kind==='Player position'?'P':'?')+' · C'+m.col+' R'+m.row+' · '+m.note)+'</p>').join(''):'')+'<small>'+escape(active.clip+' @ '+active.seconds+'s · '+active.coordinateStatus)+'</small><h3>Observed floor progression</h3><p>Recorded connections only. Return access is not assumed.</p><ol>'+transitions.map(t=>'<li>'+escape(t.from+' → '+t.to+(t.requires?.length?' · Requires '+t.requires.join(', '):''))+'<small style="display:block">'+escape(t.status)+'</small></li>').join('')+'</ol>'+sequence.map(s=>'<details><summary>'+escape(s.label)+'</summary><p>'+escape(s.note)+'</p><ol>'+s.steps.map(t=>'<li>'+escape(t.seconds+'s · '+t.label)+'</li>').join('')+'</ol></details>').join('');
+ return '<p>Dragonspiral Tower · '+views.length+' separate observed local surfaces on 3F.</p><p>Partial original diagrams, not complete floors or a walkable grid. Platform sizes are uncalibrated; no jump links, collision or current player position are inferred.</p><div class="flex" role="group" aria-label="Choose observed platform">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.label)+'</button>').join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+escape(active.id)+'" role="img" aria-label="'+escape(active.label+' approximate local surface')+'" viewBox="0 0 '+(active.cols*w+2*margin)+' '+(active.rows*h+2*margin)+'" style="display:block;width:100%;max-width:420px;margin:12px auto;background:#182631;border-radius:12px">'+rows+'</svg>'+(landmarks?active.marks.map(m=>'<p>'+escape((m.kind==='Item object'?'I':m.kind==='Player position'?'P':'?')+' · C'+m.col+' R'+m.row+' · '+m.note)+'</p>').join(''):'')+'<small>'+escape(active.clip+' @ '+active.seconds+'s · '+active.coordinateStatus)+'</small>'+towerFrameOverview(areaId,active,atlas,route)+'<h3>Observed floor progression</h3><p>Recorded connections only. Return access is not assumed.</p><ol>'+transitions.map(t=>'<li>'+escape(t.from+' → '+t.to+(t.requires?.length?' · Requires '+t.requires.join(', '):''))+'<small style="display:block">'+escape(t.status)+'</small></li>').join('')+'</ol>'+sequence.map(s=>'<details><summary>'+escape(s.label)+'</summary><p>'+escape(s.note)+'</p><ol>'+s.steps.map(t=>'<li>'+escape(t.seconds+'s · '+t.label)+'</li>').join('')+'</ol></details>').join('');
 }
 
 function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
@@ -112,5 +133,16 @@ function sectionOverview(route,atlas){
  const nodes=g.nodes.map(n=>'<div class="vrow"><b>'+escape(n)+'</b><small>Observed section or boundary</small></div>').join('');
  return '<div data-map-section-evidence><h3>Recorded internal sections & transitions</h3><p>Observed sequence only; not tile coordinates or inferred reverse passages.</p>'+nodes+'<ol>'+g.edges.map(e=>'<li><b>'+escape(e.from+' → '+e.to)+'</b><small style="display:block">'+escape(e.status+' · '+e.clip+' '+e.start+'–'+e.end+'s')+'</small>'+(e.requires.length?'<small>'+escape('Requires '+e.requires.join(', '))+'</small>':'')+'</li>').join('')+'</ol></div>';
 }
-return {available,room,activeRoom,render,referenceLayers,sectionOverview};
+// Existing reviewed footage first; do not equate a recorded passage with calibrated endpoints.
+function calibrationQueue(routes,atlas){
+ const rows=[];
+ for(const r of routes||[]){
+  if(!r?.gameplayEvidence)continue;
+  for(const p of atlas.gameplayLocalGrids(r))rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Local surface',label:p.label,clip:p.clip,start:p.seconds,end:p.seconds,priority:p.marks.some(m=>m.kind==='Item object')?1:3,action:'Check exact tile scale and observed occupancy; retain separate elevation and origin.',verified:false});
+  for(const p of atlas.gameplayReviewTargets(r))rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Passage',label:p.from+' → '+p.to,clip:p.clip,start:p.start,end:p.end,priority:p.requires.length?2:4,action:p.action,verified:false});
+  for(const p of atlas.gameplayPuzzleObservations(r))rows.push({areaId:r.id,area:r.name,region:r.region,kind:'Puzzle state',label:p.section+' · '+p.status,clip:p.clip,start:p.start,end:p.end,priority:5,action:'Review switch state and movement separately; establish exact tile and state before routing.',verified:false});
+ }
+ return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
+}
+return {available,room,activeRoom,render,referenceLayers,sectionOverview,towerFrameGroups,calibrationQueue};
 });

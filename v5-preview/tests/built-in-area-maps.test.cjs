@@ -74,3 +74,14 @@ test('active evidence frame follows the displayed floor and rejects cross-area s
  a.equal(M.activeRoom(id,undefined).id,'entry');
  a.equal(M.activeRoom('unova:route-2','entry'),null);
 });
+
+test('Dragonspiral same-frame geometry preserves four separate surfaces and never joins different frames',()=>{
+ const groups=M.towerFrameGroups(tower,Atlas,record);a.equal(groups.length,2);a.equal(groups[0].seconds,24);a.equal(groups[0].surfaces.length,4);a.equal(groups[1].seconds,36);a.equal(groups[1].surfaces.length,1);
+ const h=M.render(tower,{selected:'3f-upper-central-strip'},Atlas,record);
+ a.match(h,/Same-frame platform layout/);a.equal((h.match(/data-frame-surface=/g)||[]).length,4);a.doesNotMatch(h,/data-frame-surface="3f-shiny-platform"/);a.match(h,/Blank space is unreviewed/);
+ a.doesNotMatch(M.render(tower,{selected:'3f-shiny-platform'},Atlas,record),/data-tower-frame-overview/);
+});
+test('calibration queue ranks observed local item surface and field-move passages before general passages',()=>{
+ const rows=M.calibrationQueue([record,iceRecord],Atlas);
+ a.equal(rows[0].kind,'Local surface');a.match(rows[0].label,/Shiny Stone/);a.ok(rows.some(x=>x.priority===2&&x.kind==='Passage'));a.ok(rows.some(x=>x.kind==='Puzzle state'));a.ok(rows.every(x=>x.verified===false));a.ok(rows.every((x,i)=>i===0||rows[i-1].priority<=x.priority));
+});
