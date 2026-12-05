@@ -112,3 +112,13 @@ test('Relic recording corroborates exact item and floor without claiming current
  const h=M.sectionOverview(route,Atlas);
  a.match(h,/1F → B1F/);a.match(h,/Observed sand-trap descent/);a.match(h,/reverse movement remain unverified/);
 });
+
+test('Route 8 adds three exact-area winter views with historical marks and no shared tile origin',()=>{
+ const route=require('../routes/unova-route-8.json'),id8=route.id;
+ a.equal(M.available(id8,Atlas,route),true);a.equal(M.available(id8,Atlas,{...route,id:'unova:route-9'}),false);
+ a.equal(M.activeRoom(id8,undefined,Atlas,route).id,'r8-sign');
+ const h=M.render(id8,{selected:'r8-pond'},Atlas,route);a.match(h,/data-builtin-view="r8-pond"/);a.match(h,/no shared tile origin/);a.match(h,/exact identity unconfirmed/);a.doesNotMatch(h,/<img|blob:|https?:/);
+ const gate=M.render(id8,{selected:'r8-gate'},Atlas,route);a.match(gate,/Bianca confirmed by following battle/);a.match(gate,/post-battle traversal not observed/);
+ a.doesNotMatch(M.render(id8,{selected:'r8-gate',landmarks:false},Atlas,route),/historical\)|Green-clothed figure/);
+ a.equal(M.calibrationQueue([route],Atlas).filter(x=>x.kind==='Local surface').length,3);
+});
