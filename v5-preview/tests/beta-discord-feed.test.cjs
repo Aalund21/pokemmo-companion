@@ -175,3 +175,13 @@ test('decorated or colon-terminated trusted field labels work consistently',()=>
  a.deepEqual(parse(alpha,{...pair,kind:'alpha'},now).moves,['Megahorn','Cross Poison']);
  a.equal(parse({...rotation,webhook_id:'123456789012345681'},{...pair,kind:'rotation'},now),null);
 });
+
+test('feed repaint detects diagnostic and corrected-report changes even when message IDs are unchanged',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const ctx={Date:{now:()=>now},kinds:[['alpha','Alphas']],snapshot:{enabled:true,reports:[],status:{alpha:{code:'not-fetched'}}},error:'',fresh:()=>true};
+ const signature=vm.runInNewContext(src.slice(src.indexOf('function paintSignature('),src.indexOf('function queueRefresh('))+'\npaintSignature',ctx);
+ const first=signature();ctx.snapshot.status.alpha={code:'no-matching-reports',received:20,trusted:0};a.notEqual(signature(),first);
+ const second=signature();ctx.error='Discord feed unavailable';a.notEqual(signature(),second);
+ ctx.snapshot.reports=[{id:message.id,kind:'alpha',area:'Route 36',expiresAt:now+1000}];
+ const third=signature();ctx.snapshot.reports[0].area='Route 37';a.notEqual(signature(),third);
+});
