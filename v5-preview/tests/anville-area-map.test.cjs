@@ -22,7 +22,7 @@ test('Anville zone selection and landmark toggle are independent',()=>{
  const h=M.render(id,{selected:'town',landmarks:false},null,route);
  assert.match(h,/data-builtin-room="town" aria-pressed="true"/);
  assert.doesNotMatch(h,/data-anville-landmarks/);
- assert.match(h,/no shared routing origin/);
+ assert.match(h,/Three exterior references linked at four matched standing positions/);
  assert.match(M.render(id,{},null,route),/data-anville-landmarks/);
  assert.equal(M.room(id,'town',null,route).name,'Town paths and houses');
 });
@@ -569,7 +569,7 @@ test('Southwestern house registers three views and keeps moving NPCs separate fr
 test('Anville overview provides selectable zones and houses with honest section statuses',()=>{
  const q=M.anvilleSectionStatus(id,route);
  assert.equal(q.length,8);assert.ok(q.every(s=>!s.tileVerified&&!s.routable));
- assert.equal(q.find(s=>s.id==='town').stage,'Provisional composite');
+ assert.equal(q.find(s=>s.id==='town').stage,'Aligned candidate grid');
  assert.equal(q.find(s=>s.id==='south-edge').stage,'Approximate overview');
  assert.equal(M.anvilleSectionStatus(id,{id:'unova:route-8'}).length,0);
  const h=M.render(id,{selected:'town'},null,route);
@@ -1170,4 +1170,36 @@ test('Southern facade review places two approximate front landmarks without crea
  assert.match(html,/data-anville-southern-facade="interior-sw"/);assert.match(html,/data-anville-southern-facade="interior-se"/);
  assert.match(html,/approximate southern house fronts from 92s, not entrance tiles/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-facade=/);
+});
+
+test('Railway passage review preserves separate elevations and records repeats without inferring stair tiles',()=>{
+ const q=M.anvilleRailwayPassages(id,route);
+ assert.deepEqual(q.planes.map(p=>p.id),['station-lower','station-stairs','bridge-upper','rail-below']);
+ assert.equal(q.planes.find(p=>p.id==='rail-below').connected,false);
+ assert.equal(q.separateRailPlane,true);assert.equal(q.exactLandingCount,0);
+ assert.equal(q.repeatWindows.length,10);
+ assert.deepEqual(q.passages.map(p=>[p.id,p.samples.length,p.repeatWindows.length]),[['stairs-up',4,5],['stairs-down',5,5]]);
+ assert.ok(q.passages.every(p=>p.observed&&p.monotonic&&p.departureTile===null&&p.arrivalTile===null&&p.stairTileCount===null&&!p.routable));
+ assert.ok(q.repeatWindows.every(p=>!p.exactTransition&&p.kind==='alternate section visits'));
+ assert.deepEqual(q.passages[0].segments.map(s=>[s.from,s.to]),[['station-lower','station-stairs'],['station-stairs','bridge-upper']]);
+ assert.deepEqual(q.passages[1].segments.map(s=>[s.from,s.to]),[['bridge-upper','station-stairs'],['station-stairs','station-lower']]);
+ assert.equal(q.complete,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleRailwayPassages(id,{id:'unova:route-8'}),null);
+ for(const selected of ['station','rail-yard'])assert.match(M.render(id,{selected},null,route),/data-anville-railway-passages/);
+ assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-railway-passages/);
+});
+test('Passage readiness distinguishes candidate door endpoints from uncalibrated section and elevation links',()=>{
+ const q=M.anvillePassageReadiness(id,route);
+ assert.equal(q.length,12);assert.equal(q.filter(p=>p.level==='matched candidate endpoints').length,2);
+ assert.equal(q.filter(p=>p.level==='recorded elevation passage').length,2);
+ assert.equal(q.filter(p=>p.level==='recorded section passage').length,8);
+ assert.ok(q.every(p=>p.previewOnly&&!p.routable&&p.missing.length));
+ assert.ok(q.filter(p=>!['n-in','n-out'].includes(p.id)).every(p=>p.departure===null&&p.arrival===null));
+ assert.deepEqual(q.find(p=>p.id==='n-in').arrival,{reference:'north-interior',col:0,row:2});
+ assert.deepEqual(q.find(p=>p.id==='n-out').arrival,{reference:'north-house-exterior-followup',col:0,row:0});
+ assert.equal(q.find(p=>p.id==='stairs-up').repeatWindowCount,5);
+ assert.equal(M.anvillePassageReadiness(id,{id:'unova:route-8'}).length,0);
+ assert.match(M.render(id,{selected:'station'},null,route),/data-anville-passage-status="stairs-up"/);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-passage-status="n-in"/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-passage-status="n-in"/);
 });
