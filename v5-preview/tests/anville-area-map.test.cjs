@@ -1437,3 +1437,19 @@ test('Southern interior stationary-camera movement keeps independent local origi
  assert.equal(M.anvilleSouthernInteriorMovement(id,route,'interior-n'),null);
  assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-southern-interior-movement/);
 });
+
+test('Southern local floor joins compensate horizontal camera shifts without inferring reverse or detour edges',()=>{
+ for(const [room,steps,count] of [['interior-sw',[35,33,35],5],['interior-se',[34,34,35],6]]){
+  const q=M.anvilleSouthernInteriorJoin(id,route,room);
+  assert.equal(q.localJoinCandidate,true);assert.equal(q.globalJoinVerified,false);assert.equal(q.routable,false);
+  assert.equal(q.positions.length,7);assert.equal(q.edges.length,count);assert.deepEqual(q.stepWidths,steps);
+  assert.deepEqual(q.translation,{col:3,row:-1});
+  assert.ok(q.samples.every(s=>s.matShifts.every(x=>Math.abs(x-s.nearFootShift)<=2)));
+  const known=new Set(q.positions.map(p=>p.col+','+p.row));
+  assert.ok(q.edges.every(e=>known.has(e.from.col+','+e.from.row)&&known.has(e.to.col+','+e.to.row)&&Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1));
+  assert.equal(q.edges.filter(e=>e.from.row===-1&&e.to.row===-1).length,3);
+  assert.match(M.render(id,{selected:room},null,route),/data-anville-southern-interior-join/);
+ }
+ assert.equal(M.anvilleSouthernInteriorJoin(id,route,'interior-n'),null);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true).points.length,62);
+});
