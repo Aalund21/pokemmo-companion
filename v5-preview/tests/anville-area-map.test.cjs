@@ -331,3 +331,22 @@ test('Counted stopped steps fit each local axis and close the return loop',()=>{
  assert.throws(()=>M.anvilleCalibrateStops('unova:route-8',input));
  assert.throws(()=>M.anvilleCalibrateStops(id,{...input,stops:stops.map(s=>({...s,time:0}))}));
 });
+
+test('Anville section overview connects only independently recorded transitions',()=>{
+ const g=M.anvilleSectionGraph(id,route);
+ assert.equal(g.nodes.length,7);assert.equal(g.edges.length,12);
+ assert.ok(g.edges.every(e=>g.nodes.some(n=>n.id===e.from)&&g.nodes.some(n=>n.id===e.to)&&!e.tileVerified));
+ assert.equal(g.routable,false);assert.equal(g.tileVerified,false);
+ const p=M.anvilleSectionSequence(id,route,'gear','se');
+ assert.deepEqual(p.sections.map(n=>n.id),['gear','station','bridge','town','se']);
+ assert.equal(p.transitions.length,4);assert.equal(p.previewOnly,true);
+ assert.deepEqual(M.anvilleSectionSequence(id,route,'se','gear').sections.map(n=>n.id),['se','town','bridge','station','gear']);
+ assert.equal(M.anvilleSectionSequence(id,route,'gear','den').sections.length,0);
+ assert.equal(M.anvilleSectionGraph(id,{id:'unova:route-8'}),null);
+ const h=M.render(id,{selected:'interior-se'},null,route);
+ assert.match(h,/data-anville-section-graph/);
+ assert.equal((h.match(/data-anville-section-node=/g)||[]).length,7);
+ assert.equal((h.match(/data-anville-section-link=/g)||[]).length,6);
+ assert.match(h,/Recorded approach sequence/);
+ assert.match(h,/Not live directions/);
+});
