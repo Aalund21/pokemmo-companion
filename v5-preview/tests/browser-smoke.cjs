@@ -111,7 +111,9 @@ async function atlasWorkflow(page){
  // Creating another profile must not expose this profile's imported map or checklist.
  page.once('dialog',d=>d.accept('Synthetic second trainer'));await page.locator('#newProfile').click();
  await page.evaluate(()=>go('Adventure','Map atlas'));
- await page.waitForFunction(()=>document.querySelector('#content').textContent.includes('None imported.'));
+ await page.waitForFunction(()=>document.querySelector('#content').textContent.includes('No map images are stored in this browser for this trainer.'));
+ assert.equal(await page.locator('#v5-map-image').count(),0);
+ assert.equal(await page.locator('#v5-atlas-restore').count(),1);
  assert.equal((await rows()).length,0);
  await page.evaluate(()=>go('Adventure','Route library'));await indexOpen(page,'unova:nacrene-city').click();
  const cleared=await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').evaluateAll(xs=>xs.map(x=>x.checked));
