@@ -44,7 +44,17 @@ async function workflow(page,origin){
  await area.fill('Icirrus');
  await area.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Unova · Icirrus City',exact:true}).click();
  await page.locator('[data-area-atlas="unova:icirrus-city"]').waitFor();
- assert.equal(await page.locator('.v5-area-results').count(),1);
+ assert.equal(await page.locator('.v5-area-results').count(),0);
+ assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');
+ const priorChecks=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ await page.locator('[data-library-focus="travel"]').first().click();
+ assert.equal(await page.locator('[data-library-focus="travel"]').first().getAttribute('aria-pressed'),'true');
+ assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:icirrus-city');
+ await page.locator('[data-library-focus="overview"]').first().click();
+ await page.locator('[data-area-atlas="unova:icirrus-city"]').click();
+ await page.locator('[data-atlas-area-return="unova:icirrus-city"]').click();
+ assert.equal(await page.locator('[data-library-focus="overview"]').first().getAttribute('aria-pressed'),'true');
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
  // Target-first breeding template is visible without imported inventory.
  await page.evaluate(()=>{V().drafts.breed={species:'Pikachu',nature:'Any',family:'normal',iv0:true,iv1:true,iv2:true,braceCost:10000,parentCost:0,stoneCost:7500,genderCost:0};go('Workshop','Breeding')});
  const guide=page.locator('.card').filter({has:page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true})}).first();
