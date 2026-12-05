@@ -32,6 +32,14 @@ async function run(page,origin){
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  assert.ok(reads-before<=2,'shared server cache should limit provider reads');
+ await page.evaluate(()=>{V().ui.foregroundAlertsV5={enabled:true,world:true,lead:10,categories:[],dismissed:{}};save();rerender()});
+ const inbox=page.locator('[data-foreground-alert-inbox]');await inbox.waitFor();
+ assert.match(await inbox.innerText(),/Alpha Ariados/);assert.match(await inbox.innerText(),/Lucario Swarm/);
+ await inbox.locator('.vrow').filter({hasText:'Alpha Ariados'}).getByRole('button',{name:'Dismiss',exact:true}).click();
+ assert.doesNotMatch(await inbox.innerText(),/Alpha Ariados/);assert.match(await inbox.innerText(),/Lucario Swarm/);
+ assert.equal(await alpha.locator('[data-countdown]').count(),1);
+ await page.evaluate(()=>{delete V().ui.foregroundAlertsV5;save();rerender()});
+ assert.equal(await inbox.count(),0);
  await page.evaluate(()=>{V().ui.calendarTimelineV5={mode:'day',day:V5CalendarTimeline.key(new Date(Date.now()+3600000)),hidden:[]};save();go('Dashboard','Calendar')});
  const cal=page.locator('.v5cal');await cal.getByRole('button',{name:/Alpha Ariados/}).waitFor();await cal.getByRole('button',{name:/Lucario Swarm/}).waitFor();
  assert.equal(await cal.locator('.v5cal-point').filter({hasText:'Alpha Ariados'}).count(),1);

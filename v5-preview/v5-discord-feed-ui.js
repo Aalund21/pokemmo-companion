@@ -6,7 +6,7 @@ let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=f
 const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
 const completed=()=>V().drafts.discordCompletedV5??={};
 const opt=()=>V().ui.discordFeedEnabledV5!==false;
-const relevant=()=>['Overview','Sightings','Calendar'].includes(sub);
+const relevant=()=>['Overview','Sightings','Calendar'].includes(sub)||V().ui.foregroundAlertsV5?.enabled===true&&V().ui.foregroundAlertsV5?.world!==false;
 const source='https://alpha.pokemmotools.org/';
 const diagnosticLabels={'server-disabled':'Server feed not enabled — Railway configuration required','configuration-invalid':'Server feed configuration invalid','bot-credential-rejected':'Discord bot credential rejected','channel-permission-denied':'Bot cannot read channel — check permissions','channel-not-found':'Discord channel not found','rate-limited':'Discord rate limited — waiting for next refresh','provider-unavailable':'Discord read failed','no-matching-reports':'Messages received but none matched the approved webhook and format','channel-empty':'Channel is empty','not-configured':'Channel/webhook pair not configured','not-fetched':'Not fetched','unsupported':'Unsupported · awaiting validated payload','phenomena-format-pending':'Trusted notifications received · format validation pending'};
 function diagnosticStatus(snap,kind,err,now,enabled){
@@ -85,6 +85,7 @@ function reportGroup(rows,kind,title){
 }
 // Read-only calendar projection. Do not expose stale, completed or disabled feed entries.
 globalThis.rootCalendarReports=()=>{queueRefresh();lastPaint=paintSignature();if(!opt()||!snapshot?.enabled)return [];return snapshot.reports.filter(r=>fresh(r.kind)&&(['alpha','swarm'].includes(r.kind)?!reportState(r,completed(),true,Date.now()).history:r.kind==='rotation'&&(!Number.isFinite(r.expiresAt)||r.expiresAt>Date.now()))).filter((r,i,all)=>r.kind!=='rotation'||all.findIndex(x=>x.kind==='rotation')===i)};
+globalThis.rootForegroundWorldReports=()=>{queueRefresh();if(!opt()||!snapshot?.enabled)return [];return snapshot.reports.filter(r=>['alpha','swarm'].includes(r.kind)&&fresh(r.kind)&&!reportState(r,completed(),true,Date.now()).history&&Number.isFinite(r.expiresAt)&&r.expiresAt>Date.now())};
 globalThis.rootCalendarFeedStatus=()=>{const rows=kinds.map(([kind,title])=>'<div class="vrow"><div><b>'+esc(title)+'</b><small>'+esc(status(kind))+'</small></div></div>').join('');const ready=kinds.filter(([kind])=>fresh(kind)).length;return '<details class="v5cal-feed"><summary>World reports · '+(snapshot?.enabled===false?'not connected':error?'unavailable':!opt()?'paused':ready?ready+' feeds recently checked':'waiting for check')+'</summary><p><small>Only current, supported community reports with known timestamps are plotted. An empty calendar is not proof that no encounters exist.</small></p>'+rows+'<div class="flex"><button type="button" data-discord-refresh>Refresh now</button><button type="button" data-discord-toggle>'+(opt()?'Pause':'Enable')+' automatic refresh</button></div></details>'};
 function panel(){
  queueRefresh();lastPaint=paintSignature();

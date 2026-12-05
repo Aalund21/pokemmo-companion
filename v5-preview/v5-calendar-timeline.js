@@ -90,6 +90,7 @@ function data(now){
  const schedules=schedules41(now).map(s=>({...s,taskCategory:taskCategories.get(s.id)})).filter(s=>{if(!String(s.id).startsWith('act:'))return true;const suffix=':'+s.at,id=String(s.id);const a=id.endsWith(suffix)?acts.get(id.slice(4,-suffix.length)):null;return !!a&&(!!records[a.id]?.last||!!records[a.id]?.override||['fixed','monthly'].includes(a.mode)&&a.id!=='raid'&&a.id!=='eventraid'&&a.id!=='legend')});
  return C.project(schedules,V().drafts.eventHubV5?.reports||[],typeof rootCalendarReports==='function'?rootCalendarReports():[],now);
 }
+globalThis.v5CalendarAlertRecords=now=>data(now).events.filter(e=>String(e.id).startsWith('schedule:'));
 function button(action,value,label,active=false){return '<button type="button" data-cal-action="'+action+'" data-cal-value="'+attr(value)+'"'+(active?' class="active" aria-pressed="true"':'')+'>'+esc(label)+'</button>'}
 function timer(e){if(e.target<=Date.now())return esc(C.elapsedLabel(e));const prefix=e.label==='Check eligibility'?'CD ':e.label==='Starts'?'Starts in ':e.label==='Due'?'Due in ':e.label.includes('expiry')?'Ends in ':e.label==='Reported rotation'?'Rotates in ':e.label==='Recheck rotation'?'Recheck in ':'Reset in ';return '<span data-cal-target="'+e.target+'" data-cal-elapsed="'+attr(C.elapsedLabel(e))+'">'+esc(prefix)+clockMarkup(e.target)+'</span>'}
 function block(e){const left=e.lane*100/e.columns,width=100/e.columns,anchor=Math.max(0,Math.min(e.height-3,e.anchor-e.top));const range=e.end?'<small>'+esc(time(e.start)+' – '+time(e.end))+'</small>':'';
