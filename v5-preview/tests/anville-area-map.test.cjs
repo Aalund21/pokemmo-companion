@@ -916,8 +916,8 @@ test('Route library destination click wiring persists only the selected area and
  const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
  assert.ok(start>=0&&end>start);
  const listeners=[],u={id,focusMode:'map',builtInMapByAreaV5:{[id]:{selected:'station'},'unova:route-8':{selected:'other'}}};
- let saves=0,renders=0;
- new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn)},()=>u,M,null,[route,{id:'unova:route-8'}],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
+ let saves=0,renders=0;const focusCalls=[],heading={focus:options=>focusCalls.push({options,tabIndex:heading.tabIndex})},selectors=[];
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn),querySelector:selector=>{selectors.push(selector);return heading}},()=>u,M,null,[route,{id:'unova:route-8'}],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
  const click=(action,choice)=>listeners[0]({target:{closest:()=>({dataset:{anvilleDestinationAction:action,anvilleDestinationId:choice},hasAttribute:x=>x==='data-anville-destination-action'})}});
  click('choose','rare-candy');click('next');click('next');click('next');
  click('next');click('choose','invalid');
@@ -929,6 +929,8 @@ test('Route library destination click wiring persists only the selected area and
  assert.deepEqual(u.builtInMapByAreaV5['unova:route-8'],{selected:'other'});
  click('clear');assert.deepEqual(u.builtInMapByAreaV5[id],{selected:'interior-se',destination:null});
  assert.equal(saves,5);assert.equal(renders,5);
+ assert.deepEqual(selectors,[...Array(4).fill('[data-anville-active-destination] h4'),'[data-anville-destinations] h4']);
+ assert.equal(focusCalls.length,5);assert.ok(focusCalls.every(x=>x.tabIndex===-1&&x.options.preventScroll===true));
 });
 
 test('Reviewed crossing records distinguish success, blocked attempts and uncertainty without certifying alignment',()=>{
