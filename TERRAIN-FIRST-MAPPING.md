@@ -28,3 +28,18 @@ Verification: 12 terrain compiler callbacks (65 assertions) and 94 existing Anvi
 ChatGPT continuation of the isolated terrain branch, base f6609f208f655028e539ed8f9ad55575ee8c7969. Flood fill selects cardinal-connected cells of identical candidate/unknown status and terrain, excluding reviewed and conflicting cells. Preview highlights exact row spans and displays selected count before applying. Persisted region strokes validate bounds, ordering and overlaps; legacy rectangle strokes remain supported. One undo removes an entire region. Drafts do not certify collision or enter strict reviewed routing. Existing Anville data unchanged; no new footage or published assets.
 
 Implementation da52a9c5b0cc67eb0394ba93b92d7177d72eb2c2; regression tests 39b100b2cde20458301690e3a7a888597be3878d. All 14 terrain compiler test callbacks / 85 assertions passed using actual compiler, tile path and built-in map modules in a lightweight JS harness. Native Node and real browser integration remain unrun. Next: freeform polygon selection, representative-view alignment, scoped review/export, portals and entity goals. No merge/deployment.
+
+
+## Reference-first acquisition (user direction, 2026-12-05)
+Supersedes footage-first acquisition priority. For every exact area/floor inventory existing atlas reference links and seek full-area baseline maps before requesting footage. Prefer PokeMMO-specific references, then matching mainline version (Kanto FRLG, Johto HGSS, Hoenn Emerald, Sinnoh Platinum, Unova BW). Mainline geometry is candidate only. Record exact version, floor, source URL and rights. Do not copy, host, hotlink or redistribute unapproved assets; use references for research and original authored collision facts where permitted.
+
+Source leads verified via public pages:
+- Bulbagarden Archives https://archives.bulbagarden.net/wiki/Category:Game_maps ; Gen V collection https://archives.bulbagarden.net/wiki/Category:Black,_White,_Black_2,_and_White_2_maps (820 files listed, including versions/seasons/floors, not 820 distinct areas).
+- Exact Anville baseline https://archives.bulbagarden.net/wiki/File:Anville_Town_Spring_BW.png (848x754, original BW, labeled fair-use game screenshot, reference only). Compare existing recordings to anchor paths, structures and portals; record MMO additions separately. Do not substitute B2W2. No alignment or collision review claimed yet.
+- MewMaps https://www.mewmaps.org/ lists all five relevant mainline versions; check suitability and rights per asset.
+- Serebii https://www.serebii.net/pokearth/ ; Unova may have partial screenshots instead of full maps.
+- Dittobase https://www.dittobase.com/pokemon-maps lists FRLG, Emerald, Platinum and HGSS; BW not listed in inspected index.
+- PokeMMO Wiki https://pokemmo.shoutwiki.com/wiki/PokeMMO_Wiki:Main_page and PokeMMO Index https://pokemmo.info/ for MMO-specific facts, not certified collision.
+- Crimson Core https://tomato-lettuce-37en.squarespace.com/interactive-map and SynergyMMO https://forums.pokemmo.com/index.php?/topic/196135-websiteresource-synergymmocom-filter-pokemon-by-rarity-location-encounter-types-and-more/ remain leads; tile coverage and rights unverified.
+
+Workflow: locate source by area and plane, align several distributed landmarks, author broad terrain shapes with compiler, compare existing footage/topology, queue only genuine discrepancies and MMO-specific changes, review scoped geometry before enabling navigation. Track missing reference, partial reference, aligned candidate, conflict review and reviewed geometry independently. Fall back to footage reconstruction only if no useful baseline. Next implementation: source-linked area intake and alignment starting with Anville. No assets copied, no geometry changed, no deployment.
