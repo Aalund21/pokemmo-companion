@@ -6,7 +6,7 @@ let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=f
 const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
 const completed=()=>V().drafts.discordCompletedV5??={};
 const opt=()=>V().ui.discordFeedEnabledV5!==false;
-const relevant=()=>['Overview','Sightings'].includes(sub);
+const relevant=()=>['Overview','Sightings','Calendar'].includes(sub);
 const source='https://alpha.pokemmotools.org/';
 const diagnosticLabels={'server-disabled':'Server feed not enabled — Railway configuration required','configuration-invalid':'Server feed configuration invalid','bot-credential-rejected':'Discord bot credential rejected','channel-permission-denied':'Bot cannot read channel — check permissions','channel-not-found':'Discord channel not found','rate-limited':'Discord rate limited — waiting for next refresh','provider-unavailable':'Discord read failed','no-matching-reports':'Messages received but none matched the approved webhook and format','channel-empty':'Channel is empty','not-configured':'Channel/webhook pair not configured','not-fetched':'Not fetched','unsupported':'Unsupported · awaiting validated payload','phenomena-format-pending':'Trusted notifications received · format validation pending'};
 function status(kind){const s=snapshot?.status?.[kind];if(kind==='pheno'&&s?.configured&&s?.code==='phenomena-format-pending')return diagnosticLabels['phenomena-format-pending']+' · '+s.trusted+' matching webhook messages';if(s?.supported===false&&!s?.configured&&s?.code==='unsupported')return diagnosticLabels.unsupported;if(s?.code==='no-matching-reports'&&Number.isInteger(s.trusted))return s.trusted===0?'Messages received; none from the configured webhook ('+s.received+' received)':s.trusted+' trusted messages · '+s.embeds+' with embeds · format not recognized';if(s?.code&&diagnosticLabels[s.code])return diagnosticLabels[s.code]+(Number.isInteger(s.received)?' · '+s.accepted+' / '+s.received+' accepted':'');if(error||s?.stale||s?.last&&Date.now()-s.last>240000)return 'Stale · check source';return s?.last?'Fetched '+timeText(s.last):opt()?'Waiting for feed check':'Automatic refresh paused'}
@@ -70,6 +70,8 @@ function reportGroup(rows,kind,title){
  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
  return header+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
 }
+// Read-only calendar projection. Do not expose stale, completed or disabled feed entries.
+globalThis.rootCalendarReports=()=>{queueRefresh();lastPaint=paintSignature();if(!opt()||!snapshot?.enabled)return [];return snapshot.reports.filter(r=>fresh(r.kind)&&(['alpha','swarm'].includes(r.kind)?!reportState(r,completed(),true,Date.now()).history:r.kind==='rotation'&&(!Number.isFinite(r.expiresAt)||r.expiresAt>Date.now()))).filter((r,i,all)=>r.kind!=='rotation'||all.findIndex(x=>x.kind==='rotation')===i)};
 function panel(){
  queueRefresh();lastPaint=paintSignature();
  const rows=snapshot?.reports||[];
