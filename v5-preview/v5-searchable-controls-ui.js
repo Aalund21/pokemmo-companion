@@ -48,7 +48,7 @@ function enhance(){
   const loc=f.elements.namedItem('location'),sp=f.elements.namedItem('species');
   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
  }
- for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{if(r.id)window.v5OpenAreaReference?.(r.id)},el)}
+ for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{if(r.id)window.v5OpenAreaWorkspace?.(r.id)},el)}
  for(const f of root.querySelectorAll('form[data-pathgraph="add"]')){
   for(const name of ['from','to']){const el=f.elements.namedItem(name);if(el)enhanceText(el,'area',name+'Region')}
  }
