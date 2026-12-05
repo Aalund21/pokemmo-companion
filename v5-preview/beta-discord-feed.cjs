@@ -75,22 +75,24 @@ function parse(message,pair,now=Date.now()){
  const moves=(movesField?.value||movesSection?.[1]||'').split(/\n/).map(s=>clean(s.replace(/^\s*[-*•]\s+/,'').replace(/\*\*/g,''),100)).filter(Boolean).slice(0,8);
  return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
 }
-function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
+function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=()=>{}}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
+ // Report changes in result code only, not message text, IDs, URLs or credentials.
+ function setStatus(kind,next){const previous=status[kind];status[kind]=next;if(previous?.code!==next.code)try{onStatus({kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null})}catch{/* Diagnostics must not interrupt the reader. */}}
  async function refresh(){
   lastAttempt=now();
   for(const pair of cfg.pairs){
    try{
     const response=await fetcher('https://discord.com/api/v10/channels/'+pair.channel+'/messages?limit=20',{headers:{Authorization:'Bot '+cfg.token},redirect:'error',signal:AbortSignal.timeout(8000)});
-    if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';status[pair.kind]={...status[pair.kind],error:true,code,attemptedAt:now()};if(response.status===429)break;continue}
+    if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';setStatus(pair.kind,{error:true,code,attemptedAt:now(),last:status[pair.kind]?.last||0});if(response.status===429)break;continue}
     let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
     const trusted=messages.filter(m=>m?.channel_id===pair.channel&&m?.webhook_id===pair.webhook&&id(m.id));
     const phenoDiagnostics=pair.kind==='pheno'?{trusted:trusted.length,embeds:trusted.filter(m=>Array.isArray(m.embeds)&&m.embeds.length>0).length}:null;
     const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];status[pair.kind]={last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&phenoDiagnostics.trusted?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,...(phenoDiagnostics||{})};
-   }catch{status[pair.kind]={...status[pair.kind],error:true,code:'provider-unavailable',attemptedAt:now()}}
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&phenoDiagnostics.trusted?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,...(phenoDiagnostics||{})});
+   }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
  }
  return async()=>{if(pending)await pending;else if(now()-lastAttempt>=interval){pending=refresh().finally(()=>{pending=null});await pending}
