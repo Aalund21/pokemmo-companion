@@ -73,7 +73,7 @@ test('Anville renders source surface outlines, not movement arrows or guessed ro
 });
 
 const point=(col,row)=>({col,row});
-const movement=(recordId,start,steps,extra={})=>({id:recordId,areaId:id,floor:'Exterior',confirmed:true,source:'synthetic test only',origin:'station-anchor',start,steps,...extra});
+const movement=(recordId,start,steps,extra={})=>({id:recordId,areaId:id,floor:'Exterior',confirmed:true,source:'synthetic test only',origin:'station-anchor',plane:'station-apron',start,steps,...extra});
 test('Anville survey never infers reverse steps, adjacent connections or unknown endpoints',()=>{
  const records=[movement('a',point(0,0),'EEN'),movement('b',point(2,-1),'W')];
  const q=M.anvilleSurvey(id,records);
@@ -88,7 +88,7 @@ test('Anville survey never infers reverse steps, adjacent connections or unknown
 });
 test('Anville survey rejects incompatible origins, floors, unreviewed steps and duplicate IDs',()=>{
  const a=movement('a',point(0,0),'E');
- for(const b of [movement('b',point(1,0),'W',{origin:'different'}),movement('b',point(1,0),'W',{floor:'1F'}),movement('b',point(1,0),'W',{confirmed:false}),movement('b',point(200,0),'E'),movement('b',point(0,0),'X'),movement('b',point(1,0),'W',{areaId:'unova:route-8'}),a])
+ for(const b of [movement('b',point(1,0),'W',{origin:'different'}),movement('b',point(1,0),'W',{plane:'raised-platform'}),movement('b',point(1,0),'W',{plane:''}),movement('b',point(1,0),'W',{floor:'1F'}),movement('b',point(1,0),'W',{confirmed:false}),movement('b',point(200,0),'E'),movement('b',point(0,0),'X'),movement('b',point(1,0),'W',{areaId:'unova:route-8'}),a])
   assert.throws(()=>M.anvilleSurvey(id,[a,b]));
  assert.throws(()=>M.anvilleSurvey('unova:route-8',[a]));
 });
