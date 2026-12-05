@@ -350,3 +350,24 @@ test('Anville section overview connects only independently recorded transitions'
  assert.match(h,/Recorded approach sequence/);
  assert.match(h,/Not live directions/);
 });
+
+test('Shared calibration queue includes Anville footage without fabricating new timestamps',()=>{
+ const area={...route,name:'Anville Town',region:'Unova'};
+ const q=M.calibrationQueue([area],null);
+ assert.equal(q.length,17);
+ assert.equal(q.filter(x=>x.kind==='Local surface').length,5);
+ assert.equal(q.filter(x=>x.kind==='Passage').length,12);
+ assert.ok(q.every(x=>x.areaId===id&&x.clip==='Owner gameplay · Dec 5'&&!x.verified&&x.start<=x.end));
+ assert.equal(q[0].priority,1);
+ assert.ok(q.filter(x=>x.priority===1).some(x=>x.label.includes('Lower station')));
+ assert.ok(q.filter(x=>x.priority===1).some(x=>x.label.includes('Depot Agent')));
+ assert.equal(M.calibrationQueue([{id:'unova:unknown'}],null).length,0);
+});
+test('Interior selection does not falsely select or describe an exterior zone',()=>{
+ const h=M.render(id,{selected:'interior-se'},null,route);
+ assert.match(h,/Exterior overview for context/);
+ assert.doesNotMatch(h,/<h3>Rail yard<\/h3>/);
+ assert.match(h,/data-builtin-room="interior-se" aria-pressed="true"/);
+ assert.doesNotMatch(h,/data-builtin-room="rail-yard" aria-pressed="true"/);
+ assert.match(M.render(id,{selected:'station'},null,route),/data-anville-station-slabs/);
+});
