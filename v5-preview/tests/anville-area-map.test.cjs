@@ -1192,7 +1192,7 @@ test('Passage readiness distinguishes candidate door endpoints from uncalibrated
  const q=M.anvillePassageReadiness(id,route);
  assert.equal(q.length,12);assert.equal(q.filter(p=>p.level==='matched candidate endpoints').length,2);
  assert.equal(q.filter(p=>p.level==='recorded elevation passage').length,2);
- assert.equal(q.filter(p=>p.level==='recorded section passage').length,8);
+ assert.equal(q.filter(p=>p.level==='recorded section passage').length,4);assert.equal(q.filter(p=>p.level==='matched local doorway references').length,4);
  assert.ok(q.every(p=>p.previewOnly&&!p.routable&&p.missing.length));
  assert.ok(q.filter(p=>!['n-in','n-out'].includes(p.id)).every(p=>p.departure===null&&p.arrival===null));
  assert.deepEqual(q.find(p=>p.id==='n-in').arrival,{reference:'north-interior',col:0,row:2});
@@ -1378,4 +1378,21 @@ test('Expanded path graph has no unsupported coordinate jumps or cross-plane ins
   if(q.routable||q.segments.length!==q.crossings.length+1||q.segments[0].plane!==a.plane||q.segments[q.segments.length-1].plane!==b.plane||q.segments.reduce((n,s)=>n+s.steps.length-1,0)!==q.movementCount||q.segments.some(s=>s.steps.slice(1).some((p,i)=>Math.abs(p.col-s.steps[i].col)+Math.abs(p.row-s.steps[i].row)!==1))||M.anvillePreviewDirections(q).reduce((n,d)=>n+d.count,0)!==q.movementCount)throw Error('Invalid candidate route '+a.key+' -> '+b.key);
  }
  assert.equal(points.length,62);assert.equal(supported+unsupported,3844);assert.ok(crossings>0);
+});
+
+test('Reopened southern house footage independently matches local outside and mat references without global placement',()=>{
+ const q=M.anvilleSouthernDoorMatches(id,route);
+ assert.deepEqual(q.map(d=>[d.id,d.exteriorMatches.filter(m=>m.accepted).length,d.matMatches.filter(m=>m.accepted).length]),[['sw',5,6],['se',4,4]]);
+ assert.ok(q.every(d=>d.localMatched&&!d.globalExteriorMatched&&!d.routable&&d.exactTrigger===null));
+ assert.equal(q[0].exteriorMatches.filter(m=>!m.accepted).length,2);
+ assert.ok(q.flatMap(d=>d.matMatches).every(m=>m.accepted&&m.residual<.06));
+ assert.deepEqual(q[1].entry,{movie:1,outside:184,mat:187,window:[184,187]});
+ assert.deepEqual(q[1].exit,{movie:8,mat:11,outside:15,window:[11,15]});
+ const p=M.anvillePassageReadiness(id,route).filter(p=>p.level==='matched local doorway references');
+ assert.equal(p.length,4);assert.ok(p.every(p=>p.departure===null&&p.arrival===null&&p.localEndpoints&&!p.localEndpoints.globalExteriorMatched));
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true).points.length,62);
+ assert.equal(M.anvilleSouthernDoorMatches(id,{id:'unova:route-8'}).length,0);
+ assert.match(M.render(id,{selected:'interior-sw'},null,route),/data-anville-southern-door-matches/);
+ assert.match(M.render(id,{selected:'interior-se'},null,route),/4 accepted exterior comparisons · 4 accepted mat comparisons/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-door-matches/);
 });
