@@ -160,6 +160,63 @@ function anvilleSurveyPath(areaId,records,start,end){
  }
  return {status:'No observed directed path',steps:[],previewOnly:true};
 }
+// Each surveyed room or elevation has its own coordinate origin. Explicit
+// observed transitions are the only way to move between them. No exterior
+// pixel positions, assumed doorway pairing or story access is inferred.
+function anvilleSurveyNetwork(areaId,sections,transitions){
+ if(areaId!==anvilleId||!Array.isArray(sections)||sections.length>30||!Array.isArray(transitions)||transitions.length>200)throw Error('Invalid Anville survey network');
+ const validId=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=100;
+ const rooms=new Map(),vertices=new Map(),edges=[],recordIds=new Set();
+ const key=(section,col,row)=>JSON.stringify([section,col,row]);
+ for(const s of sections){
+  if(!s||!validId(s.id)||rooms.has(s.id)||s.areaId!==areaId||!validId(s.floor)||!validId(s.origin)||!validId(s.plane)||!Array.isArray(s.records)||!s.records.length)throw Error('Invalid or duplicate surveyed section');
+  // Use the same single-plane validator after checking each original floor
+  // and context. The normalization is internal, never stored as floor evidence.
+  for(const r of s.records){
+   if(!r||r.floor!==s.floor||r.origin!==s.origin||r.plane!==s.plane||recordIds.has(r.id))throw Error('Movement record context mismatch or duplicate');
+   recordIds.add(r.id);
+  }
+  if(recordIds.size>500)throw Error('Survey record limit');
+  const q=anvilleSurvey(areaId,s.records.map(r=>({...r,floor:'Exterior'})));
+  rooms.set(s.id,{id:s.id,floor:s.floor,origin:s.origin,plane:s.plane});
+  for(const p of q.vertices)vertices.set(key(s.id,p.col,p.row),{section:s.id,floor:s.floor,col:p.col,row:p.row});
+  for(const e of q.edges){
+   const [fc,fr]=e.from.split(',').map(Number),[tc,tr]=e.to.split(',').map(Number);
+   edges.push({from:key(s.id,fc,fr),to:key(s.id,tc,tr),kind:'walk',direction:e.dir,records:e.records.slice()});
+  }
+ }
+ const endpoint=p=>{
+  const room=rooms.get(p?.section);
+  if(!room||room.floor!==p.floor||room.origin!==p.origin||room.plane!==p.plane||!Number.isInteger(p.col)||!Number.isInteger(p.row))return null;
+  const k=key(p.section,p.col,p.row);return vertices.has(k)?k:null;
+ };
+ const ids=new Set(),pairs=new Map();
+ for(const t of transitions){
+  if(!t||t.areaId!==areaId||!validId(t.id)||ids.has(t.id)||recordIds.has(t.id)||t.confirmed!==true||!validId(t.source)||!['door','stairs','elevation','other'].includes(t.kind)||!['observed-only','conditional','unknown'].includes(t.access))throw Error('Invalid reviewed transition');
+  const from=endpoint(t.from),to=endpoint(t.to);
+  if(!from||!to||t.from.section===t.to.section)throw Error('Transition endpoints must be observed in different exact sections');
+  ids.add(t.id);
+  const k=JSON.stringify([from,to]);
+  const existing=pairs.get(k);
+  if(existing&&(existing.kind!==t.kind||existing.access!==t.access))throw Error('Conflicting transition observations require review');
+  if(existing)existing.records.push(t.id);
+  else {const edge={from,to,kind:t.kind,access:t.access,records:[t.id]};pairs.set(k,edge);edges.push(edge)}
+ }
+ return {areaId,sections:[...rooms.values()],vertices:[...vertices.values()],edges,complete:false,routable:false};
+}
+function anvilleNetworkPath(areaId,sections,transitions,start,end){
+ const q=anvilleSurveyNetwork(areaId,sections,transitions),key=p=>JSON.stringify([p?.section,p?.col,p?.row]),s=key(start),t=key(end);
+ const by=new Map(q.vertices.map(p=>[key(p),p])),roomBy=new Map(q.sections.map(p=>[p.id,p]));
+ const exact=p=>{const r=roomBy.get(p?.section);return r&&p.floor===r.floor&&p.origin===r.origin&&p.plane===r.plane&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&by.has(key(p))};
+ if(!exact(start)||!exact(end))return {status:'Unobserved endpoint',steps:[],crossings:[],previewOnly:true};
+ const adj=new Map(),prev=new Map([[s,null]]),queue=[s];
+ for(const e of q.edges){if(e.kind!=='walk'&&e.access!=='observed-only')continue;if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(e)}
+ for(let i=0;i<queue.length;i++){
+  const v=queue[i];if(v===t){const steps=[],crossings=[];for(let k=v;k!==null;){steps.push(by.get(k));const e=prev.get(k);if(e&&e.kind!=='walk')crossings.push({kind:e.kind,from:by.get(e.from),to:by.get(e.to),records:e.records.slice()});k=e?e.from:null}return {status:'Observed multi-section preview',steps:steps.reverse(),crossings:crossings.reverse(),previewOnly:true}}
+  for(const e of adj.get(v)||[])if(!prev.has(e.to)){prev.set(e.to,e);queue.push(e.to)}
+ }
+ return {status:'No observed directed path',steps:[],crossings:[],previewOnly:true};
+}
 function anvilleViews(areaId,route){return areaId===anvilleId&&route?.id===anvilleId?anvilleZones:[]}
 function anvilleLayout(areaId,route){
  if(!anvilleViews(areaId,route).length)return null;
@@ -357,5 +414,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleSurvey,anvilleSurveyPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
