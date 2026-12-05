@@ -20,6 +20,12 @@ async function workflow(page,origin){
  const registered=await page.evaluate(()=>[...new Set(moduleTabs.Adventure)].sort());
  assert.deepEqual((await nav.locator('button[data-vact="go"]').evaluateAll(bs=>bs.map(b=>b.dataset.value.split('|')[1]))).sort(),registered);
  await more.locator('summary').click();
+ const toolSearch=more.locator('[data-vsub-search]');
+ await toolSearch.fill('not a real tool');
+ assert.equal(await more.locator('.vsub-extra button:visible').count(),0);
+ assert.equal(await more.locator('[data-vsub-search-status]').textContent(),'No matching tools');
+ await toolSearch.fill('map conn');
+ assert.equal(await more.locator('.vsub-extra button:visible').count(),1);
  await more.getByRole('button',{name:'Map connections',exact:true}).click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');
  assert.equal(await primary.getByRole('button',{name:'Map connections',exact:true}).getAttribute('aria-current'),'page');
