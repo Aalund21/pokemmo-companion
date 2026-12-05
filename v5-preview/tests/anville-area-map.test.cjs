@@ -204,3 +204,15 @@ test('All three separately observed house views are selectable without claiming 
  assert.equal(M.anvilleLayout(id,route).interiors.length,3);
  assert.equal(M.anvilleLayout(id,route).routable,false);
 });
+
+test('Recorded directional connections retain separate timestamps and no invented endpoints',()=>{
+ const rows=M.anvilleObservedTransitions(id,route);
+ assert.equal(rows.length,12);
+ assert.equal(rows.filter(x=>x.kind==='door').length,6);
+ assert.equal(rows.filter(x=>x.kind==='train').length,2);
+ assert.equal(rows.filter(x=>x.kind==='stairs').length,2);
+ assert.ok(rows.every(x=>x.fromTile===null&&x.toTile===null&&!x.tileVerified&&!x.routable));
+ assert.ok(rows.every(x=>rows.some(y=>y.from===x.to&&y.to===x.from&&y.id!==x.id)));
+ assert.equal(M.anvilleObservedTransitions(id,{id:'unova:route-8'}).length,0);
+ assert.match(M.render(id,{},null,route),/Observed section transitions \(12\)/);
+});
