@@ -1056,8 +1056,22 @@ test('Reopened northern survey matches final crossing and previews only explicit
  assert.equal(p.steps.length,9);assert.equal(p.evidence.length,8);assert.equal(p.anchor.movement,false);assert.equal(p.routable,false);
  assert.deepEqual(p.steps[0],{col:0,row:0});assert.deepEqual(p.steps[8],{col:3,row:-5});
  assert.ok(p.steps.slice(1).every((v,i)=>Math.abs(v.col-p.steps[i].col)+Math.abs(v.row-p.steps[i].row)===1));
- assert.equal(M.anvilleAnchoredCandidatePath(id,route,a.newer,{reference:'exterior-60s',col:0,row:0}).steps.length,0);
+ assert.ok(M.anvilleAnchoredCandidatePath(id,route,a.newer,{reference:'exterior-60s',col:0,row:0}).steps.length>0);
  assert.equal(M.anvilleAnchoredCandidatePath(id,route,a.newer,{reference:a.old.reference,col:9,row:9}).steps.length,0);
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-anchored-preview/);
  assert.equal(M.anvilleNorthernAnchorMatch(id,{id:'unova:route-8'}),null);
+});
+
+test('Southern survey has three distinct matched standing positions and supports explicit multi-anchor preview',()=>{
+ const a=M.anvilleSouthernAnchorMatch(id,route);
+ assert.equal(a.matched,true);assert.equal(a.distinctAnchors,3);assert.equal(a.matches.length,12);
+ assert.ok(a.maxResidual<.05&&a.minHeldRatio>.85);
+ assert.deepEqual(a.translation,{col:0,row:1});
+ assert.ok(a.anchors.every(a=>a.matched&&a.newer.row===a.old.row+1));
+ const p=M.anvilleAnchoredCandidatePath(id,route,{reference:'exterior-60s',col:0,row:-1},{reference:'exterior-140s',col:0,row:0});
+ assert.equal(p.steps.length,9);assert.equal(p.evidence.length,8);assert.equal(p.anchors.length,2);assert.ok(p.anchors.every(a=>a.movement===false));
+ assert.ok(p.steps.slice(1).every((v,i)=>Math.abs(v.col-p.steps[i].col)+Math.abs(v.row-p.steps[i].row)===1));
+ assert.equal(p.routable,false);assert.equal(p.previewOnly,true);
+ assert.equal(M.anvilleSouthernAnchorMatch(id,{id:'unova:route-8'}),null);
+ assert.equal(M.anvilleAnchoredCandidatePath(id,route,{reference:'exterior-60s',col:9,row:9},{reference:'exterior-140s',col:0,row:0}).steps.length,0);
 });
