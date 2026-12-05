@@ -1080,7 +1080,7 @@ test('Aligned exterior coverage separates terrain appearance, occupancy, and dir
  const q=M.anvilleExteriorCoverage(id,route);
  assert.equal(q.observedStandingCount,38);assert.equal(q.observedDirectedCount,50);
  assert.equal(q.confirmedBlockedCount,0);assert.equal(q.complete,false);assert.equal(q.routable,false);
- assert.equal(q.cells.length,552);assert.equal(q.features.length,9);
+ assert.equal(q.cells.length,621);assert.equal(q.features.length,9);
  assert.equal(q.cells.filter(c=>c.standingObserved).length,38);
  assert.ok(q.cells.every(c=>c.collision==='unknown'&&!c.routable));
  assert.ok(q.cells.filter(c=>!c.standingObserved).every(c=>!c.directions.length&&!c.references.length));
@@ -1151,4 +1151,23 @@ test('Repeated northern interior corner walking retains original fit outlier and
  assert.ok(path.evidence[0][0].confidence.includes('camera shifted'));
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:0,row:2},{col:0,row:0}).steps.length,0);
  assert.equal(M.anvilleNorthCornerReview(id,'interior-se'),null);
+});
+
+test('Southern facade review places two approximate front landmarks without creating walkable tiles or doorway edges',()=>{
+ const q=M.anvilleSouthernFacadeReview(id,route);
+ assert.equal(q.time,92);assert.equal(q.facades.length,2);
+ assert.equal(q.extrapolated,true);assert.equal(q.collision,'unknown');
+ assert.ok(q.groundFits.every(f=>f.held/f.total>.55));
+ assert.ok(q.facades.every(f=>f.maxFitDifference<.18&&f.triggerTile===null&&f.landingTile===null&&!f.routable&&!f.standingObserved));
+ assert.deepEqual(q.facades.map(f=>f.id),['interior-sw','interior-se']);
+ assert.ok(q.facades[0].points.every(p=>p.col<0));
+ assert.ok(q.facades[1].points.every(p=>p.col>0));
+ const c=M.anvilleExteriorCoverage(id,route);
+ assert.equal(c.facades.length,2);assert.equal(c.bounds.maxRow,11);
+ assert.equal(c.observedStandingCount,38);assert.equal(c.observedDirectedCount,50);
+ assert.equal(M.anvilleSouthernFacadeReview(id,{id:'unova:route-8'}),null);
+ const html=M.render(id,{selected:'town'},null,route);
+ assert.match(html,/data-anville-southern-facade="interior-sw"/);assert.match(html,/data-anville-southern-facade="interior-se"/);
+ assert.match(html,/approximate southern house fronts from 92s, not entrance tiles/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-facade=/);
 });
