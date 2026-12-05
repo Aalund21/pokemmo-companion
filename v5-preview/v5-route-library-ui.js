@@ -627,7 +627,7 @@ function trainerFloorForm(r,q){
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)return;e.preventDefault();const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;const f=formData(e.target),v=A.areaTrainerFilter(r,checks(),f);(u.trainerFilters??={})[r.id]={floor:f.floor,status:f.status};if(!v.rows.some(t=>t.id===u.prepTrainer))Object.assign(u,{prepTrainer:null,prepStage:'initial',prepStarter:''});save();rerender()});
 
-function areaMapEntry(r){return card('Interactive area map','<p>Open the local atlas for '+esc(r.region+' · '+r.name)+'. A reviewed local map is needed for interactive tiles and routing; source references are not verified walking maps.</p><div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open area map</button>'+L(r.source.url,'Original area reference')+'</div>')}
+function areaMapEntry(r){return card('Interactive area map','<p><b>Built-in tile image not included in this beta.</b> Open the atlas to inspect any reviewed local map for this area. The connection diagram uses bundled reference data and needs no import.</p><div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open area map</button>'+L(r.source.url,'Original area reference')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-area-atlas]');if(!b)return;const r=rs.find(x=>x.id===b.dataset.areaAtlas);if(!r)return;const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:r.id,returnMode:prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')});
 function npcPrerequisitePanel(r,i){
  const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks()),groups=[...new Set(rows.map(x=>x.group).filter(Boolean))];
@@ -890,10 +890,12 @@ function workspaceConnections(r){
  return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc((arriving?'Departure direction from that area: ':'Exit direction: ')+e.direction+' · '+req)+'</small></div>'+(neighbor?'<button type="button" data-workspace-neighbor="'+esc(neighbor.id)+'">Open</button>':'<small>'+esc(e.status)+'</small>')+'</div>';};
  return card('Area connection diagram','<p><small>Source-listed connections, not a geographic or tile map. Directions are recorded exit labels, not verified walking directions. Access may be locked.</small></p><div class="v5-area-schematic" data-workspace-connections="'+esc(r.id)+'"><div class="v5-schematic-node"><b>'+esc(r.region+' · '+r.name)+'</b><small>Selected reference area</small></div><div class="v5-schematic-arrow" aria-hidden="true">↓</div><h3>Recorded departures ('+out.length+')</h3><div class="v5-schematic-neighbors">'+(out.map(e=>row(e,false)).join('')||'<p>No outgoing connections listed.</p>')+'</div></div><details><summary>Recorded arrivals ('+incoming.length+')</summary><div class="v5-schematic-neighbors">'+(incoming.map(e=>row(e,true)).join('')||'<p>No incoming connections listed.</p>')+'</div></details><small>Reverse connections are not assumed. Missing records do not prove a passage is absent.</small>');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-neighbor]');if(!b||sub!=='Route library'||prefs().focusMode!=='overview')return;
- const g=workspaceGraph??=A.connections(rs),id=prefs().id,target=b.dataset.workspaceNeighbor;
- if(g.byId.has(target)&&g.edges.some(x=>(x.from===id&&x.to===target)||(x.to===id&&x.from===target)))openArea(target,{focusMode:'overview',focusItemKey:null});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-neighbor]');if(!b||!['Route library','Map atlas'].includes(sub))return;
+ const g=workspaceGraph??=A.connections(rs),id=sub==='Map atlas'?V().ui.atlasV5?.areaDestination?.id:prefs().id,target=b.dataset.workspaceNeighbor;
+ if(g.byId.has(target)&&g.edges.some(x=>(x.from===id&&x.to===target)||(x.to===id&&x.from===target))){if(sub==='Map atlas')window.v5OpenAreaWorkspace(target);else if(prefs().focusMode==='overview')openArea(target,{focusMode:'overview',focusItemKey:null})}
 });
+// Read-only schematic for an exact requested area, including the atlas empty state.
+window.v5AreaConnectionDiagram=function(id){const r=rs.find(x=>x.id===id);return r?workspaceConnections(r):''};
 function areaOverview(r){
  const q=A.areaNPCs(r,checks()),items=r.items.filter(i=>checks()[key(r,'items',i)]===true).length;
  const button=(mode,label,summary)=>'<button type="button" data-library-focus="'+mode+'" style="text-align:left;min-height:72px;white-space:normal"><b>'+esc(label)+'</b><small style="display:block">'+esc(summary)+'</small></button>';
