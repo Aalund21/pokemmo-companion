@@ -30,11 +30,21 @@
   });
  }
  const rowKey=r=>JSON.stringify([r.source,r.kind,r.reportedAt,norm(r.species),r.region,norm(r.area),norm(r.subzone)]);
+ // Keep the largest number of extra identical rows observed in one input batch.
+ // Replays and overlapping snapshots cannot accumulate copies.
+ const copies=r=>Number.isSafeInteger(r.duplicateCopies)&&r.duplicateCopies>0&&r.duplicateCopies<LIMIT?r.duplicateCopies:0;
  function merge(existing,incoming){
-  const map=new Map();for(const r of existing)map.set(rowKey(r),r);
-  let added=0;for(const r of incoming){const k=rowKey(r);if(!map.has(k)){map.set(k,r);added++}}
+  const map=new Map(),batch=new Map();for(const r of existing)map.set(rowKey(r),r);
+  for(const r of incoming){const k=rowKey(r),g=batch.get(k);if(g)g.n++;else batch.set(k,{r,n:1})}
+  let added=0,duplicateCopiesAdded=0;
+  for(const [k,{r,n}] of batch){
+   const prior=map.get(k),old=prior?copies(prior):0,extra=Math.max(old,n-1);
+   if(!prior)added++;
+   if(!prior||extra>old)map.set(k,{...(prior||r),duplicateCopies:extra});
+   duplicateCopiesAdded+=extra-old;
+  }
   if(map.size>LIMIT)fail('Private archive capacity reached');
-  return {rows:[...map.values()].sort((a,b)=>a.reportedAt.localeCompare(b.reportedAt)||rowKey(a).localeCompare(rowKey(b))),added,duplicates:incoming.length-added};
+  return {rows:[...map.values()].sort((a,b)=>a.reportedAt.localeCompare(b.reportedAt)||rowKey(a).localeCompare(rowKey(b))),added,duplicates:incoming.length-added,duplicateCopiesAdded};
  }
  function summarize(rows,routes=[]){
   const a=new Map(),known=new Map(),counts={alpha:0,swarm:0};
@@ -46,10 +56,10 @@
    const k=JSON.stringify([r.kind,norm(r.species),r.region,norm(r.area),norm(r.subzone)]);
    const list=known.get(JSON.stringify([r.region,norm(r.subzone||r.area)]))||[];
    const g=a.get(k)||{kind:r.kind,species:r.species,region:r.region,listedArea:r.area,listedSubzone:r.subzone,source:r.source,
-     reportCount:0,earliest:null,latest:null,mapReferenceAreaId:list.length===1?list[0]:null,
+     reportCount:0,duplicateCopies:0,earliest:null,latest:null,mapReferenceAreaId:list.length===1?list[0]:null,
      areaMatch:list.length===1?'exact-reference-area':list.length?'ambiguous-area':'unmatched-area',
      current:false,verifiedSpawnTile:false,routingEligible:false};
-   g.reportCount++;counts[r.kind]++;
+   g.reportCount++;g.duplicateCopies+=copies(r);counts[r.kind]++;
    if(g.earliest===null||r.reportedAt<g.earliest)g.earliest=r.reportedAt;
    if(g.latest===null||r.reportedAt>g.latest)g.latest=r.reportedAt;
    a.set(k,g);
@@ -85,8 +95,8 @@
   if(approved!==true)fail('Explicit review is required before retaining history');
   const incoming=packet(value);
   return access(dbFactory,key,'readwrite',(old,s,p)=>{
-   const next=merge(old,incoming);if(next.added)s.put(next.rows,p);
-   return {total:next.rows.length,added:next.added,duplicates:next.duplicates};
+   const next=merge(old,incoming);if(next.added||next.duplicateCopiesAdded)s.put(next.rows,p);
+   return {total:next.rows.length,added:next.added,duplicates:next.duplicates,duplicateCopiesAdded:next.duplicateCopiesAdded};
   });
  }
  const statistics=(dbFactory,key,routes)=>access(dbFactory,key,'readonly',rows=>summarize(rows,routes));

@@ -15,24 +15,25 @@ async function run(p,origin){
  const initial=await p.evaluate(async()=>{
   const H=V5PrivateCalloutHistory,db=indexedDB,key='local_profile_alphaA',other='local_profile_alphaB';
   const testRows=Array.from({length:4651},(_,i)=>({reportedAt:new Date(Date.UTC(2025,0,1,0,i)).toISOString(),species:'Synthetic Mon',region:'Unova',area:'Route 8'}));
-  const pkt={format:H.FORMAT,kind:'alpha',source:H.SOURCES.alpha,basis:'provider-approved-export',rows:testRows};
+  const pkt={format:H.FORMAT,kind:'alpha',source:H.SOURCES.alpha,basis:'provider-approved-export',rows:[...testRows,testRows[0]]};
   const bad={...pkt,rows:[testRows[0],{...testRows[1],reporter:'must not persist'}]};
   const refused=await H.importPacket(db,key,bad,{approved:true}).then(()=>false,()=>true);
   const empty=await H.statistics(db,key);
   const [p1,p2]=await Promise.all([H.importPacket(db,key,pkt,{approved:true}),H.importPacket(db,key,pkt,{approved:true})]);
+  const raised=await H.importPacket(db,key,{...pkt,rows:[testRows[0],testRows[0],testRows[0]]},{approved:true});
   const alt={...pkt,kind:'swarm',source:H.SOURCES.swarm,rows:[{...testRows[0],subzone:'Unknown Cave'}]};
   await H.importPacket(db,key,alt,{approved:true});
-  return {refused,empty:empty.counts,parallel:[p1.added,p2.added].sort((x,y)=>x-y),other:(await H.statistics(db,other)).counts};
+  return {refused,empty:empty.counts,raised:[raised.added,raised.duplicateCopiesAdded],parallel:[p1.added,p2.added].sort((x,y)=>x-y),other:(await H.statistics(db,other)).counts};
  });
- a.deepEqual(initial,{refused:true,empty:{alpha:0,swarm:0},parallel:[0,4651],other:{alpha:0,swarm:0}});
+ a.deepEqual(initial,{refused:true,empty:{alpha:0,swarm:0},raised:[0,1],parallel:[0,4651],other:{alpha:0,swarm:0}});
  await p.reload();
  const after=await p.evaluate(async()=>{
   const H=V5PrivateCalloutHistory,db=indexedDB,k='local_profile_alphaA',other='local_profile_alphaB';
   const stats=await H.statistics(db,k,[{id:'unova:route-8',region:'Unova',name:'Route 8'}]);
   const clear=await H.clear(db,k,{confirmed:true});
-  return {counts:stats.counts,areas:stats.groups.map(g=>[g.mapReferenceAreaId,g.routingEligible]),removed:clear.removed,remaining:(await H.statistics(db,k)).counts,other:(await H.statistics(db,other)).counts};
+  return {counts:stats.counts,areas:stats.groups.map(g=>[g.mapReferenceAreaId,g.routingEligible,g.reportCount,g.duplicateCopies]),removed:clear.removed,remaining:(await H.statistics(db,k)).counts,other:(await H.statistics(db,other)).counts};
  });
- a.deepEqual(after,{counts:{alpha:4651,swarm:1},areas:[['unova:route-8',false],[null,false]],removed:4652,remaining:{alpha:0,swarm:0},other:{alpha:0,swarm:0}});
+ a.deepEqual(after,{counts:{alpha:4651,swarm:1},areas:[['unova:route-8',false,4651,2],[null,false,1,0]],removed:4652,remaining:{alpha:0,swarm:0},other:{alpha:0,swarm:0}});
  a.deepEqual(outside,[]);
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;

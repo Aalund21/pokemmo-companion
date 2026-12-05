@@ -5,7 +5,7 @@ const make=(kind='alpha',rows=[row])=>({format:A.FORMAT,kind,source:A.SOURCES[ki
 const routes=[{id:'unova:route-8',region:'Unova',name:'Route 8'},{id:'kanto:route-8',region:'Kanto',name:'Route 8'},{id:'unova:cave',region:'Unova',name:'Named Cave'}];
 test('archive imports only minimal explicitly historical facts from approved source types',()=>{
  a.equal(A.packet(make())[0].reportedAt,at);
- for(const edit of [x=>x.rows[0].reporter='not retained',x=>x.rows[0].live=true,x=>x.rows[0].reportedAt='2026-11-27 07:15',x=>x.rows[0].reportedAt='2026-02-30T13:15:00.000Z',x=>x.rows[0].reportedAt='2099-01-01T00:00:00.000Z',x=>x.rows[0].region='Somewhere',x=>x.rows[0].species='???',x=>x.source='https://alpha.pokemmotools.org/history?token=x',x=>x.basis='public-page']){const x=structuredClone(make());edit(x);a.throws(()=>A.packet(x))}
+ for(const edit of [x=>x.rows[0].reporter='not retained',x=>x.rows[0].duplicateCopies=20,x=>x.rows[0].live=true,x=>x.rows[0].reportedAt='2026-11-27 07:15',x=>x.rows[0].reportedAt='2026-02-30T13:15:00.000Z',x=>x.rows[0].reportedAt='2099-01-01T00:00:00.000Z',x=>x.rows[0].region='Somewhere',x=>x.rows[0].species='???',x=>x.source='https://alpha.pokemmotools.org/history?token=x',x=>x.basis='public-page']){const x=structuredClone(make());edit(x);a.throws(()=>A.packet(x))}
 });
 test('ingestion cannot proceed on an unapproved call or missing profile',async()=>{
  await a.rejects(A.importPacket(null,'synthetic_profile_A',make()),/Explicit review/);
@@ -33,4 +33,17 @@ test('4,651 synthetic dated callouts load without loss or fake matches',()=>{
  a.equal(merged.added,4651);a.equal(q.counts.swarm,4651);a.equal(q.groups.length,1);a.equal(q.groups[0].routingEligible,false);
  a.equal(A.merge(merged.rows,parsed).duplicates,4651);
  a.throws(()=>A.packet(make('alpha',Array(A.LIMIT+1).fill(row))),/Require/);
+});
+
+test('per-spot copy counts stay separate, stable and visible after overlapping re-imports',()=>{
+ const later={...row,reportedAt:'2026-11-28T13:15:00.000Z'},a1=A.packet(make('alpha',[row,row,later]));
+ const first=A.merge([],a1);
+ a.equal(first.added,2);a.equal(first.duplicateCopiesAdded,1);
+ const same=A.merge(first.rows,a1);a.equal(same.added,0);a.equal(same.duplicateCopiesAdded,0);
+ const often=A.merge(same.rows,A.packet(make('alpha',[row,row,row])));
+ a.equal(often.added,0);a.equal(often.duplicateCopiesAdded,1);
+ const singles=A.merge(often.rows,A.packet(make('alpha',[row])));
+ a.equal(singles.duplicateCopiesAdded,0);
+ const g=A.summarize(singles.rows,routes).groups[0];a.equal(g.reportCount,2);a.equal(g.duplicateCopies,2);
+ a.equal(A.summarize(A.packet(make()),routes).groups[0].duplicateCopies,0);
 });
