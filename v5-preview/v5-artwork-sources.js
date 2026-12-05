@@ -14,5 +14,14 @@ function bundled(id){return ['bundled','bundled-partial'].includes(status(id))}
 // Individually verified species-level references; never assume exported form IDs are National Dex IDs.
 const galleries={Ariados:'https://pokemondb.net/artwork/ariados',Lucario:'https://pokemondb.net/artwork/lucario'};
 function gallery(name){return typeof name==='string'&&Object.hasOwn(galleries,name)?galleries[name]:null}
-return {catalog,status,bundled,gallery};
+const credit='Pokémon artwork © The Pokémon Company. Image source: PokéAPI. Unofficial fan companion; not affiliated or endorsed.';
+const key=s=>typeof s==='string'?s.normalize('NFC').trim().toLowerCase().replace(/’/g,"'"):'';
+function officialReference(name,nationalNames){
+ if(!Array.isArray(nationalNames)||nationalNames.length!==649||!key(name))return null;
+ const hits=nationalNames.map((n,i)=>({name:n,id:i+1})).filter(n=>key(n.name)===key(name));
+ if(hits.length!==1)return null;
+ const id=hits[0].id;
+ return {id,name:hits[0].name,url:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png',credit,appearance:'Standard species artwork, not verified in-game form, gender or shiny appearance.'};
+}
+return {catalog,status,bundled,gallery,officialReference,credit};
 });
