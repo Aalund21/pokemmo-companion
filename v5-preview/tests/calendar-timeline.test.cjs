@@ -57,3 +57,8 @@ test('ICS folds UTF-8 lines and prevents newline field injection',()=>{
  for(const line of ics.split('\r\n'))a.ok(Buffer.byteLength(line)<=75);
  a.match(ics.replace(/\r\n /g,''),/\\nATTENDEE:bad/);a.doesNotMatch(ics,/\r\nATTENDEE:/);
 });
+
+test('reviewed rotation reset is a recheck reminder, and completed local sightings are not active calendar windows',()=>{
+ const r=C.project([{id:'rotation:test',name:'Recheck Safari',at:at(11),cat:'World reports'}],[{id:'a',kind:'Alpha',label:'Done',observedAt:at(10),spawnAt:at(10),expiresAt:at(11),completedAt:at(10,5)}],[],now);
+ a.equal(r.events.length,1);a.equal(r.events[0].category,'Rotations');a.equal(r.events[0].label,'Recheck rotation');a.equal(r.events[0].link,'Adventure|Rotating encounters');a.equal(r.events[0].end,null);
+});

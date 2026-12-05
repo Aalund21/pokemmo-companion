@@ -29,6 +29,13 @@ async function workflow(page,origin){
  assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);
  assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
  assert.equal(await page.locator('[data-world-activity="Swarm"] [data-countdown]').count(),0);
+ await page.locator('[data-world-activity="Alpha"] [data-local-sighting-done]').click();
+ assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),0);
+ assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports[0].endedAt),null);
+ assert.ok(await page.evaluate(()=>V().drafts.eventHubV5.reports[0].completedAt));
+ await page.locator('[data-world-activity="Alpha"] details summary').click();
+ await page.locator('[data-world-activity="Alpha"] [data-local-sighting-done]').click();
+ assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
  await page.evaluate(()=>go('Dashboard','To-do'));
  assert.equal(await page.locator('[data-world-activity]').count(),0);
  assert.equal(await page.locator('[data-activity-group]').count(),0);

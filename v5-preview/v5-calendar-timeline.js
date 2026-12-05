@@ -12,12 +12,12 @@ function project(schedules,reports,feed,now=Date.now()){
  const out=[],unknown=[];
  for(const s of schedules||[]){
   if(!valid(s.at)||typeof s.name!=='string')continue;
-  const cat=s.cat==='Battles'?'Rematches':s.cat==='Raids'||s.cat==='Tasks'&&['Raid','Raids'].includes(s.taskCategory)?'Raids':['Watering','Harvest'].includes(s.cat)||s.cat==='Tasks'&&s.taskCategory==='Farming'?'Farming':'Personal';
+  const cat=s.cat==='World reports'&&String(s.id).startsWith('rotation:')?'Rotations':s.cat==='Battles'?'Rematches':s.cat==='Raids'||s.cat==='Tasks'&&['Raid','Raids'].includes(s.taskCategory)?'Raids':['Watering','Harvest'].includes(s.cat)||s.cat==='Tasks'&&s.taskCategory==='Farming'?'Farming':'Personal';
   const minutes=s.cat==='Tasks'&&Number.isFinite(s.minutes)&&s.minutes>=1&&s.minutes<=120?s.minutes:null;
-  out.push({id:'schedule:'+s.id,title:s.name,category:cat,start:s.at,end:minutes?s.at+minutes*MIN:null,target:s.at,label:s.cat==='Tasks'?'Starts':cat==='Farming'?'Due':cat==='Personal'?'Reset':'Check eligibility',link:s.cat==='Tasks'?'Dashboard|To-do':cat==='Farming'?'Workshop|Farming':cat==='Raids'&&String(s.id).startsWith('reviewed-raid:')?'Dashboard|Reviewed events':'Dashboard|Timers'});
+  out.push({id:'schedule:'+s.id,title:s.name,category:cat,start:s.at,end:minutes?s.at+minutes*MIN:null,target:s.at,label:s.cat==='Tasks'?'Starts':cat==='Farming'?'Due':cat==='Personal'?'Reset':cat==='Rotations'?'Recheck rotation':'Check eligibility',link:s.cat==='Tasks'?'Dashboard|To-do':cat==='Farming'?'Workshop|Farming':cat==='Rotations'?'Adventure|Rotating encounters':cat==='Raids'&&String(s.id).startsWith('reviewed-raid:')?'Dashboard|Reviewed events':'Dashboard|Timers'});
  }
  for(const r of reports||[]){
-  if(!['Alpha','Swarm','Phenomenon'].includes(r.kind)||r.endedAt||!valid(r.observedAt)||r.observedAt>now)continue;
+  if(!['Alpha','Swarm','Phenomenon'].includes(r.kind)||r.endedAt||r.completedAt||!valid(r.observedAt)||r.observedAt>now)continue;
   const title=r.kind+' · '+r.label,meta=[r.region,r.area].filter(Boolean).join(' · ');
   if(!valid(r.spawnAt)||!valid(r.expiresAt)||r.expiresAt<=r.spawnAt){unknown.push({title,meta,category:'World events',reason:'Local sighting · expiry unknown',link:'Dashboard|Reviewed events'});continue}
   out.push({id:'local:'+r.id,title,meta,category:'World events',start:r.spawnAt,end:r.expiresAt,target:r.expiresAt,label:'Estimated expiry',link:'Dashboard|Reviewed events'});
@@ -33,7 +33,7 @@ function project(schedules,reports,feed,now=Date.now()){
  return {events:[...unique.values()].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id)),unknown};
 }
 function onDay(events,d){const lo=+d,hi=+shift(d,1);return events.filter(e=>valid(e.start)&&e.start<hi&&(valid(e.end)&&e.end>e.start?e.end>lo:e.start>=lo))}
-function elapsedLabel(e){return e.label==='Starts'?'Started / scheduled time reached':e.label.includes('expiry')?'Estimated window elapsed':e.label==='Reported rotation'?'Reported rotation time reached':e.label==='Due'?'Due · check in game':'Time reached · check eligibility in game'}
+function elapsedLabel(e){return e.label==='Starts'?'Started / scheduled time reached':e.label.includes('expiry')?'Estimated window elapsed':e.label==='Reported rotation'?'Reported rotation time reached':e.label==='Recheck rotation'?'Recheck rotation in game':e.label==='Due'?'Due · check in game':'Time reached · check eligibility in game'}
 function layout(events,d){
  const lo=+d,hi=+shift(d,1),total=(hi-lo)/MIN,height=total/60*HOUR;
  const rows=onDay(events,d).map(e=>{
@@ -91,7 +91,7 @@ function data(now){
  return C.project(schedules,V().drafts.eventHubV5?.reports||[],typeof rootCalendarReports==='function'?rootCalendarReports():[],now);
 }
 function button(action,value,label,active=false){return '<button type="button" data-cal-action="'+action+'" data-cal-value="'+attr(value)+'"'+(active?' class="active" aria-pressed="true"':'')+'>'+esc(label)+'</button>'}
-function timer(e){if(e.target<=Date.now())return esc(C.elapsedLabel(e));const prefix=e.label==='Check eligibility'?'CD ':e.label==='Starts'?'Starts in ':e.label==='Due'?'Due in ':e.label.includes('expiry')?'Ends in ':e.label==='Reported rotation'?'Rotates in ':'Reset in ';return '<span data-cal-target="'+e.target+'" data-cal-elapsed="'+attr(C.elapsedLabel(e))+'">'+esc(prefix)+clockMarkup(e.target)+'</span>'}
+function timer(e){if(e.target<=Date.now())return esc(C.elapsedLabel(e));const prefix=e.label==='Check eligibility'?'CD ':e.label==='Starts'?'Starts in ':e.label==='Due'?'Due in ':e.label.includes('expiry')?'Ends in ':e.label==='Reported rotation'?'Rotates in ':e.label==='Recheck rotation'?'Recheck in ':'Reset in ';return '<span data-cal-target="'+e.target+'" data-cal-elapsed="'+attr(C.elapsedLabel(e))+'">'+esc(prefix)+clockMarkup(e.target)+'</span>'}
 function block(e){const left=e.lane*100/e.columns,width=100/e.columns,anchor=Math.max(0,Math.min(e.height-3,e.anchor-e.top));const range=e.end?'<small>'+esc(time(e.start)+' – '+time(e.end))+'</small>':'';
  return '<button type="button" class="v5cal-event'+(!e.end?' v5cal-point':'')+'" data-cal-action="open" data-cal-value="'+attr(e.link)+'" style="--event-color:'+colors[e.category]+';top:'+e.top+'px;height:'+e.height+'px;left:calc('+left+'% + 2px);width:calc('+width+'% - 4px)" aria-label="'+attr(e.title+' · '+e.label+' '+time(e.target))+'"><span aria-hidden="true" class="v5cal-anchor" style="top:'+anchor+'px"></span><b>'+esc(e.title)+'</b>'+range+'<small>'+esc(e.label+' · '+time(e.target))+'</small>'+(e.meta?'<small>'+esc(e.meta)+'</small>':'')+'<small>'+ timer(e)+'</small></button>';
 }
@@ -110,7 +110,7 @@ function panel(){
  const first=new Date(d.getFullYear(),d.getMonth(),1),monthDays=Array.from({length:42},(_,i)=>C.shift(C.week(first)[0],i));
  const month='<div class="v5cal-month">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<small>'+x+'</small>').join('')+monthDays.map(x=>{const count=C.onDay(events,x).length;return '<button type="button" data-cal-action="date" data-cal-value="'+C.key(x)+'"'+(C.key(x)===C.key(d)?' class="active"':'')+'>'+x.getDate()+'<small>'+ (count?count+' event'+(count===1?'':'s'):'—')+'</small></button>'}).join('')+'</div>';
  const rotations=events.filter(e=>e.category==='Rotations'&&e.target>now).slice(0,3);
- const rotationStrip=rotations.length?'<div class="v5cal-rotations">'+rotations.map(e=>'<div class="vrow"><div><b>'+esc(e.title)+'</b><small>Reported rotation · '+esc(timeText(e.target))+'</small></div>'+clockMarkup(e.target)+'</div>').join('')+'</div>':'';
+ const rotationStrip=rotations.length?'<div class="v5cal-rotations">'+rotations.map(e=>'<div class="vrow"><div><b>'+esc(e.title)+'</b><small>'+esc(e.label)+' · '+esc(timeText(e.target))+'</small></div>'+clockMarkup(e.target)+'</div>').join('')+'</div>':'';
  const view=mode==='month'?month+ '<h3>'+esc(dayLabel(d))+'</h3>'+C.onDay(events,d).map(e=>'<div class="vrow"><div><b>'+esc(e.title)+'</b><small>'+esc(e.label+' · '+time(e.target))+'</small><small>'+timer(e)+'</small></div>'+button('open',e.link,'Open')+'</div>').join(''):timeline(days,events,now);
  const unknown=all.unknown.filter(e=>!hidden.includes(e.category));
  const caption=mode==='month'?d.toLocaleDateString(undefined,{month:'long',year:'numeric'}):mode==='week'?dayLabel(days[0])+' – '+dayLabel(days[6]):dayLabel(d);
