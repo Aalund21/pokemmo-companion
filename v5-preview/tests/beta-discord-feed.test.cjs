@@ -81,3 +81,31 @@ test('event navigation requires a unique same-region area and resets only route-
  a.equal(api.reportLink({...report,messageUrl:'https://discord.com/channels/123456789012345677/'+channel+'/123456789012345681'}),'');
  const url='https://discord.com/channels/123456789012345677/'+channel+'/'+message.id;a.equal(api.reportLink({...report,messageUrl:url}).url,url);
 });
+
+test('completion belongs to exact report identity, not next spawn or changed species/location',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const api=vm.runInNewContext(src.slice(src.indexOf('function eventIdentity('),src.indexOf('function row('))+'\n({eventIdentity,completionState,toggleCompletion,reportState,splitReports})');
+ const first={id:'123456789012345680',kind:'alpha',species:'Ariados',region:'Johto',area:'Ilex Forest',observedAt:now-1000,expiresAt:now+1000};
+ const next={...first,id:'123456789012345681',observedAt:now};
+ const records={};
+ a.equal(api.toggleCompletion(records,first,now),true);a.equal(api.completionState(records,first),'done');
+ a.equal(api.completionState(records,next),'open');a.equal(api.completionState(records,{...first,area:'Route 34'}),'changed');
+ a.equal(api.completionState(records,{...first,expiresAt:now+2000}),'done');
+ a.equal(api.toggleCompletion(records,{...first,kind:'rotation'},now),false);
+ a.equal(api.toggleCompletion(records,first,now),true);a.equal(api.completionState(records,first),'open');
+ records[first.id]=true;a.equal(api.completionState(records,first),'legacy');
+ a.equal(api.toggleCompletion(records,first,now),true);a.equal(records[first.id].completedAt,now);
+ const otherCharacter={};a.equal(api.completionState(otherCharacter,first),'open');
+});
+test('fresh unfinished encounters rank above unknown or stale and history cannot crowd out new reports',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const api=vm.runInNewContext(src.slice(src.indexOf('function eventIdentity('),src.indexOf('function row('))+'\n({toggleCompletion,reportState,splitReports})');
+ const base={kind:'swarm',species:'Lucario',region:'Sinnoh',area:'Iron Island',observedAt:now-5000,expiresAt:now+1000};
+ const active={...base,id:'123456789012345680'},done={...base,id:'123456789012345681',observedAt:now-1000},unknown={...base,id:'123456789012345682',observedAt:now-100,expiresAt:null},expired={...base,id:'123456789012345683',expiresAt:now};
+ const records={};api.toggleCompletion(records,done,now);
+ const q=api.splitReports([unknown,done,expired,active],'swarm',records,true,now);
+ a.equal(q.live.map(x=>x.r.id).join(','),active.id+','+unknown.id);a.equal(q.history.length,2);
+ a.equal(api.reportState(active,records,false,now).timing,'stale');a.equal(api.reportState(unknown,records,true,now).timing,'unknown');
+ a.equal(api.reportState(active,records,true,now+1000).history,true);
+ a.equal(api.splitReports([active],'alpha',records,true,now).live.length,0);
+});
