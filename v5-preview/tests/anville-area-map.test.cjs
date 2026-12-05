@@ -659,3 +659,21 @@ test('Movie 8 links the southeast exterior reference across recordings without j
  assert.match(M.render(id,{selected:'station'},null,route),/data-anville-movie8-stairs/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-movie8-stairs/);
 });
+
+test('Movie 1 northern room overlay excludes weak and noninteger samples without changing path evidence',()=>{
+ const q=M.anvilleNorthFollowupReview(id,'interior-n');
+ assert.equal(q.decodedThrough,105);assert.equal(q.samples.length,8);
+ assert.equal(q.positions.length,5);
+ assert.deepEqual(q.positions.map(s=>[s.col,s.row]),[[4,-4],[2,-4],[2,-5],[1,-4],[0,-4]]);
+ assert.deepEqual(q.samples.filter(s=>!s.candidate).map(s=>s.time),[12,21,24]);
+ assert.ok(q.samples.filter(s=>s.candidate).every(s=>s.residual<=.2&&s.held/s.total>=.55));
+ assert.equal(q.sourceAnchors.length,4);assert.equal(q.matChecks.length,2);
+ assert.equal(q.autoMatch.accepted,false);assert.deepEqual(q.edges,[]);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.deepEqual(q.interactions[0].times,[63,69]);assert.equal(q.interactions[0].collision,'unknown');
+ assert.equal(M.anvilleNorthFollowupReview(id,'interior-sw'),null);
+ const h=M.render(id,{selected:'interior-n'},null,route);
+ assert.equal((h.match(/data-anville-followup-candidate/g)||[]).length,5);
+ assert.match(h,/Goods are arranged on the shelves in a very orderly fashion/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-sw'},null,route),/data-anville-followup-candidate/);
+});
