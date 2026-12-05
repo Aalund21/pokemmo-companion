@@ -577,7 +577,7 @@ test('Anville overview provides selectable zones and houses with honest section 
  assert.match(h,/data-anville-section-status/);
  assert.ok(h.indexOf('data-anville-exterior-composite')<h.indexOf('data-anville-exterior-lattice'));
  assert.match(h,/data-anville-map-evidence/);
- assert.equal(M.anvilleFollowupCapture(id,route).length,4);
+ assert.equal(M.anvilleFollowupCapture(id,route).length,5);
  assert.match(h,/data-anville-followup/);
  const n=M.render(id,{selected:'interior-n'},null,route);
  assert.ok(n.indexOf('data-builtin-view="anville-exterior"')<n.indexOf('data-anville-interior="interior-n"'));
@@ -1352,4 +1352,30 @@ test('Western relative loop returns to matched origin without certifying the dri
  assert.deepEqual(p.steps,[{col:-2,row:3},{col:-3,row:3},{col:-3,row:2},{col:-3,row:1},{col:-2,row:1},{col:-1,row:1},{col:0,row:1}]);
  assert.equal(p.routable,false);
  assert.equal(M.anvilleWesternLoopReview(id,{id:'unova:route-8'}),null);
+});
+
+test('Anville completion review prioritizes existing footage and avoids repeating completed anchors',()=>{
+ const q=M.anvilleCompletionReview(id,route);
+ assert.deepEqual(q.summary,{exteriorPositions:43,exteriorEdges:56,missingDirections:116,confirmedBlocked:0,sectionDirections:12,matchedEndpointPairs:2});
+ assert.equal(q.complete,false);assert.equal(q.routable,false);
+ assert.deepEqual(q.groups.map(g=>g.id),['southern-doors','railway','west-grid','north-return','landmarks','release-qa']);
+ assert.deepEqual(q.groups[0].clips,['My Movie 1.mov','My Movie 7.mov','My Movie 8.mov']);
+ assert.equal(q.groups[0].observed,4);assert.equal(q.groups[0].matched,0);
+ assert.equal(q.groups[1].observed,2);assert.equal(q.groups[1].matched,0);
+ assert.equal(q.groups[3].observed,14);
+ assert.ok(q.groups[3].needed.includes('No need to repeat'));
+ assert.equal(M.anvilleFollowupCapture(id,route).filter(g=>g.kind==='footage-first').length,2);
+ assert.equal(M.anvilleCompletionReview(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/Existing clips to reopen: My Movie 1.mov, My Movie 7.mov, My Movie 8.mov/);
+});
+test('Expanded path graph has no unsupported coordinate jumps or cross-plane instructions',()=>{
+ const points=M.anvilleExteriorPreview(id,route,{},true).points;
+ let supported=0,unsupported=0,crossings=0;
+ for(const a of points)for(const b of points){
+  const q=M.anvilleExteriorPreview(id,route,{start:a.key,end:b.key},true);
+  if(!q.segments.length){unsupported++;continue}
+  supported++;if(q.crossings.length)crossings++;
+  if(q.routable||q.segments.length!==q.crossings.length+1||q.segments[0].plane!==a.plane||q.segments[q.segments.length-1].plane!==b.plane||q.segments.reduce((n,s)=>n+s.steps.length-1,0)!==q.movementCount||q.segments.some(s=>s.steps.slice(1).some((p,i)=>Math.abs(p.col-s.steps[i].col)+Math.abs(p.row-s.steps[i].row)!==1))||M.anvillePreviewDirections(q).reduce((n,d)=>n+d.count,0)!==q.movementCount)throw Error('Invalid candidate route '+a.key+' -> '+b.key);
+ }
+ assert.equal(points.length,62);assert.equal(supported+unsupported,3844);assert.ok(crossings>0);
 });
