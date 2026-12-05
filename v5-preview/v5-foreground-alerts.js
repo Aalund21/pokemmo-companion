@@ -34,14 +34,14 @@ function refresh(){
  let banner=host.querySelector('[data-foreground-alert-inbox]');
  if(!p.enabled){banner?.remove();shown=[];signature='';return}
  const now=Date.now(),rows=A.candidates(typeof v5CalendarAlertRecords==='function'?v5CalendarAlertRecords(now):[],p.world!==false&&typeof rootForegroundWorldReports==='function'?rootForegroundWorldReports():[],{now,lead:p.lead,world:p.world!==false,categories:Array.isArray(p.categories)?p.categories:types});
- shown=A.active(rows,p.dismissed,now).slice(0,8);
- if(!shown.length){banner?.remove();signature='';return}
- const key=JSON.stringify([state.current,shown,rows.length]);
+ const active=A.active(rows,p.dismissed,now),next=active.slice(0,8);
+ if(!next.length){banner?.remove();shown=[];signature='';return}
+ const key=JSON.stringify([state.current,next,active.length]);
  if(owner===state.current&&signature===key&&banner)return;
- if(banner?.contains(document.activeElement))return;
- owner=state.current;signature=key;
+ if(owner===state.current&&banner?.contains(document.activeElement))return;
+ shown=next;owner=state.current;signature=key;
  if(!banner){banner=document.createElement('aside');banner.dataset.foregroundAlertInbox='1';banner.className='card';banner.setAttribute('aria-label','On-screen alerts');host.prepend(banner)}
- banner.innerHTML='<h3>On-screen alerts · '+shown.length+'</h3><small>Visible while the companion is open · '+(rows.length>shown.length?'Additional alerts may remain or be dismissed.':'Current reports and reminders, not verified game state.')+'</small>'+shown.map((x,i)=>'<div class="vrow"><div><b>'+esc(x.title)+'</b><small>'+esc(x.detail||'')+' · '+esc(timeText(x.at))+'</small></div><div class="flex"><button type="button" data-foreground-alert-open="'+i+'">Open</button><button type="button" data-foreground-alert-dismiss="'+i+'">Dismiss</button></div></div>').join('')+'<button type="button" data-foreground-alert-settings-open>Alert settings</button>';
+ banner.innerHTML='<h3>On-screen alerts · '+shown.length+'</h3><small>Visible while the companion is open · '+(active.length>shown.length?(active.length-shown.length)+' additional alerts remain.':'Current reports and reminders, not verified game state.')+'</small>'+shown.map((x,i)=>'<div class="vrow"><div><b>'+esc(x.title)+'</b><small>'+esc(x.detail||'')+' · '+esc(timeText(x.at))+'</small></div><div class="flex"><button type="button" data-foreground-alert-open="'+i+'">Open</button><button type="button" data-foreground-alert-dismiss="'+i+'">Dismiss</button></div></div>').join('')+'<button type="button" data-foreground-alert-settings-open>Alert settings</button>';
 }
 const previous=render;render=function(){previous();refresh()};
 document.addEventListener('submit',e=>{if(sub!=='Notifications'||!e.target.hasAttribute('data-foreground-alert-settings'))return;e.preventDefault();const f=formData(e.target),p=prefs();p.enabled=!!f.enabled;p.world=!!f.world;p.lead=Math.max(0,Math.min(120,Number(f.lead)||0));p.categories=types.filter(k=>!!f[k]);save();signature='';rerender()});
