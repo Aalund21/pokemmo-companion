@@ -371,3 +371,22 @@ test('Interior selection does not falsely select or describe an exterior zone',(
  assert.doesNotMatch(h,/data-builtin-room="rail-yard" aria-pressed="true"/);
  assert.match(M.render(id,{selected:'station'},null,route),/data-anville-station-slabs/);
 });
+
+test('Northern house second recording supports a closed conditional movement loop',()=>{
+ const q=M.anvilleNorthLoop(id,'interior-n');
+ assert.equal(q.samples.length,12);assert.equal(q.path.length,13);
+ assert.deepEqual(q.samples.map(x=>x.dir),['W','W','W','N','N','N','E','E','E','S','S','S']);
+ assert.equal(q.closed,true);assert.equal(q.path[12].col,0);assert.equal(q.path[12].row,0);
+ assert.equal(q.horizontal.min,90);assert.equal(q.horizontal.max,93.2);
+ assert.equal(q.vertical.min,71);assert.equal(q.vertical.max,76.2);
+ assert.ok(q.shadowRatio>.95&&q.shadowRatio<.97);
+ assert.equal(q.closure.held,43);assert.equal(q.closure.total,43);
+ assert.ok(q.samples.every(s=>s.held<=s.total&&s.start<s.end));
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleNorthLoop(id,'interior-se'),null);
+ assert.equal(M.anvilleNorthLoop('unova:route-8','interior-n'),null);
+ assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-north-loop/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-north-loop/);
+ q.samples[0].delta[0]=0;
+ assert.equal(M.anvilleNorthLoop(id,'interior-n').samples[0].delta[0],-91.3);
+});
