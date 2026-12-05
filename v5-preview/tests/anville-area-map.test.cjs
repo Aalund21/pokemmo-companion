@@ -710,3 +710,19 @@ test('Unified candidate maps preserve distinct local references and repeated int
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-local-movement/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-local-path-preview/);
 });
+
+test('Movie 8 tail keeps player and other characters separate and retains observed interactions',()=>{
+ const q=M.anvilleMovie8NorthRoom(id,'interior-n');
+ assert.equal(q.finalSegmentFrames,46);assert.equal(q.sampleRate,2);
+ assert.deepEqual(q.entryWindow,[135,137]);
+ assert.equal(q.entryObservation.indoorTrigger,null);assert.equal(q.entryObservation.exteriorTile,null);
+ assert.equal(q.samples.length,4);assert.equal(q.maxMatDiscrepancy,2.906);
+ assert.ok(q.samples.every(s=>s.anchors.length===4&&s.checks.length===2&&!s.positionVerified&&s.alignedFoot[0]!==s.otherCharacter[0]));
+ assert.deepEqual(q.interactions.map(x=>x.id),['rear-bookshelf','rear-cabinet']);
+ assert.ok(q.interactions.every(x=>!x.positionVerified&&!x.itemGranted));
+ assert.deepEqual(q.edges,[]);assert.equal(q.globalOrigin,null);assert.equal(q.routable,false);
+ assert.equal(M.anvilleMovie8NorthRoom(id,'interior-sw'),null);
+ const h=M.render(id,{selected:'interior-n'},null,route);
+ assert.match(h,/data-anville-movie8-north-room/);assert.match(h,/photo collections/);assert.match(h,/cabinet full of Pokémon goods/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-movie8-north-room/);
+});
