@@ -22,3 +22,15 @@ test('official artwork uses national identity, not local form IDs, and credits t
  a.equal(S.officialReference('Ariados',names.slice(0,200)),null);
  const duplicate=names.slice();duplicate[0]='Ariados';a.equal(S.officialReference('Ariados',duplicate),null);
 });
+test('four official artwork variants retain source, use real shiny paths and distinguish Alpha overlay',()=>{
+ const fs=require('node:fs'),p=require('node:path'),html=fs.readFileSync(p.join(__dirname,'../index.html'),'utf8');
+ const names=html.match(/const names=\x60([^\x60]+)\x60/)[1].split(/\s+/).map(x=>x.replaceAll('_',' '));
+ for(const variant of ['normal','shiny','alpha','shiny-alpha']){
+  const ref=S.officialReference('Lucario',names,variant),h=S.markup(ref,160);
+  a.equal(ref.id,448);a.equal(ref.shiny,variant.includes('shiny'));a.equal(ref.alpha,variant.includes('alpha'));
+  a.equal(ref.url.includes('/shiny/'),ref.shiny);a.equal(h.includes('drop-shadow'),ref.alpha);
+  a.match(h,/loading="lazy"/);a.match(h,/referrerpolicy="no-referrer"/);a.match(h,/© The Pokémon Company/);
+ }
+ a.equal(S.officialReference('Lucario',names,'secret'),null);
+ a.equal(S.markup({...S.officialReference('Lucario',names),url:'https://evil.invalid/448.png'}),'');
+});
