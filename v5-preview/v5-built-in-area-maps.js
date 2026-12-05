@@ -338,7 +338,7 @@ const anvilleNorthReferencePolygons=[
  {id:'left-bookcase',label:'Left bookshelf',kind:'furniture',points:[[430,256],[469,256],[472,302],[432,302]]},
  {id:'bin',label:'Wastebasket',kind:'furniture',points:[[449,341],[471,341],[474,360],[445,360]]},
  {id:'plant',label:'Plant pot',kind:'furniture',points:[[835,338],[864,338],[866,356],[834,356]]},
- {id:'door-mat',label:'Doorway mat, trigger unknown',kind:'door',points:[[584,346],[726,346],[730,370],[580,370]]}
+ {id:'door-mat',label:'Doorway mat, trigger unknown',kind:'door',points:[[584,346],[726,346],[730,410],[580,410]]}
 ];
 function anvilleNorthLattice(areaId,room){
  if(areaId!==anvilleId||room!=='interior-n')return null;
@@ -356,6 +356,37 @@ function anvilleNorthLattice(areaId,room){
   cells.push({col,row,status:evidence.some(x=>x.inlier)?'candidate-observed':evidence.length?'registration-outlier':'unobserved',terrain:'unknown',routable:false});
  }
  return {source:'Owner recording 2 · northern house · reference 0s',width:2622,height:1206,transform:H,samples,features,npcs,window,cells,fitInliers:12,maxInlierResidual:Math.max(...samples.filter(x=>x.inlier).map(x=>x.residual)),outlier:samples.find(x=>!x.inlier),heldOutLatticeResiduals:[2.55,2.03,5.82,9.16,1.98,2.67],tileVerified:false,routable:false,roomDimensions:null};
+}
+// Independent second pass: these samples were not used to fit the lattice.
+// Match consensus thresholds are review heuristics, not proof of a game tile.
+const anvilleNorthRepeatSamples=[
+ [30,0,0,-.003,-.005,218,57,69],[32,0,0,-.003,-.004,218,55,70],
+ [34,-1,0,-.992,-.003,72,17,34],[36,-2,0,-2.008,.001,64,20,37],
+ [38,-3,0,-3.005,.006,71,16,40],[40,-3,-1,-2.994,-.998,47,11,32],
+ [42,-3,-3,-3.032,-3.046,35,8,28],[44,-3,-3,-3.346,-3.153,33,5,26],
+ [46,null,null,-1.664,-3.008,31,9,27],[48,0,-3,-.002,-3.005,45,11,36],
+ [50,0,-2,.001,-1.986,56,17,37],[52,0,-1,.001,-1,87,24,44],
+ [54,0,0,-.003,-.004,210,61,70],[56,0,2,-.010,1.994,211,53,74]
+];
+function anvilleNorthRepeatReview(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-n')return null;
+ const samples=anvilleNorthRepeatSamples.map(([time,col,row,x,y,fit,held,total])=>{
+  const residual=col===null?null:Math.hypot(x-col,y-row),strong=held>=10&&held/total>=.3;
+  return {time,col,row,projected:[x,y],fit,held,total,residual,status:residual===null?'intermediate motion':!strong?'weak registration':residual>.1?'grid discrepancy':'candidate corroboration',tileVerified:false};
+ });
+ const exit=[
+  {time:54,stage:'Loop start returned',projected:[-.003,-.004],stopped:true},
+  {time:55,stage:'Standing before mat',projected:[-.0065,1.0296],stopped:true,staticPatches:[.971,.992,.951,.949,.982]},
+  {time:56,stage:'Standing on mat',projected:[-.010,1.994],stopped:true},
+  {time:57.2,stage:'Outward movement, not stopped',projected:[-.0119,2.5367],stopped:false,staticPatches:[.971,.992,.95,.949,.982]},
+  {time:57.4,stage:'Character no longer visible indoors',projected:null,stopped:false},
+  {time:59,stage:'Standing outside northern house',projected:null,stopped:true}
+ ];
+ return {source:'Owner recording 2 · 30–59s',samples,corroborated:samples.filter(s=>s.status==='candidate corroboration').length,exit:exit.map(s=>({...s,positionVerified:false})),staticPatchShift:[0,0],triggerTile:null,outsideTile:null,tileVerified:false,routable:false};
+}
+function anvilleNorthRepeatPanel(){
+ const q=anvilleNorthRepeatReview(anvilleId,'interior-n');
+ return '<section data-anville-north-repeat><h4>Independent movement and doorway review</h4><p>'+q.corroborated+' of '+q.samples.length+' later samples corroborate candidate positions under the review thresholds. Weak registrations and intermediate movement are excluded. All coordinates are conditional.</p><details><summary>Later movement samples</summary><ol>'+q.samples.map(s=>'<li>'+s.time+'s · '+s.projected.map(x=>x.toFixed(2)).join(', ')+' · '+escape(s.status)+' · '+s.held+'/'+s.total+' held-out matches</li>').join('')+'</ol></details><h4>Doorway approach and exit</h4><ol>'+q.exit.map(s=>'<li>'+s.time+'s · '+escape(s.stage)+(s.projected?' · candidate '+s.projected.map(x=>x.toFixed(2)).join(', '):'')+'</li>').join('')+'</ol><p>Five stationary patches at 55s and 57.2s match the reference at zero integer-pixel shift. The 57.2s position is in motion, not a standing tile. The exterior arrival is observed, but the trigger boundary and exterior tile are not calibrated.</p><small>Historical review only; no transition or tile is certified for routing.</small></section>';
 }
 function anvilleNorthLatticePanel(landmarks){
  const q=anvilleNorthLattice(anvilleId,'interior-n'),scale=28,xy=p=>[(p[0]+5.5)*scale+8,(p[1]+6.5)*scale+8],points=p=>p.map(v=>xy(v).join(',')).join(' ');
@@ -416,7 +447,7 @@ function anvilleInteriorPanel(active,landmarks){
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthLatticePanel(landmarks):'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):room.id==='interior-n'?anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthLatticePanel(landmarks)+anvilleNorthRepeatPanel():'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -849,5 +880,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthExitTrace,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
