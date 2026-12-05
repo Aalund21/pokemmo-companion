@@ -262,3 +262,19 @@ test('Conditional tile pitch diagnostic preserves competing dimensions and rejec
  assert.match(h,/Neither the one-tile assumption nor integer floor extent is established/);
  assert.match(h,/No candidate grid or path is generated/);
 });
+
+test('Independent northern house movement isolates camera displacement and retains uncertainty',()=>{
+ const q=M.anvilleNorthMovement(id,'interior-n');
+ assert.equal(q.frameWidth,1000);assert.equal(q.frameHeight,460);
+ assert.equal(q.spacingPixels,35);assert.equal(q.relativeDisplacementPixels,-105);
+ assert.equal(q.ratio,3);assert.deepEqual(q.stepHypotheses,[3]);
+ assert.ok(q.min<3&&q.max>3&&q.min>2&&q.max<4);
+ assert.equal(q.sameRoomOnly,true);assert.equal(q.tileCount,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleNorthMovement(id,'interior-se'),null);
+ assert.equal(M.anvilleNorthMovement('unova:route-8','interior-n'),null);
+ const h=M.render(id,{selected:'interior-n'},null,route);
+ assert.match(h,/data-anville-north-motion/);
+ assert.match(h,/not independently counted tile by tile/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-north-motion/);
+});
