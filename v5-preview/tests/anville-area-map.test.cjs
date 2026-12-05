@@ -583,3 +583,25 @@ test('Anville overview provides selectable zones and houses with honest section 
  assert.ok(n.indexOf('data-builtin-view="anville-exterior"')<n.indexOf('data-anville-interior="interior-n"'));
  assert.doesNotMatch(n,/data-anville-exterior-composite/);
 });
+
+test('Anville contextual section links use observed directional records and keep external travel separate',()=>{
+ const town=M.anvilleSectionLinks(id,route,'town');
+ assert.deepEqual(town.map(x=>x.view),['rail-yard','interior-sw','interior-se','interior-n']);
+ assert.ok(town.every(x=>!x.routable&&!x.tileVerified&&!x.external));
+ for(const room of ['interior-sw','interior-se','interior-n']){
+  const links=M.anvilleSectionLinks(id,route,room);
+  assert.equal(links.length,1);assert.equal(links[0].view,'town');assert.equal(links[0].kind,'door');
+ }
+ const station=M.anvilleSectionLinks(id,route,'station');
+ assert.equal(station[0].view,'rail-yard');assert.equal(station[1].view,null);
+ assert.equal(station[1].external,true);
+ assert.equal(M.anvilleSectionLinks(id,route,'north-grass').length,0);
+ assert.equal(M.anvilleSectionLinks(id,route,'south-edge').length,0);
+ assert.equal(M.anvilleSectionLinks(id,{id:'unova:route-8'},'town').length,0);
+ const h=M.render(id,{selected:'interior-n'},null,route);
+ assert.match(h,/data-anville-next-sections/);
+ assert.match(h,/data-builtin-room="town">Town paths · door/);
+ assert.ok(h.indexOf('data-anville-north-tile-review')<h.indexOf('data-anville-interior-measurements'));
+ assert.match(M.render(id,{selected:'station'},null,route),/Nimbasa Gear Station · train \(external area\)/);
+ assert.match(M.render(id,{selected:'south-edge'},null,route),/No recorded section connection is assigned/);
+});
