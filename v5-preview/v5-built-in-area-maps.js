@@ -220,11 +220,43 @@ function anvilleInteriorTrace(areaId,room){
  const q=JSON.parse(JSON.stringify(anvilleSEPlane));
  return {...q,coordinateSpace:'resized source-frame pixels; approximate ground-plane registration',tileCount:null,tileVerified:false,routable:false};
 }
+// Two approximate trapezoids measured on the existing recording. The
+// single-tile interpretation is a hypothesis, not authenticated movement.
+// Sensitivity varies foot positions only; it does not bound corner or pose error.
+function anvillePitchDiagnostic(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-se')return null;
+ const frames=[
+  {time:147.6,top:137,bottom:350,topWidth:300,bottomWidth:374,center:500,npc:[500,200],player:[500,235],mat:[[441,329],[559,329]]},
+  {time:170.2,top:110,bottom:310,topWidth:288,bottomWidth:362,center:500,npc:[532,176],player:[500,235],mat:[[442,290],[558,290]]}
+ ];
+ const project=(f,p)=>{
+  const t=(p[1]-f.top)/(f.bottom-f.top),w=f.topWidth+(f.bottomWidth-f.topWidth)*t;
+  return [.5+(p[0]-f.center)/w,t*f.bottomWidth/w];
+ };
+ const first=frames[0],second=frames[1],a=project(first,first.npc),b=project(first,first.player),d=project(second,second.npc);
+ const delta=(f,p,g,q,axis)=>project(g,q)[axis]-project(f,p)[axis];
+ const sensitivity=(f,p,g,q,axis)=>{
+  const values=[];
+  for(const dx of [-3,3])for(const dy of [-3,3])for(const ex of [-3,3])for(const ey of [-3,3])values.push(delta(f,[p[0]+dx,p[1]+dy],g,[q[0]+ex,q[1]+ey],axis));
+  const min=Math.min(...values),max=Math.max(...values),candidates=[];
+  for(let n=1;n<=30;n++)if(1/n>=min&&1/n<=max)candidates.push(n);
+  return {min,max,candidates};
+ };
+ const horizontal={observedFraction:d[0]-a[0],...sensitivity(first,first.npc,second,second.npc,0)};
+ const vertical={observedFraction:b[1]-a[1],...sensitivity(first,first.npc,first,first.player,1)};
+ const mat=frames.map(f=>f.mat.map(p=>project(f,p)));
+ const matAgreement=Math.max(...mat[0].map((p,i)=>Math.hypot(p[0]-mat[1][i][0],p[1]-mat[1][i][1])));
+ return {frames,horizontal,vertical,npcCrossAxisDrift:Math.abs(d[1]-a[1]),matAgreement,combinations:horizontal.candidates.length*vertical.candidates.length,assumption:'If each measured separation is exactly one tile and the visible floor extent spans whole tiles',pointSensitivityPixels:3,gridOrigin:null,tileVerified:false,routable:false};
+}
+function anvillePitchPanel(){
+ const q=anvillePitchDiagnostic(anvilleId,'interior-se'),f=x=>(100*x).toFixed(1)+'%';
+ return '<details data-anville-pitch-review><summary>Candidate tile spacing — '+q.combinations+' unresolved combinations</summary><p>'+escape(q.assumption)+', the measured horizontal NPC displacement is '+f(q.horizontal.observedFraction)+' of visible floor width and the vertical interaction separation is '+f(q.vertical.observedFraction)+' of visible floor depth.</p><p>Illustrative ±3 px foot-point sensitivity: '+q.horizontal.candidates.join(', ')+' column counts; '+q.vertical.candidates.join(', ')+' row counts. Neither the one-tile assumption nor integer floor extent is established. This is not a measured error bound.</p><p>Separate doorway mat registration discrepancy: '+f(q.matAgreement)+' in normalized room space. NPC cross-axis drift: '+f(q.npcCrossAxisDrift)+'; this prevents treating the sideways motion as a confirmed grid step. Grid origin, exact tile count and walkability remain unknown.</p><small>Reference frames 147.600s and 170.200s. No candidate grid or path is generated.</small></details>';
+}
 function anvilleInteriorTracePanel(landmarks){
  const q=anvilleInteriorTrace(anvilleId,'interior-se'),points=p=>p.map(x=>x.join(',')).join(' ');
  const furniture=q.furniture.map(f=>'<polygon data-anville-room-feature="'+escape(f.id)+'" points="'+points(f.points)+'" fill="#778895" stroke="#34414a"><title>'+escape(f.label)+' (approximate visible outline)</title></polygon>').join('');
  const samples=q.samples.map((s,i)=>'<circle data-anville-motion-sample="'+i+'" cx="'+s.aligned[0]+'" cy="'+s.aligned[1]+'" r="3.5" fill="'+(i<2?'#ffe0a0':'#93d9ff')+'" stroke="#17262e"/>').join('');
- return '<section data-anville-calibration="interior-se"><h4>Recorded Depot Agent corridor</h4><p>Four manually measured foot positions aligned to a common room view. Approximate source-frame geometry; tile spacing and count unknown.</p><svg role="img" aria-label="Recorded approach and return sample positions, not tile directions" viewBox="295 120 410 250" style="display:block;width:100%;max-width:440px;margin:auto;background:#26343d"><polygon points="'+points(q.corners)+'" fill="#b19b78" stroke="#647782"/>'+furniture+'<rect x="441" y="329" width="118" height="31" fill="#d9cdb3"/>'+(landmarks?'<path d="M500 313.4V235" stroke="#ffe0a0" stroke-width="5" fill="none" stroke-dasharray="7 4"/><path d="M505 235V334.6" stroke="#93d9ff" stroke-width="3" fill="none" stroke-dasharray="7 4"/>'+samples:'')+'</svg><p>Approach: 146.667–147.600s. Return: 169.733–170.733s. Doorway mat check: maximum observed discrepancy about 1.8 resized-frame pixels, not a global error bound. Repeating floor textures made automated alignment unreliable.</p><small>No walkable grid or NPC interaction tile generated.</small></section>';
+ return '<section data-anville-calibration="interior-se"><h4>Recorded Depot Agent corridor</h4><p>Four manually measured foot positions aligned to a common room view. Approximate source-frame geometry; tile spacing and count unknown.</p><svg role="img" aria-label="Recorded approach and return sample positions, not tile directions" viewBox="295 120 410 250" style="display:block;width:100%;max-width:440px;margin:auto;background:#26343d"><polygon points="'+points(q.corners)+'" fill="#b19b78" stroke="#647782"/>'+furniture+'<rect x="441" y="329" width="118" height="31" fill="#d9cdb3"/>'+(landmarks?'<path d="M500 313.4V235" stroke="#ffe0a0" stroke-width="5" fill="none" stroke-dasharray="7 4"/><path d="M505 235V334.6" stroke="#93d9ff" stroke-width="3" fill="none" stroke-dasharray="7 4"/>'+samples:'')+'</svg><p>Approach: 146.667–147.600s. Return: 169.733–170.733s. Doorway mat check: maximum observed discrepancy about 1.8 resized-frame pixels, not a global error bound. Repeating floor textures made automated alignment unreliable.</p><small>No walkable grid or NPC interaction tile generated.</small>'+anvillePitchPanel()+'</section>';
 }
 function anvilleInteriorPanel(active,landmarks){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
@@ -539,5 +571,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
