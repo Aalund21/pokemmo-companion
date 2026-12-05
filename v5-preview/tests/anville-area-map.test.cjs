@@ -432,9 +432,9 @@ test('Northern house independent repeat preserves weak samples and distinguishes
 
 test('Northern house tile review combines observed positions without assuming collision or complete room dimensions',()=>{
  const q=M.anvilleNorthTileReview(id,'interior-n');
- assert.equal(q.cells.length,99);assert.equal(q.vertices.length,13);assert.equal(q.edges.length,12);
- assert.equal(q.cells.filter(c=>c.status==='candidate standing position').length,13);
- assert.equal(q.cells.filter(c=>c.status==='registration outlier').length,1);
+ assert.equal(q.cells.length,99);assert.equal(q.vertices.length,14);assert.equal(q.edges.length,14);
+ assert.equal(q.cells.filter(c=>c.status==='candidate standing position').length,14);
+ assert.equal(q.cells.filter(c=>c.status==='registration outlier').length,0);
  assert.ok(q.cells.every(c=>c.terrain==='unknown'&&!c.routable));
  assert.ok(q.edges.every(e=>Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1&&e.observations.length));
  assert.deepEqual(q.dimensionHypothesis.rows,[7,8]);assert.equal(q.dimensionHypothesis.verified,false);
@@ -447,8 +447,8 @@ test('Northern house candidate doorway path only follows observed directed edges
  assert.deepEqual(q.steps,Array.from({length:6},(_,i)=>({col:0,row:i-3})));
  assert.equal(q.evidence.length,5);assert.equal(q.previewOnly,true);
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',end,start).steps.length,0);
- assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-2},end).steps.length,0);
- assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-3},end).status,'Unobserved endpoint');
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-2},end).steps.length,10);
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-3},end).steps.length,9);
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:1,row:1},end).status,'Unobserved endpoint');
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-se',start,end).steps.length,0);
  assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',null,end).steps.length,0);
@@ -695,7 +695,7 @@ test('Late Movie 1 southern rooms retain separate references and reject unreliab
 
 test('Unified candidate maps preserve distinct local references and repeated interval provenance',()=>{
  const maps=M.anvilleCandidateMaps(id,route);
- assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[13,12,19],[11,18,21],[21,25,34],[11,10,13]]);
+ assert.deepEqual(maps.map(m=>[m.vertices.length,m.edges.length,m.intervalCount]),[[14,14,22],[11,18,21],[21,25,34],[11,10,13]]);
  assert.ok(maps.every(m=>!m.routable&&!m.tileVerified&&m.edges.every(e=>e.from.reference===m.id&&e.to.reference===m.id&&!e.routable)));
  assert.equal(M.anvilleCandidateMaps(id,{id:'unova:route-8'}).length,0);
  const ref='north-house-exterior-followup',p=(col,row)=>({reference:ref,col,row});
@@ -1139,4 +1139,16 @@ test('Northern house reverse entry uses independently matched stationary endpoin
  assert.equal(M.anvilleNorthDoorEntry(id,{id:'unova:route-8'}),null);
  assert.match(M.render(id,{selected:'interior-n'},null,route),/data-anville-north-door-entry/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-north-door-entry/);
+});
+
+test('Repeated northern interior corner walking retains original fit outlier and closes candidate loop',()=>{
+ const q=M.anvilleNorthCornerReview(id,'interior-n');
+ assert.equal(q.rawFitStillOutlier,true);assert.equal(q.tileVerified,false);
+ assert.equal(q.sameCamera.length,8);assert.ok(q.sameCamera.every(m=>m.zeroOffsetCount===20&&m.minCorrelation>=.93));
+ assert.equal(q.intervals.length,3);assert.equal(q.intervals.filter(e=>e.from.row===-3&&e.to.col===-2).length,2);
+ const path=M.anvilleNorthCandidatePath(id,'interior-n',{col:-3,row:-2},{col:0,row:2});
+ assert.equal(path.steps.length,10);assert.deepEqual(path.steps[1],{col:-3,row:-3});
+ assert.ok(path.evidence[0][0].confidence.includes('camera shifted'));
+ assert.equal(M.anvilleNorthCandidatePath(id,'interior-n',{col:0,row:2},{col:0,row:0}).steps.length,0);
+ assert.equal(M.anvilleNorthCornerReview(id,'interior-se'),null);
 });
