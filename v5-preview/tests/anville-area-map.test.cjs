@@ -26,3 +26,25 @@ test('Anville zone selection and landmark toggle are independent',()=>{
  assert.match(M.render(id,{},null,route),/data-anville-landmarks/);
  assert.equal(M.room(id,'town',null,route).name,'Town paths and houses');
 });
+
+test('Measured feature bounds are isolated, within source image, and non-routable',()=>{
+ const l=M.anvilleLayout(id,route);
+ assert.equal(l.width,339);assert.equal(l.height,344);
+ assert.equal(l.routable,false);
+ assert.equal(l.features.length,10);
+ assert.equal(new Set(l.features.map(f=>f.id)).size,10);
+ assert.ok(l.features.every(f=>!f.positionVerified&&f.x>=0&&f.y>=0&&f.x+f.w<=l.width&&f.y+f.h<=l.height));
+ assert.equal(l.features.filter(f=>f.kind==='building').length,3);
+ assert.equal(l.review.length,6);
+ assert.equal(M.anvilleLayout(id,{id:'unova:route-8'}),null);
+ l.features[0].x=-1;
+ assert.ok(M.anvilleLayout(id,route).features[0].x>=0);
+});
+test('Landmark labels can be hidden without losing base geometry or inventing an item pin',()=>{
+ const h=M.render(id,{landmarks:false},null,route);
+ assert.equal((h.match(/data-anville-feature=/g)||[]).length,10);
+ assert.match(h,/viewBox="0 0 339 344"/);
+ assert.match(h,/No exact item pin/);
+ assert.doesNotMatch(h,/data-anville-landmarks/);
+ assert.match(h,/Remaining map verification \(6\)/);
+});
