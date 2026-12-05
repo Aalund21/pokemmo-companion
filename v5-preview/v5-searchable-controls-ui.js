@@ -16,7 +16,10 @@ function matches(rows,q){
 const done=new WeakSet();let activeLookup=null,lookupSequence=0;
 // A null focusout.relatedTarget is common on iOS when tapping a button.
 // Close from an actual outside pointer or keyboard focus transfer, not a transient blur.
-document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target))activeLookup.hide()},true);
+// Keep an in-flow suggestion list visible until its form's submit click lands;
+// otherwise dismissing it during pointerdown moves the submit button out from under the tap.
+function ownSubmit(wrap,target){const form=wrap.closest('form');return !!(form&&target?.closest?.('button[type="submit"],input[type="submit"]')?.form===form)}
+document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target)&&!ownSubmit(activeLookup.wrap,e.target))activeLookup.hide()},true);
 function make(tag,txt){const n=document.createElement(tag);if(txt)n.textContent=txt;return n}
 function attach(control,rows,onPick,search,render=null){
  if(done.has(control))return;done.add(control);
@@ -38,7 +41,7 @@ function attach(control,rows,onPick,search,render=null){
  }
  search.addEventListener('input',update);search.addEventListener('focus',()=>{if(!suppressFocus)update()});
  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
- wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))hide()});
+ wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget)&&!ownSubmit(wrap,e.relatedTarget))hide()});
  if(search!==control)search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.focus()}});
 }
 function enhanceSelect(el){
