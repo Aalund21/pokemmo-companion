@@ -53,3 +53,17 @@ test('hosted browser revalidation respects authentication, quotas and content id
  const page=await fetch(url+'/',{headers:{...headers,'If-None-Match':'*'}});assert.equal(page.status,200);assert.equal(page.headers.get('cache-control'),'no-store');assert.equal(page.headers.get('etag'),null);await page.arrayBuffer();
  }finally{await new Promise(r=>s.close(r))}
 });
+
+test('authenticated disabled and misconfigured feed return safe diagnostic state without provider requests',async()=>{
+ for(const invalid of [false,true]){
+ const password='synthetic-diagnostics-password',s=createServer({password,discordConfigError:invalid,discordFetch:()=>{throw Error('unexpected provider read')}});
+ await new Promise(r=>s.listen(0,'127.0.0.1',r));
+ try{const url='http://127.0.0.1:'+s.address().port,headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
+ assert.equal((await fetch(url+'/api/discord-world-feed')).status,401);
+ const res=await fetch(url+'/api/discord-world-feed',{headers}),d=await res.json();
+ assert.equal(res.status,200);assert.equal(d.enabled,false);assert.equal(d.code,invalid?'configuration-invalid':'server-disabled');
+ assert.deepEqual(d.reports,[]);assert.equal(d.status.alpha.configured,false);
+ assert.match((await fetch(url+'/',{headers})).headers.get('content-security-policy'),/connect-src 'self'/);
+ }finally{await new Promise(r=>s.close(r))}
+ }
+});
