@@ -18,3 +18,23 @@ test('shared cache performs one read, then marks failed refresh stale',async()=>
  const [x,y]=await Promise.all([reader(),reader()]);a.equal(calls,1);a.equal(x.reports.length,1);a.equal(y.status.swarm.stale,false);t+=120001;fail=true;const z=await reader();a.equal(z.status.swarm.stale,true);a.equal(z.reports.length,1);
 });
 test('disabled by default and incomplete settings rejected',()=>{a.equal(config({}),null);a.throws(()=>config({BETA_DISCORD_FEED:'1'}))});
+
+test('partial configuration allows a single supported feed and rejects incomplete or duplicate pairs',()=>{
+ const base={BETA_DISCORD_FEED:'1',DISCORD_BOT_TOKEN:'synthetic',DISCORD_GUILD_ID:'123456789012345677',DISCORD_SWARM_CHANNEL_ID:channel,DISCORD_SWARM_WEBHOOK_ID:webhook};
+ a.deepEqual(config(base).pairs,[pair]);
+ a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:'123456789012345681'}),/Missing trusted alpha/);
+ a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:channel,DISCORD_ALPHA_WEBHOOK_ID:'123456789012345681'}),/unique/);
+ const pheno={DISCORD_PHENO_CHANNEL_ID:'123456789012345682',DISCORD_PHENO_WEBHOOK_ID:'123456789012345683'};
+ a.deepEqual(config({...base,...pheno}).pairs,[pair]);
+ a.throws(()=>config({...base,...pheno,DISCORD_SWARM_CHANNEL_ID:'',DISCORD_SWARM_WEBHOOK_ID:''}),/at least one supported/);
+});
+test('reader never polls unsupported phenomena and distinguishes absent scopes from failures',async()=>{
+ let calls=[];
+ const reader=createReader({token:'synthetic',pairs:[pair,{kind:'pheno',channel:'123456789012345682',webhook:'123456789012345683'}]},{now:()=>now,fetcher:async url=>{calls.push(url);return new Response(JSON.stringify([message]))}});
+ const r=await reader();
+ a.equal(calls.length,1);a.ok(calls[0].includes(channel));
+ a.equal(r.reports.length,1);
+ a.deepEqual(r.status.swarm,{supported:true,configured:true,last:now,stale:false});
+ a.deepEqual(r.status.alpha,{supported:true,configured:false,last:0,stale:true});
+ a.deepEqual(r.status.pheno,{supported:false,configured:false,last:0,stale:true});
+});
