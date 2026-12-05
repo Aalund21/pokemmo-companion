@@ -1296,3 +1296,31 @@ test('Manual instruction progress persists across views but resets when route ch
  assert.equal(M.anvilleExteriorPreviewAction(id,route,state,'pick','north-interior:0,2').progress,undefined);
  assert.equal(M.anvilleExteriorPreviewAction(id,route,state,'mode','end').progress.index,4);
 });
+
+test('Instruction highlights distinguish manually checked, current and remaining walking segments and doorway endpoints',()=>{
+ const initial={start:'north-interior:0,-3',end:'exterior-140s:0,0'},q=M.anvilleExteriorPreview(id,route,initial,true);
+ const h=state=>M.anvillePreviewHighlights(q,state),act=(state,value)=>M.anvilleExteriorPreviewAction(id,route,state,'progress',value);
+ assert.deepEqual(h(initial).walks.map(w=>w.status),['current','remaining','remaining']);
+ assert.equal(h(initial).checkedSteps,0);assert.equal(h(initial).remainingSteps,13);
+ let state=act(initial,'next');
+ assert.deepEqual(h(state).walks.map(w=>w.status),['checked','remaining','remaining']);
+ assert.equal(h(state).checkedSteps,5);assert.equal(h(state).remainingSteps,8);
+ assert.equal(h(state).doors[0].status,'current');
+ assert.deepEqual(h(state).doors[0].departure,{plane:'north-interior',col:0,row:2});
+ assert.deepEqual(h(state).doors[0].arrival,{plane:'town-ground',col:0,row:0});
+ for(const selected of ['town','interior-n']){
+  const html=M.render(id,{selected,exteriorPreview:state},null,route);
+  assert.match(html,/data-anville-current-door/);assert.match(html,/5 of 13 walking steps manually checked/);
+ }
+ state=act(state,'next');assert.deepEqual(h(state).walks.map(w=>w.status),['checked','current','remaining']);
+ assert.equal(h(state).doors[0].status,'checked');
+ const outside=M.render(id,{selected:'town',exteriorPreview:state},null,route);
+ assert.match(outside,/data-anville-walk-status="current"/);assert.match(outside,/data-anville-walk-status="remaining"/);
+ assert.doesNotMatch(outside,/data-anville-current-door/);
+ state=act(act(state,'next'),'next');assert.equal(h(state).done,true);
+ assert.equal(h(state).checkedSteps,13);assert.equal(h(state).remainingSteps,0);
+ assert.ok(h(state).walks.every(w=>w.status==='checked'));assert.equal(h(state).manualOnly,true);
+ assert.equal(h(act(state,'back')).remainingSteps,5);
+ assert.equal(h(act(state,'reset')).remainingSteps,13);
+ assert.equal(h({progress:{signature:'stale',index:4}}).checkedSteps,0);
+});
