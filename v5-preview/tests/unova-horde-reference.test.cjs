@@ -45,6 +45,8 @@ test('Dragonspiral Tower winter indoor candidates keep ground and second floor s
     ['Mienfoo', 5, 5], ['Golett', 5, 5],
   ]);
   assert.deepEqual(assess({ ...q, subarea: '2f' }).map(r => r.species), ['Golett']);
+  assert.ok(assess({ ...q, subarea: '1f' }).every(r => /Player observation.*one step forward.*Sweet Scent/.test(r.note) && !r.routeEligible));
+  assert.doesNotMatch(assess({ ...q, subarea: '2f' })[0].note, /one step forward/);
   assert.ok(assess(q).every(r => r.state === 'missing-context' && r.missing.includes('subarea')));
   assert.deepEqual(assess({ ...q, subarea: 'entrance' }), []);
   assert.deepEqual(assess({ ...q, subarea: '3f' }), []);
