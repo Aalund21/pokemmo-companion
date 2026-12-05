@@ -314,3 +314,20 @@ test('Station paving registration checks independent seam intersections without 
  assert.doesNotMatch(M.render(id,{selected:'station',landmarks:false},null,route),/data-anville-station-sample/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-station-slabs/);
 });
+
+test('Counted stopped steps fit each local axis and close the return loop',()=>{
+ const directions=[null,'E','E','W','W','S','S','N','N'];let x=10,y=20;
+ const stops=directions.map((dir,i)=>{if(dir==='E')x+=30;if(dir==='W')x-=30;if(dir==='S')y+=18;if(dir==='N')y-=18;return {time:i,dir,point:[x,y]}});
+ const input={confirmed:true,plane:'interior-se',source:'synthetic test',stops};
+ const q=M.anvilleCalibrateStops(id,input);
+ assert.equal(q.pitchX,30);assert.equal(q.pitchY,18);assert.deepEqual(q.origin,[10,20]);
+ assert.equal(q.accepted,true);assert.equal(q.maxResidual,0);assert.equal(q.stepResidual,0);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ const bad=stops.map(s=>({...s,point:s.point.slice()}));bad[3].point[1]+=10;
+ assert.equal(M.anvilleCalibrateStops(id,{...input,stops:bad}).accepted,false);
+ assert.throws(()=>M.anvilleCalibrateStops(id,{...input,confirmed:false}));
+ assert.throws(()=>M.anvilleCalibrateStops(id,{...input,plane:'unknown'}));
+ assert.throws(()=>M.anvilleCalibrateStops(id,{...input,stops:stops.slice(0,8)}));
+ assert.throws(()=>M.anvilleCalibrateStops('unova:route-8',input));
+ assert.throws(()=>M.anvilleCalibrateStops(id,{...input,stops:stops.map(s=>({...s,time:0}))}));
+});
