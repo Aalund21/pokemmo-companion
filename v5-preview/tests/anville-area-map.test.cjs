@@ -1396,3 +1396,25 @@ test('Reopened southern house footage independently matches local outside and ma
  assert.match(M.render(id,{selected:'interior-se'},null,route),/4 accepted exterior comparisons · 4 accepted mat comparisons/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-southern-door-matches/);
 });
+
+test('Southwestern outside loop retains local closure and conditional cardinal counts without town join',()=>{
+ const q=M.anvilleSouthwestOutsideLoop(id,route);
+ assert.equal(q.positions.length,12);assert.equal(q.edges.length,12);assert.equal(q.localLoopClosed,true);
+ assert.equal(q.edges.map(e=>e.direction).join(''),'WWWWWSEEEEEN');
+ assert.ok(Math.hypot(...q.closure.delta)<.022&&q.closure.held/q.closure.total>.95);
+ assert.ok(q.edges.every(e=>Math.abs(e.to.col-e.from.col)+Math.abs(e.to.row-e.from.row)===1&&!e.routable));
+ assert.equal(q.globalExteriorMatched,false);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleSouthwestOutsideLoop(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-sw-outside-loop/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-sw-outside-loop/);
+});
+test('Reopened staircase approach comparisons reject moving views and preserve unknown exact landings',()=>{
+ const q=M.anvilleStairApproachMatches(id,route);
+ assert.deepEqual(q.lower.samples.filter(s=>s.accepted).map(s=>s.time),[59.5,60.5,65,66,115]);
+ assert.deepEqual(q.upper.samples.filter(s=>s.accepted).map(s=>s.time),[46.5,47]);
+ assert.equal(q.firstLandingMatched,false);assert.equal(q.stairTileCount,null);assert.equal(q.routable,false);
+ assert.ok(q.lower.samples.filter(s=>!s.accepted).length>0&&q.upper.samples.filter(s=>!s.accepted).length>0);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true).points.length,62);
+ assert.match(M.render(id,{selected:'station'},null,route),/data-anville-stair-approaches/);
+ assert.equal(M.anvilleStairApproachMatches(id,{id:'unova:route-8'}),null);
+});
