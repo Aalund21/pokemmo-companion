@@ -764,3 +764,21 @@ test('Closer northern exterior comparisons support a provisional three-reference
  assert.equal((h.match(/data-anville-northern-join-overlay/g)||[]).length,13);
  assert.equal(M.anvilleLocalCandidatePath(id,route,{reference:'exterior-140s',col:0,row:0},{reference:'north-house-exterior-followup',col:3,row:-5}).status,'Separate local references');
 });
+
+test('Provisional exterior coverage audit deduplicates overlaps without adding movement edges',()=>{
+ const q=M.anvilleExteriorGapReview(id,route);
+ assert.equal(q.sourcePositionCount,30);assert.equal(q.positions.length,27);
+ assert.equal(q.overlaps.length,3);assert.equal(q.sourceEdgeCount,28);assert.equal(q.edges.length,27);
+ assert.deepEqual(q.components.map(c=>c.positions.length),[11,5,1,2,2,3,1,2]);
+ assert.deepEqual(q.bridgeCandidates.map(g=>g.distance),[1,1,1,2,2,2,4]);
+ assert.ok(q.bridgeCandidates.every(g=>!g.movementVerified));
+ assert.equal(q.missingReverse.length,11);
+ assert.ok(q.missingReverse.every(e=>!e.movementVerified));
+ assert.deepEqual(q.crossGridEdges,[]);assert.equal(q.sharedOrigin,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleExteriorGapReview(id,{id:'unova:route-8'}),null);
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.equal((h.match(/data-anville-review-gap/g)||[]).length,7);
+ assert.match(h,/data-anville-gap-audit/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-gap-audit/);
+});
