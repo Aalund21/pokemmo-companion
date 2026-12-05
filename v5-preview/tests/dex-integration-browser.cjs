@@ -30,6 +30,29 @@ async function workflow(page,origin){
  assert.equal(await page.locator('[data-activity-group]').count(),0);
  assert.equal(await page.getByText('Synthetic Alpha',{exact:true}).count(),0);
  await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
+ // Outlook-style calendar: synthetic planned durations and cooldown markers, not fabricated spawn times.
+ await page.evaluate(()=>{const d=V5CalendarTimeline.shift(new Date(),1);d.setHours(10,0,0,0);const at=+d;addTask('Synthetic calendar raid','Raid',at,45);addTask('Synthetic calendar prep','Personal',at+5*60000);V().ui.calendarTimelineV5={mode:'day',day:V5CalendarTimeline.key(d),hidden:[]};save();go('Dashboard','Calendar')});
+ const cal=page.locator('.v5cal'),raid=cal.getByRole('button',{name:/Synthetic calendar raid/}),prep=cal.getByRole('button',{name:/Synthetic calendar prep/});
+ await raid.waitFor();await prep.waitFor();
+ assert.equal(await raid.evaluate(e=>e.classList.contains('v5cal-point')),false);
+ assert.equal(await prep.evaluate(e=>e.classList.contains('v5cal-point')),true);
+ const [ra,pr]=await Promise.all([raid.boundingBox(),prep.boundingBox()]);
+ assert.ok(ra.height>=80&&pr.height>=80);
+ assert.ok(ra.x+ra.width<=pr.x+1||pr.x+pr.width<=ra.x+1,'Overlapping cards must not cover one another');
+ assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+ await cal.getByRole('checkbox',{name:'Personal',exact:true}).uncheck();
+ assert.equal(await raid.count(),0);assert.equal(await prep.count(),0);
+ await cal.getByRole('checkbox',{name:'Personal',exact:true}).check();
+ await raid.waitFor();
+ await cal.getByRole('button',{name:'Week',exact:true}).click();
+ assert.equal(await cal.locator('.v5cal-lane').count(),7);
+ assert.equal(await raid.count(),1);assert.equal(await prep.count(),1);
+ assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+ await cal.getByRole('button',{name:'Month',exact:true}).click();
+ assert.equal(await cal.locator('.v5cal-month button').count(),42);
+ await cal.getByRole('button',{name:'Day',exact:true}).click();
+ await raid.waitFor();
+ await page.evaluate(()=>{V().tasks=V().tasks.filter(t=>!t.name.startsWith('Synthetic calendar '));delete V().ui.calendarTimelineV5;save()});
  // Primary navigation stays compact and every registered destination remains accessible.
  await page.evaluate(()=>go('Adventure','Guide'));
  const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
