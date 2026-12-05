@@ -190,12 +190,48 @@ function anvilleVideoEvidence(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return [];
  return anvilleVideoObservations.map(x=>({...x,source:'Owner gameplay review · Dec 5, 2026',tileVerified:false,routable:false}));
 }
+// Manual measurement of the southeast house footage at 1000×456.
+// Each ground-plane fit uses four approximate visible floor corners.
+// The doorway mat top edge is a separate visual check. It is not a
+// measured world-grid intersection, so this cannot certify tile spacing.
+const anvilleSEPlane={
+ room:'interior-se',width:1000,height:456,referenceTime:147.6,
+ corners:[[350,137],[650,137],[687,350],[313,350]],
+ check:[[441,329],[500,329],[559,329]],
+ samples:[
+  {time:146.667,phase:'approach',foot:[500,251],corners:[[355,96],[645,96],[674,282],[326,282]],check:[[444,263],[500,263],[555,263]],aligned:[500,313.4],checkMaxPixels:1.8},
+  {time:147.6,phase:'interaction',foot:[500,235],corners:[[350,137],[650,137],[687,350],[313,350]],check:[[441,329],[500,329],[559,329]],aligned:[500,235],checkMaxPixels:0},
+  {time:169.733,phase:'return-start',foot:[500,235],corners:[[350,137],[650,137],[687,350],[313,350]],check:[[441,329],[500,329],[559,329]],aligned:[500,235],checkMaxPixels:0},
+  {time:170.733,phase:'return-door',foot:[500,269],corners:[[355,96],[645,96],[674,282],[326,282]],check:[[444,263],[500,263],[555,263]],aligned:[500,334.6],checkMaxPixels:1.8}
+ ],
+ furniture:[
+  {id:'kitchen',label:'Kitchen',points:[[347,153],[402,128],[446,145],[443,216],[351,216]]},
+  {id:'tv',label:'TV',points:[[458,140],[542,140],[541,161],[458,161]]},
+  {id:'shelves',label:'Shelves',points:[[586,139],[649,137],[646,158],[587,160]]},
+  {id:'bed-n',label:'Upper bed',points:[[583,177],[645,177],[658,225],[588,225]]},
+  {id:'bed-s',label:'Lower bed',points:[[590,233],[650,233],[665,281],[595,281]]},
+  {id:'cabinet',label:'Cabinet',points:[[310,269],[340,250],[355,262],[340,298],[313,297]]},
+  {id:'bin',label:'Bin',points:[[323,308],[348,307],[354,335],[327,341]]},
+  {id:'plant',label:'Plant',points:[[647,311],[682,310],[681,340],[647,340]]}
+ ]
+};
+function anvilleInteriorTrace(areaId,room){
+ if(areaId!==anvilleId||room!=='interior-se')return null;
+ const q=JSON.parse(JSON.stringify(anvilleSEPlane));
+ return {...q,coordinateSpace:'resized source-frame pixels; approximate ground-plane registration',tileCount:null,tileVerified:false,routable:false};
+}
+function anvilleInteriorTracePanel(landmarks){
+ const q=anvilleInteriorTrace(anvilleId,'interior-se'),points=p=>p.map(x=>x.join(',')).join(' ');
+ const furniture=q.furniture.map(f=>'<polygon data-anville-room-feature="'+escape(f.id)+'" points="'+points(f.points)+'" fill="#778895" stroke="#34414a"><title>'+escape(f.label)+' (approximate visible outline)</title></polygon>').join('');
+ const samples=q.samples.map((s,i)=>'<circle data-anville-motion-sample="'+i+'" cx="'+s.aligned[0]+'" cy="'+s.aligned[1]+'" r="3.5" fill="'+(i<2?'#ffe0a0':'#93d9ff')+'" stroke="#17262e"/>').join('');
+ return '<section data-anville-calibration="interior-se"><h4>Recorded Depot Agent corridor</h4><p>Four manually measured foot positions aligned to a common room view. Approximate source-frame geometry; tile spacing and count unknown.</p><svg role="img" aria-label="Recorded approach and return sample positions, not tile directions" viewBox="295 120 410 250" style="display:block;width:100%;max-width:440px;margin:auto;background:#26343d"><polygon points="'+points(q.corners)+'" fill="#b19b78" stroke="#647782"/>'+furniture+'<rect x="441" y="329" width="118" height="31" fill="#d9cdb3"/>'+(landmarks?'<path d="M500 313.4V235" stroke="#ffe0a0" stroke-width="5" fill="none" stroke-dasharray="7 4"/><path d="M505 235V334.6" stroke="#93d9ff" stroke-width="3" fill="none" stroke-dasharray="7 4"/>'+samples:'')+'</svg><p>Approach: 146.667–147.600s. Return: 169.733–170.733s. Doorway mat check: maximum observed discrepancy about 1.8 resized-frame pixels, not a global error bound. Repeating floor textures made automated alignment unreliable.</p><small>No walkable grid or NPC interaction tile generated.</small></section>';
+}
 function anvilleInteriorPanel(active,landmarks){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
  const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
  const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
  const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>';
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks):'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -503,5 +539,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
