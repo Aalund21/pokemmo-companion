@@ -16,7 +16,7 @@ test('Anville exterior covers five approximate zones without a routing claim',()
  assert.match(h,/hidden Ultra Ball/);
  assert.match(h,/Depot Agent/);
  assert.match(h,/Nimbasa Gear Station/);
- assert.doesNotMatch(h,/<img|blob:|https?:/);
+ assert.doesNotMatch(h,/<img|blob:/);
 });
 test('Anville zone selection and landmark toggle are independent',()=>{
  const h=M.render(id,{selected:'town',landmarks:false},null,route);
@@ -134,4 +134,21 @@ test('Network requires exact endpoints, provenance and independent transition ac
  }
  const p=M.anvilleNetworkPath(id,sections,[t,{...t,id:'repeat'}],endpoint(a,0),endpoint(b,1));
  assert.deepEqual(p.crossings[0].records,['stairs','repeat']);
+});
+
+test('Current Anville destinations are area references, never exact pins or routes',()=>{
+ const rows=M.anvilleReferences(id,route),h=M.render(id,{},null,route);
+ assert.equal(rows.length,3);
+ assert.ok(rows.every(x=>x.tile===null&&!x.positionVerified&&!x.routable));
+ assert.equal(M.anvilleReferences(id,{id:'unova:route-8'}).length,0);
+ assert.match(h,/Meloetta permanent raid den/);
+ assert.match(h,/Mt\. Silver unlocked/);
+ assert.match(h,/Fly destination/);
+ assert.match(h,/Reported; unlock and landing tile unverified/);
+ assert.match(h,/No map pins or routes are generated/);
+ assert.match(h,/rel="noopener noreferrer"/);
+ assert.match(M.anvilleLayout(id,route).capture[0].instruction,/landing tile/);
+ assert.match(M.anvilleLayout(id,route).capture[4].instruction,/no raid completion needed/);
+ rows[0].sources.pop();
+ assert.equal(M.anvilleReferences(id,route)[0].sources.length,2);
 });
