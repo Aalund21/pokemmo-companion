@@ -55,6 +55,7 @@ async function workflow(page,origin){
  assert.equal(await cal.locator('.v5cal-month button').count(),42);
  await cal.getByRole('button',{name:'Day',exact:true}).click();
  await raid.waitFor();
+ const download=page.waitForEvent('download');await cal.getByRole('button',{name:'Export upcoming (.ics)',exact:true}).click();const file=await download;assert.equal(file.suggestedFilename(),'pokemmo-calendar.ics');const exported=require('node:fs').readFileSync(await file.path(),'utf8').replace(/\r\n /g,'');assert.match(exported,/SUMMARY:Synthetic calendar raid · Starts/);assert.match(exported,/DTEND:/);assert.match(exported,/SUMMARY:Synthetic calendar prep · Starts/);
  await page.evaluate(()=>{V().tasks=V().tasks.filter(t=>!t.name.startsWith('Synthetic calendar '));delete V().ui.calendarTimelineV5;save()});
  // Primary navigation stays compact and every registered destination remains accessible.
  await page.evaluate(()=>go('Adventure','Guide'));

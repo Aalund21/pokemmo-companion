@@ -32,3 +32,28 @@ test('elapsed labels distinguish cooldowns, scheduled starts, farm due times and
  a.match(C.elapsedLabel({label:'Due'}),/Due/);
  a.match(C.elapsedLabel({label:'Reported rotation'}),/rotation time reached/);
 });
+
+test('ICS exports actual durations and transparent cooldown reminders, without fake active windows',()=>{
+ const rows=[
+ {id:'raid',title:'Raid; plan, with friends',category:'Raids',label:'Starts',start:at(12),end:at(12,45),target:at(12)},
+ {id:'gym',title:'Gym',category:'Rematches',label:'Check eligibility',start:at(11),end:null,target:at(11)},
+ {id:'alpha',title:'Alpha',category:'World events',label:'Estimated expiry',start:at(10),end:at(10,30),target:at(10,30)},
+ {id:'past',title:'Past',category:'Personal',label:'Due',start:at(9),target:at(9)},
+ {id:'soon',title:'Soon',category:'Farming',label:'Due',start:at(10,16),target:at(10,16)}
+ ];
+ const ics=C.calendarFile([...rows,rows[0]],{now,owner:'Test'});
+ const fmt=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+ const blocks=ics.replace(/\r\n /g,'').split('BEGIN:VEVENT\r\n').slice(1);
+ a.equal(blocks.length,4);a.match(blocks[0],/SUMMARY:Raid\\; plan\\, with friends/);
+ a.ok(blocks[0].includes('DTEND:'+fmt(at(12,45))));
+ a.ok(blocks[1].includes('DTSTART:'+fmt(at(11))));a.doesNotMatch(blocks[1],/DTEND:/);a.match(blocks[1],/TRANSP:TRANSPARENT/);
+ a.ok(blocks[2].includes('DTSTART:'+fmt(at(10,30))));a.doesNotMatch(blocks[2],/DTEND:/);
+ a.match(blocks[3],/TRIGGER:PT0M/);a.doesNotMatch(ics,/SUMMARY:Past/);
+ const other=C.calendarFile(rows,{now:now+1,owner:'Test'});
+ a.deepEqual(ics.replace(/\r\n /g,'').match(/^UID:.*$/gm),other.replace(/\r\n /g,'').match(/^UID:.*$/gm));
+});
+test('ICS folds UTF-8 lines and prevents newline field injection',()=>{
+ const ics=C.calendarFile([{id:'x',title:'🟢'.repeat(80)+'\r\nATTENDEE:bad',category:'Personal',label:'Starts',start:at(12),target:at(12)}],{now});
+ for(const line of ics.split('\r\n'))a.ok(Buffer.byteLength(line)<=75);
+ a.match(ics.replace(/\r\n /g,''),/\\nATTENDEE:bad/);a.doesNotMatch(ics,/\r\nATTENDEE:/);
+});
