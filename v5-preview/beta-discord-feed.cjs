@@ -5,9 +5,12 @@ function config(env=process.env){
  if(env.BETA_DISCORD_FEED!=='1')return null;
  const token=env.DISCORD_BOT_TOKEN;if(typeof token!=='string'||!token||/\s/.test(token))throw Error('Missing Discord bot credential');
  const guild=env.DISCORD_GUILD_ID;if(!id(guild))throw Error('Invalid Discord guild ID');
- const pairs=KINDS.map(kind=>{const key='DISCORD_'+kind.toUpperCase(),channel=env[key+'_CHANNEL_ID'],webhook=env[key+'_WEBHOOK_ID'];if(!id(channel)||!id(webhook))throw Error('Missing trusted '+kind+' channel/webhook IDs');return {kind,channel,webhook}});
- if(new Set(pairs.map(p=>p.channel)).size!==4||new Set(pairs.map(p=>p.webhook)).size!==4)throw Error('Feed IDs must be unique');
- return {token,guild,pairs};
+ // Permit staged setup. A half-configured or duplicated pair is an error, not a fallback.
+ const pairs=KINDS.flatMap(kind=>{const key='DISCORD_'+kind.toUpperCase(),channel=env[key+'_CHANNEL_ID'],webhook=env[key+'_WEBHOOK_ID'];if(!channel&&!webhook)return [];if(!id(channel)||!id(webhook))throw Error('Missing trusted '+kind+' channel/webhook IDs');return [{kind,channel,webhook}]});
+ if(new Set(pairs.map(p=>p.channel)).size!==pairs.length||new Set(pairs.map(p=>p.webhook)).size!==pairs.length)throw Error('Feed IDs must be unique');
+ const supported=pairs.filter(p=>p.kind!=='pheno');
+ if(!supported.length)throw Error('Configure at least one supported Discord feed pair');
+ return {token,guild,pairs:supported};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 function parse(message,pair,now=Date.now()){
@@ -48,7 +51,7 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
  async function refresh(){
   lastAttempt=now();
-  for(const pair of cfg.pairs){
+  for(const pair of cfg.pairs.filter(p=>p.kind!=='pheno')){
    try{
     const response=await fetcher('https://discord.com/api/v10/channels/'+pair.channel+'/messages?limit=20',{headers:{Authorization:'Bot '+cfg.token},redirect:'error',signal:AbortSignal.timeout(8000)});
     if(!response.ok){if(response.status===429){for(const p of cfg.pairs)status[p.kind]={last:status[p.kind]?.last||0,error:true};break}throw Error('Discord read failed')}
@@ -61,6 +64,6 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000}={}){
   }
  }
  return async()=>{if(pending)await pending;else if(now()-lastAttempt>=interval){pending=refresh().finally(()=>{pending=null});await pending}
- return {source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(cfg.pairs.map(p=>[p.kind,{last:status[p.kind]?.last||0,stale:!status[p.kind]?.last||!!status[p.kind]?.error||now()-status[p.kind].last>interval*2}]))}};
+ return {source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const supported=kind!=='pheno',configured=supported&&cfg.pairs.some(p=>p.kind===kind),s=status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2}]}))}};
 }
 module.exports={config,parse,createReader};
