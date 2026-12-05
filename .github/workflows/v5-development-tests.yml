@@ -1,7 +1,7 @@
 name: v5 development tests
 on:
   push:
-    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation', 'chatgpt/v5-local-npc-art-picker', 'chatgpt/v5-hosted-dex-usability', 'chatgpt/v5-railway-private-beta-20261204', 'chatgpt/v5-searchable-navigation', 'chatgpt/v5-discord-bootstrap', 'chatgpt/v5-world-events-integrated']
+    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation', 'chatgpt/v5-local-npc-art-picker', 'chatgpt/v5-hosted-dex-usability', 'chatgpt/v5-railway-private-beta-20261204', 'chatgpt/v5-searchable-navigation', 'chatgpt/v5-discord-bootstrap', 'chatgpt/v5-world-events-integrated', 'chatgpt/v5-world-events-and-maps']
     paths:
       - 'v5-preview/**'
       - 'scripts/assert-v5-keyboard-navigation.cjs'
@@ -43,7 +43,7 @@ jobs:
         run: node tests/playthrough-browser.cjs
 
       - name: Run reconciled keyboard and recovery browser regressions
-        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated'
+        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated' || github.ref == 'refs/heads/chatgpt/v5-world-events-and-maps'
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: |
@@ -51,7 +51,7 @@ jobs:
           node v5-preview/tests/recovery-session-browser.cjs
 
   hosted-image:
-    if: github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated'
+    if: github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated' || github.ref == 'refs/heads/chatgpt/v5-world-events-and-maps'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -140,7 +140,7 @@ jobs:
           node v5-preview/tests/browser-smoke.cjs
 
   dex-integration:
-    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated'
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated' || github.ref == 'refs/heads/chatgpt/v5-world-events-and-maps'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -158,14 +158,14 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/dex-integration-browser.cjs
       - name: Run authenticated world event browser integration
-        if: github.ref == 'refs/heads/chatgpt/v5-world-events-integrated'
+        if: github.ref == 'refs/heads/chatgpt/v5-world-events-integrated' || github.ref == 'refs/heads/chatgpt/v5-world-events-and-maps'
         working-directory: v5-preview
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/world-feed-integration-browser.cjs
 
   specialist-browser:
-    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated'
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker' || github.ref == 'refs/heads/chatgpt/v5-hosted-dex-usability' || github.ref == 'refs/heads/chatgpt/v5-railway-private-beta-20261204' || github.ref == 'refs/heads/chatgpt/v5-searchable-navigation' || github.ref == 'refs/heads/chatgpt/v5-discord-bootstrap' || github.ref == 'refs/heads/chatgpt/v5-world-events-integrated' || github.ref == 'refs/heads/chatgpt/v5-world-events-and-maps'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

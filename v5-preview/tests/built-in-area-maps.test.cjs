@@ -1,0 +1,41 @@
+const test=require('node:test'),a=require('node:assert/strict'),M=require('../v5-built-in-area-maps.js');
+const id='unova:striaton-city';
+test('built-in map is exact area only and distinguishes unverified geometry',()=>{
+ a.equal(M.available(id),true);a.equal(M.available('unova:route-2'),false);a.equal(M.render('unova:route-2'),'');a.equal(M.room('kanto:striaton-city','entry'),null);
+ const h=M.render(id);a.match(h,/post-progression/);a.match(h,/Not to scale/);a.match(h,/not mapped/);a.match(h,/Reception &amp; entrance/);a.match(h,/Leader platform/);a.doesNotMatch(h,/<img|blob:|https?:/);
+});
+test('selected room and separate layers change only the diagram presentation',()=>{
+ const h=M.render(id,{selected:'leaders',symbols:false,landmarks:true});a.match(h,/data-builtin-room="leaders" aria-pressed="true"/);a.match(h,/Type symbols off/);a.match(h,/Landmarks on/);a.match(h,/Raised central platform/);a.doesNotMatch(h,/#70bc6c/);
+ const k=M.render(id,{selected:'invalid',symbols:true,landmarks:false});a.match(k,/data-builtin-room="entry" aria-pressed="true"/);a.match(k,/#70bc6c/);a.doesNotMatch(k,/#bd9660/);
+});
+test('route library loader and view expose built-in maps without imports',()=>{
+ const fs=require('node:fs'),p=require('node:path'),read=f=>fs.readFileSync(p.join(__dirname,'..',f),'utf8'),index=read('index.html'),ui=read('v5-route-library-ui.js');
+ a.ok(index.indexOf('src="v5-built-in-area-maps.js"')>=0);a.ok(index.indexOf('src="v5-built-in-area-maps.js"')<index.indexOf('src="v5-route-library-ui.js"'));a.match(ui,/mode==='map'\)return focusBar\(area\)\+builtInMapPanel\(area\)/);a.match(ui,/No built-in area map available yet/);
+});
+
+const Atlas=require('../v5-atlas.js'),relic='unova:relic-castle';
+test('Relic Castle exposes all recorded floors without claiming complete tile geometry',()=>{
+ a.equal(M.available(relic,Atlas),true);a.equal(M.available('unova:desert-resort',Atlas),false);
+ a.equal(M.room(relic,'rc-c-1f-fossil',Atlas).floor,'1F');a.equal(M.room(id,'rc-c-1f-fossil',Atlas),null);
+ const h=M.render(relic,{},Atlas);a.match(h,/11 recorded chamber views across 6 floors/);a.match(h,/1F · Entrance floor/);a.match(h,/not full floors or a walkable grid/);
+ for(const floor of ['1F','B1F','B2F','B3F','B4F','B5F'])a.ok(h.includes('>'+floor+'</button>'));
+ a.equal((h.match(/data-builtin-view=/g)||[]).length,2);
+ a.equal(M.render('unova:desert-resort',{},Atlas),'');
+});
+test('Relic views isolate chamber and floor, switch projection, and hide landmarks',()=>{
+ const h=M.render(relic,{selected:'rc-c-b1-revive'},Atlas);
+ a.match(h,/B1F · Revive chamber/);a.match(h,/data-builtin-view="rc-c-b1-revive-ground"/);a.doesNotMatch(h,/data-builtin-view="rc-b5-story-ground"/);a.match(h,/Approximate top-down/);
+ const k=M.render(relic,{selected:'rc-c-b1-revive',perspective:true,landmarks:false},Atlas);
+ a.match(k,/data-builtin-view="rc-c-b1-revive"/);a.match(k,/Original screen-perspective trace/);a.doesNotMatch(k,/<circle/);a.match(k,/Landmarks off/);
+ const f=M.render(relic,{selected:'rc-b3-landing'},Atlas);a.match(f,/No ground projection for this view/);
+ a.match(M.render(relic,{selected:'leaders'},Atlas),/1F · Entrance floor/);
+});
+test('new area preferences preserve the existing gym state and isolate selections',()=>{
+ const fs=require('node:fs'),p=require('node:path'),vm=require('node:vm');
+ const ui=fs.readFileSync(p.join(__dirname,'../v5-route-library-ui.js'),'utf8');
+ const fn=vm.runInNewContext(ui.slice(ui.indexOf('function builtInMapPrefs('),ui.indexOf('function builtInMapPanel('))+'\nbuiltInMapPrefs;');
+ const u={builtInMapV5:{selected:'leaders',landmarks:false}};
+ fn(u,relic).selected='rc-b5-story';fn(u,relic).perspective=true;
+ a.equal(fn(u,id).selected,'leaders');a.equal(fn(u,id).landmarks,false);
+ a.equal(fn(u,relic).selected,'rc-b5-story');a.equal(fn(u,id).perspective,undefined);
+});
