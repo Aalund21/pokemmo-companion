@@ -121,5 +121,36 @@ function anvillePilot(coverage){
  polygons:coverage.features.map(p=>({id:p.id,source:'Existing derived Anville appearance polygons',terrain:({path:'walk',grass:'grass',structure:'blocked',vegetation:'blocked'})[p.kind]||'unknown',points:p.points})),
  observed:coverage.cells.filter(c=>c.standingObserved).map(c=>({col:c.col,row:c.row,source:'Existing candidate standing observation'}))});
 }
-return {compile,asGrid,preview,anvillePilot};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const terrainColors={walk:'#b9ab85',grass:'#77a56a',blocked:'#677583',unknown:'#27363e',conflict:'#cb884b'};
+function normalizeState(map,state){
+ const valid=p=>p&&integer(p.col)&&integer(p.row)&&p.col>=map.minCol&&p.col<map.minCol+map.cols&&p.row>=map.minRow&&p.row<map.minRow+map.rows;
+ const point=p=>valid(p)?{col:p.col,row:p.row}:null;
+ return {start:point(state?.start),end:point(state?.end),mode:state?.mode==='end'?'end':'start',avoidEncounters:state?.avoidEncounters===true};
+}
+function action(map,state,kind,value){
+ const q=normalizeState(map,state);
+ if(kind==='mode'&&['start','end'].includes(value))return {...q,mode:value};
+ if(kind==='clear')return {...q,start:null,end:null,mode:'start'};
+ if(kind==='swap')return {...q,start:q.end,end:q.start};
+ if(kind==='encounters')return {...q,avoidEncounters:!q.avoidEncounters};
+ if(kind!=='pick'||typeof value!=='string'||!(/^-?\d+,-?\d+$/).test(value))return null;
+ const [col,row]=value.split(',').map(Number),c=map.cells.find(p=>p.col===col&&p.row===row);
+ if(!c||!['reviewed','candidate'].includes(c.status)||!Tile.canTraverse(c.terrain,new Set(),q.avoidEncounters))return null;
+ return {...q,[q.mode]:{col,row},mode:q.mode==='start'?'end':'start'};
+}
+function renderPilot(map,state){
+ if(!map)return '';
+ const q=normalizeState(map,state),route=preview(map,q.start,q.end,{avoidEncounters:q.avoidEncounters}),scale=20,xy=p=>[(p.col-map.minCol+.5)*scale,(p.row-map.minRow+.5)*scale];
+ const pickable=c=>['reviewed','candidate'].includes(c.status)&&Tile.canTraverse(c.terrain,new Set(),q.avoidEncounters);
+ const button=(kind,value,label,pressed)=>'<button type="button" data-terrain-pilot-action="'+esc(kind)+'" data-terrain-pilot-value="'+esc(value)+'"'+(pressed===undefined?'':' aria-pressed="'+pressed+'"')+'>'+esc(label)+'</button>';
+ const tiles=map.cells.map(c=>{const [x,y]=xy(c),can=pickable(c),color=terrainColors[c.status==='conflict'?'conflict':c.terrain]||'#8e9fa9';return '<rect x="'+(x-9)+'" y="'+(y-9)+'" width="18" height="18" fill="'+color+'" stroke="'+(c.observed?'#b8edd2':'#53676f')+'" stroke-width="'+(c.observed?'1.5':'.5')+'" data-terrain-status="'+esc(c.status)+'"'+(can?' data-terrain-pilot-action="pick" data-terrain-pilot-value="'+c.col+','+c.row+'" style="cursor:pointer"':'')+'><title>'+c.col+','+c.row+' · '+esc(c.terrain)+' · '+esc(c.status)+(c.observed?' · standing candidate':'')+'</title></rect>'}).join('');
+ const line=route.steps.length>1?'<polyline data-terrain-pilot-path points="'+route.steps.map(p=>xy(p).join(',')).join(' ')+'" fill="none" stroke="#ffdb77" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>':'';
+ const pins=[['S',q.start],['D',q.end]].filter(x=>x[1]).map(([label,p])=>{const [x,y]=xy(p);return '<g pointer-events="none"><circle cx="'+x+'" cy="'+y+'" r="7" fill="#274d67" stroke="#fff"/><text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" fill="white" font-size="9">'+label+'</text></g>'}).join('');
+ const groups=map.reviewGroups.map(g=>'<li>'+esc(g.status)+' · '+g.count+' cells · columns '+g.bounds.minCol+' to '+g.bounds.maxCol+', rows '+g.bounds.minRow+' to '+g.bounds.maxRow+(g.observed?' · '+g.observed+' standing conflicts':'')+'</li>').join('');
+ const status=q.start&&q.end?route.status+(route.steps.length?' · '+(route.steps.length-1)+' movements · '+route.candidateCount+' candidate cells':''):'Choose a start and destination on the candidate grid.';
+ return '<section data-terrain-pilot><h4>Terrain-first candidate map</h4><p>'+map.counts.candidate+' candidate · '+map.counts.reviewed+' reviewed · '+map.counts.conflict+' conflicting · '+map.counts.unknown+' unknown cells. '+map.reviewGroups.length+' connected review regions.</p><p>Tan: possible floor · green: encounter terrain · grey: possible obstruction · amber: conflict · dark: unknown. Light borders indicate standing observations.</p><svg role="img" aria-label="Terrain-first candidate grid; not verified collision" viewBox="0 0 '+map.cols*scale+' '+map.rows*scale+'" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+tiles+line+pins+'</svg><div class="flex">'+button('mode','start','Set start',q.mode==='start')+button('mode','end','Set destination',q.mode==='end')+button('swap','','Swap')+button('clear','','Clear')+button('encounters','','Avoid encounters',q.avoidEncounters)+'</div><p data-terrain-pilot-result role="status">'+esc(status)+'</p><details><summary>Accessible candidate tile selection</summary><div class="flex">'+map.cells.filter(pickable).map(c=>button('pick',c.col+','+c.row,c.col+', '+c.row)).join('')+'</div></details><details><summary>Grouped terrain review ('+map.reviewGroups.length+')</summary><ol>'+groups+'</ol></details><small>Development preview: inferred ordinary adjacency only within this one plane. No portal, story access, trainer avoidance, collision certification or production export.</small></section>';
+}
+return {compile,asGrid,preview,anvillePilot,action,renderPilot};
+
 });
