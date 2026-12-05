@@ -22,11 +22,20 @@ function encounterAssignments(routes,species,links=[]){
  return {audit,byKey,byRoute,stale:[...new Set(stale)]};
 }
 
- function areaCollection(route,species,dex={},checks={},tools,assignment=null){
- const clean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
- const groups=new Map(),names=new Map(),local=Array.isArray(species)?species:[];
+// A fresh index per all-area summary; preserve source order and duplicate IDs/names.
+function collectionSpeciesIndex(species){
+ const local=Array.isArray(species)?species:[],names=new Map(),byId=new Map();
+ for(const [order,p] of local.entries()){
+  const n=locationClean(p.name),a=names.get(n)||[];a.push(p);names.set(n,a);
+  const b=byId.get(p.id)||[];b.push({p,order});byId.set(p.id,b);
+ }
+ return {local,names,byId};
+}
+function areaPokemon(route,species,dex,assignment,index=null){
+ const clean=locationClean,groups=new Map(),{local,names,byId}=index||collectionSpeciesIndex(species);
+ const candidates=assignment?[...(assignment.byRoute.get(route.id)?.keys()||[])].flatMap(id=>byId.get(id)||[]).sort((a,b)=>a.order-b.order).map(x=>x.p):local;
  const group=(id,name,obtainable)=>{const k=id===null?'name:'+clean(name):'id:'+id;if(!groups.has(k))groups.set(k,{id,name,obtainable,seen:id!==null&&(dex[id]?.seen===true||dex[id]?.ot===true),ot:id!==null&&dex[id]?.ot===true,rows:[]});return groups.get(k)};
- for(const p of local){const n=clean(p.name),a=names.get(n)||[];a.push(p);names.set(n,a);
+ for(const p of candidates){
   for(const l of assignment?assignment.byRoute.get(route.id)?.get(p.id)||[]:p.locations||[]){if(!assignment&&(clean(l.region_name)!==clean(route.region)||![l.location_name,l.location_name_full].some(x=>clean(x)===clean(route.name))))continue;
    group(p.id,p.name,p.obtainable??null).rows.push({source:'Imported Pokédex',location:l.location_name_full||l.location_name,method:l.type??null,levelMin:l.min_level??null,levelMax:l.max_level??null,season:l.season??null,rarity:[l.rarity_morning??null,l.rarity_day??null,l.rarity_night??null],hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],conditions:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition/i.test(k)&&!['rarity_morning','rarity_day','rarity_night'].includes(k)&&v!==null&&v!==undefined&&v!=='').map(([key,value])=>({key,value}))});
   }
@@ -34,7 +43,10 @@ function encounterAssignments(routes,species,links=[]){
  for(const s of route.encounterSectors||[])for(const l of s.lure||[]){if(!l.species)continue;const hits=names.get(clean(l.species))||[],p=hits.length===1?hits[0]:null;
   group(p?.id??null,p?.name??l.species,p?.obtainable??null).rows.push({source:'Area source — lure reference',location:s.name,method:l.method??null,levelMin:l.level??null,levelMax:l.level??null,season:null,rarity:[null,null,null],hordes:[],conditions:[{key:'lure',value:'Listed lure encounter; exact lure type not established'}]});
  }
- const pokemon=[...groups.values()].sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name)),items=(route.items||[]).map(item=>({item,...tools.completion(route,'items',item,checks),access:tools.requirementStatus(item)}));
+ return [...groups.values()].sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name));
+}
+function areaCollection(route,species,dex={},checks={},tools,assignment=null){
+ const pokemon=areaPokemon(route,species,dex,assignment),items=(route.items||[]).map(item=>({item,...tools.completion(route,'items',item,checks),access:tools.requirementStatus(item)}));
  const objectives=tools.completionSummary([route],checks);
  return {pokemon,items,objectives,imported:Array.isArray(species)&&species.length>0,seen:pokemon.filter(p=>p.seen).length,ot:pokemon.filter(p=>p.ot).length,untracked:pokemon.filter(p=>p.id===null).length,missing:pokemon.filter(p=>p.id!==null&&!p.ot).length,hidden:items.filter(x=>x.item.kind==='hidden').length,hiddenDone:items.filter(x=>x.item.kind==='hidden'&&x.done).length};
 }
@@ -50,10 +62,10 @@ function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  return {rows,objectives,counts,evaluated:snapshot!==null};
 }
 function revisitAreas(routes,checks,tools,snapshot=null,hmEntries=[],species=null,dex={},assignment=null){
- const assigned=assignment||encounterAssignments(routes,species);
+ const assigned=assignment||encounterAssignments(routes,species),index=collectionSpeciesIndex(species),imported=Array.isArray(species)&&species.length>0;
  return routes.map(route=>{const q=collectionReadiness(route,checks,tools,snapshot,hmEntries),trainers=(route.trainers||[]).filter(t=>checks[JSON.stringify([route.id,'trainers',t.id])]!==true).length,remaining=q.objectives.length-q.counts.done;
- const pok=areaCollection(route,species,dex,checks,tools,assigned),catchable=pok.pokemon.filter(p=>p.id!==null&&p.obtainable===true),unknown=pok.pokemon.filter(p=>p.id===null||p.obtainable!==true&&!p.ot).length;
- return {id:route.id,name:route.name,region:route.region,remaining,trainers,pokemonRemaining:catchable.filter(p=>!p.ot).length,pokemonUnseen:catchable.filter(p=>!p.seen).length,pokemonReview:unknown,pokemonListed:pok.pokemon.length,pokemonImported:pok.imported,hidden:q.rows.filter(x=>x.item.kind==='hidden'&&!x.done&&!x.excluded).length,...q.counts};}).filter(x=>x.remaining||x.trainers||x.pokemonRemaining||x.pokemonReview);
+ const pokemon=areaPokemon(route,species,dex,assigned,index),catchable=pokemon.filter(p=>p.id!==null&&p.obtainable===true),unknown=pokemon.filter(p=>p.id===null||p.obtainable!==true&&!p.ot).length;
+ return {id:route.id,name:route.name,region:route.region,remaining,trainers,pokemonRemaining:catchable.filter(p=>!p.ot).length,pokemonUnseen:catchable.filter(p=>!p.seen).length,pokemonReview:unknown,pokemonListed:pokemon.length,pokemonImported:imported,hidden:q.rows.filter(x=>x.item.kind==='hidden'&&!x.done&&!x.excluded).length,...q.counts};}).filter(x=>x.remaining||x.trainers||x.pokemonRemaining||x.pokemonReview);
 }
 function areaEncounterAudit(routes,species){
  const clean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(),index=new Map(),locations=new Map();

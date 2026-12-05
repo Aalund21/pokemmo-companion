@@ -24,7 +24,7 @@ function registration(route,trainer,activities){
  const sameName=activities.filter(a=>kind(a.id)==='trainer'&&a.region===route.region&&norm(a.name)===norm(trainer.name));
  const locationMatch=sameName.filter(a=>norm(a.location)===norm(route.name)||norm(a.location)===norm(route.name+' '+(trainer.location||trainer.floor||'')));
  if(sameName.length)return {status:locationMatch.length===1?'Possible existing record':'Review same-name records',matches:sameName.map(a=>a.id),activity:null};
- return {status:'Not registered',matches:[],activity:{id:trainer.id,name:trainer.name,location:route.name,region:route.region,frequency:'6h',mode:'rolling',hours:6,eligible:true,note:route.region+' · '+route.name+' · Player-confirmed rematchable trainer',url:route.source?.url||'',routeCheckpoint:JSON.stringify([route.id,'trainers',trainer.id])}};
+ return {status:'Not registered',matches:[],activity:{id:trainer.id,name:trainer.name,location:route.name,region:route.region,frequency:'6h',mode:'rolling',hours:6,eligible:true,note:route.region+' · '+route.name+' · Player-confirmed rematchable trainer',url:route.source?.url||'',routeId:route.id,routeCheckpoint:JSON.stringify([route.id,'trainers',trainer.id])}};
 }
 
 const rules={source:'https://support.pokemmo.com/knowledgebase/article/trainer-and-gym-leader-rematches',trainerHours:6,gymHours:18,otherWins:5};
@@ -42,10 +42,12 @@ function routeReview(ids,activities,records,completedRegions,now=Date.now()){
  const unlocked=ids.filter(id=>kind(id)!=='gym'||completedRegions[by.get(id).region]===true);
  return {rows,distinct:ids.length,unlocked:unlocked.length,cycleSufficient:unlocked.length>=6,cycleHours:unlocked.some(id=>kind(id)==='gym')?18:6,ready:rows.filter(x=>x.ready).length,unknown:rows.filter(x=>x.unknown).length,locked:rows.filter(x=>x.locked).length};
 }
-function recordWin(activity,records,at,now=Date.now()){
+function recordWin(activity,records,at,now=Date.now(),options={}){
  if(!kind(activity?.id)||activity.eligible===false)throw Error('Choose an eligible individual opponent');
  if(!Number.isFinite(at)||at<=0||at>now)throw Error('Use a confirmed victory time in the past');
- const old=records[activity.id]||{};
+ const old=Object.hasOwn(records,activity.id)?records[activity.id]:{},last=Number(old.last)||0;
+ if(at===last)return records;
+ if(at<last&&(options.confirmCorrection!==true||options.expectedLast!==last))throw Error('A newer victory is already saved. Review its timestamp and explicitly confirm a correction.');
  return {...records,[activity.id]:{...old,last:at,override:0}};
 }
 
@@ -69,17 +71,19 @@ function eligibleOpponentIds(activities,completedRegions){
 
 function opponentReference(activity,routes,tools){
  if(!kind(activity?.id))return {status:'Not an individual opponent',target:null,area:null};
+ const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const reviewed=t=>t?.rematchListed===true&&!t.stageUnresolved&&!t.identityUnknown;
+ const areas=routes.filter(r=>r.region===activity.region&&activity.location&&norm(r.name)===norm(activity.location)&&(!activity.routeId||r.id===activity.routeId));
+ const area=areas.length===1?areas[0]:null;
  if(activity.routeCheckpoint){
   const x=tools.checkpoint(routes,activity.routeCheckpoint);
-  if(x?.kind==='trainers'&&x.route.region===activity.region&&x.entry.rematchListed===true&&!x.entry.stageUnresolved)return {status:'Reviewed trainer reference',target:x,area:x.route};
+  if(kind(activity.id)==='trainer'&&x?.kind==='trainers'&&area&&x.route.id===area.id&&x.entry.id===activity.id&&reviewed(x.entry))return {status:'Reviewed trainer reference',target:x,area};
   return {status:'Linked trainer reference requires review',target:null,area:null};
  }
- const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const areas=routes.filter(r=>r.region===activity.region&&activity.location&&norm(r.name)===norm(activity.location));
- const area=areas.length===1?areas[0]:null;
  if(kind(activity.id)==='trainer'&&area){
-  const candidates=area.trainers.filter(t=>t.rematchListed===true&&!t.stageUnresolved&&(t.id===activity.id||norm(t.name)===norm(activity.name)));
-  if(candidates.length===1)return {status:'Exact source name and area candidate',target:null,area,candidate:JSON.stringify([area.id,'trainers',candidates[0].id])};
+  const trainers=area.trainers||[],exact=trainers.filter(t=>t.id===activity.id);
+  const candidates=exact.length?exact.filter(reviewed):trainers.filter(t=>reviewed(t)&&norm(t.name)===norm(activity.name));
+  if(candidates.length===1)return {status:'Source trainer candidate (verify identity)',target:null,area,candidate:JSON.stringify([area.id,'trainers',candidates[0].id])};
  }
  return {status:area?'Area reference only':'Location or identity needs review',target:null,area};
 }

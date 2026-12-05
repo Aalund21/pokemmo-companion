@@ -2,9 +2,37 @@
 
 This is a testing candidate, not a production release. Check the latest push workflow on GitHub Actions before treating this checkpoint as fully tested. Isolated regression tests are not full CI. Actual game accuracy and physical iOS/iPad testing are not certified by Chromium tests.
 
+## Integrated beta checkpoint — December 4, 2026
+
+The exact tested application snapshot is commit `d0277474bb6373c40827f06e02462d94d2e041b3` on the isolated [combined beta candidate (PR #116)](https://github.com/Aalund21/pokemmo-companion/pull/116). [GitHub Actions run 47423061169](https://github.com/Aalund21/pokemmo-companion/actions/runs/47423061169) completed successfully: 1,623/1,623 native Node tests, syntax checks, 81 screens at each of 390px and 1280px, Playthrough at both widths, and the integrated synthetic Pokédex import/itinerary/roster/supply/reload regression at both widths.
+
+For reproducible local testing, [download the exact passing snapshot ZIP](https://github.com/Aalund21/pokemmo-companion/archive/d0277474bb6373c40827f06e02462d94d2e041b3.zip), not the older development branch. Keep the previous beta folder and backups. This checkpoint contains the cumulative integrated candidate; independent PR reconciliation is not complete. It is not a release, and neither physical-device behavior nor the correctness of every sourced game reference has been verified. Do not use this result to certify live game integrations or enable deployment.
+
+Additional existing specialist regressions are now included in the isolated candidate's CI, including WebKit farming tests. Those newer workflow results must be checked separately. WebKit simulation is not physical iOS testing.
+
+## Artwork and hosted-image checkpoint
+
+The exact passing snapshot at `ba39a52482f04437331d1675eae68b6f863e6106` ([run 47445374715](https://github.com/Aalund21/pokemmo-companion/actions/runs/47445374715)) passed all four jobs: native and browser tests, specialist regressions, Pokédex integration, and authenticated local container tests including all 11 standalone tools. Later compression changes require a fresh passing run. This is not deployment approval.
+
+## Frozen private Railway beta snapshot — December 4, 2026
+
+Owner-controlled deployment branch: `chatgpt/v5-railway-private-beta-20261204`, pinned to exact commit `9a69e9d3f8355b609abd845611d1c8eefc615885`. [Passing run 47448397930](https://github.com/Aalund21/pokemmo-companion/actions/runs/47448397930) passed all four jobs including bundled authenticated browser smoke. Do not advance this branch, connect main, or deploy without owner authorization. Development remains on isolated PR #119 and later feature branches. Use an empty Railway project with the separate beta branch, /v5-preview root, Dockerfile, /healthz, strong BETA_PASSWORD, one replica, and generated HTTPS domain. Disable auto-deploy. Do not add database, volumes or paid agent services. The owner reports 24 trial days and $5 credit remaining; use Railway usage metrics before upgrading. Preserve backups and reimport local assets on the new origin. Physical phone and actual Railway performance remain unverified.
+
+## Private hosted beta — deployment checklist (not authorization to deploy)
+
+For the artwork candidate in PR #119, use a separate private test service only after reviewing the exact passing commit and explicitly approving deployment. Do not connect the live/main branch or enable automatic deployment of ongoing feature work. No Railway changes have been made by this document.
+
+- Start on Hobby (\$5 minimum monthly commitment with included usage). In workspace Usage, set the compute soft alert to \$10 and a hard limit of \$20 or lower (\$18 leaves headroom). Compute limits shut workloads down; Agent spending is separately limited, and taxes may apply. Set the separate Agent hard limit to $0; this blocks additional Railway AI consumption and does not disable the app. Avoid cloud-agent VMs and other add-ons for this beta. See https://docs.railway.com/pricing/cost-control and https://docs.railway.com/pricing/understanding-your-bill.
+- One service and one replica. No volume, database, bucket, worker, cron, live feed, or telemetry service. Enable Serverless sleeping when idle; first requests may require retrying after a cold start.
+- Set service root directory to /v5-preview, build with the reviewed Dockerfile, and leave the Docker CMD unchanged. Use HOST=0.0.0.0 and the platform-provided PORT. Set BETA_PASSWORD to a unique random 20–256 character secret in Railway variables; optionally set BETA_USERNAME (default beta). Never commit or paste credentials in an issue.
+- Set healthcheck path /healthz. Confirm HTTPS is available before entering beta credentials. Keep the beta domain distinct from the production origin. Do not publish the test URL or credentials.
+- Verify the root page and standalone tool links from the hosted image, unauthorized requests return 401, healthz returns 200, and private exports/tests are not served. The static host rejects POST and uses connect-src 'none'. No real imported assets are included in the deployment image. Static HTML and JavaScript are precompressed in the hosted image at build time; local development remains uncompressed by default. Verify the new compression smoke test before using a later snapshot.
+- Browser storage is origin-specific: a new beta URL does not carry over PC localhost imports or progress automatically. Restore a reviewed copy of progress and reimport original resource archives locally on each device. Keep originals and encrypted backups; do not upload them to Railway.
+- Review workspace compute usage after a small number of real beta sessions. Do not treat the budget as a capacity benchmark. If the cap is approached, pause testing and inspect measured CPU, RAM and egress before increasing it. Do not raise limits without owner approval.
+
 ## Launch on Windows
 1. In your existing live app, export a progress backup. Keep official game exports and private map images outside GitHub.
-2. Download the v5-development branch ZIP from the repository (Code > Download ZIP), extract it, and open v5-preview.
+2. Download the pinned passing snapshot above for this integrated candidate, or the specific commit requested for another test. Extract it into a new folder and open v5-preview. Do not overwrite your previous beta folder.
 3. Double-click start-beta-windows.cmd (Python 3 required), or run `py -3 -m http.server 8765 --bind 127.0.0.1` in that folder. Keep the window open.
 4. Open http://127.0.0.1:8765/index.html on the same PC. This is a separate origin from production. Do not double-click index.html.
 5. Settings > Backup: restore a copy of your progress if desired. Settings > Game exports: import your original local exports. Keep originals; do not commit them.
@@ -127,3 +155,21 @@ No external connection is required for the application. On another desktop OS ru
 
 ### Large encrypted atlas file (version 2)
 - Export one .pmatlas file for large collections. Standard PBKDF2-SHA256 (310,000 iterations) derives an AES-256-GCM key with a random salt. Every frame has a distinct nonce and authenticates the file header and sequence; metadata and 4 MiB image chunks are encrypted, checked in order, and must be complete. 192 MiB file cap, 128 MiB raw image cap, 8 MiB per metadata frame. Original images stay binary. Restore validates metadata and decodes actual image dimensions before inserting all maps; profile-first restore and evidence remapping remain unchanged. Legacy encrypted JSON still supported. Keep original backups until actual desktop/iOS large-file and interruption tests pass; memory and download limitations may be lower than configured capacity.
+
+### Private beta traffic protection
+
+The hosted server applies process-wide fixed-window quotas: 120 failed-auth requests/minute, 6,000 authenticated requests/minute, and 128 MiB of successful static response bodies/hour. HTTP 429 includes Retry-After. Health checks are exempt. HEAD responses consume a request, not a body allowance. Client forwarding headers are not trusted for identity. Limits are global, so an abusive authorized client can temporarily block legitimate testers. Limits reset on process restart and are not a billing guarantee; headers, failed requests, proxy/health traffic, CPU and RAM still consume resources. The localhost development server is unaffected. The synthetic CI benchmark explicitly uses higher isolated limits; never copy those into Railway. Keep the Railway workspace hard cap and private beta password, and add edge-level bot filtering before public registration. For a public service, use verified edge identity, origin access restrictions and distributed/account-specific quotas after explicit approval. Do not rely on robots.txt or a shared password alone.
+
+### Hosted performance optimization
+
+The previous corrected full-static benchmark (run 47446646980) transferred 5,181,910 original bytes or 1,376,918 gzip bytes per complete startup, with 100 concurrent starts and no failed requests under isolated elevated benchmark quotas. The hosted image now additionally precompresses Brotli at build time and caches up to 12 MiB / 512 immutable static file representations in server memory; simultaneous reads of the same asset coalesce. No player records or credentials enter this cache. Local development retains fresh disk reads, and HTTP responses keep no-store and authentication. The new benchmark compares identity, gzip and Brotli and tests warmed hosted loads. Measure the new results before claiming further savings or comparing memory/latency; CI is not a Railway billing or device benchmark.
+
+### Repeat-visit optimization
+
+Hosted immutable JS and icons now use private browser-cache revalidation, not a public CDN cache: each request still passes beta authentication and quotas. Strong representation-specific ETags permit 304 responses with no body when the browser has the unchanged asset; HTML, error responses and local development stay no-store. Updated files and changed encodings receive new bodies. This stores only publicly shipped application code/icons in the browser's private HTTP cache, not imported player resources. For a shared-device beta requiring no browser persistence of application assets, set BETA_BROWSER_REVALIDATION=0. The repeat-session benchmark counts actual conditional responses and transferred body bytes (excluding headers/TLS). The prior Brotli smoke failed because its gzip opt-out still allowed Brotli via wildcard; the revised test explicitly excludes both encodings. New CI results must be checked before reporting savings.
+
+### Hosted startup request consolidation
+
+Verified pre-bundle run 47447861082: 5,181,910 identity bytes, 1,376,918 gzip bytes, 1,242,211 Brotli bytes per full startup; repeat visit 55,910 body bytes with 173 conditional 304 responses (95.499% body savings vs cold Brotli visit). 100 concurrent synthetic cold starts completed with zero errors, 41.038 MB peak container working set and 968 ms p95 localhost transfer. Headers, TLS and device execution are excluded.
+
+The subsequent hosted-only build groups adjacent classic external scripts into bounded content-addressed chunks, preserving order and original inline initialization barriers. Strict-mode directives and script-sensitive APIs stay independent; invalid concatenations fall back to individual scripts. Local development and standalone pages remain unchanged. Existing full mobile/desktop browser smoke now runs separately against the authenticated built image; the benchmark checks reduced request count. Do not approve this newer candidate until the actual bundled browser workflow passes; native source syntax is not sufficient.

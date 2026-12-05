@@ -3,8 +3,30 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {createServer}=require('../beta-server.cjs');
 const server=createServer();
+const hostedOrigin=process.env.BETA_HOSTED_SMOKE_ORIGIN||'',hostedPassword=process.env.BETA_HOSTED_SMOKE_PASSWORD||'';
+if(hostedOrigin&&(!/^http:\/\/127\.0\.0\.1:\d+$/.test(hostedOrigin)||!hostedPassword))throw Error('Hosted smoke must use synthetic authenticated localhost container');
 // The route index and related-area panels can intentionally link to the same area.
 const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
+// Canonical JSON stays rebuildable; the separate reviewed layer must survive a real browser load.
+async function reviewedRouteEvidenceWorkflow(page){
+ const fs=require('node:fs'),path=require('node:path'),E=require('../v5-reviewed-route-evidence.js');
+ const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
+ const q=E.apply(expected);
+ assert.deepEqual(q.attached,['unova:route-4','unova:desert-resort']);
+ assert.deepEqual(q.skipped,[]);
+ assert.deepEqual(await page.evaluate(()=>V5Routes),expected,'Browser route data must match canonical data plus explicit review layer');
+ const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ await page.evaluate(()=>go('Adventure','Route library'));
+ for(const id of q.attached){
+  await indexOpen(page,id).click();
+  assert.equal(await page.locator('[data-area-evidence-export="'+id+'"]').count(),1);
+  assert.match(await page.locator('#content').textContent(),/Reviewed gameplay evidence/);
+  assert.match(await page.locator('#content').textContent(),/Uncalibrated/);
+ }
+ const facts=await page.evaluate(()=>{const r=V5Routes.find(x=>x.id==='unova:desert-resort'),t=r.trainers.find(t=>t.id.endsWith(':doctor-jerry')),b=r.gameplayEvidence.battleGroups[0].battles[0];return {source:t.listedReward,observed:b.reward,transitions:r.gameplayEvidence.transitions.length}});
+ assert.deepEqual(facts,{source:1288,observed:1856,transitions:0});
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before,'Reading evidence must not mark objectives complete');
+}
 // All terrain below is invented solely for the test, not a PokeMMO map.
 async function atlasWorkflow(page){
  const form=k=>page.locator('form[data-atlas-form="'+k+'"]');
@@ -147,18 +169,7 @@ async function trainerWorkflow(page){
  assert.equal(await page.evaluate(()=>activities().filter(x=>x.id==='npc:johto:route-30:joey').length),1);
 }
 // Minimal synthetic ZIP with ordinary deflate streams, central directory and CRCs.
-function fixtureZip(entries){
- const {deflateRawSync}=require('node:zlib'),local=[],central=[];let offset=0,size=0;
- function crc(data){let n=0xffffffff;for(const b of data){n^=b;for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0)}return (n^0xffffffff)>>>0}
- for(const [name,value] of entries){
-  const filename=Buffer.from(name),raw=Buffer.from(JSON.stringify(value)),zip=deflateRawSync(raw),sum=crc(raw),a=Buffer.alloc(30),b=Buffer.alloc(46);
-  a.writeUInt32LE(0x04034b50);a.writeUInt16LE(20,4);a.writeUInt16LE(8,8);a.writeUInt32LE(sum,14);a.writeUInt32LE(zip.length,18);a.writeUInt32LE(raw.length,22);a.writeUInt16LE(filename.length,26);
-  b.writeUInt32LE(0x02014b50);b.writeUInt16LE(20,4);b.writeUInt16LE(20,6);b.writeUInt16LE(8,10);b.writeUInt32LE(sum,16);b.writeUInt32LE(zip.length,20);b.writeUInt32LE(raw.length,24);b.writeUInt16LE(filename.length,28);b.writeUInt32LE(offset,42);
-  local.push(a,filename,zip);central.push(b,filename);offset+=a.length+filename.length+zip.length;size+=b.length+filename.length;
- }
- const end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(entries.length,8);end.writeUInt16LE(entries.length,10);end.writeUInt32LE(size,12);end.writeUInt32LE(offset,16);
- return Buffer.concat([...local,...central,end]);
-}
+const {fixtureZip}=require('./fixture-zip.cjs');
 async function importWorkflow(page){
  const mon={object_id:'9007199254740993',species_id:9999,species_name:'Synthetic specimen',ivs:'31/0/1/2/3/4',evs:'0/252/0/0/0/252',level:50,moves:[]};
  const owned={pc:[mon],party:[mon],accountPC:[]},items=[{id:9999,name:'Synthetic item',desc:'Test only',icon_id:0}],encounters={test:{total_encounter:7,data:[],history:[]}};
@@ -304,12 +315,12 @@ async function pokemonWorkflow(page){
 (async()=>{
  let browser;
  try{
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const origin='http://127.0.0.1:'+server.address().port;
+ if(!hostedOrigin)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin=hostedOrigin||'http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true});
  await require('./sync-browser-workflow.cjs').syncBrowserWorkflow(browser);
  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
- const ctx=await browser.newContext({viewport}),page=await ctx.newPage(),errors=[],external=[];
+ const ctx=await browser.newContext({viewport,...(hostedOrigin?{httpCredentials:{username:'beta',password:hostedPassword}}:{})}),page=await ctx.newPage(),errors=[],external=[];
  page.on('pageerror',err=>errors.push(err.message));
  await ctx.route('**/*',route=>{if(!route.request().url().startsWith(origin+'/')&&!route.request().url().startsWith('blob:'+origin+'/')){external.push(route.request().url());return route.abort()}return route.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});
@@ -322,6 +333,7 @@ async function pokemonWorkflow(page){
  assert.ok(await page.locator('#content').innerText(),'Empty page');
  }catch(err){throw Error(m+' / '+s+': '+err.message)}
  }
+ await reviewedRouteEvidenceWorkflow(page);
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'unova:nacrene-city').click();
  const seedControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="seed"]'),waterControls=page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]');
@@ -434,6 +446,25 @@ async function pokemonWorkflow(page){
  assert.equal(await page.locator('#content textarea').count(),0);
  await page.evaluate(()=>go('Settings','Artwork coverage'));
  await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('Items with exact icon paths'));
+ // Synthetic artwork only: exact duplicates across file names, actual local image decode, and coverage UI.
+ await page.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=8;const ctx=canvas.getContext('2d');ctx.fillStyle='#d45678';ctx.fillRect(2,2,4,4);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-private-assets-v5-preview',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('files','readwrite');for(const path of ['sprites/itemicons/9912340.png','sprites/itemicons/9912341.png'])tx.objectStore('files').put({kind:'image',blob,width:8,height:8},path);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}});
+ });
+ const audit=page.locator('[data-art-duplicates]');assert.equal(await audit.locator('select').count(),0,'Closed audit tools must not initialize');await audit.evaluate(el=>el.closest('details').open=true);
+ await audit.getByRole('combobox',{name:'Sprite category'}).selectOption('itemicons');
+ await audit.getByRole('textbox',{name:'Filename filter'}).fill('991234');
+ await audit.getByRole('button',{name:'Scan selected pages'}).click();
+ await audit.getByRole('status').filter({hasText:'1 identical pixel groups'}).waitFor();
+ assert.match(await audit.innerText(),/2 decoded/);
+ assert.equal(await audit.locator('details summary').filter({hasText:'2 identical images'}).count(),1);
+ await audit.locator('details summary').filter({hasText:'2 identical images'}).click();
+ await audit.locator('img').waitFor();
+ await audit.locator('img').evaluate(img=>img.decode());
+ assert.equal(await audit.locator('img').evaluate(img=>img.naturalWidth),8);
+ await page.evaluate(async()=>{await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-private-assets-v5-preview',1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('files','readwrite');for(const path of ['sprites/itemicons/9912340.png','sprites/itemicons/9912341.png'])tx.objectStore('files').delete(path);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}})});
+
  await page.evaluate(()=>go('World','Raid reference'));
  assert.equal(await page.locator('form[data-raid-reference]').count(),7);
  await page.locator('form[data-raid-reference="mt"] [name="mtSilver"]').check();
@@ -473,5 +504,5 @@ async function pokemonWorkflow(page){
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
  await ctx.close();
  }
- }finally{if(browser)await browser.close();server.close()}
+ }finally{if(browser)await browser.close();if(server.listening)server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
