@@ -7,7 +7,7 @@ function fixture(){
  const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
  const source=html.split("\n").filter(l=>/^function (capture|restore)NavigationFocus\(/.test(l)).join("\n");
  const doc={body:{},activeElement:null};
- const mk=(value,active=false,disabled=false)=>({dataset:{value},disabled,attrs:{},matches:()=>true,classList:{contains:k=>k==="active"&&active},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},focus(o){doc.activeElement=this;this.focusOptions=o}});
+ const mk=(value,active=false,disabled=false,collapsed=false)=>({dataset:{value},disabled,attrs:{},matches:()=>true,closest:selector=>selector==='details:not([open])'&&collapsed?{}:null,classList:{contains:k=>k==="active"&&active},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},focus(o){doc.activeElement=this;this.focusOptions=o}});
  const roots={nav:[mk("Dashboard"),mk("Adventure",true)],vsub:[mk("Adventure|Guide"),mk("Adventure|Playthrough",true)]};
  const lookup=id=>({contains:el=>roots[id].includes(el),querySelectorAll:()=>roots[id]});
  const api=vm.runInNewContext(source+"\n;({captureNavigationFocus,restoreNavigationFocus})",{document:doc,$:lookup});
@@ -38,6 +38,16 @@ test("fallback is active section only and existing content focus is not stolen",
  api.restoreNavigationFocus(previous);
  assert.equal(doc.activeElement,content);
  roots.vsub=[mk("Adventure|Playthrough",false,true),mk("Adventure|Guide",true)];
+ doc.activeElement=doc.body;
+ api.restoreNavigationFocus(previous);
+ assert.equal(doc.activeElement,roots.vsub[1]);
+});
+
+test("collapsed secondary tool never receives restored focus",()=>{
+ const {doc,mk,roots,api}=fixture();
+ doc.activeElement=roots.vsub[1];
+ const previous=api.captureNavigationFocus();
+ roots.vsub=[mk("Adventure|Playthrough",false,false,true),mk("Adventure|Guide",true)];
  doc.activeElement=doc.body;
  api.restoreNavigationFocus(previous);
  assert.equal(doc.activeElement,roots.vsub[1]);
