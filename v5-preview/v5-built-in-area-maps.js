@@ -122,6 +122,43 @@ const anvilleCapture=[
  {id:'doors',label:'Three house transitions',instruction:'Approach each house, pause outside the doorway, enter, show the interior, and leave. Record both endpoints for each separate house.'},
  {id:'objectives',label:'Collectibles and NPCs',instruction:'Show the hidden Ultra Ball interaction location if available, the Depot Agent interaction tile and any visible traders. Mark collected or unavailable items as such; do not reset progress.'}
 ];
+// Offline maintainer survey. Coordinates are local integer movement counts,
+// never source-image pixels. Only explicitly observed directed edges exist.
+// The built-in map remains non-routable until a separately reviewed release.
+const anvilleSurveyDirections={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+function anvilleSurvey(areaId,records){
+ if(areaId!==anvilleId||!Array.isArray(records)||records.length>200)throw Error('Choose an exact Anville survey (maximum 200 records)');
+ const vertices=new Map(),edges=new Map(),ids=new Set();
+ const validPoint=p=>p&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&Math.abs(p.col)<=200&&Math.abs(p.row)<=200;
+ const key=p=>p.col+','+p.row;
+ const vertex=p=>{const k=key(p);if(!vertices.has(k))vertices.set(k,{col:p.col,row:p.row});return k};
+ let origin=null;
+ for(const r of records){
+  if(!r||typeof r.id!=='string'||!r.id.trim()||r.id.length>100||ids.has(r.id)||r.areaId!==areaId||r.floor!=='Exterior'||r.confirmed!==true||typeof r.source!=='string'||!r.source.trim()||r.source.length>160||typeof r.origin!=='string'||!r.origin.trim()||r.origin.length>100||!validPoint(r.start)||typeof r.steps!=='string'||!(/^[NESW]{1,200}$/).test(r.steps))throw Error('Invalid reviewed exterior movement record');
+  if(origin!==null&&origin!==r.origin)throw Error('Do not combine movement records with different origins');
+  origin=r.origin;ids.add(r.id);let p={...r.start},from=vertex(p);
+  for(const d of r.steps){
+   const [dx,dy]=anvilleSurveyDirections[d],q={col:p.col+dx,row:p.row+dy};
+   if(!validPoint(q))throw Error('Survey exceeds coordinate bounds');
+   const to=vertex(q),ek=JSON.stringify([from,to]),e=edges.get(ek)||{from,to,dir:d,records:[]};
+   if(!e.records.includes(r.id))e.records.push(r.id);
+   edges.set(ek,e);p=q;from=to;
+  }
+ }
+ return {areaId,floor:'Exterior',origin,vertices:[...vertices.values()],edges:[...edges.values()].map(e=>({...e,records:e.records.slice()})),recordCount:ids.size,complete:false,routable:false};
+}
+function anvilleSurveyPath(areaId,records,start,end){
+ const survey=anvilleSurvey(areaId,records),key=p=>p?.col+','+p?.row;
+ const seen=new Set(survey.vertices.map(key)),s=key(start),t=key(end);
+ if(!Number.isInteger(start?.col)||!Number.isInteger(start?.row)||!Number.isInteger(end?.col)||!Number.isInteger(end?.row)||!seen.has(s)||!seen.has(t))return {status:'Unobserved endpoint',steps:[],previewOnly:true};
+ const adj=new Map(),prev=new Map([[s,null]]),queue=[s];
+ for(const e of survey.edges){if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(e.to)}
+ for(let i=0;i<queue.length;i++){
+  const v=queue[i];if(v===t){const steps=[];for(let k=v;k!==null;k=prev.get(k)){const [col,row]=k.split(',').map(Number);steps.push({col,row})}return {status:'Observed movement preview',steps:steps.reverse(),previewOnly:true}}
+  for(const n of adj.get(v)||[])if(!prev.has(n)){prev.set(n,v);queue.push(n)}
+ }
+ return {status:'No observed directed path',steps:[],previewOnly:true};
+}
 function anvilleViews(areaId,route){return areaId===anvilleId&&route?.id===anvilleId?anvilleZones:[]}
 function anvilleLayout(areaId,route){
  if(!anvilleViews(areaId,route).length)return null;
@@ -319,5 +356,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleSurvey,anvilleSurveyPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
