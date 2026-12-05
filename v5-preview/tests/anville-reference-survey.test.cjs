@@ -33,3 +33,16 @@ test('Existing southern movement, doors and item evidence are compared without p
  assert.equal(S.southernCompatibility(q,{}),null);
  assert.ok(S.render(c,input).includes('data-southern-mask-compatibility'));
 });
+
+test('Northern reference search exposes discrepancies without joining the existing maps',()=>{
+ const q=S.wikiCandidate(),n=S.northOffsetReview(q,c);
+ assert.equal(n.tested,25);assert.equal(n.standing,43);assert.equal(n.best.dx,5);assert.equal(n.best.dy,-9);
+ assert.equal(n.best.compatible,36);assert.equal(n.best.contradictions,7);
+ assert.equal(n.best.unknown,0);assert.equal(n.best.outside,0);
+ assert.equal(n.groups.reduce((sum,g)=>sum+g.positions.length,0),7);
+ assert.equal(n.joined,false);assert.equal(n.reviewed,false);assert.equal(n.routable,false);
+ assert.ok(n.best.compatibleEdges<n.edges);assert.equal(S.northOffsetReview(q,null),null);
+ assert.equal(S.northOffsetReview(q,{cells:[]}),null);
+ assert.ok(S.render(c,local).includes('data-north-offset-review'));
+ assert.equal(q.map.counts.reviewed,0);
+});
