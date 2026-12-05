@@ -18,7 +18,7 @@ function attach(control,rows,onPick,search){
   results.replaceChildren();const q=search.value.trim();if(!q){hide();return}
   const found=matches(rows(),q);results.hidden=false;status.textContent=found.length?found.length+' matching suggestions (up to 12)':'No matching suggestions';
   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
-  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('click',()=>{hide();if(search!==control)search.value='';onPick(item);if(control.isConnected)control.focus({preventScroll:true})});results.append(b)}
+  for(const item of found){const b=make('button',item.label);b.type='button';b.addEventListener('click',()=>{hide();if(search!==control)search.value='';onPick(item);if(control.isConnected)(search===control?control:search).focus({preventScroll:true})});results.append(b)}
  }
  search.addEventListener('input',update);search.addEventListener('focus',update);
  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();hide();search.focus()}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
@@ -26,9 +26,9 @@ function attach(control,rows,onPick,search){
  if(search!==control)search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.focus()}});
 }
 function enhanceSelect(el){
- if(el.multiple||el.size>1||el.options.length<25||done.has(el))return;
+ if(el.multiple||el.size>1||(el.options.length<25&&!el.form?.matches('form[data-workspace-area-switch]'))||done.has(el))return;
  const search=make('input');search.type='search';search.placeholder='Type to find an option';search.autocomplete='off';search.setAttribute('data-v5-option-search','');
- attach(el,()=>Array.from(el.options).filter(o=>o.value&&!o.disabled&&!o.parentElement.disabled).map(o=>({value:o.value,label:o.textContent,search:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:''})),r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},search);
+ attach(el,()=>Array.from(el.options).filter(o=>o.value&&!o.disabled&&!o.parentElement.disabled).map(o=>({value:o.value,label:(o.parentElement.tagName==='OPTGROUP'?o.parentElement.label+' · ':'')+o.textContent,search:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:''})),r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.isConnected&&el.form?.matches('form[data-workspace-area-switch]'))el.form.requestSubmit()},search);
 }
 function areaRows(region){
  if(typeof V5Routes==='undefined')return [];
