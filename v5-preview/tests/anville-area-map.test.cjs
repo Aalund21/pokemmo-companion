@@ -1075,3 +1075,30 @@ test('Southern survey has three distinct matched standing positions and supports
  assert.equal(M.anvilleSouthernAnchorMatch(id,{id:'unova:route-8'}),null);
  assert.equal(M.anvilleAnchoredCandidatePath(id,route,{reference:'exterior-60s',col:9,row:9},{reference:'exterior-140s',col:0,row:0}).steps.length,0);
 });
+
+test('Aligned exterior coverage separates terrain appearance, occupancy, and directed movement evidence',()=>{
+ const q=M.anvilleExteriorCoverage(id,route);
+ assert.equal(q.observedStandingCount,38);assert.equal(q.observedDirectedCount,50);
+ assert.equal(q.confirmedBlockedCount,0);assert.equal(q.complete,false);assert.equal(q.routable,false);
+ assert.equal(q.cells.length,552);assert.equal(q.features.length,9);
+ assert.equal(q.cells.filter(c=>c.standingObserved).length,38);
+ assert.ok(q.cells.every(c=>c.collision==='unknown'&&!c.routable));
+ assert.ok(q.cells.filter(c=>!c.standingObserved).every(c=>!c.directions.length&&!c.references.length));
+ assert.ok(q.cells.some(c=>c.appearance.some(f=>f.kind==='path')&&!c.standingObserved));
+ assert.ok(q.cells.some(c=>c.appearance.some(f=>f.kind==='structure')&&c.collision==='unknown'));
+ assert.equal(q.cells.flatMap(c=>c.directions).filter(d=>d.status==='observed movement').length,50);
+ assert.equal(q.reviewTargets.length,102);
+ assert.deepEqual([1,2,3].map(p=>q.reviewTargets.filter(t=>t.priority===p).length),[36,38,28]);
+ assert.ok(q.reviewTargets.every((t,i)=>i===0||t.priority>=q.reviewTargets[i-1].priority));
+ const doorway=q.cells.find(c=>c.col===0&&c.row===0);
+ assert.equal(doorway.standingObserved,true);
+ assert.equal(doorway.directions.find(d=>d.direction==='E').status,'observed movement');
+ const crossing=q.cells.find(c=>c.col===3&&c.row===0);
+ assert.equal(crossing.directions.find(d=>d.direction==='N').status,'observed movement');
+ assert.equal(q.cells.find(c=>c.col===3&&c.row===-1).directions.find(d=>d.direction==='S').status,'observed movement');
+ assert.equal(M.anvilleExteriorCoverage(id,{id:'unova:route-8'}),null);
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.match(h,/data-anville-exterior-coverage/);assert.match(h,/collision unknown/);
+ assert.equal((h.match(/data-anville-coverage-cell=/g)||[]).length,q.cells.length);
+ assert.doesNotMatch(M.render(id,{selected:'station'},null,route),/data-anville-exterior-coverage/);
+});
