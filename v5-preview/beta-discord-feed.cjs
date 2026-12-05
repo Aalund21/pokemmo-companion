@@ -35,6 +35,7 @@ function config(env=process.env){
  return {token,guild,pairs,warnings,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
+const fieldLabel=s=>clean(s,200).replace(/\*\*/g,'').trim().replace(/:\s*$/,'').trim().toLowerCase();
 function trustedMessage(message,pair){return !!(message&&message.channel_id===pair.channel&&message.webhook_id===pair.webhook&&id(message.id))}
 function parse(message,pair,now=Date.now()){
  if(!trustedMessage(message,pair)||!Array.isArray(message.embeds)||message.embeds.length>10)return null;
@@ -45,7 +46,7 @@ function parseEmbed(message,e,pair,now){
  if(!e||typeof e!=='object')return null;const title=clean(e.title),observedAt=Date.parse(message.timestamp);
  if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title)||/\btest\b/i.test(title+' '+String(e.description||''))||!Number.isFinite(observedAt)||observedAt>now+60000)return null;
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
- const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200).replace(/[:\s*]+$/,'')+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
+ const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>fieldLabel(f.name)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
  const raw=chunks.join('\n').replace(/\*\*/g,'').replace(/\r/g,'');
  const get=key=>clean(raw.match(new RegExp('(?:^|\\n)'+key+':\\s*([^\\n]+)','i'))?.[1]);
  const expires=raw.match(/(?:Des[pP]awns approximately|Next rotation)[^\n]*?<t:(\d{9,12})(?::[A-Za-z])?>/i);
@@ -57,10 +58,10 @@ function parseEmbed(message,e,pair,now){
   const names=['Altering Cave','Johto Safari','Sinnoh Safari','Trophy Garden','Legendary Roamers'];
   const sections=[];
   for(const name of names){
-   const f=fields.find(f=>clean(f.name).replace(/\*\*/g,'')===name);
-   const lines=raw.split('\n');const start=lines.findIndex(l=>l.trim().replace(/^#+\s*/,'').replace(/:$/,'')===name);
+   const f=fields.find(f=>fieldLabel(f.name)===fieldLabel(name));
+   const lines=raw.split('\n');const start=lines.findIndex(l=>fieldLabel(l.trim().replace(/^#+\s*/,''))===fieldLabel(name));
    let body=f?.value;
-   if(!body&&start>=0){const following=lines.slice(start+1);const end=following.findIndex(l=>names.includes(l.trim().replace(/^#+\s*/,'').replace(/:$/,''))||/^Next rotation/i.test(l.trim()));body=following.slice(0,end<0?following.length:end).filter(l=>!/^[-─]{2,}$/.test(l.trim())).join(' ')}
+   if(!body&&start>=0){const following=lines.slice(start+1);const end=following.findIndex(l=>names.some(n=>fieldLabel(n)===fieldLabel(l.trim().replace(/^#+\s*/,'')))||/^Next rotation/i.test(l.trim()));body=following.slice(0,end<0?following.length:end).filter(l=>!/^[-─]{2,}$/.test(l.trim())).join(' ')}
    const v=clean(String(body||'').replace(/[*_]/g,''),500);
    if(v)sections.push({name,value:v,undiscovered:/^undiscovered$/i.test(v)});
   }
@@ -84,7 +85,7 @@ function parseEmbed(message,e,pair,now){
  const from=next?Number(next[1])*1000:null,to=next?Number(next[2])*1000:null;
  const nextAlphaWindow=pair.kind==='alpha'&&Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=observedAt&&to>from&&to<=observedAt+48*3600000?{from,to}:null;
  // Section may be its own embed field or a Markdown heading in the description.
- const movesField=fields.find(f=>/^\s*(?:\*\*)?Moveset(?:\*\*)?\s*$/i.test(f.name));
+ const movesField=fields.find(f=>fieldLabel(f.name)==='moveset');
  const movesSection=raw.match(/(?:^|\n)\s*(?:#{1,6}\s*)?Moveset:?\s*\n((?:\s*[-*•]\s+[^\n]+\n?){1,8})/i);
  const moves=(movesField?.value||movesSection?.[1]||'').split(/\n/).map(s=>clean(s.replace(/^\s*[-*•]\s+/,'').replace(/\*\*/g,''),100)).filter(Boolean).slice(0,8);
  return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
