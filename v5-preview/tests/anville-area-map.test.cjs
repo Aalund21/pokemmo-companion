@@ -996,3 +996,40 @@ test('Completed capture is not requested again and independent local return stay
  assert.deepEqual(q.edges,[]);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-local-crossing-diagram/);
 });
+
+test('Anville overview zoom and pan stay bounded and independent from map selection',()=>{
+ const base=M.anvilleViewport();
+ assert.deepEqual(base,{zoom:1,x:169.5,y:172});
+ assert.deepEqual(M.anvilleViewport({zoom:99,x:NaN,y:Infinity}),base);
+ let v=base;for(let i=0;i<6;i++)v=M.anvilleViewport(v,'in');
+ assert.equal(v.zoom,3);
+ for(let i=0;i<20;i++){v=M.anvilleViewport(v,'right');v=M.anvilleViewport(v,'up')}
+ assert.equal(v.x,339-339/6);assert.equal(v.y,344/6);
+ const h=M.render(id,{selected:'town',destination:'rare-candy',viewport:v},null,route);
+ assert.match(h,/300% · exterior overview only/);
+ assert.match(h,/data-anville-active-destination="rare-candy"/);
+ assert.match(h,/data-anville-viewport="right" disabled/);
+ assert.match(h,/data-anville-viewport="up" disabled/);
+ assert.match(h,/data-builtin-room="town" aria-pressed="true"/);
+ assert.deepEqual(M.anvilleViewport(v,'reset'),base);
+ assert.match(M.render(id,{},null,route),/data-builtin-view="anville-exterior" viewBox="0 0 339 344"/);
+ assert.equal(M.anvilleExteriorGapReview(id,route).components.length,2);
+});
+test('Anville viewport event persists independently and ignores invalid or foreign area commands',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
+ const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
+ assert.match(source,/viewport:m\.anvilleViewport/);
+ const listeners=[],u={id,focusMode:'map',builtInMapByAreaV5:{[id]:{selected:'station',destination:'rare-candy'},'unova:route-8':{selected:'other'}}};
+ let saves=0,renders=0;
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn)},()=>u,M,null,[route,{id:'unova:route-8'}],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
+ const click=action=>listeners[0]({target:{closest:()=>({dataset:{anvilleViewport:action},hasAttribute:x=>x==='data-anville-viewport'})}});
+ click('in');click('right');click('bogus');
+ assert.equal(saves,2);assert.equal(renders,2);
+ assert.equal(u.builtInMapByAreaV5[id].anvilleViewport.zoom,1.5);
+ assert.equal(u.builtInMapByAreaV5[id].selected,'station');assert.equal(u.builtInMapByAreaV5[id].destination,'rare-candy');
+ u.id='unova:route-8';click('in');u.id=id;
+ u.focusMode='overview';click('reset');u.focusMode='map';
+ assert.equal(saves,2);assert.equal(renders,2);
+ assert.deepEqual(u.builtInMapByAreaV5['unova:route-8'],{selected:'other'});
+ click('reset');assert.deepEqual(u.builtInMapByAreaV5[id].anvilleViewport,M.anvilleViewport());
+});
