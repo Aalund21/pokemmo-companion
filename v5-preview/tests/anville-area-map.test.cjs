@@ -1203,3 +1203,37 @@ test('Passage readiness distinguishes candidate door endpoints from uncalibrated
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-passage-status="n-in"/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-passage-status="n-in"/);
 });
+
+test('Selectable exterior preview follows directed edges and explicit zero-movement anchor switches',()=>{
+ const q=M.anvilleExteriorPreview(id,route,{start:'exterior-60s:0,-1',end:'exterior-140s:0,0'});
+ assert.equal(q.points.length,43);assert.equal(q.movementCount,8);assert.equal(q.anchors.length,2);
+ assert.equal(q.steps.length,9);assert.equal(q.evidence.length,8);
+ assert.deepEqual(q.steps[0],{col:0,row:0});assert.deepEqual(q.steps[8],{col:3,row:-5});
+ assert.ok(q.steps.slice(1).every((p,i)=>Math.abs(p.col-q.steps[i].col)+Math.abs(p.row-q.steps[i].row)===1));
+ assert.equal(q.previewOnly,true);assert.equal(q.routable,false);
+ const south=M.anvilleExteriorPreview(id,route,{start:'exterior-60s:0,-1',end:'exterior-60s:0,0'});
+ assert.deepEqual(south.steps,[{col:0,row:0},{col:0,row:1}]);
+ const overlap=M.anvilleExteriorPreview(id,route,{start:'north-house-exterior-followup:0,2',end:'exterior-60s:0,1'});
+ assert.ok(overlap.anchors.length>0||overlap.steps.length===0);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:'exterior-140s:0,0',end:'bogus'}).end,null);
+ const h=M.render(id,{selected:'town',exteriorPreview:{start:q.start.key,end:q.end.key}},null,route);
+ assert.match(h,/data-anville-preview-line/);assert.match(h,/8 movements · 2 matched reference switches/);
+ assert.match(h,/data-anville-preview-action="pick"/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-preview-controls/);
+});
+test('Exterior path selection persists safely and rejects unknown endpoints and foreign sections',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
+ const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
+ assert.match(source,/exteriorPreview:m\.anvilleExteriorPreview/);
+ const listeners=[],state={selected:'town',destination:'rare-candy'},u={id,focusMode:'map',builtInMapByAreaV5:{[id]:state}};
+ let saves=0,renders=0,focused=0;
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn),querySelector:()=>({focus:()=>focused++})},()=>u,M,null,[route],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
+ const click=(action,value='')=>listeners[0]({target:{closest:()=>({dataset:{anvillePreviewAction:action,anvillePreviewValue:value},hasAttribute:x=>x==='data-anville-preview-action'})}});
+ click('pick','exterior-60s:0,-1');click('pick','exterior-140s:0,0');
+ assert.deepEqual(state.anvilleExteriorPreview,{start:'exterior-60s:0,-1',end:'exterior-140s:0,0',mode:'start'});
+ click('swap');assert.equal(state.anvilleExteriorPreview.start,'exterior-140s:0,0');
+ click('pick','bogus');state.selected='station';click('clear');state.selected='town';
+ assert.equal(saves,3);assert.equal(renders,3);assert.equal(focused,3);assert.equal(state.destination,'rare-candy');
+ click('clear');assert.deepEqual(state.anvilleExteriorPreview,{start:null,end:null,mode:'start'});
+ assert.equal(M.anvilleExteriorPreviewAction('unova:route-8',{id:'unova:route-8'},null,'clear'),null);
+});
