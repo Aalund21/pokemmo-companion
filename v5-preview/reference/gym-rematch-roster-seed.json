@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "gyms": [
+    {
+      "region": "Kanto",
+      "areaId": "kanto:pewter-city",
+      "trainerId": "gym-leader-brock",
+      "stage": "gym-rematch",
+      "coverage": "partial",
+      "sourceScopeNote": "Five community-listed species rosters from pinned wiki revision; not known complete for the current production build. Array order is alphabetical, not a lead sequence.",
+      "variants": [
+        {
+          "id": "brock-1",
+          "species": [
+            "Aerodactyl",
+            "Heracross",
+            "Ninetales",
+            "Rampardos",
+            "Slowbro",
+            "Steelix"
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220#Rematch"
+        },
+        {
+          "id": "brock-2",
+          "species": [
+            "Golem",
+            "Pinsir",
+            "Rampardos",
+            "Steelix",
+            "Sudowoodo",
+            "Toxicroak"
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220#Rematch"
+        },
+        {
+          "id": "brock-3",
+          "species": [
+            "Crobat",
+            "Forretress",
+            "Rhyperior",
+            "Steelix",
+            "Swampert",
+            "Tyranitar"
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220#Rematch"
+        },
+        {
+          "id": "brock-4",
+          "species": [
+            "Aerodactyl",
+            "Kabutops",
+            "Ludicolo",
+            "Omastar",
+            "Relicanth",
+            "Steelix"
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220#Rematch"
+        },
+        {
+          "id": "brock-5",
+          "species": [
+            "Chansey",
+            "Golem",
+            "Sandslash",
+            "Shuckle",
+            "Steelix",
+            "Tyranitar"
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220#Rematch"
+        }
+      ]
+    }
+  ]
+}
