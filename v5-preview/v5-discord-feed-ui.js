@@ -17,12 +17,13 @@ function diagnosticStatus(snap,kind,err,now,enabled){
  if(s.code==='no-matching-reports'&&Number.isInteger(s.trusted))return s.trusted===0?'Messages received; none from the configured webhook ('+s.received+' received). Check the publisher webhook ID.':s.trusted+' trusted messages · '+s.embeds+' with embeds · format not recognized. Review notification format.';
  if(kind==='pheno'&&s.configured&&s.code==='phenomena-format-pending')return diagnosticLabels['phenomena-format-pending']+' · '+s.trusted+' matching webhook messages';
  if(s.code&&diagnosticLabels[s.code])return diagnosticLabels[s.code]+(Number.isInteger(s.received)?' · '+s.accepted+' / '+s.received+' accepted':'');
+ if(!enabled)return 'Refresh paused · cached report only';
  if(s.stale||s.last&&now-s.last>240000)return 'Stale · check source';
  if(s.last)return (enabled?'Fetched ':'Refresh paused · last fetched ')+timeText(s.last);
  return enabled?'Waiting for feed check':'Automatic refresh paused';
 }
 function status(kind){return diagnosticStatus(snapshot,kind,error,Date.now(),opt())}
-function fresh(kind){const s=snapshot?.status?.[kind];return s?.supported!==false&&s?.configured!==false&&!!s?.last&&!s.stale&&Date.now()-s.last<=240000&&!error}
+function fresh(kind){const s=snapshot?.status?.[kind];return opt()&&snapshot?.enabled===true&&s?.supported!==false&&s?.configured!==false&&!!s?.last&&!s.stale&&Date.now()-s.last<=240000&&!error}
 function exactArea(r){const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';const region=norm(r.region),area=norm(r.area);if(!region||!area)return null;const a=areas().filter(x=>norm(x.region)===region&&norm(x.name)===area);return a.length===1?a[0]:null}
 function reportLink(r){return typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?L(r.messageUrl,'Original Discord report'):''}
 function navigationDraft(r,old,graph,all){
@@ -84,6 +85,7 @@ function reportGroup(rows,kind,title){
 }
 // Read-only calendar projection. Do not expose stale, completed or disabled feed entries.
 globalThis.rootCalendarReports=()=>{queueRefresh();lastPaint=paintSignature();if(!opt()||!snapshot?.enabled)return [];return snapshot.reports.filter(r=>fresh(r.kind)&&(['alpha','swarm'].includes(r.kind)?!reportState(r,completed(),true,Date.now()).history:r.kind==='rotation'&&(!Number.isFinite(r.expiresAt)||r.expiresAt>Date.now()))).filter((r,i,all)=>r.kind!=='rotation'||all.findIndex(x=>x.kind==='rotation')===i)};
+globalThis.rootCalendarFeedStatus=()=>{const rows=kinds.map(([kind,title])=>'<div class="vrow"><div><b>'+esc(title)+'</b><small>'+esc(status(kind))+'</small></div></div>').join('');const ready=kinds.filter(([kind])=>fresh(kind)).length;return '<details class="v5cal-feed"><summary>World reports · '+(snapshot?.enabled===false?'not connected':error?'unavailable':!opt()?'paused':ready?ready+' feeds recently checked':'waiting for check')+'</summary><p><small>Only current, supported community reports with known timestamps are plotted. An empty calendar is not proof that no encounters exist.</small></p>'+rows+'<div class="flex"><button type="button" data-discord-refresh>Refresh now</button><button type="button" data-discord-toggle>'+(opt()?'Pause':'Enable')+' automatic refresh</button></div></details>'};
 function panel(){
  queueRefresh();lastPaint=paintSignature();
  const rows=snapshot?.reports||[];

@@ -194,4 +194,5 @@ test('feed UI reports server configuration failure and actionable webhook mismat
  a.match(helper({enabled:true,status:{alpha:{code:'no-matching-reports',received:20,trusted:3,embeds:3}}},'alpha','',now,true),/Review notification format/);
  a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now-300000,stale:true}}},'alpha','',now,true),/Stale/);
  a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now}}},'alpha','failed',now,true),/unavailable/);
+ a.match(helper({enabled:true,status:{alpha:{code:'reports-received',last:now}}},'alpha','',now,false),/paused/);
 });
