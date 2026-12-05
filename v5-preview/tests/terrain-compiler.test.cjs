@@ -76,3 +76,37 @@ test('Anville pilot groups cover every unresolved tile and browser renderer is i
   assert.ok(!M.render(id,{selected:'interior-sw'},null,route).includes('data-terrain-pilot'));
  }finally{if(old===undefined)delete globalThis.V5TerrainCompiler;else globalThis.V5TerrainCompiler=old}
 });
+
+test('Rectangle brush drafts many tiles at once, supports undo and cannot certify or overwrite reviewed terrain',()=>{
+ const initial=C.compile({...spec,polygons:[rect('known','walk',-2,0,1,1,true)],observed:[{col:0,row:1,source:'standing'}]});
+ let state=C.action(initial,null,'edit','');
+ state=C.action(initial,state,'brush','blocked');
+ state=C.action(initial,state,'pick','1,2');
+ state=C.action(initial,state,'pick','-2,0');
+ assert.ok(C.renderPilot(initial,state).includes('data-terrain-paint-selection'));
+ state=C.action(initial,state,'paint','');
+ assert.equal(state.stamps.length,1);
+ assert.deepEqual([state.stamps[0].left,state.stamps[0].top,state.stamps[0].right,state.stamps[0].bottom],[-2,0,1,2]);
+ const q=C.compile({...spec,polygons:[rect('known','walk',-2,0,1,1,true)],observed:[{col:0,row:1,source:'standing'}],proposals:state.stamps});
+ assert.equal(q.counts.reviewed,1);assert.equal(q.counts.conflict,1);
+ assert.equal(q.cells.filter(c=>c.terrain==='blocked').length,10);
+ assert.equal(C.asGrid(q).cells.filter(c=>c==='blocked').length,0);
+ assert.equal(C.action(q,state,'undo','').stamps.length,0);
+ assert.equal(C.action(q,state,'reset-draft','').stamps.length,0);
+ assert.equal(C.action(q,state,'paint',''),null);
+});
+test('Anville draft rectangles redraw from stored local state and candidate counts update',()=>{
+ const id='unova:anville-town',route={id},coverage=M.anvilleExteriorCoverage(id,route),q=C.anvillePilot(coverage);
+ let state=C.action(q,null,'edit','');
+ state=C.action(q,state,'pick','-7,-15');state=C.action(q,state,'pick','-3,-11');
+ state=C.action(q,state,'paint','');
+ const updated=C.anvillePilot(coverage,state.stamps);
+ assert.equal(updated.cells.filter(c=>c.drafted).length,25);
+ assert.equal(updated.counts.reviewed,0);
+ const old=globalThis.V5TerrainCompiler;globalThis.V5TerrainCompiler=C;
+ try{
+  const h=M.render(id,{selected:'town',terrainPilot:state},null,route);
+  assert.ok(h.includes('data-terrain-draft-editor'));assert.ok(h.includes('1/40 draft rectangles'));
+  assert.ok(h.includes(updated.counts.candidate+' candidate'));
+ }finally{if(old===undefined)delete globalThis.V5TerrainCompiler;else globalThis.V5TerrainCompiler=old}
+});
