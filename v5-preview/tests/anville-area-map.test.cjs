@@ -638,3 +638,24 @@ test('Movie 7 doorway review uses stationary samples and rejects facade aliasing
  assert.match(M.render(id,{selected:'interior-sw'},null,route),/data-anville-house-door-review/);
  assert.doesNotMatch(M.render(id,{selected:'interior-se'},null,route),/data-anville-house-door-review/);
 });
+
+test('Movie 8 links the southeast exterior reference across recordings without joining elevations',()=>{
+ const q=M.anvilleMovie8Review(id,route);
+ assert.equal(q.southeast.samples.length,8);assert.ok(q.southeast.maxAgreement<.05);
+ assert.equal(q.southeast.samples.filter(s=>s.clip==='My Movie 7.mov').length,3);
+ assert.deepEqual(q.southeast.exitWindow,[12,14]);assert.equal(q.southeast.entryWindow,null);
+ assert.equal(q.southeast.interiorTrigger,null);
+ assert.equal(q.lower.samples.length,4);assert.ok(q.lower.maxAgreement<.02);
+ assert.equal(q.lower.sweep.length,5);assert.ok(q.lower.sweep.every(s=>!s.stopVerified));
+ assert.equal(q.bridge.samples.length,8);assert.equal(q.bridge.candidatePositions,5);
+ assert.ok(q.bridge.maxResidual<.7);assert.ok(q.bridge.samples.every(s=>!s.stopVerified));
+ assert.equal(q.visits.length,11);assert.ok(q.visits.every((v,i)=>i===0||v.plane!==q.visits[i-1].plane));
+ assert.equal(q.stairCount,null);assert.equal(q.sharedOrigin,null);assert.equal(q.transitionTiles,null);
+ assert.deepEqual(q.edges,[]);assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleMovie8Review(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-southeast-followup/);
+ assert.match(M.render(id,{selected:'interior-se'},null,route),/data-anville-southeast-followup/);
+ assert.match(M.render(id,{selected:'rail-yard'},null,route),/data-anville-movie8-stairs/);
+ assert.match(M.render(id,{selected:'station'},null,route),/data-anville-movie8-stairs/);
+ assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-movie8-stairs/);
+});
