@@ -961,7 +961,7 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-anville-preview-action')){
   if(sub!=='Route library'||u.id!=='unova:anville-town'||!['town','north-grass','interior-n'].includes(api.activeRoom(u.id,m.selected,V5Atlas,r)?.id))return;
   const next=api.anvilleExteriorPreviewAction(u.id,r,m.anvilleExteriorPreview,b.dataset.anvillePreviewAction,b.dataset.anvillePreviewValue);if(!next)return;
-  m.anvilleExteriorPreview=next;focusAfter='[data-anville-preview-result]';
+  m.anvilleExteriorPreview=next;focusAfter=b.dataset.anvillePreviewAction==='progress'?'[data-anville-preview-progress]':'[data-anville-preview-result]';
  }else if(b.hasAttribute('data-anville-viewport')){
   if(sub!=='Route library'||u.id!=='unova:anville-town'||!['in','out','reset','left','right','up','down'].includes(b.dataset.anvilleViewport))return;
   m.anvilleViewport=api.anvilleViewport(m.anvilleViewport,b.dataset.anvilleViewport);
