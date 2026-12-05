@@ -33,7 +33,46 @@ test('Invalid or unconfirmed edits are rejected',()=>{
 });
 test('Anville pilot bulk maps existing appearance polygons, without claiming collision certification',()=>{
  const id='unova:anville-town',q=C.anvillePilot(M.anvilleExteriorCoverage(id,{id}));
- assert.equal(q.cells.length,621);assert.deepEqual(q.counts,{reviewed:0,candidate:132,unknown:485,conflict:4});
+ assert.equal(q.cells.length,621);assert.deepEqual(q.counts,{reviewed:0,candidate:132,unknown:484,conflict:5});
  assert.equal(q.complete,false);assert.equal(q.routable,false);
  assert.ok(C.asGrid(q).cells.every(x=>x==='unknown'));
+});
+
+test('Thin obstacle masks are detected between footprint samples and do not turn ordinary floor overlap into conflict',()=>{
+ const fence={id:'thin-fence',source:'synthetic footprint',layer:'obstacle',terrain:'blocked',points:[[.16,-.49],[.18,-.49],[.18,5.49],[.16,5.49]]};
+ const q=C.compile({...spec,polygons:[rect('floor','walk',-2,0,8,6),fence]});
+ assert.equal(q.cells.filter(p=>p.terrain==='blocked').length,6);assert.equal(q.counts.conflict,0);
+ assert.equal(C.preview(q,{col:-2,row:0},{col:5,row:5}).steps.length,0);
+ const conflict=C.compile({...spec,polygons:[rect('floor','walk',-2,0,8,6),fence],observed:[{col:0,row:2,source:'standing'}]});
+ assert.equal(conflict.counts.conflict,1);assert.equal(conflict.reviewGroups[0].observed,1);
+ assert.equal(C.asGrid(conflict,true).cells[2*8+2],'unknown');
+});
+test('Concave floor notch and grouped missing regions are retained instead of silently filling holes',()=>{
+ const q=C.compile({...spec,cols:3,rows:3,minCol:0,polygons:[{id:'notched',source:'synthetic',terrain:'walk',points:[[-.49,-.49],[2.49,-.49],[2.49,2.49],[.16,2.49],[.16,.05],[.12,.05],[.12,2.49],[-.49,2.49]]}]});
+ assert.equal(q.cells.find(p=>p.col===0&&p.row===1).status,'unknown');
+ assert.equal(q.reviewGroups.reduce((n,g)=>n+g.count,0),q.counts.unknown+q.counts.conflict);
+ assert.ok(q.reviewGroups.every(g=>g.points.length===g.count));
+});
+test('Pilot controls reject invalid and blocked endpoints and render a candidate route',()=>{
+ const q=C.compile({...spec,polygons:[rect('floor','walk',-2,0,8,6),{...rect('wall','blocked',1,2,1,1),layer:'obstacle'}]});
+ let s=C.action(q,null,'pick','-2,0');
+ assert.deepEqual(s.start,{col:-2,row:0});assert.equal(s.mode,'end');
+ assert.equal(C.action(q,s,'pick','1,2'),null);
+ s=C.action(q,s,'pick','5,5');assert.deepEqual(s.end,{col:5,row:5});
+ assert.ok(C.renderPilot(q,s).includes('data-terrain-pilot-path'));
+ assert.ok(C.renderPilot(q,s).includes('12 movements'));
+ assert.equal(C.action(q,s,'pick','99,99'),null);
+ assert.deepEqual(C.action(q,s,'swap','').start,{col:5,row:5});
+ assert.equal(C.action(q,s,'clear','').start,null);
+ assert.equal(C.preview(q,null,null).steps.length,0);
+});
+test('Anville pilot groups cover every unresolved tile and browser renderer is isolated to exterior',()=>{
+ const id='unova:anville-town',route={id},q=C.anvillePilot(M.anvilleExteriorCoverage(id,route));
+ assert.equal(q.reviewGroups.length,6);assert.deepEqual(q.reviewGroups.filter(g=>g.status==='conflict').map(g=>g.count),[4,1]);
+ assert.equal(q.reviewGroups.reduce((n,g)=>n+g.count,0),489);
+ const old=globalThis.V5TerrainCompiler;globalThis.V5TerrainCompiler=C;
+ try{
+  assert.ok(M.render(id,{selected:'town'},null,route).includes('data-terrain-pilot'));
+  assert.ok(!M.render(id,{selected:'interior-sw'},null,route).includes('data-terrain-pilot'));
+ }finally{if(old===undefined)delete globalThis.V5TerrainCompiler;else globalThis.V5TerrainCompiler=old}
 });
