@@ -1,0 +1,30 @@
+diff --git a/v5-preview/v5-community-historical-reference.js b/v5-preview/v5-community-historical-reference.js
+index 014ba52..fc796f7 100644
+--- a/v5-preview/v5-community-historical-reference.js
++++ b/v5-preview/v5-community-historical-reference.js
+@@ -18,9 +18,8 @@ function resolveAlphaArea(row,routes){
+  return {status:'matched-area-name',areaId:matching[0].id,area:matching[0].name,positionVerified:false,navigationVerified:false};
+ }
+ function alphaAreaIndex(routes){
+- const byArea=new Map(),unresolved=[];
+- for(const row of alpha){const link=resolveAlphaArea(row,routes);if(!link.areaId){unresolved.push({row,link});continue}const list=byArea.get(link.areaId)||[];list.push({row,link});byArea.set(link.areaId,list)}
+- return {byArea,unresolved,matched:alpha.length-unresolved.length,total:alpha.length};
++ const index=typeof module==='object'&&module.exports?require('./v5-alpha-reference-index.js'):root.V5AlphaReferenceIndex;
++ return index.build(alpha,routes);
+ }
+ const api={source,alpha,payouts,searchAlpha,payoutReference,resolveAlphaArea,alphaAreaIndex};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5CommunityHistoricalReference=api;
+ })(globalThis);
+\ No newline at end of file
+diff --git a/v5-preview/v5-events-ui.js b/v5-preview/v5-events-ui.js
+index 425027a..f631cce 100644
+--- a/v5-preview/v5-events-ui.js
++++ b/v5-preview/v5-events-ui.js
+@@ -21,7 +21,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-event-end]
+ const prev=schedules41;schedules41=function(now=Date.now()){return [...prev(now),...A.raidReminders(draft().raids)].sort((a,b)=>a.at-b.at)};
+ function historicalAlphaPanel(){
+  const R=V5CommunityHistoricalReference,f=V().ui.historicalAlphaQueryV5||'',rows=R.searchAlpha(f),index=R.alphaAreaIndex(V5Routes);
+- return details('Historical reported Alpha sightings · all regions','<p>'+R.alpha.length+' historical reported sighting references, grouped by listed species and location. Actual observation dates and event counts unknown. Source labels “Active” do not establish a current sighting. No alerts, spawn predictions or timers are created from these records. '+esc(R.source.status)+'</p>'+L(R.source.url,'XanarchyNL reference')+ '<p>'+index.matched+' linked by exact area name · '+index.unresolved.length+' need review. Area links do not confirm a spawn tile or route access.</p><form data-historical-alpha-query>'+field('query','Species, region, area or hidden ability',f)+'<button type="submit">Filter reference</button></form><p>'+rows.length+' results</p>'+rows.map(x=>{const link=R.resolveAlphaArea(x,V5Routes);return '<div class="vrow"><div><b>'+esc(x.species)+'</b><small>'+esc([x.region,x.zone,x.subzone].filter(Boolean).join(' · '))+'</small><small>Access: '+esc(x.access||'Not specified')+'</small>'+(x.listedTypes?'<small>Sheet type: '+esc(x.listedTypes.join(' / '))+' · Egg group: '+esc(x.listedEggGroups.join(' / '))+' · Gender ratio: '+esc(x.listedGenderRatio||'Not specified')+'</small>':'')+'<small>Listed HA: '+esc(x.hiddenAbility||'Not shown')+' · '+esc(x.moves.join(' · '))+'</small>'+(x.locationConflict?'<small><b>Conflicting location, species or access labels — verify before routing or battle preparation.</b></small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div>'+(link.areaId?'<button type="button" data-historical-alpha-area="'+R.alpha.indexOf(x)+'">Open area map</button>':'')+'</div>'}).join(''),'v5-historical-alpha-reference');
++ return details('Historical reported Alpha sightings · all regions','<p>'+R.alpha.length+' historical reported sighting references, grouped by listed species and location. Actual observation dates and event counts unknown. Source labels “Active” do not establish a current sighting. No alerts, spawn predictions or timers are created from these records. '+esc(R.source.status)+'</p>'+L(R.source.url,'XanarchyNL reference')+ '<p>'+index.matched+' linked by exact area name · '+index.unresolved.length+' need review. Area links do not confirm a spawn tile or route access.</p><form data-historical-alpha-query>'+field('query','Species, region, area or hidden ability',f)+'<button type="submit">Filter reference</button></form><p>'+rows.length+' results</p>'+rows.map(x=>{const link=index.byRecord.get(x);return '<div class="vrow"><div><b>'+esc(x.species)+'</b><small>'+esc([x.region,x.zone,x.subzone].filter(Boolean).join(' · '))+'</small><small>Access: '+esc(x.access||'Not specified')+'</small>'+(x.listedTypes?'<small>Sheet type: '+esc(x.listedTypes.join(' / '))+' · Egg group: '+esc(x.listedEggGroups.join(' / '))+' · Gender ratio: '+esc(x.listedGenderRatio||'Not specified')+'</small>':'')+'<small>Listed HA: '+esc(x.hiddenAbility||'Not shown')+' · '+esc(x.moves.join(' · '))+'</small>'+(x.locationConflict?'<small><b>Conflicting location, species or access labels — verify before routing or battle preparation.</b></small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div>'+(link.areaId?'<button type="button" data-historical-alpha-area="'+R.alpha.indexOf(x)+'">Open area map</button>':'')+'</div>'}).join(''),'v5-historical-alpha-reference');
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-historical-alpha-area]');if(!b)return;const n=Number(b.dataset.historicalAlphaArea),R=V5CommunityHistoricalReference;if(!Number.isInteger(n)||n<0||n>=R.alpha.length)return;const link=R.resolveAlphaArea(R.alpha[n],V5Routes);if(link.areaId)window.v5OpenAlphaArea?.(link.areaId)});
+ document.addEventListener('submit',e=>{if(!e.target.hasAttribute('data-historical-alpha-query'))return;e.preventDefault();V().ui.historicalAlphaQueryV5=String(formData(e.target).query||'').slice(0,100);V().ui['detail:v5-historical-alpha-reference']=true;save();rerender()});

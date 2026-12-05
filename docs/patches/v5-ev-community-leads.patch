@@ -1,0 +1,35 @@
+diff --git a/v5-preview/v5-ev-quick-reference.js b/v5-preview/v5-ev-quick-reference.js
+index 95ecd69..270dfa1 100644
+--- a/v5-preview/v5-ev-quick-reference.js
++++ b/v5-preview/v5-ev-quick-reference.js
+@@ -12,7 +12,7 @@ function leads(stat,region,imported,core,fallback){
+  if(!stats.some(s=>s[0]===stat))return [];
+  if(Array.isArray(imported))return core.evSpots(imported,stat,region,true,true).slice(0,6).map(x=>({...x,source:'Imported reference',note:'Verify actual pool and access'}));
+  if(region!=='Unova'&&region!=='')return [];
+- return (fallback?.entries||[]).filter(x=>x.stat===short[stat]).slice(0,6).map(x=>({species:x.species,region:'Unova',place:x.areaId.split(':')[1].replace(/-/g,' '),areaId:x.areaId,size:x.hordeSize,total:x.hordeSize*x.evPerDefeat,method:x.habitat,season:x.seasons.join(', '),source:'Community lead',note:x.note,urls:x.sourceUrls}));
++ return (fallback?.entries||[]).filter(x=>x.stat===short[stat]).map(x=>({species:x.species,region:'Unova',place:x.areaId.split(':')[1].replace(/-/g,' '),areaId:x.areaId,size:x.hordeSize,total:x.hordeSize*x.evPerDefeat,method:x.habitat,season:x.seasons.join(', '),source:'Community lead',note:x.note,urls:x.sourceUrls}));
+ }
+ return {stats,reduction,leads};
+ });
+@@ -22,13 +22,20 @@ if(typeof document==='undefined'||typeof renderers==='undefined')return;
+ const E=V5EVQuickReference,old=renderers['EV locations'];
+ const css='<style>.evq{display:grid;gap:6px}.evq-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);border-top:1px solid var(--border);gap:8px;padding:8px 0}.evq-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px}.evq-fields label{font-size:11px;min-width:0}.evq-fields input{min-width:0;width:100%;padding:5px;font-size:16px}.evq-berry{display:flex;align-items:center;gap:4px}.evq-berry [data-item-art]{flex-shrink:0}.evq-row small{display:block}.evq-leads{display:grid;gap:3px}.evq-leads a{overflow-wrap:anywhere}.evq-result{font-size:12px}.evq-warn{color:#e6a456}.evq-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px;font-weight:700;font-size:12px}.evq-row button{padding:5px;font-size:12px;min-height:36px}.evq-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.evq-controls select{width:auto;max-width:100%}</style>';
+ const stateFor=()=>V().ui.evQuickV5??={region:'Unova',current:Array(6).fill(''),target:Array(6).fill('')};
++function lead(x){
++ return '<div><b>'+esc(x.species)+' · '+x.total+' EV</b><small>'+esc(x.place+' · '+x.size+'× · '+(x.method||''))+'</small><small>'+esc(x.source+' · '+(x.season||'Season unknown'))+'</small>'+(x.source==='Community lead'&&x.note?'<small>'+esc(x.note)+'</small>':'')+(x.areaId?'<button type="button" data-evq-area="'+esc(x.areaId)+'">Area</button>':'')+(x.urls?.length?'<small>'+L(x.urls[0],'Reference')+'</small>':'')+'</div>';
++}
++function renderedLeads(places,stat){
++ const rest=places.slice(2);
++ return places.slice(0,2).map(lead).join('')+(rest.length&&rest.every(x=>x.source==='Community lead')?'<details data-evq-more="'+stat+'"><summary>More community leads ('+rest.length+')</summary>'+rest.map(lead).join('')+'</details>':'');
++}
+ function panel(){
+  const u=stateFor(),data=v5Data('species'),region=regions.includes(u.region)?u.region:'Unova',current=Array.isArray(u.current)?u.current:[],target=Array.isArray(u.target)?u.target:[];
+  const rows=E.stats.map(([k,label,berry],i)=>{
+  const icon=V().ui.externalArtworkV5!==false&&typeof V5ItemArtNames!=='undefined'?V5ArtworkSources.itemMarkup(V5ArtworkSources.itemReference(berry+' Berry',V5ItemArtNames),32):'';
+  const places=E.leads(k,region,data,V5Core,typeof V5UnovaHordeReference==='undefined'?null:V5UnovaHordeReference);
+  const c=current[i]??'',t=target[i]??'';
+- return '<div class="evq-row"><div><b>'+esc(label)+'</b><div class="evq-berry">'+icon+'<span>'+esc(berry)+' Berry</span></div><div class="evq-fields"><label>Current<input type="number" min="0" max="252" data-evq="'+i+':current" value="'+esc(c)+'"></label><label>Target<input type="number" min="0" max="252" data-evq="'+i+':target" value="'+esc(t)+'"></label></div><div data-evq-result="'+i+'" class="evq-result"></div></div><div class="evq-leads">'+(places.length?places.slice(0,2).map(x=>'<div><b>'+esc(x.species)+' · '+x.total+' EV</b><small>'+esc(x.place+' · '+x.size+'× · '+(x.method||''))+'</small><small>'+esc(x.source+' · '+(x.season||'Season unknown'))+'</small>'+(x.areaId?'<button type="button" data-evq-area="'+esc(x.areaId)+'">Area</button>':'')+(x.urls?.length?'<small>'+L(x.urls[0],'Reference')+'</small>':'')+'</div>').join(''):'<small>No reviewed '+esc(region)+' lead for this stat in the available data.</small>')+'</div></div>';
++ return '<div class="evq-row"><div><b>'+esc(label)+'</b><div class="evq-berry">'+icon+'<span>'+esc(berry)+' Berry</span></div><div class="evq-fields"><label>Current<input type="number" min="0" max="252" data-evq="'+i+':current" value="'+esc(c)+'"></label><label>Target<input type="number" min="0" max="252" data-evq="'+i+':target" value="'+esc(t)+'"></label></div><div data-evq-result="'+i+'" class="evq-result"></div></div><div class="evq-leads">'+(places.length?renderedLeads(places,k):'<small>No reviewed '+esc(region)+' lead for this stat in the available data.</small>')+'</div></div>';
+  }).join('');
+  queueMicrotask(()=>{if(sub==='EV locations')update()});
+  return css+card('EV quick reference','<div data-ev-quick-reference class="evq"><p>Enter the actual EVs and desired spread. Berry counts assume up to 10 EV removed per berry; verify the resulting EVs before training.</p><div class="evq-controls"><label>Region <select data-evq-region>'+regions.map(r=>'<option '+(r===region?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select></label><small>'+ (data?'Using imported reference data.':'Using reviewed community leads where available; no import required.')+'</small></div><div class="evq-header"><span>EV reduction</span><span>Horde training leads</span></div>'+rows+'<p data-evq-total></p><div class="flex">'+btn('go','Berry farming','Workshop|Farming')+btn('go','Market reference','World|Market')+'</div><small>Horde values are base estimates if all listed Pokémon are defeated. Not guaranteed composition, access or current yield. Missing leads are shown honestly; use full filters below for imported records.</small></div>');
