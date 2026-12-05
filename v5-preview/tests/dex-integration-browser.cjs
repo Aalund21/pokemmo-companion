@@ -57,6 +57,17 @@ async function workflow(page,origin){
  await raid.waitFor();
  const download=page.waitForEvent('download');await cal.getByRole('button',{name:'Export upcoming (.ics)',exact:true}).click();const file=await download;assert.equal(file.suggestedFilename(),'pokemmo-calendar.ics');const exported=require('node:fs').readFileSync(await file.path(),'utf8').replace(/\r\n /g,'');assert.match(exported,/SUMMARY:Synthetic calendar raid · Starts/);assert.match(exported,/DTEND:/);assert.match(exported,/SUMMARY:Synthetic calendar prep · Starts/);
  await page.evaluate(()=>{V().tasks=V().tasks.filter(t=>!t.name.startsWith('Synthetic calendar '));delete V().ui.calendarTimelineV5;save()});
+ // EV quick reference must remain useful without any player imports.
+ await page.evaluate(()=>go('Workshop','EV locations'));
+ const evq=page.locator('[data-ev-quick-reference]');
+ assert.equal(await evq.locator('.evq-row').count(),6);
+ assert.match(await evq.innerText(),/Hondew Berry/);assert.match(await evq.innerText(),/Grepa Berry/);assert.match(await evq.innerText(),/Basculin/);
+ await evq.locator('[data-evq="0:current"]').fill('25');await evq.locator('[data-evq="0:target"]').fill('20');
+ assert.match(await evq.locator('[data-evq-result="0"]').innerText(),/1 berries · after 15 EV · retrain 5 EV/);
+ await evq.locator('[data-evq-region]').selectOption('Kanto');
+ assert.match(await evq.innerText(),/No reviewed Kanto lead/);assert.doesNotMatch(await evq.innerText(),/Basculin/);
+ assert.equal(await evq.locator('[data-evq="0:current"]').inputValue(),'25');
+ await page.evaluate(()=>{delete V().ui.evQuickV5;save()});
  // Primary navigation stays compact and every registered destination remains accessible.
  await page.evaluate(()=>go('Adventure','Guide'));
  const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
