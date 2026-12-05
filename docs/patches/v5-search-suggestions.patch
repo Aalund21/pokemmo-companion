@@ -1,0 +1,34 @@
+diff --git a/v5-preview/v5-searchable-controls-ui.js b/v5-preview/v5-searchable-controls-ui.js
+index fc95e1e..def5927 100644
+--- a/v5-preview/v5-searchable-controls-ui.js
++++ b/v5-preview/v5-searchable-controls-ui.js
+@@ -2,16 +2,21 @@
+ 'use strict';
+ // Preserve native form controls, values and validation. Suggestions never commit implicitly.
+ const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
++// Reuse the browser's numeric comparator across searches instead of rebuilding
++// collation options for every comparison. Keep ranking and tie order unchanged.
++const numericLabelOrder=new Intl.Collator(undefined,{numeric:true}).compare;
+ function matches(rows,q){
+  const query=norm(q),words=query.split(/\s+/).filter(Boolean);if(!words.length)return [];
+- const tokens=s=>norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+- const rank=r=>{const label=norm(r.label),name=norm(r.label.split(' · ').at(-1)),all=tokens(r.label+' '+(r.search||''));
+-  if(label===query||name===query)return 0;
+-  if(words.every(w=>all.includes(w)))return 1;
+-  if(label.startsWith(query)||name.startsWith(query))return 2;
+-  return 3;
+- };
+- return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).map(r=>({r,rank:rank(r)})).sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).slice(0,12).map(x=>x.r);
++ const ranked=[];
++ for(const r of rows){
++  const haystack=norm(r.label+' '+(r.search||''));
++  if(!words.every(w=>haystack.includes(w)))continue;
++  const label=norm(r.label),name=norm(r.label.split(' · ').at(-1));
++  if(label===query||name===query){ranked.push({r,rank:0});continue}
++  const tokens=haystack.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
++  ranked.push({r,rank:words.every(w=>tokens.includes(w))?1:label.startsWith(query)||name.startsWith(query)?2:3});
++ }
++ return ranked.sort((a,b)=>a.rank-b.rank||numericLabelOrder(a.r.label,b.r.label)).slice(0,12).map(x=>x.r);
+ }
+ const done=new WeakSet();let activeLookup=null,lookupSequence=0;
+ // A null focusout.relatedTarget is common on iOS when tapping a button.
