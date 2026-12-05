@@ -969,7 +969,7 @@ test('Final owner recording retains local north/south evidence without certifyin
  const q=M.anvilleFinalExteriorGapReview(id,route),a=q.followup;
  assert.equal(a.localNorthSouthObserved,true);
  assert.equal(a.candidateTileCount,1);
- assert.equal(a.olderAnchorMatched,false);
+ assert.equal(a.olderAnchorMatched,true);
  assert.equal(a.globalJoinVerified,false);
  assert.equal(a.routable,false);
  assert.ok(a.northDisplacement.every(([x,y])=>Math.abs(x)<.3&&y < -26&&y > -28));
@@ -979,7 +979,7 @@ test('Final owner recording retains local north/south evidence without certifyin
  assert.equal(M.anvilleExteriorGapReview(id,route).bridgeCandidates.length,0);
  const html=M.render(id,{selected:'town'},null,route);
  assert.match(html,/data-anville-final-local-crossing/);
- assert.match(html,/older northern survey origin is not yet independently matched/);
+ assert.match(html,/older northern survey now matches at one shared stationary anchor/);
  assert.doesNotMatch(html,/Stand immediately outside the northern house doorway as at the start of Movie 6/);
 });
 
@@ -1038,11 +1038,26 @@ test('Reuploaded Movie 6 aligns final recording and joins provisional exterior w
  const q=M.anvilleAlignedCrossing(id,route);
  assert.equal(q.matches.length,8);assert.ok(q.matches.every(m=>m.offset[0]===0&&m.offset[1]===0&&m.accepted>=10));
  assert.equal(q.observedCrossing,true);assert.equal(q.reverseObserved,true);assert.equal(q.edges.length,5);
- assert.equal(q.olderNorthernSurveyMatched,false);assert.equal(q.globalJoinVerified,false);assert.equal(q.routable,false);
+ assert.equal(q.olderNorthernSurveyMatched,true);assert.equal(q.globalJoinVerified,false);assert.equal(q.routable,false);
  const ref='north-house-exterior-followup',p=(col,row)=>({reference:ref,col,row});
  assert.deepEqual(M.anvilleLocalCandidatePath(id,route,p(3,0),p(3,-1)).steps.map(p=>[p.col,p.row]),[[3,0],[3,-1]]);
  assert.deepEqual(M.anvilleLocalCandidatePath(id,route,p(3,-1),p(3,0)).steps.map(p=>[p.col,p.row]),[[3,-1],[3,0]]);
  const a=M.anvilleExteriorGapReview(id,route);assert.equal(a.components.length,1);assert.equal(a.bridgeCandidates.length,0);assert.equal(a.sharedOrigin,null);assert.deepEqual(a.crossGridEdges,[]);
  assert.equal(M.anvilleExteriorGapReview(id,route,false).components.length,2);
  assert.equal(M.anvilleAlignedCrossing(id,{id:'unova:route-8'}),null);
+});
+
+test('Reopened northern survey matches final crossing and previews only explicitly anchored directed movement',()=>{
+ const a=M.anvilleNorthernAnchorMatch(id,route);
+ assert.equal(a.matched,true);assert.equal(a.matches.length,12);assert.equal(a.distinctAnchors,1);
+ assert.ok(a.maxResidual<.12&&a.minHeldRatio>.87);assert.ok(a.matches.every(m=>m.accepted));
+ assert.deepEqual(a.translation,{col:3,row:-5});
+ const p=M.anvilleAnchoredCandidatePath(id,route,{reference:a.newer.reference,col:0,row:0},{reference:a.old.reference,col:0,row:0});
+ assert.equal(p.steps.length,9);assert.equal(p.evidence.length,8);assert.equal(p.anchor.movement,false);assert.equal(p.routable,false);
+ assert.deepEqual(p.steps[0],{col:0,row:0});assert.deepEqual(p.steps[8],{col:3,row:-5});
+ assert.ok(p.steps.slice(1).every((v,i)=>Math.abs(v.col-p.steps[i].col)+Math.abs(v.row-p.steps[i].row)===1));
+ assert.equal(M.anvilleAnchoredCandidatePath(id,route,a.newer,{reference:'exterior-60s',col:0,row:0}).steps.length,0);
+ assert.equal(M.anvilleAnchoredCandidatePath(id,route,a.newer,{reference:a.old.reference,col:9,row:9}).steps.length,0);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-anchored-preview/);
+ assert.equal(M.anvilleNorthernAnchorMatch(id,{id:'unova:route-8'}),null);
 });
