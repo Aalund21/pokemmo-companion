@@ -1,0 +1,57 @@
+/* Hosted dashboard and Discord feed regression. No external network or credentials. */
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const password='synthetic-world-feed-test-password',username='beta',alphaChannel='123456789012345678',swarmChannel='123456789012345679',alphaWebhook='123456789012345680',swarmWebhook='123456789012345681',alphaId='123456789012345682',swarmId='123456789012345683';
+let reads=0;
+const discordConfig={token:'synthetic-only',guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
+async function discordFetch(url){
+ reads++;
+ const alpha=url.includes('/'+alphaChannel+'/'),swarm=url.includes('/'+swarmChannel+'/');
+ assert.ok(alpha||swarm,'unexpected synthetic provider endpoint');
+ const at=Date.now(),expiry=Math.floor((at+3600000)/1000);
+ const message={id:alpha?alphaId:swarmId,channel_id:alpha?alphaChannel:swarmChannel,webhook_id:alpha?alphaWebhook:swarmWebhook,timestamp:new Date(at-60000).toISOString(),embeds:[{title:alpha?'Alpha Ariados':'Lucario Swarm',description:alpha?'**Region:** Johto\n**Location:** Ilex Forest (From Goldenrod)\n**HMs Required:** None required\n**Despawns approximately:** <t:'+expiry+':R>':'**Region:** Sinnoh\n**Location:** Iron Island\n**HMs Required:** None required\n**Despawns approximately:** <t:'+expiry+':R>'}]};
+ return new Response(JSON.stringify([message]));
+}
+async function run(page,origin){
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>{const url=r.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return r.abort()}return r.continue()});
+ await page.goto(origin+'/',{waitUntil:'load'});
+ await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
+ await page.evaluate(()=>go('Dashboard','To-do'));
+ assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
+ assert.equal(await page.locator('[data-discord-report]').count(),0);
+ const before=reads;
+ await page.locator('[data-discord-refresh]').click();
+ const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
+ await alpha.waitFor();await swarm.waitFor();
+ assert.match(await alpha.innerText(),/Ilex Forest/);
+ assert.match(await alpha.innerText(),/From Goldenrod/);
+ assert.match(await swarm.innerText(),/Iron Island/);
+ assert.equal(await alpha.locator('[data-countdown]').count(),1);
+ assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
+ assert.ok(reads-before<=2,'shared server cache should limit provider reads');
+ await alpha.locator('[data-discord-done]').click();
+ assert.equal(await alpha.isVisible(),false);
+ await page.getByText('Completed / past estimated window (1)',{exact:true}).click();
+ assert.match(await alpha.innerText(),/Completed for this character/);
+ assert.equal(await alpha.locator('[data-countdown]').count(),0);
+ await swarm.locator('[data-discord-travel]').click();
+ assert.equal(await page.evaluate(()=>sub),'Map connections');
+ const form=page.locator('form[data-pathgraph="find"]');
+ assert.equal(await form.locator('[name="from"]').inputValue(),'');
+ assert.equal(await form.locator('[name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Sinnoh','Iron Island')));
+ await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
+ await page.evaluate(()=>go('Dashboard','To-do'));await page.locator('[data-discord-refresh]').click();
+ await swarm.waitFor();
+ assert.equal(await alpha.isVisible(),false);
+ assert.equal(await page.locator('[data-discord-report]').count(),2);
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+}
+(async()=>{const server=createServer({password,username,discordConfig,discordFetch});let browser;try{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ const origin='http://127.0.0.1:'+server.address().port;
+ assert.equal((await fetch(origin+'/api/discord-world-feed')).status,401);
+ browser=await chromium.launch({headless:true});
+ for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+ const ctx=await browser.newContext({viewport,httpCredentials:{username,password}});try{await run(await ctx.newPage(),origin);console.log(viewport.width+'px: grouped dashboard, shared feed, exact completion, navigation and reload passed')}finally{await ctx.close()}
+ }
+}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
