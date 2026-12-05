@@ -947,13 +947,14 @@ document.addEventListener('click',e=>{
 });
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- const built=hasBuiltInMap(r);return card('Area map · '+esc(r.name),(built?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry. Use the connection diagram below for recorded exits, not tile-by-tile navigation.</p>')+'<div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')+mapReferenceLayers(r,m)+(api.sectionOverview(r,V5Atlas)?card('Internal passage evidence',api.sectionOverview(r,V5Atlas)):'')+mapCalibrationQueue(r)+workspaceConnections(r);
+ const built=hasBuiltInMap(r);return card('Area map · '+esc(r.name),(built?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,hypothesis:m.hypothesis},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry. Use the connection diagram below for recorded exits, not tile-by-tile navigation.</p>')+'<div class="flex"><button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')+mapReferenceLayers(r,m)+(api.sectionOverview(r,V5Atlas)?card('Internal passage evidence',api.sectionOverview(r,V5Atlas)):'')+mapCalibrationQueue(r)+workspaceConnections(r);
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
+ const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-relic-lattice]');if(!b)return;
  const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);
- if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom}
+ if(b.hasAttribute('data-relic-lattice')){const choice=b.dataset.relicLattice;if(u.id!=='unova:relic-castle'||api.activeRoom(u.id,m.selected,V5Atlas,r)?.id!=='rc-b1-platform'||!(/^[1-3]:[1-3]$/.test(choice)||choice==='none'))return;m.hypothesis=choice==='none'?null:choice}
+ else if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom}
  else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:relic-castle'?['perspective','landmarks']:u.id==='unova:dragonspiral-tower'?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=layer==='perspective'?m[layer]!==true:m[layer]===false}
  save();rerender();
 });

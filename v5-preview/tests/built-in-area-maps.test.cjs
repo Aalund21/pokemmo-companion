@@ -91,3 +91,11 @@ test('Relic entrance shows both separate patches in original frame context; B4F 
  const b=M.render(relic,{selected:'rc-b4-landing'},Atlas);a.match(b,/B4F candidate overlap/);a.match(b,/0 independent checks/);a.match(b,/Do not use for navigation/);a.doesNotMatch(b,/data-relic-patch-overview/);
  const q=M.calibrationQueue([{id:relic,name:'Relic Castle',region:'Unova'}],Atlas);a.equal(q.filter(x=>x.kind==='Local surface').length,Atlas.recordedGroundGeometry(relic).length);a.equal(q.filter(x=>x.kind==='Passage').length,Atlas.recordingFloorReview(relic).windows.length);a.ok(q.every(x=>x.verified===false));
 });
+
+test('B1F motion diagnostics keep all nine hypotheses unselected until explicitly inspected',()=>{
+ const h=M.render(relic,{selected:'rc-b1-platform'},Atlas);a.match(h,/nine unverified hypotheses/);a.equal((h.match(/data-relic-lattice="[1-3]:[1-3]"/g)||[]).length,9);a.doesNotMatch(h,/data-relic-lattice-preview/);
+ const selected=M.render(relic,{selected:'rc-b1-platform',hypothesis:'2:1'},Atlas);a.match(selected,/data-relic-lattice-preview="2:1"/);a.match(selected,/not a measured error bound/);a.match(selected,/data-relic-motion open/);
+ a.doesNotMatch(M.render(relic,{selected:'rc-b1-platform',hypothesis:'invalid'},Atlas),/data-relic-lattice-preview/);
+ a.doesNotMatch(M.render(relic,{selected:'rc-c-b1-revive',hypothesis:'2:1'},Atlas),/data-relic-motion/);
+ a.doesNotMatch(M.render(relic,{selected:'rc-b1-platform',landmarks:false,hypothesis:'2:1'},Atlas),/data-relic-motion/);
+});
