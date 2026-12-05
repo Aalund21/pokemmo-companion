@@ -87,12 +87,45 @@ const wikiGroundMasks=[
  rect('center-fence-envelope','unknown',197,271,218,279),
  rect('east-fence-envelope','unknown',227,271,269,279)
 ];
-function wikiCandidate(){
+// Roofs and tree crowns are not ground collision boundaries. Apply a
+// general edge rule to every rectangular house/shrub/tree silhouette,
+// not just the seven mismatches. Only classify edge-intersecting cells
+// as unknown; do not turn any obstacle into walkable terrain. Keep the
+// baseline for comparison and use existing compiler exact-run drafts.
+function silhouetteUncertainty(baseline,g){
+ const masks=new Map(wikiGroundMasks.filter(p=>p.terrain==='blocked').map(p=>[p.id,p]));
+ const silhouette=p=>/house-envelope$|shrub(?:-envelope)?$|dense-trees$/.test(p.id);
+ const positions=baseline.cells.filter(c=>{
+  if(c.status!=='candidate'||c.terrain!=='blocked')return false;
+  const obstacles=c.sources.map(id=>masks.get(id)).filter(Boolean);
+  if(!obstacles.length)return false;
+  return obstacles.every(p=>{
+   if(!silhouette(p))return false;
+   const xs=p.points.map(v=>v[0]),ys=p.points.map(v=>v[1]);
+   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+   const x=g.originX+c.col*g.pitchX,y=g.originY+c.row*g.pitchY,dx=.4*g.pitchX,dy=.4*g.pitchY;
+   // Same inset footprint as the existing compiler. Entirely inside
+   // a rectangle stays a blocked candidate; touching/crossing the
+   // silhouette is unresolved. No source-pixel rescaling involved.
+   return !(x-dx>left&&x+dx<right&&y-dy>top&&y+dy<bottom);
+  });
+ });
+ const runs=[];
+ for(const p of positions){
+  const last=runs[runs.length-1];
+  if(last&&last[0]===p.row&&last[2]+1===p.col)last[2]=p.col;
+  else runs.push([p.row,p.col,p.col]);
+ }
+ return {positions:positions.map(p=>({col:p.col,row:p.row,sources:p.sources.slice()})),runs};
+}
+function wikiCandidate(options={}){
  if(!C)return null;
  const g=trialGrid,polygons=wikiGroundMasks.map(p=>({id:p.id,terrain:p.terrain,source:'Existing wiki panel object 74; coarse conservative appearance',layer:p.terrain==='walk'?'surface':'obstacle',points:p.points.map(([x,y])=>[(x-g.originX)/g.pitchX,(y-g.originY)/g.pitchY])}));
- const map=C.compile({areaId:wikiPanel.areaId,plane:'wiki-town-ground-hypothesis',minCol:g.minCol,minRow:g.minRow,cols:g.cols,rows:g.rows,polygons});
+ const spec={areaId:wikiPanel.areaId,plane:'wiki-town-ground-hypothesis',minCol:g.minCol,minRow:g.minRow,cols:g.cols,rows:g.rows,polygons};
+ const baseline=C.compile(spec),uncertainty=silhouetteUncertainty(baseline,g);
+ const map=options.rawEnvelopes===true||!uncertainty.runs.length?baseline:C.compile({...spec,proposals:[{terrain:'unknown',source:'Reference silhouette boundary; ground collision unresolved',runs:uncertainty.runs}]});
  const path=C.preview(map,{col:0,row:0},{col:9,row:0});
- return {map,path,grid:g,reviewed:false,routable:false,alignment:'source-local hypothesis only'};
+ return {map,path,grid:g,baselineCounts:baseline.counts,boundaryUncertainty:uncertainty,reviewed:false,routable:false,alignment:'source-local hypothesis only'};
 }
 // Compare existing local motion to the trial grid under its explicitly
 // assumed southwest-origin correspondence. Never inject observed cells,
@@ -133,7 +166,7 @@ function northOffsetReview(q,coverage){
  // a small number of terrain boundaries rather than redo tile surveys.
  const groups=new Map();
  for(const p of best.points.filter(p=>p.status!=='compatible')){
-  const k=p.sources.length?p.sources.slice().sort().join(' + '):p.status;
+  const k=p.sources.length?p.sources.filter(s=>s!=='Reference silhouette boundary; ground collision unresolved').slice().sort().join(' + '):p.status;
   const g=groups.get(k)||{source:k,positions:[]};g.positions.push({col:p.col,row:p.row,status:p.status,original:p.original});groups.set(k,g);
  }
  return {status:'needs-independent-alignment',tested:candidates.length,standing:standing.length,edges:edges.length,best,ties,groups:[...groups.values()],candidates:candidates.map(({points,...rest})=>rest),reviewed:false,routable:false,joined:false};
@@ -146,9 +179,9 @@ function renderWikiCandidate(local,coverage){
  const route=q.path.steps.length>1?'<polyline points="'+q.path.steps.map(p=>(x(p.col)+.5)+','+(y(p.row)+.5)).join(' ')+'" fill="none" stroke="#f8db72" stroke-width=".24" stroke-linejoin="round"/>':'';
  const existing=audit?audit.vertices.map(p=>'<circle cx="'+(x(p.col)+.5)+'" cy="'+(y(p.row)+.5)+'" r=".18" fill="'+(p.status==='compatible'?'#80e1b3':'#ed9e70')+'"><title>Existing motion candidate · '+p.status+'</title></circle>').join(''):'';
  const northern=north?'<details data-north-offset-review><summary>Northern alignment review · '+north.best.compatible+'/'+north.standing+' compatible</summary><p>'+north.tested+' offsets tested around northern house; best trial offset ('+north.best.dx+', '+north.best.dy+'). '+north.best.compatibleEdges+'/'+north.edges+' recorded movements fit the masks; '+north.best.contradictions+' obstacle contradictions, '+north.best.unknown+' unknown, '+north.best.outside+' outside. '+north.ties+' equally ranked best offset(s). Compatibility is not independent landmark registration.</p><ul>'+north.groups.map(g=>'<li>'+g.source+' · '+g.positions.length+' unresolved positions: '+g.positions.map(p=>p.col+','+p.row).join('; ')+'</li>').join('')+'</ul><small>No coordinate join or new walking edges created. Original positions remain unchanged.</small></details>':'';
- const northDots=north?north.best.points.filter(p=>p.status==='contradiction').map(p=>'<circle cx="'+(x(p.col)+.5)+'" cy="'+(y(p.row)+.5)+'" r=".24" stroke="#ffb38a" stroke-width=".13" fill="none"><title>North trial obstacle contradiction · '+p.original.col+','+p.original.row+'</title></circle>').join(''):'';
+ const northDots=north?north.best.points.filter(p=>p.status!=='compatible'&&p.status!=='outside').map(p=>'<circle cx="'+(x(p.col)+.5)+'" cy="'+(y(p.row)+.5)+'" r=".24" stroke="#ffb38a" stroke-width=".13" fill="none"><title>North trial unresolved · '+p.original.col+','+p.original.row+'</title></circle>').join(''):'';
  const details=audit?'<p data-southern-mask-compatibility>'+audit.compatibleVertices+'/'+audit.vertices.length+' existing local positions and '+audit.compatibleEdges+'/'+audit.edges.length+' existing directed movements compatible with trial masks. '+audit.unresolved.length+' positions require review. This is conditional on the assumed origin.</p><details><summary>Existing doorway and item evidence (no new pins)</summary><ul>'+audit.portals.map(p=>'<li>'+p.id+' · existing separate-plane candidate; global join unverified</li>').join('')+audit.destinations.map(p=>'<li>'+p.name+' · '+p.location+' · exact tile unknown</li>').join('')+'</ul></details>':'';
- return '<section data-wiki-candidate-terrain><h4>Reference-derived candidate grid — trial scale</h4><p>'+m.counts.candidate+' candidate · '+m.counts.unknown+' unknown · '+m.counts.conflict+' conflicting · '+m.counts.reviewed+' reviewed cells.</p><svg role="img" aria-label="Source-local candidate terrain, not verified collision" viewBox="0 0 '+m.cols+' '+m.rows+'" style="display:block;width:100%;max-width:420px;margin:auto">'+cells+route+existing+northDots+'</svg><p>Tan: possible walking surface. Gray: excluded obstacle envelope, not confirmed collision. Dark: unclassified. '+(q.path.steps.length?'Gold: '+(q.path.steps.length-1)+'-step candidate southern corridor using the existing tile path engine.':'Southern corridor is not connected under these assumptions.')+'</p><small>Trial pitch '+g.pitchX+' × '+g.pitchY+' source pixels, unverified origin and vertical scale. No inferred encounter grass, elevated routes, trigger tiles or global joins. Do not use for production navigation.</small>'+details+northern+'</section>';
+ return '<section data-wiki-candidate-terrain><h4>Reference-derived candidate grid — trial scale</h4><p>'+m.counts.candidate+' candidate · '+m.counts.unknown+' unknown · '+m.counts.conflict+' conflicting · '+m.counts.reviewed+ ' reviewed cells. '+q.boundaryUncertainty.positions.length+' silhouette-edge cells kept unknown rather than falsely classified as blocked.</p><svg role="img" aria-label="Source-local candidate terrain, not verified collision" viewBox="0 0 '+m.cols+' '+m.rows+'" style="display:block;width:100%;max-width:420px;margin:auto">'+cells+route+existing+northDots+'</svg><p>Tan: possible walking surface. Gray: excluded obstacle envelope, not confirmed collision. Dark: unclassified. '+(q.path.steps.length?'Gold: '+(q.path.steps.length-1)+'-step candidate southern corridor using the existing tile path engine.':'Southern corridor is not connected under these assumptions.')+'</p><small>Trial pitch '+g.pitchX+' × '+g.pitchY+' source pixels, unverified origin and vertical scale. No inferred encounter grass, elevated routes, trigger tiles or global joins. Do not use for production navigation.</small>'+details+northern+'</section>';
 }
 function renderWikiPanel(local,colors,coverage){
  const q=wikiCorridor(local);
@@ -174,5 +207,5 @@ function render(coverage,local){
  const detail=q.status==='needs-review'?'<p>Southern frontage comparison: reference 144px east; provisional gameplay facade projection '+q.projectedFacadeDelta[0].toFixed(2)+' columns and '+q.projectedFacadeDelta[1].toFixed(2)+' rows; local corridor '+q.corridorDelta[0]+' conditional east steps. Alignment not accepted.</p>':'<p>Local evidence unavailable for comparison.</p>';
  return '<section data-anville-reference-survey><h4>Reference feature survey — source pixels only</h4><p>'+features.length+' coarse feature regions · '+landmarks.length+' approximate landmarks · no imported collision tiles. Original map link above/below.</p><svg role="img" aria-label="Original coarse reference feature annotations, not a navigable map" viewBox="0 0 848 754" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+p+dots+'</svg>'+detail+'<details><summary>Feature notes and separate planes</summary><ul>'+features.map(f=>'<li>'+f.id+' · '+f.plane+' · '+f.note+'</li>').join('')+'</ul></details>'+renderWikiPanel(local,colors,coverage)+'<small>Reference appearance only; no assets copied, no ground registration, no production routing.</small></section>';
 }
-return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview};
+return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty};
 });
