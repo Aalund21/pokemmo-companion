@@ -48,3 +48,26 @@ test('Landmark labels can be hidden without losing base geometry or inventing an
  assert.doesNotMatch(h,/data-anville-landmarks/);
  assert.match(h,/Remaining map verification \(6\)/);
 });
+
+test('Anville surface traces retain image-space provenance and never certify traversability',()=>{
+ const l=M.anvilleLayout(id,route);
+ assert.equal(l.surfaces.length,16);assert.equal(l.tracks.length,5);
+ assert.equal(new Set(l.surfaces.map(s=>s.id)).size,16);
+ assert.ok(l.surfaces.every(s=>!s.positionVerified&&s.points.length>=3&&s.points.every(([x,y])=>x>=0&&y>=0&&x<=l.width&&y<=l.height)));
+ assert.ok(l.tracks.every(t=>t.every(([x,y])=>x>=0&&y>=0&&x<=l.width&&y<=l.height)));
+ l.surfaces[0].points[0][0]=-10;l.tracks[0][0][0]=-10;
+ assert.ok(M.anvilleLayout(id,route).surfaces[0].points[0][0]>=0);
+ assert.ok(M.anvilleLayout(id,route).tracks[0][0][0]>=0);
+ assert.equal(l.routable,false);
+});
+test('Anville renders source surface outlines, not movement arrows or guessed routes',()=>{
+ const h=M.render(id,{landmarks:false},null,route);
+ assert.equal((h.match(/data-anville-surface=/g)||[]).length,16);
+ assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
+ assert.match(h,/rail lines are visual references, not routes/);
+ assert.match(h,/Blank space and overlap are unresolved/);
+ assert.match(h,/stroke-dasharray="2 3" opacity=".65"/);
+ assert.match(h,/Gameplay capture plan \(5\)/);
+ assert.match(h,/counted east\/west and north\/south single-tile moves/);
+ assert.equal(M.anvilleLayout(id,route).capture.length,5);
+});
