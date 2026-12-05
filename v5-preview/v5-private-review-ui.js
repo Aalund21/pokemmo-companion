@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const A=V5PrivateReview,$=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
-let data=null,current=null,img=null,drawId=0,saved=null,busy=false,storageReady=false,activeBlob=null,surfaceEvidence=null,capture=null;
+let data=null,current=null,img=null,drawId=0,saved=null,busy=false,storageReady=false,activeBlob=null,surfaceEvidence=null,capture=null;const movementReviews=new Map();
 const S=V5PrivateReviewStorage;let profile;
 try{profile=S.scope(location.hash)}catch(e){$('status').textContent=e.message;$('file').disabled=true;return}
 $('scope').textContent=profile.label;
@@ -12,6 +12,15 @@ function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return '
 function coverage(){
  const host=$('evidence-coverage');host.replaceChildren();
  for(const r of A.evidenceCoverage(data,surfaceEvidence)){const li=document.createElement('li');li.textContent=r.region+' · '+r.reviewed+'/'+r.panels+' source panels attached · '+r.outlines+' outlines · '+r.blocks+' visual blocks · '+r.landmarks+' candidate landmarks';host.append(li)}
+}
+function refreshMovement(){
+ const q=current&&movementReviews.get(current.id),g=current?.grid;
+ $('movement-add').disabled=!g;$('movement-export').disabled=!q;$('movement-clear').disabled=!q;
+ text('movement-status',q?q.packet.observations.length+' attempts · '+q.occupied+'/'+q.total+' cells with occupancy observations · '+q.conflicts+' conflicting directions · no routing enabled':'No recorded movement observations for this panel.');
+ if(g){$('movement-col').max=g.cols;$('movement-row').max=g.rows}
+ if(q){$('movement-alignment').value=q.packet.alignmentEvidence;$('movement-state').value=q.packet.state;$('movement-confirm').checked=true}
+ else{$('movement-alignment').value='';$('movement-state').value='';$('movement-confirm').checked=false}
+ $('movement-reference').value='';$('movement-note').value='';
 }
 function resetCapture(){
  capture=null;$('capture-export').disabled=true;$('capture-label').replaceChildren();
@@ -44,8 +53,8 @@ function draw(){
  if($('marks').checked){ctx.font='9px sans-serif';p.landmarks.forEach((l,i)=>{ctx.strokeStyle='#fef08a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(l.x,l.y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#111827';ctx.fillRect(l.x+5,l.y-10,18,10);ctx.fillStyle='#fff';ctx.fillText(String(i+1),l.x+6,l.y-2)})}
 }
 async function select(){
- const p=data?.panels[Number($('panel').value)];if(!p)return;const seq=++drawId;current=null;img=null;resetCapture();ctx.clearRect(0,0,canvas.width,canvas.height);$('list').replaceChildren();$('legend').replaceChildren();text('source','Decoding source image…');
- const url=URL.createObjectURL(new Blob([p.bytes],{type:'image/png'})),next=new Image();try{next.src=url;await next.decode();if(seq!==drawId)return;if(next.naturalWidth!==p.width||next.naturalHeight!==p.height)throw Error('Decoded image dimensions differ');current=p;img=next;resetCapture();text('source',p.region+' · '+p.area+' · '+p.label+' · '+p.width+' × '+p.height+' px · '+p.file+' · object '+p.object);text('inspect','Select a point to inspect. All positions remain unverified.');p.landmarks.forEach(l=>{const li=document.createElement('li');li.textContent=l.kind+' · ('+l.x+', '+l.y+')';$('list').append(li)});draw()}catch(e){if(seq===drawId)text('source',e.message)}finally{URL.revokeObjectURL(url)}
+ const p=data?.panels[Number($('panel').value)];if(!p)return;const seq=++drawId;current=null;img=null;resetCapture();refreshMovement();ctx.clearRect(0,0,canvas.width,canvas.height);$('list').replaceChildren();$('legend').replaceChildren();text('source','Decoding source image…');
+ const url=URL.createObjectURL(new Blob([p.bytes],{type:'image/png'})),next=new Image();try{next.src=url;await next.decode();if(seq!==drawId)return;if(next.naturalWidth!==p.width||next.naturalHeight!==p.height)throw Error('Decoded image dimensions differ');current=p;img=next;resetCapture();refreshMovement();text('source',p.region+' · '+p.area+' · '+p.label+' · '+p.width+' × '+p.height+' px · '+p.file+' · object '+p.object);text('inspect','Select a point to inspect. All positions remain unverified.');p.landmarks.forEach(l=>{const li=document.createElement('li');li.textContent=l.kind+' · ('+l.x+', '+l.y+')';$('list').append(li)});draw()}catch(e){if(seq===drawId)text('source',e.message)}finally{URL.revokeObjectURL(url)}
 }
 function filter(){if(!data)return;$('panel').replaceChildren();data.panels.forEach((p,i)=>{if(p.region===$('region').value)option($('panel'),i,p.area+' — '+p.label)});select()}
 async function verify(blob){
@@ -109,7 +118,19 @@ $('capture-plan').onclick=()=>{
 };
 $('capture-export').onclick=()=>{if(!capture||!current||A.identity(capture.source)!==current.id)return;const url=URL.createObjectURL(new Blob([JSON.stringify(capture,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='private-map-calibration-worksheet.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 for(const id of ['capture-label','capture-col','capture-row'])$(id).onchange=()=>{capture=null;$('capture-export').disabled=true;text('capture-status','Selection changed; build a new worksheet.');draw()};
+$('movement-form').onsubmit=e=>{
+ e.preventDefault();if(!current?.grid)return;
+ try{
+  const w=A.calibrationWorksheet(current),prior=movementReviews.get(current.id)?.packet,alignmentEvidence=$('movement-alignment').value.trim(),state=$('movement-state').value.trim();
+  if(prior&&(prior.alignmentEvidence!==alignmentEvidence||prior.state!==state))throw Error('Export and clear the existing review before changing alignment or room state');
+  const from={col:Number($('movement-col').value),row:Number($('movement-row').value)},d={North:[0,-1],East:[1,0],South:[0,1],West:[-1,0]}[$('movement-dir').value],to={col:from.col+d[0],row:from.row+d[1]};
+  const q=A.movementReview(current,{schema:'private-map-movement-review-v1',source:w.source,grid:w.grid,alignmentConfirmed:$('movement-confirm').checked,alignmentEvidence,state,observations:[...(prior?.observations||[]),{from,to,outcome:$('movement-outcome').value,reference:$('movement-reference').value,note:$('movement-note').value}]});
+  movementReviews.set(current.id,q);refreshMovement();
+ }catch(err){text('movement-status',err.message)}
+};
+$('movement-export').onclick=()=>{const q=current&&movementReviews.get(current.id);if(!q)return;const url=URL.createObjectURL(new Blob([JSON.stringify(q.packet,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='private-map-movement-review.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('movement-clear').onclick=()=>{if(current&&confirm('Clear the session observations for this panel? Export first if you need to keep them.')){movementReviews.delete(current.id);refreshMovement()}};
 restore();
 $('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections','surface-evidence','capture-overlay'])$(id).onchange=draw;
-canvas.addEventListener('click',e=>{if(!current)return;const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;const x=Math.min(current.width-1,Math.max(0,Math.floor((e.clientX-b.left)*current.width/b.width))),y=Math.min(current.height-1,Math.max(0,Math.floor((e.clientY-b.top)*current.height/b.height))),g=A.pixel(current,x,y),near=current.landmarks.filter(l=>Math.hypot(l.x-x,l.y-y)<=8),review=$('surface-evidence').checked?surfaceEvidence?.byPanel.get(current.id):null,at=A.evidenceAt(current,review,x,y);if(g){$('capture-col').value=g.col+1;$('capture-row').value=g.row+1;if(g.label!=='unknown')$('capture-label').value=g.label;capture=null;$('capture-export').disabled=true;text('capture-status','Selected source cell '+(g.col+1)+', '+(g.row+1)+'. Build a new worksheet.');draw()}text('inspect','Image ('+x+', '+y+') · '+(g?'Candidate cell '+(g.col+1)+', '+(g.row+1)+': '+g.label:'No candidate grid cell')+(near.length?' · Nearby: '+near.map(l=>l.kind).join(', '):'')+(at.surfaces.length?' · Surface appearance: '+at.surfaces.join(' / '):'')+(at.block!==null&&!(g&&A.sameVisualGrid(current,review))?' · Review block: '+at.block:'')+(at.marks.length?' · Review landmarks: '+at.marks.join(' / '):'')+' · Not verified for navigation')});
+canvas.addEventListener('click',e=>{if(!current)return;const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;const x=Math.min(current.width-1,Math.max(0,Math.floor((e.clientX-b.left)*current.width/b.width))),y=Math.min(current.height-1,Math.max(0,Math.floor((e.clientY-b.top)*current.height/b.height))),g=A.pixel(current,x,y),near=current.landmarks.filter(l=>Math.hypot(l.x-x,l.y-y)<=8),review=$('surface-evidence').checked?surfaceEvidence?.byPanel.get(current.id):null,at=A.evidenceAt(current,review,x,y);if(g){$('movement-col').value=g.col+1;$('movement-row').value=g.row+1;$('capture-col').value=g.col+1;$('capture-row').value=g.row+1;if(g.label!=='unknown')$('capture-label').value=g.label;capture=null;$('capture-export').disabled=true;text('capture-status','Selected source cell '+(g.col+1)+', '+(g.row+1)+'. Build a new worksheet.');draw()}text('inspect','Image ('+x+', '+y+') · '+(g?'Candidate cell '+(g.col+1)+', '+(g.row+1)+': '+g.label:'No candidate grid cell')+(near.length?' · Nearby: '+near.map(l=>l.kind).join(', '):'')+(at.surfaces.length?' · Surface appearance: '+at.surfaces.join(' / '):'')+(at.block!==null&&!(g&&A.sameVisualGrid(current,review))?' · Review block: '+at.block:'')+(at.marks.length?' · Review landmarks: '+at.marks.join(' / '):'')+' · Not verified for navigation')});
 })();

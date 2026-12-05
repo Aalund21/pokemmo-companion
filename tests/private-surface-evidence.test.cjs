@@ -50,3 +50,14 @@ test('calibration worksheet keeps exact image origins and all gameplay cells unk
  for(let i=1;i<q.hypothesis.steps.length;i++){const b=q.hypothesis.steps[i-1],c=q.hypothesis.steps[i];a.equal(Math.abs(b.col-c.col)+Math.abs(b.row-c.row),1);a.equal(p.grid.labels[(c.row-1)*3+c.col-1],'floor')}
  a.throws(()=>M.captureWalk(p,'floor',{col:3,row:1}));a.throws(()=>M.captureWalk(p,'unknown',{col:1,row:1}));a.throws(()=>M.captureWalk({...p,grid:null},'floor',{col:1,row:1}));
 });
+
+test('movement observations preserve directional conflicts, room state and source identity without enabling navigation',()=>{
+ const p={...source,grid:{x:2,y:3,size:4,cols:3,rows:2,labels:['floor','floor','wall','floor','wall','floor']}},w=M.calibrationWorksheet(p);
+ const raw={schema:'private-map-movement-review-v1',source:w.source,grid:w.grid,alignmentConfirmed:true,alignmentEvidence:'Clip A 0–5s',state:'Before puzzle',observations:[{from:{col:1,row:1},to:{col:2,row:1},outcome:'Moved',reference:'Clip A 6s',note:'One step east'},{from:{col:2,row:1},to:{col:3,row:1},outcome:'Blocked',reference:'Clip A 7s',note:'Stayed in place'},{from:{col:2,row:1},to:{col:3,row:1},outcome:'Moved',reference:'Clip A 9s',note:'Moved later'}]};
+ const q=M.movementReview(p,raw);a.equal(q.conflicts,1);a.equal(q.directions.length,2);a.equal(q.occupied,3);a.equal(q.unobserved,3);a.equal(q.navigationVerified,false);a.deepEqual(q.packet,raw);
+ a.throws(()=>M.movementReview(p,{...raw,alignmentConfirmed:false}));
+ a.throws(()=>M.movementReview(p,{...raw,grid:{...raw.grid,x:3}}));
+ a.throws(()=>M.movementReview(p,{...raw,source:{...raw.source,sha256:'b'.repeat(64)}}));
+ a.throws(()=>M.movementReview(p,{...raw,observations:[...raw.observations,raw.observations[0]]}));
+ a.throws(()=>M.movementReview(p,{...raw,observations:[{...raw.observations[0],to:{col:3,row:2}}]}));
+});

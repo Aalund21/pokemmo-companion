@@ -110,5 +110,22 @@ function captureWalk(panel,label,start){
  const cell=i=>({col:i%g.cols+1,row:Math.floor(i/g.cols)+1});
  return {...w,appearance:label,hypothesis:{start:cell(begin),matching:eligible.size,reachableCandidates:seen.size,unvisited:[...eligible].filter(i=>!seen.has(i)).map(cell),steps:steps.map(cell),moves:steps.length-1,verified:false},notice:'Source-image adjacency only. Confirm the actual room and grid scale using observed movement first. Stop on any mismatch, obstruction, warp or elevation change. No game interaction or terrain classification is performed.'};
 }
-const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt,calibrationWorksheet,captureWalk};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+// Human-reviewed observations stay separate from source appearance and the solver.
+function movementReview(panel,raw){
+ const w=calibrationWorksheet(panel),g=w.grid;
+ const clean=x=>typeof x==='string'&&x.trim()&&x.length<=240&&!/[\x00-\x1f\x7f]/.test(x);
+ if(raw?.schema!=='private-map-movement-review-v1'||!raw.source||identity(raw.source)!==identity(w.source)||!raw.grid||['x','y','size','cols','rows'].some(k=>raw.grid[k]!==g[k])||raw.alignmentConfirmed!==true||!clean(raw.alignmentEvidence)||!clean(raw.state)||!Array.isArray(raw.observations)||raw.observations.length>10000)fail('Confirm exact grid, room state and gameplay alignment evidence');
+ const cell=p=>p&&int(p.col,1,g.cols)&&int(p.row,1,g.rows),key=p=>p.col+','+p.row,seen=new Set(),edges=new Map(),occupied=new Set();
+ const observations=raw.observations.map(o=>{
+  if(!o||!cell(o.from)||!cell(o.to)||Math.abs(o.from.col-o.to.col)+Math.abs(o.from.row-o.to.row)!==1||!['Moved','Blocked','Transition or mismatch'].includes(o.outcome)||!clean(o.reference)||!clean(o.note))fail('Record a single cardinal attempt and actual evidence');
+  const from={col:o.from.col,row:o.from.row},to={col:o.to.col,row:o.to.row},id=JSON.stringify([from,to,o.outcome,o.reference.trim(),o.note.trim()]);
+  if(seen.has(id))fail('Duplicate observation');seen.add(id);
+  const k=key(from)+'>'+key(to),v=edges.get(k)||{from,to,outcomes:new Set()};v.outcomes.add(o.outcome);edges.set(k,v);
+  occupied.add(key(from));if(o.outcome==='Moved')occupied.add(key(to));
+  return {from,to,outcome:o.outcome,reference:o.reference.trim(),note:o.note.trim()};
+ });
+ const directions=[...edges.values()].map(e=>{const outcomes=[...e.outcomes];return {from:e.from,to:e.to,outcomes,status:outcomes.length>1?'Conflicting':outcomes[0]}});
+ return {packet:{schema:raw.schema,source:w.source,grid:g,alignmentConfirmed:true,alignmentEvidence:raw.alignmentEvidence.trim(),state:raw.state.trim(),observations},directions,occupied:occupied.size,total:g.cols*g.rows,conflicts:directions.filter(e=>e.status==='Conflicting').length,unobserved:g.cols*g.rows-occupied.size,navigationVerified:false};
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt,calibrationWorksheet,captureWalk,movementReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);
