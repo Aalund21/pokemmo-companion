@@ -1291,10 +1291,34 @@ function anvilleSouthernDenseReview(areaId,route){
  const edges=intervals.map(([start,end])=>{const a=samples.find(s=>s.time===start),b=samples.find(s=>s.time===end);return {from:{col:a.col,row:a.row},to:{col:b.col,row:b.row},start,end,observations:[{source:'Recording 2 dense southern survey',start,end}],routable:false}});
  return {reference:'exterior-60s',window:[59,96],sampleRate:2,nearReference:{time:86,held:23,total:39},samples,positions:[...positions.values()],edges,excluded:[61.5,63.5,66.5,68.5,69,69.5,70,70.5,71,71.5,72,72.5,73,73.5,74,74.5,75,75.5,76,76.5,77,79,83.5,85.5,92.5,93,93.5,94,94.5,95,95.5],notice:'Western sweep drifts from integer lattice; fractional/moving samples excluded, not forced to nearest tile.',tileVerified:false,routable:false};
 }
-function anvilleSouthernExtendedPositions(areaId,route){
+// Reopened original 10-38-03: half-second sequential frames, masked
+// ground registration into 60s lattice via three nearby references.
+function anvilleSouthernWestReview(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const rows=[
+ [68,-.96,1.96,27,37,-.94,1.95,35,47,-.95,1.96,90,94],
+ [69.5,-1.97,1.94,23,37,-1.97,1.93,29,47,-1.96,1.94,45,66],
+ [71,-2.72,1.92,25,39,-2.72,1.92,23,48,-2.74,1.93,44,72],
+ [71.5,-2.71,1.92,22,39,-2.73,1.92,25,47,-2.75,1.93,40,71],
+ [72.5,-2.76,1,18,34,-2.74,1,26,48,-2.75,1,24,43],
+ [73,-2.73,1,18,34,-2.75,1,26,48,-2.74,.99,21,43],
+ [74.5,-2.75,.07,29,49,-2.75,.07,40,73,-2.74,.08,18,36],
+ [75,-2.74,.07,33,49,-2.75,.07,38,74,-2.74,.07,19,37],
+ [76.5,-1.86,.05,33,56,-1.87,.05,53,74,-1.87,.05,24,38],
+ [77,-1.87,.05,36,56,-1.88,.05,56,74,-1.87,.05,25,38]
+ ];
+ const samples=rows.map(([time,...v])=>{
+  const fits=[60.5,78.5,67].map((reference,i)=>({reference,projected:v.slice(i*4,i*4+2),held:v[i*4+2],total:v[i*4+3]}));
+  const [x,y]=fits[0].projected,col=Math.round(x),row=Math.round(y),maxResidual=Math.max(...fits.map(f=>Math.hypot(f.projected[0]-col,f.projected[1]-row)));
+  const accepted=maxResidual<=.1&&fits.every(f=>f.held/f.total>=.55);
+  return {time,fits,col:accepted?col:null,row:accepted?row:null,maxResidual,accepted,tileVerified:false};
+ });
+ return {reference:'exterior-60s',samples,positions:[{col:-2,row:2,times:[69.5]}],edges:[{from:{col:-1,row:2},to:{col:-2,row:2},observations:[{source:'Recording 2 dense western approach',start:68,end:69.5}],routable:false}],unresolved:samples.filter(s=>!s.accepted).map(s=>s.time),tileVerified:false,routable:false};
+}
+function anvilleSouthernExtendedPositions(areaId,route,includeWest=true){
  const old=anvilleSouthernLattice(areaId,route),extra=anvilleSouthernDenseReview(areaId,route);if(!old||!extra)return [];
  const p=new Map(old.positions.map(v=>[v.col+','+v.row,{...v,times:v.times.slice()}]));
- for(const v of extra.positions){const k=v.col+','+v.row,prior=p.get(k);if(prior)prior.times=[...new Set([...prior.times,...v.times])].sort((a,b)=>a-b);else p.set(k,{...v,times:v.times.slice()})}
+ for(const v of [...extra.positions,...(includeWest?anvilleSouthernWestReview(areaId,route).positions:[])]){const k=v.col+','+v.row,prior=p.get(k);if(prior)prior.times=[...new Set([...prior.times,...v.times])].sort((a,b)=>a-b);else p.set(k,{...v,times:v.times.slice()})}
  return [...p.values()];
 }
 // Reuploaded Movie 6 matches final recording after removing 49px letterbox.
@@ -1361,7 +1385,7 @@ function anvilleCandidateMaps(areaId,route,includeAligned=true){
  {id:'north-interior',section:'interior-n',label:'Northern house interior',vertices:n.vertices,edges:n.edges,source:'Recording 2'},
  {id:d.referenceId,section:'town',label:'Northern house outside approach',vertices:positions,edges:[...d.edges,...extra],source:d.clip},
  {id:'exterior-140s',section:'town',label:'Northern exterior survey',vertices:anvilleNorthernExtendedPositions(areaId,route),edges:[...e.edges,...anvilleNorthernApproachReview(areaId,route).edges,...anvilleNorthernPerimeterReview(areaId,route).edges],source:'Recording 2'},
- {id:'exterior-60s',section:'town',label:'Southern exterior survey',vertices:anvilleSouthernExtendedPositions(areaId,route),edges:[...s.adjacent,...anvilleSouthernDenseReview(areaId,route).edges],source:'Recording 2'}
+ {id:'exterior-60s',section:'town',label:'Southern exterior survey',vertices:anvilleSouthernExtendedPositions(areaId,route,includeAligned),edges:[...s.adjacent,...anvilleSouthernDenseReview(areaId,route).edges,...(includeAligned?anvilleSouthernWestReview(areaId,route).edges:[])],source:'Recording 2'}
  ];
  const key=p=>p.col+','+p.row;
  return maps.map(m=>{
@@ -1982,5 +2006,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvillePassageReadiness,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvillePassageReadiness,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
