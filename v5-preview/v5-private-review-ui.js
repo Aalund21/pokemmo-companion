@@ -1,11 +1,11 @@
 (function(){
 'use strict';
 const A=V5PrivateReview,$=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
-let data=null,current=null,img=null,drawId=0,saved=null,busy=false,storageReady=false,activeBlob=null,surfaceEvidence=null,capture=null;const movementReviews=new Map();
+let data=null,current=null,img=null,drawId=0,saved=null,busy=false,storageReady=false,activeBlob=null,surfaceEvidence=null,capture=null;let movementReviews=new Map();
 const S=V5PrivateReviewStorage;let profile;
 try{profile=S.scope(location.hash)}catch(e){$('status').textContent=e.message;$('file').disabled=true;return}
 $('scope').textContent=profile.label;
-function controls(){ $('file').disabled=busy;$('evidence-file').disabled=busy||!data;$('evidence-clear').disabled=busy||!surfaceEvidence;$('export').disabled=busy||!activeBlob;$('clear').disabled=busy||!saved; }
+function controls(){ $('file').disabled=busy;$('movement-file').disabled=busy||!data;$('movement-export-all').disabled=busy||!movementReviews.size;$('evidence-file').disabled=busy||!data;$('evidence-clear').disabled=busy||!surfaceEvidence;$('export').disabled=busy||!activeBlob;$('clear').disabled=busy||!saved; }
 const option=(parent,value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;parent.append(o)};
 const text=(id,s)=>{$(id).textContent=s};
 function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 75% 58%)'}
@@ -20,7 +20,7 @@ function refreshMovement(){
  if(g){$('movement-col').max=g.cols;$('movement-row').max=g.rows}
  if(q){$('movement-alignment').value=q.packet.alignmentEvidence;$('movement-state').value=q.packet.state;$('movement-confirm').checked=true}
  else{$('movement-alignment').value='';$('movement-state').value='';$('movement-confirm').checked=false}
- $('movement-reference').value='';$('movement-note').value='';
+ $('movement-reference').value='';$('movement-note').value='';controls();
 }
 function resetCapture(){
  capture=null;$('capture-export').disabled=true;$('capture-label').replaceChildren();
@@ -50,6 +50,12 @@ function draw(){
   ctx.beginPath();capture.hypothesis.steps.forEach((c,i)=>{const [x,y]=xy(c);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#22d3ee';ctx.lineWidth=1.5;ctx.stroke();
   const [x,y]=xy(capture.hypothesis.start);ctx.beginPath();ctx.arc(x,y,Math.max(2,g.size*.24),0,Math.PI*2);ctx.fillStyle='#facc15';ctx.fill();
  }
+ const movement=movementReviews.get(p.id);
+ if(g&&movement&&$('movement-overlay').checked){
+  const xy=c=>[g.x+(c.col-.5)*g.size,g.y+(c.row-.5)*g.size];
+  for(const c of A.movementCoverage(p,movement)){if(!c.observedOccupancy&&!c.conflict)continue;ctx.strokeStyle=c.conflict?'#fbbf24':'#38bdf8';ctx.lineWidth=1.5;ctx.strokeRect(c.pixel[0]+1,c.pixel[1]+1,g.size-2,g.size-2)}
+  for(const e of movement.directions){const [x,y]=xy(e.from),[a,b]=xy(e.to),dx=(a-x)/g.size,dy=(b-y)/g.size,offset=g.size*.13,ex=x+(a-x)*.73-dy*offset,ey=y+(b-y)*.73+dx*offset,sx=x+dx*g.size*.2-dy*offset,sy=y+dy*g.size*.2+dx*offset;ctx.strokeStyle=e.status==='Moved'?'#22c55e':e.status==='Blocked'?'#f87171':'#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(ex-dx*g.size*.15-dy*g.size*.11,ey-dy*g.size*.15+dx*g.size*.11);ctx.moveTo(ex,ey);ctx.lineTo(ex-dx*g.size*.15+dy*g.size*.11,ey-dy*g.size*.15-dx*g.size*.11);ctx.stroke()}
+ }
  if($('marks').checked){ctx.font='9px sans-serif';p.landmarks.forEach((l,i)=>{ctx.strokeStyle='#fef08a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(l.x,l.y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#111827';ctx.fillRect(l.x+5,l.y-10,18,10);ctx.fillStyle='#fff';ctx.fillText(String(i+1),l.x+6,l.y-2)})}
 }
 async function select(){
@@ -63,12 +69,12 @@ async function verify(blob){
  return A.validate(JSON.parse(await blob.text()),async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join(''));
 }
 function show(next,blob,message){
- ++drawId;current=null;img=null;data=next;activeBlob=blob;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');
+ ++drawId;current=null;img=null;data=next;activeBlob=blob;surfaceEvidence=null;movementReviews=new Map();text('movement-import-status','Source collection changed; previous session reviews are not retained.');text('evidence-status','No surface evidence attached for this session.');
  $('region').replaceChildren();for(const r of [...new Set(data.panels.map(p=>p.region))])option($('region'),r,r);
  $('review').hidden=false;coverage();text('status',message+' · '+data.panels.length+' source panels checked · '+data.cells+' grid candidate cells · '+data.marks+' landmarks · navigation disabled');filter();
 }
 function empty(message){
- ++drawId;data=null;current=null;img=null;activeBlob=null;surfaceEvidence=null;text('evidence-status','No surface evidence attached for this session.');$('review').hidden=true;text('status',message);
+ ++drawId;data=null;current=null;img=null;activeBlob=null;surfaceEvidence=null;movementReviews=new Map();text('movement-import-status','');text('evidence-status','No surface evidence attached for this session.');$('review').hidden=true;text('status',message);
 }
 async function restore(){
  busy=true;controls();text('status','Checking for a saved local review…');
@@ -125,12 +131,19 @@ $('movement-form').onsubmit=e=>{
   if(prior&&(prior.alignmentEvidence!==alignmentEvidence||prior.state!==state))throw Error('Export and clear the existing review before changing alignment or room state');
   const from={col:Number($('movement-col').value),row:Number($('movement-row').value)},d={North:[0,-1],East:[1,0],South:[0,1],West:[-1,0]}[$('movement-dir').value],to={col:from.col+d[0],row:from.row+d[1]};
   const q=A.movementReview(current,{schema:'private-map-movement-review-v1',source:w.source,grid:w.grid,alignmentConfirmed:$('movement-confirm').checked,alignmentEvidence,state,observations:[...(prior?.observations||[]),{from,to,outcome:$('movement-outcome').value,reference:$('movement-reference').value,note:$('movement-note').value}]});
-  movementReviews.set(current.id,q);refreshMovement();
+  movementReviews.set(current.id,q);refreshMovement();draw();
  }catch(err){text('movement-status',err.message)}
 };
 $('movement-export').onclick=()=>{const q=current&&movementReviews.get(current.id);if(!q)return;const url=URL.createObjectURL(new Blob([JSON.stringify(q.packet,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='private-map-movement-review.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('movement-clear').onclick=()=>{if(current&&confirm('Clear the session observations for this panel? Export first if you need to keep them.')){movementReviews.delete(current.id);refreshMovement()}};
+$('movement-clear').onclick=()=>{if(current&&confirm('Clear the session observations for this panel? Export first if you need to keep them.')){movementReviews.delete(current.id);refreshMovement();draw()}};
+$('movement-file').onchange=async()=>{
+ const f=$('movement-file').files[0];if(!f||busy||!data)return;busy=true;controls();
+ try{if(f.size>A.EVIDENCE_LIMIT)throw Error('Choose a movement review up to 2 MiB');const checked=A.movementImport(data,JSON.parse(await f.text()),movementReviews);movementReviews=checked;refreshMovement();draw();text('movement-import-status',checked.size+' exact source panels with movement reviews · no routing enabled.')}
+ catch(e){text('movement-import-status','Import rejected: '+e.message+' · Existing reviews retained.')}
+ finally{busy=false;$('movement-file').value='';controls()}
+};
+$('movement-export-all').onclick=()=>{if(!movementReviews.size||busy)return;const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'private-map-movement-bundle-v1',reviews:[...movementReviews.values()].map(q=>q.packet)},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='private-map-movement-bundle.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 restore();
-$('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections','surface-evidence','capture-overlay'])$(id).onchange=draw;
+$('region').onchange=filter;$('panel').onchange=select;for(const id of ['grid','marks','sections','surface-evidence','capture-overlay','movement-overlay'])$(id).onchange=draw;
 canvas.addEventListener('click',e=>{if(!current)return;const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;const x=Math.min(current.width-1,Math.max(0,Math.floor((e.clientX-b.left)*current.width/b.width))),y=Math.min(current.height-1,Math.max(0,Math.floor((e.clientY-b.top)*current.height/b.height))),g=A.pixel(current,x,y),near=current.landmarks.filter(l=>Math.hypot(l.x-x,l.y-y)<=8),review=$('surface-evidence').checked?surfaceEvidence?.byPanel.get(current.id):null,at=A.evidenceAt(current,review,x,y);if(g){$('movement-col').value=g.col+1;$('movement-row').value=g.row+1;$('capture-col').value=g.col+1;$('capture-row').value=g.row+1;if(g.label!=='unknown')$('capture-label').value=g.label;capture=null;$('capture-export').disabled=true;text('capture-status','Selected source cell '+(g.col+1)+', '+(g.row+1)+'. Build a new worksheet.');draw()}text('inspect','Image ('+x+', '+y+') · '+(g?'Candidate cell '+(g.col+1)+', '+(g.row+1)+': '+g.label:'No candidate grid cell')+(near.length?' · Nearby: '+near.map(l=>l.kind).join(', '):'')+(at.surfaces.length?' · Surface appearance: '+at.surfaces.join(' / '):'')+(at.block!==null&&!(g&&A.sameVisualGrid(current,review))?' · Review block: '+at.block:'')+(at.marks.length?' · Review landmarks: '+at.marks.join(' / '):'')+' · Not verified for navigation')});
 })();

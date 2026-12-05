@@ -127,5 +127,35 @@ function movementReview(panel,raw){
  const directions=[...edges.values()].map(e=>{const outcomes=[...e.outcomes];return {from:e.from,to:e.to,outcomes,status:outcomes.length>1?'Conflicting':outcomes[0]}});
  return {packet:{schema:raw.schema,source:w.source,grid:g,alignmentConfirmed:true,alignmentEvidence:raw.alignmentEvidence.trim(),state:raw.state.trim(),observations},directions,occupied:occupied.size,total:g.cols*g.rows,conflicts:directions.filter(e=>e.status==='Conflicting').length,unobserved:g.cols*g.rows-occupied.size,navigationVerified:false};
 }
-const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt,calibrationWorksheet,captureWalk,movementReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
+// Merge only identical source, alignment and room state. Re-import is idempotent.
+function mergeMovement(panel,existing,incoming){
+ const next=movementReview(panel,incoming);
+ if(!existing)return next;
+ const previous=movementReview(panel,existing);
+ if(previous.packet.state!==next.packet.state||previous.packet.alignmentEvidence!==next.packet.alignmentEvidence)fail('Room state or alignment differs; export the existing review and keep the sessions separate');
+ const observations=[...new Map([...previous.packet.observations,...next.packet.observations].map(o=>[JSON.stringify(o),o])).values()];
+ return movementReview(panel,{...previous.packet,observations});
+}
+function movementCoverage(panel,review){
+ const w=calibrationWorksheet(panel),g=w.grid,by=new Map(),key=c=>c.col+','+c.row;
+ const add=(c,outcome)=>{const k=key(c),v=by.get(k)||{occupied:false,departures:[],arrivals:[]};if(outcome==='occupied')v.occupied=true;by.set(k,v);return v};
+ for(const e of review?.directions||[]){
+  const from=add(e.from,'occupied'),to=add(e.to,e.status==='Moved'?'occupied':null);
+  from.departures.push(e);to.arrivals.push(e);
+ }
+ return w.cells.map(c=>{const v=by.get(key(c)),conflict=!!v&&[...v.departures,...v.arrivals].some(e=>e.status==='Conflicting');return {...c,observedOccupancy:!!v?.occupied,conflict,observedDepartures:v?.departures.length||0,observedArrivals:v?.arrivals.length||0}});
+}
+function movementImport(base,raw,existing=new Map()){
+ if(!Array.isArray(base?.panels))fail('Load checked source panels first');
+ const packets=raw?.schema==='private-map-movement-bundle-v1'?raw.reviews:[raw];
+ if(!Array.isArray(packets)||!int(packets.length,1,500))fail('Invalid movement review bundle');
+ const by=new Map(base.panels.map(p=>[identity(p),p])),out=new Map(existing),seen=new Set();
+ for(const p of packets){
+  const id=p?.source&&identity(p.source),panel=by.get(id);
+  if(!panel||seen.has(id))fail('Missing or duplicate exact source panel in movement bundle');seen.add(id);
+  out.set(id,mergeMovement(panel,out.get(id)?.packet,p));
+ }
+ return out;
+}
+const api={LIMIT,EVIDENCE_LIMIT,identity,grid,pixel,validate,evidence,evidenceCoverage,sameVisualGrid,evidenceAt,calibrationWorksheet,captureWalk,movementReview,mergeMovement,movementCoverage,movementImport};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5PrivateReview=api;
 })(globalThis);

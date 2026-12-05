@@ -61,3 +61,16 @@ test('movement observations preserve directional conflicts, room state and sourc
  a.throws(()=>M.movementReview(p,{...raw,observations:[...raw.observations,raw.observations[0]]}));
  a.throws(()=>M.movementReview(p,{...raw,observations:[{...raw.observations[0],to:{col:3,row:2}}]}));
 });
+
+test('movement imports merge exact state, preserve conflicts and reject an entire invalid bundle',()=>{
+ const p={...source,grid:{x:2,y:3,size:4,cols:3,rows:2,labels:['floor','floor','wall','floor','wall','floor']}},w=M.calibrationWorksheet(p);
+ const raw={schema:'private-map-movement-review-v1',source:w.source,grid:w.grid,alignmentConfirmed:true,alignmentEvidence:'Clip A 0–5s',state:'Before puzzle',observations:[{from:{col:1,row:1},to:{col:2,row:1},outcome:'Moved',reference:'Clip A 6s',note:'One step east'}]};
+ const one=M.movementImport({panels:[p]},raw),id=M.identity(p);a.equal(one.get(id).occupied,2);
+ const duplicate=M.movementImport({panels:[p]},raw,one);a.equal(duplicate.get(id).packet.observations.length,1);
+ const blocked={...raw,observations:[{...raw.observations[0],outcome:'Blocked',reference:'Clip B 2s',note:'Stopped'}]};
+ const both=M.movementImport({panels:[p]},blocked,one);a.equal(both.get(id).conflicts,1);a.equal(one.get(id).conflicts,0);
+ const cells=M.movementCoverage(p,both.get(id));a.equal(cells[0].observedOccupancy,true);a.equal(cells[0].conflict,true);a.equal(cells[1].observedOccupancy,false);a.equal(cells[1].conflict,true);a.ok(cells.every(c=>c.terrain==='unknown'&&!c.verified));
+ a.throws(()=>M.movementImport({panels:[p]},{...raw,state:'After puzzle'},one));a.throws(()=>M.movementImport({panels:[p]},{schema:'private-map-movement-bundle-v1',reviews:[raw,raw]},one));
+ a.throws(()=>M.movementImport({panels:[p]},{...raw,source:{...raw.source,sha256:'b'.repeat(64)}},one));
+ a.equal(one.get(id).packet.observations.length,1);
+});
