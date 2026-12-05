@@ -92,10 +92,40 @@ const anvilleReview=[
  'Locate the hidden Ultra Ball interaction tile and the Depot Agent; verify state-dependent traders separately.',
  'Review exact tile coverage and movement edges before enabling any pathfinding.'
 ];
+// Coarse independent screen-space traces of visible surfaces. They may
+// overlap at different heights. They do NOT represent a collision mask.
+const anvilleSurfaces=[
+ {id:'rail-building',kind:'structure',points:[[0,0],[265,0],[263,29],[233,55],[193,81],[167,113],[145,123],[140,95],[153,64],[136,35],[109,26],[83,30],[56,47],[35,70],[17,75],[0,61]]},
+ {id:'yard-apron',kind:'paving',points:[[0,77],[25,97],[43,128],[38,155],[63,176],[110,188],[149,171],[152,185],[147,217],[27,214],[23,258],[0,267]]},
+ {id:'town-ground',kind:'ground',points:[[155,137],[185,111],[218,80],[226,55],[248,50],[255,68],[270,76],[278,115],[297,137],[277,161],[277,278],[131,278],[128,246],[146,245],[153,208]]},
+ {id:'north-paving',kind:'paving',points:[[257,35],[276,29],[287,33],[292,48],[290,79],[277,95],[266,77],[257,68]]},
+ {id:'station-deck',kind:'paving',points:[[24,189],[143,189],[148,199],[148,219],[24,218]]},
+ {id:'station-stair-surface',kind:'stairs',points:[[27,218],[54,219],[54,255],[25,255]]},
+ {id:'station-building',kind:'structure',points:[[14,252],[80,252],[82,332],[14,330]]},
+ {id:'station-rail-corridor',kind:'rail',points:[[83,220],[113,220],[113,344],[81,344]]},
+ {id:'north-house-footprint',kind:'structure',points:[[199,158],[217,145],[233,156],[233,185],[201,189]]},
+ {id:'southwest-house-footprint',kind:'structure',points:[[160,218],[177,205],[195,217],[197,246],[161,246]]},
+ {id:'southeast-house-footprint',kind:'structure',points:[[229,218],[246,205],[263,218],[265,246],[230,246]]},
+ {id:'north-bank-face',kind:'bank',points:[[225,81],[232,63],[254,66],[259,79],[257,111],[226,116]]},
+ {id:'south-bank-face',kind:'bank',points:[[131,268],[143,280],[338,278],[338,304],[140,312],[130,300]]},
+ {id:'east-tree-belt',kind:'vegetation',points:[[292,143],[339,143],[339,277],[277,277],[277,176]]},
+ {id:'south-tree-belt',kind:'vegetation',points:[[139,309],[339,304],[339,344],[120,344],[119,329]]},
+ {id:'north-tree-belt',kind:'vegetation',points:[[266,0],[339,0],[339,143],[308,142],[307,102],[297,79],[295,34],[265,30]]}
+];
+const anvilleTracks=[
+ [[10,66],[40,102],[65,129]],[[49,48],[70,91],[83,123]],[[98,34],[98,121]],[[143,46],[126,91],[113,123]],[[182,67],[148,103],[129,130]]
+];
+const anvilleCapture=[
+ {id:'arrival',label:'Train arrival and return',instruction:'Record from Gear Station departure until arrival, then record the return separately. Keep the arrival tile and transition visible.'},
+ {id:'origin',label:'Exterior calibration',instruction:'Use a fixed visible landmark beside the station as a reference. Record counted east/west and north/south single-tile moves and one separate return path; do not count camera scrolling as movement.'},
+ {id:'perimeter',label:'Exterior corridors and obstacles',instruction:'Walk each reachable corridor and boundary, including stairs and the northern grass. Show failed steps only where safe to test. Record elevations independently.'},
+ {id:'doors',label:'Three house transitions',instruction:'Approach each house, pause outside the doorway, enter, show the interior, and leave. Record both endpoints for each separate house.'},
+ {id:'objectives',label:'Collectibles and NPCs',instruction:'Show the hidden Ultra Ball interaction location if available, the Depot Agent interaction tile and any visible traders. Mark collected or unavailable items as such; do not reset progress.'}
+];
 function anvilleViews(areaId,route){return areaId===anvilleId&&route?.id===anvilleId?anvilleZones:[]}
 function anvilleLayout(areaId,route){
  if(!anvilleViews(areaId,route).length)return null;
- return {width:339,height:344,coordinateSpace:'source-image pixels (approximate)',routable:false,features:anvilleFeatures.map(f=>({...f,positionVerified:false})),review:anvilleReview.slice()};
+ return {width:339,height:344,coordinateSpace:'source-image pixels (approximate)',routable:false,features:anvilleFeatures.map(f=>({...f,positionVerified:false})),surfaces:anvilleSurfaces.map(s=>({...s,points:s.points.map(p=>p.slice()),positionVerified:false})),tracks:anvilleTracks.map(t=>t.map(p=>p.slice())),capture:anvilleCapture.map(x=>({...x})),review:anvilleReview.slice()};
 }
 function anvilleRender(areaId,{selected,landmarks=true},route){
  const views=anvilleViews(areaId,route),layout=anvilleLayout(areaId,route);if(!layout)return '';
@@ -104,8 +134,11 @@ function anvilleRender(areaId,{selected,landmarks=true},route){
  const labels=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#fff" font-size="10">'+escape(t)+'</text>';
  const rects=views.map(v=>'<g data-anville-zone="'+v.id+'"><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" rx="5" fill="'+(active===v?'#ddb85c18':'none')+'" stroke="'+(active===v?'#ffe292':'#8aa5a5')+'" stroke-width="'+(active===v?2:1)+'" stroke-dasharray="5 4"/></g>').join('');
  const features=layout.features.map(f=>'<g data-anville-feature="'+f.id+'"><title>'+escape(f.label)+'</title>'+(f.kind==='rail'?'<ellipse cx="'+(f.x+f.w/2)+'" cy="'+(f.y+f.h/2)+'" rx="'+f.w/2+'" ry="'+f.h/2+'" fill="'+palette[f.kind]+'" stroke="#c4c8c9"/>':'<rect x="'+f.x+'" y="'+f.y+'" width="'+f.w+'" height="'+f.h+'" rx="3" fill="'+palette[f.kind]+'" stroke="#182631"/>')+'</g>').join('');
+ const surfacePalette={structure:'#64717d',ground:'#63866b',paving:'#b5a586',stairs:'#c3b28b',rail:'#697579',bank:'#8d694f',vegetation:'#3e654e'};
+ const surfaces=layout.surfaces.map(s=>'<polygon data-anville-surface="'+s.id+'" points="'+s.points.map(p=>p.join(',')).join(' ')+'" fill="'+surfacePalette[s.kind]+'" stroke="#293f42" stroke-width="1"/>').join('');
+ const tracks=layout.tracks.map(t=>'<polyline data-anville-rail-trace points="'+t.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#9b8f7d" stroke-width="5" stroke-linecap="round"/>').join('');
  const marks='<g data-anville-landmarks>'+labels(96,140,'Turntable')+labels(49,296,'Station')+labels(215,167,'1')+labels(178,228,'2')+labels(246,227,'3')+labels(234,297,'Raised bank')+'</g>';
- return '<p>Anville Town · full exterior overview (schematic, not to scale).</p><p>Ten approximate feature bounds from the complete pictured extent, in source-image space. This is not a verified tile map. Indoor maps, collision, entrances and exact boundaries remain unverified.</p><div class="flex" role="group" aria-label="Inspect Anville Town zone">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg role="img" aria-label="Anville Town original exterior feature map, not a tile grid" data-builtin-view="anville-exterior" viewBox="0 0 339 344" style="display:block;width:100%;max-width:480px;margin:12px auto;background:#314c46;border-radius:12px">'+features+rects+(landmarks?marks:'')+'</svg>'+(landmarks?'<p>1 · Northern house · 2 · Southwestern house · 3 · Southeastern house (Depot Agent reference)</p>':'')+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><h3>Source-listed points of interest</h3><p>Nimbasa Gear Station train · Depot Agent gift and streak rewards · weekend item exchanges (conditions unverified) · hidden Ultra Ball in northern grass. No exact item pin.</p><details><summary>Remaining map verification ('+layout.review.length+')</summary><ol>'+layout.review.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol></details><small>Source: Anville Town – PokeMMO Wiki, page 1, owner-supplied PDF; independently drawn neutral features, no game artwork copied. Not available for tile routing.</small>';
+ return '<p>Anville Town · full exterior overview (schematic, not to scale).</p><p>Ten approximate feature bounds and sixteen visible surface traces, in source-image space. Blank space and overlap are unresolved; rail lines are visual references, not routes. This is not a verified tile map. Indoor maps, collision, entrances and exact boundaries remain unverified.</p><div class="flex" role="group" aria-label="Inspect Anville Town zone">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg role="img" aria-label="Anville Town original exterior feature map, not a tile grid" data-builtin-view="anville-exterior" viewBox="0 0 339 344" style="display:block;width:100%;max-width:480px;margin:12px auto;background:#26343d;border-radius:12px">'+surfaces+tracks+features+rects+(landmarks?marks:'')+'</svg>'+(landmarks?'<p>1 · Northern house · 2 · Southwestern house · 3 · Southeastern house (Depot Agent reference)</p>':'')+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><h3>Source-listed points of interest</h3><p>Nimbasa Gear Station train · Depot Agent gift and streak rewards · weekend item exchanges (conditions unverified) · hidden Ultra Ball in northern grass. No exact item pin.</p><details><summary>Remaining map verification ('+layout.review.length+')</summary><ol>'+layout.review.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol></details><details><summary>Gameplay capture plan ('+layout.capture.length+')</summary><ol>'+layout.capture.map(x=>'<li><b>'+escape(x.label)+'</b> · '+escape(x.instruction)+'</li>').join('')+'</ol></details><small>Source: Anville Town – PokeMMO Wiki, page 1, owner-supplied PDF; independently drawn neutral features, no game artwork copied. Not available for tile routing.</small>';
 }
 function available(areaId,atlas,route){return anvilleViews(areaId,route).length>0||route8Views(areaId,route).length>0||areaId===id||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0||iceViews(areaId,atlas,route).length===5}
 function room(areaId,roomId,atlas,route){return (areaId===anvilleId?anvilleViews(areaId,route):areaId===route8Id?route8Views(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===iceId?iceViews(areaId,atlas,route):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
