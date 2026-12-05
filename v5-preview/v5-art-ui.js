@@ -85,7 +85,7 @@ function candidateIcon(speciesId,small=false){
 }
 function publicItemArt(name,size=42){return V().ui.externalArtworkV5!==false&&typeof V5ItemArtNames!=='undefined'?V5ArtworkSources.itemMarkup(V5ArtworkSources.itemReference(name,V5ItemArtNames),size):''}
 document.addEventListener('error',e=>{const im=e.target;if(im?.tagName!=='IMG')return;const host=im.closest('[data-item-art],[data-official-art]');if(!host)return;const msg=document.createElement('small');msg.textContent='Artwork unavailable';im.replaceWith(msg)},true);
-function item(x){return '<div style="display:flex;align-items:center;gap:12px">'+ (publicItemArt(x.name,88)||target(A.itemPath(x)))+'<small>Exact exported icon ID '+esc(x.icon_id??'unknown')+' · local only</small></div>'}
+function item(x){return '<div style="display:flex;align-items:center;gap:12px">'+ (publicItemArt(x.name,88)||target(A.itemPath(x)))+'<small>Exact exported icon ID '+esc(x.icon_id??'unknown')+' · local export reference</small></div>'}
 async function artworkFingerprint(src,pixels){
   if(src.width*src.height>4000000||!globalThis.crypto?.subtle)throw Error('Secure local preview validation unavailable');
   const digest=await crypto.subtle.digest('SHA-256',pixels);
