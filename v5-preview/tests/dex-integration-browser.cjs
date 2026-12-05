@@ -143,7 +143,26 @@ async function workflow(page,origin){
  await speciesField.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Pikachu',exact:true}).click();
  assert.equal(await speciesField.inputValue(),'Pikachu');
  await page.evaluate(()=>go('Adventure','Route library'));
- assert.equal(await page.locator('[data-library-map-open]').count(),4);
+ // Assert stable baseline areas and unique IDs rather than a stale fixed directory count.
+ const mapIds=await page.locator('[data-library-map-open]').evaluateAll(nodes=>nodes.map(x=>x.dataset.libraryMapOpen));
+ assert.equal(new Set(mapIds).size,mapIds.length,'Built-in directory must not contain duplicate area entries');
+ for(const id of ['unova:striaton-city','unova:relic-castle','unova:dragonspiral-tower','unova:icirrus-city','unova:route-8'])assert.ok(mapIds.includes(id),'Missing built-in map: '+id);
+ await page.locator('[data-library-map-open="unova:route-8"]').click();
+ assert.match(await page.locator('#content').innerText(),/Three original winter source-frame diagrams/);
+ assert.equal(await page.locator('[data-builtin-room]').count(),3);
+ await page.locator('[data-builtin-room="r8-pond"]').click();
+ assert.equal(await page.locator('[data-builtin-view="r8-pond"]').count(),1);
+ assert.match(await page.locator('#content').innerText(),/exact identity unconfirmed/);
+ await page.locator('[data-builtin-layer="landmarks"]').click();
+ assert.doesNotMatch(await page.locator('#content').innerText(),/Orange-hatted trainer/);
+ await page.locator('[data-builtin-room="r8-gate"]').click();
+ assert.equal(await page.locator('[data-builtin-view="r8-gate"]').count(),1);
+ assert.match(await page.locator('#content').innerText(),/post-battle traversal not observed/);
+ await page.locator('[data-library-browse]').click();
+ await page.locator('[data-library-map-open="unova:route-8"]').click();
+ assert.equal(await page.locator('[data-builtin-view="r8-gate"]').count(),1,'Route 8 selection persists when reopening');
+ assert.match(await page.locator('#content').innerText(),/Landmarks off/);
+ await page.locator('[data-library-browse]').click();
  await page.locator('[data-library-map-open="unova:icirrus-city"]').click();
  await page.locator('[data-builtin-room="ice-2"]').click();
  assert.match(await page.locator('#content').innerText(),/Observed guide rotation/);
