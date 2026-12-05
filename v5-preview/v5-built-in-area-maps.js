@@ -1080,13 +1080,44 @@ function anvilleHouseDoorPanel(route,selected){
 // Shared candidate movement model. A local reference is part of every
 // endpoint; equal integer coordinates in different references never join.
 // Overlay-only and moving samples remain outside the path graph.
+// Dense re-decode of recording 2, 126–141s at 2fps. The closer
+// 136.5s view registers to the existing 140s reference (35/48 held-out).
+// Retain adjacent cardinal intervals only where sampled positions agree
+// with the old lattice; never infer a reverse or cross-reference edge.
+function anvilleNorthernApproachReview(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const rows=[
+ [128,2,4,1.976,4.004,8,18,1.970,3.992,16,27],
+ [129.5,1,4,1.008,4.016,11,24,.969,4.011,26,37],
+ [130,1,4,1.014,4.015,10,23,.968,3.992,26,37],
+ [131,0,4,0,4.008,10,25,-.017,3.986,23,38],
+ [131.5,0,4,.004,3.982,10,28,-.050,3.998,29,39],
+ [132,0,4,.007,4.008,11,27,-.028,3.993,24,39],
+ [134.5,0,3,.017,2.944,19,35,-.020,2.989,45,51],
+ [135.5,0,3,.018,2.997,22,36,-.018,2.992,46,55],
+ [136.5,0,2,-.020,1.989,35,48,-.020,1.989,138,138],
+ [138.5,0,1,.001,.998,43,58,null,null,null,null],
+ [140,0,0,.001,0,68,76,null,null,null,null]
+ ];
+ const samples=rows.map(([time,col,row,x,y,held,total,u,v,nearHeld,nearTotal])=>({time,col,row,direct:{projected:[x,y],held,total},near:u===null?null:{projected:[u,v],held:nearHeld,total:nearTotal},tileVerified:false}));
+ const positions=new Map();for(const s of samples){const k=s.col+','+s.row,p=positions.get(k)||{col:s.col,row:s.row,times:[]};p.times.push(s.time);positions.set(k,p)}
+ const intervals=[[128,129.5],[130,131],[132,134.5],[135.5,136.5],[136.5,138.5]];
+ const edges=intervals.map(([start,end])=>{const a=samples.find(s=>s.time===start),b=samples.find(s=>s.time===end);return {from:{col:a.col,row:a.row},to:{col:b.col,row:b.row},start,end,observations:[{source:'Recording 2 dense approach',start,end}],routable:false}});
+ return {reference:'exterior-140s',sampleRate:2,window:[126,141],nearReference:136.5,nearReferenceHeld:[35,48],samples,positions:[...positions.values()],edges,excluded:[127.5,129,130.5,132.5,133,133.5,134,137.5,139],tileVerified:false,routable:false};
+}
+function anvilleNorthernExtendedPositions(areaId,route){
+ const old=anvilleExteriorLattice(areaId,route),extra=anvilleNorthernApproachReview(areaId,route);if(!old||!extra)return [];
+ const p=new Map(old.positions.map(v=>[v.col+','+v.row,{...v,times:v.times.slice()}]));
+ for(const v of extra.positions){const k=v.col+','+v.row,prior=p.get(k);if(prior)prior.times=[...new Set([...prior.times,...v.times])].sort((a,b)=>a-b);else p.set(k,{...v,times:v.times.slice()})}
+ return [...p.values()];
+}
 function anvilleCandidateMaps(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return [];
  const n=anvilleNorthTileReview(areaId,'interior-n'),d=anvilleDoorwayCalibration(areaId,route),e=anvilleExteriorLattice(areaId,route),s=anvilleSouthernLattice(areaId,route);
  const maps=[
  {id:'north-interior',section:'interior-n',label:'Northern house interior',vertices:n.vertices,edges:n.edges,source:'Recording 2'},
  {id:d.referenceId,section:'town',label:'Northern house outside approach',vertices:d.positions,edges:d.edges,source:d.clip},
- {id:'exterior-140s',section:'town',label:'Northern exterior survey',vertices:e.positions,edges:e.edges,source:'Recording 2'},
+ {id:'exterior-140s',section:'town',label:'Northern exterior survey',vertices:anvilleNorthernExtendedPositions(areaId,route),edges:[...e.edges,...anvilleNorthernApproachReview(areaId,route).edges],source:'Recording 2'},
  {id:'exterior-60s',section:'town',label:'Southern exterior survey',vertices:s.positions,edges:s.adjacent,source:'Recording 2'}
  ];
  const key=p=>p.col+','+p.row;
@@ -1159,7 +1190,7 @@ function anvilleExteriorNorthernJoin(areaId,route){
   return {referenceTime,time,old:{col:p.col,row:p.row},candidate,delta:[x,y],expected,fit,held,total,residual,supportsHypothesis:held/total>=.55&&residual<2.5,tileVerified:false};
  });
  const supported=comparisons.filter(p=>p.supportsHypothesis);
- const overlay=o.positions.map(p=>({col:p.col+translation.col,row:p.row+translation.row,source:'exterior-140s',times:p.times.slice(),tileVerified:false}));
+ const overlay=anvilleNorthernExtendedPositions(areaId,route).map(p=>({col:p.col+translation.col,row:p.row+translation.row,source:'exterior-140s',times:p.times.slice(),tileVerified:false}));
  const prior=anvilleExteriorAnchorReview(areaId,route).translation,implied=[s.translation.col-translation.col,s.translation.row-translation.row];
  return {from:'exterior-140s',to:n.referenceId,translation,bias,comparisons,supportedCount:supported.length,supportedLocations:[...new Set(supported.map(p=>p.time))],maxSupportedResidual:Math.max(...supported.map(p=>p.residual)),overlay,priorOffset:prior.slice(),impliedOffset:implied,consistentWithEarlierOffset:prior.every((v,i)=>v===implied[i]),sharedOrigin:null,crossGridEdges:[],tileVerified:false,routable:false};
 }
@@ -1205,7 +1236,7 @@ function anvilleExteriorReferenceJoinPanel(route){
  const north=u.overlay.map(p=>{const [x,y]=xy(p);return '<circle data-anville-northern-join-overlay cx="'+x+'" cy="'+y+'" r="7" stroke="#b9a5f0" stroke-width="2" fill="none"><title>Older northern survey translated by candidate offset; '+p.times.join('/')+'s</title></circle>'}).join('');
  const lines=audit.edges.map(e=>{const [x,y]=xy(e.from),[u,v]=xy(e.to);return '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#91b9cf" stroke-width="1.5" opacity=".85"/>'}).join('');
  const gaps=audit.bridgeCandidates.map(e=>{const [x,y]=xy(e.from),[u,v]=xy(e.to);return '<path data-anville-review-gap d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#f1a76b" stroke-width="2" stroke-dasharray="3 5"><title>Candidate coverage gap; '+e.distance+' Manhattan units; not a route</title></path>'}).join('');
- return '<section data-anville-reference-join><h4>Exterior shared-origin hypothesis</h4><p>Older southern survey: proposed offset (0, +1), '+q.supportedCount+' of '+q.comparisons.length+' comparisons across '+q.independentSupportedLocations+' distinct locations. Older northern survey: proposed offset (+3, -5), '+u.supportedCount+' of '+u.comparisons.length+' comparisons across '+u.supportedLocations.length+' distinct locations using closer eastward camera views.</p><svg role="img" aria-label="Provisional overlay of three exterior surveys; not connected routing" viewBox="0 0 300 300" style="width:100%;max-width:420px;display:block;margin:auto;background:#26343d">' +grid.join('')+lines+gaps+marks+overlay+north+'</svg><p>Blue: newer reference. Amber rings: seven older southern candidate positions. Purple rings: thirteen older northern candidate positions. Both offsets imply the earlier relative offset (-3, +6); this consistency supports further review, not certification. The foot-reference bias was fitted at one southern location. No cross-grid movement edges or certified shared coordinates.</p><details data-anville-gap-audit><summary>Coverage gaps and next verification priorities</summary><p>'+audit.sourcePositionCount+' source positions collapse to '+audit.positions.length+' provisional coordinates with '+audit.overlaps.length+' overlaps. '+audit.components.length+' disconnected clusters in the undirected geometric audit, '+audit.missingReverse.length+' directed connections lacking a recorded reverse. Dashed orange lines indicate gaps, not walking paths.</p><ol>'+audit.bridgeCandidates.map(g=>'<li>('+g.from.col+', '+g.from.row+') to ('+g.to.col+', '+g.to.row+') · '+g.distance+' minimum grid units; movement unverified</li>').join('')+'</ol><small>Distances are Manhattan lower bounds; obstacles and actual routes are unknown.</small></details></section>';
+ return '<section data-anville-reference-join><h4>Exterior shared-origin hypothesis</h4><p>Older southern survey: proposed offset (0, +1), '+q.supportedCount+' of '+q.comparisons.length+' comparisons across '+q.independentSupportedLocations+' distinct locations. Older northern survey: proposed offset (+3, -5), '+u.supportedCount+' of '+u.comparisons.length+' comparisons across '+u.supportedLocations.length+' distinct locations using closer eastward camera views.</p><svg role="img" aria-label="Provisional overlay of three exterior surveys; not connected routing" viewBox="0 0 300 300" style="width:100%;max-width:420px;display:block;margin:auto;background:#26343d">' +grid.join('')+lines+gaps+marks+overlay+north+'</svg><p>Blue: newer reference. Amber rings: seven older southern candidate positions. Purple rings: '+u.overlay.length+' older northern candidate positions. Both offsets imply the earlier relative offset (-3, +6); this consistency supports further review, not certification. The foot-reference bias was fitted at one southern location. No cross-grid movement edges or certified shared coordinates.</p><details data-anville-gap-audit><summary>Coverage gaps and next verification priorities</summary><p>'+audit.sourcePositionCount+' source positions collapse to '+audit.positions.length+' provisional coordinates with '+audit.overlaps.length+' overlaps. '+audit.components.length+' disconnected clusters in the undirected geometric audit, '+audit.missingReverse.length+' directed connections lacking a recorded reverse. Dashed orange lines indicate gaps, not walking paths.</p><ol>'+audit.bridgeCandidates.map(g=>'<li>('+g.from.col+', '+g.from.row+') to ('+g.to.col+', '+g.to.row+') · '+g.distance+' minimum grid units; movement unverified</li>').join('')+'</ol><small>Distances are Manhattan lower bounds; obstacles and actual routes are unknown.</small></details></section>';
 }
 function anvilleLocalMovementPanel(route,selected){
  const maps=anvilleCandidateMaps(anvilleId,route).filter(m=>m.section===selected||(selected==='north-grass'&&m.id==='exterior-140s'));
@@ -1227,10 +1258,10 @@ function anvilleExteriorLatticePanel(route,landmarks){
  const colors={path:'#b6ac7f',structure:'#77838a',grass:'#76936a',vegetation:'#476a50'};
  const features=q.features.map(f=>'<polygon data-anville-exterior-lattice-feature="'+escape(f.id)+'" points="'+points(f.points)+'" fill="'+colors[f.kind]+'" stroke="#35434a"><title>'+escape(f.label)+'</title></polygon>').join('');
  const grid=[];for(let row=-9;row<=6;row++)for(let col=-5;col<=11;col++){const [x,y]=xy([col-.5,row-.5]);grid.push('<rect x="'+x+'" y="'+y+'" width="'+scale+'" height="'+scale+'" fill="none" stroke="#e7e8e2" stroke-opacity=".22" stroke-width=".6"/>')}
- const edges=q.edges.map(e=>{const [x,y]=xy([e.from.col,e.from.row]),[u,v]=xy([e.to.col,e.to.row]);return '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#92c5dd" stroke-width="2"/>'}).join('');
- const marks=q.positions.map(p=>{const [x,y]=xy([p.col,p.row]);return '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#77d5ff"><title>'+escape(p.times.join(', ')+'s')+'</title></circle>'}).join('');
+ const edges=[...q.edges,...anvilleNorthernApproachReview(anvilleId,route).edges].map(e=>{const [x,y]=xy([e.from.col,e.from.row]),[u,v]=xy([e.to.col,e.to.row]);return '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#92c5dd" stroke-width="2"/>'}).join('');
+ const marks=anvilleNorthernExtendedPositions(anvilleId,route).map(p=>{const [x,y]=xy([p.col,p.row]);return '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#77d5ff"><title>'+escape(p.times.join(', ')+'s')+'</title></circle>'}).join('');
  const checks=q.crossChecks.map(s=>{const [x,y]=xy([s.col,s.row]);return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="none" stroke="#f2cb76" stroke-width="2"><title>Earlier sample '+s.time+'s</title></circle>'}).join('');
- return '<section data-anville-exterior-lattice><h4>Northern house exterior — local ground alignment</h4><p>'+q.fitCount+' candidate stopped samples fit the separate 140s reference lattice (maximum fitted residual '+q.maxFitResidual.toFixed(2)+' px). Two intermediate samples excluded. Earlier 100s, 112s and 132s samples are independent cross-checks, not fitted positions.</p><svg role="img" aria-label="Local exterior candidate grid, sampled positions and approximate ground outlines" viewBox="0 0 374 352" style="display:block;width:100%;max-width:460px;background:#26343d;margin:auto">'+features+grid.join('')+edges+marks+(landmarks?checks:'')+'</svg><p>Blue: sampled standing positions; lines: adjacent sample intervals; amber rings: earlier cross-checks. No collision or unobserved path inferred. Northern-house exit at 59s is visible; registration to 60s suggests one local northward step relative to the later position, but the doorway and interior/exterior origins are not linked to this grid.</p><small>Local image fit only. No production route, complete town boundary or exact doorway trigger is established.</small></section>';
+ return '<section data-anville-exterior-lattice><h4>Northern house exterior — local ground alignment</h4><p>'+q.fitCount+' candidate stopped samples fit the separate 140s reference lattice (maximum fitted residual '+q.maxFitResidual.toFixed(2)+' px). Two intermediate samples excluded. Earlier 100s and 112s remain independent cross-checks. Dense 128–140s review adds five candidate positions and five directed intervals including the 132s location; closer-view registration retains the original 140s reference.</p><svg role="img" aria-label="Local exterior candidate grid, sampled positions and approximate ground outlines" viewBox="0 0 374 352" style="display:block;width:100%;max-width:460px;background:#26343d;margin:auto">'+features+grid.join('')+edges+marks+(landmarks?checks:'')+'</svg><p>Blue: sampled standing positions; lines: adjacent sample intervals; amber rings: earlier cross-checks. No collision or unobserved path inferred. Northern-house exit at 59s is visible; registration to 60s suggests one local northward step relative to the later position, but the doorway and interior/exterior origins are not linked to this grid.</p><small>Local image fit only. No production route, complete town boundary or exact doorway trigger is established.</small></section>';
 }
 // Map review stages are derived from existing section evidence, not a
 // completion percentage or an assertion of verified world tiles.
@@ -1471,5 +1502,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleNorthernApproachReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
