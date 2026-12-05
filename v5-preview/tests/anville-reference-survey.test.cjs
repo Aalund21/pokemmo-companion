@@ -12,3 +12,13 @@ test('Recovered existing wiki panel remains distinct and reuses only the recorde
  assert.equal(S.wikiCorridor({corridorSteps:9,edges:[]}),null);assert.equal(S.wikiCorridor({corridorSteps:9,edges:evidence.edges.slice().reverse()}),null);
  const html=S.render(c,input);assert.ok(html.includes('data-anville-wiki-panel'));assert.ok(html.includes('data-existing-corridor-overlay'));assert.ok(!html.includes('<img'));
 });
+
+test('Compile actual reference masks with existing terrain engine but do not promote them',()=>{
+ const q=S.wikiCandidate();assert.equal(q.map.plane,'wiki-town-ground-hypothesis');
+ assert.equal(q.map.cols*q.map.rows,648);assert.equal(q.map.counts.reviewed,0);assert.ok(q.map.counts.candidate>100);
+ assert.equal(q.reviewed,false);assert.equal(q.routable,false);assert.equal(q.map.routable,false);
+ assert.equal(q.path.steps.length,10);assert.equal(q.path.previewOnly,true);assert.equal(q.path.routable,false);
+ assert.ok(q.map.cells.some(c=>c.terrain==='blocked'));assert.ok(q.map.cells.some(c=>c.status==='unknown'));
+ assert.ok(q.map.cells.every(c=>c.terrain!=='grass'));
+ assert.ok(S.render(c,local).includes('data-wiki-candidate-terrain'));
+});
