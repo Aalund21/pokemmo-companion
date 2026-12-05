@@ -1140,13 +1140,37 @@ function anvilleExteriorReferenceJoin(areaId,route){
  const overlay=older.positions.map(p=>({col:p.col+translation.col,row:p.row+translation.row,source:'exterior-60s',times:p.times.slice(),overlap:overlap.has((p.col+translation.col)+','+(p.row+translation.row)),tileVerified:false}));
  return {from:'exterior-60s',to:newer.referenceId,translation,bias,comparisons,supportedCount:supported.length,independentSupportedLocations:new Set(supported.map(s=>s.candidate.col+','+s.candidate.row)).size,overlay,otherReferenceChecks:[{time:132,delta:[96.5,-23.38],held:11,total:22},{time:140,delta:[84.67,-111.68],held:4,total:18}],maxSupportedResidual:Math.max(...supported.map(s=>s.residual)),sharedOrigin:null,crossGridEdges:[],tileVerified:false,routable:false};
 }
+// Repeat the cross-recording fit against closer camera viewpoints from
+// the newer eastward sweep. Repeated comparisons at one old position
+// are corroborations, not distinct independent world locations.
+function anvilleExteriorNorthernJoin(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const n=anvilleDoorwayCalibration(areaId,route),o=anvilleExteriorLattice(areaId,route),s=anvilleExteriorReferenceJoin(areaId,route);
+ const translation={col:3,row:-5},bias=s.bias.slice();
+ const rows=[
+ [18,100,1,121.520,-70.512,28,9,14],[18,112,1,117.663,-91.920,18,6,10],[18,132,1,64.539,-23.545,48,15,25],[18,140,1,57.027,-112.155,21,8,12],
+ [20,100,2,91.244,-70.554,38,10,17],[20,112,2,88.575,-92.297,35,5,16],[20,132,2,32.477,-23.781,84,22,37],[20,140,2,27.667,-111.578,32,9,18],
+ [22,100,3,60.731,-70.729,55,11,23],[22,112,3,59.278,-92.545,37,9,19],[22,132,3,-.024,-23.900,124,29,48],[22,140,3,-.523,-110.317,34,12,22]
+ ];
+ const old=[...o.crossChecks,...o.samples.filter(p=>p.time===140)];
+ const comparisons=rows.map(([referenceTime,time,refCol,x,y,fit,held,total])=>{
+  const p=old.find(v=>v.time===time),candidate={col:p.col+translation.col,row:p.row+translation.row},den=1-n.perspective*candidate.row;
+  const expected=[n.pitchX*(candidate.col-refCol)/den+bias[0],n.pitchY*candidate.row/den+bias[1]],residual=Math.hypot(x-expected[0],y-expected[1]);
+  return {referenceTime,time,old:{col:p.col,row:p.row},candidate,delta:[x,y],expected,fit,held,total,residual,supportsHypothesis:held/total>=.55&&residual<2.5,tileVerified:false};
+ });
+ const supported=comparisons.filter(p=>p.supportsHypothesis);
+ const overlay=o.positions.map(p=>({col:p.col+translation.col,row:p.row+translation.row,source:'exterior-140s',times:p.times.slice(),tileVerified:false}));
+ const prior=anvilleExteriorAnchorReview(areaId,route).translation,implied=[s.translation.col-translation.col,s.translation.row-translation.row];
+ return {from:'exterior-140s',to:n.referenceId,translation,bias,comparisons,supportedCount:supported.length,supportedLocations:[...new Set(supported.map(p=>p.time))],maxSupportedResidual:Math.max(...supported.map(p=>p.residual)),overlay,priorOffset:prior.slice(),impliedOffset:implied,consistentWithEarlierOffset:prior.every((v,i)=>v===implied[i]),sharedOrigin:null,crossGridEdges:[],tileVerified:false,routable:false};
+}
 function anvilleExteriorReferenceJoinPanel(route){
- const q=anvilleExteriorReferenceJoin(anvilleId,route),n=anvilleDoorwayCalibration(anvilleId,route);if(!q||!n)return '';
- const xy=p=>[24+(p.col+3)*32,24+p.row*32],grid=[];
- for(let row=0;row<=4;row++)for(let col=-3;col<=3;col++){const [x,y]=xy({col,row});grid.push('<rect x="'+(x-16)+'" y="'+(y-16)+'" width="32" height="32" fill="none" stroke="#778892" stroke-opacity=".5"/>')}
+ const q=anvilleExteriorReferenceJoin(anvilleId,route),n=anvilleDoorwayCalibration(anvilleId,route),u=anvilleExteriorNorthernJoin(anvilleId,route);if(!q||!n||!u)return '';
+ const xy=p=>[18+(p.col+3)*24,18+(p.row+7)*24],grid=[];
+ for(let row=-7;row<=4;row++)for(let col=-3;col<=8;col++){const [x,y]=xy({col,row});grid.push('<rect x="'+(x-12)+'" y="'+(y-12)+'" width="24" height="24" fill="none" stroke="#778892" stroke-opacity=".5"/>')}
  const marks=n.positions.map(p=>{const [x,y]=xy(p);return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#77d5ff"/>'}).join('');
- const overlay=q.overlay.map(p=>{const [x,y]=xy(p);return '<circle data-anville-join-overlay cx="'+x+'" cy="'+y+'" r="7" stroke="#e6c779" stroke-width="2" fill="none"><title>Older survey translated by candidate offset; '+p.times.join('/')+'s</title></circle>'}).join('');
- return '<section data-anville-reference-join><h4>Exterior shared-origin hypothesis</h4><p>Older southern survey placed one candidate row south of the newer doorway reference. '+q.supportedCount+' of '+q.comparisons.length+' comparisons meet the match and residual criteria, representing '+q.independentSupportedLocations+' distinct locations. Two samples at one location set the foot-reference bias; only one other location independently supports the fit.</p><svg role="img" aria-label="Provisional overlay of older southern and new doorway survey; not connected routing" viewBox="0 0 240 176" style="width:100%;max-width:360px;display:block;margin:auto;background:#26343d">'+grid.join('')+marks+overlay+'</svg><p>Blue: newer reference. Amber rings: seven older candidate positions shown using the proposed offset, not certified shared coordinates. Weak matches and the separate northern exterior checks do not establish the town origin. No cross-grid movement edges.</p></section>';
+ const overlay=q.overlay.map(p=>{const [x,y]=xy(p);return '<circle data-anville-join-overlay cx="'+x+'" cy="'+y+'" r="7" stroke="#e6c779" stroke-width="2" fill="none"><title>Older southern survey translated by candidate offset; '+p.times.join('/')+'s</title></circle>'}).join('');
+ const north=u.overlay.map(p=>{const [x,y]=xy(p);return '<circle data-anville-northern-join-overlay cx="'+x+'" cy="'+y+'" r="7" stroke="#b9a5f0" stroke-width="2" fill="none"><title>Older northern survey translated by candidate offset; '+p.times.join('/')+'s</title></circle>'}).join('');
+ return '<section data-anville-reference-join><h4>Exterior shared-origin hypothesis</h4><p>Older southern survey: proposed offset (0, +1), '+q.supportedCount+' of '+q.comparisons.length+' comparisons across '+q.independentSupportedLocations+' distinct locations. Older northern survey: proposed offset (+3, -5), '+u.supportedCount+' of '+u.comparisons.length+' comparisons across '+u.supportedLocations.length+' distinct locations using closer eastward camera views.</p><svg role="img" aria-label="Provisional overlay of three exterior surveys; not connected routing" viewBox="0 0 300 300" style="width:100%;max-width:420px;display:block;margin:auto;background:#26343d">'+grid.join('')+marks+overlay+north+'</svg><p>Blue: newer reference. Amber rings: seven older southern candidate positions. Purple rings: thirteen older northern candidate positions. Both offsets imply the earlier relative offset (-3, +6); this consistency supports further review, not certification. The foot-reference bias was fitted at one southern location. No cross-grid movement edges or certified shared coordinates.</p></section>';
 }
 function anvilleLocalMovementPanel(route,selected){
  const maps=anvilleCandidateMaps(anvilleId,route).filter(m=>m.section===selected||(selected==='north-grass'&&m.id==='exterior-140s'));
@@ -1412,5 +1436,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleExteriorReferenceJoin,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSectionStatus,anvilleFollowupCapture,anvilleBridgeReview,anvilleStairReview,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
