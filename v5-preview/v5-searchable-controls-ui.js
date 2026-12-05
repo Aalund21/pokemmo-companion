@@ -2,7 +2,17 @@
 'use strict';
 // Preserve native form controls, values and validation. Suggestions never commit implicitly.
 const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function matches(rows,q){const words=norm(q).split(/\s+/).filter(Boolean);if(!words.length)return [];return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).sort((a,b)=>Number(!norm(a.label).startsWith(norm(q)))-Number(!norm(b.label).startsWith(norm(q)))).slice(0,12)}
+function matches(rows,q){
+ const query=norm(q),words=query.split(/\s+/).filter(Boolean);if(!words.length)return [];
+ const tokens=s=>norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+ const rank=r=>{const label=norm(r.label),name=norm(r.label.split(' · ').at(-1)),all=tokens(r.label+' '+(r.search||''));
+  if(label===query||name===query)return 0;
+  if(words.every(w=>all.includes(w)))return 1;
+  if(label.startsWith(query)||name.startsWith(query))return 2;
+  return 3;
+ };
+ return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).map(r=>({r,rank:rank(r)})).sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).slice(0,12).map(x=>x.r);
+}
 const done=new WeakSet();
 function make(tag,txt){const n=document.createElement(tag);if(txt)n.textContent=txt;return n}
 function attach(control,rows,onPick,search){
