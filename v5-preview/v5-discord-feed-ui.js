@@ -8,8 +8,8 @@ const completed=()=>V().drafts.discordCompletedV5??={};
 const opt=()=>V().ui.discordFeedEnabledV5===true;
 const relevant=()=>['Overview','Timers','To-do','Sightings'].includes(sub);
 const source='https://alpha.pokemmotools.org/';
-function status(kind){const s=snapshot?.status?.[kind];return !s?.last?'Not fetched':s.stale||Date.now()-s.last>240000?'Stale · check source':'Fetched '+timeText(s.last)}
-function fresh(kind){const s=snapshot?.status?.[kind];return !!s?.last&&!s.stale&&Date.now()-s.last<=240000&&!error}
+function status(kind){const s=snapshot?.status?.[kind];return kind==='pheno'||s?.supported===false?'Unsupported · awaiting validated payload':s?.configured===false?'Not configured':!s?.last?'Not fetched':error||s.stale||Date.now()-s.last>240000?'Stale · check source':'Fetched '+timeText(s.last)}
+function fresh(kind){const s=snapshot?.status?.[kind];return s?.supported!==false&&s?.configured!==false&&!!s?.last&&!s.stale&&Date.now()-s.last<=240000&&!error}
 function exactArea(r){const a=areas().filter(x=>x.region===r.region&&x.name===r.area);return a.length===1?a[0]:null}
 function row(r){
  const area=exactArea(r),done=completed()[r.id]===true,active=fresh(r.kind)&&Number.isFinite(r.expiresAt)&&r.expiresAt>Date.now();
