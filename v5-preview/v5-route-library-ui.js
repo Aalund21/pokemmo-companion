@@ -627,7 +627,7 @@ function trainerFloorForm(r,q){
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)return;e.preventDefault();const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;const f=formData(e.target),v=A.areaTrainerFilter(r,checks(),f);(u.trainerFilters??={})[r.id]={floor:f.floor,status:f.status};if(!v.rows.some(t=>t.id===u.prepTrainer))Object.assign(u,{prepTrainer:null,prepStage:'initial',prepStarter:''});save();rerender()});
 
-function areaMapEntry(r){const built=V5BuiltInAreaMaps.available(r.id,V5Atlas);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+(built?'<button type="button" data-library-focus="map">View built-in diagram</button>':'')+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
+function areaMapEntry(r){const built=V5BuiltInAreaMaps.available(r.id,V5Atlas,r);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+(built?'<button type="button" data-library-focus="map">View built-in diagram</button>':'')+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-area-atlas]');if(!b)return;const r=rs.find(x=>x.id===b.dataset.areaAtlas);if(!r)return;const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:r.id,returnMode:prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')});
 function npcPrerequisitePanel(r,i){
  const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks()),groups=[...new Set(rows.map(x=>x.group).filter(Boolean))];
@@ -916,14 +916,14 @@ function builtInMapPrefs(u,areaId){
 }
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'));
+ return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
- const u=prefs(),api=V5BuiltInAreaMaps;if(u.focusMode!=='map'||!api.available(u.id,V5Atlas))return;
+ const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);
- if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas))return;m.selected=b.dataset.builtinRoom}
- else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:relic-castle'?['perspective','landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=layer==='perspective'?m[layer]!==true:m[layer]===false}
+ if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom}
+ else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:relic-castle'?['perspective','landmarks']:u.id==='unova:dragonspiral-tower'?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=layer==='perspective'?m[layer]!==true:m[layer]===false}
  save();rerender();
 });
 function focusTravel(r){
