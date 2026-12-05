@@ -18,9 +18,8 @@ async function run(page,origin){
  await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  await page.evaluate(()=>go('Dashboard','To-do'));
  assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
- assert.equal(await page.locator('[data-discord-report]').count(),0);
  const before=reads;
- await page.locator('[data-discord-refresh]').click();
+ // Automatic refresh on entry should populate reports without a manual click.
  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
  await alpha.waitFor();await swarm.waitFor();
  assert.equal(await alpha.locator('[data-art-variant="alpha"]').count(),1);
