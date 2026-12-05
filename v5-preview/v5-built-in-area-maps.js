@@ -132,11 +132,12 @@ function anvilleSurvey(areaId,records){
  const validPoint=p=>p&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&Math.abs(p.col)<=200&&Math.abs(p.row)<=200;
  const key=p=>p.col+','+p.row;
  const vertex=p=>{const k=key(p);if(!vertices.has(k))vertices.set(k,{col:p.col,row:p.row});return k};
- let origin=null;
+ let origin=null,plane=null;
  for(const r of records){
-  if(!r||typeof r.id!=='string'||!r.id.trim()||r.id.length>100||ids.has(r.id)||r.areaId!==areaId||r.floor!=='Exterior'||r.confirmed!==true||typeof r.source!=='string'||!r.source.trim()||r.source.length>160||typeof r.origin!=='string'||!r.origin.trim()||r.origin.length>100||!validPoint(r.start)||typeof r.steps!=='string'||!(/^[NESW]{1,200}$/).test(r.steps))throw Error('Invalid reviewed exterior movement record');
+  if(!r||typeof r.id!=='string'||!r.id.trim()||r.id.length>100||ids.has(r.id)||r.areaId!==areaId||r.floor!=='Exterior'||r.confirmed!==true||typeof r.source!=='string'||!r.source.trim()||r.source.length>160||typeof r.origin!=='string'||!r.origin.trim()||r.origin.length>100||typeof r.plane!=='string'||!r.plane.trim()||r.plane.length>100||!validPoint(r.start)||typeof r.steps!=='string'||!(/^[NESW]{1,200}$/).test(r.steps))throw Error('Invalid reviewed exterior movement record');
   if(origin!==null&&origin!==r.origin)throw Error('Do not combine movement records with different origins');
-  origin=r.origin;ids.add(r.id);let p={...r.start},from=vertex(p);
+  if(plane!==null&&plane!==r.plane)throw Error('Do not combine separate elevation or movement planes');
+  origin=r.origin;plane=r.plane;ids.add(r.id);let p={...r.start},from=vertex(p);
   for(const d of r.steps){
    const [dx,dy]=anvilleSurveyDirections[d],q={col:p.col+dx,row:p.row+dy};
    if(!validPoint(q))throw Error('Survey exceeds coordinate bounds');
@@ -145,7 +146,7 @@ function anvilleSurvey(areaId,records){
    edges.set(ek,e);p=q;from=to;
   }
  }
- return {areaId,floor:'Exterior',origin,vertices:[...vertices.values()],edges:[...edges.values()].map(e=>({...e,records:e.records.slice()})),recordCount:ids.size,complete:false,routable:false};
+ return {areaId,floor:'Exterior',origin,plane,vertices:[...vertices.values()],edges:[...edges.values()].map(e=>({...e,records:e.records.slice()})),recordCount:ids.size,complete:false,routable:false};
 }
 function anvilleSurveyPath(areaId,records,start,end){
  const survey=anvilleSurvey(areaId,records),key=p=>p?.col+','+p?.row;
