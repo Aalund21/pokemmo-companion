@@ -519,3 +519,20 @@ test('Combined exterior preview preserves local origins and never creates cross-
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-exterior-composite/);
  assert.doesNotMatch(M.render(id,{selected:'interior-n'},null,route),/data-anville-exterior-composite/);
 });
+
+test('Bridge review registers three local deck views without joining the lower rail elevation',()=>{
+ const q=M.anvilleBridgeReview(id,route);
+ assert.deepEqual(q.frames.map(f=>f.time),[30,56,198]);
+ assert.equal(q.checkCount,4);assert.ok(q.maxCheckDiscrepancy<.018);
+ assert.ok(q.frames.every(f=>f.deckPosition.every(x=>x>=0&&x<=1)&&!f.positionVerified));
+ assert.ok(q.frames[1].deckPosition[0]>.9);
+ assert.ok(q.frames[2].deckPosition[1]>.75);
+ assert.equal(q.referenceFeatures.length,4);assert.equal(q.npcs.length,3);
+ assert.ok(q.referenceFeatures.every(f=>f.collision==='unknown'&&!f.positionVerified));
+ assert.equal(q.observations.length,4);assert.equal(q.tileCount,null);
+ assert.equal(q.globalOrigin,null);assert.equal(q.transitionTiles,null);
+ assert.equal(q.tileVerified,false);assert.equal(q.routable,false);
+ assert.equal(M.anvilleBridgeReview(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'rail-yard'},null,route),/data-anville-bridge-review/);
+ assert.doesNotMatch(M.render(id,{selected:'town'},null,route),/data-anville-bridge-review/);
+});
