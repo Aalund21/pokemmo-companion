@@ -16,8 +16,8 @@ async function run(page,origin){
  await page.route('**/*',r=>{if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+|d7b009d97244ac1454f6ef44ed808ad5b9f8edab\/sprites\/items\/[a-z0-9-]+)\.png$/.test(r.request().url()))return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="475" height="475"><rect width="475" height="475" fill="#999"/></svg>'});const url=r.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return r.abort()}return r.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});
  await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
- await page.evaluate(()=>go('Dashboard','To-do'));
- assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
+ await page.evaluate(()=>go('Dashboard','Overview'));
+ assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  const before=reads;
  // Automatic refresh on entry should populate reports without a manual click.
  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
@@ -43,10 +43,13 @@ async function run(page,origin){
  assert.equal(await form.locator('[name="from"]').inputValue(),'');
  assert.equal(await form.locator('[name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Sinnoh','Iron Island')));
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
- await page.evaluate(()=>go('Dashboard','To-do'));await page.locator('[data-discord-refresh]').click();
+ await page.evaluate(()=>go('Dashboard','Overview'));await page.locator('[data-discord-refresh]').click();
  await swarm.waitFor();
  assert.equal(await alpha.isVisible(),false);
  assert.equal(await page.locator('[data-discord-report]').count(),2);
+ await page.evaluate(()=>go('Dashboard','To-do'));
+ assert.equal(await page.locator('[data-discord-report],[data-discord-refresh],[data-activity-group],[data-world-activity]').count(),0);
+ assert.match(await page.locator('#content').innerText(),/Checklist/);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
 }
 (async()=>{const server=createServer({password,username,discordConfig,discordFetch});let browser;try{
