@@ -165,3 +165,36 @@ test('Interior terrain grids reuse the room drawings and preserve the existing n
  }finally{globalThis.V5AnvilleReferenceSurvey=prev}
  assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
 });
+
+test('Raised northern surfaces and stairs retain separate trial coordinate planes',()=>{
+ const layout=M.anvilleLayout(id,r),qs=S.raisedCandidates(layout);
+ assert.equal(qs.length,3);
+ assert.equal(qs[0].map.plane,'north-clearing-appearance');
+ assert.equal(qs[1].map.plane,'north-paving-appearance');
+ assert.equal(qs[2].map.plane,'station-stairs-appearance');
+ assert.equal(qs[0].map.cells.length,108);
+ assert.equal(qs[1].map.cells.length,91);
+ assert.equal(qs[2].map.cells.length,48);
+ assert.equal(qs[0].map.cells.filter(c=>c.terrain==='walk').length,31);
+ assert.equal(qs[1].map.cells.filter(c=>c.terrain==='walk').length,15);
+ assert.ok(qs[2].map.cells.every(c=>c.terrain==='unknown'));
+ assert.ok(qs.every(q=>q.map.counts.reviewed===0&&!q.routable&&!q.map.routable));
+ assert.equal(S.raisedCandidates(null).length,0);
+ const prev=globalThis.V5AnvilleReferenceSurvey;
+ try{
+ globalThis.V5AnvilleReferenceSurvey=S;
+ const north=M.render(id,{selected:'north-grass',terrainOverlay:true},null,r);
+ assert.ok(north.includes(S.renderMapOverlay(qs[0])));
+ assert.ok(north.includes(S.renderMapOverlay(qs[1])));
+ assert.ok(!north.includes(S.renderMapOverlay(qs[2])));
+ assert.ok(!north.includes(S.renderMapOverlay(S.wikiCandidate())));
+ const station=M.render(id,{selected:'station',terrainOverlay:true},null,r);
+ assert.ok(station.includes(S.renderMapOverlay(qs[2])));
+ assert.ok(!station.includes(S.renderMapOverlay(qs[0])));
+ assert.ok(!M.render(id,{selected:'north-grass',terrainOverlay:false},null,r).includes('data-anville-terrain-cell='));
+ }finally{globalThis.V5AnvilleReferenceSurvey=prev}
+ const passages=M.anvillePassageReadiness(id,r);
+ assert.equal(passages.length,12);
+ assert.ok(passages.every(p=>!p.routable));
+ assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
+});
