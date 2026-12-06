@@ -100,91 +100,86 @@
       "name": "Pokémon Ranger Lewis",
       "team": [
         {
-          "species": "Cubchoo",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Maractus",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Palpitoad",
+          "species": null,
           "level": 34
         }
       ],
       "listedReward": 1904,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
     },
     {
       "id": "npc:unova:route-8:parasol-lady-melita",
       "name": "Parasol Lady Melita",
       "team": [
         {
-          "species": "Frillish",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Ducklett",
+          "species": null,
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
     },
     {
       "id": "npc:unova:route-8:pok-mon-ranger-annie",
       "name": "Pokémon Ranger Annie",
       "team": [
         {
-          "species": "Cinccino",
+          "species": null,
           "level": 36
         }
       ],
       "listedReward": 2016,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
     },
     {
       "id": "npc:unova:route-8:fisherman-bruce",
       "name": "Fisherman Bruce",
       "team": [
         {
-          "species": "Basculin",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Basculin",
+          "species": null,
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
     },
     {
       "id": "npc:unova:route-8:parasol-lady-lumi",
       "name": "Parasol Lady Lumi",
       "team": [
         {
-          "species": "Alomomola",
+          "species": null,
           "level": 35
         }
       ],
       "listedReward": 1120,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species not visible in rendered table",
+      "rewardStatus": "Source-listed payout; verify in game"
     },
     {
       "id": "npc:unova:route-8:rival-bianca",
@@ -441,7 +436,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Five ordinary initial teams supplemented from historical PokeMMO guide; Bianca variants retained; current rosters unverified"
+    "trainers": "Five historical composition leads indexed separately; canonical species unresolved; Bianca variants retained."
   },
   "npcs": [
     {
