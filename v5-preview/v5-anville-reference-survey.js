@@ -286,6 +286,26 @@ function renderMapOverlay(q=wikiCandidate()){
   return '<rect data-anville-terrain-cell="'+c.col+','+c.row+'" data-terrain="'+kind+'" x="'+x+'" y="'+y+'" width="'+g.pitchX+'" height="'+g.pitchY+'" fill="'+(colors[kind]||colors.unknown)+'" fill-opacity="'+(kind==='unknown'?'.16':'.53')+'" stroke="#32424a" stroke-opacity=".65" stroke-width=".35"/>';
  }).join('')+'</g>';
 }
+// Conditional visual route between known house sections, using the
+// existing trial mask and the existing offset review. This is NOT a
+// connection of the two recorded movement components or a player route.
+function houseApproachCandidate(coverage,destination){
+ if(!['rare-candy','weekend-trades'].includes(destination))return null;
+ const q=wikiCandidate(),n=q&&northOffsetReview(q,coverage);
+ if(!n||n.ties!==1)return null;
+ const origin=n.best.points.find(p=>p.original.col===0&&p.original.row===0&&p.status==='compatible');
+ if(!origin)return null;
+ const start={col:origin.col,row:origin.row},end={col:destination==='rare-candy'?9:0,row:0};
+ const path=C.preview(q.map,start,end);
+ if(!path.steps.length)return null;
+ const g=q.grid;
+ return {destination,start,end,points:path.steps.map(p=>[g.originX+p.col*g.pitchX,g.originY+p.row*g.pitchY]),reviewed:false,routable:false,previewOnly:true,note:'From approximate northern house frontage; trial grid route only. Movie 7, 15–43s, shows a continuous trip to the southwestern house, but exact movements and common tile origin remain unresolved.'};
+}
+function renderHouseApproach(q){
+ if(!q||q.points.length<2)return '';
+ const p=q.points,first=p[0],last=p[p.length-1];
+ return '<g data-anville-house-approach="'+q.destination+'" pointer-events="none"><title>Conditional reference route, not walking directions</title><polyline points="'+p.map(v=>v.join(',')).join(' ')+'" fill="none" stroke="#26343d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+p.map(v=>v.join(',')).join(' ')+'" fill="none" stroke="#ffe292" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>'+[[first,'S'],[last,'D']].map(([xy,t])=>'<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="4.8" fill="#ffe292" stroke="#26343d"/><text x="'+xy[0]+'" y="'+(xy[1]+2.1)+'" font-size="6" text-anchor="middle" font-weight="bold" fill="#26343d">'+t+'</text>').join('')+'</g>';
+}
 function renderWikiCandidate(local,coverage){
  const q=wikiCandidate();if(!q)return '';
  const m=q.map,g=q.grid,audit=southernCompatibility(q,local),north=northOffsetReview(q,coverage),colors={walk:'#b9ab85',blocked:'#677583',unknown:'#27363e',conflict:'#cb884b'};
@@ -322,5 +342,5 @@ function render(coverage,local){
  const detail=q.status==='needs-review'?'<p>Southern frontage comparison: reference 144px east; provisional gameplay facade projection '+q.projectedFacadeDelta[0].toFixed(2)+' columns and '+q.projectedFacadeDelta[1].toFixed(2)+' rows; local corridor '+q.corridorDelta[0]+' conditional east steps. Alignment not accepted.</p>':'<p>Local evidence unavailable for comparison.</p>';
  return '<section data-anville-reference-survey><h4>Reference feature survey — source pixels only</h4><p>'+features.length+' coarse feature regions · '+landmarks.length+' approximate landmarks · no imported collision tiles. Original map link above/below.</p><svg role="img" aria-label="Original coarse reference feature annotations, not a navigable map" viewBox="0 0 848 754" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+p+dots+'</svg>'+detail+'<details><summary>Feature notes and separate planes</summary><ul>'+features.map(f=>'<li>'+f.id+' · '+f.plane+' · '+f.note+'</li>').join('')+'</ul></details>'+renderWikiPanel(local,colors,coverage)+'<small>Reference appearance only; no assets copied, no ground registration, no production routing.</small></section>';
 }
-return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,raisedCandidates,roomCandidate,renderRoomOverlay};
+return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,raisedCandidates,roomCandidate,renderRoomOverlay,houseApproachCandidate,renderHouseApproach};
 });
