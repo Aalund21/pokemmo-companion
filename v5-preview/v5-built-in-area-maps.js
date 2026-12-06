@@ -960,12 +960,16 @@ function anvilleSouthernDoorMatchPanel(route,selected){
 function anvillePassageReadiness(areaId,route){
  const g=anvilleSectionGraph(areaId,route),rail=anvilleRailwayPassages(areaId,route);
  if(!g||!rail)return [];
- const northIn=anvilleNorthDoorEntry(areaId,route),northOut=anvilleNorthDoorConnection(areaId,route),south=anvilleSouthernDoorMatches(areaId,route);
+ const northIn=anvilleNorthDoorEntry(areaId,route),northOut=anvilleNorthDoorConnection(areaId,route),south=anvilleSouthernDoorMatches(areaId,route),network=anvilleSouthernLocalNetwork(areaId,route),approaches=anvilleStairApproachMatches(areaId,route);
  return g.edges.map(e=>{
   const matched=e.id==='n-in'?northIn:e.id==='n-out'?northOut:null,stair=rail.passages.find(p=>p.id===e.id);
   const local=south.find(d=>d.localMatched&&e.id.startsWith(d.id+'-'));
   const level=matched?'matched candidate endpoints':local?'matched local doorway references':stair?'recorded elevation passage':'recorded section passage';
-  return {id:e.id,from:e.from,to:e.to,kind:e.kind,level,departure:matched?{...matched.from}:null,arrival:matched?{...matched.to}:null,localEndpoints:local?{outside:{...local.outside},mat:{...local.mat},globalExteriorMatched:false}:null,repeatWindowCount:stair?.repeatWindows.length||0,missing:matched?['exact trigger tile','collision verification']:local?['town grid alignment','interior walking grid','exact trigger tile','collision verification']:stair?['exact upper and lower landing tiles','counted stair movements','collision verification']:['matched departure and arrival tiles','current access verification'],previewOnly:true,routable:false};
+  const roomMap=local&&network?.maps.find(m=>m.id===local.matReference);
+  const crossing=local&&network?.crossings.find(c=>c.id===local.id+'-house-'+(e.id.endsWith('-in')?'entry':'exit'));
+  const localPreview=roomMap&&crossing?{positions:roomMap.vertices.length,directedMovements:roomMap.edges.length,from:{...crossing.from},to:{...crossing.to},conditional:true}:null;
+  const approachEvidence=stair&&approaches?{source:approaches.source,lowerMatches:approaches.lower.samples.filter(s=>s.accepted).length,upperMatches:approaches.upper.samples.filter(s=>s.accepted).length,descentWindow:[...approaches.descentWindow],firstLandingMatched:approaches.firstLandingMatched}:null;
+  return {id:e.id,from:e.from,to:e.to,kind:e.kind,level,departure:matched?{...matched.from}:null,arrival:matched?{...matched.to}:null,localEndpoints:local?{outside:{...local.outside},mat:{...local.mat},globalExteriorMatched:false}:null,localPreview,approachEvidence,repeatWindowCount:stair?.repeatWindows.length||0,missing:matched?['exact trigger tile','collision verification']:local?['town grid alignment',localPreview?'remaining interior coverage and collision review':'interior walking grid','exact trigger tile','collision verification']:stair?['exact upper and lower landing tiles','counted stair movements','collision verification']:['matched departure and arrival tiles','current access verification'],previewOnly:true,routable:false};
  });
 }
 // Reopened Movie 8: sequential half-second views. Same-stop matches
@@ -990,7 +994,7 @@ function anvillePassageReadinessPanel(route,selected){
  const g=anvilleSectionGraph(anvilleId,route),q=anvillePassageReadiness(anvilleId,route);if(!g||!q.length)return '';
  const node=g.nodes.find(n=>n.view===selected),rows=q.filter(p=>p.from===node?.id);
  if(!rows.length)return '';
- return '<details data-anville-passage-readiness><summary>Transition verification · '+rows.filter(p=>p.departure&&p.arrival).length+' of '+rows.length+' matched endpoint pairs</summary>'+rows.map(p=>'<div class="vrow" data-anville-passage-status="'+escape(p.id)+'"><div><b>'+escape(g.nodes.find(n=>n.id===p.to).label)+'</b><p>'+escape(p.level)+'</p><small>Still needed: '+escape(p.missing.join('; '))+'</small></div></div>').join('')+'<small>Matched candidate endpoints are not certified production routes.</small></details>';
+ return '<details data-anville-passage-readiness><summary>Transition verification · '+rows.filter(p=>p.departure&&p.arrival).length+' town-aligned candidate pairs · '+rows.filter(p=>p.localPreview).length+' local preview pairs · '+rows.filter(p=>p.approachEvidence).length+' stair approaches</summary>'+rows.map(p=>'<div class="vrow" data-anville-passage-status="'+escape(p.id)+'"><div><b>'+escape(g.nodes.find(n=>n.id===p.to).label)+'</b><p>'+escape(p.level)+'</p>'+(p.localPreview?'<p>Existing local preview: '+p.localPreview.positions+' interior positions, '+p.localPreview.directedMovements+' directed movements. Not town-aligned.</p>':'')+(p.approachEvidence?'<p>Existing repeated approach matches: '+p.approachEvidence.lowerMatches+' lower, '+p.approachEvidence.upperMatches+' upper. Exact landing not matched.</p>':'')+'<small>Still needed: '+escape(p.missing.join('; '))+'</small></div></div>').join('')+'<small>Matched candidate endpoints are not certified production routes.</small></details>';
 }
 function anvilleStairPanel(route){
  const q=anvilleStairReview(anvilleId,route);if(!q)return '';
