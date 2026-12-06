@@ -194,7 +194,7 @@ test('Raised northern surfaces and stairs retain separate trial coordinate plane
  assert.ok(!M.render(id,{selected:'north-grass',terrainOverlay:false},null,r).includes('data-anville-terrain-cell='));
  }finally{globalThis.V5AnvilleReferenceSurvey=prev}
  const passages=M.anvillePassageReadiness(id,r);
- assert.equal(passages.length,12);
+ assert.equal(passages.length,14);
  assert.ok(passages.every(p=>!p.routable));
  assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
 });
