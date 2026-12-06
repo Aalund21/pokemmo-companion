@@ -334,19 +334,19 @@ test('Counted stopped steps fit each local axis and close the return loop',()=>{
 
 test('Anville section overview connects only independently recorded transitions',()=>{
  const g=M.anvilleSectionGraph(id,route);
- assert.equal(g.nodes.length,7);assert.equal(g.edges.length,12);
+ assert.equal(g.nodes.length,8);assert.equal(g.edges.length,14);
  assert.ok(g.edges.every(e=>g.nodes.some(n=>n.id===e.from)&&g.nodes.some(n=>n.id===e.to)&&!e.tileVerified));
  assert.equal(g.routable,false);assert.equal(g.tileVerified,false);
  const p=M.anvilleSectionSequence(id,route,'gear','se');
- assert.deepEqual(p.sections.map(n=>n.id),['gear','station','bridge','town','se']);
- assert.equal(p.transitions.length,4);assert.equal(p.previewOnly,true);
- assert.deepEqual(M.anvilleSectionSequence(id,route,'se','gear').sections.map(n=>n.id),['se','town','bridge','station','gear']);
+ assert.deepEqual(p.sections.map(n=>n.id),['gear','station','bridge','town','south','se']);
+ assert.equal(p.transitions.length,5);assert.equal(p.previewOnly,true);
+ assert.deepEqual(M.anvilleSectionSequence(id,route,'se','gear').sections.map(n=>n.id),['se','south','town','bridge','station','gear']);
  assert.equal(M.anvilleSectionSequence(id,route,'gear','den').sections.length,0);
  assert.equal(M.anvilleSectionGraph(id,{id:'unova:route-8'}),null);
  const h=M.render(id,{selected:'interior-se'},null,route);
  assert.match(h,/data-anville-section-graph/);
- assert.equal((h.match(/data-anville-section-node=/g)||[]).length,7);
- assert.equal((h.match(/data-anville-section-link=/g)||[]).length,6);
+ assert.equal((h.match(/data-anville-section-node=/g)||[]).length,8);
+ assert.equal((h.match(/data-anville-section-link=/g)||[]).length,7);
  assert.match(h,/Recorded approach sequence/);
  assert.match(h,/Not live directions/);
 });
@@ -586,24 +586,24 @@ test('Anville overview provides selectable zones and houses with honest section 
 
 test('Anville contextual section links use observed directional records and keep external travel separate',()=>{
  const town=M.anvilleSectionLinks(id,route,'town');
- assert.deepEqual(town.map(x=>x.view),['rail-yard','interior-sw','interior-se','interior-n']);
+ assert.deepEqual(town.map(x=>x.view),['rail-yard','interior-n','south-edge']);
  assert.ok(town.every(x=>!x.routable&&!x.tileVerified&&!x.external));
  for(const room of ['interior-sw','interior-se','interior-n']){
   const links=M.anvilleSectionLinks(id,route,room);
-  assert.equal(links.length,1);assert.equal(links[0].view,'town');assert.equal(links[0].kind,'door');
+  assert.equal(links.length,1);assert.equal(links[0].view,room==='interior-n'?'town':'south-edge');assert.equal(links[0].kind,'door');
  }
  const station=M.anvilleSectionLinks(id,route,'station');
  assert.equal(station[0].view,'rail-yard');assert.equal(station[1].view,null);
  assert.equal(station[1].external,true);
  assert.equal(M.anvilleSectionLinks(id,route,'north-grass').length,0);
- assert.equal(M.anvilleSectionLinks(id,route,'south-edge').length,0);
+ assert.deepEqual(M.anvilleSectionLinks(id,route,'south-edge').map(x=>x.view),['interior-sw','interior-se','town']);
  assert.equal(M.anvilleSectionLinks(id,{id:'unova:route-8'},'town').length,0);
  const h=M.render(id,{selected:'interior-n'},null,route);
  assert.match(h,/data-anville-next-sections/);
  assert.match(h,/data-builtin-room="town">Town paths · door/);
  assert.ok(h.indexOf('data-anville-north-tile-review')<h.indexOf('data-anville-interior-measurements'));
  assert.match(M.render(id,{selected:'station'},null,route),/Nimbasa Gear Station · train \(external area\)/);
- assert.match(M.render(id,{selected:'south-edge'},null,route),/No recorded section connection is assigned/);
+ assert.match(M.render(id,{selected:'south-edge'},null,route),/data-builtin-room="town">Town paths · walk/);
 });
 
 test('Follow-up exterior calibration retains candidate steps, rejected sample and matching doorway reference',()=>{
@@ -858,13 +858,13 @@ test('Player destination previews use the selected section and preserve historic
  const q=M.anvilleDestinationPreviews(id,route,'interior-n');
  assert.equal(q.length,5);
  assert.deepEqual(q.map(d=>d.id),['rare-candy','weekend-trades','train-operations','turntable','return-train']);
- assert.deepEqual(q[0].steps.map(s=>s.id),['north','town','se']);
- assert.equal(q[0].nextView,'town');assert.equal(q[0].destinationView,'interior-se');assert.equal(q[0].transitionCount,2);
+ assert.deepEqual(q[0].steps.map(s=>s.id),['north','town','south','se']);
+ assert.equal(q[0].nextView,'town');assert.equal(q[0].destinationView,'interior-se');assert.equal(q[0].transitionCount,3);
  assert.equal(q[2].transitionCount,0);assert.equal(q[2].nextView,null);
  assert.deepEqual(q[4].steps.map(s=>s.id),['north','town','bridge','station']);
  assert.ok(q.every(d=>d.previewOnly&&!d.tileVerified&&!d.routable&&d.originView==='interior-n'));
- assert.deepEqual(M.anvilleDestinationPreviews(id,route,'station')[0].steps.map(s=>s.id),['station','bridge','town','se']);
- for(const v of ['north-grass','south-edge','unknown']){
+ assert.deepEqual(M.anvilleDestinationPreviews(id,route,'station')[0].steps.map(s=>s.id),['station','bridge','town','south','se']);
+ for(const v of ['north-grass','unknown']){
   const u=M.anvilleDestinationPreviews(id,route,v);
   assert.ok(u.every(d=>d.originView===null&&d.steps.length===0&&d.nextView===null&&d.transitionCount===null));
  }
@@ -887,11 +887,11 @@ test('Selected destination follows map inspection, not live position or completi
  assert.deepEqual(state,{selected:'station',destination:'rare-candy'});
  const initial=M.render(id,state,null,route);
  assert.match(initial,/data-anville-active-destination="rare-candy"/);
- assert.match(initial,/3 remaining section changes in this preview/);
+ assert.match(initial,/4 remaining section changes in this preview/);
  assert.match(initial,/data-anville-destination-action="next"/);
  const sequence=[state.selected];
- for(let i=0;i<3;i++){state=M.anvilleDestinationAction(id,route,state,'next');sequence.push(state.selected)}
- assert.deepEqual(sequence,['station','rail-yard','town','interior-se']);
+ for(let i=0;i<4;i++){state=M.anvilleDestinationAction(id,route,state,'next');sequence.push(state.selected)}
+ assert.deepEqual(sequence,['station','rail-yard','town','south-edge','interior-se']);
  assert.equal(state.destination,'rare-candy');
  assert.equal(M.anvilleDestinationAction(id,route,state,'next'),null);
  const arrived=M.render(id,state,null,route);
@@ -919,18 +919,18 @@ test('Route library destination click wiring persists only the selected area and
  let saves=0,renders=0;const focusCalls=[],heading={focus:options=>focusCalls.push({options,tabIndex:heading.tabIndex})},selectors=[];
  new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn),querySelector:selector=>{selectors.push(selector);return heading}},()=>u,M,null,[route,{id:'unova:route-8'}],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
  const click=(action,choice)=>listeners[0]({target:{closest:()=>({dataset:{anvilleDestinationAction:action,anvilleDestinationId:choice},hasAttribute:x=>x==='data-anville-destination-action'})}});
- click('choose','rare-candy');click('next');click('next');click('next');
+ click('choose','rare-candy');click('next');click('next');click('next');click('next');
  click('next');click('choose','invalid');
  assert.deepEqual(u.builtInMapByAreaV5[id],{selected:'interior-se',destination:'rare-candy'});
- assert.equal(saves,4);assert.equal(renders,4);
+ assert.equal(saves,5);assert.equal(renders,5);
  u.focusMode='overview';click('clear');u.focusMode='map';
  u.id='unova:route-8';click('choose','rare-candy');u.id=id;
- assert.equal(saves,4);assert.equal(renders,4);
+ assert.equal(saves,5);assert.equal(renders,5);
  assert.deepEqual(u.builtInMapByAreaV5['unova:route-8'],{selected:'other'});
  click('clear');assert.deepEqual(u.builtInMapByAreaV5[id],{selected:'interior-se',destination:null});
- assert.equal(saves,5);assert.equal(renders,5);
- assert.deepEqual(selectors,[...Array(4).fill('[data-anville-active-destination] h4'),'[data-anville-destinations] h4']);
- assert.equal(focusCalls.length,5);assert.ok(focusCalls.every(x=>x.tabIndex===-1&&x.options.preventScroll===true));
+ assert.equal(saves,6);assert.equal(renders,6);
+ assert.deepEqual(selectors,[...Array(5).fill('[data-anville-active-destination] h4'),'[data-anville-destinations] h4']);
+ assert.equal(focusCalls.length,6);assert.ok(focusCalls.every(x=>x.tabIndex===-1&&x.options.preventScroll===true));
 });
 
 test('Reviewed crossing records distinguish success, blocked attempts and uncertainty without certifying alignment',()=>{
@@ -1190,9 +1190,9 @@ test('Railway passage review preserves separate elevations and records repeats w
 });
 test('Passage readiness distinguishes candidate door endpoints from uncalibrated section and elevation links',()=>{
  const q=M.anvillePassageReadiness(id,route);
- assert.equal(q.length,12);assert.equal(q.filter(p=>p.level==='matched candidate endpoints').length,2);
+ assert.equal(q.length,14);assert.equal(q.filter(p=>p.level==='matched candidate endpoints').length,2);
  assert.equal(q.filter(p=>p.level==='recorded elevation passage').length,2);
- assert.equal(q.filter(p=>p.level==='recorded section passage').length,4);assert.equal(q.filter(p=>p.level==='matched local doorway references').length,4);
+ assert.equal(q.filter(p=>p.level==='recorded section passage').length,6);assert.equal(q.filter(p=>p.level==='matched local doorway references').length,4);
  assert.ok(q.every(p=>p.previewOnly&&!p.routable&&p.missing.length));
  assert.ok(q.filter(p=>!['n-in','n-out'].includes(p.id)).every(p=>p.departure===null&&p.arrival===null));
  assert.deepEqual(q.find(p=>p.id==='n-in').arrival,{reference:'north-interior',col:0,row:2});
@@ -1698,7 +1698,7 @@ test('Recorded southeastern house drawing separates walls rug furniture and movi
 });
 
 test('Map passage controls reuse recorded connections and highlight the next destination section',()=>{
- for(const [selected,expected] of [['station',['stairs-up']],['rail-yard',['bridge-town','stairs-down']],['town',['town-bridge','sw-in','se-in','n-in']],['interior-n',['n-out']],['interior-sw',['sw-out']],['interior-se',['se-out']],['north-grass',[]],['south-edge',[]]]){
+ for(const [selected,expected] of [['station',['stairs-up']],['rail-yard',['bridge-town','stairs-down']],['town',['town-bridge','n-in','town-south']],['interior-n',['n-out']],['interior-sw',['sw-out']],['interior-se',['se-out']],['north-grass',[]],['south-edge',['sw-in','se-in','south-town']]]){
   const html=M.render(id,{selected,destination:'rare-candy'},null,route);
   assert.deepEqual([...html.matchAll(/data-anville-map-passage="([^"]+)"/g)].map(m=>m[1]),expected);
   const links=M.anvilleSectionLinks(id,route,selected);
@@ -1709,10 +1709,20 @@ test('Map passage controls reuse recorded connections and highlight the next des
   }
  }
  const town=M.render(id,{selected:'town',destination:'rare-candy'},null,route);
- assert.match(town,/data-anville-map-passage="se-in"[^]*?<circle[^>]* r="9" fill="#ffe292"/);
+ assert.match(town,/data-anville-map-passage="town-south"[^]*?<circle[^>]* r="9" fill="#ffe292"/);
  assert.ok(town.indexOf('data-anville-destinations')<town.indexOf('summary>Passage verification evidence'));
  const north=M.render(id,{selected:'interior-n'},null,route);
  assert.ok(north.indexOf('data-anville-map-passage="n-out"')>north.indexOf('data-anville-room-drawing="interior-n"'));
- assert.equal(M.anvillePassageReadiness(id,route).length,12);
+ assert.equal(M.anvillePassageReadiness(id,route).length,14);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
+
+test('Southern exterior is connected in both independently recorded directions without merging tile components',()=>{
+ const g=M.anvilleSectionGraph(id,route);
+ assert.equal(g.edges.find(e=>e.id==='town-south').source,'My Movie 7.mov');
+ assert.equal(g.edges.find(e=>e.id==='south-town').source,'My Movie 8.mov');
+ assert.deepEqual(M.anvilleDestinationPreviews(id,route,'south-edge')[0].steps.map(x=>x.id),['south','se']);
+ assert.equal(M.anvilleDestinationPreviews(id,route,'south-edge')[0].transitionCount,1);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:'north-house-exterior-followup:0,0',end:'south-houses-exterior:0,0'},true,true).diagnosis.kind,'unjoined-components');
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
