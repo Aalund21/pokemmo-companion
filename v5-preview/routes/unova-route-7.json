@@ -487,7 +487,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review",
+    "trainers": "Nine historical composition leads indexed separately; canonical species, send-out order and current teams unresolved.",
     "npcs": "2 structured service references from existing notes; completeness unverified"
   },
   "gameplayEvidence": {
@@ -570,6 +570,14 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
     }
   ]
 }
