@@ -27,3 +27,9 @@ Seven additional disjoint records; existing nine edits preserved; parity and rou
 - #192 (`e875d17c8347563153b736042b35da179fe5a371`): unova:route-13, unova:route-15, unova:lacunosa-town, unova:undella-town. eastern-unova-npcs.test.cjs
 
 Four additional disjoint records; 20 total changed areas. Existing 16 edits preserved; all 348 IDs and order unchanged, exact standalone/browser equality for incoming records and JSON round-trip passed. Native tests pending.
+
+## Fifth integration pass
+
+- #189 (`939842ee2b7fae7e1cc520ae4fad12860827f6fa`): unova:route-9. route9-reference-coverage.test.cjs
+
+Older PR base differs, but its original standalone Route 9 record exactly equals the candidate record before replacement. Verified incoming canonical/browser equality, exactly one changed record, all 348 IDs preserved, JSON round-trip. 21 total changed areas. Native tests pending.
