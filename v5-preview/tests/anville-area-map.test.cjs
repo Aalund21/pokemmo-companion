@@ -1795,3 +1795,23 @@ test('Illustrated map styling uses the existing source outlines and preserves in
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
  assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
 });
+
+test('Illustrated room details are clipped to surveyed furniture and leave existing maps unchanged',()=>{
+ for(const selected of ['interior-n','interior-sw','interior-se']){
+  const drawing=M.anvilleRoomDrawing(selected),html=M.render(id,{selected},null,route);
+  const svg=html.match(/<svg[^>]*data-anville-room-drawing="[^"]+"[^>]*>[\s\S]*?<\/svg>/)[0];
+  assert.equal((svg.match(/data-anville-room-outline=/g)||[]).length,drawing.features.length);
+  assert.equal((svg.match(/data-anville-room-art=/g)||[]).length,drawing.features.filter(f=>f.kind==='furniture').length);
+  for(const f of drawing.features.filter(f=>f.kind==='furniture')){
+   const clip='av-room-'+selected+'-'+f.id;
+   assert.ok(svg.includes('<clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"'));
+   assert.ok(svg.includes('data-anville-room-art="'+f.id+'" clip-path="url(#'+clip+')" pointer-events="none"'));
+  }
+  assert.ok(svg.includes('fill="url(#av-room-'+selected+'-floor)"'));
+  assert.ok(svg.includes('data-anville-interior-art-defs'));
+  assert.ok(!svg.includes('>Storage</text>'));
+  assert.match(svg,/data-anville-map-passage="[^"]+-out"/);
+  assert.match(M.render(id,{selected,terrainOverlay:true},null,route),/>Storage<\/text>/);
+ }
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
