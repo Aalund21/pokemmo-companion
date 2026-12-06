@@ -6,10 +6,10 @@
   "source": {
     "title": "Cianwood City — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Cianwood_City",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Structured factual records; paraphrased location notes; no artwork.",
+    "changes": "Structured factual records; paraphrased location notes; no artwork. Supplementary factual leads added from individually attributed references; no art or verbatim walkthrough.",
     "authority": "community wiki"
   },
   "map": {
@@ -47,14 +47,121 @@
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "In front of drying rack, second from north",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Near northernmost house",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "berry-juice",
+      "name": "Berry Juice",
+      "kind": "gift",
+      "location": "Held by Shuckle received from Kirk",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:cianwood-city:eusine",
+      "name": "Eusine",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Current roster unknown",
+      "rewardStatus": "Unknown",
+      "note": "Battle near Suicune in northern town; team, level, reward and exact trigger unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-johto.html"
+    }
+  ],
   "navigationNotes": [
-    "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access."
+    "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access.",
+    "Gym battles remain in separate gym references. Shuckle is a Pokémon gift, not an extra item checkpoint."
   ],
   "coverage": {
-    "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
-  }
+    "items": "5 item checkpoints/leads; supplementary availability and exact tiles unverified",
+    "trainers": "1 named entries; additional trainer references and current rosters may remain unverified",
+    "npcs": "3 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "PikaMMO secondary community reference",
+      "url": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    },
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-johto.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    },
+    {
+      "title": "PokeMMO community reference",
+      "url": "https://pokemmo.fandom.com/wiki/Cianwood_City",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:cianwood-city:kirk",
+      "name": "Kirk",
+      "location": "House in Cianwood",
+      "kind": "Pokémon gift",
+      "role": "Offers Shuckle for safekeeping; free party slot reported by older guide",
+      "itemIds": [
+        "berry-juice"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "interaction:johto:cianwood-city:pharmacist",
+      "name": "Pharmacist",
+      "location": "Cianwood Pharmacy",
+      "kind": "Story gift",
+      "role": "SecretPotion after speaking with Jasmine at Olivine Lighthouse",
+      "itemIds": [
+        "secret"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "interaction:johto:cianwood-city:chuck-wife",
+      "name": "Chuck's wife",
+      "location": "Outside gym",
+      "kind": "Story gift",
+      "role": "Offers Fly after Storm Badge",
+      "itemIds": [
+        "fly"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    }
+  ]
 }
