@@ -586,10 +586,12 @@ function anvilleImageReview(m){
  const survey=globalThis.V5AnvilleReferenceSurvey,maps=globalThis.V5BuiltInAreaMaps;
  const route=routeRefs().find(r=>r.id==='unova:anville-town');
  if(!survey||!maps||!route)return null;
- const candidate=survey.wikiCandidate(),motion=maps.anvilleSouthernCorridor(route.id,route);
+ const motion=maps.anvilleSouthernCorridor(route.id,route);
  const corridor=motion&&survey.wikiCorridor({corridorSteps:motion.estimatedSteps,edges:motion.edges});
- const layout=maps.anvilleLayout(route.id,route);
- return {candidate,corridor,planes:[candidate,...survey.railwayCandidates(layout),...survey.raisedCandidates(layout)].filter(Boolean)};
+ const layout=maps.anvilleLayout(route.id,route),grid=survey.measuredSourceGrid(maps.anvilleDoorwayCalibration(route.id,route),corridor,anvilleSourceOffset());
+ if(!grid)return null;
+ const candidate=survey.wikiCandidate({grid});
+ return {candidate,corridor,grid,planes:[candidate,...survey.railwayCandidates(layout,grid),...survey.raisedCandidates(layout,grid)].filter(Boolean)};
 }
 
 let anvilleSourceSelection=null;
@@ -598,20 +600,20 @@ function anvilleSourcePlane(m,q){
 }
 function anvilleSourceState(m,p){
  if(!p)return null;
- const k=JSON.stringify([state.current,m.id,m.visualReference.key,p.map.plane]);
+ const k=JSON.stringify([state.current,m.id,m.visualReference.key,p.map.plane,p.grid.originX,p.grid.originY,p.grid.pitchX,p.grid.pitchY]);
  if(anvilleSourceSelection?.key!==k)anvilleSourceSelection={key:k,selected:null,start:null,end:null};
  return anvilleSourceSelection;
 }
 // Draft display alignment only; not a registration of gameplay coordinates.
 function anvilleSourceOffset(){const x=prefs().anvilleSourceOffset;return typeof x==='number'&&Number.isFinite(x)?Math.max(-7.5,Math.min(3.75,x)):-3.75}
 function anvilleFullImageGrid(m,g){
- const mod=(x,p)=>((x%p)+p)%p,ox=g.originX+anvilleSourceOffset(),d=[];
+ const mod=(x,p)=>((x%p)+p)%p,ox=g.originX,d=[];
  for(let x=mod(ox-g.pitchX/2,g.pitchX);x<m.width;x+=g.pitchX)d.push('M'+x+' 0V'+m.height);
  for(let y=mod(g.originY-g.pitchY/2,g.pitchY);y<m.height;y+=g.pitchY)d.push('M0 '+y+'H'+m.width);
  return '<path data-anville-full-grid d="'+d.join(' ')+'" fill="none" stroke="#15232c" stroke-width=".55" opacity=".85"/><path d="'+d.join(' ')+'" fill="none" stroke="#fff" stroke-width=".18" opacity=".8"/>';
 }
 function anvilleSourcePoint(p,x,y){
- const g=p.grid,col=Math.floor((x-g.originX-anvilleSourceOffset())/g.pitchX+.5),row=Math.floor((y-g.originY)/g.pitchY+.5);
+ const g=p.grid,col=Math.floor((x-g.originX)/g.pitchX+.5),row=Math.floor((y-g.originY)/g.pitchY+.5);
  return p.map.cells.find(c=>c.col===col&&c.row===row)||{col,row,terrain:'unknown',status:'outside selected candidate plane'};
 }
 function anvilleSourceRoute(m,p){
@@ -620,7 +622,7 @@ function anvilleSourceRoute(m,p){
 }
 function anvilleSourceSelectionOverlay(m,p){
  const v=anvilleSourceState(m,p);if(!v)return '';
- const g=p.grid,xy=q=>[g.originX+anvilleSourceOffset()+q.col*g.pitchX,g.originY+q.row*g.pitchY],r=anvilleSourceRoute(m,p);
+ const g=p.grid,xy=q=>[g.originX+q.col*g.pitchX,g.originY+q.row*g.pitchY],r=anvilleSourceRoute(m,p);
  let html=r?.steps.length>1?'<polyline data-anville-candidate-route points="'+r.steps.map(q=>xy(q).join(',')).join(' ')+'" stroke="#ff5540" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 2" vector-effect="non-scaling-stroke" fill="none"/>':'';
  for(const [q,color] of [[v.start,'#48df80'],[v.end,'#69b5ff'],[v.selected,'#ffdf60']])if(q){const [x,y]=xy(q);html+='<rect x="'+(x-g.pitchX/2)+'" y="'+(y-g.pitchY/2)+'" width="'+g.pitchX+'" height="'+g.pitchY+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/>';}
  return html;
@@ -630,13 +632,13 @@ function anvilleSourceActions(m,q){
  const v=anvilleSourceState(m,p),r=anvilleSourceRoute(m,p);
  const names={'wiki-town-ground-hypothesis':'Town ground','station-lower-appearance':'Station platform','bridge-upper-appearance':'Bridge','north-clearing-appearance':'North clearing','north-paving-appearance':'North path','station-stairs-appearance':'Stairs'};
  const cmd=(key,label)=>'<button type="button" data-anville-source-action="'+key+'">'+label+'</button>';
- return '<div data-anville-source-actions><div class="flex">'+q.planes.map(x=>'<button type="button" data-anville-source-plane="'+x.map.plane+'" aria-pressed="'+(x===p)+'">'+(names[x.map.plane]||x.map.plane)+'</button>').join('')+'</div><div class="flex">'+cmd('grid',prefs().anvilleFullGrid===false?'Show full grid':'Hide full grid')+cmd('left','Grid left')+cmd('right','Grid right')+cmd('reset','Reset alignment')+'</div><p>Horizontal adjustment: '+anvilleSourceOffset().toFixed(2)+' source px. Tap anywhere; routing remains limited to reviewed candidate planes. Coordinates are source-local hypotheses, not actual game positions.</p>'+(v.selected?'<p>Selected '+v.selected.col+', '+v.selected.row+' · '+esc(v.selected.terrain)+' / '+esc(v.selected.status)+'</p><div class="flex">'+cmd('start','Set preview start')+cmd('end','Set preview destination')+cmd('clear','Clear preview')+'</div>':'')+(r?'<p>'+esc(r.status)+' · '+Math.max(0,r.steps.length-1)+' candidate moves. Not verified navigation.</p>':'')+'</div>';
+ return '<div data-anville-source-actions><div class="flex">'+q.planes.map(x=>'<button type="button" data-anville-source-plane="'+x.map.plane+'" aria-pressed="'+(x===p)+'">'+(names[x.map.plane]||x.map.plane)+'</button>').join('')+'</div><div class="flex">'+cmd('grid',prefs().anvilleFullGrid===false?'Show full grid':'Hide full grid')+cmd('left','Grid left')+cmd('right','Grid right')+cmd('reset','Reset alignment')+'</div><p>Recording-derived pitch: '+p.grid.pitchX.toFixed(3)+' × '+p.grid.pitchY.toFixed(3)+' source px. Horizontal adjustment: '+anvilleSourceOffset().toFixed(2)+' source px. Changing alignment rebuilds candidate terrain and clears the route. Tap anywhere; routing remains limited to candidate planes. Coordinates are source-local hypotheses, not actual game positions.</p>'+(v.selected?'<p>Selected '+v.selected.col+', '+v.selected.row+' · '+esc(v.selected.terrain)+' / '+esc(v.selected.status)+'</p><div class="flex">'+cmd('start','Set preview start')+cmd('end','Set preview destination')+cmd('clear','Clear preview')+'</div>':'')+(r?'<p>'+esc(r.status)+' · '+Math.max(0,r.steps.length-1)+' candidate moves. Not verified navigation.</p>':'')+'</div>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-anville-source-action],[data-anville-source-plane]');if(!b||busy||owner!==state.current||prefs().anvilleSourceReview!==true)return;
  const m=selected(),q=anvilleImageReview(m);if(!q)return;
  if(b.dataset.anvilleSourcePlane){if(!q.planes.some(p=>p.map.plane===b.dataset.anvilleSourcePlane))return;prefs().anvilleSourcePlane=b.dataset.anvilleSourcePlane;anvilleSourceSelection=null;}
- else {const v=anvilleSourceState(m,anvilleSourcePlane(m,q)),k=b.dataset.anvilleSourceAction;if(!v)return;if(k==='clear'){anvilleSourceSelection=null}else if(k==='grid'){prefs().anvilleFullGrid=prefs().anvilleFullGrid===false;save()}else if(k==='left'||k==='right'||k==='reset'){prefs().anvilleSourceOffset=k==='reset'?0:Math.max(-7.5,Math.min(3.75,anvilleSourceOffset()+(k==='left'?-.25:.25)));save()}else if(v.selected&&['start','end'].includes(k))v[k]={col:v.selected.col,row:v.selected.row};}
+ else {const v=anvilleSourceState(m,anvilleSourcePlane(m,q)),k=b.dataset.anvilleSourceAction;if(!v)return;if(k==='clear'){anvilleSourceSelection=null}else if(k==='grid'){prefs().anvilleFullGrid=prefs().anvilleFullGrid===false;save()}else if(k==='left'||k==='right'||k==='reset'){prefs().anvilleSourceOffset=k==='reset'?-3.75:Math.max(-7.5,Math.min(3.75,anvilleSourceOffset()+(k==='left'?-.25:.25)));anvilleSourceSelection=null;save()}else if(v.selected&&['start','end'].includes(k))v[k]={col:v.selected.col,row:v.selected.row};}
  rerender();
 });
 function anvilleImageReviewControls(m){
