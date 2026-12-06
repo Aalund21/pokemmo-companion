@@ -1614,8 +1614,8 @@ test('Full exterior appearance includes fence gaps, grass, bridge and house entr
 
 test('All three room drawings reuse their own recorded floor furniture and doorway geometry',()=>{
  const rooms=['interior-n','interior-sw','interior-se'].map(k=>M.anvilleRoomDrawing(k));
- assert.deepEqual(rooms.map(q=>q.features.length),[11,10,10]);
- assert.deepEqual(rooms.map(q=>q.npcs.length),[2,2,0]);
+ assert.deepEqual(rooms.map(q=>q.features.length),[11,10,14]);
+ assert.deepEqual(rooms.map(q=>q.npcs.length),[2,2,1]);
  assert.equal(new Set(rooms.map(q=>JSON.stringify(q.features))).size,3);
  for(const q of rooms){
   assert.equal(q.routable,false);
@@ -1677,5 +1677,22 @@ test('Refined source appearance retains rail fan platform furniture and separate
  assert.match(html,/data-anville-platform-furniture/);
  assert.equal((html.match(/data-anville-rail-trace/g)||[]).length,5);
  assert.equal(l.routable,false);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
+
+test('Recorded southeastern house drawing separates walls rug furniture and moving agent',()=>{
+ const q=M.anvilleRoomDrawing('interior-se');
+ assert.equal(q.features.filter(f=>f.kind==='wall').length,3);
+ assert.equal(q.features.find(f=>f.id==='rug').appearance,'open-surface');
+ assert.equal(q.features.find(f=>f.id==='kitchen').appearance,'obstacle-outline');
+ assert.equal(q.npcs.length,1);
+ assert.ok(q.npcs[0][0]>50&&q.npcs[0][1]>50);
+ assert.match(q.source,/Movie 8/);
+ const h=M.render(id,{selected:'interior-se'},null,route);
+ assert.match(h,/Approximate observed NPC position; may move/);
+ assert.match(h,/data-anville-room-outline="rear-wall"/);
+ const station=M.render(id,{selected:'station'},null,route);
+ assert.match(station,/data-anville-platform-sign/);
+ assert.match(station,/data-anville-platform-bin/);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
