@@ -49,3 +49,9 @@ Six remaining disjoint records, exact canonical/browser parity, all 348 IDs unch
 - #194 (`f0c4c295ff63aba48c24a8302f632f9ae7f93abb`): sinnoh:oreburgh-city, kanto:cerulean-city, hoenn:route-117, kanto:vermilion-city, hoenn:route-124, sinnoh:route-213.
 
 Six disjoint records, exact canonical/browser parity, all 348 IDs unchanged, round-trip verified. 38 total changed areas. Remaining #194 records and regression pending; native tests pending.
+
+## Ninth integration pass (partial #194)
+
+- #194 (`f0c4c295ff63aba48c24a8302f632f9ae7f93abb`): kanto:route-18, sinnoh:valor-lakefront, sinnoh:route-216, kanto:cinnabar-island, sinnoh:snowpoint-city, kanto:fuchsia-city.
+
+Six disjoint records, exact canonical/browser parity, all 348 IDs unchanged, round-trip verified. 44 total changed areas. Remaining #194 records and regression pending; native tests pending.

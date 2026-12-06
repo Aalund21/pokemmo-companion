@@ -99,6 +99,19 @@
   ],
   "coverage": {
     "items": "No separate item table on reviewed page; not a claim of zero pickups",
-    "trainers": "Three listed initial battles; rematch teams and tiles unknown"
-  }
+    "trainers": "Three listed initial battles; rematch teams and tiles unknown",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-18:lickitung-trader",
+      "name": "Trade NPC",
+      "location": "Upstairs in gate",
+      "kind": "Trade",
+      "role": "Reported Golduck for Lickitung; level follows offered Pokémon according to source; availability unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_18&oldid=60719",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
