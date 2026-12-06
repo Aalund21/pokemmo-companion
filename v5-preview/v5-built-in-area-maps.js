@@ -1772,7 +1772,23 @@ function anvilleExteriorPreview(areaId,route,state,includeInterior=false,include
   if(k===null)break;if(k===end.key)break;done.add(k);
   for(const e of adj.get(k)){const cost=best+(e.cost?100:1);if(cost<(dist.get(e.to)??Infinity)){dist.set(e.to,cost);prev.set(e.to,{from:k,...e})}}
  }
- if(!dist.has(end.key))return {...result,status:'No recorded directed path'};
+ if(!dist.has(end.key)){
+  // Reuse the actual recorded adjacency, not projected distance or
+  // appearance. Weak connectivity is diagnostic, never a route.
+  const reverse=new Map([...adj.keys()].map(k=>[k,[]]));
+  for(const [k,edges] of adj)for(const e of edges)reverse.get(e.to).push(k);
+  const reach=(origin,neighbors)=>{
+   const seen=new Set([origin]),queue=[origin];
+   for(let i=0;i<queue.length;i++)for(const k of neighbors(queue[i]))if(!seen.has(k)){seen.add(k);queue.push(k)}
+   return seen;
+  };
+  const forward=k=>adj.get(k).map(e=>e.to);
+  const weak=reach(start.key,k=>[...forward(k),...reverse.get(k)]);
+  const connected=weak.has(end.key);
+  const reverseSupported=connected&&reach(end.key,forward).has(start.key);
+  const diagnosis={kind:connected?'missing-directed-movement':'unjoined-components',reachablePositions:dist.size,sourceComponentPositions:weak.size,destinationComponentPositions:connected?weak.size:reach(end.key,k=>[...forward(k),...reverse.get(k)]).size,reverseSupported};
+  return {...result,status:'No recorded directed path',diagnosis};
+ }
  const edges=[];for(let k=end.key;k!==start.key;){const e=prev.get(k);if(!e)return {...result,status:'No recorded directed path'};edges.push(e);k=e.from}edges.reverse();
  const project=v=>({col:v.x,row:v.y}),anchors=[],evidence=[],crossings=[],segments=[{plane:start.plane,steps:[project(start)]}];
  for(const e of edges){if(e.anchor){anchors.push({from:e.from,to:e.to});continue}const p=by.get(e.to);if(e.door){crossings.push(e.door);segments.push({plane:p.plane,steps:[project(p)]});continue}segments[segments.length-1].steps.push(project(p));evidence.push(e.evidence)}
@@ -1862,9 +1878,11 @@ function anvillePreviewControls(preview,state,selected){
  const label=p=>p?p.reference+' ('+p.x+', '+p.y+')':'Not selected';
  const uncertainty=preview.evidence?.some(group=>group.some(e=>e.source==='Recording 2 western relative movement'))?'<p data-anville-relative-route-warning>Part of this path uses relative western movement counts. The original global grid fit disagrees; exact tile placement is provisional.</p>':'';
  const next=preview.crossings?.length?'<p>'+anvillePreviewDirections(preview).filter(d=>d.kind==='door').map(d=>escape(d.label)).join(' → ')+'</p>':'';
+ const diagnostic=preview.diagnosis;
+ const diagnosticHtml=diagnostic?'<p data-anville-route-gap="'+diagnostic.kind+'">'+(diagnostic.kind==='unjoined-components'?'These positions belong to separate recorded movement components. A matched connection is still needed; no route between them is assumed.':'These positions share a recorded component, but the necessary walking directions are not recorded.'+(diagnostic.reverseSupported?' The reverse direction has a recorded candidate path; use Swap to inspect it.':''))+' '+diagnostic.reachablePositions+' positions reachable from the selected start in this preview.</p>':'';
  const localWarning=preview.segments.some(s=>['south-houses-exterior','southwest-interior-mat','southeast-interior-mat'].includes(s.plane))?'<p data-anville-southern-route-warning>Southern component: provisional relative counts and local doorway references only; no joined town origin or collision verification.</p>':'';
  const groups=['town-ground','north-interior','south-houses-exterior','southwest-interior-mat','southeast-interior-mat'].filter(plane=>preview.points.some(p=>p.plane===plane)).map(plane=>'<details><summary>'+ ({'town-ground':'Exterior source positions','north-interior':'Northern house positions','south-houses-exterior':'Southern exterior positions','southwest-interior-mat':'Southwestern house positions','southeast-interior-mat':'Southeastern house positions'})[plane]+'</summary><div class="flex">'+preview.points.filter(p=>p.plane===plane).map(p=>button('pick',p.key,label(p))).join('')+'</div></details>').join('');
- return '<section data-anville-preview-controls><h4>Test a recorded path</h4><div class="flex">'+button('mode','start','Set start',mode==='start')+button('mode','end','Set destination',mode==='end')+button('swap','','Swap')+button('clear','','Clear')+'</div><p>Tap an observed cell to set '+(mode==='start'?'start':'destination')+'. At overlaps choose a specific source below.</p><p data-anville-preview-result role="status">'+escape(preview.status)+(preview.segments.length?' · '+preview.movementCount+' movements · '+preview.anchors.length+' matched reference switches'+(preview.crossings.length?' · '+preview.crossings.length+' doorway transition':''):'')+'</p><p>Start: '+escape(label(preview.start))+' · Destination: '+escape(label(preview.end))+'</p>'+next+uncertainty+localWarning+anvillePreviewDirectionsPanel(preview,state,selected)+'<button type="button" data-builtin-room="'+(selected==='interior-n'?'town':'interior-n')+'">'+(selected==='interior-n'?'Inspect exterior path':'Inspect northern house path')+'</button>'+groups+'<small>Manual preview only, not detected position or verified navigation.</small></section>';
+ return '<section data-anville-preview-controls><h4>Test a recorded path</h4><div class="flex">'+button('mode','start','Set start',mode==='start')+button('mode','end','Set destination',mode==='end')+button('swap','','Swap')+button('clear','','Clear')+'</div><p>Tap an observed cell to set '+(mode==='start'?'start':'destination')+'. At overlaps choose a specific source below.</p><p data-anville-preview-result role="status">'+escape(preview.status)+(preview.segments.length?' · '+preview.movementCount+' movements · '+preview.anchors.length+' matched reference switches'+(preview.crossings.length?' · '+preview.crossings.length+' doorway transition':''):'')+'</p><p>Start: '+escape(label(preview.start))+' · Destination: '+escape(label(preview.end))+'</p>'+next+uncertainty+localWarning+diagnosticHtml+anvillePreviewDirectionsPanel(preview,state,selected)+'<button type="button" data-builtin-room="'+(selected==='interior-n'?'town':'interior-n')+'">'+(selected==='interior-n'?'Inspect exterior path':'Inspect northern house path')+'</button>'+groups+'<small>Manual preview only, not detected position or verified navigation.</small></section>';
 }
 function anvilleExteriorCoveragePanel(route,state){
  const q=anvilleExteriorCoverage(anvilleId,route);if(!q)return '';
