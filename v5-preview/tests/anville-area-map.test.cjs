@@ -1493,3 +1493,22 @@ test('All expanded Anville route pairs retain separate planes and recorded cardi
  }
  assert.equal(points.length,97);assert.equal(supported+unsupported,9409);assert.ok(supported>0&&unsupported>0);
 });
+
+test('Passage readiness reuses existing local networks and approach evidence without certifying them',()=>{
+ const rows=M.anvillePassageReadiness(id,route),local=rows.filter(p=>p.localPreview),stairs=rows.filter(p=>p.approachEvidence);
+ assert.equal(local.length,4);assert.equal(stairs.length,2);
+ for(const p of local){
+  assert.equal(p.localPreview.positions,7);assert.equal(p.localPreview.directedMovements,p.id.startsWith('sw')?5:6);
+  assert.equal(p.localPreview.conditional,true);assert.notEqual(p.localPreview.from.reference,p.localPreview.to.reference);
+  assert.equal(p.departure,null);assert.equal(p.arrival,null);assert.ok(!p.missing.includes('interior walking grid'));
+  assert.ok(p.missing.includes('town grid alignment'));assert.equal(p.routable,false);
+ }
+ for(const p of stairs){
+  assert.equal(p.approachEvidence.lowerMatches,5);assert.equal(p.approachEvidence.upperMatches,2);
+  assert.equal(p.approachEvidence.firstLandingMatched,false);assert.deepEqual(p.approachEvidence.descentWindow,[47,59.5]);
+  assert.ok(p.missing.includes('exact upper and lower landing tiles'));assert.equal(p.routable,false);
+ }
+ assert.match(M.render(id,{selected:'interior-sw'},null,route),/Existing local preview: 7 interior positions, 5 directed movements/);
+ assert.match(M.render(id,{selected:'station'},null,route),/Existing repeated approach matches: 5 lower, 2 upper/);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,97);
+});
