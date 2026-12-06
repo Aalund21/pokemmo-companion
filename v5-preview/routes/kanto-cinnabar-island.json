@@ -75,6 +75,29 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unverified",
-    "trainers": "No city trainer table; Blaine and Mansion battles separate"
-  }
+    "trainers": "No city trainer table; Blaine and Mansion battles separate",
+    "npcs": "2 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:cinnabar-island:fossil-lab",
+      "name": "Fossil revival service",
+      "location": "Pokémon Lab",
+      "kind": "Service",
+      "role": "Reported fossil revival; current eligibility unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cinnabar_Island&oldid=64422",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:kanto:cinnabar-island:lab-trades",
+      "name": "Lab trade NPCs",
+      "location": "Pokémon Lab",
+      "kind": "Trade",
+      "role": "Two source-reported trades; terms unknown",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cinnabar_Island&oldid=64422",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

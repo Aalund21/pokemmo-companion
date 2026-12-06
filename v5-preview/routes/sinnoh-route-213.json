@@ -421,6 +421,19 @@
   ],
   "coverage": {
     "items": "Rendered table reviewed including hotel; individual pearl tiles unknown",
-    "trainers": "Rendered table reviewed; species and patrols unresolved"
-  }
+    "trainers": "Rendered table reviewed; species and patrols unresolved",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-213:hotel-healer",
+      "name": "Hotel healing",
+      "location": "Hotel interior",
+      "kind": "Healing",
+      "role": "Source-listed hotel healing; verify availability",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

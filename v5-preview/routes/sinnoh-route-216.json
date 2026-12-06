@@ -261,6 +261,19 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
-    "trainers": "Source initial cards reviewed; ordinary species and rematch teams unresolved"
-  }
+    "trainers": "Source initial cards reviewed; ordinary species and rematch teams unresolved",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-216:lodge-healing",
+      "name": "Snowbound Lodge healing",
+      "location": "Near western end",
+      "kind": "Healing",
+      "role": "Reported party healing; exact interaction tile unknown",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

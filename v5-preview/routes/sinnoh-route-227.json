@@ -158,6 +158,19 @@
   ],
   "coverage": {
     "items": "Five source rows",
-    "trainers": "Four source cards"
-  }
+    "trainers": "Four source cards",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-227:house-healing",
+      "name": "Healing house",
+      "location": "Southern route",
+      "kind": "Healing",
+      "role": "Reported healing service",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_227",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
