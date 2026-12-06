@@ -1829,3 +1829,30 @@ test('Illustrated railway scenery retains its original surfaces and separate ele
  assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
+
+test('Shared map artwork supports unrelated areas with independent SVG namespaces',()=>{
+ const points=[[2,3],[12,3],[12,8],[2,8]],feature={id:'guest-furniture',kind:'furniture',artworkType:'bed',points};
+ const a=M.mapInteriorArtwork({},'new-town-house'),b=M.mapInteriorArtwork({},'other-town-house');
+ assert.ok(a.defs.includes('id="new-town-house-floor"'));
+ assert.equal(b.fill({kind:'floor'}),'url(#other-town-house-floor)');
+ assert.ok(a.furniture(feature).includes('clip-path="url(#new-town-house-guest-furniture)"'));
+ assert.ok(b.furniture(feature).includes('clip-path="url(#other-town-house-guest-furniture)"'));
+ for(const type of ['bed','tv','kitchen','plant','bin','storage'])assert.ok(a.furniture({...feature,artworkType:type}));
+ assert.equal(a.furniture({...feature,artworkType:'unknown'}),'');
+ assert.equal(a.furniture({...feature,points:[[0,0],[0,0],[0,0]]}),'');
+ assert.equal(a.furniture({...feature,points:[[0,0],[1,NaN],[2,3]]}),'');
+ assert.equal(a.furniture({...feature,kind:'surface'}),'');
+ const house={id:'guest-house',kind:'structure',artworkType:'house',points:[[2,4],[6,1],[10,4],[10,17],[2,17]]};
+ const exterior=M.mapExteriorArtwork({surfaces:[house]},'new-town');
+ assert.ok(exterior.defs.includes('id="new-town-grass"'));
+ assert.ok(exterior.houses.includes('data-map-art-house="guest-house"'));
+ assert.ok(exterior.houses.includes('fill="url(#new-town-house-roof)"'));
+ for(const [kind,pattern] of [['ground','grass'],['paving','paving'],['bank','bank'],['vegetation','forest'],['bridge','bridge']])assert.equal(exterior.fill({kind}),'url(#new-town-'+pattern+')');
+ assert.equal(exterior.fill({kind:'structure',artworkType:'rail-roof'}),'url(#new-town-roof)');
+ assert.equal(exterior.fill({kind:'unknown'}),undefined);
+ assert.equal(M.mapExteriorArtwork({surfaces:[{...house,points:[]}]},'other-town').houses,'');
+ assert.throws(()=>M.mapInteriorArtwork({},'bad"namespace'));
+ assert.throws(()=>M.mapExteriorArtwork({surfaces:[]},'bad"namespace'));
+ assert.deepEqual(feature.points,points);
+ assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
+});
