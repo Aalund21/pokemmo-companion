@@ -39,13 +39,73 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "fling",
+      "name": "TM - Fling",
+      "kind": "gift",
+      "location": "Baseball player near Tubeline Bridge exit",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "note": "Source-listed lead; present-day availability and exact tile unverified. "
+    },
+    {
+      "id": "lemonade",
+      "name": "Lemonade",
+      "kind": "hidden",
+      "location": "Road south of mall entrance",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "note": "Source-listed lead; present-day availability and exact tile unverified. "
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Southern grass branch approached from Opelucid",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "note": "Source-listed lead; present-day availability and exact tile unverified. "
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Southern branch near cave approach",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "note": "Source-listed lead; present-day availability and exact tile unverified. "
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
-    "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up."
+    "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up.",
+    "Historical walkthrough describes a double battle and other trainers; secondary class table lists two Bikers only. Do not treat the table as a full roster or invent individual identities. Mall pickups belong to Shopping Mall Nine."
   ],
   "coverage": {
-    "items": "Partial source review; fixed item table unavailable",
-    "trainers": "Partial source review; trainer roster unavailable"
-  }
+    "items": "Four historical pickup and gift leads; exact positions unverified",
+    "trainers": "Two Biker class leads and historical battle descriptions; named roster unresolved"
+  },
+  "additionalSources": [
+    {
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "title": "Historical 2022 Unova item walkthrough",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    },
+    {
+      "url": "https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+      "title": "PikaMMO Unova Route 9",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    }
+  ]
 }

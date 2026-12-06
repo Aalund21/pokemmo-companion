@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-route-tools.js');
+const [c,t,r,h]=["sinnoh:ravaged-path","sinnoh:floaroma-town","unova:route-9","hoenn:rusturf-tunnel"].map(id=>require('../routes/'+id.replace(':','-')+'.json'));
+test('Source leads retain field gates and separate random gifts from fixed pickups',()=>{A.validate([c,t,r,h]);assert.equal(c.items.length,4);assert.deepEqual(c.items.find(i=>i.id==='hydro-pump').requires,['Surf']);assert.equal(t.randomRewardPools.find(p=>p.id==='flower-shop-berry').items.length,5);assert.equal(r.items.length,4);assert.equal(r.trainers.length,0);assert.equal(h.trainers[0].listedReward,null);assert.equal(h.trainers[0].team.length,0);});
