@@ -1665,3 +1665,17 @@ test('Visual map labels known NPC item and travel sections without asserting exa
  assert.doesNotMatch(M.render(id,{selected:'town',landmarks:false},null,route),/data-anville-section-label=/);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
+
+test('Refined source appearance retains rail fan platform furniture and separate fence gaps',()=>{
+ const l=M.anvilleLayout(id,route),surfaces=Object.fromEntries(l.surfaces.map(x=>[x.id,x])),details=Object.fromEntries(l.details.map(x=>[x.id,x]));
+ assert.equal(l.tracks.length,5);
+ assert.deepEqual(l.tracks[2],[[98,36],[98,113]]);
+ assert.deepEqual(details['south-fence-center'].points,[[198,275],[216,275]]);
+ assert.equal(surfaces['station-lower-platform'].level,'station-lower');
+ assert.equal(surfaces['rail-building'].appearance,'obstacle-outline');
+ const html=M.render(id,{selected:'town'},null,route);
+ assert.match(html,/data-anville-platform-furniture/);
+ assert.equal((html.match(/data-anville-rail-trace/g)||[]).length,5);
+ assert.equal(l.routable,false);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
