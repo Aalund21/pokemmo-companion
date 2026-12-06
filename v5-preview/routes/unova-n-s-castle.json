@@ -245,7 +245,8 @@
   ],
   "coverage": {
     "items": "Five source-listed pickups/gift; missability and conditional gift flagged",
-    "trainers": "Two named trainer cards; separate story encounter reference"
+    "trainers": "Two named trainer cards; separate story encounter reference",
+    "npcs": "3 structured service references from existing notes; completeness unverified"
   },
   "storyEncounters": [
     {
@@ -260,6 +261,38 @@
       "ability": "Teravolt",
       "heldItem": null,
       "note": "Story encounter, retry after faint per source; not a persistent capture objective"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:n-s-castle:anthea-healer",
+      "name": "Anthea",
+      "location": "2F",
+      "kind": "Healing",
+      "role": "Story-period healing; castle later inaccessible according to source",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:n-s-castle:castle-pc",
+      "name": "PC access",
+      "location": "3F",
+      "kind": "Service",
+      "role": "Story-period PC access",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:n-s-castle:return-shuttle",
+      "name": "Grunt return shuttle",
+      "location": "Castle, floor unknown",
+      "kind": "Transport",
+      "role": "Reported return option during storyline; trigger unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
     }
   ]
 }

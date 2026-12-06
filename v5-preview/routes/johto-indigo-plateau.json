@@ -195,6 +195,19 @@
   ],
   "coverage": {
     "items": "One hidden pickup; ribbon reference separate",
-    "trainers": "All five first battle rosters and source rewards; moves and alternate rematch teams not yet transcribed"
-  }
+    "trainers": "All five first battle rosters and source rewards; moves and alternate rematch teams not yet transcribed",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:indigo-plateau:crafting-service",
+      "name": "Crafting service",
+      "location": "Front room",
+      "kind": "Service",
+      "role": "Reported crafting service; recipes and access unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

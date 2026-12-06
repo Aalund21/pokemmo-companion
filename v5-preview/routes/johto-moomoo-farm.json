@@ -31,6 +31,19 @@
   ],
   "coverage": {
     "items": "Existing Route 39 objectives referenced; no duplicates",
-    "trainers": "No wild Pokémon listed; no trainer table"
-  }
+    "trainers": "No wild Pokémon listed; no trainer table",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:moomoo-farm:milk-service",
+      "name": "Farm milk seller",
+      "location": "Farmhouse",
+      "kind": "Shop",
+      "role": "Reported milk sale after healing sick Miltank; berry requirement and current cost unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Moomoo_Farm",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

@@ -452,6 +452,49 @@
   ],
   "coverage": {
     "items": "8 new rows, one already tracked in city",
-    "trainers": "13 ordinary/story cards and one Silver battle"
-  }
+    "trainers": "13 ordinary/story cards and one Silver battle",
+    "npcs": "4 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:goldenrod-tunnel:haircut-younger",
+      "name": "Younger haircut brother",
+      "location": "Goldenrod Tunnel",
+      "kind": "Service",
+      "role": "Reported Sun/Wed/Fri service, 300 cost; clock basis unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-tunnel:haircut-older",
+      "name": "Older haircut brother",
+      "location": "Goldenrod Tunnel",
+      "kind": "Service",
+      "role": "Reported Tue/Thu/Sat service, 500 cost; clock basis unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-tunnel:bargain-shop",
+      "name": "Bargain shop attendant",
+      "location": "Goldenrod Tunnel",
+      "kind": "Shop",
+      "role": "Reported Monday morning opening; clock basis unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-tunnel:herb-shop",
+      "name": "Herb shop attendant",
+      "location": "Goldenrod Tunnel",
+      "kind": "Shop",
+      "role": "Reported Saturday/Sunday opening; clock basis unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
