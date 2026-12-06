@@ -1512,3 +1512,24 @@ test('Passage readiness reuses existing local networks and approach evidence wit
  assert.match(M.render(id,{selected:'station'},null,route),/Existing repeated approach matches: 5 lower, 2 upper/);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,97);
 });
+
+test('Path failure distinguishes unjoined components and missing directed movement',()=>{
+ const state={start:'north-interior:0,2',end:'southwest-interior-mat:0,0'};
+ const gap=M.anvilleExteriorPreview(id,route,state,true,true);
+ assert.equal(gap.status,'No recorded directed path');assert.equal(gap.diagnosis.kind,'unjoined-components');
+ assert.equal(gap.diagnosis.reverseSupported,false);assert.equal(gap.diagnosis.sourceComponentPositions,62);
+ assert.equal(gap.diagnosis.destinationComponentPositions,34);assert.equal(gap.diagnosis.reachablePositions,36);
+ assert.equal(gap.segments.length,0);assert.equal(gap.routable,false);
+ assert.match(M.render(id,{selected:'interior-n',exteriorPreview:state},null,route),/data-anville-route-gap="unjoined-components"/);
+ const directed={start:'north-interior:0,2',end:'north-interior:0,0'};
+ const q=M.anvilleExteriorPreview(id,route,directed,true,true);
+ assert.equal(q.diagnosis.kind,'missing-directed-movement');assert.equal(q.diagnosis.reverseSupported,true);
+ assert.equal(q.diagnosis.sourceComponentPositions,q.diagnosis.destinationComponentPositions);
+ assert.equal(q.segments.length,0);assert.equal(q.routable,false);
+ const reverse=M.anvilleExteriorPreview(id,route,{start:directed.end,end:directed.start},true,true);
+ assert.ok(reverse.segments.length>0);assert.equal(reverse.diagnosis,undefined);assert.equal(reverse.routable,false);
+ const html=M.render(id,{selected:'interior-n',exteriorPreview:directed},null,route);
+ assert.match(html,/data-anville-route-gap="missing-directed-movement"/);
+ assert.match(html,/reverse direction has a recorded candidate path/);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).diagnosis,undefined);
+});
