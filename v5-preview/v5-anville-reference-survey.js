@@ -192,32 +192,49 @@ function northOffsetReview(q,coverage){
 }
 // The two railway surfaces occupy distinct elevations. Reuse the
 // existing visual polygons, not the town collision grid or its routes.
-function railwayCandidates(layout){
- if(!C||!layout||layout.width!==wikiPanel.width||layout.height!==wikiPanel.height)return [];
- const lower=layout.surfaces?.find(p=>p.id==='station-lower-platform'),upper=layout.details?.find(p=>p.id==='upper-bridge');if(!lower||!upper)return [];
+function sourcePlaneCandidate(plane,shape,obstacles,alignment='trial display pitch only; scale, landings and registration unknown'){
  const g=trialGrid;
- const build=(plane,shape,obstacles)=>{
   const xs=shape.points.map(p=>p[0]),ys=shape.points.map(p=>p[1]),minCol=Math.floor((Math.min(...xs)-g.originX)/g.pitchX),maxCol=Math.ceil((Math.max(...xs)-g.originX)/g.pitchX),minRow=Math.floor((Math.min(...ys)-g.originY)/g.pitchY),maxRow=Math.ceil((Math.max(...ys)-g.originY)/g.pitchY);
   const masks=[{id:shape.id,terrain:'walk',points:shape.points},...obstacles];
   const map=C.compile({areaId:wikiPanel.areaId,plane,minCol,minRow,cols:maxCol-minCol+1,rows:maxRow-minRow+1,polygons:masks.map(p=>({id:p.id,terrain:p.terrain,layer:p.terrain==='walk'?'surface':'obstacle',source:'Existing source-pixel drawing; visual candidate only',points:p.points.map(([x,y])=>[(x-g.originX)/g.pitchX,(y-g.originY)/g.pitchY])}))});
-  return {map,grid:g,reviewed:false,routable:false,alignment:'trial display pitch only; railway scale, landing tiles and registration unknown'};
- };
+  return {map,grid:g,reviewed:false,routable:false,alignment};
+}
+function railwayCandidates(layout){
+ if(!C||!layout||layout.width!==wikiPanel.width||layout.height!==wikiPanel.height)return [];
+ const lower=layout.surfaces?.find(p=>p.id==='station-lower-platform'),upper=layout.details?.find(p=>p.id==='upper-bridge');if(!lower||!upper)return [];
  // Exclude approximate fixture envelopes, not mobile NPCs. Railings
  // remain uncertain boundary bands, not certified obstacle tiles.
  return [
-  build('station-lower-appearance',lower,[
+  sourcePlaneCandidate('station-lower-appearance',lower,[
    rect('bench-pair-north','blocked',30,294,44,303),
    rect('bench-pair-south','blocked',30,307,44,316),
    rect('station-sign','unknown',55,254,75,265),
    rect('station-bin','blocked',54.6,265.6,61.4,272.4),
    rect('trackside-boundary','unknown',75,256,80,329)
   ]),
-  build('bridge-upper-appearance',upper,[
+  sourcePlaneCandidate('bridge-upper-appearance',upper,[
    rect('north-railing','unknown',24,186,148,191),
    rect('south-railing','unknown',54,210,148,215),
    rect('stair-approach','unknown',24,210,54,219),
    rect('town-approach','unknown',145,187,151,213)
   ])
+ ];
+}
+// The elevated northern paths and stair slope are not extensions of
+// the town-ground tile plane. Keep them independent in the drawing.
+function raisedCandidates(layout){
+ if(!C||!layout||layout.width!==wikiPanel.width||layout.height!==wikiPanel.height)return [];
+ const get=id=>layout.surfaces?.find(p=>p.id===id),grass=get('north-grass-clearing'),paving=get('north-paving'),stairs=get('station-stair-surface'),bank=get('north-bank-face'),trees=get('north-tree-belt');
+ if(!grass||!paving||!stairs||!bank||!trees)return [];
+ const uncertain=p=>({id:p.id,terrain:'unknown',points:p.points});
+ const limits=[uncertain(bank),uncertain(trees),rect('north-cliff-edge','unknown',224,57,233,113),rect('north-fence-approach','unknown',252,111,280,118)];
+ const shared=[rect('grass-paving-overlap','unknown',266,49,281,77)];
+ // No stair step count or horizontal projection is established. The
+ // footprint is drawn but every stair cell remains unclassified.
+ return [
+  sourcePlaneCandidate('north-clearing-appearance',grass,[...limits,...shared]),
+  sourcePlaneCandidate('north-paving-appearance',paving,[...limits,...shared]),
+  sourcePlaneCandidate('station-stairs-appearance',stairs,[{...uncertain(stairs),id:'unregistered-stair-slope'}],'stair footprint only; no game step count or landing alignment')
  ];
 }
 // Reuse the room surveys. North has a measured candidate lattice;
@@ -305,5 +322,5 @@ function render(coverage,local){
  const detail=q.status==='needs-review'?'<p>Southern frontage comparison: reference 144px east; provisional gameplay facade projection '+q.projectedFacadeDelta[0].toFixed(2)+' columns and '+q.projectedFacadeDelta[1].toFixed(2)+' rows; local corridor '+q.corridorDelta[0]+' conditional east steps. Alignment not accepted.</p>':'<p>Local evidence unavailable for comparison.</p>';
  return '<section data-anville-reference-survey><h4>Reference feature survey — source pixels only</h4><p>'+features.length+' coarse feature regions · '+landmarks.length+' approximate landmarks · no imported collision tiles. Original map link above/below.</p><svg role="img" aria-label="Original coarse reference feature annotations, not a navigable map" viewBox="0 0 848 754" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+p+dots+'</svg>'+detail+'<details><summary>Feature notes and separate planes</summary><ul>'+features.map(f=>'<li>'+f.id+' · '+f.plane+' · '+f.note+'</li>').join('')+'</ul></details>'+renderWikiPanel(local,colors,coverage)+'<small>Reference appearance only; no assets copied, no ground registration, no production routing.</small></section>';
 }
-return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,roomCandidate,renderRoomOverlay};
+return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,raisedCandidates,roomCandidate,renderRoomOverlay};
 });
