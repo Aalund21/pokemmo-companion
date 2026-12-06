@@ -6,10 +6,10 @@
   "source": {
     "title": "Route 9 — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; independent location summaries; no artwork.",
+    "changes": "Current overview reviewed; selected historical PokeMMO walkthrough item and trainer leads added with uncertainty; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -39,13 +39,183 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "fling",
+      "name": "TM - Fling",
+      "kind": "gift",
+      "location": "Received from a baseball player after entering from Tubeline Bridge",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+    },
+    {
+      "id": "lemonade",
+      "name": "Lemonade",
+      "kind": "item",
+      "location": "Route 9; precise location and hidden status unconfirmed",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Dark grass below the fence",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Southern part of the area beyond the fence",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:route-9:biker-phillip",
+      "name": "Biker Phillip",
+      "team": [
+        {
+          "species": "Krokorok",
+          "level": null
+        },
+        {
+          "species": "Scraggy",
+          "level": null
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified."
+    },
+    {
+      "id": "npc:unova:route-9:roughneck-reese",
+      "name": "Roughneck Reese",
+      "team": [
+        {
+          "species": "Krokorok",
+          "level": null
+        },
+        {
+          "species": "Garbodor",
+          "level": null
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified."
+    },
+    {
+      "id": "npc:unova:route-9:hooligans-jim-cas",
+      "name": "Hooligans Jim & Cas",
+      "team": [
+        {
+          "species": "Scraggy",
+          "level": null
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified."
+    },
+    {
+      "id": "npc:unova:route-9:biker-zeke",
+      "name": "Biker Zeke",
+      "team": [
+        {
+          "species": "Pawniard",
+          "level": null
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified."
+    },
+    {
+      "id": "npc:unova:route-9:roughneck-chance",
+      "name": "Roughneck Chance",
+      "team": [
+        {
+          "species": "Scraggy",
+          "level": null
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified."
+    }
+  ],
   "navigationNotes": [
-    "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up."
+    "Main east–west road connects Tubeline Bridge and Opelucid City. Shopping Mall Nine is north of the road; Challenger's Cave is at the southern end.",
+    "Two moving bikers are described in the current wiki overview; exact patrol tiles and avoidability are unverified.",
+    "Cave access is reported to require Unova story completion; the exact unlock flag is not verified.",
+    "Historical walkthrough lists five battle entries including a named pair. Current wiki describes six trainers; exact current roster and grouping need review. Mall battles remain in the separate Shopping Mall Nine record."
   ],
   "coverage": {
-    "items": "Partial source review; fixed item table unavailable",
-    "trainers": "Partial source review; trainer roster unavailable"
-  }
+    "items": "Four historical PokeMMO item leads; current complete fixed-item table unavailable",
+    "trainers": "Five historical battle entries; current roster, levels, rewards and mandatory status unverified",
+    "npcs": "Two interaction references; exact tiles and triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "Unova Storyline Guide — PokeMMO community forum",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community walkthrough; current levels, rewards and collection positions unverified"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:route-9:fling-gift",
+      "name": "Baseball player",
+      "location": "Near Tubeline Bridge entrance",
+      "kind": "Gift",
+      "role": "Historical walkthrough reports receipt of TM Fling on arrival.",
+      "itemIds": [
+        "fling"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "verification": "Historical community reference; exact trigger and current availability unverified"
+    },
+    {
+      "id": "interaction:unova:route-9:cave-guard",
+      "name": "Black Belt",
+      "location": "Challenger's Cave entrance",
+      "kind": "Access restriction",
+      "role": "Community wiki lists the cave as inaccessible until Unova story completion.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
+      "verification": "Community reference; exact unlock flag unverified"
+    }
+  ]
 }
