@@ -21,3 +21,9 @@ Six additional disjoint records; existing three edits preserved; same parity and
 - #200 (`f194243eb29d04785bbe15c485ba67ff8f77eee7`): unova:route-6, unova:twist-mountain, unova:cold-storage, unova:desert-resort. unova-four-area-rosters.test.cjs
 
 Seven additional disjoint records; existing nine edits preserved; parity and round-trip checks passed. Native tests pending.
+
+## Fourth integration pass
+
+- #192 (`e875d17c8347563153b736042b35da179fe5a371`): unova:route-13, unova:route-15, unova:lacunosa-town, unova:undella-town. eastern-unova-npcs.test.cjs
+
+Four additional disjoint records; 20 total changed areas. Existing 16 edits preserved; all 348 IDs and order unchanged, exact standalone/browser equality for incoming records and JSON round-trip passed. Native tests pending.
