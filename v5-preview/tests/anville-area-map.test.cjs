@@ -1571,3 +1571,20 @@ test('Area-wide verification ranking matches individual missing-path diagnostics
  assert.match(M.render(id,{selected:'town'},null,route),/data-anville-verification-ranking/);
  assert.match(M.render(id,{selected:'town'},null,route),/48 potential new pairs/);
 });
+
+test('Recovered Movie 8 continuous descent records paused views without guessing tile count',()=>{
+ const q=M.anvilleStairApproachMatches(id,route),t=q.descentTrace;
+ assert.equal(t.sampleRate,4);assert.equal(t.stops.length,6);assert.equal(t.intervals.length,5);
+ assert.equal(t.stops[0].plane,'bridge-upper');assert.equal(t.stops[5].plane,'station-lower');
+ assert.ok(t.stops.slice(1,5).every(p=>p.plane==='station-stairs'));
+ assert.ok(t.stops.every(p=>p.exactTile===null&&!p.tileVerified));
+ assert.ok(t.intervals.every((p,i)=>p.from===t.stops[i].id&&p.to===t.stops[i+1].id&&p.approximateCameraY<0&&p.gameSteps===null&&!p.routable));
+ assert.equal(t.intervals.reduce((n,p)=>n+p.approximateCameraY,0),-178.5);
+ assert.equal(t.gameStepCount,null);assert.equal(t.triggerTiles,null);assert.equal(t.reverseInferred,false);
+ const readiness=M.anvillePassageReadiness(id,route);
+ assert.equal(readiness.find(p=>p.id==='stairs-down').approachEvidence.descentMotionIntervals,5);
+ assert.equal(readiness.find(p=>p.id==='stairs-up').approachEvidence.descentMotionIntervals,null);
+ assert.ok(readiness.filter(p=>p.kind==='stairs').every(p=>p.departure===null&&p.arrival===null&&!p.routable));
+ assert.match(M.render(id,{selected:'station'},null,route),/data-anville-descent-trace/);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,97);
+});
