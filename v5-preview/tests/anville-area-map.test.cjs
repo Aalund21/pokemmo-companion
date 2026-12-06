@@ -51,8 +51,8 @@ test('Landmark labels can be hidden without losing base geometry or inventing an
 
 test('Anville surface traces retain image-space provenance and never certify traversability',()=>{
  const l=M.anvilleLayout(id,route);
- assert.equal(l.surfaces.length,16);assert.equal(l.tracks.length,5);
- assert.equal(new Set(l.surfaces.map(s=>s.id)).size,16);
+ assert.equal(l.surfaces.length,20);assert.equal(l.tracks.length,5);
+ assert.equal(new Set(l.surfaces.map(s=>s.id)).size,20);
  assert.ok(l.surfaces.every(s=>!s.positionVerified&&s.points.length>=3&&s.points.every(([x,y])=>x>=0&&y>=0&&x<=l.width&&y<=l.height)));
  assert.ok(l.tracks.every(t=>t.every(([x,y])=>x>=0&&y>=0&&x<=l.width&&y<=l.height)));
  l.surfaces[0].points[0][0]=-10;l.tracks[0][0][0]=-10;
@@ -62,10 +62,10 @@ test('Anville surface traces retain image-space provenance and never certify tra
 });
 test('Anville renders source surface outlines, not movement arrows or guessed routes',()=>{
  const h=M.render(id,{landmarks:false},null,route);
- assert.equal((h.match(/data-anville-surface=/g)||[]).length,16);
+ assert.equal((h.match(/data-anville-surface=/g)||[]).length,20);
  assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
  assert.match(h,/rail lines are visual references, not routes/);
- assert.match(h,/Blank space and overlap are unresolved/);
+ assert.match(h,/Grass, fences, roofs, banks and rail lines show visible features only/);
  assert.match(h,/stroke-dasharray="2 3" opacity=".65"/);
  assert.match(h,/Gameplay capture plan \(5\)/);
  assert.match(h,/counted east\/west and north\/south single-tile moves/);
@@ -1597,4 +1597,17 @@ test('Final southwestern approach extends the existing local candidate network o
  const p=M.anvilleExteriorPreview(id,route,{start:'south-houses-exterior:3,-1',end:'southwest-interior-mat:0,0'},true,true);
  assert.deepEqual(M.anvillePreviewDirections(p).map(d=>[d.kind,d.direction||d.id,d.count]),[['walk','South',1],['walk','West',3],['door','sw-house-entry',0]]);
  assert.equal(p.routable,false);assert.equal(M.anvilleSouthwestApproach(id,{id:'unova:route-8'}),null);
+});
+
+test('Full exterior appearance includes fence gaps, grass, bridge and house entrances without tile claims',()=>{
+ const l=M.anvilleLayout(id,route);
+ assert.equal(l.details.length,16);
+ assert.equal(l.details.filter(d=>d.kind==='door').length,3);
+ assert.equal(l.details.filter(d=>d.kind==='fence').length,8);
+ assert.ok(l.details.every(d=>!d.positionVerified&&d.points.every(([x,y])=>x>=0&&x<=339&&y>=0&&y<=344)));
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.equal((h.match(/data-anville-map-detail=/g)||[]).length,16);
+ assert.match(h,/data-anville-surface="north-grass-clearing"/);
+ assert.match(h,/data-anville-map-detail="upper-bridge"/);
+ assert.equal(l.routable,false);
 });
