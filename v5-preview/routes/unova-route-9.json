@@ -49,18 +49,18 @@
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified. Secondary historical walkthrough: Baseball player near Tubeline Bridge exit; not independently verified."
     },
     {
       "id": "lemonade",
       "name": "Lemonade",
       "kind": "item",
-      "location": "Route 9; precise location and hidden status unconfirmed",
+      "location": "Road south of mall entrance per secondary walkthrough; hidden status and exact tile unconfirmed",
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified. Secondary historical walkthrough: Road south of mall entrance; not independently verified. Secondary walkthrough calls it hidden; classification remains unresolved."
     },
     {
       "id": "hp-up",
@@ -71,7 +71,7 @@
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified. Secondary historical walkthrough: Southern grass branch approached from Opelucid; not independently verified."
     },
     {
       "id": "full-restore",
@@ -82,108 +82,81 @@
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified."
+      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified. Secondary historical walkthrough: Southern branch near cave approach; not independently verified."
     }
   ],
   "trainers": [
     {
       "id": "npc:unova:route-9:biker-phillip",
       "name": "Biker Phillip",
-      "team": [
-        {
-          "species": "Krokorok",
-          "level": null
-        },
-        {
-          "species": "Scraggy",
-          "level": null
-        }
-      ],
+      "team": [],
       "listedReward": null,
-      "rematchListed": false,
-      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Exact position, battle requirement and rematch availability unverified."
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Krokorok, Scraggy. ",
+      "stageUnresolved": true
     },
     {
       "id": "npc:unova:route-9:roughneck-reese",
       "name": "Roughneck Reese",
-      "team": [
-        {
-          "species": "Krokorok",
-          "level": null
-        },
-        {
-          "species": "Garbodor",
-          "level": null
-        }
-      ],
+      "team": [],
       "listedReward": null,
-      "rematchListed": false,
-      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Exact position, battle requirement and rematch availability unverified."
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Krokorok, Garbodor. ",
+      "stageUnresolved": true
     },
     {
       "id": "npc:unova:route-9:hooligans-jim-cas",
       "name": "Hooligans Jim & Cas",
-      "team": [
-        {
-          "species": "Scraggy",
-          "level": null
-        }
-      ],
+      "team": [],
       "listedReward": null,
-      "rematchListed": false,
-      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Exact position, battle requirement and rematch availability unverified."
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Scraggy. ",
+      "stageUnresolved": true
     },
     {
       "id": "npc:unova:route-9:biker-zeke",
       "name": "Biker Zeke",
-      "team": [
-        {
-          "species": "Pawniard",
-          "level": null
-        }
-      ],
+      "team": [],
       "listedReward": null,
-      "rematchListed": false,
-      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Exact position, battle requirement and rematch availability unverified."
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Pawniard. ",
+      "stageUnresolved": true
     },
     {
       "id": "npc:unova:route-9:roughneck-chance",
       "name": "Roughneck Chance",
-      "team": [
-        {
-          "species": "Scraggy",
-          "level": null
-        }
-      ],
+      "team": [],
       "listedReward": null,
-      "rematchListed": false,
-      "teamStatus": "Historical walkthrough species lead; current roster and levels unverified.",
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Exact position, battle requirement and rematch availability unverified."
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Scraggy. ",
+      "stageUnresolved": true
     }
   ],
   "navigationNotes": [
     "Main east–west road connects Tubeline Bridge and Opelucid City. Shopping Mall Nine is north of the road; Challenger's Cave is at the southern end.",
     "Two moving bikers are described in the current wiki overview; exact patrol tiles and avoidability are unverified.",
     "Cave access is reported to require Unova story completion; the exact unlock flag is not verified.",
-    "Historical walkthrough lists five battle entries including a named pair. Current wiki describes six trainers; exact current roster and grouping need review. Mall battles remain in the separate Shopping Mall Nine record."
+    "Historical walkthrough lists five battle entries including a named pair. Current wiki describes six trainers; exact current roster and grouping need review. Mall battles remain in the separate Shopping Mall Nine record.",
+    "Historical walkthrough describes a double battle and other trainers; secondary class table lists two Bikers only. Do not treat the table as a full roster or invent individual identities. Mall pickups belong to Shopping Mall Nine."
   ],
   "coverage": {
     "items": "Four historical PokeMMO item leads; current complete fixed-item table unavailable",
-    "trainers": "Five historical battle entries; current roster, levels, rewards and mandatory status unverified",
+    "trainers": "Five historical named battle leads (one paired); current roster, rematches, levels, rewards and mandatory status unverified.",
     "npcs": "Two interaction references; exact tiles and triggers unverified"
   },
   "additionalSources": [
@@ -192,6 +165,18 @@
       "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "reviewed": "2026-12-06",
       "authority": "Historical community walkthrough; current levels, rewards and collection positions unverified"
+    },
+    {
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "title": "Historical 2022 Unova item walkthrough",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    },
+    {
+      "url": "https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+      "title": "PikaMMO Unova Route 9",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
     }
   ],
   "npcs": [
