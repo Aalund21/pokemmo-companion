@@ -1547,3 +1547,27 @@ test('Single missing reverse walks are review targets only, never route edges',(
  assert.match(M.render(id,{selected:'town',exteriorPreview:state},null,route),/data-anville-single-step-review/);
  assert.deepEqual(M.anvilleExteriorPreview(id,route,{start:'north-interior:0,2',end:'southwest-interior-mat:0,0'},true,true).diagnosis.reviewTargets,[]);
 });
+
+test('Area-wide verification ranking matches individual missing-path diagnostics',()=>{
+ const rank=M.anvilleVerificationRanking(id,route);
+ assert.equal(rank.positions,97);assert.equal(rank.totalPairs,9409);
+ assert.equal(rank.supportedPairs,2343);assert.equal(rank.unsupportedPairs,7066);assert.equal(rank.affectedPairs,319);
+ assert.equal(rank.targets.length,44);assert.equal(rank.targets[0].potentialNewPairs,48);
+ assert.ok(rank.targets.every((t,i)=>!t.routable&&!t.movementVerified&&(!i||rank.targets[i-1].potentialNewPairs>=t.potentialNewPairs)));
+ const points=M.anvilleExteriorPreview(id,route,{},true,true).points,counts=new Map();
+ let affected=0,supported=0;
+ for(const a of points)for(const b of points){
+  const q=M.anvilleExteriorPreview(id,route,{start:a.key,end:b.key},true,true);
+  if(q.segments.length)supported++;
+  const targets=q.diagnosis?.reviewTargets||[];
+  if(targets.length)affected++;
+  for(const t of targets){const k=t.from+'>'+t.to;counts.set(k,(counts.get(k)||0)+1)}
+ }
+ assert.equal(supported,rank.supportedPairs);assert.equal(affected,rank.affectedPairs);
+ assert.equal(counts.size,rank.targets.length);
+ assert.ok(rank.targets.every(t=>counts.get(t.from+'>'+t.to)===t.potentialNewPairs));
+ assert.equal(rank.routable,false);
+ assert.equal(M.anvilleVerificationRanking(id,{id:'unova:route-8'}),null);
+ assert.match(M.render(id,{selected:'town'},null,route),/data-anville-verification-ranking/);
+ assert.match(M.render(id,{selected:'town'},null,route),/48 potential new pairs/);
+});
