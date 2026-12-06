@@ -33,3 +33,7 @@ Four additional disjoint records; 20 total changed areas. Existing 16 edits pres
 - #189 (`939842ee2b7fae7e1cc520ae4fad12860827f6fa`): unova:route-9. route9-reference-coverage.test.cjs
 
 Older PR base differs, but its original standalone Route 9 record exactly equals the candidate record before replacement. Verified incoming canonical/browser equality, exactly one changed record, all 348 IDs preserved, JSON round-trip. 21 total changed areas. Native tests pending.
+
+## Sixth integration pass (partial #193)
+
+- #193 (`135f4ca38539f98a419c02aebb448c9fec4ccd11`): unova:nacrene-city, unova:route-7, unova:route-6, johto:route-34, johto:mahogany-town, unova:opelucid-city. Route 6 merged by field, preserving trainer teams, trainer coverage and sources from #200 and NPC/coverage.npcs from #193; no guessed facts. All six incoming source records matched incoming browser mirror. 348 IDs stable, round-trip passed; 26 total changed areas. Remaining six #193 records and regression to follow; native tests pending.

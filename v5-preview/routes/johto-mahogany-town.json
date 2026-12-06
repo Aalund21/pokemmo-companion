@@ -66,6 +66,19 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+    "trainers": "Source-listed area battles; species and exact tiles require review",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:mahogany-town:souvenir-shop",
+      "name": "Souvenir shop attendant",
+      "location": "Souvenir shop",
+      "kind": "Shop",
+      "role": "Stock changes after Rocket HQ clearance",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
