@@ -220,6 +220,45 @@ function railwayCandidates(layout){
   ])
  ];
 }
+// Reuse the room surveys. North has a measured candidate lattice;
+ // southern rooms have only a visual floor sampler until their local
+ // movement references are registered to the full-room drawings.
+function roomCandidate(drawing,northLattice,northReview){
+ if(!C||!drawing||!['interior-n','interior-sw','interior-se'].includes(drawing.room))return null;
+ const room=drawing.room,plane=room+'-appearance',floor=drawing.features.find(f=>f.kind==='floor');if(!floor||floor.points.length!==4)return null;
+ const masks=features=>features.map(f=>({id:f.id,source:drawing.source,terrain:f.kind==='door'||f.id==='kitchen-rug'?'unknown':f.kind==='furniture'||f.kind==='wall'?'blocked':'walk',layer:f.kind==='door'||f.id==='kitchen-rug'||f.kind==='furniture'||f.kind==='wall'?'obstacle':'surface',points:f.points}));
+ let spec,project,coordinateSpace;
+ if(room==='interior-n'){
+  if(!northLattice||!northReview)return null;
+  const h=northLattice.transform,b=northLattice.window,src=northLattice.features.find(f=>f.kind==='floor').sourcePoints;
+  const scale=(floor.points[1][0]-floor.points[0][0])/(src[1][0]-src[0][0]);
+  const x0=floor.points[0][0]-scale*src[0][0],y0=floor.points[0][1]-scale*src[0][1];
+  project=([x,y])=>{const z=h[6]*x+h[7]*y+h[8];return [x0+scale*(h[0]*x+h[1]*y+h[2])/z/2,y0+scale*(h[3]*x+h[4]*y+h[5])/z/2]};
+  spec={minCol:b.minCol,minRow:b.minRow,cols:b.maxCol-b.minCol+1,rows:b.maxRow-b.minRow+1,polygons:masks(northLattice.features),observed:northReview.vertices.map(p=>({col:p.col,row:p.row,source:'Existing northern house standing observation; candidate only'}))};
+  coordinateSpace='Existing northern candidate movement lattice';
+ }else{
+  // The four corners describe a trapezoidal visible floor. Rectify
+  // only for display. Nine by seven subdivisions are a visual trial
+  // based on the northern room extent hypothesis, NOT game dimensions.
+  const [tl,tr,br,bl]=floor.points,cols=9,rows=7,w0=tr[0]-tl[0],w1=br[0]-bl[0],dy=bl[1]-tl[1];
+  if(!(w0>0&&w1>0&&dy>0))return null;
+  const unproject=([x,y])=>{const t=(y-tl[1])/dy,w=w0+(w1-w0)*t,l=tl[0]+(bl[0]-tl[0])*t;return [cols*(x-l)/w-.5,rows*t*w1/w-.5]};
+  project=([x,y])=>{const u=(x+.5)/cols,v=(y+.5)/rows,t=v*w0/(w1-v*(w1-w0)),w=w0+(w1-w0)*t;return [tl[0]+(bl[0]-tl[0])*t+u*w,tl[1]+dy*t]};
+  spec={minCol:-1,minRow:-1,cols:cols+2,rows:rows+2,polygons:masks(drawing.features).map(f=>({...f,points:f.points.map(unproject)}))};
+  coordinateSpace='Room-local visual subdivisions, not measured game tiles';
+ }
+ const map=C.compile({areaId:wikiPanel.areaId,plane,...spec});
+ return {map,project,coordinateSpace,reviewed:false,routable:false};
+}
+function renderRoomOverlay(q){
+ if(!q)return '';
+ const colors={walk:'#92e2a6',blocked:'#e39880',unknown:'#8898a0',conflict:'#edb15a'};
+ return '<g data-anville-room-terrain-overlay data-terrain-plane="'+q.map.plane+'" pointer-events="none">'+q.map.cells.map(c=>{
+  const kind=c.status==='conflict'?'conflict':c.terrain;
+  const points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>q.project([c.col+x,c.row+y]).join(',')).join(' ');
+  return '<polygon data-anville-room-terrain-cell="'+c.col+','+c.row+'" data-terrain="'+kind+'" points="'+points+'" fill="'+(colors[kind]||colors.unknown)+'" fill-opacity="'+(kind==='unknown'?'.16':'.48')+'" stroke="#32424a" stroke-opacity=".65" stroke-width=".25"/>';
+ }).join('')+'</g>';
+}
 // Same source pixels as the main town drawing. Reuse the compiled
 // cells verbatim: no new classification or movement permissions.
 function renderMapOverlay(q=wikiCandidate()){
@@ -266,5 +305,5 @@ function render(coverage,local){
  const detail=q.status==='needs-review'?'<p>Southern frontage comparison: reference 144px east; provisional gameplay facade projection '+q.projectedFacadeDelta[0].toFixed(2)+' columns and '+q.projectedFacadeDelta[1].toFixed(2)+' rows; local corridor '+q.corridorDelta[0]+' conditional east steps. Alignment not accepted.</p>':'<p>Local evidence unavailable for comparison.</p>';
  return '<section data-anville-reference-survey><h4>Reference feature survey — source pixels only</h4><p>'+features.length+' coarse feature regions · '+landmarks.length+' approximate landmarks · no imported collision tiles. Original map link above/below.</p><svg role="img" aria-label="Original coarse reference feature annotations, not a navigable map" viewBox="0 0 848 754" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+p+dots+'</svg>'+detail+'<details><summary>Feature notes and separate planes</summary><ul>'+features.map(f=>'<li>'+f.id+' · '+f.plane+' · '+f.note+'</li>').join('')+'</ul></details>'+renderWikiPanel(local,colors,coverage)+'<small>Reference appearance only; no assets copied, no ground registration, no production routing.</small></section>';
 }
-return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates};
+return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,roomCandidate,renderRoomOverlay};
 });
