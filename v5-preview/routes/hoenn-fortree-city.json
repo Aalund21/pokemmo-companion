@@ -6,10 +6,10 @@
   "source": {
     "title": "Fortree City — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Fortree_City",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries and independently worded notes; no artwork.",
+    "changes": "Selected factual entries and independently worded notes; no artwork. Supplementary historical factual leads; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -59,10 +59,44 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review."
+    "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review.",
+    "Historical trade lead is not a confirmed current trade."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
-  }
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed",
+    "npcs": "2 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:fortree-city:volbeat-trade",
+      "name": "Child offering trade",
+      "location": "First treehouse east of Pokémon Center",
+      "kind": "Trade",
+      "role": "Historical offer: exchange Volbeat for Plusle; current trade unverified",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "interaction:hoenn:fortree-city:sleep-talk-gift",
+      "name": "Resident",
+      "location": "Second treehouse east of Pokémon Center",
+      "kind": "Gift",
+      "role": "Offers TM Sleep Talk",
+      "itemIds": [
+        "sleep"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ]
 }
