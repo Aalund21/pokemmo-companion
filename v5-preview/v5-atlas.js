@@ -2350,6 +2350,7 @@ function validateVisualCalibration(m,T){
  const c=m.visualCalibration;if(c===undefined)return null;
  const v=validateVisualReference(m);
  if(!v||!c||c.referenceKey!==v.key||typeof c.revision!=='string'||!c.revision||c.revision.length>120||typeof c.note!=='string'||!c.note.trim()||c.note.length>300)throw Error('Invalid visual calibration record');
+ if(anvilleOriginalPanel(m)){T.create(c.cols,c.rows);return {...c,current:false};}
  visualGridPreview({...m,tileGrid:undefined},{cols:c.cols,rows:c.rows},T);
  return {...c,current:m.tileGrid?.revision===c.revision&&m.tileGrid.cols===c.cols&&m.tileGrid.rows===c.rows};
 }
