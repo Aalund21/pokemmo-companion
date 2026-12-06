@@ -83,3 +83,25 @@ test('Incomplete movement target is ignored and group impact never double counts
  const q=S.northOffsetReview({map:{cells}},evidence);
  assert.equal(q.edges,2);assert.equal(q.edgeCounts.unresolved,2);assert.equal(q.groups.length,1);assert.equal(q.groups[0].affectedEdges,2);assert.equal(q.routable,false);
 });
+
+test('Town drawing reuses every candidate terrain cell at its source pixel location',()=>{
+ const q=S.wikiCandidate(),g=q.grid,overlay=S.renderMapOverlay();
+ assert.equal((overlay.match(/data-anville-terrain-cell=/g)||[]).length,q.map.cells.length);
+ for(const c of q.map.cells){
+  const kind=c.status==='conflict'?'conflict':c.terrain,x=g.originX+(c.col-.5)*g.pitchX,y=g.originY+(c.row-.5)*g.pitchY;
+  assert.ok(overlay.includes('data-anville-terrain-cell="'+c.col+','+c.row+'" data-terrain="'+kind+'" x="'+x+'" y="'+y+'" width="'+g.pitchX+'" height="'+g.pitchY+'"'));
+ }
+ const prev=globalThis.V5AnvilleReferenceSurvey;
+ try{
+  globalThis.V5AnvilleReferenceSurvey=S;
+  const on=M.render(id,{selected:'town',terrainOverlay:true},null,r),off=M.render(id,{selected:'town',terrainOverlay:false},null,r);
+  assert.ok(on.includes(overlay));assert.ok(on.includes('data-anville-overlay-key'));
+  assert.ok(on.includes('data-builtin-layer="terrainOverlay" aria-pressed="true"'));
+  assert.ok(off.includes('data-builtin-layer="terrainOverlay" aria-pressed="false"'));
+  assert.ok(!off.includes('data-anville-terrain-cell='));
+  assert.ok(on.indexOf(overlay)>on.indexOf('data-builtin-view="anville-exterior"'));
+  assert.ok(M.render(id,{selected:'town',terrainOverlay:true,viewport:{zoom:2,x:180,y:200}},null,r).includes(overlay));
+  assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
+ }finally{globalThis.V5AnvilleReferenceSurvey=prev}
+ assert.equal(q.map.counts.reviewed,0);assert.equal(q.routable,false);
+});
