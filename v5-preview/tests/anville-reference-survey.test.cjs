@@ -198,3 +198,28 @@ test('Raised northern surfaces and stairs retain separate trial coordinate plane
  assert.ok(passages.every(p=>!p.routable));
  assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
 });
+
+test('Conditional house approach uses only the existing terrain mask and never joins the movement components',()=>{
+ const grid=S.wikiCandidate(),origin=M.anvilleExteriorCoverage(id,r);
+ assert.equal(S.houseApproachCandidate(origin,'unknown'),null);
+ assert.equal(S.houseApproachCandidate(null,'rare-candy'),null);
+ const prev=globalThis.V5AnvilleReferenceSurvey;
+ try{
+ globalThis.V5AnvilleReferenceSurvey=S;
+ for(const [destination,col] of [['rare-candy',9],['weekend-trades',0]]){
+  const q=S.houseApproachCandidate(origin,destination);
+  assert.equal(q.start.col,5);assert.equal(q.start.row,-9);
+  assert.equal(q.end.col,col);assert.equal(q.end.row,0);
+  assert.ok(q.points.length>1&&q.previewOnly&&!q.reviewed&&!q.routable);
+  const cells=q.points.map(([x,y])=>grid.map.cells.find(c=>c.col===(x-grid.grid.originX)/grid.grid.pitchX&&c.row===(y-grid.grid.originY)/grid.grid.pitchY));
+  assert.ok(cells.every(c=>c?.terrain==='walk'&&c.status==='candidate'));
+  assert.ok(M.render(id,{selected:'town',terrainOverlay:true,destination},null,r).includes(S.renderHouseApproach(q)));
+  assert.ok(!M.render(id,{selected:'town',terrainOverlay:false,destination},null,r).includes('data-anville-house-approach='));
+  assert.ok(!M.render(id,{selected:'station',terrainOverlay:true,destination},null,r).includes('data-anville-house-approach='));
+ }
+ }finally{globalThis.V5AnvilleReferenceSurvey=prev}
+ const p=M.anvilleExteriorPreview(id,r,{start:'north-house-exterior-followup:0,0',end:'south-houses-exterior:0,0'},true,true);
+ assert.equal(p.status,'No recorded directed path');
+ assert.equal(p.diagnosis.kind,'unjoined-components');
+ assert.equal(p.points.length,98);
+});
