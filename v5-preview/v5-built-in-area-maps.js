@@ -69,11 +69,11 @@ const anvilleZones=[
  {id:'rail-yard',name:'Rail yard',x:2,y:2,w:220,h:190,note:'Turntable and radial tracks occupy the northwestern yard. Rail collision and access are unverified.'},
  {id:'north-grass',name:'Northern grass',x:227,y:5,w:110,h:137,note:'Northern grass is the source-listed hidden Ultra Ball location; exact interaction tile unknown.'},
  {id:'station',name:'Southwest station area',x:2,y:185,w:150,h:157,note:'Station platform, stairs and track approach visible. Train connection from Nimbasa Gear Station is source-listed; exact arrival tile and doors unknown.'},
- {id:'town',name:'Town paths and houses',x:153,y:145,w:183,h:134,note:'Three houses visible, including the southeast house with the source-listed Depot Agent; exact door and indoor layout unknown.'},
- {id:'south-edge',name:'Southern boundary',x:127,y:280,w:211,h:63,note:'Raised southern bank and tree boundary visible; exact boundary and movement rules unknown.'}
+ {id:'town',name:'Town paths and houses',x:153,y:145,w:183,h:60,note:'Central town paths and northern house frontage. Southern house approaches are a separate selectable section; exact tiles unverified.'},
+ {id:'south-edge',name:'Southern paths and houses',x:153,y:205,w:183,h:74,note:'Southwestern and southeastern houses and their front paths, above the raised southern bank. Exact boundary and movement rules unknown.'}
 ];
 const anvilleFeatures=[
- {id:'turntable',kind:'rail',label:'Rail turntable',x:34,y:82,w:124,h:108},
+ {id:'turntable',kind:'rail',label:'Rail turntable',x:40,y:103,w:115,h:85},
  {id:'station-platform',kind:'platform',label:'Station platform',x:14,y:254,w:69,h:78},
  {id:'station-stairs',kind:'stairs',label:'Station stairs',x:25,y:214,w:29,h:40},
  {id:'north-house',kind:'building',label:'Northern house',x:198,y:145,w:34,h:44},
@@ -95,25 +95,67 @@ const anvilleReview=[
 // Coarse independent screen-space traces of visible surfaces. They may
 // overlap at different heights. They do NOT represent a collision mask.
 const anvilleSurfaces=[
- {id:'rail-building',kind:'structure',points:[[0,0],[265,0],[263,29],[233,55],[193,81],[167,113],[145,123],[140,95],[153,64],[136,35],[109,26],[83,30],[56,47],[35,70],[17,75],[0,61]]},
- {id:'yard-apron',kind:'paving',points:[[0,77],[25,97],[43,128],[38,155],[63,176],[110,188],[149,171],[152,185],[147,217],[27,214],[23,258],[0,267]]},
- {id:'town-ground',kind:'ground',points:[[155,137],[185,111],[218,80],[226,55],[248,50],[255,68],[270,76],[278,115],[297,137],[277,161],[277,278],[131,278],[128,246],[146,245],[153,208]]},
- {id:'north-paving',kind:'paving',points:[[257,35],[276,29],[287,33],[292,48],[290,79],[277,95],[266,77],[257,68]]},
+ {id:'rail-building',kind:'structure',points:[[0,0],[265,0],[263,29],[228,53],[193,77],[179,56],[162,43],[142,34],[121,27],[98,24],[76,28],[52,36],[30,51],[13,65],[0,73]]},
+ {id:'yard-apron',kind:'paving',points:[[0,73],[13,65],[30,51],[52,36],[76,28],[98,24],[121,27],[142,34],[162,43],[179,56],[193,77],[173,103],[155,116],[152,145],[155,173],[149,188],[25,188],[0,179]]},
+ {id:'town-ground',kind:'ground',points:[[150,188],[155,173],[152,146],[159,128],[178,112],[194,89],[226,61],[232,52],[250,50],[259,55],[259,77],[279,77],[286,95],[308,95],[308,148],[279,148],[279,271],[338,271],[338,279],[136,279],[128,267],[128,246],[148,246],[148,213]]},
+ {id:'north-paving',kind:'paving',points:[[267,49],[268,39],[276,34],[282,34],[291,39],[294,61],[304,65],[306,87],[302,96],[287,98],[283,79],[279,56],[267,55]]},
  {id:'station-deck',kind:'paving',points:[[24,189],[143,189],[148,199],[148,219],[24,218]]},
  {id:'station-stair-surface',kind:'stairs',points:[[27,218],[54,219],[54,255],[25,255]]},
- {id:'station-building',kind:'structure',points:[[14,252],[80,252],[82,332],[14,330]]},
+ {id:'station-lower-platform',kind:'paving',points:[[16,256],[78,256],[78,329],[16,329]]},
  {id:'station-rail-corridor',kind:'rail',points:[[83,220],[113,220],[113,344],[81,344]]},
  {id:'north-house-footprint',kind:'structure',points:[[199,158],[217,145],[233,156],[233,185],[201,189]]},
  {id:'southwest-house-footprint',kind:'structure',points:[[160,218],[177,205],[195,217],[197,246],[161,246]]},
  {id:'southeast-house-footprint',kind:'structure',points:[[229,218],[246,205],[263,218],[265,246],[230,246]]},
- {id:'north-bank-face',kind:'bank',points:[[225,81],[232,63],[254,66],[259,79],[257,111],[226,116]]},
+ {id:'north-bank-face',kind:'bank',points:[[258,77],[279,77],[279,102],[267,102],[267,113],[258,113]]},
  {id:'south-bank-face',kind:'bank',points:[[131,268],[143,280],[338,278],[338,304],[140,312],[130,300]]},
- {id:'east-tree-belt',kind:'vegetation',points:[[292,143],[339,143],[339,277],[277,277],[277,176]]},
- {id:'south-tree-belt',kind:'vegetation',points:[[139,309],[339,304],[339,344],[120,344],[119,329]]},
- {id:'north-tree-belt',kind:'vegetation',points:[[266,0],[339,0],[339,143],[308,142],[307,102],[297,79],[295,34],[265,30]]}
+ {id:'east-tree-belt',kind:'vegetation',points:[[287,147],[339,147],[339,272],[278,272],[278,156]]},
+ {id:'south-tree-belt',kind:'vegetation',points:[[151,308],[339,301],[339,344],[141,344],[141,329]]},
+ {id:'north-tree-belt',kind:'vegetation',points:[[266,0],[339,0],[339,147],[326,147],[326,140],[308,140],[308,101],[300,101],[304,81],[309,42],[297,28],[281,15],[266,15]]},
+ {id:'north-grass-clearing',kind:'ground',points:[[232,49],[251,49],[259,55],[279,55],[280,76],[258,76],[258,113],[230,113],[230,80]]},
+ {id:'west-verge',kind:'ground',points:[[0,179],[16,183],[25,188],[25,254],[15,254],[15,329],[81,329],[83,344],[0,344]]},
+ {id:'northwest-bridge-bank',kind:'bank',points:[[56,220],[82,220],[82,244],[56,244]]},
+ {id:'southeast-bridge-bank',kind:'bank',points:[[113,220],[148,220],[148,244],[113,244]]}
+];
+// Visible exterior details in the existing source coordinate space.
+// These neutral symbols describe appearance, not collision or trigger tiles.
+const anvilleMapDetails=[
+ {id:'north-cliff-edge',kind:'bank-edge',points:[[231,59],[226,80],[225,110]]},
+ {id:'east-north-fence',kind:'fence',points:[[252,115],[280,115]]},
+ {id:'north-path-fence',kind:'fence',points:[[174,154],[174,139],[180,121],[186,121]]},
+ {id:'west-town-fence',kind:'fence',points:[[126,219],[126,266]]},
+ {id:'south-fence-west',kind:'fence',points:[[146,275],[168,275]]},
+ {id:'south-fence-center',kind:'fence',points:[[198,275],[216,275]]},
+ {id:'south-fence-west-short',kind:'fence',points:[[169,275],[179,275]]},
+ {id:'south-fence-east',kind:'fence',points:[[228,275],[268,275]]},
+ {id:'north-shrubs',kind:'shrubs',points:[[213,118],[229,117],[221,129],[230,132]]},
+ {id:'east-shrubs',kind:'shrubs',points:[[284,109],[298,108],[273,130],[288,130],[299,134]]},
+ {id:'house-shrubs',kind:'shrubs',points:[[193,181],[238,181],[156,240],[269,239]]},
+ {id:'north-house-door',kind:'door',points:[[215,181]]},
+ {id:'southwest-house-door',kind:'door',points:[[180,239]]},
+ {id:'southeast-house-door',kind:'door',points:[[247,239]]},
+ {id:'upper-bridge',kind:'bridge',points:[[24,187],[148,187],[148,213],[24,213]]},
+ {id:'bridge-rail-north',kind:'fence',points:[[26,188],[149,188]]},
+ {id:'bridge-rail-south',kind:'fence',points:[[54,213],[147,213]]}
+];
+// Map appearance classes are descriptive and never used as movement
+// permissions. Distinguish the deck, stairs and track from ground.
+function anvilleSurfaceAppearance(s){
+ const level=s.id==='station-lower-platform'?'station-lower':s.id==='station-deck'?'bridge-upper':s.kind==='stairs'?'stairs':s.kind==='rail'||s.id==='yard-apron'||s.id==='rail-building'?'rail-yard':s.id==='north-paving'||s.id==='north-grass-clearing'?'raised-north':'town-ground';
+ const appearance=s.kind==='structure'||s.kind==='vegetation'||s.kind==='bank'?'obstacle-outline':s.kind==='rail'?'rail-only':s.kind==='stairs'?'level-transition':s.kind==='paving'||s.kind==='ground'?'open-surface':'unreviewed';
+ return {level,appearance,collision:'unknown'};
+}
+// Label the known section, not a guessed item, NPC or arrival tile.
+const anvilleSectionLandmarks=[
+ {id:'hidden-ultra-ball',section:'north-grass',label:'Hidden Ultra Ball',note:'Northern grass; exact tile unknown',x:243,y:64},
+ {id:'den-area',section:'north-grass',label:'Raid den area',note:'Raised northeastern area observed; exact entrance unknown',x:281,y:43},
+ {id:'station-service',section:'station',label:'Train service',note:'Attendant and train observed on lower platform; exact interaction tile unknown',x:48,y:287},
+ {id:'bridge-figures',section:'rail-yard',label:'Bridge NPCs',note:'Three figures observed on the bridge; exact tiles unknown',x:92,y:201},
+ {id:'north-house-npcs',section:'interior-n',label:'Train workers / turntable',note:'Two NPCs observed in northern house',x:215,y:167},
+ {id:'southwest-trades',section:'interior-sw',label:'Weekend trades',note:'Two NPCs observed in southwestern house; state-dependent trades',x:178,y:227},
+ {id:'rare-candy-gift',section:'interior-se',label:'Depot Agent / Rare Candy',note:'Gift observed; exact NPC interaction tile unknown',x:246,y:227}
 ];
 const anvilleTracks=[
- [[10,66],[40,102],[65,129]],[[49,48],[70,91],[83,123]],[[98,34],[98,121]],[[143,46],[126,91],[113,123]],[[182,67],[148,103],[129,130]]
+ [[18,59],[48,90],[66,116]],[[54,44],[67,80],[83,111]],[[98,36],[98,113]],[[143,44],[129,81],[113,111]],[[181,62],[152,92],[130,117]]
 ];
 // Current PokeMMO references supplement the older source panel. No source
 // establishes exact map tiles; do not generate pins or traversal edges.
@@ -640,12 +682,95 @@ function anvilleSouthwestPanel(landmarks){
  const npcs=landmarks?q.samples[0].npcPositions.map(p=>{const [x,y]=xy(p);return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#e4b56a"><title>NPC position at 128s</title></circle>'}).join(''):'';
  return '<section data-anville-southwest-review><h4>Southwestern house — registered floor appearance</h4><p>Three room views (128s, 132s, 138s); four additional mat comparisons have maximum discrepancy '+(100*q.maxMatDiscrepancy).toFixed(2)+'% of normalized floor dimensions. Manual landmark fit, not a tile accuracy bound.</p><svg role="img" aria-label="Rectified southwestern house features and sampled positions, not a tile map" viewBox="0 0 270 295" style="display:block;width:100%;max-width:380px;background:#26343d;margin:auto"><rect x="20" y="20" width="230" height="230" fill="#b19b78"/>'+features+samples+npcs+'</svg><p>Blue: player samples. Amber: NPCs at 128s only; NPCs move. No trade availability or tile path inferred.</p><small>Room dimensions, collision and doorway trigger remain unknown; routing disabled.</small></section>';
 }
-function anvilleInteriorPanel(active,landmarks,route,state){
+// Reuse the independently measured room drawings instead of assigning
+// one generic furniture layout to every house. Normalize for display only.
+function anvilleRoomDrawing(room){
+ let features=[],npcs=[],source='';
+ if(room==='interior-n'){
+  features=anvilleNorthReferencePolygons.map(f=>({...f,points:f.points.map(p=>p.slice())}));
+  npcs=[[534,177],[698,240]];source='Northern house reference view';
+ }else if(room==='interior-sw'){
+  const q=anvilleSouthwestReview(anvilleId,room);
+  features=[{id:'floor',label:'Floor',kind:'floor',points:[[0,0],[1,0],[1,1],[0,1]]},...q.features.map(f=>({...f,label:f.id.replaceAll('-',' '),kind:f.id==='mat'?'door':f.id==='kitchen-rug'?'surface':'furniture'}))];
+  npcs=q.samples[0].npcPositions;source='Southwestern house recorded floor survey';
+ }else if(room==='interior-se'){
+  // Movie 8, 3s, full stationary room view resized to 960x540.
+  // Independent visual outlines in the same frame; do not mix with
+  // the older corridor registration. Green-capped NPC moves, so the
+  // displayed point is an observation, not a fixed interaction tile.
+  const rect=(id,label,kind,x,y,w,h)=>({id,label,kind,points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
+  features=[
+   {id:'floor',label:'Floor',kind:'floor',points:[[345,139],[616,139],[647,320],[313,320]]},
+   {id:'rear-wall',label:'Rear wall',kind:'wall',points:[[333,67],[627,67],[616,139],[345,139]]},
+   {id:'left-wall',label:'Left wall',kind:'wall',points:[[333,67],[345,139],[313,320],[285,250]]},
+   {id:'right-wall',label:'Right wall',kind:'wall',points:[[627,67],[675,250],[647,320],[616,139]]},
+   {id:'rug',label:'Kitchen rug',kind:'surface',points:[[345,141],[432,141],[428,211],[337,211]]},
+   {id:'kitchen',label:'Kitchen counter',kind:'furniture',points:[[340,145],[365,145],[365,132],[391,132],[391,161],[367,161],[367,180],[340,180]]},
+   rect('tv','TV','furniture',443,121,74,42),
+   rect('shelves','Rear cabinet and shelves','furniture',556,103,61,55),
+   {id:'bed-n',label:'Upper bed',kind:'furniture',points:[[556,177],[614,177],[619,216],[559,216]]},
+   {id:'bed-s',label:'Lower bed',kind:'furniture',points:[[560,222],[620,222],[625,266],[563,266]]},
+   {id:'cabinet',label:'Left bookcase',kind:'furniture',points:[[318,194],[339,194],[344,245],[330,280],[311,268]]},
+   rect('bin','Wastebasket','furniture',325,282,24,27),
+   rect('plant','Plant pot','furniture',611,253,35,57),
+   rect('mat','Doorway mat','door',427,303,107,45)
+  ];
+  npcs=[[511,223]];
+  source='Movie 8 · 3s full southeastern room view';
+ }else return null;
+ const all=features.flatMap(f=>f.points),minX=Math.min(...all.map(p=>p[0])),maxX=Math.max(...all.map(p=>p[0])),minY=Math.min(...all.map(p=>p[1])),maxY=Math.max(...all.map(p=>p[1]));
+ const scale=88/Math.max(maxX-minX,maxY-minY),ox=(100-(maxX-minX)*scale)/2,oy=(100-(maxY-minY)*scale)/2;
+ const xy=([x,y])=>[ox+(x-minX)*scale,oy+(y-minY)*scale];
+ return {room,source,features:features.map(f=>({...f,points:f.points.map(xy),appearance:f.kind==='floor'?'open-surface':f.kind==='door'?'entrance':f.id==='kitchen-rug'?'unreviewed':f.kind==='surface'?'open-surface':'obstacle-outline',collision:'unknown',positionVerified:false})),npcs:npcs.map(xy),routable:false};
+}
+// Room artwork is presentation only. Clip each decoration to the
+// corresponding surveyed feature; the terrain compiler never reads it.
+function anvilleInteriorArtwork(drawing){
+ const prefix='av-room-'+drawing.room;
+ const patterns=[
+  ['floor',8,3.5,'#d7b98b','<path d="M0 0H8 M0 3.5H8 M4 0V3.5" stroke="#b39065" stroke-width=".28"/><path d="M0 .7H8" stroke="#ead1a5" stroke-width=".24"/>'],
+  ['rug',4,4,'#81aa87','<path d="M0 2L2 0 4 2 2 4Z" fill="#a9c2a0" opacity=".45"/>'],
+  ['wall',6,8,'#e0ddc6','<path d="M0 0V8 M3 0V8" stroke="#c7c5b0" stroke-width=".35"/>'],
+  ['mat',3,3,'#a68e67','<path d="M0 0L3 3 M-1 2L1 4 M2 -1L4 1" stroke="#d8c3a0" stroke-width=".35"/>']
+ ];
+ const defs='<defs data-anville-interior-art-defs>'+patterns.map(([name,w,h,fill,detail])=>'<pattern id="'+prefix+'-'+name+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse"><rect width="'+w+'" height="'+h+'" fill="'+fill+'"/>'+detail+'</pattern>').join('')+'</defs>';
+ const fill=f=>({floor:'url(#'+prefix+'-floor)',surface:'url(#'+prefix+'-rug)',wall:'url(#'+prefix+'-wall)',door:'url(#'+prefix+'-mat)'})[f.kind];
+ const furniture=f=>{
+  if(f.kind!=='furniture')return '';
+  const xs=f.points.map(p=>p[0]),ys=f.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,clip=prefix+'-'+f.id;
+  let detail='';
+  // Use relative coordinates to accommodate all three room perspectives.
+  const rect=(x,y,w,h,fill,stroke='none',rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".25"/>';
+  if(f.id.includes('bed'))detail=rect(0,0,10,10,'#6f573e')+rect(.55,.55,8.9,8.65,'#f3e9d5','#b7a58e',.6)+rect(.85,1.1,8.3,2.4,'#fff6e5','#c5bca9',.55)+rect(.85,3.75,8.3,5.1,'#78a3be','#547b96',.3)+'<path d="M1 5H9 M1 7.6H9" stroke="#9cc5d4" stroke-width=".3"/>';
+  else if(f.id==='tv')detail=rect(0,0,10,10,'#957557')+rect(.65,.4,8.7,7.7,'#36434a','#1f2d33',.7)+rect(1.3,1.1,7.4,6.2,'#7699a2','#b5ced1',.55)+'<path d="M2 2L6 2 2 6Z" fill="#d3e4e0" opacity=".4"/>'+rect(3.6,8.2,2.8,1.25,'#35444a');
+  else if(f.id==='kitchen')detail=rect(0,0,10,10,'#c0ab8b')+rect(.4,.4,9.2,5.6,'#e5dfd0','#9e9c91',.35)+rect(1.2,1.2,3.4,3.4,'#788c94','#50636b',.6)+'<circle cx="7.2" cy="2.8" r="1.25" fill="#52636b" stroke="#bfc4bd" stroke-width=".3"/><path d="M5 6V10 M1 7H3 M6 7H8" stroke="#826f57" stroke-width=".45"/>';
+  else if(f.id==='plant')detail='<ellipse cx="5" cy="7.6" rx="3.4" ry="2.3" fill="#956c48" stroke="#614d39" stroke-width=".35"/><path d="M5 8Q0 7 1 2Q5 1 5 6Q5 -1 9 1Q11 6 5 8Z" fill="#4e8950" stroke="#35613d" stroke-width=".35"/><path d="M5 7V2 M5 6L2 3 M5 6L8 3" stroke="#a2c17d" stroke-width=".35"/>';
+  else if(f.id==='bin')detail='<ellipse cx="5" cy="5.7" rx="3.6" ry="4" fill="#809097" stroke="#51616b" stroke-width=".4"/><ellipse cx="5" cy="3.2" rx="3.6" ry="2" fill="#485960" stroke="#a3b1b2" stroke-width=".4"/><path d="M2.8 5V8 M5 5.5V9 M7.2 5V8" stroke="#a3b1b2" stroke-width=".35"/>';
+  else detail=rect(0,0,10,10,'#8c6347')+rect(.5,.5,9,2,'#ba9970','#78573e',.3)+rect(.7,3,8.6,6.3,'#79563d','#634730',.2)+'<path d="M1 5.9H9" stroke="#d1ae7e" stroke-width=".45"/>'+[1.3,2.7,4.1,5.5,6.9].map((v,i)=>rect(v,3.35,1.1,2.2,['#bcad76','#768e85','#a75d50','#b9a7a0','#6e859a'][i])).join('')+rect(2,6.6,2.6,1.9,'#aa8866')+rect(5.3,6.6,2.7,1.9,'#c5a377');
+  return '<defs><clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"/></clipPath></defs><g data-anville-room-art="'+escape(f.id)+'" clip-path="url(#'+clip+')" pointer-events="none"><g transform="translate('+x+' '+y+') scale('+(w/10)+' '+(h/10)+')">'+detail+'</g></g>';
+ };
+ return {defs,fill,furniture};
+}
+function anvilleInteriorPanel(active,landmarks,route,state,terrainOverlay=false,destination){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
- const furniture=[['Kitchen',8,8,27,30],['TV',39,8,22,10],['Shelves',75,8,17,18],['Bed 1',72,36,20,14],['Bed 2',72,54,20,14],['Plant',83,78,9,10],['Cabinet',8,45,10,23],['Bin',8,78,8,8]];
- const boxes=furniture.map(([label,x,y,w,h])=>'<g><title>'+escape(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#758591" stroke="#34414a"/>'+ (landmarks?'<text x="'+(x+w/2)+'" y="'+(y+h/2+1)+'" text-anchor="middle" fill="white" font-size="3.3">'+escape(label)+'</text>':'')+'</g>').join('');
- const npc=landmarks?room.npcs.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#c8944c" stroke="white"/><text x="'+p.x+'" y="'+(p.y+1.5)+'" text-anchor="middle" font-size="4" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Approximate original room diagram, not calibrated tile map" viewBox="0 0 100 100" style="width:100%;max-width:320px;display:block;margin:auto;background:#26343d"><rect x="4" y="4" width="92" height="88" fill="#b19b78" stroke="#55636a"/>'+boxes+'<rect x="39" y="89" width="22" height="9" fill="#d9cdb3"/>'+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):room.id==='interior-n'?anvilleNorthTileReviewPanel(route,state)+'<details data-anville-interior-measurements><summary>Calibration measurements and room alignment</summary>'+anvilleNorthLatticePanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthRepeatPanel()+'</details>':room.id==='interior-sw'?anvilleSouthwestPanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):'');
+ const drawing=anvilleRoomDrawing(active),survey=globalThis.V5AnvilleReferenceSurvey;
+ const grid=terrainOverlay?survey?.roomCandidate?.(drawing,anvilleNorthLattice(anvilleId,active),anvilleNorthTileReview(anvilleId,active)):null;
+ const roomOverlay=grid?survey.renderRoomOverlay(grid):'';
+ const art=anvilleInteriorArtwork(drawing);
+ const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3',wall:'#c4c4b8'};
+ const colors={kitchen:'#a8a7a2',tv:'#52616a',storage:'#9b7658',shelves:'#9b7658','rear-storage':'#9b7658','bed-n':'#84a8bd','bed-s':'#84a8bd','bed-upper':'#84a8bd','bed-lower':'#84a8bd','upper-bed':'#84a8bd','lower-bed':'#84a8bd',plant:'#4e8254',bin:'#78858c',cabinet:'#a78b66',bookcase:'#9b7658','left-bookcase':'#9b7658'};
+ // Short on-map labels fit the small mobile drawing. Full feature
+ // names remain in the SVG titles; the door has its own Exit label.
+ const roomLabels={rug:'Rug','kitchen-rug':'Rug',kitchen:'Counter',tv:'TV',storage:'Storage',shelves:'Storage','rear-storage':'Storage','bed-n':'Bed','bed-s':'Bed','bed-upper':'Bed','bed-lower':'Bed','upper-bed':'Bed','lower-bed':'Bed',cabinet:'Shelf',bookcase:'Shelf','left-bookcase':'Shelf'};
+ const shapes=drawing.features.map(f=>{
+  const pts=f.points.map(p=>p.join(',')).join(' '),x=f.points.reduce((n,p)=>n+p[0],0)/f.points.length,y=f.points.reduce((n,p)=>n+p[1],0)/f.points.length;
+  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(art.fill(f)||colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+art.furniture(f)+(landmarks&&terrainOverlay&&roomLabels[f.id]?'<text x="'+x+'" y="'+y+'" font-size="3" text-anchor="middle" fill="'+(f.id==='tv'?'#fff':'#28343b')+'">'+escape(roomLabels[f.id])+'</text>':'')+'</g>';
+ }).join('');
+ const door=drawing.features.find(f=>f.kind==='door'),exitLink=anvilleSectionLinks(anvilleId,route,active).find(l=>l.kind==='door'&&['town','south-edge'].includes(l.view));
+ const exitNext=exitLink&&anvilleDestinationPreviews(anvilleId,route,active).some(d=>d.id===destination&&d.nextView===exitLink.view);
+ const exit=door&&exitLink?'<g data-anville-map-passage="'+exitLink.id+'" data-builtin-room="'+escape(exitLink.view)+'" style="cursor:pointer"><title>Inspect exterior outside this doorway; exact trigger unverified</title><polygon points="'+door.points.map(p=>p.join(',')).join(' ')+'" fill="'+(exitNext?'#ffe292':'#eacb80')+'" fill-opacity="'+(exitNext?'.85':'.35')+'" stroke="#ffe292" stroke-width="'+(exitNext?'1.5':'.8')+'"/><text x="'+(door.points.reduce((a,p)=>a+p[0],0)/door.points.length)+'" y="'+(door.points.reduce((a,p)=>a+p[1],0)/door.points.length)+'" text-anchor="middle" fill="#26343d" font-size="3" font-weight="bold">Exit</text></g>':'';
+ const npc=landmarks?drawing.npcs.map((p,i)=>'<g><title>Approximate observed NPC position; may move</title><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#c8944c" stroke="white" stroke-width=".6"/><text x="'+p[0]+'" y="'+(p[1]+.8)+'" text-anchor="middle" font-size="2.2" fill="white">'+(i+1)+'</text></g>').join(''):'';
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Original room drawing based on recorded visible furniture and floor outlines" data-anville-room-drawing="'+room.id+'" viewBox="0 0 100 100" style="width:100%;max-width:380px;display:block;margin:auto;background:#26343d;border-radius:8px">'+art.defs+shapes+roomOverlay+exit+npc+'</svg>'+(grid?'<p data-anville-room-terrain-key>'+escape(grid.coordinateSpace)+' · green = possible floor · salmon = obstacle outline · muted = unknown · amber = conflict. Not verified collision or navigation.</p>':'')+'<p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles. Room outlines use the existing room-specific survey. Open floor, doorway mats and furniture are marked separately; exact collision remains unknown.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):room.id==='interior-n'?anvilleNorthTileReviewPanel(route,state)+'<details data-anville-interior-measurements><summary>Calibration measurements and room alignment</summary>'+anvilleNorthLatticePanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthRepeatPanel()+'</details>':room.id==='interior-sw'?anvilleSouthwestPanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
@@ -756,7 +881,7 @@ function anvilleNetworkPath(areaId,sections,transitions,start,end){
 function anvilleViews(areaId,route){return areaId===anvilleId&&route?.id===anvilleId?anvilleZones:[]}
 function anvilleLayout(areaId,route){
  if(!anvilleViews(areaId,route).length)return null;
- return {width:339,height:344,interiors:anvilleInteriors.map(x=>({...x,npcs:x.npcs.map(p=>({...p}))})),videoEvidence:anvilleVideoEvidence(areaId,route),observedTransitions:anvilleObservedTransitions(areaId,route),coordinateSpace:'source-image pixels (approximate)',routable:false,features:anvilleFeatures.map(f=>({...f,positionVerified:false})),surfaces:anvilleSurfaces.map(s=>({...s,points:s.points.map(p=>p.slice()),positionVerified:false})),tracks:anvilleTracks.map(t=>t.map(p=>p.slice())),capture:anvilleCapture.map(x=>({...x})),currentReferences:anvilleReferences(areaId,route),tasks:anvilleMapTasks(areaId,route),review:anvilleReview.slice()};
+ return {width:339,height:344,interiors:anvilleInteriors.map(x=>({...x,npcs:x.npcs.map(p=>({...p}))})),videoEvidence:anvilleVideoEvidence(areaId,route),observedTransitions:anvilleObservedTransitions(areaId,route),coordinateSpace:'source-image pixels (approximate)',routable:false,features:anvilleFeatures.map(f=>({...f,positionVerified:false})),surfaces:anvilleSurfaces.map(s=>({...s,...anvilleSurfaceAppearance(s),points:s.points.map(p=>p.slice()),positionVerified:false})),tracks:anvilleTracks.map(t=>t.map(p=>p.slice())),sectionLandmarks:anvilleSectionLandmarks.map(p=>({...p,positionVerified:false,tile:null})),details:anvilleMapDetails.map(d=>({...d,points:d.points.map(p=>p.slice()),appearance:d.kind==='door'?'entrance':d.kind==='bridge'?'open-surface':'obstacle-outline',level:d.kind==='bridge'||d.id.startsWith('bridge-rail')?'bridge-upper':'town-ground',collision:'unknown',positionVerified:false})),capture:anvilleCapture.map(x=>({...x})),currentReferences:anvilleReferences(areaId,route),tasks:anvilleMapTasks(areaId,route),review:anvilleReview.slice()};
 }
 // Owner gameplay video, lower platform. Four manually read intersections
 // on a visible 2×2 paving-slab patch, plus five held-out seam intersections
@@ -914,15 +1039,41 @@ function anvilleSouthernCorridor(areaId,route){
 // Local southern component, deliberately isolated from the north/town
 // grid. The two mat transitions use their independently matched local
 // doorway evidence. A conditional corridor count is not a collision mask.
+// Movie 7, reopened at 4 fps: the final approach ends on the
+// already documented 43s SW loop origin. Near-foot optical flow and
+// static Laplacian patch comparisons agree on relative displacement,
+// but some moving fits have weak consensus. Not a global town join.
+function anvilleSouthwestApproach(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const samples=[
+  {col:3,row:-1,time:40.5,stopped:true},
+  {col:3,row:0,time:41,stopped:false},
+  {col:2,row:0,time:41.375,stopped:false},
+  {col:1,row:0,time:41.75,stopped:true},
+  {col:0,row:0,time:42.75,stopped:true}
+ ];
+ const patchChecks=[
+  {window:[39.5,40.5],delta:[0,0],matches:11},
+  {window:[40.5,41],delta:[2,-26],matches:2},
+  {window:[41,41.75],delta:[66,0],matches:1},
+  {window:[42,42.75],delta:[32.5,0],matches:4},
+  {window:[42.75,43],delta:[0,0],matches:7},
+  {window:[43,43.25],delta:[0,0],matches:7},
+  {window:[40.5,43],delta:[104.5,-26],matches:2}
+ ];
+ const edges=samples.slice(1).map((p,i)=>({from:{col:samples[i].col,row:samples[i].row},to:{col:p.col,row:p.row},observations:[{source:'My Movie 7.mov final SW approach',start:samples[i].time,end:p.time,confidence:'conditional relative movement; intermediate west count estimated'}],routable:false}));
+ return {source:'My Movie 7.mov',sampleRate:4,reviewWindow:[15,44],supportedWindow:[39.5,43.25],samples,patchChecks,edges,estimatedSteps:4,anchorTime:43,earlierJoinResolved:false,globalExteriorMatched:false,tileVerified:false,routable:false};
+}
 function anvilleSouthernLocalNetwork(areaId,route){
- const q=anvilleSouthernCorridor(areaId,route),loop=anvilleSouthwestOutsideLoop(areaId,route),doors=anvilleSouthernDoorMatches(areaId,route);
+ const q=anvilleSouthernCorridor(areaId,route),loop=anvilleSouthwestOutsideLoop(areaId,route),doors=anvilleSouthernDoorMatches(areaId,route),approach=anvilleSouthwestApproach(areaId,route);
  if(!q||!loop)return null;
  const ref=q.reference,vertices=new Map(),edges=[],key=p=>p.col+','+p.row;
  const add=(p,observations)=>{const k=key(p),v=vertices.get(k)||{reference:ref,col:p.col,row:p.row,observations:[],tileVerified:false};v.observations.push(...observations);vertices.set(k,v)};
  for(const p of loop.positions)add(p,p.times.map(time=>({source:loop.source,time,confidence:'conditional loop'})));
  for(const p of q.samples)add(p,[{source:q.source,time:p.time,confidence:p.stopped?'doorway reference':'continuous counted candidate; not stopped'}]);
+ for(const p of approach.samples)add(p,[{source:approach.source,time:p.time,confidence:'conditional SW approach; estimated relative counts'}]);
  const exteriorEdge=e=>({...e,from:{reference:ref,...e.from},to:{reference:ref,...e.to},observations:e.observations||[{source:loop.source,start:e.start,end:e.end,confidence:e.confidence}],routable:false});
- edges.push(...loop.edges.map(exteriorEdge),...q.edges.map(exteriorEdge));
+ edges.push(...loop.edges.map(exteriorEdge),...q.edges.map(exteriorEdge),...approach.edges.map(exteriorEdge));
  const maps=[{id:ref,section:'south-edge',label:'Southern houses exterior',vertices:[...vertices.values()],edges}];
  for(const room of ['interior-sw','interior-se']){
   const m=anvilleSouthernInteriorJoin(areaId,route,room),d=doors.find(x=>x.room===room);if(!m?.localJoinCandidate||!d?.localMatched)continue;
@@ -960,12 +1111,16 @@ function anvilleSouthernDoorMatchPanel(route,selected){
 function anvillePassageReadiness(areaId,route){
  const g=anvilleSectionGraph(areaId,route),rail=anvilleRailwayPassages(areaId,route);
  if(!g||!rail)return [];
- const northIn=anvilleNorthDoorEntry(areaId,route),northOut=anvilleNorthDoorConnection(areaId,route),south=anvilleSouthernDoorMatches(areaId,route);
+ const northIn=anvilleNorthDoorEntry(areaId,route),northOut=anvilleNorthDoorConnection(areaId,route),south=anvilleSouthernDoorMatches(areaId,route),network=anvilleSouthernLocalNetwork(areaId,route),approaches=anvilleStairApproachMatches(areaId,route);
  return g.edges.map(e=>{
   const matched=e.id==='n-in'?northIn:e.id==='n-out'?northOut:null,stair=rail.passages.find(p=>p.id===e.id);
   const local=south.find(d=>d.localMatched&&e.id.startsWith(d.id+'-'));
   const level=matched?'matched candidate endpoints':local?'matched local doorway references':stair?'recorded elevation passage':'recorded section passage';
-  return {id:e.id,from:e.from,to:e.to,kind:e.kind,level,departure:matched?{...matched.from}:null,arrival:matched?{...matched.to}:null,localEndpoints:local?{outside:{...local.outside},mat:{...local.mat},globalExteriorMatched:false}:null,repeatWindowCount:stair?.repeatWindows.length||0,missing:matched?['exact trigger tile','collision verification']:local?['town grid alignment','interior walking grid','exact trigger tile','collision verification']:stair?['exact upper and lower landing tiles','counted stair movements','collision verification']:['matched departure and arrival tiles','current access verification'],previewOnly:true,routable:false};
+  const roomMap=local&&network?.maps.find(m=>m.id===local.matReference);
+  const crossing=local&&network?.crossings.find(c=>c.id===local.id+'-house-'+(e.id.endsWith('-in')?'entry':'exit'));
+  const localPreview=roomMap&&crossing?{positions:roomMap.vertices.length,directedMovements:roomMap.edges.length,from:{...crossing.from},to:{...crossing.to},conditional:true}:null;
+  const approachEvidence=stair&&approaches?{source:approaches.source,lowerMatches:approaches.lower.samples.filter(s=>s.accepted).length,upperMatches:approaches.upper.samples.filter(s=>s.accepted).length,descentWindow:[...approaches.descentWindow],firstLandingMatched:approaches.firstLandingMatched,descentMotionIntervals:stair.id==='stairs-down'?approaches.descentTrace.intervals.length:null}:null;
+  return {id:e.id,from:e.from,to:e.to,kind:e.kind,level,departure:matched?{...matched.from}:null,arrival:matched?{...matched.to}:null,localEndpoints:local?{outside:{...local.outside},mat:{...local.mat},globalExteriorMatched:false}:null,localPreview,approachEvidence,repeatWindowCount:stair?.repeatWindows.length||0,missing:matched?['exact trigger tile','collision verification']:local?['town grid alignment',localPreview?'remaining interior coverage and collision review':'interior walking grid','exact trigger tile','collision verification']:stair?['exact upper and lower landing tiles','counted stair movements','collision verification']:['matched departure and arrival tiles','current access verification'],previewOnly:true,routable:false};
  });
 }
 // Reopened Movie 8: sequential half-second views. Same-stop matches
@@ -975,11 +1130,26 @@ function anvilleStairApproachMatches(areaId,route){
  const read=(reference,rows)=>rows.map(([time,x,y,held,total])=>({reference,time,delta:[x,y],held,total,accepted:held/total>=.85&&Math.hypot(x,y)<.15}));
  const lower=read(60,[[59,.098,-30.914,27,91],[59.5,.017,.003,269,278],[60.5,.005,-.001,337,342],[65,-.001,-.013,263,278],[66,.007,-.01,275,283],[114.5,30.379,.073,44,102],[115,.018,-.009,255,273],[120,-.08,10.558,105,135]]);
  const upper=read(46,[[46.5,-.011,-.005,297,328],[47,-.001,-.004,305,327],[48,.06,15.272,66,158],[49,-.038,31.67,42,127],[99,65.234,.161,45,158],[99.5,67.099,-.146,34,154],[112.5,32.381,-.056,66,173]]);
- return {source:'My Movie 8.mov',resolution:[960,442],lower:{reference:'local platform reference',point:{col:0,row:0},samples:lower},upper:{reference:'local bridge reference',point:{col:0,row:1},samples:upper},descentWindow:[47,59.5],upperApproachMatched:true,lowerApproachMatched:true,firstLandingMatched:false,stairTileCount:null,tileVerified:false,routable:false};
+ // Reopened 45–62s, nominal 4 fps. Visually inspected the player and
+ // staircase; adjacent static 31px patches (12 centers, outside player)
+ // matched within ±40px vertically and ±2px horizontally, NCC > .8.
+ // Median integer camera shifts separate five motion bursts. Perspective
+ // and periodic stair texture make these screen shifts, not game tiles.
+ const stops=[
+  {window:[46,47.75],plane:'bridge-upper',cumulativeCameraY:0},
+  {window:[48.5,50.75],plane:'station-stairs',cumulativeCameraY:-28.5},
+  {window:[51.25,53.5],plane:'station-stairs',cumulativeCameraY:-64},
+  {window:[54.25,56.25],plane:'station-stairs',cumulativeCameraY:-98.5},
+  {window:[57,59.25],plane:'station-stairs',cumulativeCameraY:-146.5},
+  {window:[59.75,61],plane:'station-lower',cumulativeCameraY:-178.5}
+ ].map((p,i)=>({...p,id:'descent-stop-'+i,exactTile:null,tileVerified:false}));
+ const descentTrace={sampleRate:4,window:[45,62],stops,intervals:stops.slice(1).map((p,i)=>({from:stops[i].id,to:p.id,window:[stops[i].window[1],p.window[0]],direction:'southward descent',approximateCameraY:p.cumulativeCameraY-stops[i].cumulativeCameraY,gameSteps:null,routable:false})),upperReferenceTime:46,lowerReferenceTime:60,continuousObserved:true,gameStepCount:null,triggerTiles:null,reverseInferred:false,routable:false};
+ return {descentTrace,source:'My Movie 8.mov',resolution:[960,442],lower:{reference:'local platform reference',point:{col:0,row:0},samples:lower},upper:{reference:'local bridge reference',point:{col:0,row:1},samples:upper},descentWindow:[47,59.5],upperApproachMatched:true,lowerApproachMatched:true,firstLandingMatched:false,stairTileCount:null,tileVerified:false,routable:false};
 }
 function anvilleStairApproachPanel(route){
  const q=anvilleStairApproachMatches(anvilleId,route);if(!q)return '';
- return '<section data-anville-stair-approaches><h4>Repeated stair approach standing views</h4><p>Upper bridge: '+q.upper.samples.filter(s=>s.accepted).length+' accepted stationary comparisons to 46s. Lower platform: '+q.lower.samples.filter(s=>s.accepted).length+' accepted stationary comparisons to 60s, including 115s after a later traversal.</p><p>47–59.5s descent connects the vicinity of these references. The first actual landing tile, exact upper trigger and count of stair movements are still unknown; no route edge added.</p></section>';
+ const trace=q.descentTrace,diagram=trace.stops.map((p,i)=>'<g><circle cx="44" cy="'+(18+i*24)+'" r="5" fill="#79c89b"/><text x="58" y="'+(22+i*24)+'" fill="currentColor" font-size="10">'+escape(p.window.join('–')+'s · '+p.plane)+'</text></g>').join('');
+ return '<section data-anville-stair-approaches><h4>Repeated stair approach standing views</h4><p>Upper bridge: '+q.upper.samples.filter(s=>s.accepted).length+' accepted stationary comparisons to 46s. Lower platform: '+q.lower.samples.filter(s=>s.accepted).length+' accepted stationary comparisons to 60s, including 115s after a later traversal.</p><p>47–59.5s descent connects the vicinity of these references. The first actual landing tile, exact upper trigger and count of stair movements are still unknown; no tile route edge added.</p><details data-anville-descent-trace><summary>Continuous recorded descent · '+trace.stops.length+' paused views, '+trace.intervals.length+' motion intervals</summary><svg role="img" aria-label="Recorded stair descent sequence, not a tile scale" viewBox="0 0 245 160" style="display:block;width:100%;max-width:340px;margin:auto"><path d="M44 18V138" stroke="#79c89b" stroke-width="2"/>'+diagram+'</svg><p>Upper approach at 46s to lower approach at 60s, through four intermediate paused views. Five observed southward motion intervals. This is an ordered passage trace, not a game-tile count; exact first landing and triggers remain unknown. No reverse traversal inferred from this clip segment.</p></details></section>';
 }
 function anvilleRailwayPassagePanel(route,selected){
  const q=anvilleRailwayPassages(anvilleId,route);if(!q||!['station','rail-yard'].includes(selected))return '';
@@ -990,7 +1160,7 @@ function anvillePassageReadinessPanel(route,selected){
  const g=anvilleSectionGraph(anvilleId,route),q=anvillePassageReadiness(anvilleId,route);if(!g||!q.length)return '';
  const node=g.nodes.find(n=>n.view===selected),rows=q.filter(p=>p.from===node?.id);
  if(!rows.length)return '';
- return '<details data-anville-passage-readiness><summary>Transition verification · '+rows.filter(p=>p.departure&&p.arrival).length+' of '+rows.length+' matched endpoint pairs</summary>'+rows.map(p=>'<div class="vrow" data-anville-passage-status="'+escape(p.id)+'"><div><b>'+escape(g.nodes.find(n=>n.id===p.to).label)+'</b><p>'+escape(p.level)+'</p><small>Still needed: '+escape(p.missing.join('; '))+'</small></div></div>').join('')+'<small>Matched candidate endpoints are not certified production routes.</small></details>';
+ return '<details data-anville-passage-readiness><summary>Transition verification · '+rows.filter(p=>p.departure&&p.arrival).length+' town-aligned candidate pairs · '+rows.filter(p=>p.localPreview).length+' local preview pairs · '+rows.filter(p=>p.approachEvidence).length+' stair approaches</summary>'+rows.map(p=>'<div class="vrow" data-anville-passage-status="'+escape(p.id)+'"><div><b>'+escape(g.nodes.find(n=>n.id===p.to).label)+'</b><p>'+escape(p.level)+'</p>'+(p.localPreview?'<p>Existing local preview: '+p.localPreview.positions+' interior positions, '+p.localPreview.directedMovements+' directed movements. Not town-aligned.</p>':'')+(p.approachEvidence?'<p>Existing repeated approach matches: '+p.approachEvidence.lowerMatches+' lower, '+p.approachEvidence.upperMatches+' upper. Exact landing not matched.'+(p.approachEvidence.descentMotionIntervals?' Continuous descent: '+p.approachEvidence.descentMotionIntervals+' observed motion intervals; game-step count unknown.':'')+'</p>':'')+'<small>Still needed: '+escape(p.missing.join('; '))+'</small></div></div>').join('')+'<small>Matched candidate endpoints are not certified production routes.</small></details>';
 }
 function anvilleStairPanel(route){
  const q=anvilleStairReview(anvilleId,route);if(!q)return '';
@@ -1012,14 +1182,31 @@ const anvilleSectionNodes=[
  {id:'station',label:'Lower station',observed:'Anville lower station',view:'station',x:120,y:88},
  {id:'bridge',label:'Turntable bridge',observed:'Turntable bridge',view:'rail-yard',x:120,y:154},
  {id:'town',label:'Town paths',observed:'Town paths',view:'town',x:120,y:220},
- {id:'sw',label:'SW house',observed:'Southwestern house',view:'interior-sw',x:40,y:294},
- {id:'se',label:'SE house',observed:'Southeastern house',view:'interior-se',x:120,y:294},
+ {id:'south',label:'South paths',observed:'Southern exterior',view:'south-edge',x:80,y:294},
+ {id:'sw',label:'SW house',observed:'Southwestern house',view:'interior-sw',x:40,y:368},
+ {id:'se',label:'SE house',observed:'Southeastern house',view:'interior-se',x:120,y:368},
  {id:'north',label:'North house',observed:'Northern house',view:'interior-n',x:200,y:294}
 ];
 function anvilleSectionGraph(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return null;
  const nodes=anvilleSectionNodes.map(n=>({...n})),byName=new Map(nodes.map(n=>[n.observed,n.id]));
- const edges=anvilleObservedTransitions(areaId,route).map(e=>({...e,from:byName.get(e.from),to:byName.get(e.to)}));
+ const edges=anvilleObservedTransitions(areaId,route).map(e=>{
+  let from=byName.get(e.from),to=byName.get(e.to);
+  // Southern house doors belong to the observed southern exterior,
+  // not the northern town path. Retain original evidence and IDs.
+  if(['sw','se'].includes(from)&&to==='town')to='south';
+  if(['sw','se'].includes(to)&&from==='town')from='south';
+  return {...e,from,to};
+ });
+ // Both directions were separately observed: Movie 7 north doorway
+ // to southwest frontage; Movie 8 southeast frontage to central paths.
+ // The repeat stationary match in Movie 7 (25.375 vs 37.5s: 303/320
+ // feature matches within 0.7 source px) removes a detour ambiguity,
+ // not the missing common tile origin. No tile edges are created.
+ edges.push(
+  {id:'town-south',kind:'walk',from:'town',to:'south',source:'My Movie 7.mov',start:15.5,end:42.875,fromTile:null,toTile:null,tileVerified:false,routable:false},
+  {id:'south-town',kind:'walk',from:'south',to:'town',source:'My Movie 8.mov',start:18,end:22,fromTile:null,toTile:null,tileVerified:false,routable:false}
+ );
  return {nodes,edges,tileVerified:false,routable:false,notice:'Historical section connections only. Access and exact movement tiles are not certified.'};
 }
 function anvilleSectionSequence(areaId,route,from,to){
@@ -1094,7 +1281,7 @@ function anvilleActiveDestinationPanel(rows,destination){
 function anvilleDestinationPanel(route,selected,destination){
  const rows=anvilleDestinationPreviews(anvilleId,route,selected);
  if(!rows.length)return '';
- return anvilleActiveDestinationPanel(rows,destination)+'<section data-anville-destinations><h4>Find a destination</h4><p>From the selected map section, not your detected position. Select a destination to inspect its recorded approach.</p>'+rows.map(d=>'<details data-anville-destination="'+escape(d.id)+'"><summary>'+escape(d.label)+(d.transitionCount===null?'':d.transitionCount===0?' · selected section':' · '+d.transitionCount+' section '+(d.transitionCount===1?'change':'changes'))+'</summary><p>'+escape(d.note)+'</p><p>'+escape(d.status)+'</p>'+(d.steps.length>1?'<ol>'+d.steps.map(s=>'<li>'+escape(s.label)+'</li>').join('')+'</ol>':'')+(d.nextView?'<button type="button" data-builtin-room="'+escape(d.nextView)+'">Inspect next section</button>':'')+(d.destinationView!==selected?'<button type="button" data-builtin-room="'+escape(d.destinationView)+'">Inspect destination map</button>':'')+'<button type="button" data-anville-destination-action="choose" data-anville-destination-id="'+escape(d.id)+'" aria-pressed="'+(destination===d.id)+'">'+(destination===d.id?'Destination selected':'Keep destination selected')+'</button></details>').join('')+'<small>Historical section sequence only. Exact tile route, current access and rewards are not verified.</small></section>';
+ return '<section data-anville-destinations><h4>Find a destination</h4><p>From the selected map section, not your detected position. Select a destination to inspect its recorded approach.</p>'+rows.map(d=>'<details data-anville-destination="'+escape(d.id)+'"><summary>'+escape(d.label)+(d.transitionCount===null?'':d.transitionCount===0?' · selected section':' · '+d.transitionCount+' section '+(d.transitionCount===1?'change':'changes'))+'</summary><p>'+escape(d.note)+'</p><p>'+escape(d.status)+'</p>'+(d.steps.length>1?'<ol>'+d.steps.map(s=>'<li>'+escape(s.label)+'</li>').join('')+'</ol>':'')+(d.nextView?'<button type="button" data-builtin-room="'+escape(d.nextView)+'">Inspect next section</button>':'')+(d.destinationView!==selected?'<button type="button" data-builtin-room="'+escape(d.destinationView)+'">Inspect destination map</button>':'')+'<button type="button" data-anville-destination-action="choose" data-anville-destination-id="'+escape(d.id)+'" aria-pressed="'+(destination===d.id)+'">'+(destination===d.id?'Destination selected':'Keep destination selected')+'</button></details>').join('')+'<small>Historical section sequence only. Exact tile route, current access and rewards are not verified.</small></section>';
 }
 function anvilleSectionLinksPanel(route,selected){
  const links=anvilleSectionLinks(anvilleId,route,selected);
@@ -1118,7 +1305,7 @@ function anvilleSectionGraphPanel(route,selected){
  const destinations=g.nodes.filter(n=>n.view).map(n=>'<button type="button" data-builtin-room="'+n.view+'" aria-pressed="'+(n.view===selected)+'">'+escape(n.label)+'</button>').join('');
  const selectedNode=g.nodes.find(n=>n.view===selected);
  const seq=selectedNode?anvilleSectionSequence(anvilleId,route,'gear',selectedNode.id):null;
- return '<section data-anville-section-graph><h3>Observed section connections</h3><p>Choose a section below to inspect the map. The connection diagram is not a tile route; both arrow directions are shown only when each was recorded.</p><svg role="img" aria-label="Anville recorded section connections, not to scale" viewBox="0 0 240 316" style="width:100%;max-width:360px;display:block;margin:auto;background:#26343d">'+links+boxes+'</svg><div class="flex" role="group" aria-label="Inspect recorded section">'+destinations+'</div>'+(seq&&seq.sections.length?'<p><b>Recorded approach sequence:</b> '+escape(seq.sections.map(n=>n.label).join(' → '))+'</p>':'')+'<small>Not live directions; current access, tile alignment and collision are unverified. Fly, raid den and traders have no verified connection in this diagram.</small></section>';
+ return '<section data-anville-section-graph><h3>Observed section connections</h3><p>Choose a section below to inspect the map. The connection diagram is not a tile route; both arrow directions are shown only when each was recorded.</p><svg role="img" aria-label="Anville recorded section connections, not to scale" viewBox="0 0 240 390" style="width:100%;max-width:360px;display:block;margin:auto;background:#26343d">'+links+boxes+'</svg><div class="flex" role="group" aria-label="Inspect recorded section">'+destinations+'</div>'+(seq&&seq.sections.length?'<p><b>Recorded approach sequence:</b> '+escape(seq.sections.map(n=>n.label).join(' → '))+'</p>':'')+'<small>Not live directions; current access, tile alignment and collision are unverified. Fly, raid den and traders have no verified connection in this diagram.</small></section>';
 }
 // Owner recording 2, exterior ground around northern house, 138–180s.
 // Native frames registered directly to 140s using ground-color masked
@@ -1737,9 +1924,8 @@ function anvilleExteriorCoverage(areaId,route){
 }
 // Select a source-specific endpoint; projected overlap alone is not a
 // connection. Explicit same-stop anchors cost zero walking movements.
-function anvilleExteriorPreview(areaId,route,state,includeInterior=false,includeSouth=false){
- const fail={start:null,end:null,steps:[],segments:[],crossings:[],movementCount:0,anchors:[],status:'Choose a start and destination',previewOnly:true,routable:false};
- if(areaId!==anvilleId||route?.id!==anvilleId)return fail;
+function anvillePreviewGraph(areaId,route,includeInterior=false,includeSouth=false){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
  const n=anvilleNorthernAnchorMatch(areaId,route),south=anvilleSouthernAnchorMatch(areaId,route);
  const offsets={'north-house-exterior-followup':{col:0,row:0},'exterior-140s':n.translation,'exterior-60s':south.translation};
  const local=includeSouth?anvilleSouthernLocalNetwork(areaId,route):null;
@@ -1757,6 +1943,45 @@ function anvilleExteriorPreview(areaId,route,state,includeInterior=false,include
  for(const door of [...(includeInterior?[anvilleNorthDoorConnection(areaId,route),anvilleNorthDoorEntry(areaId,route)]:[]),...(local?.crossings||[])]){
   if(!door?.observed)continue;const from=key(door.from),to=key(door.to);if(by.has(from)&&by.has(to))adj.get(from).push({to,cost:1,door,anchor:false});
  }
+ return {by,adj};
+}
+function anvilleMissingReverseWalks(by,adj){
+ const targets=[],seen=new Set();
+ for(const [recordedFrom,edges] of adj)for(const e of edges){
+  if(e.anchor||e.door||e.cost!==1)continue;
+  const a=by.get(e.to),b=by.get(recordedFrom);
+  if(a.reference!==b.reference||Math.abs(a.col-b.col)+Math.abs(a.row-b.row)!==1||adj.get(a.key).some(v=>v.to===b.key))continue;
+  const k=a.key+'>'+b.key;if(seen.has(k))continue;seen.add(k);
+  const direction=({'0,-1':'north','1,0':'east','0,1':'south','-1,0':'west'})[(b.col-a.col)+','+(b.row-a.row)];
+  targets.push({from:a.key,to:b.key,direction,reference:a.reference,kind:'unobserved reverse walk',movementVerified:false,routable:false});
+ }
+ return targets.sort((a,b)=>a.from.localeCompare(b.from)||a.to.localeCompare(b.to));
+}
+// Count ordered source-position pairs, not tiles or production routes.
+// A single edge A->B would connect predecessors of A to successors of B
+// that cannot already reach one another. Never insert that edge.
+function anvilleVerificationRanking(areaId,route){
+ const graph=anvillePreviewGraph(areaId,route,true,true);if(!graph)return null;
+ const {by,adj}=graph,reach=new Map();
+ for(const origin of by.keys()){
+  const seen=new Set([origin]),queue=[origin];
+  for(let i=0;i<queue.length;i++)for(const e of adj.get(queue[i]))if(!seen.has(e.to)){seen.add(e.to);queue.push(e.to)}
+  reach.set(origin,seen);
+ }
+ const supported=[...reach.values()].reduce((n,s)=>n+s.size,0),union=new Set();
+ const targets=anvilleMissingReverseWalks(by,adj).map(t=>{
+  let gain=0;
+  for(const [origin,seen] of reach)if(seen.has(t.from))for(const destination of reach.get(t.to))if(!seen.has(destination)){
+   gain++;union.add(origin+'>'+destination);
+  }
+  return {...t,potentialNewPairs:gain};
+ }).filter(t=>t.potentialNewPairs>0).sort((a,b)=>b.potentialNewPairs-a.potentialNewPairs||a.from.localeCompare(b.from)||a.to.localeCompare(b.to));
+ return {positions:by.size,totalPairs:by.size*by.size,supportedPairs:supported,unsupportedPairs:by.size*by.size-supported,affectedPairs:union.size,targets,routable:false};
+}
+function anvilleExteriorPreview(areaId,route,state,includeInterior=false,includeSouth=false){
+ const fail={start:null,end:null,steps:[],segments:[],crossings:[],movementCount:0,anchors:[],status:'Choose a start and destination',previewOnly:true,routable:false};
+ const graph=anvillePreviewGraph(areaId,route,includeInterior,includeSouth);if(!graph)return fail;
+ const {by,adj}=graph;
  const start=by.get(state?.start)||null,end=by.get(state?.end)||null,points=[...by.values()];
  const result={...fail,start,end,points};
  if(!start||!end)return result;
@@ -1768,7 +1993,28 @@ function anvilleExteriorPreview(areaId,route,state,includeInterior=false,include
   if(k===null)break;if(k===end.key)break;done.add(k);
   for(const e of adj.get(k)){const cost=best+(e.cost?100:1);if(cost<(dist.get(e.to)??Infinity)){dist.set(e.to,cost);prev.set(e.to,{from:k,...e})}}
  }
- if(!dist.has(end.key))return {...result,status:'No recorded directed path'};
+ if(!dist.has(end.key)){
+  // Reuse the actual recorded adjacency, not projected distance or
+  // appearance. Weak connectivity is diagnostic, never a route.
+  const reverse=new Map([...adj.keys()].map(k=>[k,[]]));
+  for(const [k,edges] of adj)for(const e of edges)reverse.get(e.to).push(k);
+  const reach=(origin,neighbors)=>{
+   const seen=new Set([origin]),queue=[origin];
+   for(let i=0;i<queue.length;i++)for(const k of neighbors(queue[i]))if(!seen.has(k)){seen.add(k);queue.push(k)}
+   return seen;
+  };
+  const forward=k=>adj.get(k).map(e=>e.to);
+  const weak=reach(start.key,k=>[...forward(k),...reverse.get(k)]);
+  const connected=weak.has(end.key);
+  const reverseSupported=connected&&reach(end.key,forward).has(start.key);
+  // A single unrecorded reverse of a cardinal walk might close this
+  // particular gap. Test reachability on each side without inserting
+  // any edge, reversing a doorway, or equating projected positions.
+  const toEnd=connected?reach(end.key,k=>reverse.get(k)):new Set();
+  const reviewTargets=connected?anvilleMissingReverseWalks(by,adj).filter(t=>dist.has(t.from)&&toEnd.has(t.to)):[];
+  const diagnosis={reviewTargets,kind:connected?'missing-directed-movement':'unjoined-components',reachablePositions:dist.size,sourceComponentPositions:weak.size,destinationComponentPositions:connected?weak.size:reach(end.key,k=>[...forward(k),...reverse.get(k)]).size,reverseSupported};
+  return {...result,status:'No recorded directed path',diagnosis};
+ }
  const edges=[];for(let k=end.key;k!==start.key;){const e=prev.get(k);if(!e)return {...result,status:'No recorded directed path'};edges.push(e);k=e.from}edges.reverse();
  const project=v=>({col:v.x,row:v.y}),anchors=[],evidence=[],crossings=[],segments=[{plane:start.plane,steps:[project(start)]}];
  for(const e of edges){if(e.anchor){anchors.push({from:e.from,to:e.to});continue}const p=by.get(e.to);if(e.door){crossings.push(e.door);segments.push({plane:p.plane,steps:[project(p)]});continue}segments[segments.length-1].steps.push(project(p));evidence.push(e.evidence)}
@@ -1858,9 +2104,12 @@ function anvillePreviewControls(preview,state,selected){
  const label=p=>p?p.reference+' ('+p.x+', '+p.y+')':'Not selected';
  const uncertainty=preview.evidence?.some(group=>group.some(e=>e.source==='Recording 2 western relative movement'))?'<p data-anville-relative-route-warning>Part of this path uses relative western movement counts. The original global grid fit disagrees; exact tile placement is provisional.</p>':'';
  const next=preview.crossings?.length?'<p>'+anvillePreviewDirections(preview).filter(d=>d.kind==='door').map(d=>escape(d.label)).join(' → ')+'</p>':'';
+ const diagnostic=preview.diagnosis;
+ const diagnosticHtml=diagnostic?'<p data-anville-route-gap="'+diagnostic.kind+'">'+(diagnostic.kind==='unjoined-components'?'These positions belong to separate recorded movement components. A matched connection is still needed; no route between them is assumed.':'These positions share a recorded component, but the necessary walking directions are not recorded.'+(diagnostic.reverseSupported?' The reverse direction has a recorded candidate path; use Swap to inspect it.':''))+' '+diagnostic.reachablePositions+' positions reachable from the selected start in this preview.</p>':'';
+ const targetHtml=diagnostic?.reviewTargets?.length?'<details data-anville-single-step-review><summary>'+diagnostic.reviewTargets.length+' possible single-step verification targets</summary><p>Each is an unrecorded reverse of a recorded walk; if verified individually it could connect the selected endpoints. Do not assume it is passable.</p><ul>'+diagnostic.reviewTargets.slice(0,8).map(t=>'<li>'+escape(t.from)+' → '+escape(t.to)+' · '+escape(t.direction)+'</li>').join('')+'</ul>'+(diagnostic.reviewTargets.length>8?'<small>First eight targets shown.</small>':'')+'</details>':'';
  const localWarning=preview.segments.some(s=>['south-houses-exterior','southwest-interior-mat','southeast-interior-mat'].includes(s.plane))?'<p data-anville-southern-route-warning>Southern component: provisional relative counts and local doorway references only; no joined town origin or collision verification.</p>':'';
  const groups=['town-ground','north-interior','south-houses-exterior','southwest-interior-mat','southeast-interior-mat'].filter(plane=>preview.points.some(p=>p.plane===plane)).map(plane=>'<details><summary>'+ ({'town-ground':'Exterior source positions','north-interior':'Northern house positions','south-houses-exterior':'Southern exterior positions','southwest-interior-mat':'Southwestern house positions','southeast-interior-mat':'Southeastern house positions'})[plane]+'</summary><div class="flex">'+preview.points.filter(p=>p.plane===plane).map(p=>button('pick',p.key,label(p))).join('')+'</div></details>').join('');
- return '<section data-anville-preview-controls><h4>Test a recorded path</h4><div class="flex">'+button('mode','start','Set start',mode==='start')+button('mode','end','Set destination',mode==='end')+button('swap','','Swap')+button('clear','','Clear')+'</div><p>Tap an observed cell to set '+(mode==='start'?'start':'destination')+'. At overlaps choose a specific source below.</p><p data-anville-preview-result role="status">'+escape(preview.status)+(preview.segments.length?' · '+preview.movementCount+' movements · '+preview.anchors.length+' matched reference switches'+(preview.crossings.length?' · '+preview.crossings.length+' doorway transition':''):'')+'</p><p>Start: '+escape(label(preview.start))+' · Destination: '+escape(label(preview.end))+'</p>'+next+uncertainty+localWarning+anvillePreviewDirectionsPanel(preview,state,selected)+'<button type="button" data-builtin-room="'+(selected==='interior-n'?'town':'interior-n')+'">'+(selected==='interior-n'?'Inspect exterior path':'Inspect northern house path')+'</button>'+groups+'<small>Manual preview only, not detected position or verified navigation.</small></section>';
+ return '<section data-anville-preview-controls><h4>Test a recorded path</h4><div class="flex">'+button('mode','start','Set start',mode==='start')+button('mode','end','Set destination',mode==='end')+button('swap','','Swap')+button('clear','','Clear')+'</div><p>Tap an observed cell to set '+(mode==='start'?'start':'destination')+'. At overlaps choose a specific source below.</p><p data-anville-preview-result role="status">'+escape(preview.status)+(preview.segments.length?' · '+preview.movementCount+' movements · '+preview.anchors.length+' matched reference switches'+(preview.crossings.length?' · '+preview.crossings.length+' doorway transition':''):'')+'</p><p>Start: '+escape(label(preview.start))+' · Destination: '+escape(label(preview.end))+'</p>'+next+uncertainty+localWarning+diagnosticHtml+targetHtml+anvillePreviewDirectionsPanel(preview,state,selected)+'<button type="button" data-builtin-room="'+(selected==='interior-n'?'town':'interior-n')+'">'+(selected==='interior-n'?'Inspect exterior path':'Inspect northern house path')+'</button>'+groups+'<small>Manual preview only, not detected position or verified navigation.</small></section>';
 }
 function anvilleExteriorCoveragePanel(route,state){
  const q=anvilleExteriorCoverage(anvilleId,route);if(!q)return '';
@@ -1875,7 +2124,9 @@ function anvilleExteriorCoveragePanel(route,state){
  const line=anvillePreviewHighlightSvg(preview,state,'town-ground',p=>xy(p.col,p.row),'data-anville-preview-line');
  const pins=[['S',preview.start],['D',preview.end]].filter(p=>p[1]?.plane==='town-ground').map(([label,p])=>{const [x,y]=xy(p.x,p.y);return '<g pointer-events="none"><circle cx="'+x+'" cy="'+y+'" r="8" fill="#203b4d" stroke="#fff"/><text x="'+x+'" y="'+(y+3)+'" fill="#fff" text-anchor="middle" font-size="9">'+label+'</text></g>'}).join('');
  const controls=anvillePreviewControls(preview,state,'town');
- return '<section data-anville-exterior-coverage><h4>Aligned exterior terrain and movement coverage</h4><p>'+q.observedStandingCount+' observed candidate positions · '+q.observedDirectedCount+' directed movement observations · '+q.confirmedBlockedCount+' confirmed blocked cells.</p><svg role="img" aria-label="Exterior terrain appearance with observed standing cells and directed movement" viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%;max-width:520px;margin:auto;background:#26343d"><defs><marker id="anville-coverage-arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="#d7f4e1"/></marker></defs>'+shapes+tiles+arrows+facades+line+pins+'</svg>'+controls+'<p>Gold dashed lines: approximate southern house fronts from 92s, not entrance tiles. Select either to inspect its room. <span class="flex">'+q.facades.map(f=>'<button type="button" data-builtin-room="'+escape(f.id)+'">Inspect '+escape(f.label)+'</button>').join('')+'</span></p><p>Green = observed candidate standing position; pale arrows = recorded direction; unfilled cells = standing unreviewed. Terrain outlines are approximate appearance, not a collision mask. Even observed positions have unverified exact tile geometry.</p><details><summary>Targeted movement review ('+q.reviewTargets.length+' directions)</summary><p>Check missing directions between known positions first, then neighboring path appearance. Do not treat unobserved movement as a wall.</p><ol>'+q.reviewTargets.slice(0,16).map(t=>'<li>('+t.from.col+', '+t.from.row+') '+t.direction+' → ('+t.to.col+', '+t.to.row+') · '+escape(t.status)+'</li>').join('')+'</ol><small>First 16 review targets; no additional movement asserted.</small></details></section>';
+ const ranking=anvilleVerificationRanking(anvilleId,route);
+ const rankingHtml=ranking?'<details data-anville-verification-ranking><summary>Highest-impact movement checks · '+ranking.targets.length+' possible targets</summary><p>'+ranking.affectedPairs+' currently unsupported ordered source-position pairs could each be connected by at least one of these checks, if the movement is verified. Counts overlap; do not add them.</p><ol>'+ranking.targets.slice(0,8).map(t=>'<li>'+escape(t.from)+' → '+escape(t.to)+' · '+escape(t.direction)+' · '+t.potentialNewPairs+' potential new pairs</li>').join('')+'</ol><small>First eight targets at most. Review only; no connection is assumed.</small></details>':'';
+ return '<section data-anville-exterior-coverage><h4>Aligned exterior terrain and movement coverage</h4><p>'+q.observedStandingCount+' observed candidate positions · '+q.observedDirectedCount+' directed movement observations · '+q.confirmedBlockedCount+' confirmed blocked cells.</p><svg role="img" aria-label="Exterior terrain appearance with observed standing cells and directed movement" viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%;max-width:520px;margin:auto;background:#26343d"><defs><marker id="anville-coverage-arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="#d7f4e1"/></marker></defs>'+shapes+tiles+arrows+facades+line+pins+'</svg>'+controls+rankingHtml+'<p>Gold dashed lines: approximate southern house fronts from 92s, not entrance tiles. Select either to inspect its room. <span class="flex">'+q.facades.map(f=>'<button type="button" data-builtin-room="'+escape(f.id)+'">Inspect '+escape(f.label)+'</button>').join('')+'</span></p><p>Green = observed candidate standing position; pale arrows = recorded direction; unfilled cells = standing unreviewed. Terrain outlines are approximate appearance, not a collision mask. Even observed positions have unverified exact tile geometry.</p><details><summary>Targeted movement review ('+q.reviewTargets.length+' directions)</summary><p>Check missing directions between known positions first, then neighboring path appearance. Do not treat unobserved movement as a wall.</p><ol>'+q.reviewTargets.slice(0,16).map(t=>'<li>('+t.from.col+', '+t.from.row+') '+t.direction+' → ('+t.to.col+', '+t.to.row+') · '+escape(t.status)+'</li>').join('')+'</ol><small>First 16 review targets; no additional movement asserted.</small></details></section>';
 }
 function anvilleExteriorReferenceJoinPanel(route){
  const q=anvilleExteriorReferenceJoin(anvilleId,route),n=anvilleDoorwayCalibration(anvilleId,route),u=anvilleExteriorNorthernJoin(anvilleId,route);if(!q||!n||!u)return '';
@@ -1968,27 +2219,76 @@ function anvilleViewportControls(value){
  const v=anvilleViewport(value),button=(action,label,disabled=false)=>'<button type="button" data-anville-viewport="'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
  return '<div data-anville-viewport-controls role="group" aria-label="Anville overview zoom and pan" class="flex">'+button('out','Zoom out',v.zoom===1)+button('in','Zoom in',v.zoom===3)+button('reset','Reset view',v.zoom===1)+button('left','Left',v.x<=339/(2*v.zoom))+button('right','Right',v.x>=339-339/(2*v.zoom))+button('up','Up',v.y<=344/(2*v.zoom))+button('down','Down',v.y>=344-344/(2*v.zoom))+'<small>'+Math.round(v.zoom*100)+'% · exterior overview only</small></div>';
 }
-function anvilleRender(areaId,{selected,landmarks=true,destination,viewport,exteriorPreview,terrainPilot},route){
+// Original decorative SVG fills. All artwork stays inside the existing
+// source outlines; no new obstacles, coordinates or collision inference.
+function anvilleExteriorArtwork(layout){
+ const defs='<defs data-anville-artwork-defs>'+
+ '<pattern id="av-grass" width="13" height="12" patternUnits="userSpaceOnUse"><rect width="13" height="12" fill="#9dbd79"/><path d="M2 8l1 -2 1 2 M9 3l1 -1 1 1" fill="none" stroke="#6e9858" stroke-width=".65" opacity=".55"/><circle cx="7" cy="10" r=".6" fill="#c2d699"/></pattern>'+
+ '<pattern id="av-paving" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#d4c3a1"/><path d="M0 0H14 M0 5H14 M7 0V5 M0 5V10" stroke="#b6a584" stroke-width=".55" fill="none"/></pattern>'+
+ '<pattern id="av-bank" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="#a88356"/><path d="M0 1H12 M0 5H12 M4 1V5 M9 5V9" stroke="#785a3e" stroke-width=".65" opacity=".6"/></pattern>'+
+ '<pattern id="av-forest" width="24" height="23" patternUnits="userSpaceOnUse"><rect width="24" height="23" fill="#3e6845"/><g stroke="#33543b" stroke-width=".7"><ellipse cx="7" cy="10" rx="9" ry="10" fill="#30543c" opacity=".55"/><path d="M-2 9Q-3 3 3 1Q8 -3 12 2Q18 3 17 9Q20 15 14 18Q8 23 2 18Q-4 17 -2 9Z" fill="#548a49"/><path d="M1 8Q0 2 7 2Q13 1 15 7Q14 13 9 15Q3 15 1 8Z" fill="#75a75b" stroke="none"/><path d="M13 18Q10 12 16 9Q22 7 26 12V23H16Z" fill="#528246"/></g></pattern>'+
+ '<pattern id="av-roof" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#a75d4e"/><path d="M0 0H12 M0 3H12 M6 0V3 M0 3V6" stroke="#834b43" stroke-width=".65"/><path d="M0 1H12" stroke="#c48268" stroke-width=".5"/></pattern>'+
+ '<pattern id="av-house-roof" width="9" height="5" patternUnits="userSpaceOnUse"><rect width="9" height="5" fill="#687e8c"/><path d="M0 0H9 M4.5 0V5" stroke="#455968" stroke-width=".6"/><path d="M0 1H9" stroke="#91a2a8" stroke-width=".5"/></pattern>'+
+ '<pattern id="av-bridge" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#b9c8ce"/><path d="M0 0H9 M0 4.5H9 M4.5 0V4.5" fill="none" stroke="#93a7af" stroke-width=".45"/><path d="M0 1H9" stroke="#e2e8e8" stroke-width=".55"/></pattern>'+
+ '</defs>';
+ const houses=layout.surfaces.filter(p=>p.id.endsWith('-house-footprint')).map(p=>{
+  const [a,b,c,d,e]=p.points,mid=(a[0]+c[0])/2,roofY=Math.max(a[1],c[1])+8,base=(d[1]+e[1])/2;
+  return '<g data-anville-art-house="'+p.id+'" pointer-events="none"><polygon points="'+[a,b,c,d,e].map(v=>v.join(',')).join(' ')+'" fill="#d9cfb4" stroke="#52616a" stroke-width=".8"/><polygon points="'+[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]],[c[0],roofY],[a[0],roofY]].map(v=>v.join(',')).join(' ')+'" fill="url(#av-house-roof)" stroke="#435968" stroke-width="1"/><path d="M'+a[0]+' '+roofY+'H'+c[0]+'" stroke="#455866" stroke-width="2"/><rect x="'+(a[0]+5)+'" y="'+(roofY+3)+'" width="5" height="6" rx=".5" fill="#7295a6" stroke="#6a675b" stroke-width=".65"/><path d="M'+(a[0]+7.5)+' '+(roofY+3)+'v6" stroke="#dfe4d8" stroke-width=".5"/><path d="M'+(e[0]+1)+' '+(base-2)+'L'+(d[0]-1)+' '+(base-2)+'" stroke="#aa9878" stroke-width="1"/></g>';
+ }).join('');
+ return {defs,houses,fill:s=>s.id==='rail-building'?'url(#av-roof)':({ground:'url(#av-grass)',paving:'url(#av-paving)',bank:'url(#av-bank)',vegetation:'url(#av-forest)'})[s.kind]};
+}
+function anvilleRender(areaId,{selected,landmarks=true,destination,viewport,exteriorPreview,terrainPilot,terrainOverlay=false},route){
  const v=anvilleViewport(viewport),vb=[v.x-339/(2*v.zoom),v.y-344/(2*v.zoom),339/v.zoom,344/v.zoom].join(' ');
  const views=anvilleViews(areaId,route),layout=anvilleLayout(areaId,route);if(!layout)return '';
+ const survey=globalThis.V5AnvilleReferenceSurvey,overlayAvailable=typeof survey?.renderMapOverlay==='function';
  const inside=anvilleInteriors.find(v=>v.id===selected);
  const active=inside?null:views.find(v=>v.id===selected)||views[0];
+ const railwayPlane=active?.id==='station'?'station-lower-appearance':active?.id==='rail-yard'?'bridge-upper-appearance':null;
+ const railwayGrid=terrainOverlay&&railwayPlane&&survey?.railwayCandidates?.(layout).find(q=>q.map.plane===railwayPlane);
+ const raised=terrainOverlay&&['north-grass','station'].includes(active?.id)?survey?.raisedCandidates?.(layout)||[]:[];
+ const raisedPlanes=raised.filter(q=>active?.id==='north-grass'?q.map.plane.startsWith('north-'):q.map.plane==='station-stairs-appearance');
+ const overlay=terrainOverlay&&overlayAvailable&&!inside?(railwayPlane?(railwayGrid?survey.renderMapOverlay(railwayGrid):''):active?.id==='north-grass'&&raisedPlanes.length?'':survey.renderMapOverlay())+raisedPlanes.map(q=>survey.renderMapOverlay(q)).join(''):'';
+ const selectedView=inside?.id||active?.id;
+ const currentDestination=anvilleDestinationPreviews(anvilleId,route,selectedView).find(d=>d.id===destination);
+ const connected=anvilleSectionLinks(anvilleId,route,selectedView);
+ // Existing observed edges only. These marker locations describe the
+ // visible doorway/stair or bridge end, not standing or trigger tiles.
+ const passagePoints={'stairs-up':[40,238],'stairs-down':[40,207],'bridge-town':[148,200],'town-bridge':[148,200],'town-south':[212,213],'south-town':[212,253],'sw-in':[180,239],'se-in':[247,239],'n-in':[215,181]};
+ const passageMarkers=connected.filter(l=>l.view&&passagePoints[l.id]).map(l=>{
+  const [x,y]=passagePoints[l.id],next=l.view===currentDestination?.nextView;
+  return '<g data-anville-map-passage="'+escape(l.id)+'" data-builtin-room="'+escape(l.view)+'" style="cursor:pointer"><title>'+escape('Inspect '+l.label+' via '+l.kind+'; exact tile unverified')+'</title><circle cx="'+x+'" cy="'+y+'" r="'+(next?9:6)+'" fill="'+(next?'#ffe292':'#d7e5eb')+'" stroke="#26343d" stroke-width="1.2"/><path d="M'+(x-2)+' '+(y-3)+'l3 3 -3 3" fill="none" stroke="#26343d" stroke-width="1.4"/></g>';
+ }).join('');
+ const trialApproach=terrainOverlay&&selectedView==='town'&&['rare-candy','weekend-trades'].includes(destination)?survey?.houseApproachCandidate?.(anvilleExteriorCoverage(anvilleId,route),destination):null;
+ const approachLine=trialApproach?survey.renderHouseApproach(trialApproach):'';
+ const overlayTitle=railwayPlane==='station-lower-appearance'?'Lower station platform and unregistered staircase':railwayPlane==='bridge-upper-appearance'?'Upper bridge':active?.id==='north-grass'?'Northern clearing and paved approach (separate planes)':'Town ground';
  const palette={rail:'#757b80',platform:'#858d97',stairs:'#9a9482',building:'#a29cbb',bank:'#93724e',vegetation:'#477d59'};
  const labels=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#fff" font-size="10">'+escape(t)+'</text>';
- const rects=views.map(v=>'<g data-anville-zone="'+v.id+'" data-builtin-room="'+v.id+'" style="cursor:pointer"><title>'+escape('Inspect '+v.name)+'</title><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" rx="5" fill="'+(active===v?'#ddb85c18':'transparent')+'" stroke="'+(active===v?'#ffe292':'#8aa5a5')+'" stroke-width="'+(active===v?2:1)+'" stroke-dasharray="5 4"/></g>').join('');
- const features=layout.features.map(f=>'<g data-anville-feature="'+f.id+'"><title>'+escape(f.label)+'</title>'+(f.kind==='rail'?'<ellipse cx="'+(f.x+f.w/2)+'" cy="'+(f.y+f.h/2)+'" rx="'+f.w/2+'" ry="'+f.h/2+'" fill="'+palette[f.kind]+'" stroke="#c4c8c9"/>':'<rect x="'+f.x+'" y="'+f.y+'" width="'+f.w+'" height="'+f.h+'" rx="3" fill="none" stroke="'+palette[f.kind]+'" stroke-dasharray="2 3" opacity=".65"/>')+'</g>').join('');
- const surfacePalette={structure:'#64717d',ground:'#63866b',paving:'#b5a586',stairs:'#c3b28b',rail:'#697579',bank:'#8d694f',vegetation:'#3e654e'};
- const surfaces=layout.surfaces.map(s=>'<polygon data-anville-surface="'+s.id+'" points="'+s.points.map(p=>p.join(',')).join(' ')+'" fill="'+surfacePalette[s.kind]+'" stroke="#293f42" stroke-width="1"/>').join('');
- const tracks=layout.tracks.map(t=>'<polyline data-anville-rail-trace points="'+t.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#9b8f7d" stroke-width="5" stroke-linecap="round"/>').join('');
+ const rects=views.map(v=>'<g data-anville-zone="'+v.id+'" data-builtin-room="'+v.id+'" style="cursor:pointer"><title>'+escape('Inspect '+v.name)+'</title><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" rx="5" fill="transparent" stroke="'+(terrainOverlay?(active===v?'#ffe292':'#8aa5a5'):'transparent')+'" stroke-width="'+(active===v?2:1)+'" stroke-dasharray="5 4"/></g>').join('');
+ const features=layout.features.map(f=>'<g data-anville-feature="'+f.id+'"'+(f.kind!=='rail'&&!terrainOverlay?' opacity="0"':'')+'><title>'+escape(f.label)+'</title>'+(f.kind==='rail'?'<ellipse cx="'+(f.x+f.w/2)+'" cy="'+(f.y+f.h/2)+'" rx="'+f.w/2+'" ry="'+f.h/2+'" fill="'+palette[f.kind]+'" stroke="#c4c8c9"/>':'<rect x="'+f.x+'" y="'+f.y+'" width="'+f.w+'" height="'+f.h+'" rx="3" fill="none" stroke="'+palette[f.kind]+'" stroke-dasharray="2 3" opacity=".65"/>')+'</g>').join('');
+ const artwork=anvilleExteriorArtwork(layout);
+ const surfacePalette={structure:'#64717d',ground:'#93b583',paving:'#d3bd95',stairs:'#a3bec8',rail:'#697579',bank:'#8d694f',vegetation:'#3e654e'};
+ const surfaces=layout.surfaces.map(s=>'<polygon data-anville-surface="'+s.id+'" data-map-appearance="'+s.appearance+'" data-map-level="'+s.level+'" points="'+s.points.map(p=>p.join(',')).join(' ')+'" fill="'+ (artwork.fill(s)||surfacePalette[s.kind])+'" stroke="#293f42" stroke-width="1"/>').join('');
+ const tracks=layout.tracks.map(t=>{const p=t.map(v=>v.join(',')).join(' ');return '<g data-anville-rail-trace><polyline points="'+p+'" fill="none" stroke="#806e5e" stroke-width="15"/><polyline points="'+p+'" fill="none" stroke="#c3b4a0" stroke-width="12" stroke-dasharray="2 4"/><polyline points="'+p+'" fill="none" stroke="#c2c5c4" stroke-width="9"/><polyline points="'+p+'" fill="none" stroke="#8a8074" stroke-width="6"/></g>'}).join('');
+ const mapDetails=layout.details.map(d=>{
+  const points=d.points.map(p=>p.join(',')).join(' '),prefix='<g data-anville-map-detail="'+d.id+'" data-map-appearance="'+d.appearance+'" data-map-level="'+d.level+'"><title>'+escape(d.id.replaceAll('-',' '))+' (appearance only)</title>';
+  if(d.kind==='shrubs')return prefix+d.points.map(([x,y])=>'<g><circle cx="'+x+'" cy="'+y+'" r="5" fill="#387049" stroke="#284f35"/><ellipse cx="'+(x-1)+'" cy="'+(y-1.3)+'" rx="3.2" ry="2.8" fill="#679c53"/><path d="M'+(x-2.8)+' '+y+'q1 -2 3 -1" fill="none" stroke="#94bb70" stroke-width=".7"/></g>').join('')+'</g>';
+  if(d.kind==='door')return prefix+'<rect x="'+(d.points[0][0]-4)+'" y="'+(d.points[0][1]-5)+'" width="8" height="9" rx="1" fill="#d7b47c" stroke="#42392d"/></g>';
+  if(d.kind==='bridge')return prefix+'<polygon points="'+points+'" fill="url(#av-bridge)" stroke="#587887"/><path data-anville-bridge-art d="M25 211H147 M25 190H147" fill="none" stroke="#718995" stroke-width="2"/><path d="M25 209.5H147" stroke="#e3e8e7" stroke-width=".8"/></g>';
+  if(d.kind==='bank-edge')return prefix+'<polyline points="'+points+'" stroke="#976b46" stroke-width="4" fill="none"/></g>';
+  return prefix+'<polyline points="'+points+'" stroke="#554d40" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 2"/><polyline points="'+points+'" stroke="#a79778" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>';
+ }).join('');
+ const stairTreads='<g data-anville-stair-art pointer-events="none">'+Array.from({length:9},(_,i)=>'<path d="M27 '+(219+i*4)+'H53" stroke="#756958" stroke-width=".8"/><path d="M27 '+(220+i*4)+'H53" stroke="#dbe5e3" stroke-width=".65"/>').join('')+'<path d="M27 219L25 255 M53 219V255" stroke="#627982" stroke-width="1.2"/></g>';
+ const yardDetail='<g pointer-events="none"><path d="M98 220V344" stroke="#8c8174" stroke-width="25"/><path d="M98 220V344" stroke="#b1a394" stroke-width="21" stroke-dasharray="2 4"/><path d="M90 220V344 M106 220V344" stroke="#cfcbc0" stroke-width="1.5"/><g data-anville-turntable-art><ellipse cx="97.5" cy="145.5" rx="54" ry="39" fill="none" stroke="#515d60" stroke-width="2"/><ellipse cx="97.5" cy="145.5" rx="50.5" ry="36" fill="none" stroke="#b0b4ad" stroke-width=".8" stroke-dasharray="2 3"/><rect x="74" y="110" width="48" height="60" rx="6" fill="#b55a48" stroke="#523d3a"/><path d="M78 116V164 M118 116V164" stroke="#d18d70" stroke-width="1.1"/><path d="M81 120H115 M81 130H115 M81 140H115 M81 150H115 M81 160H115" stroke="#784b44" stroke-width=".65"/></g><rect x="85" y="95" width="26" height="67" rx="3" fill="#b1b9b9" stroke="#697375"/><rect x="89" y="104" width="18" height="16" rx="1" fill="#87939a"/><rect x="88" y="152" width="20" height="7" fill="#52616a"/><g data-anville-engine-art><rect x="89" y="99" width="18" height="3" rx="1" fill="#4c6670"/><path d="M88 123H108 M88 128H108 M88 133H108" stroke="#697f85" stroke-width=".85"/><path d="M88 138H108V146H88Z" fill="#6a8186"/><path d="M91 140H105 M91 143H105" stroke="#b7c3bd" stroke-width=".65"/><path d="M86 100V154 M110 100V154" stroke="#e1e3db" stroke-width=".8"/></g><rect x="85" y="250" width="26" height="94" rx="2" fill="#a6aeb0" stroke="#697375"/><path d="M85 303H111" stroke="#52616a" stroke-width="2"/><rect x="90" y="257" width="16" height="17" rx="1" fill="#87939a"/><rect x="90" y="312" width="16" height="17" rx="1" fill="#87939a"/><g data-anville-car-art><path d="M87 252V300 M109 252V300 M87 306V342 M109 306V342" stroke="#d4d9d4" stroke-width=".8"/><path d="M90 278H106 M90 282H106 M90 286H106 M90 290H106 M90 333H106 M90 337H106" stroke="#788b91" stroke-width=".9"/><path d="M90 257H106 M90 312H106" stroke="#c5d0d0" stroke-width="1.1"/></g><g data-anville-platform-furniture fill="#b18b5c" stroke="#665641" stroke-width=".7"><rect x="30" y="294" width="6" height="9" rx="1"/><rect x="38" y="294" width="6" height="9" rx="1"/><rect x="30" y="307" width="6" height="9" rx="1"/><rect x="38" y="307" width="6" height="9" rx="1"/><path d="M31 296V301 M33 296V301 M39 296V301 M41 296V301 M31 309V314 M33 309V314 M39 309V314 M41 309V314" stroke="#e4c99c" stroke-width=".65"/></g><g data-anville-platform-sign><title>Station sign (visible object)</title><rect x="55" y="254" width="20" height="8" rx="1" fill="#a3bec8" stroke="#52616a"/><rect x="57" y="255.5" width="16" height="4.5" rx=".5" fill="#e4e5d8"/><path d="M59 257H71 M59 259H68" stroke="#65777b" stroke-width=".55"/><path d="M57 262v3 M73 262v3" stroke="#52616a" stroke-width="1.5"/></g><g data-anville-platform-bin><title>Wastebasket (visible object)</title><circle cx="58" cy="269" r="3.4" fill="#63727a" stroke="#3b464c"/><circle cx="58" cy="268" r="1.7" fill="#36434a"/></g></g>';
  const zoneButton=x=>x.zone?'<button type="button" data-builtin-room="'+escape(x.zone)+'" aria-pressed="'+(active?.id===x.zone)+'">Inspect area section</button>':'<small>Section not located</small>';
  const taskPanel='<details data-anville-walkthrough><summary>Historical item walkthrough ('+layout.tasks.walkthrough.length+' stops)</summary><p>Ordered source reference only; not a live route, exact path or recorded completion. Current access may differ.</p><ol>'+layout.tasks.walkthrough.map(x=>'<li><b>'+escape(x.label)+'</b><p>'+escape(x.hint)+'</p><small>'+escape(x.evidence)+' · <a href="'+escape(x.source)+'" target="_blank" rel="noopener noreferrer">Source</a></small><div>'+zoneButton(x)+'</div></li>').join('')+'</ol></details><details data-anville-verification><summary>Map verification targets · 0 of '+layout.tasks.verification.length+' verified</summary><p>'+layout.tasks.verification.filter(x=>x.observations.length).length+' targets have recorded gameplay evidence. Exact tiles remain unverified. Inspecting a section does not mark anything verified.</p>'+layout.tasks.verification.map(x=>'<div class="vrow" data-anville-target="'+escape(x.id)+'"><div><b>'+escape(x.label)+'</b><small style="display:block">'+escape(x.status)+' · '+escape(x.needed)+'</small>'+x.observations.map(e=>'<p>'+e.start+'–'+e.end+'s · '+escape(e.note)+'</p>').join('')+'</div>'+zoneButton(x)+'</div>').join('')+'</details>';
  const status=anvilleSectionStatus(areaId,route),selectedStatus=status.find(v=>v.id===(inside?.id||active?.id));
  const houseTargets=[['interior-n',198,145,34,44],['interior-sw',159,206,38,42],['interior-se',228,205,37,43]].map(([id,x,y,w,h])=>'<g data-builtin-room="'+id+'" data-anville-house-target="'+id+'" style="cursor:pointer"><title>'+escape('Inspect '+status.find(v=>v.id===id).name)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+(inside?.id===id?'#ffe29238':'transparent')+'" stroke="'+(inside?.id===id?'#ffe292':'#d4c3a8')+'" stroke-width="1.5"/></g>').join('');
  const evidenceDetails=(label,content)=>'<details data-anville-map-evidence><summary>'+escape(label)+'</summary>'+content+'</details>';
- const sectionEvidence=inside?anvilleInteriorPanel(inside.id,landmarks,route,exteriorPreview):'';
+ const sectionEvidence=inside?anvilleInteriorPanel(inside.id,landmarks,route,exteriorPreview,terrainOverlay,destination):'';
  const currentStatus='<section data-anville-section-status><h3>'+escape(selectedStatus.name)+'</h3><p><b>'+escape(selectedStatus.stage)+'</b> · '+escape(selectedStatus.description)+'</p><small>Exact tiles and collision unverified · tile routing unavailable.</small></section>';
- const marks='<g pointer-events="none" data-anville-landmarks>'+labels(96,140,'Turntable')+labels(49,296,'Station')+labels(215,167,'1')+labels(178,228,'2')+labels(246,227,'3')+labels(234,297,'Raised bank')+'</g>';
- return '<p><b>Anville Town</b> · Select a section or house on the overview, or use the accessible section buttons. This is not a verified tile map; tile routing unavailable.</p><div class="flex" role="group" aria-label="Inspect Anville Town zone">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+ '</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><div class="flex" role="group" aria-label="Inspect house interiors">'+anvilleInteriors.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(inside===v)+'">'+escape(v.name)+'</button>').join('')+'</div>'+anvilleViewportControls(viewport)+'<svg role="img" aria-label="Anville Town original exterior feature map, not a tile grid" data-builtin-view="anville-exterior" viewBox="'+vb+'" style="display:block;width:100%;max-width:480px;margin:12px auto;background:#26343d;border-radius:12px">' +surfaces+tracks+features+rects+houseTargets+(landmarks?marks:'')+'</svg>'+(landmarks?'<p>1 · Northern house · 2 · Southwestern house · 3 · Southeastern house (Depot Agent reference)</p>':'')+currentStatus+anvilleSectionLinksPanel(route,inside?.id||active?.id)+anvillePassageReadinessPanel(route,inside?.id||active?.id)+anvilleDestinationPanel(route,inside?.id||active?.id,destination)+evidenceDetails('Doorway, movement and interaction evidence',anvilleNorthDoorConnectionPanel(route,inside?.id||active?.id)+anvilleSouthernDoorMatchPanel(route,inside?.id||active?.id)+anvilleSouthernInteriorJoinPanel(route,inside?.id)+anvilleSouthernInteriorMovementPanel(route,inside?.id)+anvilleSouthwestOutsideLoopPanel(route,inside?.id||active?.id)+anvilleHouseDoorPanel(route,inside?.id||active?.id)+anvilleMovie8Panel(route,inside?.id||active?.id)+anvilleLocalMovementPanel(route,inside?.id||active?.id))+(inside?sectionEvidence:'')+anvilleSouthernLocalPanel(route,inside?.id||active?.id,exteriorPreview)+(active?.id==='station'?anvilleStationSlabPanel(route,landmarks):'')+(active?.id==='rail-yard'?anvilleBridgePanel(route,landmarks):'')+(['station','rail-yard'].includes(active?.id)?anvilleRailwayPassagePanel(route,active?.id)+anvilleStairApproachPanel(route)+evidenceDetails('Stair connection evidence',anvilleStairPanel(route)):'')+(['town','north-grass'].includes(active?.id)?(globalThis.V5TerrainCompiler?globalThis.V5TerrainCompiler.renderPilot(globalThis.V5TerrainCompiler.anvillePilot(anvilleExteriorCoverage(areaId,route),terrainPilot?.stamps),terrainPilot):'')+anvilleExteriorCoveragePanel(route,exteriorPreview)+anvilleExteriorReferenceJoinPanel(route)+evidenceDetails('Local exterior measurements',anvilleDoorwayCalibrationPanel(route)+anvilleExteriorCompositePanel(route)+anvilleExteriorLatticePanel(route,landmarks)+anvilleSouthernPanel(route)):'') +evidenceDetails('Recorded section connections',anvilleSectionGraphPanel(route,inside?.id||active?.id))+'<details><summary>Overview geometry notes</summary><p>Blank space and overlap are unresolved; rail lines are visual references, not routes.</p></details><h3>Source-listed points of interest</h3><p>Nimbasa Gear Station train · Depot Agent gift and streak rewards · weekend item exchanges (conditions unverified) · hidden Ultra Ball in northern grass. No exact item pin.</p>'+taskPanel+'<details data-anville-transitions><summary>Observed section transitions ('+layout.observedTransitions.length+')</summary><p>Recorded directional connections; exact departure and arrival tiles remain unknown. Not a routing graph.</p><ol>'+layout.observedTransitions.map(t=>'<li>'+escape(t.from+' → '+t.to)+' · '+escape(t.kind)+' · '+t.start+'–'+t.end+'s</li>').join('')+'</ol></details><h3>Current PokeMMO destinations — unplaced</h3><p>The older source panel does not establish these destinations or their access tiles. No map pins or routes are generated.</p>'+layout.currentReferences.map(x=>'<div data-anville-current-reference="'+escape(x.id)+'" class="vrow"><div><b>'+escape(x.name)+'</b><small style="display:block">'+escape(x.status)+' · '+escape(x.authority)+'</small><p>'+escape(x.requirements)+'</p>'+x.sources.map((url,i)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Source '+(i+1)+'</a>').join(' · ')+'</div></div>').join('')+'<details><summary>Remaining map verification ('+layout.review.length+')</summary><ol>'+layout.review.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol></details><details data-anville-followup><summary>Remaining evidence checklist</summary><ol>'+anvilleFollowupCapture(areaId,route).map(x=>'<li><b>'+escape(x.label)+'</b> · '+escape(x.instruction)+(x.clips.length?'<p>Existing clips to reopen: '+escape(x.clips.join(', '))+'</p>':'<p>Targeted gameplay capture only if the needed evidence is missing.</p>')+'</li>').join('')+'</ol></details><details><summary>Gameplay capture plan ('+layout.capture.length+')</summary><ol>'+layout.capture.map(x=>'<li><b>'+escape(x.label)+'</b> · '+escape(x.instruction)+'</li>').join('')+'</ol></details><small>Source: Anville Town – PokeMMO Wiki, page 1, owner-supplied PDF; independently drawn neutral features, no game artwork copied. Not available for tile routing.</small>';
+ const marks='<g pointer-events="none" data-anville-landmarks>'+labels(96,140,'Turntable')+labels(234,297,'Raised bank')+layout.sectionLandmarks.map((p,i)=>'<g data-anville-section-label="'+p.id+'"><title>'+escape(p.label+' — '+p.note)+'</title><circle cx="'+p.x+'" cy="'+p.y+'" r="7" fill="#f0d08a" stroke="#34414a"/><text x="'+p.x+'" y="'+(p.y+3)+'" font-size="9" font-weight="bold" text-anchor="middle" fill="#26343d">'+(i+1)+'</text></g>').join('')+'</g>';
+ const sectionKey=landmarks?'<section data-anville-section-key><h4>Places and collectibles</h4><p>Numbers mark approximate sections, not exact interaction tiles.</p><div class="flex">'+layout.sectionLandmarks.map((p,i)=>'<button type="button" data-builtin-room="'+escape(p.section)+'" title="'+escape(p.note)+'">'+(i+1)+' · '+escape(p.label)+'</button>').join('')+'</div><small>Fly arrival tile remains unplaced.</small></section>':'';
+ return '<p><b>Anville Town</b> · Select a section or house on the overview, or use the accessible section buttons. This is not a verified tile map; tile routing unavailable.</p><div class="flex" role="group" aria-label="Inspect Anville Town zone">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+ '</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button>'+(overlayAvailable?'<button type="button" data-builtin-layer="terrainOverlay" aria-pressed="'+Boolean(terrainOverlay)+'">Terrain grid '+(terrainOverlay?'on':'off')+'</button>':'')+'<div class="flex" role="group" aria-label="Inspect house interiors">'+anvilleInteriors.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(inside===v)+'">'+escape(v.name)+'</button>').join('')+'</div>'+anvilleActiveDestinationPanel(anvilleDestinationPreviews(anvilleId,route,selectedView),destination)+anvilleViewportControls(viewport)+'<svg role="img" aria-label="Anville Town original exterior feature map, not a tile grid" data-builtin-view="anville-exterior" viewBox="'+vb+'" style="display:block;width:100%;max-width:480px;margin:12px auto;background:#495c61;border-radius:12px">' +artwork.defs+surfaces+features+tracks+yardDetail+artwork.houses +mapDetails+stairTreads+overlay+approachLine+rects+houseTargets+(landmarks?marks:'')+passageMarkers+'</svg>'+(trialApproach?'<p data-anville-approach-note><b>Gold dashed: trial northern house → '+(destination==='rare-candy'?'southeastern house':'southwestern house')+' approach.</b> '+escape(trialApproach.note)+' S and D indicate approximate frontages, not your position or exact trigger tiles.</p>':'')+(overlay?'<p data-anville-overlay-key><b>'+overlayTitle+' draft grid:</b> green = possible walkable surface · salmon = obstacle candidate · muted = unknown · amber = conflicting masks. Trial display scale and origin are unverified; other elevations and areas outside this grid are unclassified. Not for navigation.</p>':'')+'<p data-anville-map-key><b>Terrain:</b> light green = grass/open ground · tan = paving · pale blue = bridge or stairs · dark green = vegetation · slate = buildings or rail · brown = banks/fences. Dark background = unclassified; rail lines are visual references, not routes. Visible outlines only; exact collision remains unknown.</p>'+sectionKey+currentStatus+(inside?sectionEvidence:'')+anvilleSectionLinksPanel(route,selectedView)+anvilleDestinationPanel(route,selectedView,destination)+evidenceDetails('Passage verification evidence',anvillePassageReadinessPanel(route,selectedView))+evidenceDetails('Doorway, movement and interaction evidence',anvilleNorthDoorConnectionPanel(route,inside?.id||active?.id)+anvilleSouthernDoorMatchPanel(route,inside?.id||active?.id)+anvilleSouthernInteriorJoinPanel(route,inside?.id)+anvilleSouthernInteriorMovementPanel(route,inside?.id)+anvilleSouthwestOutsideLoopPanel(route,inside?.id||active?.id)+anvilleHouseDoorPanel(route,inside?.id||active?.id)+anvilleMovie8Panel(route,inside?.id||active?.id)+anvilleLocalMovementPanel(route,inside?.id||active?.id))+evidenceDetails('Local candidate navigation',anvilleSouthernLocalPanel(route,inside?.id||active?.id,exteriorPreview))+(active?.id==='station'?anvilleStationSlabPanel(route,landmarks):'')+(active?.id==='rail-yard'?anvilleBridgePanel(route,landmarks):'')+(['station','rail-yard'].includes(active?.id)?anvilleRailwayPassagePanel(route,active?.id)+anvilleStairApproachPanel(route)+evidenceDetails('Stair connection evidence',anvilleStairPanel(route)):'')+(['town','north-grass'].includes(active?.id)?(globalThis.V5TerrainCompiler?globalThis.V5TerrainCompiler.renderPilot(globalThis.V5TerrainCompiler.anvillePilot(anvilleExteriorCoverage(areaId,route),terrainPilot?.stamps),terrainPilot):'')+anvilleExteriorCoveragePanel(route,exteriorPreview)+anvilleExteriorReferenceJoinPanel(route)+evidenceDetails('Local exterior measurements',anvilleDoorwayCalibrationPanel(route)+anvilleExteriorCompositePanel(route)+anvilleExteriorLatticePanel(route,landmarks)+anvilleSouthernPanel(route)):'') +evidenceDetails('Recorded section connections',anvilleSectionGraphPanel(route,inside?.id||active?.id))+'<details><summary>Overview geometry notes</summary><p>The exterior is drawn from the existing full-area reference. Grass, fences, roofs, banks and rail lines show visible features only; collision and exact entry tiles remain unresolved.</p></details><h3>Source-listed points of interest</h3><p>Nimbasa Gear Station train · Depot Agent gift and streak rewards · weekend item exchanges (conditions unverified) · hidden Ultra Ball in northern grass. No exact item pin.</p>'+taskPanel+'<details data-anville-transitions><summary>Observed section transitions ('+layout.observedTransitions.length+')</summary><p>Recorded directional connections; exact departure and arrival tiles remain unknown. Not a routing graph.</p><ol>'+layout.observedTransitions.map(t=>'<li>'+escape(t.from+' → '+t.to)+' · '+escape(t.kind)+' · '+t.start+'–'+t.end+'s</li>').join('')+'</ol></details><h3>Current PokeMMO destinations — unplaced</h3><p>The older source panel does not establish these destinations or their access tiles. No map pins or routes are generated.</p>'+layout.currentReferences.map(x=>'<div data-anville-current-reference="'+escape(x.id)+'" class="vrow"><div><b>'+escape(x.name)+'</b><small style="display:block">'+escape(x.status)+' · '+escape(x.authority)+'</small><p>'+escape(x.requirements)+'</p>'+x.sources.map((url,i)=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Source '+(i+1)+'</a>').join(' · ')+'</div></div>').join('')+'<details><summary>Remaining map verification ('+layout.review.length+')</summary><ol>'+layout.review.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol></details><details data-anville-followup><summary>Remaining evidence checklist</summary><ol>'+anvilleFollowupCapture(areaId,route).map(x=>'<li><b>'+escape(x.label)+'</b> · '+escape(x.instruction)+(x.clips.length?'<p>Existing clips to reopen: '+escape(x.clips.join(', '))+'</p>':'<p>Targeted gameplay capture only if the needed evidence is missing.</p>')+'</li>').join('')+'</ol></details><details><summary>Gameplay capture plan ('+layout.capture.length+')</summary><ol>'+layout.capture.map(x=>'<li><b>'+escape(x.label)+'</b> · '+escape(x.instruction)+'</li>').join('')+'</ol></details><small>Source: Anville Town – PokeMMO Wiki, page 1, owner-supplied PDF; independently drawn neutral features, no game artwork copied. Not available for tile routing.</small>';
 }
 function available(areaId,atlas,route){return anvilleViews(areaId,route).length>0||route8Views(areaId,route).length>0||areaId===id||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0||iceViews(areaId,atlas,route).length===5}
 function room(areaId,roomId,atlas,route){return (areaId===anvilleId?(anvilleViews(areaId,route).length?[...anvilleViews(areaId,route),...anvilleInteriors]:[]):areaId===route8Id?route8Views(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===iceId?iceViews(areaId,atlas,route):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
@@ -2099,8 +2399,8 @@ function iceRender(areaId,{selected,landmarks=true,symbols=true},atlas,route){
  const orientation=puzzles.find(x=>x.status==='Rotation observed'),guide=(v)=>{const arms={'left-down':'M45 20H20V45','up-right':'M20 5V20H45','down-right':'M20 45V20H45','up-left':'M20 5V20H5'};return '<svg role="img" aria-label="'+escape(v)+'" viewBox="0 0 50 50" width="50" height="50"><path d="'+arms[v]+'" fill="none" stroke="#8ad9e7" stroke-width="8" stroke-linecap="round"/></svg>'};
  return '<p>Built-in Icirrus Gym · five observed sections, before completion.</p><p>Original approximate landmark diagram, not a calibrated ice puzzle tile map. Positions are relative to observed landmarks; no collision, exact inputs or guaranteed sliding route inferred.</p><div class="flex" role="group" aria-label="Choose gym section">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(v.id===active.id)+'">'+escape(v.name)+'</button>').join('')+'</div><h3>'+escape(section)+'</h3><div class="flex"><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><button type="button" data-builtin-layer="symbols" aria-pressed="'+symbols+'">Switch observations '+(symbols?'on':'off')+'</button></div><svg role="img" data-builtin-view="'+active.id+'" aria-label="'+escape(section+' approximate landmark layout')+'" viewBox="0 0 300 220" style="display:block;width:100%;max-width:520px;margin:12px auto;border-radius:12px;background:#1e3442"><rect x="12" y="12" width="276" height="196" rx="10" fill="'+(section.startsWith('Ice')?'#b3dce5':'#496475')+'" stroke="#d7eef2" stroke-dasharray="5 4"/>'+draw+'</svg>'+(landmarks?'<ol>'+labels[section].map(x=>'<li>'+escape(x[2])+'</li>').join('')+'</ol>':'')+(symbols&&orientation?'<h3>Observed guide rotation</h3><div class="flex">'+guide(orientation.before)+'<span>→</span>'+guide(orientation.after)+'</div>':'')+(symbols?puzzles.map(p=>'<details><summary>'+escape(p.status+' · '+p.start+'–'+p.end+'s')+'</summary><p>'+escape(p.position+' · '+p.before+' → '+p.after)+'</p><p>'+escape(p.followUp)+'</p><small>'+escape(p.limit)+'</small></details>').join(''):'')+(moves.length?'<h3>Sampled movement landmarks</h3>'+moves.map(m=>'<details><summary>'+escape(m.start+'–'+m.end+'s · '+m.steps.length+' observations')+'</summary><ol>'+m.steps.map(x=>'<li>'+escape(x.seconds+'s · '+x.position+' · '+x.motion)+'</li>').join('')+'</ol><small>'+escape(m.limit)+'</small></details>').join(''):'')+'<h3>Observed onward connections</h3>'+edges.map(e=>'<p>'+escape(e.to+' · '+e.status)+'</p>').join('')+'<small>Source: reviewed Icirrus Gym gameplay, U-video-4 and U-video-5. No game image copied; city exterior and exact puzzle geometry remain unmapped.</small>';
 }
-function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false,hypothesis,destination,viewport,exteriorPreview,terrainPilot}={},atlas,route){
- if(areaId===anvilleId)return anvilleRender(areaId,{selected,landmarks,destination,viewport,exteriorPreview,terrainPilot},route);
+function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false,hypothesis,destination,viewport,exteriorPreview,terrainPilot,terrainOverlay=false}={},atlas,route){
+ if(areaId===anvilleId)return anvilleRender(areaId,{selected,landmarks,destination,viewport,exteriorPreview,terrainPilot,terrainOverlay},route);
  if(areaId===route8Id)return route8Render(areaId,{selected,landmarks},route);
  if(areaId===iceId)return iceRender(areaId,{selected,landmarks,symbols},atlas,route);
  if(areaId===towerId)return towerRender(areaId,{selected,landmarks},atlas,route);
@@ -2183,5 +2483,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleWesternLoopReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSouthernInteriorMovement,anvilleSouthernInteriorJoin,anvilleSectionStatus,anvilleFollowupCapture,anvilleCompletionReview,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvilleStairApproachMatches,anvillePassageReadiness,anvilleSouthernDoorMatches,anvilleSouthwestOutsideLoop,anvilleSouthernCorridor,anvilleSouthernLocalNetwork,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleRoomDrawing,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleWesternLoopReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSouthernInteriorMovement,anvilleSouthernInteriorJoin,anvilleSectionStatus,anvilleFollowupCapture,anvilleCompletionReview,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvilleStairApproachMatches,anvillePassageReadiness,anvilleSouthernDoorMatches,anvilleSouthwestOutsideLoop,anvilleSouthwestApproach,anvilleSouthernCorridor,anvilleSouthernLocalNetwork,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleVerificationRanking,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
