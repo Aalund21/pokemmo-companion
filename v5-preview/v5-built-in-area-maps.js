@@ -2175,8 +2175,10 @@ function anvilleRender(areaId,{selected,landmarks=true,destination,viewport,exte
  const active=inside?null:views.find(v=>v.id===selected)||views[0];
  const railwayPlane=active?.id==='station'?'station-lower-appearance':active?.id==='rail-yard'?'bridge-upper-appearance':null;
  const railwayGrid=terrainOverlay&&railwayPlane&&survey?.railwayCandidates?.(layout).find(q=>q.map.plane===railwayPlane);
- const overlay=terrainOverlay&&overlayAvailable&&!inside?(railwayPlane?(railwayGrid?survey.renderMapOverlay(railwayGrid):''):survey.renderMapOverlay()):'';
- const overlayTitle=railwayPlane==='station-lower-appearance'?'Lower station platform':railwayPlane==='bridge-upper-appearance'?'Upper bridge':'Town ground';
+ const raised=terrainOverlay&&['north-grass','station'].includes(active?.id)?survey?.raisedCandidates?.(layout)||[]:[];
+ const raisedPlanes=raised.filter(q=>active?.id==='north-grass'?q.map.plane.startsWith('north-'):q.map.plane==='station-stairs-appearance');
+ const overlay=terrainOverlay&&overlayAvailable&&!inside?(railwayPlane?(railwayGrid?survey.renderMapOverlay(railwayGrid):''):active?.id==='north-grass'&&raisedPlanes.length?'':survey.renderMapOverlay())+raisedPlanes.map(q=>survey.renderMapOverlay(q)).join(''):'';
+ const overlayTitle=railwayPlane==='station-lower-appearance'?'Lower station platform and unregistered staircase':railwayPlane==='bridge-upper-appearance'?'Upper bridge':active?.id==='north-grass'?'Northern clearing and paved approach (separate planes)':'Town ground';
  const palette={rail:'#757b80',platform:'#858d97',stairs:'#9a9482',building:'#a29cbb',bank:'#93724e',vegetation:'#477d59'};
  const labels=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#fff" font-size="10">'+escape(t)+'</text>';
  const rects=views.map(v=>'<g data-anville-zone="'+v.id+'" data-builtin-room="'+v.id+'" style="cursor:pointer"><title>'+escape('Inspect '+v.name)+'</title><rect x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" rx="5" fill="'+(active===v?'#ddb85c18':'transparent')+'" stroke="'+(active===v?'#ffe292':'#8aa5a5')+'" stroke-width="'+(active===v?2:1)+'" stroke-dasharray="5 4"/></g>').join('');
