@@ -55,9 +55,11 @@ function route8Views(areaId,route){return areaId===route8Id&&route?.id===route8I
 function route8Render(areaId,{selected,landmarks=true},route){
  const views=route8Views(areaId,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0],palette={snow:'#b4c5df',grass:'#8d9daf',trees:'#3d6376',cliff:'#655765',water:'#30658d',paving:'#8491b2',building:'#475368'};
- const polys=active.regions.map(([kind,points])=>'<polygon data-route8-surface="'+kind+'" points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+palette[kind]+'" stroke="#22374a" stroke-width="3"/>').join('');
+ const artwork=mapExteriorArtwork({surfaces:[]},'route8-'+active.id,false,{season:'winter',patternScale:3.5});
+ const surfaceKind={snow:'snow',grass:'ground',trees:'vegetation',cliff:'bank',water:'water',paving:'paving'};
+ const polys=active.regions.map(([kind,points])=>'<polygon data-route8-surface="'+kind+'" points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+(artwork.fill({kind:surfaceKind[kind]})||palette[kind])+'" stroke="#22374a" stroke-width="3"/>').join('');
  const marks=landmarks?active.marks.map((m,i)=>'<g><circle cx="'+m.x+'" cy="'+m.y+'" r="19" fill="#29475d" stroke="#fff" stroke-width="3"/><text x="'+m.x+'" y="'+(m.y+7)+'" text-anchor="middle" font-size="22" fill="#fff">'+(i+1)+'</text></g>').join(''):'';
- return '<p>Three original winter source-frame diagrams, not complete area geometry. Separate camera viewpoints have no shared tile origin. Dark space is unreviewed, not necessarily blocked.</p><div class="flex" role="group" aria-label="Choose observed Route 8 view">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.name)+'</button>').join('')+'</div><h3>'+escape(active.name)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+active.id+'" role="img" aria-label="Original approximate winter Route 8 frame trace" viewBox="0 0 1311 603" style="display:block;width:100%;background:#182631;border-radius:10px">'+polys+marks+'</svg>'+(landmarks?'<ol>'+active.marks.map(m=>'<li>'+escape(m.label)+'</li>').join('')+'</ol>':'')+'<p>'+escape(active.note)+'</p><small>Recorded Dec 4, 2026 · '+active.clip+' @ '+active.at+'s · no copied screenshots, collision or current player position.</small>';
+ return '<p>Three original winter source-frame diagrams, not complete area geometry. Separate camera viewpoints have no shared tile origin. Dark space is unreviewed, not necessarily blocked.</p><div class="flex" role="group" aria-label="Choose observed Route 8 view">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.name)+'</button>').join('')+'</div><h3>'+escape(active.name)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+active.id+'" role="img" aria-label="Original approximate winter Route 8 frame trace" viewBox="0 0 1311 603" style="display:block;width:100%;background:#182631;border-radius:10px">'+artwork.defs+polys+marks+'</svg>'+(landmarks?'<ol>'+active.marks.map(m=>'<li>'+escape(m.label)+'</li>').join('')+'</ol>':'')+'<p>'+escape(active.note)+'</p><small>Recorded Dec 4, 2026 · '+active.clip+' @ '+active.at+'s · no copied screenshots, collision or current player position.</small>';
 }
 
 const anvilleId='unova:anville-town';
@@ -2226,9 +2228,9 @@ function anvilleViewportControls(value){
 }
 // Original decorative SVG fills. All artwork stays inside the existing
 // source outlines; no new obstacles, coordinates or collision inference.
-function mapExteriorArtwork(layout,prefix='map-outside',anvilleMarkup=false){
+function mapExteriorArtwork(layout,prefix='map-outside',anvilleMarkup=false,options={}){
  if(!/^[a-z][a-z0-9-]*$/.test(prefix))throw new Error('Invalid artwork namespace');
- const defs=('<defs '+(anvilleMarkup?'data-anville-artwork-defs':'data-map-artwork-defs')+'>'+
+ let defs=('<defs '+(anvilleMarkup?'data-anville-artwork-defs':'data-map-artwork-defs')+'>'+
  '<pattern id="av-grass" width="13" height="12" patternUnits="userSpaceOnUse"><rect width="13" height="12" fill="#9dbd79"/><path d="M2 8l1 -2 1 2 M9 3l1 -1 1 1" fill="none" stroke="#6e9858" stroke-width=".65" opacity=".55"/><circle cx="7" cy="10" r=".6" fill="#c2d699"/></pattern>'+
  '<pattern id="av-paving" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#d4c3a1"/><path d="M0 0H14 M0 5H14 M7 0V5 M0 5V10" stroke="#b6a584" stroke-width=".55" fill="none"/></pattern>'+
  '<pattern id="av-bank" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="#a88356"/><path d="M0 1H12 M0 5H12 M4 1V5 M9 5V9" stroke="#785a3e" stroke-width=".65" opacity=".6"/></pattern>'+
@@ -2237,11 +2239,19 @@ function mapExteriorArtwork(layout,prefix='map-outside',anvilleMarkup=false){
  '<pattern id="av-house-roof" width="9" height="5" patternUnits="userSpaceOnUse"><rect width="9" height="5" fill="#687e8c"/><path d="M0 0H9 M4.5 0V5" stroke="#455968" stroke-width=".6"/><path d="M0 1H9" stroke="#91a2a8" stroke-width=".5"/></pattern>'+
  '<pattern id="av-bridge" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#b9c8ce"/><path d="M0 0H9 M0 4.5H9 M4.5 0V4.5" fill="none" stroke="#93a7af" stroke-width=".45"/><path d="M0 1H9" stroke="#e2e8e8" stroke-width=".55"/></pattern>'+
  '</defs>').replaceAll('id="av-','id="'+prefix+'-');
+ // Seasonal style changes only paint and repeat scale, never geometry.
+ if(options.season==='winter'){
+  const winter={'#9dbd79':'#9eaebc','#6e9858':'#768d9d','#c2d699':'#d9e3e9','#d4c3a1':'#aeb9c9','#b6a584':'#8595a7','#a88356':'#7e7886','#785a3e':'#514c5b','#3e6845':'#3d6376','#33543b':'#304c5a','#30543c':'#294653','#548a49':'#638797','#75a75b':'#d4e2e9','#528246':'#71909d'};
+  defs=defs.replace(/#[0-9a-f]{6}/g,c=>winter[c]||c);
+  defs=defs.replace('</defs>','<pattern id="'+prefix+'-snow" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#dce8ee"/><path d="M1 9q4 -2 7 0 M12 3l2 0" stroke="#b9cfdd" stroke-width=".6" fill="none"/><circle cx="13" cy="12" r=".75" fill="#f7fafb"/></pattern><pattern id="'+prefix+'-water" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="#40799c"/><path d="M2 4q3 -1.4 6 0 M10 10q3 -1.4 6 0" stroke="#83b3c8" stroke-width=".7" fill="none"/></pattern></defs>');
+ }
+ const scale=options.patternScale;
+ if(Number.isFinite(scale)&&scale>0&&scale!==1)defs=defs.replace(/<pattern /g,'<pattern patternTransform="scale('+scale+')" ');
  const houses=layout.surfaces.filter(p=>p.artworkType==='house'&&Array.isArray(p.points)&&p.points.length===5&&p.points.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))).map(p=>{
   const [a,b,c,d,e]=p.points,mid=(a[0]+c[0])/2,roofY=Math.max(a[1],c[1])+8,base=(d[1]+e[1])/2;
   return '<g '+(anvilleMarkup?'data-anville-art-house':'data-map-art-house')+'="'+escape(p.id)+'" pointer-events="none"><polygon points="'+[a,b,c,d,e].map(v=>v.join(',')).join(' ')+'" fill="#d9cfb4" stroke="#52616a" stroke-width=".8"/><polygon points="'+[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]],[c[0],roofY],[a[0],roofY]].map(v=>v.join(',')).join(' ')+'" fill="url(#'+prefix+'-house-roof)" stroke="#435968" stroke-width="1"/><path d="M'+a[0]+' '+roofY+'H'+c[0]+'" stroke="#455866" stroke-width="2"/><rect x="'+(a[0]+5)+'" y="'+(roofY+3)+'" width="5" height="6" rx=".5" fill="#7295a6" stroke="#6a675b" stroke-width=".65"/><path d="M'+(a[0]+7.5)+' '+(roofY+3)+'v6" stroke="#dfe4d8" stroke-width=".5"/><path d="M'+(e[0]+1)+' '+(base-2)+'L'+(d[0]-1)+' '+(base-2)+'" stroke="#aa9878" stroke-width="1"/></g>';
  }).join('');
- const fill=s=>{const type=s.artworkType==='rail-roof'?'roof':({ground:'grass',paving:'paving',bank:'bank',vegetation:'forest',bridge:'bridge'})[s.kind];return type?'url(#'+prefix+'-'+type+')':undefined};
+ const fill=s=>{const type=s.artworkType==='rail-roof'?'roof':({ground:'grass',paving:'paving',bank:'bank',vegetation:'forest',bridge:'bridge',...(options.season==='winter'?{snow:'snow',water:'water'}:{})})[s.kind];return type?'url(#'+prefix+'-'+type+')':undefined};
  return {defs,houses,fill};
 }
 function anvilleExteriorArtwork(layout){const annotate=p=>({...p,artworkType:p.id==='rail-building'?'rail-roof':p.id.endsWith('-house-footprint')?'house':undefined});const art=mapExteriorArtwork({...layout,surfaces:layout.surfaces.map(annotate)},'av',true);return {...art,fill:p=>art.fill(annotate(p))};}
