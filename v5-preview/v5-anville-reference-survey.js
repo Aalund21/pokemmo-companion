@@ -186,6 +186,16 @@ function northOffsetReview(q,coverage){
  }).sort((a,b)=>b.affectedEdges-a.affectedEdges||b.positions.length-a.positions.length||a.source.localeCompare(b.source));
  return {status:'needs-independent-alignment',tested:candidates.length,standing:standing.length,edges:edges.length,best,ties,edgeReview,edgeCounts,groups:rankedGroups,candidates:candidates.map(({points,...rest})=>rest),reviewed:false,routable:false,joined:false};
 }
+// Same source pixels as the main town drawing. Reuse the compiled
+// cells verbatim: no new classification or movement permissions.
+function renderMapOverlay(){
+ const q=wikiCandidate();if(!q)return '';
+ const g=q.grid,colors={walk:'#92e2a6',blocked:'#e39880',unknown:'#8898a0',conflict:'#edb15a'};
+ return '<g data-anville-terrain-overlay pointer-events="none">'+q.map.cells.map(c=>{
+  const kind=c.status==='conflict'?'conflict':c.terrain,x=g.originX+(c.col-.5)*g.pitchX,y=g.originY+(c.row-.5)*g.pitchY;
+  return '<rect data-anville-terrain-cell="'+c.col+','+c.row+'" data-terrain="'+kind+'" x="'+x+'" y="'+y+'" width="'+g.pitchX+'" height="'+g.pitchY+'" fill="'+(colors[kind]||colors.unknown)+'" fill-opacity="'+(kind==='unknown'?'.16':'.53')+'" stroke="#32424a" stroke-opacity=".65" stroke-width=".35"/>';
+ }).join('')+'</g>';
+}
 function renderWikiCandidate(local,coverage){
  const q=wikiCandidate();if(!q)return '';
  const m=q.map,g=q.grid,audit=southernCompatibility(q,local),north=northOffsetReview(q,coverage),colors={walk:'#b9ab85',blocked:'#677583',unknown:'#27363e',conflict:'#cb884b'};
@@ -222,5 +232,5 @@ function render(coverage,local){
  const detail=q.status==='needs-review'?'<p>Southern frontage comparison: reference 144px east; provisional gameplay facade projection '+q.projectedFacadeDelta[0].toFixed(2)+' columns and '+q.projectedFacadeDelta[1].toFixed(2)+' rows; local corridor '+q.corridorDelta[0]+' conditional east steps. Alignment not accepted.</p>':'<p>Local evidence unavailable for comparison.</p>';
  return '<section data-anville-reference-survey><h4>Reference feature survey — source pixels only</h4><p>'+features.length+' coarse feature regions · '+landmarks.length+' approximate landmarks · no imported collision tiles. Original map link above/below.</p><svg role="img" aria-label="Original coarse reference feature annotations, not a navigable map" viewBox="0 0 848 754" style="display:block;width:100%;max-width:520px;background:#27363e;margin:auto">'+p+dots+'</svg>'+detail+'<details><summary>Feature notes and separate planes</summary><ul>'+features.map(f=>'<li>'+f.id+' · '+f.plane+' · '+f.note+'</li>').join('')+'</ul></details>'+renderWikiPanel(local,colors,coverage)+'<small>Reference appearance only; no assets copied, no ground registration, no production routing.</small></section>';
 }
-return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty};
+return {source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay};
 });
