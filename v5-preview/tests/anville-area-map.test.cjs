@@ -1601,12 +1601,12 @@ test('Final southwestern approach extends the existing local candidate network o
 
 test('Full exterior appearance includes fence gaps, grass, bridge and house entrances without tile claims',()=>{
  const l=M.anvilleLayout(id,route);
- assert.equal(l.details.length,16);
+ assert.equal(l.details.length,17);
  assert.equal(l.details.filter(d=>d.kind==='door').length,3);
- assert.equal(l.details.filter(d=>d.kind==='fence').length,8);
+ assert.equal(l.details.filter(d=>d.kind==='fence').length,9);
  assert.ok(l.details.every(d=>!d.positionVerified&&d.points.every(([x,y])=>x>=0&&x<=339&&y>=0&&y<=344)));
  const h=M.render(id,{selected:'town'},null,route);
- assert.equal((h.match(/data-anville-map-detail=/g)||[]).length,16);
+ assert.equal((h.match(/data-anville-map-detail=/g)||[]).length,17);
  assert.match(h,/data-anville-surface="north-grass-clearing"/);
  assert.match(h,/data-anville-map-detail="upper-bridge"/);
  assert.equal(l.routable,false);
@@ -1627,4 +1627,28 @@ test('All three room drawings reuse their own recorded floor furniture and doorw
   assert.equal((h.match(/data-anville-room-outline=/g)||[]).length,q.features.length);
  }
  assert.equal(M.anvilleRoomDrawing('unknown'),null);
+});
+
+test('Visual terrain markings distinguish open surfaces and railway levels without claiming collision',()=>{
+ const l=M.anvilleLayout(id,route),by=Object.fromEntries(l.surfaces.map(s=>[s.id,s]));
+ assert.equal(by['station-lower-platform'].appearance,'open-surface');
+ assert.equal(by['station-lower-platform'].level,'station-lower');
+ assert.equal(by['station-deck'].level,'bridge-upper');
+ assert.equal(by['station-stair-surface'].appearance,'level-transition');
+ assert.equal(by['station-rail-corridor'].appearance,'rail-only');
+ assert.equal(by['north-grass-clearing'].level,'raised-north');
+ assert.equal(by['north-house-footprint'].appearance,'obstacle-outline');
+ assert.ok(l.surfaces.concat(l.details).every(f=>f.collision==='unknown'&&!f.positionVerified));
+ const html=M.render(id,{selected:'town'},null,route);
+ assert.match(html,/data-anville-map-key/);
+ assert.match(html,/data-map-level="station-lower"/);
+ assert.match(html,/data-map-level="bridge-upper"/);
+ for(const room of ['interior-n','interior-sw','interior-se']){
+  const q=M.anvilleRoomDrawing(room);
+  assert.equal(q.features.find(f=>f.id==='floor').appearance,'open-surface');
+  assert.equal(q.features.find(f=>f.kind==='door').appearance,'entrance');
+  assert.ok(q.features.every(f=>f.collision==='unknown'&&!f.positionVerified));
+ }
+ assert.equal(M.anvilleRoomDrawing('interior-sw').features.find(f=>f.id==='kitchen-rug').appearance,'unreviewed');
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
