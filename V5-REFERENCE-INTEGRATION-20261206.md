@@ -55,3 +55,9 @@ Six disjoint records, exact canonical/browser parity, all 348 IDs unchanged, rou
 - #194 (`f0c4c295ff63aba48c24a8302f632f9ae7f93abb`): kanto:route-18, sinnoh:valor-lakefront, sinnoh:route-216, kanto:cinnabar-island, sinnoh:snowpoint-city, kanto:fuchsia-city.
 
 Six disjoint records, exact canonical/browser parity, all 348 IDs unchanged, round-trip verified. 44 total changed areas. Remaining #194 records and regression pending; native tests pending.
+
+## Tenth integration pass (complete #194)
+
+- #194 (`f0c4c295ff63aba48c24a8302f632f9ae7f93abb`): sinnoh:route-227, sinnoh:route-226, hoenn:weather-institute, hoenn:trainer-hill, kanto:silph-co, kanto:pokemon-tower. three-region-services.test.cjs
+
+Six remaining disjoint records, exact canonical/browser parity, all 348 IDs unchanged, round-trip verified. 50 total changed areas. Native tests pending.

@@ -1350,7 +1350,8 @@
   ],
   "coverage": {
     "items": "32 rows; Card Key gates explicit",
-    "trainers": "30 ordinary cards and two named boss/rival records; source prose says 31"
+    "trainers": "30 ordinary cards and two named boss/rival records; source prose says 31",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "layoutReferences": [
     "Silph Co 1F",
@@ -1562,5 +1563,17 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:silph-co:healing-woman",
+      "name": "Healing NPC",
+      "location": "Southwest 9F",
+      "kind": "Healing",
+      "role": "Story-area healing reported; access conditions unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Silph_Co.",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
