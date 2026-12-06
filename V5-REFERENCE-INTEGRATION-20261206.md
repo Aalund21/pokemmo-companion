@@ -14,3 +14,10 @@ Checks: 348 stable ordered area IDs, exact canonical/browser equality for each c
 - #196 (`04afb008281587dc7a3c4e125a463ed01db31ac0`): hoenn:rusturf-tunnel, sinnoh:floaroma-town, sinnoh:ravaged-path. cave-route-reference-expansion.test.cjs
 
 Six additional disjoint records; existing three edits preserved; same parity and round-trip checks passed. Native tests pending.
+
+## Third integration pass
+
+- #199 (`b24431103a62f0453a7222b1252ed3f61f8b8394`): unova:chargestone-cave, unova:route-4, unova:route-5. route4-route5-chargestone-rosters.test.cjs
+- #200 (`f194243eb29d04785bbe15c485ba67ff8f77eee7`): unova:route-6, unova:twist-mountain, unova:cold-storage, unova:desert-resort. unova-four-area-rosters.test.cjs
+
+Seven additional disjoint records; existing nine edits preserved; parity and round-trip checks passed. Native tests pending.

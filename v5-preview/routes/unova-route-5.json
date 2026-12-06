@@ -69,128 +69,136 @@
       "name": "Preschooler Sarah",
       "team": [
         {
-          "species": null,
+          "species": "Herdier",
           "level": 26
         }
       ],
       "listedReward": 104,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:preschooler-billy",
       "name": "Preschooler Billy",
       "team": [
         {
-          "species": null,
+          "species": "Herdier",
           "level": 26
         }
       ],
       "listedReward": 104,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:baker-jenn",
       "name": "Baker Jenn",
       "team": [
         {
-          "species": null,
+          "species": "Pansear",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Panpour",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Pansage",
           "level": 21
         }
       ],
       "listedReward": 840,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide typo Pansour normalized to Panpour",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:harlequin-paul",
       "name": "Harlequin Paul",
       "team": [
         {
-          "species": null,
+          "species": "Whirlipede",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Whirlipede",
           "level": 22
         }
       ],
       "listedReward": 704,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:dancer-brian",
       "name": "Dancer Brian",
       "team": [
         {
-          "species": null,
+          "species": "Darumaka",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Darumaka",
           "level": 22
         }
       ],
       "listedReward": 704,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:artist-horton",
       "name": "Artist Horton",
       "team": [
         {
-          "species": null,
+          "species": "Sigilyph",
           "level": 23
         }
       ],
       "listedReward": 1104,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:backpacker-lois",
       "name": "Backpacker Lois",
       "team": [
         {
-          "species": null,
+          "species": "Munna",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:backpacker-micheal",
       "name": "Backpacker Micheal",
       "team": [
         {
-          "species": null,
+          "species": "Palpitoad",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide spells name Michael",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:route-5:rival-cheren",
@@ -400,11 +408,12 @@
     }
   ],
   "navigationNotes": [
-    "Drawbridge access reported after Elesa and two preschooler battles; confirm story gate. Trailer NPC buys selected ingredients."
+    "Drawbridge access reported after Elesa and two preschooler battles; confirm story gate. Trailer NPC buys selected ingredients.",
+    "Historical guide also lists Musician Preston with two Blitzle; no existing matching checkpoint, so retain as a roster lead only. Name variants Harlequinn/Harlequin and Michael/Micheal reviewed; existing IDs unchanged."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact positions unverified"
+    "trainers": "Source-listed battles; exact positions unverified; 8 historical initial team candidates added, current verification pending"
   },
   "npcs": [
     {
@@ -426,6 +435,14 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
     }
   ]
 }

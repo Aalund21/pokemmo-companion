@@ -145,146 +145,156 @@
       "name": "Backpacker Kelsey",
       "team": [
         {
-          "species": null,
+          "species": "Tranquill",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:backpacker-liz",
       "name": "Backpacker Liz",
       "team": [
         {
-          "species": null,
+          "species": "Watchog",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide typo Watchdog normalized to Watchog",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:backpacker-nate",
       "name": "Backpacker Nate",
       "team": [
         {
-          "species": null,
+          "species": "Dwebble",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:psychic-cybil",
       "name": "Psychic Cybil",
       "team": [
         {
-          "species": null,
+          "species": "Gothita",
           "level": 24
         }
       ],
       "listedReward": 768,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:backpacker-elaine",
       "name": "Backpacker Elaine",
       "team": [
         {
-          "species": null,
+          "species": "Maractus",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:psychic-low",
       "name": "Psychic Low",
       "team": [
         {
-          "species": null,
+          "species": "Yamask",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Munna",
           "level": 22
         }
       ],
       "listedReward": 704,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:pokemon-ranger-mylene",
       "name": "Pokémon Ranger Mylene",
       "team": [
         {
-          "species": null,
+          "species": "Ducklett",
           "level": 24
         }
       ],
       "listedReward": 1344,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:pokemon-ranger-jaden",
       "name": "Pokémon Ranger Jaden",
       "team": [
         {
-          "species": null,
+          "species": "Darumaka",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Blitzle",
           "level": 23
         }
       ],
       "listedReward": 1288,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:desert-resort:psychic-gaven",
       "name": "Psychic Gaven",
       "team": [
         {
-          "species": null,
+          "species": "Woobat",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Solosis",
           "level": 23
         }
       ],
       "listedReward": 736,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     }
   ],
   "navigationNotes": [
-    "Two sandstorm sectors, deep sand, Relic Castle approaches. Source describes Zen Mode Darmanitan statues and RageCandyBar interaction; PokeMMO event availability not verified. Local encounter export primary; 3x hordes and Larvitar lure listed."
+    "Two sandstorm sectors, deep sand, Relic Castle approaches. Source describes Zen Mode Darmanitan statues and RageCandyBar interaction; PokeMMO event availability not verified. Local encounter export primary; 3x hordes and Larvitar lure listed.",
+    "Historical Doctor Jerry roster lists one species whereas existing record has two slots; no species assigned."
   ],
   "coverage": {
     "items": "11 rows confirmed by supplied PDF",
-    "trainers": "Ten initial cards confirmed; later stages not listed"
+    "trainers": "Ten initial cards confirmed; later stages not listed; 9 historical initial team candidates added; current verification pending"
   },
   "visualMapEvidence": {
     "file": "Desert Resort - PokeMMO Wiki.pdf",
@@ -311,5 +321,13 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }

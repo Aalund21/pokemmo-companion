@@ -142,57 +142,60 @@
       "name": "Youngster Kenneth",
       "team": [
         {
-          "species": null,
+          "species": "Whirlipede",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Karrablast",
           "level": 24
         }
       ],
       "listedReward": 384,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:youngster-albert",
       "name": "Youngster Albert",
       "team": [
         {
-          "species": null,
+          "species": "Joltik",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Dwebble",
           "level": 24
         }
       ],
       "listedReward": 384,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:worker-eddie",
       "name": "Worker Eddie",
       "team": [
         {
-          "species": null,
+          "species": "Pansage",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:worker-victor",
@@ -218,76 +221,80 @@
       "name": "Worker Glenn",
       "team": [
         {
-          "species": null,
+          "species": "Panpour",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:worker-filipe",
       "name": "Worker Filipe",
       "team": [
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:worker-patton",
       "name": "Worker Patton",
       "team": [
         {
-          "species": null,
+          "species": "Vanillite",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:worker-ryan",
       "name": "Worker Ryan",
       "team": [
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Vanillite",
           "level": 23
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:cold-storage:grunt-1",
@@ -340,10 +347,19 @@
     }
   ],
   "navigationNotes": [
-    "Ice-slide puzzle and container story state require recorded transitions; remaining Plasma roster not fully reviewed."
+    "Ice-slide puzzle and container story state require recorded transitions; remaining Plasma roster not fully reviewed.",
+    "Guide names Worker Victory rather than Victor; no species assigned to that record. Generic Plasma Grunt identity and battle count remain unresolved."
   ],
   "coverage": {
     "items": "Partial source review, additional items unknown",
-    "trainers": "Partial source review, additional trainers unknown"
-  }
+    "trainers": "Partial source review, additional trainers unknown; 7 historical initial team candidates added; current verification pending"
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }
