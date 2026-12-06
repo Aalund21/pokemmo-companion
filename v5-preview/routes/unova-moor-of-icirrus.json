@@ -181,10 +181,20 @@
     }
   ],
   "navigationNotes": [
-    "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link."
+    "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link.",
+    "2017 storyline guide names a Ranger Harris with Vanillish and Fraxure; existing Ranger Harry record retained without assigning those species until identity is established.",
+    "Historical 2017 guide lists Parasol Lady Mariah with two Frillish; seasonal encounter stage and current roster remain unresolved. Do not assign species to battle slots."
   ],
   "coverage": {
     "items": "Eight listed rows, seasonal conditions retained",
-    "trainers": "Four cards, one seasonal"
-  }
+    "trainers": "Two separate historical composition leads; seasonal Mariah and Harry/Harris identity unresolved; canonical species unchanged."
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }

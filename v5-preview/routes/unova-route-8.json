@@ -436,7 +436,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review"
+    "trainers": "Five historical composition leads indexed separately; canonical species unresolved; Bianca variants retained."
   },
   "npcs": [
     {
@@ -458,6 +458,14 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
     }
   ]
 }
