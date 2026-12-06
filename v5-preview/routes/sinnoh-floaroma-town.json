@@ -43,16 +43,72 @@
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true
+    },
+    {
+      "id": "pluck",
+      "name": "TM - Pluck",
+      "kind": "gift",
+      "location": "Girl in house west of flower shop",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/floaroma-town",
+      "note": "Source-listed lead; present-day availability and exact tile unverified. "
     }
   ],
   "trainers": [],
   "navigationNotes": [
     "Flower shop daily berry and watering-tool mechanics require PokeMMO-specific verification; source may reflect original game.",
     "Meadow initially gated by Galactic storyline; verify before routing.",
-    "Partial source; item and trainer tables inaccessible."
+    "Partial source; item and trainer tables inaccessible.",
+    "Flower-shop berry gift reported as random by historical guide; keep alternatives in one pool. Oran and Cheri Berry soil references are not separate fixed pickups until planting state is established. Secondary source lists one Poké Kid without a name; no synthetic trainer added."
   ],
   "coverage": {
-    "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+    "items": "Existing Sprayduck, one additional TM lead and unverified berry reward pool",
+    "trainers": "One class-level Poké Kid lead; identity unresolved"
+  },
+  "randomRewardPools": [
+    {
+      "id": "flower-shop-berry",
+      "kind": "NPC gift",
+      "cadence": "Unverified",
+      "items": [
+        {
+          "name": "Cheri Berry",
+          "rate": null
+        },
+        {
+          "name": "Chesto Berry",
+          "rate": null
+        },
+        {
+          "name": "Pecha Berry",
+          "rate": null
+        },
+        {
+          "name": "Rawst Berry",
+          "rate": null
+        },
+        {
+          "name": "Aspear Berry",
+          "rate": null
+        }
+      ],
+      "verified": false
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://www.pikammo.fr/Pokemmo/en/locations/floaroma-town",
+      "title": "PikaMMO Floaroma Town",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    },
+    {
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "title": "Historical 2022 Sinnoh item walkthrough",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    }
+  ]
 }

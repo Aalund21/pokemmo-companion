@@ -7,3 +7,10 @@ Base: `6fe63180f20afa078d087b19f94ee04b82179db6`. No merge or deployment. Source
 - #201 (`5040319acafbb87c99003880aa1f5ed6a0674587`): test only. evidence-audit-0287.test.cjs
 
 Checks: 348 stable ordered area IDs, exact canonical/browser equality for each changed record, disjoint edits, round-trip JSON equality. Native Node/browser suites pending. Historical leads remain unverified in the current game. Other batches excluded to bound integration; #193 and #200 overlap Route 6 and need reconciliation.
+
+## Second integration pass
+
+- #195 (`b64a9ad3c92fa6906f273fe602b7298f30eb8e32`): unova:celestial-tower, johto:national-park, johto:goldenrod-city. tower-park-gift-coverage.test.cjs
+- #196 (`04afb008281587dc7a3c4e125a463ed01db31ac0`): hoenn:rusturf-tunnel, sinnoh:floaroma-town, sinnoh:ravaged-path. cave-route-reference-expansion.test.cjs
+
+Six additional disjoint records; existing three edits preserved; same parity and round-trip checks passed. Native tests pending.
