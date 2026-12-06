@@ -138,200 +138,212 @@
       "name": "Fisherman Hubert",
       "team": [
         {
-          "species": null,
+          "species": "Basculin",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Basculin",
           "level": 18
         }
       ],
       "listedReward": 576,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:fisherman-andrew",
       "name": "Fisherman Andrew",
       "team": [
         {
-          "species": null,
+          "species": "Basculin",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Basculin",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Basculin",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Basculin",
           "level": 16
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:parasol-lady-april",
       "name": "Parasol Lady April",
       "team": [
         {
-          "species": null,
+          "species": "Tympole",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Tympole",
           "level": 18
         }
       ],
       "listedReward": 576,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:worker-gus",
       "name": "Worker Gus",
       "team": [
         {
-          "species": null,
+          "species": "Roggenrola",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Roggenrola",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 17
         }
       ],
       "listedReward": 680,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:worker-shelby",
       "name": "Worker Shelby",
       "team": [
         {
-          "species": null,
+          "species": "Timburr",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:backpacker-keane",
       "name": "Backpacker Keane",
       "team": [
         {
-          "species": null,
+          "species": "Darumaka",
           "level": 19
         }
       ],
       "listedReward": 456,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:backpacker-anna",
       "name": "Backpacker Anna",
       "team": [
         {
-          "species": null,
+          "species": "Cottonee",
           "level": 19
         }
       ],
       "listedReward": 456,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:backpacker-jill",
       "name": "Backpacker Jill",
       "team": [
         {
-          "species": null,
+          "species": "Petilil",
           "level": 18
         }
       ],
       "listedReward": 432,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:backpacker-waylon",
       "name": "Backpacker Waylon",
       "team": [
         {
-          "species": null,
+          "species": "Blitzle",
           "level": 19
         }
       ],
       "listedReward": 456,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:worker-scott",
       "name": "Worker Scott",
       "team": [
         {
-          "species": null,
+          "species": "Roggenrola",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 18
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:worker-zack",
       "name": "Worker Zack",
       "team": [
         {
-          "species": null,
+          "species": "Timburr",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:backpacker-jerome",
       "name": "Backpacker Jerome",
       "team": [
         {
-          "species": null,
+          "species": "Pidove",
           "level": 19
         }
       ],
       "listedReward": 456,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-4:rival-cheren",
@@ -545,7 +557,7 @@
   ],
   "coverage": {
     "items": "Partial source review, additional items unknown",
-    "trainers": "Partial source review, additional trainers unknown"
+    "trainers": "Partial source review, additional trainers unknown; 12 historical initial team candidates added, current verification pending"
   },
   "npcs": [
     {
@@ -567,6 +579,14 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
     }
   ]
 }

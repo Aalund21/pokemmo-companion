@@ -218,98 +218,104 @@
       "name": "Scientist Ronald",
       "team": [
         {
-          "species": null,
+          "species": "Klink",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-jared",
       "name": "Ace Trainer Jared",
       "team": [
         {
-          "species": null,
+          "species": "Archen",
           "level": 31
         }
       ],
       "listedReward": 1736,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:chargestone-cave:hiker-hardy",
       "name": "Hiker Hardy",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-naoko",
       "name": "Scientist Naoko",
       "team": [
         {
-          "species": null,
+          "species": "Klink",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-orville",
       "name": "Scientist Orville",
       "team": [
         {
-          "species": null,
+          "species": "Klink",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-corky",
       "name": "Ace Trainer Corky",
       "team": [
         {
-          "species": null,
+          "species": "Whimsicott",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Tirtouga",
           "level": 30
         }
       ],
       "listedReward": 1800,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:chargestone-cave:doctor-wayne",
@@ -568,10 +574,19 @@
   "navigationNotes": [
     "Three floors; magnetic stone puzzles and initial access gate require gameplay review.",
     "Source infobox includes an inconsistent Pewter City link; omitted.",
-    "Postgame Grunts kept separate; exact identities and locations unverified."
+    "Postgame Grunts kept separate; exact identities and locations unverified.",
+    "Historical guide lists only Swadloon for Doctor Wayne, whereas existing source lists two level slots. Do not assign species until the discrepancy is resolved. Generic Plasma Grunts are not mapped by sequence."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review"
-  }
+    "trainers": "Source-listed battles; exact locations and unresolved species require review; 6 historical initial team candidates added, current verification pending"
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }
