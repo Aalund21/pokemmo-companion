@@ -139,3 +139,29 @@ test('Railway terrain reuses visible surfaces on two separate unverified elevati
  }finally{globalThis.V5AnvilleReferenceSurvey=prev}
  assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
 });
+
+test('Interior terrain grids reuse the room drawings and preserve the existing northern movement lattice',()=>{
+ const prev=globalThis.V5AnvilleReferenceSurvey;
+ try{
+ globalThis.V5AnvilleReferenceSurvey=S;
+ for(const [room,walk,blocked,unknown,observed] of [['interior-n',39,28,32,14],['interior-sw',22,33,44,0],['interior-se',28,57,14,0]]){
+  const q=S.roomCandidate(M.anvilleRoomDrawing(room),M.anvilleNorthLattice(id,room),M.anvilleNorthTileReview(id,room));
+  assert.equal(q.map.cells.length,99);
+  assert.equal(q.map.cells.filter(c=>c.terrain==='walk').length,walk);
+  assert.equal(q.map.cells.filter(c=>c.terrain==='blocked').length,blocked);
+  assert.equal(q.map.cells.filter(c=>c.terrain==='unknown').length,unknown);
+  assert.equal(q.map.cells.filter(c=>c.observed).length,observed);
+  assert.equal(q.map.counts.reviewed,0);
+  assert.equal(q.routable,false);
+  assert.ok(q.map.cells.every(c=>[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].every(([x,y])=>q.project([c.col+x,c.row+y]).every(Number.isFinite))));
+  const overlay=S.renderRoomOverlay(q);
+  assert.equal((overlay.match(/data-anville-room-terrain-cell=/g)||[]).length,99);
+  const on=M.render(id,{selected:room,terrainOverlay:true},null,r);
+  assert.ok(on.includes(overlay));
+  assert.ok(on.includes('data-anville-room-terrain-key'));
+  assert.ok(!on.includes('data-anville-terrain-cell='));
+  assert.ok(!M.render(id,{selected:room,terrainOverlay:false},null,r).includes('data-anville-room-terrain-cell='));
+ }
+ }finally{globalThis.V5AnvilleReferenceSurvey=prev}
+ assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
+});
