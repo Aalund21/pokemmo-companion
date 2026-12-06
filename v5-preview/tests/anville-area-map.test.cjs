@@ -1467,11 +1467,11 @@ test('Continuous southern corridor has two matched endpoints and nine conditiona
 });
 test('Southern component joins both matched local doors and both room previews without joining northern coordinates',()=>{
  const n=M.anvilleSouthernLocalNetwork(id,route);
- assert.deepEqual([n.vertices,n.edges,n.crossings.length],[35,32,4]);
+ assert.deepEqual([n.vertices,n.edges,n.crossings.length],[36,36,4]);
  assert.equal(n.globalExteriorMatched,false);assert.equal(n.routable,false);
  const state={start:'southwest-interior-mat:0,0',end:'southeast-interior-mat:2,-2'};
  const p=M.anvilleExteriorPreview(id,route,state,true,true);
- assert.equal(p.points.length,97);assert.equal(p.movementCount,15);assert.equal(p.crossings.length,2);
+ assert.equal(p.points.length,98);assert.equal(p.movementCount,15);assert.equal(p.crossings.length,2);
  assert.deepEqual(p.segments.map(s=>s.plane),['southwest-interior-mat','south-houses-exterior','southeast-interior-mat']);
  assert.deepEqual(M.anvillePreviewDirections(p).map(d=>[d.kind,d.direction||d.id,d.count]),[['door','sw-house-exit',0],['walk','East',9],['door','se-house-entry',0],['walk','North',1],['walk','East',3],['walk','North',1],['walk','West',1]]);
  assert.equal(M.anvilleExteriorPreview(id,route,{start:'southeast-interior-mat:0,0',end:'southwest-interior-mat:0,0'},true,true).segments.length,0);
@@ -1491,7 +1491,7 @@ test('All expanded Anville route pairs retain separate planes and recorded cardi
   supported++;
   if(q.routable||q.segments.length!==q.crossings.length+1||q.segments[0].plane!==a.plane||q.segments[q.segments.length-1].plane!==b.plane||q.segments.reduce((n,s)=>n+s.steps.length-1,0)!==q.movementCount||q.segments.some(s=>s.steps.slice(1).some((p,i)=>Math.abs(p.col-s.steps[i].col)+Math.abs(p.row-s.steps[i].row)!==1))||M.anvillePreviewDirections(q).reduce((n,d)=>n+d.count,0)!==q.movementCount)throw Error('Invalid candidate route '+a.key+' -> '+b.key);
  }
- assert.equal(points.length,97);assert.equal(supported+unsupported,9409);assert.ok(supported>0&&unsupported>0);
+ assert.equal(points.length,98);assert.equal(supported+unsupported,9604);assert.ok(supported>0&&unsupported>0);
 });
 
 test('Passage readiness reuses existing local networks and approach evidence without certifying them',()=>{
@@ -1510,7 +1510,7 @@ test('Passage readiness reuses existing local networks and approach evidence wit
  }
  assert.match(M.render(id,{selected:'interior-sw'},null,route),/Existing local preview: 7 interior positions, 5 directed movements/);
  assert.match(M.render(id,{selected:'station'},null,route),/Existing repeated approach matches: 5 lower, 2 upper/);
- assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,97);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
 
 test('Path failure distinguishes unjoined components and missing directed movement',()=>{
@@ -1518,7 +1518,7 @@ test('Path failure distinguishes unjoined components and missing directed moveme
  const gap=M.anvilleExteriorPreview(id,route,state,true,true);
  assert.equal(gap.status,'No recorded directed path');assert.equal(gap.diagnosis.kind,'unjoined-components');
  assert.equal(gap.diagnosis.reverseSupported,false);assert.equal(gap.diagnosis.sourceComponentPositions,62);
- assert.equal(gap.diagnosis.destinationComponentPositions,34);assert.equal(gap.diagnosis.reachablePositions,36);
+ assert.equal(gap.diagnosis.destinationComponentPositions,35);assert.equal(gap.diagnosis.reachablePositions,36);
  assert.equal(gap.segments.length,0);assert.equal(gap.routable,false);
  assert.match(M.render(id,{selected:'interior-n',exteriorPreview:state},null,route),/data-anville-route-gap="unjoined-components"/);
  const directed={start:'north-interior:0,2',end:'north-interior:0,0'};
@@ -1550,9 +1550,9 @@ test('Single missing reverse walks are review targets only, never route edges',(
 
 test('Area-wide verification ranking matches individual missing-path diagnostics',()=>{
  const rank=M.anvilleVerificationRanking(id,route);
- assert.equal(rank.positions,97);assert.equal(rank.totalPairs,9409);
- assert.equal(rank.supportedPairs,2343);assert.equal(rank.unsupportedPairs,7066);assert.equal(rank.affectedPairs,319);
- assert.equal(rank.targets.length,44);assert.equal(rank.targets[0].potentialNewPairs,48);
+ assert.equal(rank.positions,98);assert.equal(rank.totalPairs,9604);
+ assert.equal(rank.supportedPairs,2435);assert.equal(rank.unsupportedPairs,7169);assert.equal(rank.affectedPairs,335);
+ assert.equal(rank.targets.length,42);assert.equal(rank.targets[0].potentialNewPairs,48);
  assert.ok(rank.targets.every((t,i)=>!t.routable&&!t.movementVerified&&(!i||rank.targets[i-1].potentialNewPairs>=t.potentialNewPairs)));
  const points=M.anvilleExteriorPreview(id,route,{},true,true).points,counts=new Map();
  let affected=0,supported=0;
@@ -1586,5 +1586,15 @@ test('Recovered Movie 8 continuous descent records paused views without guessing
  assert.equal(readiness.find(p=>p.id==='stairs-up').approachEvidence.descentMotionIntervals,null);
  assert.ok(readiness.filter(p=>p.kind==='stairs').every(p=>p.departure===null&&p.arrival===null&&!p.routable));
  assert.match(M.render(id,{selected:'station'},null,route),/data-anville-descent-trace/);
- assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,97);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
+
+test('Final southwestern approach extends the existing local candidate network only',()=>{
+ const a=M.anvilleSouthwestApproach(id,route);
+ assert.equal(a.samples.length,5);assert.equal(a.edges.length,4);
+ assert.equal(a.earlierJoinResolved,false);assert.equal(a.globalExteriorMatched,false);assert.equal(a.routable,false);
+ assert.ok(a.edges.every(e=>!e.routable&&Math.abs(e.from.col-e.to.col)+Math.abs(e.from.row-e.to.row)===1));
+ const p=M.anvilleExteriorPreview(id,route,{start:'south-houses-exterior:3,-1',end:'southwest-interior-mat:0,0'},true,true);
+ assert.deepEqual(M.anvillePreviewDirections(p).map(d=>[d.kind,d.direction||d.id,d.count]),[['walk','South',1],['walk','West',3],['door','sw-house-entry',0]]);
+ assert.equal(p.routable,false);assert.equal(M.anvilleSouthwestApproach(id,{id:'unova:route-8'}),null);
 });
