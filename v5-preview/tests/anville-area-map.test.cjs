@@ -1726,3 +1726,44 @@ test('Southern exterior is connected in both independently recorded directions w
  assert.equal(M.anvilleExteriorPreview(id,route,{start:'north-house-exterior-followup:0,0',end:'south-houses-exterior:0,0'},true,true).diagnosis.kind,'unjoined-components');
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
+
+test('All connected map origins and destinations can be followed through the existing click handler',()=>{
+ const source=require('node:fs').readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
+ const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
+ assert.ok(start>=0&&end>start);
+ const u={id,focusMode:'map',builtInMapByAreaV5:{[id]:{selected:'station'}}},listeners=[];
+ let saves=0,renders=0;
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn),querySelector:()=>null},()=>u,M,null,[route],(s,area)=>s.builtInMapByAreaV5[area],'Route library',()=>saves++,()=>renders++);
+ const state=u.builtInMapByAreaV5[id],click=(dataset,attr)=>listeners[0]({target:{closest:()=>({dataset,hasAttribute:x=>x===attr})}});
+ const views=['station','rail-yard','town','south-edge','interior-n','interior-sw','interior-se'];
+ const destinations=M.anvilleDestinationPreviews(id,route,'station');
+ let cases=0,clicks=0;
+ for(const from of views)for(const d of destinations){
+  state.selected=from;state.destination=null;
+  const expected=M.anvilleDestinationPreviews(id,route,from).find(p=>p.id===d.id);
+  assert.ok(expected.transitionCount!==null);
+  click({anvilleDestinationAction:'choose',anvilleDestinationId:d.id},'data-anville-destination-action');clicks++;
+  for(let j=0;j<expected.transitionCount;j++){
+   const next=M.anvilleDestinationPreviews(id,route,state.selected).find(p=>p.id===d.id),html=M.render(id,state,null,route);
+   assert.ok(html.indexOf('data-anville-active-destination')<html.indexOf('data-builtin-view="anville-exterior"'));
+   assert.equal((html.match(/data-anville-active-destination=/g)||[]).length,1);
+   const link=M.anvilleSectionLinks(id,route,state.selected).find(l=>l.view===next.nextView);
+   assert.ok(link);
+   assert.ok(html.includes('data-anville-map-passage="'+link.id+'" data-builtin-room="'+next.nextView+'"'));
+   // Exercise map hotspot clicks rather than only the Next button.
+   click({builtinRoom:next.nextView},'data-builtin-room');clicks++;
+   assert.equal(state.selected,next.nextView);
+   assert.equal(state.destination,d.id);
+  }
+  assert.equal(state.selected,d.destinationView);
+  assert.ok(M.render(id,state,null,route).includes('In-game arrival, interaction and collection are not confirmed'));
+  const before=saves;click({anvilleDestinationAction:'next'},'data-anville-destination-action');assert.equal(saves,before);
+  click({anvilleDestinationAction:'clear'},'data-anville-destination-action');clicks++;
+  assert.equal(state.destination,null);cases++;
+ }
+ assert.equal(cases,35);assert.equal(saves,clicks);assert.equal(renders,clicks);
+ const north=M.render(id,{selected:'interior-n',destination:'rare-candy'},null,route);
+ assert.match(north,/data-anville-map-passage="n-out"[^]*?<polygon[^>]*fill="#ffe292" fill-opacity="\.85"/);
+ const here=M.render(id,{selected:'interior-n',destination:'train-operations'},null,route);
+ assert.match(here,/data-anville-map-passage="n-out"[^]*?<polygon[^>]*fill="#eacb80" fill-opacity="\.35"/);
+});
