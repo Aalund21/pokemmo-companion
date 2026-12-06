@@ -6,10 +6,10 @@
   "source": {
     "title": "Iron Island — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Iron_Island",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual reference data from supplied desktop PDF, independently worded; no artwork.",
+    "changes": "Factual reference data from supplied desktop PDF, independently worded; no artwork. Supplementary historical factual leads; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -25,7 +25,272 @@
       "note": "Only ship access described in source; exact unlock unknown."
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "star-piece-exterior",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Rock near exterior house",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "strength",
+      "name": "HM - Strength",
+      "kind": "gift",
+      "location": "Hat-wearing NPC near cave entrance",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "West stairs branch near entrance",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "protector",
+      "name": "Protector",
+      "kind": "item",
+      "location": "West stairs branch near trainer",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "East stairs branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "South end of eastern branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "star-piece-east",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Northwest of girl trainer on eastern branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "South of hidden Star Piece on eastern branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Eastern branch after yellow lift",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "heavy-slam",
+      "name": "TM - Heavy Slam",
+      "kind": "item",
+      "location": "Beyond trainer south of Elixir",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "star-piece-heavy-slam",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Near Heavy Slam pickup",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "dusk-ball",
+      "name": "Dusk Ball",
+      "kind": "item",
+      "location": "Northwest of fighting-trainer pair",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "kind": "item",
+      "location": "South of stairs near Dusk Ball branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Northwest after two trainers",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Southern path past Max Potion",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "star-piece-hp-up",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Northwest of HP Up",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "North of stairs beyond fighting trainers",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "iron-plate",
+      "name": "Iron Plate",
+      "kind": "hidden",
+      "location": "South end of Ultra Ball section",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "star-piece-pair",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Rock near green-haired trainer pair",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "red-shard",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "Northwest of green-haired trainer pair",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "shiny-stone",
+      "name": "Shiny Stone",
+      "kind": "item",
+      "location": "Exit branch after Galactic encounter and lifts",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "metal-coat-cave",
+      "name": "Metal Coat",
+      "kind": "item",
+      "location": "Room northeast of Shiny Stone",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Room with Metal Coat",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "metal-coat-house",
+      "name": "Metal Coat",
+      "kind": "gift",
+      "location": "Exterior house on return visit after story",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ],
   "trainers": [],
   "layoutReferences": [
     "1F",
@@ -39,12 +304,14 @@
   "navigationNotes": [
     "Ship from Canalave City is the only island access stated in prose. Former ore mine used for training by Byron, Riley and other Canalave Gym members; Team Galactic Grunts mentioned without battle cards. No specific story rewards inferred.",
     "Six distinct interior encounter sections and outside water encounters. Bronzong lure level 38 on 1F, B1F East/West and B2F East/West, level 39 B3F West. Huntail lure level 37 while surfing outside. Five-Pokémon hordes in interior and outside sections; 5x Onix listed in B2F East/West and B3F West, 5x Slugma in B3F West. Official local encounter export primary; seasonal percentages not reconstructed.",
-    "Source infobox lists Iron Island itself as connection and says off Eterna City, but prose explicitly gives ship from Canalave. Self-loop not added; no direct connection to Eterna assumed."
+    "Source infobox lists Iron Island itself as connection and says off Eterna City, but prose explicitly gives ship from Canalave. Self-loop not added; no direct connection to Eterna assumed.",
+    "Historical guide describes branching stairs, yellow lifts and Galactic battles; floor IDs not assigned until source panels are aligned. Current exact rewards and mandatory fights unverified."
   ],
   "coverage": {
-    "items": "No item table on complete supplied page; actual pickups and gifts not established",
-    "trainers": "Grunts mentioned in prose but no trainer cards; battle count unknown",
-    "encounters": "Seven source sections summarized; official imported encounter data remains primary"
+    "items": "24 item checkpoints/leads; supplementary availability and exact tiles unverified",
+    "trainers": "Historical battle leads only; no verified named roster",
+    "encounters": "Seven source sections summarized; official imported encounter data remains primary",
+    "npcs": "3 NPC interaction references; exact tiles and current triggers unverified"
   },
   "visualMapEvidence": {
     "file": "Iron Island - PokeMMO Wiki.pdf",
@@ -71,5 +338,49 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:iron-island:strength-giver",
+      "name": "Hat-wearing NPC",
+      "location": "Near cave entrance",
+      "kind": "Gift",
+      "role": "Offers HM Strength according to historical guide",
+      "itemIds": [
+        "strength"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "interaction:sinnoh:iron-island:riolu-egg",
+      "name": "Companion NPC",
+      "location": "Galactic battle section",
+      "kind": "Pokémon gift",
+      "role": "Riolu Egg reported after defeating Galactic members; current availability unverified",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "interaction:sinnoh:iron-island:metal-coat-giver",
+      "name": "House resident",
+      "location": "Exterior house",
+      "kind": "Gift",
+      "role": "Metal Coat reported on later visit",
+      "itemIds": [
+        "metal-coat-house"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ]
 }
