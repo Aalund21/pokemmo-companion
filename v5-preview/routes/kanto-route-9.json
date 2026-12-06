@@ -6,10 +6,10 @@
   "source": {
     "title": "Take Down — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Take_Down",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork. Supplementary factual leads added from individually attributed references; no art or verbatim walkthrough.",
     "authority": "community wiki"
   },
   "map": {
@@ -22,6 +22,12 @@
       "name": "Route 10",
       "direction": "connection reported by Route 10 source",
       "requires": null
+    },
+    {
+      "name": "Cerulean City",
+      "direction": "west",
+      "requires": null,
+      "note": "Cut access described in historical walkthrough; exact directed gate unverified."
     }
   ],
   "items": [
@@ -32,14 +38,74 @@
       "location": "Southern path",
       "quantity": 1,
       "requires": null
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "hidden",
+      "location": "Rock on the northwest upper-ledge edge",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "twisted-spoon",
+      "name": "TwistedSpoon",
+      "kind": "item",
+      "location": "Southeast below the ledges",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "chesto",
+      "name": "Chesto Berry",
+      "kind": "hidden",
+      "location": "Marked grass west of the trainer called Brice in source",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Upper ledges near northeast corner",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
     }
   ],
   "trainers": [],
   "navigationNotes": [
-    "Area page access denied; item acquisition page supplies one checkpoint. Adjacent routes and trainer table need review."
+    "Area page access denied; item acquisition page supplies one checkpoint. Adjacent routes and trainer table need review.",
+    "Secondary reference groups nine battles by class: three Hikers, two Picnickers, two Bug Catchers and two Campers. Do not convert groups into invented named trainers.",
+    "Cut is described on the western approach in the historical walkthrough; check eligibility before relying on the path."
   ],
   "coverage": {
-    "items": "Partial source review; further checkpoints unknown",
-    "trainers": "Partial source review; further battles unknown"
-  }
+    "items": "5 item checkpoints/leads; supplementary availability and exact tiles unverified",
+    "trainers": "Trainer classes or historical battle leads only; no verified named roster"
+  },
+  "additionalSources": [
+    {
+      "title": "PikaMMO secondary community reference",
+      "url": "https://pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    },
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ]
 }
