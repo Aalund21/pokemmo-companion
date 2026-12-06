@@ -14,8 +14,8 @@ test('Exact oblique Anville image cannot be treated as a full-image square grid'
  assert.equal(A.visualGridPreview(m,{cols:45,rows:46},T).cols,45);
 });
 test('Existing source survey and conditional corridor are shown only on matching private original image',()=>{
- const s=fs.readFileSync(__dirname+'/../v5-atlas-ui.js','utf8'),start=s.indexOf('function anvilleImageReview(m)'),end=s.indexOf("document.addEventListener('click',e=>{",start),u={};
- const api=new Function('A','prefs','routeRefs','globalThis',s.slice(start,end)+'return {anvilleImageReview,anvilleImageReviewControls,anvilleImageReviewOverlay};')(A,()=>u,()=>[route],{V5AnvilleReferenceSurvey:S,V5BuiltInAreaMaps:M});
+ const s=fs.readFileSync(__dirname+'/../v5-atlas-ui.js','utf8'),start=s.indexOf('function anvilleImageReview(m)'),end=s.indexOf('\nfunction visualGridPanel',start),u={},state={current:'trainer'};
+ const api=new Function('A','prefs','routeRefs','globalThis','state','document','esc',s.slice(start,end)+'return {anvilleImageReview,anvilleImageReviewControls,anvilleImageReviewOverlay,anvilleSourcePlane,anvilleSourceState,anvilleSourcePoint,anvilleSourceRoute};')(A,()=>u,()=>[route],{V5AnvilleReferenceSurvey:S,V5BuiltInAreaMaps:M,V5TerrainCompiler:require('../v5-terrain-compiler.js')},state,{addEventListener(){}},String);
  const before=JSON.stringify(map),q=api.anvilleImageReview(map);
  assert.equal(q.candidate.map.cells.length,648);
  assert.equal(q.candidate.routable,false);
@@ -30,6 +30,17 @@ test('Existing source survey and conditional corridor are shown only on matching
  assert.match(html,/stroke-dasharray="3 2"/);
  assert.match(api.anvilleImageReviewControls(map),/9 conditional steps/);
  assert.equal(api.anvilleImageReviewOverlay({...map,visualReference:undefined}),'');
+ assert.equal(q.planes.length,6);
+ const plane=api.anvilleSourcePlane(map,q),v=api.anvilleSourceState(map,plane);
+ assert.equal(api.anvilleSourcePoint(plane,179.5,253).col,0);
+ assert.equal(api.anvilleSourcePoint(plane,0,0),null);
+ v.start={col:0,row:0};v.end={col:9,row:0};
+ assert.equal(api.anvilleSourceRoute(map,plane).steps.length,10);
+ assert.equal(api.anvilleSourceRoute(map,plane).routable,false);
+ assert.match(api.anvilleImageReviewOverlay(map),/data-anville-candidate-route/);
+ u.anvilleSourcePlane=q.planes[1].map.plane;
+ assert.equal(api.anvilleSourceState(map,api.anvilleSourcePlane(map,q)).start,null);
+ assert.doesNotMatch(api.anvilleImageReviewOverlay(map),/data-anville-candidate-route/);
  assert.equal(JSON.stringify(map),before);
  assert.match(s,/Register separate Anville ground planes before creating a navigation grid/);
 });
