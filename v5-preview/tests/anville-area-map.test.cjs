@@ -1652,3 +1652,16 @@ test('Visual terrain markings distinguish open surfaces and railway levels witho
  assert.equal(M.anvilleRoomDrawing('interior-sw').features.find(f=>f.id==='kitchen-rug').appearance,'unreviewed');
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
+
+test('Visual map labels known NPC item and travel sections without asserting exact positions',()=>{
+ const l=M.anvilleLayout(id,route);
+ assert.equal(l.sectionLandmarks.length,7);
+ assert.ok(l.sectionLandmarks.every(p=>p.tile===null&&!p.positionVerified&&M.room(id,p.section,null,route)));
+ const h=M.render(id,{selected:'town'},null,route);
+ assert.equal((h.match(/data-anville-section-label=/g)||[]).length,7);
+ assert.match(h,/Numbers mark approximate sections, not exact interaction tiles/);
+ assert.match(h,/Depot Agent \/ Rare Candy/);
+ assert.match(h,/Fly arrival tile remains unplaced/);
+ assert.doesNotMatch(M.render(id,{selected:'town',landmarks:false},null,route),/data-anville-section-label=/);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
