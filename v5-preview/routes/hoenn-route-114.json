@@ -6,10 +6,10 @@
   "source": {
     "title": "Route 114 — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Supplementary factual leads added from individually attributed references; no art or verbatim walkthrough.",
     "authority": "community wiki"
   },
   "map": {
@@ -37,14 +37,156 @@
       "location": "NPC with Poochyena beside rock formation",
       "quantity": null,
       "requires": null
+    },
+    {
+      "id": "dig",
+      "name": "TM - Dig",
+      "kind": "gift",
+      "location": "Younger brother inside Fossil Maniac's house",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "energy-powder",
+      "name": "EnergyPowder",
+      "kind": "item",
+      "location": "Northeastern section past two trainers",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "End of the lake's southwestern shore",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "lotad-doll",
+      "name": "Lotad Doll",
+      "kind": "gift",
+      "location": "Lanette's house; speak with Lanette in Fallarbor first",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "Rock below southern grass, near PokéManiac",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "Lower rocky ledge approaching Meteor Falls",
+      "quantity": null,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Land above waterfall near the Gentleman",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "note": "Secondary PokeMMO community reference; exact position and current availability unverified."
     }
   ],
   "trainers": [],
   "navigationNotes": [
-    "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source item/trainer table inaccessible on follow-up."
+    "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source item/trainer table inaccessible on follow-up.",
+    "Secondary source groups ordinary trainers by class: four Picnickers, three Fishermen, one each Hiker, Camper, PokéManiac, Kindler and Sr & Jr; distinct identities and rosters remain unverified."
   ],
   "coverage": {
-    "items": "Partial source review, additional items unknown",
-    "trainers": "Partial source review, additional trainers unknown"
-  }
+    "items": "8 item checkpoints/leads; supplementary availability and exact tiles unverified",
+    "trainers": "Trainer classes or historical battle leads only; no verified named roster",
+    "npcs": "3 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "PikaMMO secondary community reference",
+      "url": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    },
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    },
+    {
+      "title": "PikaMMO secondary community reference",
+      "url": "https://pikammo.fr/Pokemmo/en/money/trainer-runs",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-114:fossil-brother",
+      "name": "Fossil Maniac's brother",
+      "location": "Inside Fossil Maniac's house",
+      "kind": "Gift",
+      "role": "Gives TM Dig",
+      "itemIds": [
+        "dig"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "interaction:hoenn:route-114:roar-gentleman",
+      "name": "Gentleman with Poochyena",
+      "location": "Beside rock formation",
+      "kind": "Gift",
+      "role": "Gives TM Roar",
+      "itemIds": [
+        "roar"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    },
+    {
+      "id": "interaction:hoenn:route-114:lanette",
+      "name": "Lanette",
+      "location": "Her house",
+      "kind": "Gift",
+      "role": "Lotad Doll after the Fallarbor interaction",
+      "itemIds": [
+        "lotad-doll"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    }
+  ]
 }

@@ -34,3 +34,11 @@ Seven additional disjoint records; existing nine edits preserved; parity and rou
 - #192 (`e875d17c8347563153b736042b35da179fe5a371`): unova:route-13, unova:route-15, unova:lacunosa-town, unova:undella-town. Six NPC interaction and two item leads.
 
 Both source bundles compared against original base: exactly 18 and 4 changed records, no overlap with each other or existing candidate. All 348 IDs/order preserved, exactly 22 new records changed (49 cumulative), generated standalone JSON round-trips, unique item IDs and linked NPC item IDs checked. Source regression files copied; native Node/browser QA pending. Historical/current service uncertainties retained.
+
+## Sixth integration pass
+
+- #189 (`939842ee2b7fae7e1cc520ae4fad12860827f6fa`): unova:route-9, using its latest uncertainty-corrected version rather than the older inherited record in #190. Four item and five historical battle leads; no confirmed roster or rematch claim.
+- #190 (`4422729b02caf4be2cca78ef4689ea044436ef35`): hoenn:route-114, kanto:route-5, hoenn:verdanturf-town, hoenn:route-118, sinnoh:route-211, hoenn:fortree-city, johto:cianwood-city, kanto:route-9, sinnoh:route-209, sinnoh:lost-tower, hoenn:route-127, sinnoh:iron-island. Twelve disjoint area records.
+- #191 (`f9ff43213c3d331096463297e721eaaf0c8c7cd4`): read-only route coverage inventory and synthetic tests.
+
+Exactly 13 new changed records, 62 cumulative, 348 stable IDs/order, no candidate overlap, JSON round trip and NPC item links checked. Three regression files added, native Node/browser QA pending. Source confidence retained.

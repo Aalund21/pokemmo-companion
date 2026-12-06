@@ -6,10 +6,10 @@
   "source": {
     "title": "Sinnoh Route 209 — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_209",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected numerical facts and independently phrased location notes; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending.",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending. Supplementary historical factual leads; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -67,6 +67,83 @@
       "location": "Near Pikachu",
       "quantity": 1,
       "requires": null
+    },
+    {
+      "id": "great-ball-hidden",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Grass toward north of western approach",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "great-ball-visible",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Near the hidden Great Ball section",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "good-rod",
+      "name": "Good Rod",
+      "kind": "gift",
+      "location": "Fisherman toward south",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "super-repel",
+      "name": "Super Repel",
+      "kind": "hidden",
+      "location": "Northeast of fishing NPC",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Near girl trainer in northeast section",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "location": "North of girl trainer",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Rock farther northeast",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
     }
   ],
   "trainers": [
@@ -278,10 +355,34 @@
     }
   ],
   "navigationNotes": [
-    "Relic Badge gate reported. Berry soil, Honey Tree and Odd Keystone interaction require PokeMMO-specific confirmation; do not assume original-game Underground mechanics. Item table blocked on follow-up."
+    "Relic Badge gate reported. Berry soil, Honey Tree and Odd Keystone interaction require PokeMMO-specific confirmation; do not assume original-game Underground mechanics. Item table blocked on follow-up.",
+    "Historical walkthrough reports Twins, Joggers and a pair of trainers along the route; named rosters and precise avoidability remain open."
   ],
   "coverage": {
-    "items": "Partial source review; further checkpoints unknown",
-    "trainers": "Partial source review; further battles unknown"
-  }
+    "items": "10 item checkpoints/leads; supplementary availability and exact tiles unverified",
+    "trainers": "1 named entries; additional trainer references and current rosters may remain unverified",
+    "npcs": "1 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-209:good-rod-fisherman",
+      "name": "Fisherman",
+      "location": "South section",
+      "kind": "Gift",
+      "role": "Offers Good Rod",
+      "itemIds": [
+        "good-rod"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ]
 }
