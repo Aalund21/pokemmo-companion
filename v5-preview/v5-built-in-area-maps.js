@@ -694,10 +694,29 @@ function anvilleRoomDrawing(room){
   features=[{id:'floor',label:'Floor',kind:'floor',points:[[0,0],[1,0],[1,1],[0,1]]},...q.features.map(f=>({...f,label:f.id.replaceAll('-',' '),kind:f.id==='mat'?'door':f.id==='kitchen-rug'?'surface':'furniture'}))];
   npcs=q.samples[0].npcPositions;source='Southwestern house recorded floor survey';
  }else if(room==='interior-se'){
-  const q=anvilleInteriorTrace(anvilleId,room);
-  features=[{id:'floor',label:'Floor',kind:'floor',points:q.corners},...q.furniture.map(f=>({...f,kind:'furniture'})),{id:'mat',label:'Doorway mat',kind:'door',points:[[441,329],[559,329],[559,360],[441,360]]}];
-  // Agent interaction sample is player position, not the NPC position.
-  source='Southeastern house recorded floor survey';
+  // Movie 8, 3s, full stationary room view resized to 960x540.
+  // Independent visual outlines in the same frame; do not mix with
+  // the older corridor registration. Green-capped NPC moves, so the
+  // displayed point is an observation, not a fixed interaction tile.
+  const rect=(id,label,kind,x,y,w,h)=>({id,label,kind,points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
+  features=[
+   {id:'floor',label:'Floor',kind:'floor',points:[[345,139],[616,139],[647,320],[313,320]]},
+   {id:'rear-wall',label:'Rear wall',kind:'wall',points:[[333,67],[627,67],[616,139],[345,139]]},
+   {id:'left-wall',label:'Left wall',kind:'wall',points:[[333,67],[345,139],[313,320],[285,250]]},
+   {id:'right-wall',label:'Right wall',kind:'wall',points:[[627,67],[675,250],[647,320],[616,139]]},
+   {id:'rug',label:'Kitchen rug',kind:'surface',points:[[345,141],[432,141],[428,211],[337,211]]},
+   {id:'kitchen',label:'Kitchen counter',kind:'furniture',points:[[340,145],[365,145],[365,132],[391,132],[391,161],[367,161],[367,180],[340,180]]},
+   rect('tv','TV','furniture',443,121,74,42),
+   rect('shelves','Rear cabinet and shelves','furniture',556,103,61,55),
+   {id:'bed-n',label:'Upper bed',kind:'furniture',points:[[556,177],[614,177],[619,216],[559,216]]},
+   {id:'bed-s',label:'Lower bed',kind:'furniture',points:[[560,222],[620,222],[625,266],[563,266]]},
+   {id:'cabinet',label:'Left bookcase',kind:'furniture',points:[[318,194],[339,194],[344,245],[330,280],[311,268]]},
+   rect('bin','Wastebasket','furniture',325,282,24,27),
+   rect('plant','Plant pot','furniture',611,253,35,57),
+   rect('mat','Doorway mat','door',427,303,107,45)
+  ];
+  npcs=[[511,223]];
+  source='Movie 8 · 3s full southeastern room view';
  }else return null;
  const all=features.flatMap(f=>f.points),minX=Math.min(...all.map(p=>p[0])),maxX=Math.max(...all.map(p=>p[0])),minY=Math.min(...all.map(p=>p[1])),maxY=Math.max(...all.map(p=>p[1]));
  const scale=88/Math.max(maxX-minX,maxY-minY),ox=(100-(maxX-minX)*scale)/2,oy=(100-(maxY-minY)*scale)/2;
@@ -707,13 +726,13 @@ function anvilleRoomDrawing(room){
 function anvilleInteriorPanel(active,landmarks,route,state){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
  const drawing=anvilleRoomDrawing(active);
- const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3'};
+ const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3',wall:'#c4c4b8'};
  const colors={kitchen:'#a8a7a2',tv:'#52616a',storage:'#9b7658',shelves:'#9b7658','rear-storage':'#9b7658','bed-n':'#84a8bd','bed-s':'#84a8bd','bed-upper':'#84a8bd','bed-lower':'#84a8bd','upper-bed':'#84a8bd','lower-bed':'#84a8bd',plant:'#4e8254',bin:'#78858c',cabinet:'#a78b66',bookcase:'#9b7658','left-bookcase':'#9b7658'};
  const shapes=drawing.features.map(f=>{
   const pts=f.points.map(p=>p.join(',')).join(' '),x=f.points.reduce((n,p)=>n+p[0],0)/f.points.length,y=f.points.reduce((n,p)=>n+p[1],0)/f.points.length;
-  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+(landmarks&&f.kind!=='floor'?'<text x="'+x+'" y="'+y+'" font-size="2.5" text-anchor="middle" fill="#28343b">'+escape(f.label)+'</text>':'')+'</g>';
+  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+(landmarks&&f.kind!=='floor'&&f.kind!=='wall'?'<text x="'+x+'" y="'+y+'" font-size="2.5" text-anchor="middle" fill="#28343b">'+escape(f.label)+'</text>':'')+'</g>';
  }).join('');
- const npc=landmarks?drawing.npcs.map((p,i)=>'<g><title>Approximate observed NPC position</title><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#c8944c" stroke="white" stroke-width=".6"/><text x="'+p[0]+'" y="'+(p[1]+.8)+'" text-anchor="middle" font-size="2.2" fill="white">'+(i+1)+'</text></g>').join(''):'';
+ const npc=landmarks?drawing.npcs.map((p,i)=>'<g><title>Approximate observed NPC position; may move</title><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#c8944c" stroke="white" stroke-width=".6"/><text x="'+p[0]+'" y="'+(p[1]+.8)+'" text-anchor="middle" font-size="2.2" fill="white">'+(i+1)+'</text></g>').join(''):'';
  return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Original room drawing based on recorded visible furniture and floor outlines" data-anville-room-drawing="'+room.id+'" viewBox="0 0 100 100" style="width:100%;max-width:380px;display:block;margin:auto;background:#26343d;border-radius:8px">'+shapes+npc+'</svg><p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles. Room outlines use the existing room-specific survey. Open floor, doorway mats and furniture are marked separately; exact collision remains unknown.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):room.id==='interior-n'?anvilleNorthTileReviewPanel(route,state)+'<details data-anville-interior-measurements><summary>Calibration measurements and room alignment</summary>'+anvilleNorthLatticePanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthRepeatPanel()+'</details>':room.id==='interior-sw'?anvilleSouthwestPanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):'');
 }
 function anvilleMapTasks(areaId,route){
@@ -2167,7 +2186,7 @@ function anvilleRender(areaId,{selected,landmarks=true,destination,viewport,exte
   return prefix+'<polyline points="'+points+'" stroke="#70614c" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 2"/></g>';
  }).join('');
  const stairTreads=Array.from({length:9},(_,i)=>'<path d="M27 '+(219+i*4)+'H53" stroke="#756958" stroke-width=".8"/>').join('');
- const yardDetail='<g pointer-events="none"><path d="M98 220V344" stroke="#8c8174" stroke-width="25"/><path d="M98 220V344" stroke="#b1a394" stroke-width="21" stroke-dasharray="2 4"/><path d="M90 220V344 M106 220V344" stroke="#cfcbc0" stroke-width="1.5"/><rect x="74" y="110" width="48" height="60" rx="6" fill="#b55a48" stroke="#523d3a"/><rect x="85" y="95" width="26" height="67" rx="3" fill="#b1b9b9" stroke="#697375"/><rect x="89" y="104" width="18" height="16" rx="1" fill="#87939a"/><rect x="88" y="152" width="20" height="7" fill="#52616a"/><rect x="85" y="250" width="26" height="94" rx="2" fill="#a6aeb0" stroke="#697375"/><path d="M85 303H111" stroke="#52616a" stroke-width="2"/><rect x="90" y="257" width="16" height="17" rx="1" fill="#87939a"/><rect x="90" y="312" width="16" height="17" rx="1" fill="#87939a"/><g data-anville-platform-furniture fill="#b18b5c" stroke="#665641" stroke-width=".7"><rect x="30" y="293" width="6" height="10" rx="1"/><rect x="45" y="293" width="6" height="10" rx="1"/><rect x="30" y="310" width="6" height="10" rx="1"/><rect x="45" y="310" width="6" height="10" rx="1"/></g></g>';
+ const yardDetail='<g pointer-events="none"><path d="M98 220V344" stroke="#8c8174" stroke-width="25"/><path d="M98 220V344" stroke="#b1a394" stroke-width="21" stroke-dasharray="2 4"/><path d="M90 220V344 M106 220V344" stroke="#cfcbc0" stroke-width="1.5"/><rect x="74" y="110" width="48" height="60" rx="6" fill="#b55a48" stroke="#523d3a"/><rect x="85" y="95" width="26" height="67" rx="3" fill="#b1b9b9" stroke="#697375"/><rect x="89" y="104" width="18" height="16" rx="1" fill="#87939a"/><rect x="88" y="152" width="20" height="7" fill="#52616a"/><rect x="85" y="250" width="26" height="94" rx="2" fill="#a6aeb0" stroke="#697375"/><path d="M85 303H111" stroke="#52616a" stroke-width="2"/><rect x="90" y="257" width="16" height="17" rx="1" fill="#87939a"/><rect x="90" y="312" width="16" height="17" rx="1" fill="#87939a"/><g data-anville-platform-furniture fill="#b18b5c" stroke="#665641" stroke-width=".7"><rect x="30" y="294" width="6" height="9" rx="1"/><rect x="38" y="294" width="6" height="9" rx="1"/><rect x="30" y="307" width="6" height="9" rx="1"/><rect x="38" y="307" width="6" height="9" rx="1"/></g><g data-anville-platform-sign><title>Station sign (visible object)</title><rect x="55" y="254" width="20" height="8" rx="1" fill="#a3bec8" stroke="#52616a"/><path d="M57 262v3 M73 262v3" stroke="#52616a" stroke-width="1.5"/></g><g data-anville-platform-bin><title>Wastebasket (visible object)</title><circle cx="58" cy="269" r="3.4" fill="#63727a" stroke="#3b464c"/><circle cx="58" cy="268" r="1.7" fill="#36434a"/></g></g>';
  const zoneButton=x=>x.zone?'<button type="button" data-builtin-room="'+escape(x.zone)+'" aria-pressed="'+(active?.id===x.zone)+'">Inspect area section</button>':'<small>Section not located</small>';
  const taskPanel='<details data-anville-walkthrough><summary>Historical item walkthrough ('+layout.tasks.walkthrough.length+' stops)</summary><p>Ordered source reference only; not a live route, exact path or recorded completion. Current access may differ.</p><ol>'+layout.tasks.walkthrough.map(x=>'<li><b>'+escape(x.label)+'</b><p>'+escape(x.hint)+'</p><small>'+escape(x.evidence)+' · <a href="'+escape(x.source)+'" target="_blank" rel="noopener noreferrer">Source</a></small><div>'+zoneButton(x)+'</div></li>').join('')+'</ol></details><details data-anville-verification><summary>Map verification targets · 0 of '+layout.tasks.verification.length+' verified</summary><p>'+layout.tasks.verification.filter(x=>x.observations.length).length+' targets have recorded gameplay evidence. Exact tiles remain unverified. Inspecting a section does not mark anything verified.</p>'+layout.tasks.verification.map(x=>'<div class="vrow" data-anville-target="'+escape(x.id)+'"><div><b>'+escape(x.label)+'</b><small style="display:block">'+escape(x.status)+' · '+escape(x.needed)+'</small>'+x.observations.map(e=>'<p>'+e.start+'–'+e.end+'s · '+escape(e.note)+'</p>').join('')+'</div>'+zoneButton(x)+'</div>').join('')+'</details>';
  const status=anvilleSectionStatus(areaId,route),selectedStatus=status.find(v=>v.id===(inside?.id||active?.id));
