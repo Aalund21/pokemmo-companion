@@ -43,3 +43,9 @@ Older PR base differs, but its original standalone Route 9 record exactly equals
 - #193 (`135f4ca38539f98a419c02aebb448c9fec4ccd11`): unova:route-18, johto:ruins-of-alph, johto:goldenrod-tunnel, johto:moomoo-farm, johto:indigo-plateau, unova:n-s-castle. structured-area-services.test.cjs
 
 Six remaining disjoint records, exact canonical/browser parity, all 348 IDs unchanged, round-trip verified. 32 total changed areas. Native tests pending.
+
+## Eighth integration pass (partial #194)
+
+- #194 (`f0c4c295ff63aba48c24a8302f632f9ae7f93abb`): sinnoh:oreburgh-city, kanto:cerulean-city, hoenn:route-117, kanto:vermilion-city, hoenn:route-124, sinnoh:route-213.
+
+Six disjoint records, exact canonical/browser parity, all 348 IDs unchanged, round-trip verified. 38 total changed areas. Remaining #194 records and regression pending; native tests pending.
