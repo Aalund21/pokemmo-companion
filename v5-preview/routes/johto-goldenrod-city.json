@@ -163,14 +163,39 @@
       "requires": null,
       "floor": "5F",
       "requirementsUnknown": true
+    },
+    {
+      "id": "bill-eevee",
+      "name": "Eevee",
+      "kind": "gift",
+      "location": "Bill's house west of Pokémon Center",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.fandom.com/wiki/Goldenrod_City",
+      "note": "Community reference lead; current availability and precise tile unverified. Meet Bill in Ecruteak City first according to community sources."
     }
   ],
   "trainers": [],
   "navigationNotes": [
-    "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift reported; not yet entered as item."
+    "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift indexed; reported prerequisite is meeting Bill in Ecruteak City."
   ],
   "coverage": {
-    "items": "Partial source review; additional items unknown",
+    "items": "Existing pickups plus source-linked Eevee gift; additional items unknown",
     "trainers": "Partial source review; additional trainers unknown"
-  }
+  },
+  "additionalSources": [
+    {
+      "url": "https://pokemmo.fandom.com/wiki/Goldenrod_City",
+      "title": "PokeMMO community Goldenrod City",
+      "authority": "Community reference",
+      "reviewed": "2026-12-06"
+    },
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "title": "Historical forum walkthrough",
+      "authority": "Community reference",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }

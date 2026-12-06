@@ -24,16 +24,125 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "potion",
+      "name": "Super Potion",
+      "kind": "item",
+      "location": "Early upper-floor path; older guide differs on potion type",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "note": "Community reference lead; current availability and precise tile unverified. Another older guide lists Hyper Potion; identity unresolved.",
+      "identityUnknown": true
+    },
+    {
+      "id": "will-o-wisp",
+      "name": "TM - Will-O-Wisp",
+      "kind": "item",
+      "location": "Near Psychic Doreen",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "note": "Community reference lead; current availability and precise tile unverified. Historical guide; TM name and placement require current verification."
+    },
+    {
+      "id": "spell-tag",
+      "name": "Spell Tag",
+      "kind": "item",
+      "location": "Near Psychic Bryce",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "note": "Community reference lead; current availability and precise tile unverified. Historical guide; TM name and placement require current verification."
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "East of Ace Trainer Beckett",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "note": "Community reference lead; current availability and precise tile unverified. Historical guide; TM name and placement require current verification."
+    },
+    {
+      "id": "shadow-claw",
+      "name": "TM - Shadow Claw",
+      "kind": "item",
+      "location": "West of Ace Trainer Kassandra",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "note": "Community reference lead; current availability and precise tile unverified. Historical guide; TM name and placement require current verification."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:unova:celestial-tower:kara",
+      "name": "Lass Kara",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+    },
+    {
+      "id": "npc:unova:celestial-tower:doreen",
+      "name": "Psychic Doreen",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+    },
+    {
+      "id": "npc:unova:celestial-tower:bryce",
+      "name": "Psychic Bryce",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+    },
+    {
+      "id": "npc:unova:celestial-tower:beckett",
+      "name": "Ace Trainer Beckett",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+    },
+    {
+      "id": "npc:unova:celestial-tower:kassandra",
+      "name": "Ace Trainer Kassandra",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+    }
+  ],
   "navigationNotes": [
     "Story prerequisite candidate: speak with Skyla at the tower and ring rooftop bell before gym battle.",
     "Record 1F, 2F, 3F, 4F and rooftop separately; exact staircase positions unknown.",
-    "Partial source: item and trainer tables inaccessible on follow-up; do not interpret empty lists as absence."
+    "Partial source: item and trainer tables inaccessible on follow-up; do not interpret empty lists as absence.",
+    "Secondary trainer-class table reports ten trainers overall; five historical names indexed here, not a complete roster. Potion identity is conflicting; user recording lead of Super Repel is not equated with this pickup."
   ],
   "coverage": {
-    "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "items": "Five historical pickup leads, one with conflicting identity",
+    "trainers": "Five historical named trainer leads; class table suggests more; teams and rewards unresolved"
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",
@@ -109,5 +218,25 @@
         "status": "Sequential HUD observations; portal tiles unknown"
       }
     ]
-  }
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "title": "Historical Unova storyline guide",
+      "authority": "Community reference",
+      "reviewed": "2026-12-06"
+    },
+    {
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "title": "Historical Unova item walkthrough",
+      "authority": "Community reference",
+      "reviewed": "2026-12-06"
+    },
+    {
+      "url": "https://www.pikammo.fr/Pokemmo/en/locations/celestial-tower",
+      "title": "PikaMMO trainer class summary",
+      "authority": "Community reference",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }
