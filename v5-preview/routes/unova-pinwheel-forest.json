@@ -302,106 +302,112 @@
       "name": "Preschooler Juliet",
       "team": [
         {
-          "species": null,
+          "species": "Cottonee",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Petilil",
           "level": 13
         }
       ],
       "listedReward": 52,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Outer"
+      "floor": "Outer",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:homer",
       "name": "Preschooler Homer",
       "team": [
         {
-          "species": null,
+          "species": "Roggenrola",
           "level": 14
         }
       ],
       "listedReward": 56,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Outer"
+      "floor": "Outer",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:keita",
       "name": "Youngster Keita",
       "team": [
         {
-          "species": null,
+          "species": "Tympole",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Tympole",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Tympole",
           "level": 13
         }
       ],
       "listedReward": 208,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Outer"
+      "floor": "Outer",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:zachary",
       "name": "Youngster Zachary",
       "team": [
         {
-          "species": null,
+          "species": "Venipede",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Lillipup",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Outer"
+      "floor": "Outer",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:kentaro",
       "name": "Kentaro",
       "team": [
         {
-          "species": null,
+          "species": "Timburr",
           "level": 16
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified; guide calls this trainer Black Belt Kentaro, canonical class unresolved",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Outer"
+      "floor": "Outer",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:lee",
       "name": "Battle Girl Lee",
       "team": [
         {
-          "species": null,
+          "species": "Timburr",
           "level": 16
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Outer"
+      "floor": "Outer",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:twins",
@@ -435,38 +441,40 @@
       "name": "School Kid Sammy",
       "team": [
         {
-          "species": null,
+          "species": "Munna",
           "level": 17
         }
       ],
       "listedReward": 340,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:eva",
       "name": "Lass Eva",
       "team": [
         {
-          "species": null,
+          "species": "Woobat",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Woobat",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Woobat",
           "level": 15
         }
       ],
       "listedReward": 240,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:millie",
@@ -522,64 +530,68 @@
       "name": "Pokémon Ranger Forrest",
       "team": [
         {
-          "species": null,
+          "species": "Herdier",
           "level": 18
         }
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:nicholas",
       "name": "Youngster Nicholas",
       "team": [
         {
-          "species": null,
+          "species": "Venipede",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 16
         }
       ],
       "listedReward": 256,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:audra",
       "name": "Pokémon Ranger Audra",
       "team": [
         {
-          "species": null,
+          "species": "Pansage",
           "level": 18
         }
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:irene",
       "name": "Pokémon Ranger Irene",
       "team": [
         {
-          "species": null,
+          "species": "Panpour",
           "level": 18
         }
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:grunt3",
@@ -601,15 +613,16 @@
       "name": "Pokémon Ranger Miguel",
       "team": [
         {
-          "species": null,
+          "species": "Pansear",
           "level": 18
         }
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; current roster and slot pairing unverified",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:pinwheel-forest:grunt4",
@@ -638,12 +651,21 @@
   "navigationNotes": [
     "Separate outer and inner encounter areas; fallen-tree hollows provide passages.",
     "Moss Rock enables Leafeon evolution. Challenge Rock requires Fighting-type Pokémon; repeat interval not established.",
-    "Unrelated Pewter City infobox entry excluded; trainer Kentaro class inconsistent, retained name only."
+    "Unrelated Pewter City infobox entry excluded; trainer Kentaro class inconsistent, retained name only.",
+    "Historical guide lists one species for Shery and the twins without matching canonical team sizes; Millie omitted from that guide; generic Plasma Grunt numbering not independently matched. Their species remain unresolved."
   ],
   "coverage": {
     "items": "Selected source-listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unknown species retained",
+    "trainers": "Source-listed battles; unknown species retained; 13 historical named initial team candidates, current verification pending",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "Unova Storyline Guide — historical Pinwheel Forest battles",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "reviewed": "2026-12-06",
+      "authority": "2017 PokeMMO community walkthrough; current composition and slot order unverified"
+    }
+  ]
 }
