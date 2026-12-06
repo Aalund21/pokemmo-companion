@@ -982,6 +982,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-relic-lattice],[data-anville-destination-action],[data-anville-viewport],[data-anville-preview-action],[data-terrain-pilot-action]');if(!b)return;
  const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);let focusAfter=null,roomFocus=false;
+ const reviewSelectors=['details[data-anville-town-overview]','details[data-anville-exterior-review]','details[data-anville-room-review]'];
+ const reopen=u.id==='unova:anville-town'&&!b.dataset.builtinRoom?reviewSelectors.filter(selector=>b.closest?.(selector)?.open):[];
  if(b.hasAttribute('data-terrain-pilot-action')){
   if(sub!=='Route library'||u.id!=='unova:anville-town'||!['town','north-grass'].includes(api.activeRoom(u.id,m.selected,V5Atlas,r)?.id)||!globalThis.V5TerrainCompiler)return;
   const compiler=globalThis.V5TerrainCompiler,q=compiler.anvillePilot(api.anvilleExteriorCoverage(u.id,r),m.terrainPilot?.stamps),next=compiler.action(q,m.terrainPilot,b.dataset.terrainPilotAction,b.dataset.terrainPilotValue);if(!next)return;
@@ -1004,6 +1006,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom;if(u.id==='unova:anville-town'&&/^[a-z-]+$/.test(m.selected)){roomFocus=true;focusAfter='button[data-builtin-room="'+m.selected+'"][aria-pressed="true"]';}}
  else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:anville-town'?['landmarks','terrainOverlay']:u.id==='unova:relic-castle'?['perspective','landmarks']:['unova:dragonspiral-tower','unova:route-8'].includes(u.id)?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=['perspective','terrainOverlay'].includes(layer)?m[layer]!==true:m[layer]===false}
  save();rerender();
+ for(const selector of reopen){const details=document.querySelector?.(selector);if(details)details.open=true;}
  if(focusAfter){const heading=document.querySelector?.(focusAfter)||(b.hasAttribute('data-anville-viewport')?document.querySelector?.('[data-anville-viewport]:not(:disabled)'):null);if(heading){if(!roomFocus&&!b.hasAttribute('data-anville-viewport'))heading.tabIndex=-1;heading.focus?.({preventScroll:true});}}
 });
 function focusTravel(r){
