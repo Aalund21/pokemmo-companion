@@ -1815,3 +1815,17 @@ test('Illustrated room details are clipped to surveyed furniture and leave exist
  }
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
+
+test('Illustrated railway scenery retains its original surfaces and separate elevation passages',()=>{
+ for(const selected of ['station','rail-yard','town']){
+  const h=M.render(id,{selected},null,route);
+  for(const name of ['bridge','stair','engine','car','turntable'])assert.ok(h.includes('data-anville-'+name+'-art'));
+  assert.equal((h.match(/data-anville-surface=/g)||[]).length,20);
+  assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
+  assert.ok(h.includes('fill="url(#av-bridge)"'));
+ }
+ const station=M.render(id,{selected:'station',destination:'rare-candy'},null,route);
+ assert.ok(station.includes('data-anville-map-passage="stairs-up" data-builtin-room="rail-yard"'));
+ assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
