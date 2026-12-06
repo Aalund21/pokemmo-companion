@@ -1781,3 +1781,17 @@ test('Room artwork uses compact labels and one exit label while retaining detail
   assert.deepEqual([...hidden.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(v=>v[1]),['Exit']);
  }
 });
+
+test('Illustrated map styling uses the existing source outlines and preserves interactive targets',()=>{
+ const h=M.render(id,{selected:'town',landmarks:true},null,route);
+ assert.equal((h.match(/data-anville-artwork-defs/g)||[]).length,1);
+ assert.equal((h.match(/data-anville-art-house=/g)||[]).length,3);
+ assert.equal((h.match(/data-anville-surface=/g)||[]).length,20);
+ for(const fill of ['av-grass','av-paving','av-forest','av-bank','av-roof','av-house-roof'])assert.ok(h.includes('fill="url(#'+fill+')"'));
+ assert.equal((h.match(/data-anville-house-target=/g)||[]).length,3);
+ assert.match(h,/data-anville-zone="town"[^]*?<rect[^>]*stroke="transparent"/);
+ const draft=M.render(id,{selected:'town',terrainOverlay:true},null,route);
+ assert.match(draft,/data-anville-zone="town"[^]*?<rect[^>]*stroke="#ffe292"/);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+ assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
+});
