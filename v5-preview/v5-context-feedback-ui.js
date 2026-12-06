@@ -27,6 +27,15 @@ function openReport(t){
  dialog.innerHTML='<form data-v5-context-feedback><h2>Report a problem</h2><p><b>'+esc(t.module+' → '+t.page)+'</b> · '+esc(t.kind)+'</p><small>Position: '+esc(t.path.length?t.path.join(' / '):'Entire page')+' · Build '+esc(V5Beta.build)+'</small>'+field('component','Feature or section name (optional)',A.features.find(x=>x[0]===t.feature)?.[2]||'','text','maxlength="120"')+select('category','Problem type',A.categories,A.categories[0])+'<label class="vfield"><span>What went wrong? What should happen instead?</span><textarea name="description" maxlength="2000" rows="5" required style="width:100%;font:inherit;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:10px;padding:8px"></textarea></label><p class="muted">Only the build, page, fixed feature identifier (if available), component position, category, and your own explanation are saved in this report. No screenshots, chat messages, account names, form values or private records are captured automatically. Do not include personal information.</p><label class="check"><input type="checkbox" name="confirmed">I reviewed the information above and want to save this local report.</label><p data-v5-report-error role="alert"></p><div class="flex"><button type="submit" class="primary">Save report</button><button type="button" data-v5-report-close>Cancel</button></div></form>';
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.showModal();
 }
+// Reuse the reviewed report dialog. Never attach private map IDs, image bytes or account data.
+globalThis.V5OpenAtlasTileProblem=function(map,tile){
+ if(sub!=='Map atlas'||map?.owner!==state.current||tile?.owner!==state.current||tile.mapId!==map.id||tile.revision!==map.tileGrid?.revision||!Number.isInteger(tile.col)||!Number.isInteger(tile.row)||tile.col<0||tile.row<0||tile.col>=map.tileGrid.cols||tile.row>=map.tileGrid.rows)throw Error('Choose a current local map tile');
+ openReport(pageTarget());
+ const form=dialog.querySelector('form');
+ form.elements.component.value='Map tile correction';
+ form.elements.description.value='Local grid only (not a shared game coordinate): '+[map.region,map.title,map.floor].filter(Boolean).join(' / ')+' · C'+(tile.col+1)+' R'+(tile.row+1)+'\nDescribe the problem: ';
+ form.elements.description.focus();
+};
 function openSend(row){
  if(sending)return;
  close();owner=state.current;const envelope=A.exportReport(row),sourceOwner=owner;
