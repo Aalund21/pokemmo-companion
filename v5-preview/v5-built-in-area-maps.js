@@ -914,15 +914,41 @@ function anvilleSouthernCorridor(areaId,route){
 // Local southern component, deliberately isolated from the north/town
 // grid. The two mat transitions use their independently matched local
 // doorway evidence. A conditional corridor count is not a collision mask.
+// Movie 7, reopened at 4 fps: the final approach ends on the
+// already documented 43s SW loop origin. Near-foot optical flow and
+// static Laplacian patch comparisons agree on relative displacement,
+// but some moving fits have weak consensus. Not a global town join.
+function anvilleSouthwestApproach(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const samples=[
+  {col:3,row:-1,time:40.5,stopped:true},
+  {col:3,row:0,time:41,stopped:false},
+  {col:2,row:0,time:41.375,stopped:false},
+  {col:1,row:0,time:41.75,stopped:true},
+  {col:0,row:0,time:42.75,stopped:true}
+ ];
+ const patchChecks=[
+  {window:[39.5,40.5],delta:[0,0],matches:11},
+  {window:[40.5,41],delta:[2,-26],matches:2},
+  {window:[41,41.75],delta:[66,0],matches:1},
+  {window:[42,42.75],delta:[32.5,0],matches:4},
+  {window:[42.75,43],delta:[0,0],matches:7},
+  {window:[43,43.25],delta:[0,0],matches:7},
+  {window:[40.5,43],delta:[104.5,-26],matches:2}
+ ];
+ const edges=samples.slice(1).map((p,i)=>({from:{col:samples[i].col,row:samples[i].row},to:{col:p.col,row:p.row},observations:[{source:'My Movie 7.mov final SW approach',start:samples[i].time,end:p.time,confidence:'conditional relative movement; intermediate west count estimated'}],routable:false}));
+ return {source:'My Movie 7.mov',sampleRate:4,reviewWindow:[15,44],supportedWindow:[39.5,43.25],samples,patchChecks,edges,estimatedSteps:4,anchorTime:43,earlierJoinResolved:false,globalExteriorMatched:false,tileVerified:false,routable:false};
+}
 function anvilleSouthernLocalNetwork(areaId,route){
- const q=anvilleSouthernCorridor(areaId,route),loop=anvilleSouthwestOutsideLoop(areaId,route),doors=anvilleSouthernDoorMatches(areaId,route);
+ const q=anvilleSouthernCorridor(areaId,route),loop=anvilleSouthwestOutsideLoop(areaId,route),doors=anvilleSouthernDoorMatches(areaId,route),approach=anvilleSouthwestApproach(areaId,route);
  if(!q||!loop)return null;
  const ref=q.reference,vertices=new Map(),edges=[],key=p=>p.col+','+p.row;
  const add=(p,observations)=>{const k=key(p),v=vertices.get(k)||{reference:ref,col:p.col,row:p.row,observations:[],tileVerified:false};v.observations.push(...observations);vertices.set(k,v)};
  for(const p of loop.positions)add(p,p.times.map(time=>({source:loop.source,time,confidence:'conditional loop'})));
  for(const p of q.samples)add(p,[{source:q.source,time:p.time,confidence:p.stopped?'doorway reference':'continuous counted candidate; not stopped'}]);
+ for(const p of approach.samples)add(p,[{source:approach.source,time:p.time,confidence:'conditional SW approach; estimated relative counts'}]);
  const exteriorEdge=e=>({...e,from:{reference:ref,...e.from},to:{reference:ref,...e.to},observations:e.observations||[{source:loop.source,start:e.start,end:e.end,confidence:e.confidence}],routable:false});
- edges.push(...loop.edges.map(exteriorEdge),...q.edges.map(exteriorEdge));
+ edges.push(...loop.edges.map(exteriorEdge),...q.edges.map(exteriorEdge),...approach.edges.map(exteriorEdge));
  const maps=[{id:ref,section:'south-edge',label:'Southern houses exterior',vertices:[...vertices.values()],edges}];
  for(const room of ['interior-sw','interior-se']){
   const m=anvilleSouthernInteriorJoin(areaId,route,room),d=doors.find(x=>x.room===room);if(!m?.localJoinCandidate||!d?.localMatched)continue;
@@ -2266,5 +2292,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleWesternLoopReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSouthernInteriorMovement,anvilleSouthernInteriorJoin,anvilleSectionStatus,anvilleFollowupCapture,anvilleCompletionReview,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvilleStairApproachMatches,anvillePassageReadiness,anvilleSouthernDoorMatches,anvilleSouthwestOutsideLoop,anvilleSouthernCorridor,anvilleSouthernLocalNetwork,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleVerificationRanking,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,anvilleLayout,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleWesternLoopReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSouthernInteriorMovement,anvilleSouthernInteriorJoin,anvilleSectionStatus,anvilleFollowupCapture,anvilleCompletionReview,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvilleStairApproachMatches,anvillePassageReadiness,anvilleSouthernDoorMatches,anvilleSouthwestOutsideLoop,anvilleSouthwestApproach,anvilleSouthernCorridor,anvilleSouthernLocalNetwork,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleVerificationRanking,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
