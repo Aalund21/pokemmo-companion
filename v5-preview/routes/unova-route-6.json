@@ -124,122 +124,129 @@
       "name": "Scientist William",
       "team": [
         {
-          "species": null,
+          "species": "Deerling",
           "level": 27
         }
       ],
       "listedReward": 1296,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide spells name Williams",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:route-6:pok-mon-ranger-shanti",
       "name": "Pokémon Ranger Shanti",
       "team": [
         {
-          "species": null,
+          "species": "Emolga",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Deerling",
           "level": 27
         }
       ],
       "listedReward": 1512,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:route-6:parasol-lady-nicole",
       "name": "Parasol Lady Nicole",
       "team": [
         {
-          "species": null,
+          "species": "Tympole",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Tympole",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Tympole",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Tympole",
           "level": 24
         }
       ],
       "listedReward": 768,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:route-6:scientist-ron",
       "name": "Scientist Ron",
       "team": [
         {
-          "species": null,
+          "species": "Deerling",
           "level": 27
         }
       ],
       "listedReward": 1296,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:route-6:scientist-maria",
       "name": "Scientist Maria",
       "team": [
         {
-          "species": null,
+          "species": "Deerling",
           "level": 27
         }
       ],
       "listedReward": 1296,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:route-6:parasol-lady-tihana",
       "name": "Parasol Lady Tihana",
       "team": [
         {
-          "species": null,
+          "species": "Vanillite",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Frillish",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     },
     {
       "id": "npc:unova:route-6:pok-mon-ranger-richard",
       "name": "Pokémon Ranger Richard",
       "team": [
         {
-          "species": null,
+          "species": "Minccino",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Emolga",
           "level": 27
         }
       ],
       "listedReward": 1512,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
     }
   ],
   "navigationNotes": [
@@ -249,6 +256,14 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; 7 historical initial team candidates added; current verification pending"
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }

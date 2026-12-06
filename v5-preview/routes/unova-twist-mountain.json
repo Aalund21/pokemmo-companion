@@ -256,19 +256,20 @@
       "name": "Hiker Terrell",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Entrance"
+      "floor": "Entrance",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:twist-mountain:hiker-darrell",
@@ -298,57 +299,60 @@
       "name": "Ace Trainer Caroll",
       "team": [
         {
-          "species": null,
+          "species": "Vanillish",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Gothorita",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Duosion",
           "level": 35
         }
       ],
       "listedReward": 2100,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "floor": "Interior",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:twist-mountain:battle-girl-sharon",
       "name": "Battle Girl Sharon",
       "team": [
         {
-          "species": null,
+          "species": "Throh",
           "level": 36
         }
       ],
       "listedReward": 1152,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "floor": "Interior",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:twist-mountain:worker-brand",
       "name": "Worker Brand",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Excadrill",
           "level": 34
         }
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
+      "teamStatus": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified",
       "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "floor": "Interior",
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
     },
     {
       "id": "npc:unova:twist-mountain:worker-heath",
@@ -757,11 +761,12 @@
     }
   ],
   "navigationNotes": [
-    "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted."
+    "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted.",
+    "Historical guide calls Hiker Darrell Darnell; no species assigned. Historical rematch guide reports Hiker Neil, Black Belt Teppei and Worker Rich outside winter only, Ace Trainer Jordan winter only; current seasonal access unverified."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; 4 historical initial team candidates added; current verification pending"
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",
@@ -824,6 +829,20 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    },
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment",
+      "title": "PokeMMO NPC Re-Match Guide",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
     }
   ]
 }
