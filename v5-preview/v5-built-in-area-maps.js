@@ -725,32 +725,37 @@ function anvilleRoomDrawing(room){
 }
 // Room artwork is presentation only. Clip each decoration to the
 // corresponding surveyed feature; the terrain compiler never reads it.
-function anvilleInteriorArtwork(drawing){
- const prefix='av-room-'+drawing.room;
+// Shared original map artwork, independent of area IDs and navigation.
+function mapInteriorArtwork(drawing,prefix='map-room',anvilleMarkup=false){
+ if(!/^[a-z][a-z0-9-]*$/.test(prefix))throw new Error('Invalid artwork namespace');
  const patterns=[
   ['floor',8,3.5,'#d7b98b','<path d="M0 0H8 M0 3.5H8 M4 0V3.5" stroke="#b39065" stroke-width=".28"/><path d="M0 .7H8" stroke="#ead1a5" stroke-width=".24"/>'],
   ['rug',4,4,'#81aa87','<path d="M0 2L2 0 4 2 2 4Z" fill="#a9c2a0" opacity=".45"/>'],
   ['wall',6,8,'#e0ddc6','<path d="M0 0V8 M3 0V8" stroke="#c7c5b0" stroke-width=".35"/>'],
   ['mat',3,3,'#a68e67','<path d="M0 0L3 3 M-1 2L1 4 M2 -1L4 1" stroke="#d8c3a0" stroke-width=".35"/>']
  ];
- const defs='<defs data-anville-interior-art-defs>'+patterns.map(([name,w,h,fill,detail])=>'<pattern id="'+prefix+'-'+name+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse"><rect width="'+w+'" height="'+h+'" fill="'+fill+'"/>'+detail+'</pattern>').join('')+'</defs>';
+ const defs='<defs '+(anvilleMarkup?'data-anville-interior-art-defs':'data-map-interior-art-defs')+'>'+patterns.map(([name,w,h,fill,detail])=>'<pattern id="'+prefix+'-'+name+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse"><rect width="'+w+'" height="'+h+'" fill="'+fill+'"/>'+detail+'</pattern>').join('')+'</defs>';
  const fill=f=>({floor:'url(#'+prefix+'-floor)',surface:'url(#'+prefix+'-rug)',wall:'url(#'+prefix+'-wall)',door:'url(#'+prefix+'-mat)'})[f.kind];
  const furniture=f=>{
-  if(f.kind!=='furniture')return '';
+  if(f.kind!=='furniture'||!Array.isArray(f.points)||f.points.length<3||!f.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||!/^[a-z0-9-]+$/.test(f.id))return '';
   const xs=f.points.map(p=>p[0]),ys=f.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,clip=prefix+'-'+f.id;
+  if(!(w>0&&h>0))return '';
+  const type=f.artworkType||(/bed/.test(f.id)?'bed':f.id==='tv'?'tv':f.id==='kitchen'?'kitchen':f.id==='plant'?'plant':f.id==='bin'?'bin':/storage|shelves|cabinet|bookcase/.test(f.id)?'storage':null);
   let detail='';
   // Use relative coordinates to accommodate all three room perspectives.
   const rect=(x,y,w,h,fill,stroke='none',rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".25"/>';
-  if(f.id.includes('bed'))detail=rect(0,0,10,10,'#6f573e')+rect(.55,.55,8.9,8.65,'#f3e9d5','#b7a58e',.6)+rect(.85,1.1,8.3,2.4,'#fff6e5','#c5bca9',.55)+rect(.85,3.75,8.3,5.1,'#78a3be','#547b96',.3)+'<path d="M1 5H9 M1 7.6H9" stroke="#9cc5d4" stroke-width=".3"/>';
-  else if(f.id==='tv')detail=rect(0,0,10,10,'#957557')+rect(.65,.4,8.7,7.7,'#36434a','#1f2d33',.7)+rect(1.3,1.1,7.4,6.2,'#7699a2','#b5ced1',.55)+'<path d="M2 2L6 2 2 6Z" fill="#d3e4e0" opacity=".4"/>'+rect(3.6,8.2,2.8,1.25,'#35444a');
-  else if(f.id==='kitchen')detail=rect(0,0,10,10,'#c0ab8b')+rect(.4,.4,9.2,5.6,'#e5dfd0','#9e9c91',.35)+rect(1.2,1.2,3.4,3.4,'#788c94','#50636b',.6)+'<circle cx="7.2" cy="2.8" r="1.25" fill="#52636b" stroke="#bfc4bd" stroke-width=".3"/><path d="M5 6V10 M1 7H3 M6 7H8" stroke="#826f57" stroke-width=".45"/>';
-  else if(f.id==='plant')detail='<ellipse cx="5" cy="7.6" rx="3.4" ry="2.3" fill="#956c48" stroke="#614d39" stroke-width=".35"/><path d="M5 8Q0 7 1 2Q5 1 5 6Q5 -1 9 1Q11 6 5 8Z" fill="#4e8950" stroke="#35613d" stroke-width=".35"/><path d="M5 7V2 M5 6L2 3 M5 6L8 3" stroke="#a2c17d" stroke-width=".35"/>';
-  else if(f.id==='bin')detail='<ellipse cx="5" cy="5.7" rx="3.6" ry="4" fill="#809097" stroke="#51616b" stroke-width=".4"/><ellipse cx="5" cy="3.2" rx="3.6" ry="2" fill="#485960" stroke="#a3b1b2" stroke-width=".4"/><path d="M2.8 5V8 M5 5.5V9 M7.2 5V8" stroke="#a3b1b2" stroke-width=".35"/>';
-  else detail=rect(0,0,10,10,'#8c6347')+rect(.5,.5,9,2,'#ba9970','#78573e',.3)+rect(.7,3,8.6,6.3,'#79563d','#634730',.2)+'<path d="M1 5.9H9" stroke="#d1ae7e" stroke-width=".45"/>'+[1.3,2.7,4.1,5.5,6.9].map((v,i)=>rect(v,3.35,1.1,2.2,['#bcad76','#768e85','#a75d50','#b9a7a0','#6e859a'][i])).join('')+rect(2,6.6,2.6,1.9,'#aa8866')+rect(5.3,6.6,2.7,1.9,'#c5a377');
-  return '<defs><clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"/></clipPath></defs><g data-anville-room-art="'+escape(f.id)+'" clip-path="url(#'+clip+')" pointer-events="none"><g transform="translate('+x+' '+y+') scale('+(w/10)+' '+(h/10)+')">'+detail+'</g></g>';
+  if(type==='bed')detail=rect(0,0,10,10,'#6f573e')+rect(.55,.55,8.9,8.65,'#f3e9d5','#b7a58e',.6)+rect(.85,1.1,8.3,2.4,'#fff6e5','#c5bca9',.55)+rect(.85,3.75,8.3,5.1,'#78a3be','#547b96',.3)+'<path d="M1 5H9 M1 7.6H9" stroke="#9cc5d4" stroke-width=".3"/>';
+  else if(type==='tv')detail=rect(0,0,10,10,'#957557')+rect(.65,.4,8.7,7.7,'#36434a','#1f2d33',.7)+rect(1.3,1.1,7.4,6.2,'#7699a2','#b5ced1',.55)+'<path d="M2 2L6 2 2 6Z" fill="#d3e4e0" opacity=".4"/>'+rect(3.6,8.2,2.8,1.25,'#35444a');
+  else if(type==='kitchen')detail=rect(0,0,10,10,'#c0ab8b')+rect(.4,.4,9.2,5.6,'#e5dfd0','#9e9c91',.35)+rect(1.2,1.2,3.4,3.4,'#788c94','#50636b',.6)+'<circle cx="7.2" cy="2.8" r="1.25" fill="#52636b" stroke="#bfc4bd" stroke-width=".3"/><path d="M5 6V10 M1 7H3 M6 7H8" stroke="#826f57" stroke-width=".45"/>';
+  else if(type==='plant')detail='<ellipse cx="5" cy="7.6" rx="3.4" ry="2.3" fill="#956c48" stroke="#614d39" stroke-width=".35"/><path d="M5 8Q0 7 1 2Q5 1 5 6Q5 -1 9 1Q11 6 5 8Z" fill="#4e8950" stroke="#35613d" stroke-width=".35"/><path d="M5 7V2 M5 6L2 3 M5 6L8 3" stroke="#a2c17d" stroke-width=".35"/>';
+  else if(type==='bin')detail='<ellipse cx="5" cy="5.7" rx="3.6" ry="4" fill="#809097" stroke="#51616b" stroke-width=".4"/><ellipse cx="5" cy="3.2" rx="3.6" ry="2" fill="#485960" stroke="#a3b1b2" stroke-width=".4"/><path d="M2.8 5V8 M5 5.5V9 M7.2 5V8" stroke="#a3b1b2" stroke-width=".35"/>';
+  else if(type==='storage')detail=rect(0,0,10,10,'#8c6347')+rect(.5,.5,9,2,'#ba9970','#78573e',.3)+rect(.7,3,8.6,6.3,'#79563d','#634730',.2)+'<path d="M1 5.9H9" stroke="#d1ae7e" stroke-width=".45"/>'+[1.3,2.7,4.1,5.5,6.9].map((v,i)=>rect(v,3.35,1.1,2.2,['#bcad76','#768e85','#a75d50','#b9a7a0','#6e859a'][i])).join('')+rect(2,6.6,2.6,1.9,'#aa8866')+rect(5.3,6.6,2.7,1.9,'#c5a377');
+  if(!detail)return '';
+  return '<defs><clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"/></clipPath></defs><g '+(anvilleMarkup?'data-anville-room-art':'data-map-room-art')+'="'+escape(f.id)+'" clip-path="url(#'+clip+')" pointer-events="none"><g transform="translate('+x+' '+y+') scale('+(w/10)+' '+(h/10)+')">'+detail+'</g></g>';
  };
  return {defs,fill,furniture};
 }
+function anvilleInteriorArtwork(drawing){return mapInteriorArtwork(drawing,'av-room-'+drawing.room,true);}
 function anvilleInteriorPanel(active,landmarks,route,state,terrainOverlay=false,destination){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
  const drawing=anvilleRoomDrawing(active),survey=globalThis.V5AnvilleReferenceSurvey;
@@ -2221,8 +2226,9 @@ function anvilleViewportControls(value){
 }
 // Original decorative SVG fills. All artwork stays inside the existing
 // source outlines; no new obstacles, coordinates or collision inference.
-function anvilleExteriorArtwork(layout){
- const defs='<defs data-anville-artwork-defs>'+
+function mapExteriorArtwork(layout,prefix='map-outside',anvilleMarkup=false){
+ if(!/^[a-z][a-z0-9-]*$/.test(prefix))throw new Error('Invalid artwork namespace');
+ const defs=('<defs '+(anvilleMarkup?'data-anville-artwork-defs':'data-map-artwork-defs')+'>'+
  '<pattern id="av-grass" width="13" height="12" patternUnits="userSpaceOnUse"><rect width="13" height="12" fill="#9dbd79"/><path d="M2 8l1 -2 1 2 M9 3l1 -1 1 1" fill="none" stroke="#6e9858" stroke-width=".65" opacity=".55"/><circle cx="7" cy="10" r=".6" fill="#c2d699"/></pattern>'+
  '<pattern id="av-paving" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#d4c3a1"/><path d="M0 0H14 M0 5H14 M7 0V5 M0 5V10" stroke="#b6a584" stroke-width=".55" fill="none"/></pattern>'+
  '<pattern id="av-bank" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="#a88356"/><path d="M0 1H12 M0 5H12 M4 1V5 M9 5V9" stroke="#785a3e" stroke-width=".65" opacity=".6"/></pattern>'+
@@ -2230,13 +2236,15 @@ function anvilleExteriorArtwork(layout){
  '<pattern id="av-roof" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#a75d4e"/><path d="M0 0H12 M0 3H12 M6 0V3 M0 3V6" stroke="#834b43" stroke-width=".65"/><path d="M0 1H12" stroke="#c48268" stroke-width=".5"/></pattern>'+
  '<pattern id="av-house-roof" width="9" height="5" patternUnits="userSpaceOnUse"><rect width="9" height="5" fill="#687e8c"/><path d="M0 0H9 M4.5 0V5" stroke="#455968" stroke-width=".6"/><path d="M0 1H9" stroke="#91a2a8" stroke-width=".5"/></pattern>'+
  '<pattern id="av-bridge" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#b9c8ce"/><path d="M0 0H9 M0 4.5H9 M4.5 0V4.5" fill="none" stroke="#93a7af" stroke-width=".45"/><path d="M0 1H9" stroke="#e2e8e8" stroke-width=".55"/></pattern>'+
- '</defs>';
- const houses=layout.surfaces.filter(p=>p.id.endsWith('-house-footprint')).map(p=>{
+ '</defs>').replaceAll('id="av-','id="'+prefix+'-');
+ const houses=layout.surfaces.filter(p=>p.artworkType==='house'&&Array.isArray(p.points)&&p.points.length===5&&p.points.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))).map(p=>{
   const [a,b,c,d,e]=p.points,mid=(a[0]+c[0])/2,roofY=Math.max(a[1],c[1])+8,base=(d[1]+e[1])/2;
-  return '<g data-anville-art-house="'+p.id+'" pointer-events="none"><polygon points="'+[a,b,c,d,e].map(v=>v.join(',')).join(' ')+'" fill="#d9cfb4" stroke="#52616a" stroke-width=".8"/><polygon points="'+[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]],[c[0],roofY],[a[0],roofY]].map(v=>v.join(',')).join(' ')+'" fill="url(#av-house-roof)" stroke="#435968" stroke-width="1"/><path d="M'+a[0]+' '+roofY+'H'+c[0]+'" stroke="#455866" stroke-width="2"/><rect x="'+(a[0]+5)+'" y="'+(roofY+3)+'" width="5" height="6" rx=".5" fill="#7295a6" stroke="#6a675b" stroke-width=".65"/><path d="M'+(a[0]+7.5)+' '+(roofY+3)+'v6" stroke="#dfe4d8" stroke-width=".5"/><path d="M'+(e[0]+1)+' '+(base-2)+'L'+(d[0]-1)+' '+(base-2)+'" stroke="#aa9878" stroke-width="1"/></g>';
+  return '<g '+(anvilleMarkup?'data-anville-art-house':'data-map-art-house')+'="'+escape(p.id)+'" pointer-events="none"><polygon points="'+[a,b,c,d,e].map(v=>v.join(',')).join(' ')+'" fill="#d9cfb4" stroke="#52616a" stroke-width=".8"/><polygon points="'+[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]],[c[0],roofY],[a[0],roofY]].map(v=>v.join(',')).join(' ')+'" fill="url(#'+prefix+'-house-roof)" stroke="#435968" stroke-width="1"/><path d="M'+a[0]+' '+roofY+'H'+c[0]+'" stroke="#455866" stroke-width="2"/><rect x="'+(a[0]+5)+'" y="'+(roofY+3)+'" width="5" height="6" rx=".5" fill="#7295a6" stroke="#6a675b" stroke-width=".65"/><path d="M'+(a[0]+7.5)+' '+(roofY+3)+'v6" stroke="#dfe4d8" stroke-width=".5"/><path d="M'+(e[0]+1)+' '+(base-2)+'L'+(d[0]-1)+' '+(base-2)+'" stroke="#aa9878" stroke-width="1"/></g>';
  }).join('');
- return {defs,houses,fill:s=>s.id==='rail-building'?'url(#av-roof)':({ground:'url(#av-grass)',paving:'url(#av-paving)',bank:'url(#av-bank)',vegetation:'url(#av-forest)'})[s.kind]};
+ const fill=s=>{const type=s.artworkType==='rail-roof'?'roof':({ground:'grass',paving:'paving',bank:'bank',vegetation:'forest',bridge:'bridge'})[s.kind];return type?'url(#'+prefix+'-'+type+')':undefined};
+ return {defs,houses,fill};
 }
+function anvilleExteriorArtwork(layout){const annotate=p=>({...p,artworkType:p.id==='rail-building'?'rail-roof':p.id.endsWith('-house-footprint')?'house':undefined});const art=mapExteriorArtwork({...layout,surfaces:layout.surfaces.map(annotate)},'av',true);return {...art,fill:p=>art.fill(annotate(p))};}
 function anvilleRender(areaId,{selected,landmarks=true,destination,viewport,exteriorPreview,terrainPilot,terrainOverlay=false},route){
  const v=anvilleViewport(viewport),vb=[v.x-339/(2*v.zoom),v.y-344/(2*v.zoom),339/v.zoom,344/v.zoom].join(' ');
  const views=anvilleViews(areaId,route),layout=anvilleLayout(areaId,route);if(!layout)return '';
@@ -2483,5 +2491,5 @@ function calibrationQueue(routes,atlas){
  }
  return rows.sort((a,b)=>a.priority-b.priority||a.clip.localeCompare(b.clip,undefined,{numeric:true})||a.start-b.start||a.areaId.localeCompare(b.areaId));
 }
-return {available,room,activeRoom,render,anvilleLayout,anvilleRoomDrawing,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleWesternLoopReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSouthernInteriorMovement,anvilleSouthernInteriorJoin,anvilleSectionStatus,anvilleFollowupCapture,anvilleCompletionReview,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvilleStairApproachMatches,anvillePassageReadiness,anvilleSouthernDoorMatches,anvilleSouthwestOutsideLoop,anvilleSouthwestApproach,anvilleSouthernCorridor,anvilleSouthernLocalNetwork,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleVerificationRanking,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
+return {available,room,activeRoom,render,mapInteriorArtwork,mapExteriorArtwork,anvilleLayout,anvilleRoomDrawing,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleInteriorTrace,anvillePitchDiagnostic,anvilleNorthMovement,anvilleNorthLoop,anvilleNorthLattice,anvilleNorthRepeatReview,anvilleNorthTileReview,anvilleNorthCornerReview,anvilleNorthFollowupReview,anvilleNorthCandidatePath,anvilleExteriorLattice,anvilleSouthernLattice,anvilleExteriorStitchReview,anvilleExteriorAnchorReview,anvilleExteriorComposite,anvilleDoorwayCalibration,anvilleCandidateMaps,anvilleSouthernDenseReview,anvilleSouthernWestReview,anvilleWesternLoopReview,anvilleNorthernApproachReview,anvilleNorthernPerimeterReview,anvilleExteriorReferenceJoin,anvilleExteriorNorthernJoin,anvilleExteriorGapReview,anvilleFinalExteriorGapReview,anvilleReviewCrossing,anvilleLocalCandidatePath,anvilleHouseDoorReview,anvilleMovie8Review,anvilleMovie8NorthRoom,anvilleNorthExitTrace,anvilleSouthwestReview,anvilleSouthernRoomFollowup,anvilleSouthernInteriorMovement,anvilleSouthernInteriorJoin,anvilleSectionStatus,anvilleFollowupCapture,anvilleCompletionReview,anvilleBridgeReview,anvilleStairReview,anvilleRailwayPassages,anvilleStairApproachMatches,anvillePassageReadiness,anvilleSouthernDoorMatches,anvilleSouthwestOutsideLoop,anvilleSouthwestApproach,anvilleSouthernCorridor,anvilleSouthernLocalNetwork,anvilleStationSlabs,anvilleCalibrateStops,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,anvilleDestinationPreviews,anvilleDestinationAction,anvilleViewport,anvilleAlignedCrossing,anvilleNorthernAnchorMatch,anvilleSouthernAnchorMatch,anvilleAnchoredCandidatePath,anvilleExteriorCoverage,anvilleExteriorPreview,anvilleVerificationRanking,anvilleExteriorPreviewAction,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleSouthernFacadeReview,anvilleNorthDoorConnection,anvilleNorthDoorEntry,anvilleNorthDoorPath,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,referenceLayers,itemEvidence,sectionOverview,towerFrameGroups,calibrationQueue};
 });
