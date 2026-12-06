@@ -723,11 +723,40 @@ function anvilleRoomDrawing(room){
  const xy=([x,y])=>[ox+(x-minX)*scale,oy+(y-minY)*scale];
  return {room,source,features:features.map(f=>({...f,points:f.points.map(xy),appearance:f.kind==='floor'?'open-surface':f.kind==='door'?'entrance':f.id==='kitchen-rug'?'unreviewed':f.kind==='surface'?'open-surface':'obstacle-outline',collision:'unknown',positionVerified:false})),npcs:npcs.map(xy),routable:false};
 }
+// Room artwork is presentation only. Clip each decoration to the
+// corresponding surveyed feature; the terrain compiler never reads it.
+function anvilleInteriorArtwork(drawing){
+ const prefix='av-room-'+drawing.room;
+ const patterns=[
+  ['floor',8,3.5,'#d7b98b','<path d="M0 0H8 M0 3.5H8 M4 0V3.5" stroke="#b39065" stroke-width=".28"/><path d="M0 .7H8" stroke="#ead1a5" stroke-width=".24"/>'],
+  ['rug',4,4,'#81aa87','<path d="M0 2L2 0 4 2 2 4Z" fill="#a9c2a0" opacity=".45"/>'],
+  ['wall',6,8,'#e0ddc6','<path d="M0 0V8 M3 0V8" stroke="#c7c5b0" stroke-width=".35"/>'],
+  ['mat',3,3,'#a68e67','<path d="M0 0L3 3 M-1 2L1 4 M2 -1L4 1" stroke="#d8c3a0" stroke-width=".35"/>']
+ ];
+ const defs='<defs data-anville-interior-art-defs>'+patterns.map(([name,w,h,fill,detail])=>'<pattern id="'+prefix+'-'+name+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse"><rect width="'+w+'" height="'+h+'" fill="'+fill+'"/>'+detail+'</pattern>').join('')+'</defs>';
+ const fill=f=>({floor:'url(#'+prefix+'-floor)',surface:'url(#'+prefix+'-rug)',wall:'url(#'+prefix+'-wall)',door:'url(#'+prefix+'-mat)'})[f.kind];
+ const furniture=f=>{
+  if(f.kind!=='furniture')return '';
+  const xs=f.points.map(p=>p[0]),ys=f.points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,clip=prefix+'-'+f.id;
+  let detail='';
+  // Use relative coordinates to accommodate all three room perspectives.
+  const rect=(x,y,w,h,fill,stroke='none',rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".25"/>';
+  if(f.id.includes('bed'))detail=rect(0,0,10,10,'#6f573e')+rect(.55,.55,8.9,8.65,'#f3e9d5','#b7a58e',.6)+rect(.85,1.1,8.3,2.4,'#fff6e5','#c5bca9',.55)+rect(.85,3.75,8.3,5.1,'#78a3be','#547b96',.3)+'<path d="M1 5H9 M1 7.6H9" stroke="#9cc5d4" stroke-width=".3"/>';
+  else if(f.id==='tv')detail=rect(0,0,10,10,'#957557')+rect(.65,.4,8.7,7.7,'#36434a','#1f2d33',.7)+rect(1.3,1.1,7.4,6.2,'#7699a2','#b5ced1',.55)+'<path d="M2 2L6 2 2 6Z" fill="#d3e4e0" opacity=".4"/>'+rect(3.6,8.2,2.8,1.25,'#35444a');
+  else if(f.id==='kitchen')detail=rect(0,0,10,10,'#c0ab8b')+rect(.4,.4,9.2,5.6,'#e5dfd0','#9e9c91',.35)+rect(1.2,1.2,3.4,3.4,'#788c94','#50636b',.6)+'<circle cx="7.2" cy="2.8" r="1.25" fill="#52636b" stroke="#bfc4bd" stroke-width=".3"/><path d="M5 6V10 M1 7H3 M6 7H8" stroke="#826f57" stroke-width=".45"/>';
+  else if(f.id==='plant')detail='<ellipse cx="5" cy="7.6" rx="3.4" ry="2.3" fill="#956c48" stroke="#614d39" stroke-width=".35"/><path d="M5 8Q0 7 1 2Q5 1 5 6Q5 -1 9 1Q11 6 5 8Z" fill="#4e8950" stroke="#35613d" stroke-width=".35"/><path d="M5 7V2 M5 6L2 3 M5 6L8 3" stroke="#a2c17d" stroke-width=".35"/>';
+  else if(f.id==='bin')detail='<ellipse cx="5" cy="5.7" rx="3.6" ry="4" fill="#809097" stroke="#51616b" stroke-width=".4"/><ellipse cx="5" cy="3.2" rx="3.6" ry="2" fill="#485960" stroke="#a3b1b2" stroke-width=".4"/><path d="M2.8 5V8 M5 5.5V9 M7.2 5V8" stroke="#a3b1b2" stroke-width=".35"/>';
+  else detail=rect(0,0,10,10,'#8c6347')+rect(.5,.5,9,2,'#ba9970','#78573e',.3)+rect(.7,3,8.6,6.3,'#79563d','#634730',.2)+'<path d="M1 5.9H9" stroke="#d1ae7e" stroke-width=".45"/>'+[1.3,2.7,4.1,5.5,6.9].map((v,i)=>rect(v,3.35,1.1,2.2,['#bcad76','#768e85','#a75d50','#b9a7a0','#6e859a'][i])).join('')+rect(2,6.6,2.6,1.9,'#aa8866')+rect(5.3,6.6,2.7,1.9,'#c5a377');
+  return '<defs><clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"/></clipPath></defs><g data-anville-room-art="'+escape(f.id)+'" clip-path="url(#'+clip+')" pointer-events="none"><svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 10 10" preserveAspectRatio="none">'+detail+'</svg></g>';
+ };
+ return {defs,fill,furniture};
+}
 function anvilleInteriorPanel(active,landmarks,route,state,terrainOverlay=false,destination){
  const room=anvilleInteriors.find(x=>x.id===active);if(!room)return '';
  const drawing=anvilleRoomDrawing(active),survey=globalThis.V5AnvilleReferenceSurvey;
  const grid=terrainOverlay?survey?.roomCandidate?.(drawing,anvilleNorthLattice(anvilleId,active),anvilleNorthTileReview(anvilleId,active)):null;
  const roomOverlay=grid?survey.renderRoomOverlay(grid):'';
+ const art=anvilleInteriorArtwork(drawing);
  const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3',wall:'#c4c4b8'};
  const colors={kitchen:'#a8a7a2',tv:'#52616a',storage:'#9b7658',shelves:'#9b7658','rear-storage':'#9b7658','bed-n':'#84a8bd','bed-s':'#84a8bd','bed-upper':'#84a8bd','bed-lower':'#84a8bd','upper-bed':'#84a8bd','lower-bed':'#84a8bd',plant:'#4e8254',bin:'#78858c',cabinet:'#a78b66',bookcase:'#9b7658','left-bookcase':'#9b7658'};
  // Short on-map labels fit the small mobile drawing. Full feature
@@ -735,13 +764,13 @@ function anvilleInteriorPanel(active,landmarks,route,state,terrainOverlay=false,
  const roomLabels={rug:'Rug','kitchen-rug':'Rug',kitchen:'Counter',tv:'TV',storage:'Storage',shelves:'Storage','rear-storage':'Storage','bed-n':'Bed','bed-s':'Bed','bed-upper':'Bed','bed-lower':'Bed','upper-bed':'Bed','lower-bed':'Bed',cabinet:'Shelf',bookcase:'Shelf','left-bookcase':'Shelf'};
  const shapes=drawing.features.map(f=>{
   const pts=f.points.map(p=>p.join(',')).join(' '),x=f.points.reduce((n,p)=>n+p[0],0)/f.points.length,y=f.points.reduce((n,p)=>n+p[1],0)/f.points.length;
-  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+(landmarks&&roomLabels[f.id]?'<text x="'+x+'" y="'+y+'" font-size="3" text-anchor="middle" fill="'+(f.id==='tv'?'#fff':'#28343b')+'">'+escape(roomLabels[f.id])+'</text>':'')+'</g>';
+  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(art.fill(f)||colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+art.furniture(f)+(landmarks&&terrainOverlay&&roomLabels[f.id]?'<text x="'+x+'" y="'+y+'" font-size="3" text-anchor="middle" fill="'+(f.id==='tv'?'#fff':'#28343b')+'">'+escape(roomLabels[f.id])+'</text>':'')+'</g>';
  }).join('');
  const door=drawing.features.find(f=>f.kind==='door'),exitLink=anvilleSectionLinks(anvilleId,route,active).find(l=>l.kind==='door'&&['town','south-edge'].includes(l.view));
  const exitNext=exitLink&&anvilleDestinationPreviews(anvilleId,route,active).some(d=>d.id===destination&&d.nextView===exitLink.view);
  const exit=door&&exitLink?'<g data-anville-map-passage="'+exitLink.id+'" data-builtin-room="'+escape(exitLink.view)+'" style="cursor:pointer"><title>Inspect exterior outside this doorway; exact trigger unverified</title><polygon points="'+door.points.map(p=>p.join(',')).join(' ')+'" fill="'+(exitNext?'#ffe292':'#eacb80')+'" fill-opacity="'+(exitNext?'.85':'.35')+'" stroke="#ffe292" stroke-width="'+(exitNext?'1.5':'.8')+'"/><text x="'+(door.points.reduce((a,p)=>a+p[0],0)/door.points.length)+'" y="'+(door.points.reduce((a,p)=>a+p[1],0)/door.points.length)+'" text-anchor="middle" fill="#26343d" font-size="3" font-weight="bold">Exit</text></g>':'';
  const npc=landmarks?drawing.npcs.map((p,i)=>'<g><title>Approximate observed NPC position; may move</title><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#c8944c" stroke="white" stroke-width=".6"/><text x="'+p[0]+'" y="'+(p[1]+.8)+'" text-anchor="middle" font-size="2.2" fill="white">'+(i+1)+'</text></g>').join(''):'';
- return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Original room drawing based on recorded visible furniture and floor outlines" data-anville-room-drawing="'+room.id+'" viewBox="0 0 100 100" style="width:100%;max-width:380px;display:block;margin:auto;background:#26343d;border-radius:8px">'+shapes+roomOverlay+exit+npc+'</svg>'+(grid?'<p data-anville-room-terrain-key>'+escape(grid.coordinateSpace)+' · green = possible floor · salmon = obstacle outline · muted = unknown · amber = conflict. Not verified collision or navigation.</p>':'')+'<p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles. Room outlines use the existing room-specific survey. Open floor, doorway mats and furniture are marked separately; exact collision remains unknown.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):room.id==='interior-n'?anvilleNorthTileReviewPanel(route,state)+'<details data-anville-interior-measurements><summary>Calibration measurements and room alignment</summary>'+anvilleNorthLatticePanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthRepeatPanel()+'</details>':room.id==='interior-sw'?anvilleSouthwestPanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):'');
+ return '<section data-anville-interior="'+room.id+'"><h3>'+escape(room.name)+'</h3><svg role="img" aria-label="Original room drawing based on recorded visible furniture and floor outlines" data-anville-room-drawing="'+room.id+'" viewBox="0 0 100 100" style="width:100%;max-width:380px;display:block;margin:auto;background:#26343d;border-radius:8px">'+art.defs+shapes+roomOverlay+exit+npc+'</svg>'+(grid?'<p data-anville-room-terrain-key>'+escape(grid.coordinateSpace)+' · green = possible floor · salmon = obstacle outline · muted = unknown · amber = conflict. Not verified collision or navigation.</p>':'')+'<p>'+escape(room.note)+'</p><small>Observed '+room.start+'–'+room.end+'s · doorway both directions observed; approximate furniture and NPC locations, not walkability or exact tiles. Room outlines use the existing room-specific survey. Open floor, doorway mats and furniture are marked separately; exact collision remains unknown.</small></section>'+(room.id==='interior-se'?anvilleInteriorTracePanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):room.id==='interior-n'?anvilleNorthTileReviewPanel(route,state)+'<details data-anville-interior-measurements><summary>Calibration measurements and room alignment</summary>'+anvilleNorthLatticePanel(landmarks)+anvilleNorthLoopPanel()+anvilleNorthMovementPanel(landmarks)+anvilleNorthExitPanel(landmarks)+anvilleNorthRepeatPanel()+'</details>':room.id==='interior-sw'?anvilleSouthwestPanel(landmarks)+anvilleSouthernRoomFollowupPanel(room.id):'');
 }
 function anvilleMapTasks(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
