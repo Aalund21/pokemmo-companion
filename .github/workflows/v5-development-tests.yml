@@ -1,7 +1,9 @@
 name: v5 development tests
 on:
   push:
-    branches: [v5-development]
+    branches:
+      - v5-development
+      - chatgpt/v5-reference-integration-final-content-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
