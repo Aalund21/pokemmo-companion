@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Expanded from supplied desktop PDF; no artwork.",
+    "changes": "Expanded from supplied desktop PDF; no artwork. Structured NPC references added; existing objectives and reward pools preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -52,6 +52,28 @@
       "location": "East of Riches mansion, behind hedges",
       "quantity": null,
       "requires": []
+    },
+    {
+      "id": "prism-scale",
+      "name": "Prism Scale",
+      "location": "Man inside Pokémon Center",
+      "kind": "gift",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+      "note": "Community reference lead; current availability and exact interaction tile unverified. Gift trigger unknown."
+    },
+    {
+      "id": "leftovers-trade",
+      "name": "Leftovers",
+      "location": "Held by Munchlax received in summer trade",
+      "kind": "gift",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+      "note": "Community reference lead; current availability and exact interaction tile unverified. Not a standalone pickup; requires successful trade."
     }
   ],
   "trainers": [
@@ -301,8 +323,9 @@
     "Cynthia first battle any season; source reports daily spring rematches and a second battle on the same day as first spring win. Summer presence is not battle availability. Riches family advances across days until Miles; after that no further challenges per source. Relic buyer described as not implemented. No generic cooldown inferred."
   ],
   "coverage": {
-    "items": "Two supplied table pickups reviewed",
-    "trainers": "Six Riches story trainers and one named Cynthia roster; stage and daily eligibility unverified"
+    "items": "Two previously reviewed pickups and two secondary gift/trade leads; triggers unverified",
+    "trainers": "Six Riches story trainers and one named Cynthia roster; stage and daily eligibility unverified",
+    "npcs": "3 source-listed interactions; triggers and tiles unverified"
   },
   "visualMapEvidence": {
     "file": "Undella Town - PokeMMO Wiki.pdf",
@@ -329,5 +352,57 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:undella-town:dive-gift",
+      "name": "Girl offering Dive",
+      "location": "Outside Cynthia's house",
+      "kind": "Gift",
+      "role": "Offers HM Dive",
+      "itemIds": [
+        "dive"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+      "verification": "Community reference lead; current availability and exact interaction tile unverified."
+    },
+    {
+      "id": "interaction:unova:undella-town:prism-scale-gift",
+      "name": "Man offering Prism Scale",
+      "location": "Pokémon Center",
+      "kind": "Gift",
+      "role": "Reports Prism Scale gift",
+      "itemIds": [
+        "prism-scale"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+      "verification": "Community reference lead; current availability and exact interaction tile unverified."
+    },
+    {
+      "id": "interaction:unova:undella-town:munchlax-trade",
+      "name": "Seasonal trader",
+      "location": "Western small house",
+      "kind": "Trade",
+      "role": "Historical summer offer: exchange Cinccino for Munchlax; held Leftovers reported separately",
+      "itemIds": [
+        "leftovers-trade"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=",
+      "verification": "Community reference lead; current availability and exact interaction tile unverified."
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+      "title": "PikaMMO Undella Town",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community reference"
+    },
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=",
+      "title": "Historical PokeMMO forum walkthrough",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community reference"
+    }
+  ]
 }
