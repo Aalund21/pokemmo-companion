@@ -105,3 +105,12 @@ test('Town drawing reuses every candidate terrain cell at its source pixel locat
  }finally{globalThis.V5AnvilleReferenceSurvey=prev}
  assert.equal(q.map.counts.reviewed,0);assert.equal(q.routable,false);
 });
+
+test('Clear northern lawn pockets fill only existing unclassified source cells',()=>{
+ const q=S.wikiCandidate(),by=new Map(q.map.cells.map(c=>[c.col+','+c.row,c]));
+ for(const k of ['2,-19','3,-19','2,-18']){assert.equal(by.get(k).terrain,'walk');assert.equal(by.get(k).status,'candidate')}
+ assert.equal(q.map.cells.filter(c=>c.terrain==='walk').length,177);
+ assert.equal(q.map.cells.filter(c=>c.terrain==='blocked').length,224);
+ assert.equal(q.map.counts.unknown,247);assert.equal(q.map.counts.reviewed,0);
+ assert.equal(q.path.steps.length,10);assert.equal(q.routable,false);
+});
