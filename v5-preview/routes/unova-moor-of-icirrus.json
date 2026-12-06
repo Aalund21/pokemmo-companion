@@ -106,42 +106,40 @@
       "name": "Fisherman Damon",
       "team": [
         {
-          "species": "Basculin",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Stunfisk",
+          "species": null,
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
     },
     {
       "id": "npc:unova:moor-of-icirrus:pokemon-ranger-chloris",
       "name": "Pokémon Ranger Chloris",
       "team": [
         {
-          "species": "Emolga",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Maractus",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Alomomola",
+          "species": null,
           "level": 34
         }
       ],
       "listedReward": 2040,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "teamStatus": "Species unresolved in source sprite cards",
+      "rewardStatus": "Source-listed reward; gameplay verification pending"
     },
     {
       "id": "npc:unova:moor-of-icirrus:pokemon-ranger-harry",
@@ -166,30 +164,30 @@
       "name": "Parasol Lady Mariah",
       "team": [
         {
-          "species": "Frillish",
+          "species": null,
           "level": 34
         },
         {
-          "species": "Frillish",
+          "species": null,
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Historical 2017 PokeMMO guide species matched by trainer name and slot count; current-game roster unverified",
+      "teamStatus": "Species unresolved in source sprite cards",
       "rewardStatus": "Source-listed reward; gameplay verification pending",
       "stageUnresolved": true,
-      "note": "Non-winter only.",
-      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Non-winter only."
     }
   ],
   "navigationNotes": [
     "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link.",
-    "2017 storyline guide names a Ranger Harris with Vanillish and Fraxure; existing Ranger Harry record retained without assigning those species until identity is established."
+    "2017 storyline guide names a Ranger Harris with Vanillish and Fraxure; existing Ranger Harry record retained without assigning those species until identity is established.",
+    "Historical 2017 guide lists Parasol Lady Mariah with two Frillish; seasonal encounter stage and current roster remain unresolved. Do not assign species to battle slots."
   ],
   "coverage": {
     "items": "Eight listed rows, seasonal conditions retained",
-    "trainers": "Three initial teams supplemented from historical PokeMMO guide; Harry/Harris identity discrepancy unresolved"
+    "trainers": "Two separate historical composition leads; seasonal Mariah and Harry/Harris identity unresolved; canonical species unchanged."
   },
   "additionalSources": [
     {
