@@ -24,6 +24,13 @@ test('Existing source survey and conditional corridor are shown only on matching
  assert.equal(q.grid.measurement.clip,'My Movie 6.mov');
  assert.ok(q.planes.every(p=>p.grid===q.grid));
  assert.equal(q.grid.reviewed,false);
+ assert.equal(q.north.standing,43);
+ assert.equal(q.north.best.compatible,37);
+ assert.equal(q.north.best.contradictions,3);
+ assert.equal(q.south.vertices.length,22);
+ assert.equal(q.south.compatibleVertices,19);
+ assert.equal(q.north.joined,false);
+ assert.equal(q.south.routable,false);
  assert.equal(q.candidate.routable,false);
  assert.equal(q.corridor.steps,9);
  assert.equal(q.corridor.points.length,10);
@@ -32,6 +39,14 @@ test('Existing source survey and conditional corridor are shown only on matching
  u.anvilleSourceReview=true;const html=api.anvilleImageReviewOverlay(map);
  assert.match(html,/data-anville-original-image-review/);
  assert.match(html,/data-anville-full-grid/);
+ assert.doesNotMatch(html,/data-anville-recorded-movement/);
+ u.anvilleRecordedMovement=true;
+ const observations=api.anvilleImageReviewOverlay(map);
+ assert.equal((observations.match(/data-anville-movement-status=/g)||[]).length,65);
+ assert.equal((observations.match(/data-anville-movement-status="contradiction"/g)||[]).length,3);
+ assert.match(api.anvilleImageReviewControls(map),/37\/43 standing observations/);
+ assert.match(api.anvilleImageReviewControls(map),/19\/22 positions fit/);
+ u.anvilleRecordedMovement=false;
  assert.equal((html.match(/data-anville-full-grid/g)||[]).length,1);
  assert.match(html,/V344/);assert.match(html,/H339/);
  assert.match(html,/stroke-dasharray="3 2"/);
