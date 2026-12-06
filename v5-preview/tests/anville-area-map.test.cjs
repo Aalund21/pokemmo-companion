@@ -1877,3 +1877,24 @@ test('Recorded winter Route 8 views reuse the shared exterior artwork without ad
  assert.doesNotMatch(anville,/route8-r8-|patternTransform="scale\(3.5\)"|#dce8ee/);
  assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
 });
+
+test('Anville room changes restore keyboard focus to the selected map section button',()=>{
+ const source=require('node:fs').readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
+ const start=source.indexOf("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]"),end=source.indexOf("\nfunction focusTravel(",start);
+ assert.ok(start>=0&&end>start);
+ const u={id,focusMode:'map'},state={selected:'town'},listeners=[],focuses=[],selectors=[];
+ let saves=0,renders=0;
+ const button={tabIndex:0,focus(options){focuses.push({options,render:renders,tabIndex:this.tabIndex})}};
+ new Function('document','prefs','V5BuiltInAreaMaps','V5Atlas','rs','builtInMapPrefs','sub','save','rerender',source.slice(start,end))({addEventListener:(name,fn)=>listeners.push(fn),querySelector:selector=>{selectors.push(selector);return button}},()=>u,M,null,[route],()=>state,'Route library',()=>saves++,()=>renders++);
+ const click=room=>listeners[0]({target:{closest:()=>({dataset:{builtinRoom:room},hasAttribute:x=>x==='data-builtin-room'})}});
+ const sections=['interior-n','town','interior-sw','south-edge','interior-se','south-edge','rail-yard','station','north-grass'];
+ for(const room of sections){
+  click(room);assert.equal(state.selected,room);
+  assert.equal(selectors.at(-1),'button[data-builtin-room="'+room+'"][aria-pressed="true"]');
+  assert.deepEqual(focuses.at(-1),{options:{preventScroll:true},render:renders,tabIndex:0});
+  assert.ok(M.render(id,state,null,route).includes('data-builtin-room="'+room+'" aria-pressed="true"'));
+ }
+ assert.equal(saves,sections.length);assert.equal(renders,sections.length);assert.equal(focuses.length,sections.length);
+ click('not-a-room');assert.equal(renders,sections.length);assert.equal(focuses.length,sections.length);
+ u.focusMode='overview';click('town');assert.equal(renders,sections.length);assert.equal(focuses.length,sections.length);
+});
