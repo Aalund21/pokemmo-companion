@@ -66,6 +66,10 @@ const wikiGroundMasks=[
  // is one surface outline, not separate rectangles that create artificial
  // seams. Leave the railway-side structure and ledge top unclassified.
  {id:'continuous-town-lawn',terrain:'walk',points:[[137,248],[150,248],[150,201],[156,201],[156,192],[160,192],[160,159],[171,159],[171,153],[189,153],[189,145],[232,145],[232,137],[274,137],[274,146],[279,146],[279,270],[137,270]]},
+ // Existing full-area panel: the lawn extends above the house on
+ // both sides. Preserve the nearby fence and upper-bank exclusions.
+ {id:'northwest-house-lawn',terrain:'walk',points:[[185,133],[211,133],[211,145],[198,145],[198,157],[185,157]]},
+ {id:'northeast-house-lawn',terrain:'walk',points:[[235,132],[264,132],[269,146],[235,146]]},
  // Lower section ends before the cliff/fence line. North-east elevated
  // path is not projected into this ground plane.
  // Exclude entire apparent building silhouettes, shrubs, tree belt and
