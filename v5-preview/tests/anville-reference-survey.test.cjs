@@ -114,3 +114,28 @@ test('Clear northern lawn pockets fill only existing unclassified source cells',
  assert.equal(q.map.counts.unknown,247);assert.equal(q.map.counts.reviewed,0);
  assert.equal(q.path.steps.length,10);assert.equal(q.routable,false);
 });
+
+test('Railway terrain reuses visible surfaces on two separate unverified elevations',()=>{
+ const layout=M.anvilleLayout(id,r),qs=S.railwayCandidates(layout);
+ assert.equal(qs.length,2);
+ assert.equal(qs[0].map.plane,'station-lower-appearance');
+ assert.equal(qs[1].map.plane,'bridge-upper-appearance');
+ assert.equal(qs[0].map.cells.length,140);
+ assert.equal(qs[1].map.cells.length,108);
+ assert.equal(qs[0].map.cells.filter(c=>c.terrain==='walk').length,64);
+ assert.equal(qs[0].map.cells.filter(c=>c.terrain==='blocked').length,14);
+ assert.equal(qs[1].map.cells.filter(c=>c.terrain==='walk').length,30);
+ assert.ok(qs.every(q=>q.map.counts.reviewed===0&&!q.routable&&!q.map.routable));
+ assert.equal(S.railwayCandidates(null).length,0);
+ const prev=globalThis.V5AnvilleReferenceSurvey;
+ try{
+ globalThis.V5AnvilleReferenceSurvey=S;
+ for(const [selected,q] of [['station',qs[0]],['rail-yard',qs[1]]]){
+  const html=M.render(id,{selected,terrainOverlay:true},null,r);
+  assert.ok(html.includes(S.renderMapOverlay(q)));
+  assert.ok(!html.includes(S.renderMapOverlay(S.wikiCandidate())));
+  assert.ok(!M.render(id,{selected,terrainOverlay:false},null,r).includes('data-anville-terrain-cell='));
+ }
+ }finally{globalThis.V5AnvilleReferenceSurvey=prev}
+ assert.equal(M.anvilleExteriorPreview(id,r,{},true,true).points.length,98);
+});
