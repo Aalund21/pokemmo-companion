@@ -31,7 +31,8 @@
   ],
   "coverage": {
     "items": "Shop inventory in notes; no fixed pickup table",
-    "trainers": "Challenge explicitly unimplemented in source"
+    "trainers": "Challenge explicitly unimplemented in source",
+    "npcs": "2 structured service references from existing notes; completeness unverified"
   },
   "shopReferences": [
     {
@@ -52,6 +53,28 @@
         "X Speed",
         "X Accuracy"
       ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:trainer-hill:healing",
+      "name": "Healing service",
+      "location": "Left side of lobby",
+      "kind": "Healing",
+      "role": "Reported healing service; challenge area separately reported unavailable",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Trainer_Hill",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:trainer-hill:pc",
+      "name": "PC",
+      "location": "Left side of lobby",
+      "kind": "Service",
+      "role": "Source-listed PC access",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Trainer_Hill",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
     }
   ]
 }

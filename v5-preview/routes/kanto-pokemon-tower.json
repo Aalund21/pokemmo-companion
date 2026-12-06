@@ -650,7 +650,8 @@
   ],
   "coverage": {
     "items": "Ten source rows; Poké Flute remains in Lavender Town",
-    "trainers": "16 ordinary cards and one rival with three variants"
+    "trainers": "16 ordinary cards and one rival with three variants",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "layoutReferences": [
     "1F",
@@ -660,5 +661,17 @@
     "5F",
     "6F",
     "7F"
+  ],
+  "npcs": [
+    {
+      "id": "interaction:kanto:pokemon-tower:healing-zone",
+      "name": "Safe healing area",
+      "location": "5F",
+      "kind": "Healing",
+      "role": "Source-listed safe area; exact boundaries unknown",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pokémon_Tower",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
   ]
 }

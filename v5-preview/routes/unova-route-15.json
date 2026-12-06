@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Expanded from user-supplied desktop PDF; no artwork. Connection label corrected with Black City/White Forest references.",
+    "changes": "Expanded from user-supplied desktop PDF; no artwork. Connection label corrected with Black City/White Forest references. Structured NPC references added; existing objectives and reward pools preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -199,7 +199,8 @@
   ],
   "coverage": {
     "items": "Five supplied table rows; trade reward conflicts with prose",
-    "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved"
+    "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved",
+    "npcs": "1 source-listed interactions; triggers and tiles unverified"
   },
   "additionalSources": [
     {
@@ -207,6 +208,24 @@
     },
     {
       "url": "https://pokemmo.shoutwiki.com/wiki/White_Forest"
+    },
+    {
+      "url": "https://pokemmo.fandom.com/wiki/Unova_Route_15",
+      "title": "PokeMMO Fandom Route 15 (conflicting trade report)",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community reference"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:route-15:lillian-trade",
+      "name": "Lillian",
+      "location": "Trailer west of stairs",
+      "kind": "Trade",
+      "role": "Conflicting reports name Klang or Rotom in exchange for Ditto; do not assume either is currently offered",
+      "itemIds": [],
+      "source": "https://pokemmo.fandom.com/wiki/Unova_Route_15",
+      "verification": "Community reference lead; current availability and exact interaction tile unverified."
     }
   ]
 }

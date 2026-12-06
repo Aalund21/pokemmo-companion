@@ -126,6 +126,29 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
-    "trainers": "Source trainer table reviewed; species and rematch teams unresolved"
-  }
+    "trainers": "Source trainer table reviewed; species and rematch teams unresolved",
+    "npcs": "2 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:valor-lakefront:reception-healer",
+      "name": "Reception healing",
+      "location": "Southern hotel reception",
+      "kind": "Healing",
+      "role": "Reported healing; verify availability",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Valor_Lakefront",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:sinnoh:valor-lakefront:dex-diploma",
+      "name": "Pokédex diploma service",
+      "location": "Southern hotel reception",
+      "kind": "Service",
+      "role": "Reported diploma service; requirements unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Valor_Lakefront",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

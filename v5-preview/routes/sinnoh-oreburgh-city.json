@@ -150,6 +150,19 @@
     "items": "Source-listed entries; completeness unverified",
     "trainers": "Selected source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
-    "map": "No verified tile coordinates"
-  }
+    "map": "No verified tile coordinates",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:oreburgh-city:fossil-revival",
+      "name": "Fossil revival",
+      "location": "Mining museum",
+      "kind": "Service",
+      "role": "Source reports revival one at a time; actual procedure unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

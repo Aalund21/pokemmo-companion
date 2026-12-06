@@ -219,6 +219,19 @@
   ],
   "coverage": {
     "items": "Eight listed rows",
-    "trainers": "Five cards, no rematches listed"
-  }
+    "trainers": "Five cards, no rematches listed",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-226:meister",
+      "name": "Meister",
+      "location": "Island house",
+      "kind": "Trade",
+      "role": "Reported German Magikarp for Finneon; trade availability unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_226",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

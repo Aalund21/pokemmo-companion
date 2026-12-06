@@ -27,3 +27,10 @@ Seven additional disjoint records; existing nine edits preserved; parity and rou
 - #193 (`62c84a3ab7e809478e14408df2768c24e0d21e02`): twelve structured service areas; eleven additional area records and Route 6 reconciled field-by-field with #200. Trainer candidates and service source/verification retained. structured-area-services.test.cjs.
 
 348 unique ordered IDs; exactly 12 changed records; Route 6 standalone/browser parity verified on both input branches; other source records checked for field overlap against candidate browser records and regenerated into standalone JSON. Native Node/browser suites pending.
+
+## Fifth integration pass
+
+- #194 (`f0c4c295ff63aba48c24a8302f632f9ae7f93abb`): sinnoh:oreburgh-city, kanto:cerulean-city, hoenn:route-117, kanto:vermilion-city, hoenn:route-124, sinnoh:route-213, kanto:route-18, sinnoh:valor-lakefront, sinnoh:route-216, kanto:cinnabar-island, sinnoh:snowpoint-city, kanto:fuchsia-city, sinnoh:route-227, sinnoh:route-226, hoenn:weather-institute, hoenn:trainer-hill, kanto:silph-co, kanto:pokemon-tower. 22 existing service references.
+- #192 (`e875d17c8347563153b736042b35da179fe5a371`): unova:route-13, unova:route-15, unova:lacunosa-town, unova:undella-town. Six NPC interaction and two item leads.
+
+Both source bundles compared against original base: exactly 18 and 4 changed records, no overlap with each other or existing candidate. All 348 IDs/order preserved, exactly 22 new records changed (49 cumulative), generated standalone JSON round-trips, unique item IDs and linked NPC item IDs checked. Source regression files copied; native Node/browser QA pending. Historical/current service uncertainties retained.

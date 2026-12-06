@@ -183,6 +183,19 @@
   ],
   "coverage": {
     "items": "Partial source review; further checkpoints unknown",
-    "trainers": "Partial source review; further battles unknown"
-  }
+    "trainers": "Partial source review; further battles unknown",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-124:shard-trader",
+      "name": "Shard trader",
+      "location": "Route 124, exact location unknown",
+      "kind": "Exchange",
+      "role": "Reported shard exchange for evolution stones; terms unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Route_124",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

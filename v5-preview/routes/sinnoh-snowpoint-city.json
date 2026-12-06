@@ -47,6 +47,19 @@
   ],
   "coverage": {
     "items": "No item table on source; completeness unknown",
-    "trainers": "No city trainer table; gym and temple separate"
-  }
+    "trainers": "No city trainer table; gym and temple separate",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:snowpoint-city:fight-area-port",
+      "name": "Fight Area transport",
+      "location": "Port",
+      "kind": "Transport",
+      "role": "Reported transport to Fight Area; storyline eligibility unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Snowpoint_City&oldid=60850",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

@@ -197,6 +197,29 @@
   ],
   "coverage": {
     "items": "One conditional gift Pokémon from source; separate from ordinary item pickup",
-    "trainers": "Five distinguishable story grunt cards and Shelly named team"
-  }
+    "trainers": "Five distinguishable story grunt cards and Shelly named team",
+    "npcs": "2 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:weather-institute:rest-bed",
+      "name": "Healing bed",
+      "location": "Far left of first floor",
+      "kind": "Healing",
+      "role": "Source-listed rest service",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Weather_Institute",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:weather-institute:pc",
+      "name": "PC",
+      "location": "Far left of first floor",
+      "kind": "Service",
+      "role": "Source-listed PC access",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Weather_Institute",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

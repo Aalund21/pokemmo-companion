@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; independently worded locations; no artwork.",
+    "changes": "Selected factual entries; independently worded locations; no artwork. Structured NPC references added; existing objectives and reward pools preserved.",
     "authority": "community wiki"
   },
   "map": {
@@ -385,7 +385,8 @@
   ],
   "coverage": {
     "items": "Nine fixed table records; random gift pool stored separately, unverified",
-    "trainers": "Twelve initial cards; species and rematch stages unknown"
+    "trainers": "Twelve initial cards; species and rematch stages unknown",
+    "npcs": "1 source-listed interactions; triggers and tiles unverified"
   },
   "randomRewardPools": [
     {
@@ -503,6 +504,26 @@
         }
       ],
       "verified": false
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:route-13:treasure-hunter",
+      "name": "Treasure hunter",
+      "location": "Side path near fisherman",
+      "kind": "Gift",
+      "role": "Reported random gift; existing treasure-hunter reward pool retained, cadence unverified",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2Fpage%2F2%2F=",
+      "verification": "Community reference lead; current availability and exact interaction tile unverified."
+    }
+  ],
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2Fpage%2F2%2F=",
+      "title": "Historical PokeMMO forum walkthrough discussion",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community reference"
     }
   ]
 }

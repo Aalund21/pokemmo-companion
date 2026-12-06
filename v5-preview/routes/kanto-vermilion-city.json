@@ -50,6 +50,19 @@
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
-  }
+    "trainers": "Partial source review; additional trainers unknown",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:vermilion-city:farfetchd-trader",
+      "name": "Trade NPC",
+      "location": "City, exact house unknown",
+      "kind": "Trade",
+      "role": "Reported Spearow for Farfetch'd; current trade unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Vermilion_City",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

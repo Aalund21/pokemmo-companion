@@ -105,6 +105,19 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
-    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles"
-  }
+    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:fuchsia-city:move-deleter",
+      "name": "Move Deleter",
+      "location": "City, exact house unknown",
+      "kind": "Tutor",
+      "role": "Source-listed move deletion service; requirements unknown",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_City",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
