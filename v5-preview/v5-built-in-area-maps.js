@@ -69,8 +69,8 @@ const anvilleZones=[
  {id:'rail-yard',name:'Rail yard',x:2,y:2,w:220,h:190,note:'Turntable and radial tracks occupy the northwestern yard. Rail collision and access are unverified.'},
  {id:'north-grass',name:'Northern grass',x:227,y:5,w:110,h:137,note:'Northern grass is the source-listed hidden Ultra Ball location; exact interaction tile unknown.'},
  {id:'station',name:'Southwest station area',x:2,y:185,w:150,h:157,note:'Station platform, stairs and track approach visible. Train connection from Nimbasa Gear Station is source-listed; exact arrival tile and doors unknown.'},
- {id:'town',name:'Town paths and houses',x:153,y:145,w:183,h:134,note:'Three houses visible, including the southeast house with the source-listed Depot Agent; exact door and indoor layout unknown.'},
- {id:'south-edge',name:'Southern boundary',x:127,y:280,w:211,h:63,note:'Raised southern bank and tree boundary visible; exact boundary and movement rules unknown.'}
+ {id:'town',name:'Town paths and houses',x:153,y:145,w:183,h:60,note:'Central town paths and northern house frontage. Southern house approaches are a separate selectable section; exact tiles unverified.'},
+ {id:'south-edge',name:'Southern paths and houses',x:153,y:205,w:183,h:74,note:'Southwestern and southeastern houses and their front paths, above the raised southern bank. Exact boundary and movement rules unknown.'}
 ];
 const anvilleFeatures=[
  {id:'turntable',kind:'rail',label:'Rail turntable',x:40,y:103,w:115,h:85},
