@@ -63,3 +63,23 @@ test('Silhouette uncertainty is geometric, general and never opens blocked tiles
  assert.equal(southern.compatibleVertices,21);assert.equal(southern.compatibleEdges,21);
  assert.ok(S.render(c,local).includes('silhouette-edge cells kept unknown'));
 });
+
+test('Prioritize review groups by impacted directed movements without changing geometry',()=>{
+ const q=S.wikiCandidate(),n=S.northOffsetReview(q,c);
+ assert.equal(n.edgeReview.length,n.edges);
+ assert.equal(Object.values(n.edgeCounts).reduce((a,b)=>a+b,0),n.edges);
+ assert.equal(n.edgeCounts.compatible,n.best.compatibleEdges);
+ assert.equal(n.edgeCounts.unresolved,10);
+ assert.equal(n.edgeCounts.contradiction,0);
+ assert.equal(n.edgeCounts.outside,0);
+ assert.ok(n.groups.every((g,i)=>g.affectedEdges>=0&&(!i||n.groups[i-1].affectedEdges>=g.affectedEdges)));
+ assert.ok(n.edgeReview.filter(e=>e.status==='compatible').every(e=>e.fromStatus==='compatible'&&e.toStatus==='compatible'));
+ assert.equal(q.map.counts.reviewed,0);assert.equal(n.joined,false);
+ assert.ok(S.render(c,local).includes('directed movements'));
+});
+test('Incomplete movement target is ignored and group impact never double counts an edge',()=>{
+ const cells=[];for(let row=-14;row<=-6;row++)for(let col=1;col<=9;col++)cells.push({col,row,status:'unknown',terrain:'unknown',sources:['roof']});
+ const evidence={cells:[{col:0,row:0,standingObserved:true,directions:[{status:'observed movement',to:{col:1,row:0}},{status:'observed movement'}]},{col:1,row:0,standingObserved:true,directions:[{status:'observed movement',to:{col:0,row:0}}]}]};
+ const q=S.northOffsetReview({map:{cells}},evidence);
+ assert.equal(q.edges,2);assert.equal(q.edgeCounts.unresolved,2);assert.equal(q.groups.length,1);assert.equal(q.groups[0].affectedEdges,2);assert.equal(q.routable,false);
+});
