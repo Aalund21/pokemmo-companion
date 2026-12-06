@@ -1,0 +1,35 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),A=require('../v5-atlas.js'),T=require('../v5-tile-path.js'),S=require('../v5-anville-reference-survey.js'),M=require('../v5-built-in-area-maps.js');
+const route=require('../routes/unova-anville-town.json'),p=A.visualPanelReferences([route])[0];
+const map=A.visualPanelRecord([route],[],{id:'map',owner:'trainer',key:p.key,floor:p.label,width:p.width,height:p.height,confirmed:true});
+test('Exact oblique Anville image cannot be treated as a full-image square grid',()=>{
+ assert.equal(A.anvilleOriginalPanel(map),true);
+ assert.deepEqual(A.visualGridCandidates(map,T),[]);
+ assert.throws(()=>A.visualGridPreview(map,{cols:45,rows:46},T),/separate elevations/);
+ assert.throws(()=>A.applyVisualGrid(map,{cols:45,rows:46},{confirmed:true,revision:'r',note:'Incorrect whole image'},T),/separate elevations/);
+ assert.equal(map.tileGrid,undefined);
+ const legacy={...map,tileGrid:{...T.create(45,46),revision:'r'},visualCalibration:{referenceKey:p.key,cols:45,rows:46,revision:'r',note:'Legacy'}};
+ assert.equal(A.validateVisualCalibration(legacy,T).current,false);
+ const other={...route,id:'unova:other-town',name:'Other Town'},ref=A.visualPanelReferences([other])[0],m=A.visualPanelRecord([other],[],{id:'other',owner:'trainer',key:ref.key,floor:ref.label,width:ref.width,height:ref.height,confirmed:true});
+ assert.equal(A.anvilleOriginalPanel(m),false);
+ assert.equal(A.visualGridPreview(m,{cols:45,rows:46},T).cols,45);
+});
+test('Existing source survey and conditional corridor are shown only on matching private original image',()=>{
+ const s=fs.readFileSync(__dirname+'/../v5-atlas-ui.js','utf8'),start=s.indexOf('function anvilleImageReview(m)'),end=s.indexOf("document.addEventListener('click',e=>{",start),u={};
+ const api=new Function('A','prefs','routeRefs','globalThis',s.slice(start,end)+'return {anvilleImageReview,anvilleImageReviewControls,anvilleImageReviewOverlay};')(A,()=>u,()=>[route],{V5AnvilleReferenceSurvey:S,V5BuiltInAreaMaps:M});
+ const before=JSON.stringify(map),q=api.anvilleImageReview(map);
+ assert.equal(q.candidate.map.cells.length,648);
+ assert.equal(q.candidate.routable,false);
+ assert.equal(q.corridor.steps,9);
+ assert.equal(q.corridor.points.length,10);
+ assert.equal(q.corridor.routable,false);
+ assert.equal(api.anvilleImageReviewOverlay(map),'');
+ u.anvilleSourceReview=true;const html=api.anvilleImageReviewOverlay(map);
+ assert.match(html,/data-anville-original-image-review/);
+ assert.match(html,/data-terrain-plane="wiki-town-ground-hypothesis"/);
+ assert.equal((html.match(/data-anville-terrain-cell=/g)||[]).length,648);
+ assert.match(html,/stroke-dasharray="3 2"/);
+ assert.match(api.anvilleImageReviewControls(map),/9 conditional steps/);
+ assert.equal(api.anvilleImageReviewOverlay({...map,visualReference:undefined}),'');
+ assert.equal(JSON.stringify(map),before);
+ assert.match(s,/Register separate Anville ground planes before creating a navigation grid/);
+});
