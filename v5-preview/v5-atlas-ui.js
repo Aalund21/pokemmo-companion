@@ -1008,7 +1008,15 @@ async function writeAtlasMaps(records,name,replace=false){
  })}finally{d.close()}return result;
 }
 async function store(m){let name=state.current;if(m.owner!==name)throw Error('Profile mismatch');const fresh=await writeAtlasMaps([m],name,true);crossResult=null;focusedMarker=null;playResult=null;if(state.current===name){maps=fresh;rerender()}}
-async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return;e.preventDefault();busy=true;let name=state.current,u=prefs(),f=formData(e.target);try{if(k==='import'){let file=e.target.elements.image.files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choose a supported image up to 20 MB');let [width,height]=await dims(file);if(!width||!height||width*height>40000000)throw Error('Image exceeds 40 megapixels');if(state.current!==name)throw Error('Profile changed');let title=f.title.trim();if(!title||!regions.includes(f.region))throw Error('Name and region required');let m={id:uid(),owner:name,title,region:f.region,floor:f.floor.trim(),source:f.source.trim(),blob:file,width,height,markers:[],path:[]};const fresh=await writeAtlasMaps([m],name);if(state.current!==name)return;maps=fresh;u.selected=m.id;}else if(k==='imageTileSighting'){const m=selected(),q=selectedImageTile(m);if(!q||!m||owner!==name||u.mode!=='inspect-tile')throw Error('Select a current map tile first');if(m.markers.length>=1000)throw Error('Marker limit reached');const record=V().sightings.find(x=>x.id===f.sightingId);const marker=A.sightingMarker(T.center(m.tileGrid,q),record,m);await store({...m,markers:[...m.markers,marker]});return;}else if(k==='candidateImport'){
+async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return;e.preventDefault();busy=true;let name=state.current,u=prefs(),f=formData(e.target);try{if(k==='import'){let file=e.target.elements.image.files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choose a supported image up to 20 MB');let [width,height]=await dims(file);if(!width||!height||width*height>40000000)throw Error('Image exceeds 40 megapixels');if(state.current!==name)throw Error('Profile changed');let title=f.title.trim();if(!title||!regions.includes(f.region))throw Error('Name and region required');let m={id:uid(),owner:name,title,region:f.region,floor:f.floor.trim(),source:f.source.trim(),blob:file,width,height,markers:[],path:[]};const fresh=await writeAtlasMaps([m],name);if(state.current!==name)return;maps=fresh;u.selected=m.id;}else if(k==='imageTileNewSighting'){
+ const m=selected(),q=selectedImageTile(m);if(!m||!q||owner!==name||u.mode!=='inspect-tile')throw Error('Select a current map tile first');
+ if(m.markers.length>=1000||V().sightings.length>=2000)throw Error('Local sighting or marker limit reached');
+ const {record,marker}=createImageTileSighting(m,q,f,uid());
+ // Preserve the observation even if the separate IndexedDB pin write fails.
+ V().sightings.push(record);save();
+ try{await store({...m,markers:[...m.markers,marker]})}catch(err){throw Error('Sighting saved locally, but pin could not be saved. Use Pin recorded sighting to retry: '+err.message)}
+ return;
+ }else if(k==='imageTileSighting'){const m=selected(),q=selectedImageTile(m);if(!q||!m||owner!==name||u.mode!=='inspect-tile')throw Error('Select a current map tile first');if(m.markers.length>=1000)throw Error('Marker limit reached');const record=V().sightings.find(x=>x.id===f.sightingId);const marker=A.sightingMarker(T.center(m.tileGrid,q),record,m);await store({...m,markers:[...m.markers,marker]});return;}else if(k==='candidateImport'){
  const [routeId,gridId]=JSON.parse(f.surface),r=routeRefs().find(x=>x.id===routeId),q=A.candidateRecipe(r,gridId),file=e.target.elements.image.files[0];
  if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024||f.confirmed!==true)throw Error('Choose and confirm the exact retained frame');
  if(maps.some(m=>m.candidateEvidence?.routeId===routeId&&m.candidateEvidence?.surface?.id===gridId))throw Error('This local candidate is already in your atlas');
@@ -1200,9 +1208,24 @@ function imageTileActions(m){
   const g=m.tileGrid,terrain=g.cells[q.row*g.cols+q.col];
   const eligible=V().sightings.filter(x=>x.region===m.region&&['Alpha','Swarm','Phenomenon','Legendary'].includes(x.kind)).slice(0,200);
   out+='<p><b>Selected tile: C'+(q.col+1)+' R'+(q.row+1)+'</b> · '+esc(T.terrain[terrain]?.label||terrain)+' · local grid, not a public coordinate</p><div class="flex">'+action('start','Set starting point')+action('end','Set destination')+action('problem','Report map problem')+action('clear','Clear selection')+'</div>';
+  out+=fA('imageTileNewSighting',grid(select('kind','Sighting type',['Alpha','Swarm','Phenomenon','Legendary'],'Alpha')+field('species','Pokémon / phenomenon','','text','required maxlength="100"')+field('channel','Channel (optional)','','number','min="1" max="999" step="1"')+field('seen','Observed at',dt(Date.now()),'datetime-local','required')+field('ends','Confirmed expiry (optional)','','datetime-local'))+'<label class="check"><input type="checkbox" name="confirmed" required>I observed this sighting on this selected local tile.</label><small>Private record; no automatic publication or inferred expiry.</small>','Report sighting');
   out+=eligible.length?fA('imageTileSighting',select('sightingId','Previously recorded sighting',eligible.map(x=>[x.id,x.kind+' · '+x.species+' · '+x.location]),eligible[0].id),'Pin recorded sighting'):'<p>No recorded local sightings for this region to pin yet.</p>';
  }
  return out+'</div>';
+}
+function createImageTileSighting(m,q,f,id,now=Date.now()){
+ const g=m?.tileGrid;
+ if(!g||!q||q.mapId!==m.id||q.owner!==m.owner||q.revision!==g.revision||q.cols!==g.cols||q.rows!==g.rows||f.confirmed!==true)throw Error('Confirm a sighting on the current versioned local tile');
+ T.validate(g);const p=T.center(g,{col:q.col,row:q.row});
+ const species=String(f.species||'').trim(),kind=f.kind;
+ if(!['Alpha','Swarm','Phenomenon','Legendary'].includes(kind)||!species||species.length>100||/[\x00-\x1f\x7f]/.test(species)||!regions.includes(m.region))throw Error('Choose a valid sighting type and Pokémon or phenomenon');
+ const seen=Date.parse(f.seen),ends=f.ends?Date.parse(f.ends):0;
+ if(!Number.isFinite(seen)||seen<=0||seen>now||f.ends&&(!Number.isFinite(ends)||ends<seen))throw Error('Check observation time and optional confirmed expiry');
+ const channel=String(f.channel??'').trim();
+ if(channel&&(!/^[0-9]+$/.test(channel)||Number(channel)<1||Number(channel)>999))throw Error('Channel must be 1–999 or left unknown');
+ const location=[m.title,m.floor].filter(Boolean).join(' · ');
+ const record={id,kind,species,region:m.region,location,seen,ends,note:channel?'Channel '+Number(channel):'Channel unknown'};
+ return {record,marker:A.sightingMarker(p,record,m,now)};
 }
 function chooseImageTile(m,point){
  const g=m.tileGrid;if(!g||!g.revision)throw Error('Create and align a versioned tile grid first');
