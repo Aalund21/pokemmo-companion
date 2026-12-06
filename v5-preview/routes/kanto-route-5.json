@@ -6,10 +6,10 @@
   "source": {
     "title": "Route 5 — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_5",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints and independently worded notes; no images.",
+    "changes": "Selected factual checkpoints and independently worded notes; no images. Supplementary factual leads added from individually attributed references; no art or verbatim walkthrough.",
     "authority": "community wiki"
   },
   "map": {
@@ -37,10 +37,32 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Middle ledges one-way south; eastern and western paths two-way. Saffron gate story access requires review; underground route avoids gate. No fixed item or trainer table found in reviewed source."
+    "Middle ledges one-way south; eastern and western paths two-way. Saffron gate story access requires review; underground route avoids gate. No fixed item or trainer table found in reviewed source.",
+    "Daycare is a service point rather than an item or trainer checkpoint. Existing one-way ledges and underground bypass notes retained."
   ],
   "coverage": {
     "items": "Partial source review, additional items unknown",
-    "trainers": "Partial source review, additional trainers unknown"
-  }
+    "trainers": "Trainer classes or historical battle leads only; no verified named roster",
+    "npcs": "1 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO community reference",
+      "url": "https://pokemmo.fandom.com/wiki/Daycare_Center",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-5:daycare",
+      "name": "Daycare attendant",
+      "location": "Daycare building on Route 5",
+      "kind": "Service",
+      "role": "Kanto daycare; current service options and fees need review",
+      "itemIds": [],
+      "source": "https://pokemmo.fandom.com/wiki/Daycare_Center",
+      "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+    }
+  ]
 }
