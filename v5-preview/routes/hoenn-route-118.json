@@ -6,10 +6,10 @@
   "source": {
     "title": "Hoenn Route 118 — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; independently phrased location notes; no images.",
+    "changes": "Selected factual entries; independently phrased location notes; no images. Supplementary factual leads added from individually attributed references; no art or verbatim walkthrough.",
     "authority": "community wiki"
   },
   "map": {
@@ -34,13 +34,82 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Rock on the western approach",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "good-rod",
+      "name": "Good Rod",
+      "kind": "gift",
+      "location": "Fisherman north of eastern Surf landing",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "Rock near the Good Rod fisherman",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Southeastern bird-trainer area",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
-    "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims."
+    "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims.",
+    "Historical route sequence: west shore, Surf across to eastern shore, north toward Route 119 or east toward Route 123. Keep internal water barrier separate from general route adjacency."
   ],
   "coverage": {
-    "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
-  }
+    "items": "4 item checkpoints/leads; supplementary availability and exact tiles unverified",
+    "trainers": "Partial source review; additional trainers unknown",
+    "npcs": "1 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-118:good-rod-fisherman",
+      "name": "Fisherman",
+      "location": "Eastern side after water crossing",
+      "kind": "Gift",
+      "role": "Offers Good Rod",
+      "itemIds": [
+        "good-rod"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ]
 }
