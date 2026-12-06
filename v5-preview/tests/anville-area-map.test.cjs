@@ -1611,3 +1611,20 @@ test('Full exterior appearance includes fence gaps, grass, bridge and house entr
  assert.match(h,/data-anville-map-detail="upper-bridge"/);
  assert.equal(l.routable,false);
 });
+
+test('All three room drawings reuse their own recorded floor furniture and doorway geometry',()=>{
+ const rooms=['interior-n','interior-sw','interior-se'].map(k=>M.anvilleRoomDrawing(k));
+ assert.deepEqual(rooms.map(q=>q.features.length),[11,10,10]);
+ assert.deepEqual(rooms.map(q=>q.npcs.length),[2,2,0]);
+ assert.equal(new Set(rooms.map(q=>JSON.stringify(q.features))).size,3);
+ for(const q of rooms){
+  assert.equal(q.routable,false);
+  assert.equal(q.features.filter(f=>f.kind==='floor').length,1);
+  assert.equal(q.features.filter(f=>f.kind==='door').length,1);
+  assert.ok(q.features.every(f=>!f.positionVerified&&f.points.every(p=>p.every(v=>Number.isFinite(v)&&v>=0&&v<=100))));
+  const h=M.render(id,{selected:q.room},null,route);
+  assert.match(h,new RegExp('data-anville-room-drawing="'+q.room+'"'));
+  assert.equal((h.match(/data-anville-room-outline=/g)||[]).length,q.features.length);
+ }
+ assert.equal(M.anvilleRoomDrawing('unknown'),null);
+});
