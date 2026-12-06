@@ -1767,3 +1767,17 @@ test('All connected map origins and destinations can be followed through the exi
  const here=M.render(id,{selected:'interior-n',destination:'train-operations'},null,route);
  assert.match(here,/data-anville-map-passage="n-out"[^]*?<polygon[^>]*fill="#eacb80" fill-opacity="\.35"/);
 });
+
+test('Room artwork uses compact labels and one exit label while retaining detailed titles',()=>{
+ for(const selected of ['interior-n','interior-sw','interior-se']){
+  const html=M.render(id,{selected},null,route);
+  const svg=html.match(/<svg[^>]*data-anville-room-drawing="[^"]+"[^>]*>[\s\S]*?<\/svg>/)[0];
+  const labels=[...svg.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(v=>v[1]);
+  assert.equal(labels.filter(x=>x==='Exit').length,1);
+  assert.ok(labels.every(x=>x.length<=7));
+  assert.match(svg,/<title>[^<]*[Bb]ed<\/title>/);
+  assert.match(svg,/<title>Inspect exterior outside this doorway; exact trigger unverified<\/title>/);
+  const hidden=M.render(id,{selected,landmarks:false},null,route).match(/<svg[^>]*data-anville-room-drawing="[^"]+"[^>]*>[\s\S]*?<\/svg>/)[0];
+  assert.deepEqual([...hidden.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(v=>v[1]),['Exit']);
+ }
+});
