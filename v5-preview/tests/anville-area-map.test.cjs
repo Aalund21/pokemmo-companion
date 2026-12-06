@@ -1533,3 +1533,17 @@ test('Path failure distinguishes unjoined components and missing directed moveme
  assert.match(html,/reverse direction has a recorded candidate path/);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).diagnosis,undefined);
 });
+
+test('Single missing reverse walks are review targets only, never route edges',()=>{
+ const state={start:'north-interior:0,0',end:'north-house-exterior-followup:-1,0'};
+ const q=M.anvilleExteriorPreview(id,route,state,true,true);
+ assert.equal(q.segments.length,0);assert.equal(q.routable,false);
+ assert.deepEqual(q.diagnosis.reviewTargets,[{from:'north-house-exterior-followup:0,0',to:'north-house-exterior-followup:-1,0',direction:'west',reference:'north-house-exterior-followup',kind:'unobserved reverse walk',movementVerified:false,routable:false}]);
+ const t=q.diagnosis.reviewTargets[0];
+ assert.ok(M.anvilleExteriorPreview(id,route,{start:t.to,end:t.from},true,true).segments.length>0);
+ assert.equal(M.anvilleExteriorPreview(id,route,{start:t.from,end:t.to},true,true).segments.length,0);
+ assert.ok(M.anvilleExteriorPreview(id,route,{start:state.start,end:t.from},true,true).segments.length>0);
+ assert.ok(M.anvilleExteriorPreview(id,route,{start:t.to,end:state.end},true,true).segments.length>0);
+ assert.match(M.render(id,{selected:'town',exteriorPreview:state},null,route),/data-anville-single-step-review/);
+ assert.deepEqual(M.anvilleExteriorPreview(id,route,{start:'north-interior:0,2',end:'southwest-interior-mat:0,0'},true,true).diagnosis.reviewTargets,[]);
+});
