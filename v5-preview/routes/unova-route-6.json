@@ -256,7 +256,8 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; 7 historical initial team candidates added; current verification pending"
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; 7 historical initial team candidates added; current verification pending",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "additionalSources": [
     {
@@ -264,6 +265,18 @@
       "title": "PokeMMO Unova Storyline Guide (2017)",
       "authority": "Historical community walkthrough",
       "reviewed": "2026-12-06"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:route-6:field-healer",
+      "name": "Field healer",
+      "location": "North of Season Research Lab",
+      "kind": "Healing",
+      "role": "Reported healing NPC; interaction tile unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
     }
   ]
 }

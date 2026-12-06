@@ -350,7 +350,8 @@
   "coverage": {
     "items": "24 fixed/gift rows and eight separate random Rock Smash candidates; secret room access conditions retained",
     "trainers": "One listed card",
-    "layout": "Four chambers; exact tiles unresolved"
+    "layout": "Four chambers; exact tiles unresolved",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "randomRewardPools": [
     {
@@ -394,6 +395,18 @@
           "rate": 5
         }
       ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:ruins-of-alph:fossil-revival",
+      "name": "Fossil revival scientist",
+      "location": "Blue-roofed building",
+      "kind": "Service",
+      "role": "Reported fossil revival",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Ruins_of_Alph",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
     }
   ]
 }

@@ -21,3 +21,9 @@ Six additional disjoint records; existing three edits preserved; same parity and
 - #200 (`f194243eb29d04785bbe15c485ba67ff8f77eee7`): unova:route-6, unova:twist-mountain, unova:cold-storage, unova:desert-resort. unova-four-area-rosters.test.cjs
 
 Seven additional disjoint records; existing nine edits preserved; parity and round-trip checks passed. Native tests pending.
+
+## Fourth integration pass
+
+- #193 (`62c84a3ab7e809478e14408df2768c24e0d21e02`): twelve structured service areas; eleven additional area records and Route 6 reconciled field-by-field with #200. Trainer candidates and service source/verification retained. structured-area-services.test.cjs.
+
+348 unique ordered IDs; exactly 12 changed records; Route 6 standalone/browser parity verified on both input branches; other source records checked for field overlap against candidate browser records and regenerated into standalone JSON. Native Node/browser suites pending.

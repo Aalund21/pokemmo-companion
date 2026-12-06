@@ -152,6 +152,19 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+    "trainers": "Source-listed area battles; species and exact tiles require review",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:opelucid-city:draco-meteor-tutor",
+      "name": "Draco Meteor tutor",
+      "location": "Exact location not established",
+      "kind": "Tutor",
+      "role": "Reported postleague and friendship requirements; eligibility unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
