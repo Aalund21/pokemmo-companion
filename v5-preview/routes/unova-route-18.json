@@ -211,6 +211,19 @@
   ],
   "coverage": {
     "items": "Source table and egg gift prose reviewed; exact current path unknown",
-    "trainers": "Source initial table reviewed; species and patrols unknown"
-  }
+    "trainers": "Source initial table reviewed; species and patrols unknown",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-18:house-healer",
+      "name": "House healer",
+      "location": "Island house",
+      "kind": "Healing",
+      "role": "House reportedly provides healing",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_18",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

@@ -487,7 +487,8 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Source-listed battles; exact locations and unresolved species require review",
+    "npcs": "2 structured service references from existing notes; completeness unverified"
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",
@@ -548,5 +549,27 @@
         "status": "Area labels observed; exact crossing tile unknown"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-7:field-healer",
+      "name": "Field healer",
+      "location": "One of two route houses",
+      "kind": "Healing",
+      "role": "Reported healing service; conditions unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:route-7:house-trader",
+      "name": "House trader",
+      "location": "One of two route houses",
+      "kind": "Trade",
+      "role": "Reported trade; terms unknown",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }

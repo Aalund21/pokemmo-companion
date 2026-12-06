@@ -167,6 +167,19 @@
     "items": "Selected listed entries; completeness unverified",
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
-    "map": "No verified coordinates"
-  }
+    "map": "No verified coordinates",
+    "npcs": "1 structured service references from existing notes; completeness unverified"
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:nacrene-city:fossil-revival",
+      "name": "Museum fossil revival",
+      "location": "Museum",
+      "kind": "Service",
+      "role": "Restores fossils; current requirements unverified",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    }
+  ]
 }
