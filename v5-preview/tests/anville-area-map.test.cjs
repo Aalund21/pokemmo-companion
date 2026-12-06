@@ -1356,7 +1356,7 @@ test('Western relative loop returns to matched origin without certifying the dri
 
 test('Anville completion review prioritizes existing footage and avoids repeating completed anchors',()=>{
  const q=M.anvilleCompletionReview(id,route);
- assert.deepEqual(q.summary,{exteriorPositions:43,exteriorEdges:56,missingDirections:116,confirmedBlocked:0,sectionDirections:12,matchedEndpointPairs:2});
+ assert.deepEqual(q.summary,{exteriorPositions:43,exteriorEdges:56,missingDirections:116,confirmedBlocked:0,sectionDirections:14,matchedEndpointPairs:2});
  assert.equal(q.complete,false);assert.equal(q.routable,false);
  assert.deepEqual(q.groups.map(g=>g.id),['southern-doors','railway','west-grid','north-return','landmarks','release-qa']);
  assert.deepEqual(q.groups[0].clips,['My Movie 1.mov','My Movie 7.mov','My Movie 8.mov']);
