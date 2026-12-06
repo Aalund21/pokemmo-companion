@@ -747,7 +747,7 @@ function anvilleInteriorArtwork(drawing){
   else if(f.id==='plant')detail='<ellipse cx="5" cy="7.6" rx="3.4" ry="2.3" fill="#956c48" stroke="#614d39" stroke-width=".35"/><path d="M5 8Q0 7 1 2Q5 1 5 6Q5 -1 9 1Q11 6 5 8Z" fill="#4e8950" stroke="#35613d" stroke-width=".35"/><path d="M5 7V2 M5 6L2 3 M5 6L8 3" stroke="#a2c17d" stroke-width=".35"/>';
   else if(f.id==='bin')detail='<ellipse cx="5" cy="5.7" rx="3.6" ry="4" fill="#809097" stroke="#51616b" stroke-width=".4"/><ellipse cx="5" cy="3.2" rx="3.6" ry="2" fill="#485960" stroke="#a3b1b2" stroke-width=".4"/><path d="M2.8 5V8 M5 5.5V9 M7.2 5V8" stroke="#a3b1b2" stroke-width=".35"/>';
   else detail=rect(0,0,10,10,'#8c6347')+rect(.5,.5,9,2,'#ba9970','#78573e',.3)+rect(.7,3,8.6,6.3,'#79563d','#634730',.2)+'<path d="M1 5.9H9" stroke="#d1ae7e" stroke-width=".45"/>'+[1.3,2.7,4.1,5.5,6.9].map((v,i)=>rect(v,3.35,1.1,2.2,['#bcad76','#768e85','#a75d50','#b9a7a0','#6e859a'][i])).join('')+rect(2,6.6,2.6,1.9,'#aa8866')+rect(5.3,6.6,2.7,1.9,'#c5a377');
-  return '<defs><clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"/></clipPath></defs><g data-anville-room-art="'+escape(f.id)+'" clip-path="url(#'+clip+')" pointer-events="none"><svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 10 10" preserveAspectRatio="none">'+detail+'</svg></g>';
+  return '<defs><clipPath id="'+clip+'"><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'"/></clipPath></defs><g data-anville-room-art="'+escape(f.id)+'" clip-path="url(#'+clip+')" pointer-events="none"><g transform="translate('+x+' '+y+') scale('+(w/10)+' '+(h/10)+')">'+detail+'</g></g>';
  };
  return {defs,fill,furniture};
 }
