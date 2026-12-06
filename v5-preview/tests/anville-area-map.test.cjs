@@ -1696,3 +1696,23 @@ test('Recorded southeastern house drawing separates walls rug furniture and movi
  assert.match(station,/data-anville-platform-bin/);
  assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
 });
+
+test('Map passage controls reuse recorded connections and highlight the next destination section',()=>{
+ for(const [selected,expected] of [['station',['stairs-up']],['rail-yard',['bridge-town','stairs-down']],['town',['town-bridge','sw-in','se-in','n-in']],['interior-n',['n-out']],['interior-sw',['sw-out']],['interior-se',['se-out']],['north-grass',[]],['south-edge',[]]]){
+  const html=M.render(id,{selected,destination:'rare-candy'},null,route);
+  assert.deepEqual([...html.matchAll(/data-anville-map-passage="([^"]+)"/g)].map(m=>m[1]),expected);
+  const links=M.anvilleSectionLinks(id,route,selected);
+  for(const key of expected){
+   const link=links.find(l=>l.id===key);
+   assert.ok(link&&!link.routable&&!link.tileVerified);
+   assert.ok(html.includes('data-anville-map-passage="'+key+'" data-builtin-room="'+link.view+'"'));
+  }
+ }
+ const town=M.render(id,{selected:'town',destination:'rare-candy'},null,route);
+ assert.match(town,/data-anville-map-passage="se-in"[^]*?<circle[^>]* r="9" fill="#ffe292"/);
+ assert.ok(town.indexOf('data-anville-destinations')<town.indexOf('summary>Passage verification evidence'));
+ const north=M.render(id,{selected:'interior-n'},null,route);
+ assert.ok(north.indexOf('data-anville-map-passage="n-out"')>north.indexOf('data-anville-room-drawing="interior-n"'));
+ assert.equal(M.anvillePassageReadiness(id,route).length,12);
+ assert.equal(M.anvilleExteriorPreview(id,route,{},true,true).points.length,98);
+});
