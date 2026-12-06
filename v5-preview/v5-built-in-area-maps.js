@@ -730,9 +730,12 @@ function anvilleInteriorPanel(active,landmarks,route,state,terrainOverlay=false,
  const roomOverlay=grid?survey.renderRoomOverlay(grid):'';
  const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3',wall:'#c4c4b8'};
  const colors={kitchen:'#a8a7a2',tv:'#52616a',storage:'#9b7658',shelves:'#9b7658','rear-storage':'#9b7658','bed-n':'#84a8bd','bed-s':'#84a8bd','bed-upper':'#84a8bd','bed-lower':'#84a8bd','upper-bed':'#84a8bd','lower-bed':'#84a8bd',plant:'#4e8254',bin:'#78858c',cabinet:'#a78b66',bookcase:'#9b7658','left-bookcase':'#9b7658'};
+ // Short on-map labels fit the small mobile drawing. Full feature
+ // names remain in the SVG titles; the door has its own Exit label.
+ const roomLabels={rug:'Rug','kitchen-rug':'Rug',kitchen:'Counter',tv:'TV',storage:'Storage',shelves:'Storage','rear-storage':'Storage','bed-n':'Bed','bed-s':'Bed','bed-upper':'Bed','bed-lower':'Bed','upper-bed':'Bed','lower-bed':'Bed',cabinet:'Shelf',bookcase:'Shelf','left-bookcase':'Shelf'};
  const shapes=drawing.features.map(f=>{
   const pts=f.points.map(p=>p.join(',')).join(' '),x=f.points.reduce((n,p)=>n+p[0],0)/f.points.length,y=f.points.reduce((n,p)=>n+p[1],0)/f.points.length;
-  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+(landmarks&&f.kind!=='floor'&&f.kind!=='wall'?'<text x="'+x+'" y="'+y+'" font-size="2.5" text-anchor="middle" fill="#28343b">'+escape(f.label)+'</text>':'')+'</g>';
+  return '<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+pts+'" fill="'+(colors[f.id]||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+(landmarks&&roomLabels[f.id]?'<text x="'+x+'" y="'+y+'" font-size="3" text-anchor="middle" fill="'+(f.id==='tv'?'#fff':'#28343b')+'">'+escape(roomLabels[f.id])+'</text>':'')+'</g>';
  }).join('');
  const door=drawing.features.find(f=>f.kind==='door'),exitLink=anvilleSectionLinks(anvilleId,route,active).find(l=>l.kind==='door'&&['town','south-edge'].includes(l.view));
  const exitNext=exitLink&&anvilleDestinationPreviews(anvilleId,route,active).some(d=>d.id===destination&&d.nextView===exitLink.view);
