@@ -1856,3 +1856,24 @@ test('Shared map artwork supports unrelated areas with independent SVG namespace
  assert.deepEqual(feature.points,points);
  assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
 });
+
+test('Recorded winter Route 8 views reuse the shared exterior artwork without adding map regions',()=>{
+ const route8={id:'unova:route-8'};
+ for(const [selected,count] of [['r8-sign',5],['r8-pond',7],['r8-gate',6]]){
+  const h=M.render(route8.id,{selected},null,route8);
+  const plain=M.render(route8.id,{selected,landmarks:false},null,route8);
+  assert.equal((h.match(/data-route8-surface=/g)||[]).length,count);
+  assert.ok(h.includes('id="route8-'+selected+'-snow"'));
+  assert.ok(h.includes('patternTransform="scale(3.5)"'));
+  assert.ok(h.includes('fill="url(#route8-'+selected+'-forest)"'));
+  assert.ok(h.includes('Separate camera viewpoints have no shared tile origin'));
+  assert.deepEqual(h.match(/data-route8-surface="[^"]+" points="[^"]+"/g),plain.match(/data-route8-surface="[^"]+" points="[^"]+"/g));
+  assert.doesNotMatch(h,/data-anville-art-house|data-anville-map-passage|<img/);
+ }
+ const pond=M.render(route8.id,{selected:'r8-pond'},null,route8);
+ assert.ok(pond.includes('fill="url(#route8-r8-pond-water)"'));
+ assert.ok(M.render(route8.id,{selected:'r8-gate'},null,route8).includes('fill="#475368"'));
+ const anville=M.render(id,{selected:'town'},null,route);
+ assert.doesNotMatch(anville,/route8-r8-|patternTransform="scale\(3.5\)"|#dce8ee/);
+ assert.equal(M.anvilleSectionGraph(id,route).edges.length,14);
+});
