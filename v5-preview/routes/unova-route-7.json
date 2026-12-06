@@ -75,13 +75,13 @@
       "name": "Backpacker Terrance",
       "team": [
         {
-          "species": null,
+          "species": "Simisear",
           "level": 31
         }
       ],
       "listedReward": 744,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -106,24 +106,25 @@
           ],
           "listedReward": 1200
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:youngster-mikey",
       "name": "Youngster Mikey",
       "team": [
         {
-          "species": null,
+          "species": "Dwebble",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Simisage",
           "level": 30
         }
       ],
       "listedReward": 480,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -148,28 +149,29 @@
           ],
           "listedReward": 736
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:youngster-parker",
       "name": "Youngster Parker",
       "team": [
         {
-          "species": null,
+          "species": "Palpitoad",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Shelmet",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Scolipede",
           "level": 29
         }
       ],
       "listedReward": 464,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -194,28 +196,29 @@
           ],
           "listedReward": 736
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:ace-trainer-elmer",
       "name": "Ace Trainer Elmer",
       "team": [
         {
-          "species": null,
+          "species": "Liepard",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Watchog",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Swoobat",
           "level": 32
         }
       ],
       "listedReward": 1792,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -248,20 +251,21 @@
           ],
           "listedReward": 2800
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:backpacker-ruth",
       "name": "Backpacker Ruth",
       "team": [
         {
-          "species": null,
+          "species": "Minccino",
           "level": 31
         }
       ],
       "listedReward": 744,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -286,28 +290,29 @@
           ],
           "listedReward": 1176
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:pok-mon-ranger-mary",
       "name": "Pokémon Ranger Mary",
       "team": [
         {
-          "species": null,
+          "species": "Swadloon",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Tranquill",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Simipour",
           "level": 30
         }
       ],
       "listedReward": 1680,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -336,24 +341,25 @@
           ],
           "listedReward": 2744
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:pok-mon-ranger-pedro",
       "name": "Pokémon Ranger Pedro",
       "team": [
         {
-          "species": null,
+          "species": "Solosis",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Axew",
           "level": 31
         }
       ],
       "listedReward": 1736,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -382,24 +388,25 @@
           ],
           "listedReward": 2744
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:harlequin-pat",
       "name": "Harlequin Pat",
       "team": [
         {
-          "species": null,
+          "species": "Emolga",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Sigilyph",
           "level": 30
         }
       ],
       "listedReward": 960,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -428,28 +435,29 @@
           ],
           "listedReward": 1536
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-7:harlequin-ian",
       "name": "Harlequin Ian",
       "team": [
         {
-          "species": null,
+          "species": "Tynamo",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Ducklett",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Tranquill",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
+      "teamStatus": "Historical 2017 PokeMMO species matched to existing source-listed level slots by order; current team and pairing unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
       "rematchStages": [
         {
@@ -478,7 +486,8 @@
           ],
           "listedReward": 1536
         }
-      ]
+      ],
+      "teamSource": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     }
   ],
   "navigationNotes": [
@@ -487,7 +496,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Nine historical initial teams matched by name and slot count; current rosters, level pairing and rematch species unverified"
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",
@@ -548,5 +557,13 @@
         "status": "Area labels observed; exact crossing tile unknown"
       }
     ]
-  }
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "title": "PokeMMO Unova Storyline Guide (2017)",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }

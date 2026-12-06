@@ -26,14 +26,115 @@
       ]
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "revive-rock",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Interior rock south of first descended ladder on deeper branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "full-restore-wall",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Wall after the next descent on deeper branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Deeper branch near hidden Full Restore",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "rare-candy-room",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Room past attendant on deeper branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "West of return ladder on deeper branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "ultra-ball-visible",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "East of entrance on separate branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "ultra-ball-wall",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Wall northeast of descended ladder on separate branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "North of next ladder on separate branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    },
+    {
+      "id": "rare-candy-rock",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Rock northwest of upward ladder on separate branch",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "note": "Historical community walkthrough; island entrance, floor assignment, exact tile and current availability require verification."
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Route 41 archipelago; Surf explicitly listed. Four 1F entrances NW/NE/SW/SE; B1F, B2F, B3F, B3F Lugia's Cave. Dark caves and whirlpools; exact traversal unverified. Source stub lacks item and battle tables. Official local encounter export primary.",
-    "Replacement PDF reaches the regional footer. Four wild encounter tables (1F, B1F, B2F, B3F); source itself is a stub without item or trainer tables. Do not request another identical PDF; verify missing pickups and interactions in game."
+    "Replacement PDF reaches the regional footer. Four wild encounter tables (1F, B1F, B2F, B3F); source itself is a stub without item or trainer tables. Do not request another identical PDF; verify missing pickups and interactions in game.",
+    "Historical walkthrough identifies nine cave pickups; Route 41 surface pickups remain in their existing route record. Do not treat branch descriptions as calibrated navigation or infer legendary capture availability."
   ],
   "coverage": {
-    "items": "Complete replacement PDF has no item table; in-game evidence needed",
+    "items": "Nine historical item leads across two distinct cave approaches; no confirmed floor coordinates",
     "trainers": "Complete replacement PDF has no trainer table; in-game evidence needed",
     "encounters": "Four floor-specific source encounter tables; official local export primary"
   },
@@ -170,5 +271,13 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "additionalSources": [
+    {
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment",
+      "title": "PokeMMO community complete storyline and item walkthrough, Johto section",
+      "authority": "Historical community walkthrough",
+      "reviewed": "2026-12-06"
+    }
+  ]
 }

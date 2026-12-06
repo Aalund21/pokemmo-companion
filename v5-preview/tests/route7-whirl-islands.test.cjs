@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-route-tools.js');
+const r=require('../routes/unova-route-7.json'),c=require('../routes/johto-whirl-islands.json');
+test('Historical team candidates preserve levels and do not fill rematch rosters',()=>{A.validate([r,c]);assert.equal(r.trainers.length,9);assert.equal(r.trainers.flatMap(t=>t.team).length,20);for(const t of r.trainers){assert.ok(t.team.every(p=>p.species));assert.match(t.teamStatus,/unverified/);assert.ok(t.teamSource);}});
+test('Distinct cave pickups preserve separate IDs and uncertain access',()=>{assert.equal(c.items.length,9);assert.equal(c.items.filter(i=>i.name==='Rare Candy').length,2);assert.equal(c.items.filter(i=>i.name==='Ultra Ball').length,2);assert.ok(c.items.every(i=>i.requirementsUnknown&&i.requires===null));});
