@@ -7,10 +7,10 @@
     "title": "Lost Tower — PokeMMO Wiki contributors",
     "url": "https://pokemmo.shoutwiki.com/wiki/Lost_Tower",
     "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Tower&oldid=61824",
-    "reviewed": "2026-11-30",
+    "reviewed": "2026-12-06",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected numerical facts and independently phrased location notes; no artwork.",
+    "changes": "Selected numerical facts and independently phrased location notes; no artwork. Supplementary historical factual leads; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -94,10 +94,46 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Source marked stub; trainer identities and encounters not established. Do not interpret absence as no battles. Incorrect Pewter links ignored."
+    "Source marked stub; trainer identities and encounters not established. Do not interpret absence as no battles. Incorrect Pewter links ignored.",
+    "Historical walkthrough places one battle near the Oval Stone on 2F, two trainer leads on foggy 3F, and further battles on 4F near Return. Identities and exact battle counts remain incomplete. Defog is described on 3F; do not infer a mandatory gate for all stairs."
   ],
   "coverage": {
     "items": "Partial source review; further checkpoints unknown",
-    "trainers": "Partial source review; further battles unknown"
-  }
+    "trainers": "Historical battle leads only; no verified named roster",
+    "npcs": "2 NPC interaction references; exact tiles and current triggers unverified"
+  },
+  "additionalSources": [
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:lost-tower:spell-tag-giver",
+      "name": "West NPC",
+      "location": "5F",
+      "kind": "Gift",
+      "role": "Gives Spell Tag",
+      "itemIds": [
+        "spell"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    },
+    {
+      "id": "interaction:sinnoh:lost-tower:cleanse-tag-giver",
+      "name": "East NPC",
+      "location": "5F",
+      "kind": "Gift",
+      "role": "Gives Cleanse Tag",
+      "itemIds": [
+        "cleanse"
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+    }
+  ]
 }
