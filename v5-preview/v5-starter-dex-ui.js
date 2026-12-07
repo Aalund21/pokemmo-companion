@@ -185,8 +185,10 @@ function importedSpeciesProfile(p){
  const held=Array.isArray(p.held_items)?p.held_items:[];
  return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Gender:</b> '+esc(gender||'Unknown')+' · <b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+'</p><p><b>Egg groups:</b> '+esc(groups.join(' / ')||'Not listed')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
 }
-function importedLearnset(p){
- if(!p||typeof V5DexDetail==='undefined')return '';
+function importedLearnset(p,id){
+ const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
+ const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
+ if(!p||typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
  const entries=Array.isArray(p.moves)?p.moves:[],catalog=new Map((v5Data('moves')||[]).map(m=>[m.id,m]));
  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
@@ -195,7 +197,7 @@ function importedLearnset(p){
   const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
   return '<details><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary>'+list.map(m=>'<div class="vrow"><div><b>'+esc(m.name)+'</b><small>'+esc((m.level===null?'':'Lv '+m.level+' · ')+(m.known?[m.type,'Power '+(m.power??'?'),'Accuracy '+(m.accuracy??'?'),'PP '+(m.pp??'?')].filter(Boolean).join(' · '):'Move metadata not imported'))+'</small></div></div>').join('')+'</details>';
  }).join('');
- return '<details data-dex-learnset><summary>Moves &amp; learn methods ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ return start+' ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
 function encounterRequirements(l){
  const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
@@ -207,6 +209,27 @@ function encounterRequirements(l){
  return (words.length?'<small>'+esc(words.map(([k,v])=>k+': '+v).join(' · '))+'</small>':'')+
   (setup.requirements.length?'<small><b>Requires:</b> '+esc(setup.requirements.join(', '))+'</small>':'')+
   (review.length?'<small>'+esc(review.join(' · '))+'</small>':'');
+}
+function rankedEncounterRows(x,region){
+ const ranked=D.rankEncounterAreas(x.locations,region),hints=x.hints.filter(l=>!region||l.region===region);
+ const groups=ranked.map(g=>{
+  const rate=g.best?'Best listed: '+g.best.percent+'%'+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:''):'No verified percentage listed';
+  const rows=g.rows.map(({row:l})=>{
+   const specific=l.location_name_full&&l.location_name_full!==g.area?'<small><b>'+esc(l.location_name_full)+'</b></small>':'';
+   return '<div class="vrow" data-dex-encounter-row><div>'+specific+encounterRequirements(l)+'</div>'+encounterNav(l)+'</div>';
+  }).join('');
+  return '<section class="dex-ranked-area" data-dex-ranked-area><h4>'+esc((g.region||'Unknown region')+' · '+g.area)+'</h4><small>'+esc(rate)+'</small>'+rows+'</section>';
+ }).join('');
+ const leads=hints.length?'<h4>Additional lure references · rate not listed</h4>'+hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+'</p>').join(''):'';
+ return groups+leads||'<p role="status">'+(region?'No encounter locations loaded for '+esc(region)+'.':'No encounter locations loaded.')+' That doesn’t mean the Pokémon is unobtainable.</p>';
+}
+function encounterAreaPanel(x,hunt,other){
+ const region=regions.includes(prefs().cardEncounterRegion)?prefs().cardEncounterRegion:'';
+ const key='dex-encounters-'+x.id;
+ return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+
+  '<label class="vfield">Encounter region<select data-dex-encounter-region aria-label="Encounter region"><option value="">All regions</option>'+regions.map(n=>'<option'+(n===region?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+
+  '<small>Sorted by the highest listed encounter rate for each area. Check the method and conditions; areas without a percentage are listed last.</small>'+
+  '<div data-dex-ranked-results>'+rankedEncounterRows(x,region)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
 }
 function detail(x,completionRow){
  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
@@ -225,12 +248,9 @@ function detail(x,completionRow){
  const shiny='<section data-dex-shiny-catch><h3>Shiny catching</h3><p><b>Shiny catch chance:</b> No separate rate verified. The calculator above estimates ordinary wild catches only, not special encounter rules.</p>'+
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
- const importedLocations=loc.filter(l=>l.location_name_full||l.location_name).map(l=>'<div class="vrow" data-dex-encounter-row><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name))+'</b>'+encounterRequirements(l)+'</div>'+encounterNav(l)+'</div>').join('');
- const hints=(x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+'</p>').join(''):'');
  const trade=tradeAcquisitionPanel(x),other=otherAcquisitionPanel(x);
- const encounter='<section data-dex-encounter-locations><h3>Where to find it</h3>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+
-  importedLocations+hints+(!importedLocations&&!x.hints.length?'<p>No encounter locations loaded. That doesn’t mean the Pokémon is unobtainable.</p>':'<p class="muted">Check current conditions and access before traveling.</p>')+trade+other+
-  (!p?'<p class="muted">Full PokeMMO stats, abilities, moves and evolution details aren’t loaded for this Pokémon.</p><div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'')+'</section>';
+ const encounter=encounterAreaPanel(x,hunt,trade+other);
+ const setup=!p?'<p class="muted">Full PokeMMO stats, abilities, moves and evolution details aren’t loaded for this Pokémon.</p><div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'';
  const dataDetails=(p?
   '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
   :'');
@@ -239,8 +259,17 @@ function detail(x,completionRow){
  const advanced=dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
  const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI default-form types and stats')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(art?'<li>Artwork © The Pokémon Company · PokéAPI</li>':'')+'</ul></details>';
  const combat='<div data-dex-combat>'+speciesStatSummary(p,summary)+importedCombatSummary(p)+speciesMatchups(types,hasImportedTypes)+importedSpeciesProfile(p)+'</div>';
- return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p)+encounter+combat+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x.id)+encounter+combat+setup+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
 }
+document.addEventListener('change',e=>{
+ const field=e.target.closest('[data-dex-encounter-region]');if(!field||sub!=='Find Pokémon')return;
+ const x=index().get(prefs().selected),result=field.closest('[data-dex-encounter-locations]')?.querySelector('[data-dex-ranked-results]');
+ if(!x||!result)return;
+ const region=regions.includes(field.value)?field.value:'';
+ prefs().cardEncounterRegion=region;
+ result.innerHTML=rankedEncounterRows(x,region);
+ save();
+});
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
  const u=prefs(),origin=globalThis.V5FlyNavigation?.reviewContext?.(),targets=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key);

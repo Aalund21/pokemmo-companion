@@ -116,6 +116,29 @@ function encounterConditionRecord(l,hint=false){
   conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
   hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],hint};
 }
+// An unadorned export value can be an enum. Rank only percentages explicitly marked as such.
+const listedEncounterPercent=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)<=100?parseFloat(v):null;
+function rankEncounterAreas(locations,region=''){
+ const areas=new Map(),clean=v=>typeof v==='string'?v.trim():'',key=v=>v.toLowerCase();
+ for(const row of Array.isArray(locations)?locations:[]){
+  if(!row||typeof row!=='object')continue;
+  const name=clean(row.location_name)||clean(row.location_name_full),where=clean(row.region_name);
+  if(!name||(region&&key(where)!==key(clean(region))))continue;
+  const id=JSON.stringify([key(where),key(name)]),record=encounterConditionRecord(row);
+  const rates=Object.entries(record.rarity).flatMap(([time,value])=>{
+   const percent=listedEncounterPercent(value);
+   return percent===null?[]:[{percent,time}];
+  });
+  const best=rates.reduce((a,b)=>a===null||b.percent>a.percent?b:a,null);
+  const area=areas.get(id)||{region:where,area:name,rows:[],best:null};
+  const lead=best?{...best,season:record.season,method:record.method}:null;
+  if(lead&&(area.best===null||lead.percent>area.best.percent))area.best=lead;
+  area.rows.push({row,best:lead});
+  areas.set(id,area);
+ }
+ const byRate=(a,b)=>(b.best?.percent??-1)-(a.best?.percent??-1);
+ return [...areas.values()].map(a=>({...a,rows:a.rows.sort(byRate)})).sort((a,b)=>byRate(a,b)||a.area.localeCompare(b.area)||a.region.localeCompare(b.region));
+}
 function encounterWindow(record,context={}){
  const reasons=[],mismatch=[],review=[],season=String(context.season??'').trim().toLowerCase(),time=String(context.time??'').trim().toLowerCase(),validSeasons=['spring','summer','autumn','winter'],times=['morning','day','night'];
  const seasonKey=v=>String(v??'').trim().toLowerCase().replace(/^fall$/,'autumn');
@@ -126,8 +149,8 @@ function encounterWindow(record,context={}){
  else if(s&&!['all','any','none','all seasons'].includes(s))review.push('Season value needs interpretation: '+label(record.season));
  // Rarity encodings are export-specific. Only explicit percentage strings are interpreted;
  // raw numeric/enum values are preserved and never treated as guaranteed spawn or absence.
- const rarity=record.rarity||{},pct=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)>=0&&parseFloat(v)<=100?parseFloat(v):null;
- if(times.includes(time)){const v=rarity[time],n=pct(v);if(n===0)mismatch.push('Explicit 0% for selected '+time);else if(n!==null)reasons.push('Listed '+time+' rarity: '+v);else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Selected time rarity encoding or value unresolved');}
+ const rarity=record.rarity||{};
+ if(times.includes(time)){const v=rarity[time],n=listedEncounterPercent(v);if(n===0)mismatch.push('Explicit 0% for selected '+time);else if(n!==null)reasons.push('Listed '+time+' rarity: '+v);else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Selected time rarity encoding or value unresolved');}
  else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Select planned in-game time to review rarity');
  const method=String(record.method??'').trim();
  if(!method)review.push('Encounter method unspecified');
@@ -306,5 +329,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

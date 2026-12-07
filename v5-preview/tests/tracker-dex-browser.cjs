@@ -1,7 +1,7 @@
 /* Synthetic browser fixture; no remote image fetched or private exports. */
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'}],tiers:[]};
+const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
 (async()=>{
  let browser;
  try {
@@ -78,8 +78,8 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.match(await estimate.innerText(),/Sweet Scent cannot newly roll a Secret Shiny/);
    await shiny.locator(':scope > summary').click();
    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
-   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
-   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat']);
+   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
+   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations','combat']);
    const id=pane.locator('[data-dex-species-identity]');
    assert.deepEqual(await id.evaluate(el=>[...el.children].map(x=>x.hasAttribute('data-dex-generation')?'generation':x.hasAttribute('data-dex-shiny-tier')?'tier':'type')),['type','generation','tier']);
    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Quick Ball on the opening throw/);
@@ -141,8 +141,26 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    await bull.click();
    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
-   const spot=pane.locator('[data-dex-encounter-row]');
-   assert.match(await spot.innerText(),/Kanto · Route 4.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
+   const areaPanel=pane.locator('[data-dex-encounter-locations]'),movesPanel=pane.locator('[data-dex-learnset]');
+   assert.equal(await areaPanel.getAttribute('open'),null);
+   assert.equal(await movesPanel.getAttribute('open'),null);
+   await areaPanel.locator(':scope > summary').click();
+   const areas=areaPanel.locator('[data-dex-ranked-area] h4');
+   assert.deepEqual(await areas.allTextContents(),['Johto · Route 29','Kanto · Route 4','Kanto · Route 6']);
+   const route4=areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Kanto · Route 4'});
+   assert.equal(await route4.locator('[data-dex-encounter-row]').count(),2);
+   assert.match(await route4.innerText(),/Best listed: 15% · night · Winter · Surf.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
+   assert.match(await areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Route 6'}).innerText(),/No verified percentage listed/);
+   const region=areaPanel.getByLabel('Encounter region'),original=await region.elementHandle();
+   await region.selectOption('Kanto');
+   assert.deepEqual(await areas.allTextContents(),['Kanto · Route 4','Kanto · Route 6']);
+   assert.equal(await original.evaluate(x=>x.isConnected),true);
+   assert.notEqual(await areaPanel.getAttribute('open'),null);
+   await region.selectOption('Hoenn');
+   assert.match(await areaPanel.innerText(),/No encounter locations loaded for Hoenn/);
+   await region.selectOption('');
+   assert.deepEqual(await areas.allTextContents(),['Johto · Route 29','Kanto · Route 4','Kanto · Route 6']);
+   await areaPanel.locator(':scope > summary').click();
    const combat=pane.locator('[data-dex-combat-summary]');
    assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
    assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
