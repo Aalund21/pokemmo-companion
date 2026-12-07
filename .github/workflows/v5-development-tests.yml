@@ -74,6 +74,7 @@ on:
       - chatgpt/v5-hoenn-sidney-phoebe-20261206
       - chatgpt/v5-hunt-journal-quick-count-20261207
       - chatgpt/v5-unova-league-rematches-20261207
+      - chatgpt/v5-unova-grimsley-caitlin-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

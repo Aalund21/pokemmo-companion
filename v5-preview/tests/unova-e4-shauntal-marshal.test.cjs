@@ -7,5 +7,4 @@ test('Unova Shauntal and Marshal eight independent rematch reference teams',()=>
  a.equal(t.rematchStages[0].team[0].species,first);a.equal(t.rematchStages[7].team[0].species,last);
  for(const [i,s] of t.rematchStages.entries()){a.equal(s.team.length,6);a.equal(s.listedReward,0);a.match(s.source,new RegExp('oldid='+rev));a.match(s.rotation,/Independent team selection/);for(const [j,p] of s.team.entries()){a.equal(p.level,100);a.equal(p.moves.length,name==='Shauntal'&&((i===6&&j===1)||(i===7&&j===4))?3:4);a.ok(p.ability&&p.heldItem);}}
  }
- for(const name of ['Grimsley','Caitlin'])a.equal(r.trainers.find(t=>t.name==='Elite Four '+name).rematchStages,undefined);
 });

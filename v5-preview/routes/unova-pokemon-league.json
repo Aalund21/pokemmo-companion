@@ -1397,29 +1397,720 @@
       "team": [
         {
           "species": "Absol",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Sucker Punch",
+            "Fire Blast",
+            "Zen Headbutt",
+            "Close Combat"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "White Herb"
         },
         {
           "species": "Liepard",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Foul Play",
+            "Fake Out",
+            "U-turn",
+            "Thunder Wave"
+          ],
+          "ability": "Limber",
+          "heldItem": "Dark Gem"
         },
         {
           "species": "Krookodile",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Earthquake",
+            "Crunch",
+            "Rest",
+            "Stone Edge"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Chesto Berry"
         },
         {
           "species": "Scrafty",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Crunch",
+            "Drain Punch",
+            "Fire Punch",
+            "Thunder Punch"
+          ],
+          "ability": "Moxie",
+          "heldItem": "Rocky Helmet"
         },
         {
           "species": "Bisharp",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Night Slash",
+            "Iron Head",
+            "Brick Break",
+            "Swords Dance"
+          ],
+          "ability": "Defiant",
+          "heldItem": "Sitrus Berry"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
-      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+      "teamStatus": "First-battle species and levels retained; source-listed moves, abilities, held items and eight level-100 rematch teams. Gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Crobat",
+              "level": 100,
+              "moves": [
+                "Roost",
+                "Brave Bird",
+                "U-turn",
+                "Super Fang"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Haxorus",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Dragon Claw",
+                "Close Combat",
+                "Swords Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Scrafty",
+              "level": 100,
+              "moves": [
+                "Head Smash",
+                "Foul Play",
+                "High Jump Kick",
+                "Ice Punch"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Espeon",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Signal Beam",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Thunder Wave",
+                "Pursuit",
+                "Sucker Punch"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Kingdra",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Outrage",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Krookodile",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Pursuit",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Honchkrow",
+              "level": 100,
+              "moves": [
+                "Brave Bird",
+                "Superpower",
+                "Heat Wave",
+                "Sucker Punch"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Spiritomb",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Hex",
+                "Will-O-Wisp",
+                "Sucker Punch"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Low Kick",
+                "Sucker Punch",
+                "Metal Burst"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Stone Edge",
+                "Sucker Punch"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Volt Switch",
+                "Superpower"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Samurott",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Sacred Sword",
+                "Megahorn",
+                "Night Slash"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Rock Polish",
+                "Swords Dance",
+                "Night Slash"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Focus Blast",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Ice Fang",
+                "Poison Jab",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "U-turn",
+                "Earthquake"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Samurott",
+              "level": 100,
+              "moves": [
+                "Air Slash",
+                "Hydro Pump",
+                "Grass Knot",
+                "Ice Beam"
+              ],
+              "ability": "Shell Armor",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Will-O-Wisp",
+                "Thunderbolt",
+                "Pain Split"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Low Kick",
+                "Swords Dance",
+                "Sucker Punch"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Power Whip",
+                "Stone Edge",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Liepard",
+              "level": 100,
+              "moves": [
+                "Thunder Wave",
+                "Foul Play",
+                "Swagger",
+                "Encore"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Espeon",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Grass Knot",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Blast",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Hidden Power",
+                "Energy Ball"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Low Kick",
+                "Sucker Punch",
+                "Stone Edge"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Sharpedo",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Earthquake",
+                "Waterfall",
+                "Ice Beam"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Staraptor",
+              "level": 100,
+              "moves": [
+                "Final Gambit",
+                "Close Combat",
+                "Brave Bird",
+                "Retaliate"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Spiritomb",
+              "level": 100,
+              "moves": [
+                "Foul Play",
+                "Sucker Punch",
+                "Pursuit",
+                "Shadow Sneak"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Dragon Claw",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Rock Polish",
+                "Swords Dance",
+                "Night Slash"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Hidden Power",
+                "Pursuit",
+                "Sucker Punch"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Extrasensory",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Dragon Tail",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Samurott",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Sacred Sword",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Brick Break",
+                "Stone Edge",
+                "Night Slash"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Crunch",
+                "Fire Punch"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Taunt",
+                "Hidden Power"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Samurott",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Aqua Tail",
+                "Sacred Sword",
+                "Swords Dance"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Foul Play",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Me First"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Calm Mind",
+                "Shadow Ball",
+                "Hidden Power"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Low Kick",
+                "Swords Dance",
+                "Sucker Punch"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Grimsley&oldid=67111",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     },
     {
       "id": "npc:unova:pokemon-league:elite-four-caitlin",
@@ -1427,29 +2118,720 @@
       "team": [
         {
           "species": "Sigilyph",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Psychic",
+            "Air Slash",
+            "Heat Wave",
+            "Ice Beam"
+          ],
+          "ability": "Wonder Skin",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Musharna",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Light Screen",
+            "Reflect"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Light Clay"
         },
         {
           "species": "Metagross",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Meteor Mash",
+            "Zen Headbutt",
+            "Hammer Arm",
+            "Bullet Punch"
+          ],
+          "ability": "Clear Body",
+          "heldItem": "Muscle Band"
         },
         {
           "species": "Reuniclus",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Psychic",
+            "Thunder",
+            "Energy Ball",
+            "Focus Blast"
+          ],
+          "ability": "Magic Guard",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Gothitelle",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Shadow Ball",
+            "Calm Mind"
+          ],
+          "ability": "Frisk",
+          "heldItem": "Sitrus Berry"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels; moves and held items pending",
-      "rewardStatus": "Source-listed initial payout"
+      "teamStatus": "First-battle species and levels retained; source-listed moves, abilities, held items and eight level-100 rematch teams. Gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Close Combat",
+                "Zen Headbutt",
+                "Flamethrower"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Thunder Wave",
+                "Nasty Plot",
+                "Roost",
+                "Air Slash"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Slowking",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Slack Off",
+                "Scald",
+                "Psyshock"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Blissey",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Soft-Boiled",
+                "Flamethrower",
+                "Counter"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Focus Blast",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Zen Headbutt",
+                "Meteor Mash",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Snorlax",
+              "level": 100,
+              "moves": [
+                "Body Slam",
+                "Rest",
+                "Crunch",
+                "Curse"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Surf",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Cinccino",
+              "level": 100,
+              "moves": [
+                "Rock Blast",
+                "Tail Slap",
+                "Bullet Seed",
+                "U-turn"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Sigilyph",
+              "level": 100,
+              "moves": [
+                "Air Slash",
+                "Energy Ball",
+                "Psyshock",
+                "Heat Wave"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "U-turn",
+                "Hidden Power",
+                "High Jump Kick"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Jolteon",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Volt Switch",
+                "Hidden Power"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Reuniclus",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Focus Blast",
+                "Calm Mind",
+                "Psychic"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 100,
+              "moves": [
+                "Protect",
+                "Scald",
+                "Wish",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Staraptor",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Double-Edge",
+                "Brave Bird",
+                "U-turn"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Sharp Beak"
+            },
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Aerial Ace",
+                "U-turn",
+                "High Jump Kick",
+                "Stone Edge"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Earthquake",
+                "Rock Slide",
+                "Meteor Mash"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Alakazam",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Hidden Power",
+                "Focus Blast",
+                "Psyshock"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Leafeon",
+              "level": 100,
+              "moves": [
+                "Aerial Ace",
+                "Leaf Blade",
+                "Swords Dance",
+                "Double Kick"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Hydro Pump",
+                "Grass Knot",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Emolga",
+              "level": 100,
+              "moves": [
+                "Air Slash",
+                "Thunderbolt",
+                "Volt Switch",
+                "Tailwind"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Entei",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Stone Edge",
+                "Sacred Fire",
+                "Extreme Speed"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Meteor Mash",
+                "Rock Slide",
+                "Agility",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Meteor Mash",
+                "Light Screen"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Sacred Sword",
+                "Ice Punch",
+                "Shadow Sneak"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Roost",
+                "Waterfall",
+                "Drill Peck"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Giga Drain",
+                "Hidden Power"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Hurricane",
+                "Dragon Pulse"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Gothitelle",
+              "level": 100,
+              "moves": [
+                "Calm Mind",
+                "Rest",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Staraptor",
+              "level": 100,
+              "moves": [
+                "Final Gambit",
+                "Return",
+                "Close Combat",
+                "U-turn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Focus Blast",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Umbreon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Heal Bell",
+                "Foul Play",
+                "Moonlight"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Gyro Ball",
+                "Light Screen",
+                "Earthquake"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Emolga",
+              "level": 100,
+              "moves": [
+                "U-turn",
+                "Air Slash",
+                "Tailwind",
+                "Thunderbolt"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Sucker Punch",
+                "Crunch",
+                "Destiny Bond"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Giga Drain",
+                "Hidden Power"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Coil",
+                "Aqua Tail",
+                "Avalanche",
+                "Recover"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Hammer Arm",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Musharna",
+              "level": 100,
+              "moves": [
+                "Calm Mind",
+                "Signal Beam",
+                "Moonlight",
+                "Psyshock"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Cotton Guard",
+                "Roost",
+                "Dragon Pulse",
+                "Flamethrower"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Entei",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Stone Edge",
+                "Sacred Fire",
+                "Extreme Speed"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Umbreon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Foul Play",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "U-turn",
+                "Grass Knot",
+                "High Jump Kick"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Ice Punch",
+                "Meteor Mash",
+                "Light Screen"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Caitlin&oldid=67114",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -1457,6 +2839,6 @@
   ],
   "coverage": {
     "items": "No fixed pickup in reviewed table",
-    "trainers": "Four initial Elite Four species/level rosters; Shauntal and Marshal each have eight source-listed rematch teams (CC BY 4.0, PokeMMO Wiki contributors). Grimsley and Caitlin rematch details and Alder separate reference pending."
+    "trainers": "All four initial Elite Four species/level rosters; eight source-listed rematch teams per member (CC BY 4.0, PokeMMO Wiki contributors). Grimsley and Caitlin first-battle move, ability and item details added. Alder separate reference pending."
   }
 }
