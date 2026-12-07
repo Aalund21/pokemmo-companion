@@ -98,8 +98,658 @@
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
-      "rewardStatus": "Source-listed payout; game verification pending"
+      "teamStatus": "First-battle PDF reference retained; eight separate level-100 community rematch references; current gameplay unverified.",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Exeggutor",
+              "level": 100,
+              "moves": [
+                "Wood Hammer",
+                "Zen Headbutt",
+                "Low Kick",
+                "Swords Dance"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Magnezone",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Flash Cannon",
+                "Toxic",
+                "Hidden Power"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Golduck",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Toxic",
+                "Cross Chop",
+                "Ice Beam"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mantine",
+              "level": 100,
+              "moves": [
+                "Scald",
+                "Hurricane",
+                "Roost",
+                "Haze"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Nidoking",
+              "level": 100,
+              "moves": [
+                "Earth Power",
+                "Sucker Punch",
+                "Stone Edge",
+                "Thunderbolt"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Ice Shard",
+                "Drill Run",
+                "Zen Headbutt"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Band"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Air Slash",
+                "Roost",
+                "Flamethrower"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Jynx",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Ice Beam",
+                "Psyshock"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Hariyama",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Ice Punch",
+                "Stone Edge",
+                "Whirlwind"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Flamethrower",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Heatproof",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Rest",
+                "Sleep Talk",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Weavile",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Swords Dance",
+                "Beat Up",
+                "Icicle Crash"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Banette",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Shadow Sneak",
+                "Return",
+                "Will-O-Wisp"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Pulse",
+                "Hurricane",
+                "Thunderbolt",
+                "Flamethrower"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Dragon Tail",
+                "Moonlight",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Hydro Pump",
+                "Psychic",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Articuno",
+              "level": 100,
+              "moves": [
+                "Ancient Power",
+                "Roost",
+                "Hurricane",
+                "Ice Beam"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Claydol",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Earthquake",
+                "Psychic",
+                "Ice Beam"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Mantine",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Hurricane",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Swords Dance",
+                "Crunch"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Nidoking",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Stone Edge",
+                "Ice Beam",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Thunder",
+                "Rain Dance",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Slack Off",
+                "Calm Mind",
+                "Scald",
+                "Flamethrower"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Volt Tackle",
+                "Fake Out",
+                "Hidden Power",
+                "Extreme Speed"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Fire Punch",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Crunch",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Iron Defense",
+                "Rest",
+                "Flash Cannon"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Thunderbolt",
+                "Psychic",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Dewgong",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Fake Out",
+                "Ice Shard",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Vileplume",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Giga Drain",
+                "Moonlight",
+                "Sludge Bomb"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Golduck",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Ice Shard",
+                "Drill Run",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Expert Belt"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Cloyster",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "Hydro Pump",
+                "Rock Blast",
+                "Icicle Spear"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Hariyama",
+              "level": 100,
+              "moves": [
+                "Fake Out",
+                "Close Combat",
+                "Fire Punch",
+                "Facade"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Aqua Tail",
+                "Fire Punch",
+                "Extreme Speed"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Nidoking",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Stone Edge",
+                "Thunderbolt",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Heatproof",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Ice Shard",
+                "Rest",
+                "Curse",
+                "Waterfall"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Chansey",
+              "level": 100,
+              "moves": [
+                "Seismic Toss",
+                "Toxic",
+                "Softboiled",
+                "Stealth Rock"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Vileplume",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Hidden Power",
+                "Moonlight",
+                "Sludge Bomb"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Mantine",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Nidoking",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Ice Beam",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Zen Headbutt",
+                "Explosion",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Heatproof",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Surf",
+                "Rest",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lorelei&oldid=67089",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        }
+      ],
+      "note": "Team 2 Jynx source lists questionable Petal Dance; withheld pending confirmation. Individual listed payout is not the regional completion reward."
     },
     {
       "id": "npc:kanto:indigo-plateau:elite-four-bruno-area",
@@ -168,8 +818,659 @@
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
-      "rewardStatus": "Source-listed payout; game verification pending"
+      "teamStatus": "First-battle PDF reference retained; eight separate level-100 community rematch references; current gameplay unverified.",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Muk",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Poison Jab",
+                "Shadow Sneak",
+                "Fire Punch"
+              ],
+              "ability": "Poison Touch",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Ursaring",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Crunch",
+                "Facade"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Head Smash",
+                "Explosion",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Metal Coat"
+            },
+            {
+              "species": "Staraptor",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Double-Edge",
+                "Brave Bird",
+                "U-turn"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Slack Off",
+                "Scald",
+                "Flamethrower",
+                "Ice Beam"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Stone Edge",
+                "Light Screen",
+                "Dynamic Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Darmanitan",
+              "level": 100,
+              "moves": [
+                "Flare Blitz",
+                "Rock Slide",
+                "U-turn",
+                "Superpower"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Torterra",
+              "level": 100,
+              "moves": [
+                "Synthesis",
+                "Leaf Blade",
+                "Earthquake",
+                "Curse"
+              ],
+              "ability": null,
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Blastoise",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Dark Pulse",
+                "Aura Sphere",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Coil",
+                "Drain Punch",
+                "Fire Punch"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Meteor Mash",
+                "Light Screen",
+                "Earthquake",
+                "Reflect"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Stone Edge",
+                "Dynamic Punch",
+                "Mega Kick"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Hitmonlee",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Earthquake",
+                "High Jump Kick",
+                "Fake Out"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "Swords Dance",
+                "Earthquake"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Blastoise",
+              "level": 100,
+              "moves": [
+                "Water Spout",
+                "Dark Pulse",
+                "Aura Sphere",
+                "Ice Beam"
+              ],
+              "ability": null,
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Electivire",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Thunderbolt",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Hidden Power",
+                "Meteor Mash",
+                "Grass Knot"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Ice Punch",
+                "Stone Edge",
+                "Dynamic Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Aggron",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Head Smash",
+                "Heavy Slam",
+                "Fire Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Hitmonchan",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Wild Charge",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Roost",
+                "Hurricane"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Slack Off",
+                "Toxic",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Ice Punch",
+                "Rest",
+                "Stone Edge"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Seismitoad",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Scald",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Infernape",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Close Combat",
+                "Flare Blitz",
+                "U-turn"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Volt Switch",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Zen Headbutt",
+                "Meteor Mash",
+                "Agility",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Aguav Berry"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Payback",
+                "Dynamic Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake",
+                "Heat Crash"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Aguav Berry"
+            },
+            {
+              "species": "Heracross",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Megahorn",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Electivire",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Ice Punch",
+                "Wild Charge",
+                "Flamethrower"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Aerial Ace",
+                "Dragon Claw",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stealth Rock",
+                "Pursuit",
+                "Meteor Mash"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Drain Punch",
+                "Rest",
+                "Sleep Talk"
+              ],
+              "ability": "Guts",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Krookodile",
+              "level": 100,
+              "moves": [
+                "Pursuit",
+                "Stone Edge",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Fire Blast",
+                "Hydro Pump"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Drain Punch",
+                "Zen Headbutt",
+                "Ice Punch"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Bullet Punch",
+                "Payback",
+                "Facade"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Hitmontop",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Fake Out",
+                "Sucker Punch",
+                "High Jump Kick"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Dragon Tail",
+                "Stone Edge",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Staraptor",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Double-Edge",
+                "Brave Bird",
+                "U-turn"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Electivire",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Ice Punch",
+                "Wild Charge",
+                "Flamethrower"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Scald",
+                "Flamethrower",
+                "Ice Beam",
+                "Psyshock"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Bullet Punch",
+                "Facade"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bruno&oldid=67090",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        }
+      ],
+      "note": "Team 2 Torterra and team 3 Blastoise abilities source-listed unknown; preserved as unknown. Individual listed payout is not the regional completion reward."
     },
     {
       "id": "npc:kanto:indigo-plateau:elite-four-agatha-area",
