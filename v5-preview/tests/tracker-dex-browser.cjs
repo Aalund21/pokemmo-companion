@@ -114,6 +114,14 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
    assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
    assert.match(await combat.innerText(),/Attack \+1/);
+   const speciesProfile=page.locator('#starter-dex-detail [data-dex-species-profile]');
+   assert.equal(await speciesProfile.count(),1);
+   await speciesProfile.locator(':scope > summary').click();
+   assert.match(await speciesProfile.innerText(),/Gender: 50% male \/ 50% female/);
+   assert.match(await speciesProfile.innerText(),/Egg groups: field/);
+   assert.match(await speciesProfile.innerText(),/No outgoing evolution listed in this export/);
+   assert.match(await speciesProfile.innerText(),/Possible wild held items: Not listed/);
+   await speciesProfile.locator(':scope > summary').click();
    const learn=page.locator('#starter-dex-detail [data-dex-learnset]');
    assert.equal(await learn.count(),1);
    await learn.locator(':scope > summary').click();

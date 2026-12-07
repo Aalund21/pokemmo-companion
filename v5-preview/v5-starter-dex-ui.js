@@ -172,6 +172,19 @@ function importedCombatSummary(p){
  const ev=V5DexDetail.summary(p).stats.filter(s=>Number.isFinite(s.ev)&&s.ev>0);
  return '<div data-dex-combat-summary><p><b>Abilities:</b> '+abilities+'</p><p><b>EV yields:</b> '+(ev.length?ev.map(s=>esc(statLabels[s.key]+' +'+s.ev)).join(' · '):'No positive yield listed')+'</p></div>';
 }
+function importedSpeciesProfile(p){
+ if(!p||typeof V5DexDetail==='undefined'||typeof V5Reference==='undefined')return '';
+ const gender=V5DexDetail.genderLabel(p.gender_ratio),groups=Array.isArray(p.egg_groups)?p.egg_groups:[],tiers=Array.isArray(p.tiers)?p.tiers:[];
+ const I=V5Reference.index([],v5Data('items')||[],v5Data('moves')||[]);
+ for(const y of v5Data('species')||[])if(Number.isInteger(y?.id)&&!I.sp.has(y.id))I.sp.set(y.id,y);
+ const targets=new Map([...index().values()].filter(x=>x.imported).map(x=>[x.imported.id,x]));
+ const evolutions=Array.isArray(p.evolutions)?p.evolutions:[],rows=evolutions.map(e=>{
+  const target=targets.get(e.id),name=target?.name||I.sp.get(e.id)?.name||e.name||'#'+e.id;
+  return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc(V5Reference.evolutionText(e,I))+'</small></div>'+(target?'<button type="button" data-starter-select="'+esc(target.id)+'">View Pokémon</button>':'')+'</div>';
+ }).join('');
+ const held=Array.isArray(p.held_items)?p.held_items:[];
+ return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Gender:</b> '+esc(gender||'Unknown')+' · <b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+'</p><p><b>Egg groups:</b> '+esc(groups.join(' / ')||'Not listed')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
+}
 function importedLearnset(p){
  if(!p||typeof V5DexDetail==='undefined')return '';
  const entries=Array.isArray(p.moves)?p.moves:[],catalog=new Map((v5Data('moves')||[]).map(m=>[m.id,m]));
@@ -213,7 +226,7 @@ function detail(x,completionRow){
   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
  const advanced=dataDetails+acquisition;
  const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+speciesMatchups(types,!!p?.types?.length)+catching+importedLearnset(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
+ return card(thumbnail+esc(x.name)+' · #'+x.id,quick+speciesMatchups(types,!!p?.types?.length)+catching+importedLearnset(p)+importedSpeciesProfile(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
 }
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
