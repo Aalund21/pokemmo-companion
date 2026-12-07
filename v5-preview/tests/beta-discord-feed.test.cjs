@@ -139,10 +139,10 @@ test('configuration names every invalid or duplicated variable without leaking i
  a.throws(()=>config({...base,DISCORD_ALPHA_CHANNEL_ID:channel,DISCORD_ALPHA_WEBHOOK_ID:webhook}),e=>e.message.includes('DISCORD_ALPHA_CHANNEL_ID')&&e.message.includes('DISCORD_SWARM_CHANNEL_ID')&&e.message.includes('DISCORD_ALPHA_WEBHOOK_ID')&&e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes(channel)&&!e.message.includes(webhook));
 });
 
-test('runtime diagnostics emit only changes in code and safe message counts',async()=>{
+test('runtime diagnostics emit only changes in sanitized aggregate counts or status',async()=>{
  let t=now,events=[],response=401;const reader=createReader({token:'secret-test',pairs:[pair]},{now:()=>t,interval:10,onStatus:s=>events.push(s),fetcher:async()=>response===200?new Response(JSON.stringify([message])):new Response('',{status:response})});
  await reader();t+=11;await reader();a.equal(events.length,1);a.equal(events[0].code,'bot-credential-rejected');
- response=200;t+=11;await reader();a.deepEqual(events[1],{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:null});
+ response=200;t+=11;await reader();a.deepEqual({...events[1],rejections:undefined},{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:1,rejections:undefined});a.ok(Object.values(events[1].rejections).every(count=>count===0));
  response=403;t+=11;await reader();a.equal(events[2].code,'channel-permission-denied');a.equal(events[2].received,null);
  a.ok(!JSON.stringify(events).includes('secret-test'));a.ok(!JSON.stringify(events).includes(webhook));a.ok(!JSON.stringify(events).includes(channel));a.ok(!JSON.stringify(events).includes('Pineco'));
 });
@@ -154,4 +154,41 @@ test('exact webhook URLs recover the numeric identifier and discard secret token
  for(const invalid of ['https://evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com.evil.example/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123','https://discord.com/api/webhooks/'+webhook+'/EXAMPLE_SECRET_SUFFIX_123?x=1','EXAMPLE_SECRET_SUFFIX_123']){
   a.throws(()=>config({...base,DISCORD_SWARM_WEBHOOK_ID:invalid}),e=>e.message.includes('DISCORD_SWARM_WEBHOOK_ID')&&!e.message.includes('EXAMPLE_SECRET_SUFFIX_123'));
  }
+});
+
+test('aggregate stages classify each rejected synthetic message once, without exposing provider data',async()=>{
+ const secret='SYNTHETIC_DO_NOT_LOG',embed=(title,description)=>({...message,embeds:[{title,description,url:'https://example.invalid/'+secret}]});
+ const alpha={...pair,kind:'alpha'};
+ const rows=[
+  {...message,channel_id:'123456789012345681'}, {...message,webhook_id:'123456789012345682'}, {...message,id:secret},
+  {...message,embeds:[]}, {...message,embeds:[{},{}]}, {...message,embeds:[null]},
+  embed('⚠️ '+secret,''),embed('Alphapedia Test Webhook',secret),{...message,timestamp:secret},
+  message,embed('Alpha '+secret,'Location: Secret Area'),embed('Alpha '+secret,'Region: '+secret+'\nLocation: Secret Area'),
+  embed('Alpha '+secret,'Region: Johto'),embed('Alpha Ariados','Region: Johto\nLocation: Ilex Forest')
+ ];
+ let diagnostic;
+ const result=await createReader({token:secret,pairs:[alpha]},{now:()=>now,onStatus:event=>{diagnostic=event},fetcher:async()=>new Response(JSON.stringify(rows))})();
+ a.deepEqual(diagnostic,{kind:'alpha',code:'reports-received',received:14,accepted:1,trusted:11,rejections:{
+  trust:3,noEmbed:1,multipleEmbeds:1,invalidEmbed:1,invalidTitle:1,testMarker:1,invalidTimestamp:1,kindTitle:1,
+  rotationSections:0,unsupportedFormat:0,missingRegion:1,unrecognizedRegion:1,missingLocation:1
+ }});
+ a.equal(result.reports.length,1);
+ a.equal(result.status.alpha.rejections,undefined);
+ a.equal(result.status.alpha.trusted,undefined);
+ const logged=JSON.stringify(diagnostic);
+ for(const value of [secret,channel,webhook,message.id,'Johto','Ilex Forest','Pineco','https://'])a.equal(logged.includes(value),false);
+});
+
+test('same result code logs a changed aggregate rejection stage but does not repeat unchanged results',async()=>{
+ let t=now,rows=[message],events=[];
+ const rotation={...pair,kind:'rotation'};
+ const reader=createReader({token:'synthetic',pairs:[rotation]},{now:()=>t,interval:10,onStatus:event=>{events.push(event);throw Error('optional logger outage')},fetcher:async()=>new Response(JSON.stringify(rows))});
+ await reader();t+=11;await reader();
+ a.equal(events.length,1);a.equal(events[0].rejections.kindTitle,1);
+ rows=[{...message,embeds:[{title:'Pokemon Rotations'}]}];t+=11;const result=await reader();
+ a.equal(events.length,2);a.equal(events[1].code,'no-matching-reports');a.equal(events[1].rejections.rotationSections,1);
+ a.equal(result.status.rotation.code,'no-matching-reports');
+ const pheno=await createReader({token:'synthetic',pairs:[{...pair,kind:'pheno'}]},{now:()=>t,onStatus:event=>events.push(event),fetcher:async()=>new Response(JSON.stringify([message]))})();
+ a.equal(events[2].rejections.unsupportedFormat,1);
+ a.equal(pheno.status.pheno.code,'phenomena-format-pending');a.equal(pheno.status.pheno.trusted,1);
 });

@@ -35,10 +35,17 @@ function config(env=process.env){
  return {token,guild,pairs,warnings,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
-function parse(message,pair,now=Date.now()){
- if(!message||message.channel_id!==pair.channel||message.webhook_id!==pair.webhook||!id(message.id)||!Array.isArray(message.embeds)||message.embeds.length!==1)return null;
- const e=message.embeds[0];if(!e||typeof e!=='object')return null;const title=clean(e.title),observedAt=Date.parse(message.timestamp);
- if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title)||/\btest\b/i.test(title+' '+String(e.description||''))||!Number.isFinite(observedAt)||observedAt>now+60000)return null;
+function trustedMessage(message,pair){return !!message&&message.channel_id===pair.channel&&message.webhook_id===pair.webhook&&id(message.id)}
+function parse(message,pair,now=Date.now()){return parseReport(message,pair,now,()=>{})}
+function parseReport(message,pair,now,reject){
+ const fail=stage=>{reject(stage);return null};
+ if(!trustedMessage(message,pair))return fail('trust');
+ if(!Array.isArray(message.embeds)||message.embeds.length===0)return fail('noEmbed');
+ if(message.embeds.length!==1)return fail('multipleEmbeds');
+ const e=message.embeds[0];if(!e||typeof e!=='object')return fail('invalidEmbed');const title=clean(e.title),observedAt=Date.parse(message.timestamp);
+ if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title))return fail('invalidTitle');
+ if(/\btest\b/i.test(title+' '+String(e.description||'')))return fail('testMarker');
+ if(!Number.isFinite(observedAt)||observedAt>now+60000)return fail('invalidTimestamp');
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
  const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
  const raw=chunks.join('\n').replace(/\*\*/g,'').replace(/\r/g,'');
@@ -48,7 +55,7 @@ function parse(message,pair,now=Date.now()){
  const expiry=Number.isSafeInteger(time)&&time>=observedAt&&time<=observedAt+48*3600000?time:null;
  const base={id:message.id,kind:pair.kind,observedAt,expiresAt:expiry,source:'Alphapedia',sourceUrl:SOURCE};
  if(pair.kind==='rotation'){
-  if(!/^Pok[eé]mon Rotations$/i.test(title))return null;
+  if(!/^Pok[eé]mon Rotations$/i.test(title))return fail('kindTitle');
   const names=['Altering Cave','Johto Safari','Sinnoh Safari','Trophy Garden','Legendary Roamers'];
   const sections=[];
   for(const name of names){
@@ -59,15 +66,17 @@ function parse(message,pair,now=Date.now()){
    const v=clean(String(body||'').replace(/[*_]/g,''),500);
    if(v)sections.push({name,value:v,undiscovered:/^undiscovered$/i.test(v)});
   }
-  if(!sections.length)return null;
+  if(!sections.length)return fail('rotationSections');
   return {...base,title,sections};
  }
- if(pair.kind==='pheno')return null; // actual payload not yet verified.
+ if(pair.kind==='pheno')return fail('unsupportedFormat'); // actual payload not yet verified.
  // Provider screenshots show "Alpha Ariados" but "Lucario Swarm".
  const match=pair.kind==='alpha'?(title.match(/^Alpha (.{1,80})$/i)||title.match(/^(.{1,80}) Alpha$/i)):title.match(/^(.{1,80}) Swarm$/i);
- if(!match)return null;
+ if(!match)return fail('kindTitle');
  const region=get('Region'),location=get('Location');
- if(!REGIONS.includes(region)||!location)return null;
+ if(!region)return fail('missingRegion');
+ if(!REGIONS.includes(region))return fail('unrecognizedRegion');
+ if(!location)return fail('missingLocation');
  // Only split an explicit approach qualifier, not arbitrary parentheses in area names.
  const approachMatch=location.match(/^(.+?)\s+\((From\s+[^()]+)\)$/i);
  const area=approachMatch?approachMatch[1].trim():location,approach=approachMatch?approachMatch[2]:'';
@@ -86,8 +95,16 @@ function parse(message,pair,now=Date.now()){
 }
 function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=()=>{}}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
- // Report changes in result code only, not message text, IDs, URLs or credentials.
- function setStatus(kind,next){const previous=status[kind];status[kind]=next;if(previous?.code!==next.code)try{onStatus({kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null})}catch{/* Diagnostics must not interrupt the reader. */}}
+ // Server log only: fixed stage names and aggregate counts, never message values.
+ const lastDiagnostic={};
+ function setStatus(kind,next){
+  status[kind]=next;
+  const event={kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null,rejections:next.rejections??null};
+  const signature=JSON.stringify(event);
+  if(lastDiagnostic[kind]===signature)return;
+  lastDiagnostic[kind]=signature;
+  try{onStatus(event)}catch{/* Diagnostics must not interrupt the reader. */}
+ }
  async function refresh(){
   lastAttempt=now();
   for(const pair of cfg.pairs){
@@ -96,11 +113,12 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
     if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';setStatus(pair.kind,{error:true,code,attemptedAt:now(),last:status[pair.kind]?.last||0});if(response.status===429)break;continue}
     let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
-    const trusted=messages.filter(m=>m?.channel_id===pair.channel&&m?.webhook_id===pair.webhook&&id(m.id));
-    const phenoDiagnostics=pair.kind==='pheno'?{trusted:trusted.length,embeds:trusted.filter(m=>Array.isArray(m.embeds)&&m.embeds.length>0).length}:null;
-    const fresh=messages.map(m=>parse(m,pair,now())).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
+    const trusted=messages.filter(m=>trustedMessage(m,pair));
+    const phenoDiagnostics=pair.kind==='pheno'?{embeds:trusted.filter(m=>Array.isArray(m.embeds)&&m.embeds.length>0).length}:null;
+    const rejections={trust:0,noEmbed:0,multipleEmbeds:0,invalidEmbed:0,invalidTitle:0,testMarker:0,invalidTimestamp:0,kindTitle:0,rotationSections:0,unsupportedFormat:0,missingRegion:0,unrecognizedRegion:0,missingLocation:0};
+    const fresh=messages.map(m=>parseReport(m,pair,now(),stage=>{rejections[stage]++})).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&phenoDiagnostics.trusted?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,...(phenoDiagnostics||{})});
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,...(phenoDiagnostics||{})});
    }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
  }
