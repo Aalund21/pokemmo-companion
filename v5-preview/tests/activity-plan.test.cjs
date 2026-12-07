@@ -76,3 +76,31 @@ test('forecast reservations preserve per-visit durations with legacy fallback',(
 test('income efficiency comparison keeps forecast and activity rates distinct',()=>{const c=[{id:'a',name:'Gym',minutes:20,reward:5000,cost:1000},{id:'b',name:'Pay Day',minutes:60,reward:9000,cost:0}],farm={reason:null,activeMinutes:30,net:10000,netPerActiveHour:20000,cashPerActiveHour:22000};const rows=A.compareEfficiency(c,farm);if(rows.map(x=>x.id).join(',')!=='farm-rotation,a,b'||rows[1].perHour!==12000||rows[0].cashPerHour!==22000||A.compareEfficiency(c,{...farm,reason:'Overlap'}).length!==2)throw Error('Comparison mismatch')});
 
 test('weekly simulation preserves total run limits and rematch cooldowns across days',()=>{const M=60000,H=60*M,start=new Date(2026,10,2,23,50).getTime(),ids=Array.from({length:6},(_,i)=>'npc:'+i),records=Object.fromEntries(ids.map((id,i)=>[id,{last:start-20*H+i*M}])),helpers=Array.from({length:5},(_,i)=>'npc:h'+i);for(const id of helpers)records[id]={last:start-10*H};const original=JSON.stringify(records),candidates=ids.map(id=>({id,name:id,minutes:15,reward:100,cost:0,maxRuns:3})),week=Array(7).fill('00:00-24:00'),r=A.plan({start,hours:48,week,candidates,records,eligibleIds:[...ids,...helpers],completedRegions:{}},R,S);if(r.rows.length!==18||JSON.stringify(records)!==original)throw Error('Weekly runs or isolation incorrect');for(const id of ids){const rows=r.rows.filter(x=>x.id===id);if(rows.some((x,i)=>i&&x.start-rows[i-1].end<6*H))throw Error('Cooldown lost across day')}const days=A.dailySummary(r);if(days.reduce((n,d)=>n+d.minutes,0)!==r.minutes||days.reduce((n,d)=>n+d.net,0)!==r.net||days.reduce((n,d)=>n+d.completed,0)!==18||days[0].minutes!==10||days[0].completed!==0)throw Error('Daily allocation incorrect')});
+
+
+test('historical estimates retain planning policy without reapplying bonuses or separately modeled travel',()=>{
+ const assert=require('node:assert/strict'),average={minutes:30,reward:1500,cost:300};
+ const old={id:'custom:one',manual:true,maxRuns:3,region:'Unova',priority:true,recurrence:{mode:'rolling',hours:4,confirmed:true},eligibleReward:500,bonusPercent:50,boostCost:100};
+ const snapshot=JSON.stringify(old),next=A.historyEstimate(old.id,average,old);
+ assert.deepEqual(next,{id:old.id,...average,includesHistoricalTravel:true,manual:true,maxRuns:3,region:'Unova',priority:true,recurrence:old.recurrence});
+ assert.equal(A.rewardEstimate(next).net,1200);
+ assert.equal(JSON.stringify(old),snapshot);
+ assert.deepEqual(A.historyEstimate('new',average),{id:'new',...average,includesHistoricalTravel:true,manual:false,maxRuns:1,region:'',priority:false});
+ assert.throws(()=>A.historyEstimate(old.id,average,old,{travelEnabled:true}),/include travel/);
+ assert.throws(()=>A.historyEstimate(old.id,{...average,minutes:0},old),/Invalid numeric/);
+ assert.throws(()=>A.historyEstimate(old.id,average,{...old,recurrence:{mode:'daily',confirmed:false}}),/Confirm/);
+});
+
+ test('historical travel is guarded even if transfer mode is enabled after conversion',()=>{
+ const assert=require('node:assert/strict'), start=new Date(2026,11,6,8).getTime();
+ const historical=A.historyEstimate('custom:one',{minutes:30,reward:1500,cost:300},{manual:true,region:'Unova'});
+ const c={...historical,name:'Manual activity',readyAt:start};
+ const base={start,hours:1,week:Array(7).fill('00:00-24:00'),candidates:[c],records:{},eligibleIds:[],completedRegions:{}};
+ const travel={origin:'Unova',sameMinutes:5,crossMinutes:20,sameCost:100,crossCost:500};
+ assert.equal(A.plan(base,R,S).net,1200);
+ assert.throws(()=>A.assertTravelCompatible([c],true),/include travel/);
+ assert.throws(()=>A.plan({...base,travel},R,S),/include travel/);
+ assert.doesNotThrow(()=>A.assertTravelCompatible([c],false));
+ const {includesHistoricalTravel,...adjusted}=c;
+ assert.equal(A.plan({...base,candidates:[adjusted],travel},R,S).net,1100);
+ });
