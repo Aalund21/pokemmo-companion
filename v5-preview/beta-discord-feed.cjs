@@ -37,12 +37,53 @@ function config(env=process.env){
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 function trustedMessage(message,pair){return !!message&&message.channel_id===pair.channel&&message.webhook_id===pair.webhook&&id(message.id)}
 function parse(message,pair,now=Date.now()){return parseReport(message,pair,now,()=>{})}
+// Discord Components V2 (IS_COMPONENTS_V2 = 1 << 15).
+// https://discord.com/developers/docs/components/reference
+// Only Text Display content in documented layout containers is eligible; do not read
+// button labels, media descriptions, accessory data, URLs or arbitrary nested keys.
+// Require one recognizable first-line title; never concatenate multiple reports.
+function componentEmbed(message,pair){
+ if(!Number.isSafeInteger(message.flags)||(message.flags&32768)===0||!Array.isArray(message.components)||message.components.length>40)return null;
+ const texts=[];let nodes=0,length=0;
+ function walk(list,depth){
+  if(!Array.isArray(list)||depth>3)return false;
+  for(const c of list){
+   if(++nodes>40||!c||typeof c!=='object')return false;
+   if(c.type===10){
+    if(typeof c.content!=='string'||c.content.length>4000)return false;
+    length+=c.content.length;if(length>12000)return false;
+    texts.push(c.content);
+   }else if(c.type===9||c.type===17){
+    if(!walk(c.components,depth+1))return false;
+   }else if(![1,11,12,13,14].includes(c.type))return false;
+  }
+  return true;
+ }
+ if(!walk(message.components,0))return null;
+ const lines=texts.join('\n').replace(/\r/g,'').split('\n').map(l=>l.trim());
+ const titleLine=l=>l.replace(/^#{1,6}\s+/,'').replace(/^\*\*(.+)\*\*$/,'$1').trim();
+ const isTitle=l=>/^(?:Alpha [\w .’'♀♂-]+|[\w .’'♀♂-]+ (?:Alpha|Swarm)|Pok[eé]mon Rotations)$/iu.test(titleLine(l));
+ const first=lines.findIndex(Boolean);
+ if(first<0||!isTitle(lines[first])||lines.slice(first+1).some(isTitle))return null;
+ const title=titleLine(lines[first]),description=lines.slice(first+1).join('\n');
+ if(description.length>4000)return null;
+ const normalized=description.replace(/\*\*/g,'');
+ // Reject conflicting repeated location metadata, not just the first match.
+ for(const key of ['Region','Location'])if((normalized.match(new RegExp('(?:^|\\n)'+key+':','gi'))||[]).length>1)return null;
+ return {title,description};
+}
 function parseReport(message,pair,now,reject){
  const fail=stage=>{reject(stage);return null};
  if(!trustedMessage(message,pair))return fail('trust');
- if(!Array.isArray(message.embeds)||message.embeds.length===0)return fail('noEmbed');
- if(message.embeds.length!==1)return fail('multipleEmbeds');
- const e=message.embeds[0];if(!e||typeof e!=='object')return fail('invalidEmbed');const title=clean(e.title),observedAt=Date.parse(message.timestamp);
+ let e;
+ if(Number.isSafeInteger(message.flags)&&(message.flags&32768)!==0){
+  if(Array.isArray(message.embeds)&&message.embeds.length)return fail('invalidEmbed');
+  e=componentEmbed(message,pair);if(!e)return fail('invalidEmbed');
+ }else{
+  if(!Array.isArray(message.embeds)||message.embeds.length===0)return fail('noEmbed');
+  if(message.embeds.length!==1)return fail('multipleEmbeds');
+  e=message.embeds[0];if(!e||typeof e!=='object')return fail('invalidEmbed');
+ }const title=clean(e.title),observedAt=Date.parse(message.timestamp);
  if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title))return fail('invalidTitle');
  if(/\btest\b/i.test(title+' '+String(e.description||'')))return fail('testMarker');
  if(!Number.isFinite(observedAt)||observedAt>now+60000)return fail('invalidTimestamp');
@@ -132,7 +173,7 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
     const rejections={trust:0,noEmbed:0,multipleEmbeds:0,invalidEmbed:0,invalidTitle:0,testMarker:0,invalidTimestamp:0,kindTitle:0,rotationSections:0,unsupportedFormat:0,missingRegion:0,unrecognizedRegion:0,missingLocation:0};
     const fresh=messages.map(m=>parseReport(m,pair,now(),stage=>{rejections[stage]++})).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':trusted.length>0&&rejections.noEmbed===trusted.length?'trusted-no-embeds':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,payloadShape:payloadShape(trusted),...(phenoDiagnostics||{})});
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':trusted.length>0&&trusted.every(m=>Number.isSafeInteger(m.flags)&&(m.flags&32768)!==0)?'components-format-unrecognized':trusted.length>0&&rejections.noEmbed===trusted.length?'trusted-no-embeds':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,payloadShape:payloadShape(trusted),...(phenoDiagnostics||{})});
    }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
  }

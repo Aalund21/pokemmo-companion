@@ -218,3 +218,27 @@ test('trusted payload shape distinguishes text, attachments, components and empt
  a.equal(event.trusted,5);a.equal(result.reports.length,1);a.equal(result.status.swarm.payloadShape,undefined);
  a.ok(!JSON.stringify(event).includes(sensitive));a.ok(!JSON.stringify(event).includes('https://'));a.ok(!JSON.stringify(event).includes(channel));
 });
+
+test('Components V2 text displays reuse screenshot-derived swarm and alpha fields',()=>{
+ const v2=(title,description)=>({...message,embeds:[],flags:32768,components:[{type:17,components:[{type:10,content:'# **'+title+'**'},{type:9,components:[{type:10,content:description}],accessory:{type:11,description:'Ignored accessory',media:{url:'https://example.invalid/ignored'}}},{type:14},{type:1,components:[{type:2,label:'Location: Wrong area'}]}]}]});
+ const s=v2('Pineco Swarm',message.embeds[0].description);
+ a.deepEqual(parse(s,pair,now),parse(message,pair,now));
+ const alpha=v2('Alpha Ariados','**Region:** Johto\n**Location:** Ilex Forest (**From Goldenrod**)\n**Shiny Tier:** 4\n**Despawns approximately:** <t:1800002880:R>');
+ const r=parse(alpha,{...pair,kind:'alpha'},now);a.equal(r.species,'Ariados');a.equal(r.area,'Ilex Forest');a.equal(r.approach,'From Goldenrod');a.equal(r.shinyTier,'4');a.equal(r.expiresAt,now+2880000);
+ a.equal(parse(alpha,pair,now),null);a.equal(parse({...s,webhook_id:'123456789012345681'},pair,now),null);
+ a.equal(parse({...s,flags:0},pair,now),null);
+ a.equal(parse({...s,embeds:message.embeds},pair,now),null);
+ a.equal(parse(v2('Pineco Swarm','Region: Johto\nRegion: Kanto\nLocation: Route 36'),pair,now),null);
+ a.equal(parse(v2('Pineco Swarm','Region: Johto\nLocation: Route 36\n# Alpha Ariados'),pair,now),null);
+ a.equal(parse(v2('Pineco Swarm','Region: Johto\nLocation: Route 36\nTest'),pair,now),null);
+});
+test('Components V2 rotation uses only recognized named sections and explicit times',()=>{
+ const m={...message,embeds:[],flags:32768,components:[{type:17,components:[{type:10,content:'## Pokémon Rotations'},{type:10,content:'### Altering Cave\nGem Type: Ghost'},{type:14},{type:10,content:'### Johto Safari\n*Undiscovered*'},{type:10,content:'Next rotation: <t:1800001380:R>'}]}]};
+ const r=parse(m,{...pair,kind:'rotation'},now);a.equal(r.sections.length,2);a.equal(r.sections[0].value,'Gem Type: Ghost');a.equal(r.sections[1].undiscovered,true);a.equal(r.expiresAt,now+1380000);
+});
+test('unsupported Components V2 layouts fail closed and expose only a fixed status',async()=>{
+ const m={...message,embeds:[],flags:32768,components:[{type:17,components:[{type:10,content:'Unknown private content'}]}]};
+ const r=await createReader({token:'synthetic',pairs:[pair]},{now:()=>now,fetcher:async()=>new Response(JSON.stringify([m]))})();
+ a.equal(r.reports.length,0);a.equal(r.status.swarm.code,'components-format-unrecognized');a.ok(!JSON.stringify(r).includes('Unknown private content'));
+ a.equal(parse({...m,components:[{type:10,content:'# Pineco Swarm\nRegion: Johto\nLocation: Route 36'},{type:17,components:Array.from({length:41},()=>({type:14}))}]},pair,now),null);
+});
