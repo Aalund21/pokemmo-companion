@@ -27,6 +27,9 @@ function formJ(action,fields,submit){
 function buttonJ(action,title,index=''){
   return '<button class="quiet" type="button" data-hj-action="'+action+'" data-hj-index="'+index+'">'+title+'</button>';
 }
+function locationButton(index='active'){
+ return typeof window.v5OpenJournalHuntingLocations==='function'?buttonJ('locations','View hunting locations',index):'';
+}
 function entries(hunt){
   if(!hunt.entries.length)return '<p class="muted">No encounters logged yet.</p>';
   const rows=hunt.entries.slice(-10).reverse().map(r=>'<li>'+esc(entryDate(r.at))+' · '+count(r.battles)+' battles · '
@@ -43,13 +46,13 @@ function panel(){
   const history=j.history.map((h,i)=>'<details class="card"><summary>'+esc(h.species+' · '+h.area)
     +' · '+(h.status==='completed'?'Finished':'Archived')+'</summary><div class="detailbody"><p>'
     +esc(journal.methods[h.method].label+' · '+entryDate(h.startedAt)+' to '+entryDate(h.endedAt))+'</p>'
-    +summary(h)+clockPanel(h)+entries(h)+'<div class="flex vactions">'+(hunt?'':buttonJ('resume','Resume hunt',i))+buttonJ('remove','Delete hunt',i)+'</div></div></details>').join('');
+    +summary(h)+clockPanel(h)+entries(h)+'<div class="flex vactions">'+locationButton(i)+(hunt?'':buttonJ('resume','Resume hunt',i))+buttonJ('remove','Delete hunt',i)+'</div></div></details>').join('');
   let main;
   if(hunt){
     const egg=hunt.method==='egg';
     const options=Object.entries(journal.outcomes).filter(([k])=>k==='none'||(egg?k==='hatched':k!=='hatched'));
     main=card('Active hunt','<h3>'+esc(hunt.species+' · '+hunt.area)+'</h3><p class="muted">'
-      +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)+clockPanel(hunt,true)
+      +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)+clockPanel(hunt,true)+'<div class="flex vactions">'+locationButton()+'</div>'
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
       +'<div class="flex vactions" role="group" aria-label="Quick encounter count">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
       +'<p class="muted">Quick count adds encounters with unknown target composition and no shiny outcome.</p>'
@@ -97,7 +100,15 @@ document.addEventListener('click',event=>{
   const control=event.target.closest('[data-hj-action]');
   if(!control)return;
   const action=control.dataset.hjAction;
-  if(action==='quick-log'){
+  if(action==='locations'){
+    const status=document.getElementById('hunt-journal-status');
+    try{
+      const j=journal.load(localStorage,state.current),key=control.dataset.hjIndex;
+      const h=key==='active'?j.active:j.history[Number(key)];
+      if(!h)throw Error('That hunt is no longer available.');
+      if(!window.v5OpenJournalHuntingLocations(h.species))throw Error('No unique exact species match in the loaded reference. Check the name or load the official species export.');
+    }catch(err){if(status){status.hidden=false;status.textContent=err.message;status.focus({preventScroll:true});}}
+  }else if(action==='quick-log'){
     const quantity=Number(control.dataset.hjIndex);
     if(![1,10].includes(quantity))return;
     update(j=>journal.log(j,{quantity,outcome:'none'},Date.now()),'Quick count logged.',{focusStatus:false,quickIndex:quantity});
