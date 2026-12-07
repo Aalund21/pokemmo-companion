@@ -29,6 +29,14 @@ function auditGiftLinks(rows){
     else if(validTrainer&&validRef)links.add(id);
    }
   }
+  for(const ref of area.environmentRewardReferences||[]){
+   const valid=!!(ref.id&&ref.name&&ref.source&&ref.verification);
+   if(!valid)invalid.push({area:area.id,kind:'invalid-environment-reference'});
+   for(const id of ref.itemIds||[]){
+    if(items.get(id)?.kind!=='gift')invalid.push({area:area.id,itemId:id,kind:'invalid-environment-item'});
+    else if(valid)links.add(id);
+   }
+  }
   for(const item of area.items||[])if(item.kind==='gift'){
    gifts++;if(links.has(item.id)){linked++;continue;}
    const category=classification.get(area.id+'/'+item.id)||'unclassified';

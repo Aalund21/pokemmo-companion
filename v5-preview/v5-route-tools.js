@@ -793,6 +793,26 @@ function trainerRewardReferences(route,trainerId,checks={}){
  }
  return out;
 }
+// Unlinked source leads are not verified acquisitions. Never mutate checklist or trainer state.
+const rewardReviewReasons={"johto:route-36/fire":"Phone mechanic not verified in PokeMMO.","johto:route-34/leaf":"Phone mechanic not verified in PokeMMO.","johto:route-39/nugget-phone":"Phone mechanic not verified in PokeMMO.","johto:route-38/thunder":"Phone mechanic not verified in PokeMMO.","johto:route-42/water":"Phone reward not verified; listed trainer is not marked rematchable.","johto:route-43/doll":"Phone mechanic not verified in PokeMMO.","johto:route-44/carbos":"Trainer identity conflicts: Vance versus Roy.","johto:route-46/calcium":"Reported rematch reward; eligibility and actual payout unverified.","johto:route-35/mail":"Giver and exact location not established.","unova:driftveil-city/sitrus":"Trade identity conflicts: Redeye versus Blueeye.","sinnoh:route-206/exp":"Potential duplicate of Eterna City Exp. Share; reconcile before counting.","sinnoh:route-213/coin-toss":"Possible original-game Pokétch feature; PokeMMO availability unverified.","unova:route-15/max-elixir":"Trade identity conflicts: Rotom versus Klang.","hoenn:lavaridge-town/wobbuffet-egg":"Egg species identity conflicts: Wobbuffet versus Wynaut."};
+function environmentRewardReferences(route){
+ const out=[],seen=new Set();
+ for(const ref of route.environmentRewardReferences||[]){
+  if(!ref.id||!ref.name||!ref.source||!ref.verification)continue;
+  for(const id of ref.itemIds||[]){const item=(route.items||[]).find(i=>i.id===id&&i.kind==='gift');if(!item||seen.has(id))continue;seen.add(id);out.push({ref,item});}
+ }return out;
+}
+function unresolvedGiftReferences(routes){
+ const out=[];
+ for(const route of routes){
+  const linked=new Set((route.npcs||[]).flatMap(n=>n.itemIds||[]));
+  for(const trainer of route.trainers||[])for(const q of trainerRewardReferences(route,trainer.id))linked.add(q.item.id);
+  for(const q of environmentRewardReferences(route))linked.add(q.item.id);
+  for(const item of route.items||[])if(item.kind==='gift'&&!linked.has(item.id)){
+   out.push({areaId:route.id,region:route.region,area:route.name,itemId:item.id,name:item.name,location:item.location||'',floor:item.floor||'',note:item.note||'',source:item.source||route.source?.revision||route.source?.url||'',reason:rewardReviewReasons[route.id+'/'+item.id]||'No reviewed acquisition association recorded.'});
+  }
+ }return out;
+}
 function areaNPCs(route,checks={}){
  const done=t=>checks[JSON.stringify([route.id,'trainers',t.id])]===true;
  const trainers=(route.trainers||[]).map(t=>({id:t.id,name:t.name,floor:t.floor||'',location:t.location||'',done:done(t),stageUnresolved:t.stageUnresolved===true,slots:(t.team||[]).length,unknown:(t.team||[]).filter(p=>!p.species).length,variants:(t.teamVariants||[]).length,entry:t}));
@@ -923,6 +943,6 @@ function markerObjectiveVisible(marker,link,mode){
  return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
 }
 
-return {trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {unresolvedGiftReferences,environmentRewardReferences,trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

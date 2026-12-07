@@ -725,5 +725,18 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
       "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
     }
+  ],
+  "environmentRewardReferences": [
+    {
+      "id": "environment:unova:pinwheel-forest:challenge-rock",
+      "name": "Challenge Rock",
+      "location": "Challenge Rock; bring Fighting-type Pokémon",
+      "floor": "Outer",
+      "itemIds": [
+        "hard"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "verification": "Source-listed environmental interaction; Fighting-type party condition, acquisition and repeatability not independently verified."
+    }
   ]
 }
