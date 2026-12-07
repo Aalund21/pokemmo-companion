@@ -1,0 +1,7 @@
+# Primary Pokédex tracker: mobile follow-up
+Dec 7, 2026; owner feedback #41. Hosted-only portable patch, verified candidate #356 at `3d9d450`. On release branch apply the patch or transplant its narrow edits without replacing the hosted HTML, which also contains other active work.
+
+- Adventure → Pokédex gets two unordered type pickers and a separate historical Shiny Wars 2026 tier picker (including Tier 0 and Not listed). It uses legacy exact-import identity from #254; on a fresh browser it labels the already-shipped PokéAPI default-form national types as reference only, not PokeMMO. Imported records, completion flags, catch/encounter data are not rewritten.
+- Rows have 24-pixel Pokémon thumbnails from current local icon handling or the same attributed species artwork already used by the app, deferred to the viewport, with a neutral glyph when unavailable or artwork disabled. No added or copied assets.
+- Tapping opens the existing exact species card with the tier, eligible base shiny odds, and import-backed catch rating near the top. Without an import it shows labeled reference typing and base stat total, not invented PokeMMO catch rates or locations. Source-backed hunt-location completeness stays an open #41 task.
+- Tests: dedicated fresh → synthetic import Chromium workflow at 320, 390 and 1280 CSS px. Includes ordered independence for the types, tier 0, incompatible filters, local personal flags unchanged, artwork opt-out and no horizontal overflow. No deployment.
