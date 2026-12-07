@@ -155,9 +155,571 @@
       "listedReward": 4320,
       "rematchListed": true,
       "gymActivityId": "gym:Hoenn:7",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Juan"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Juan",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Surf",
+                "Ice Beam",
+                "Thunderbolt",
+                "Hyper Voice"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Vaporeon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Surf",
+                "Ice Beam",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mantine",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Surf",
+                "Ice Beam",
+                "Toxic",
+                "Roost"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Jellicent",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Surf",
+                "Giga Drain",
+                "Shadow Ball",
+                "Recover"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lanturn",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Surf",
+                "Ice Beam",
+                "Thunderbolt",
+                "Rest"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Surf",
+                "Dragon Pulse",
+                "Sleep Talk",
+                "Rest"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Juan&oldid=70162",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Masquerain",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Bug Buzz",
+                "Hydro Pump",
+                "Quiver Dance",
+                "Roost"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Aqua Tail",
+                "Stone Edge",
+                "Sleep Talk",
+                "Rest"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Corsola",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Head Smash",
+                "Icicle Spear",
+                "Earthquake",
+                "Explosion"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Lanturn",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hydro Pump",
+                "Thunderbolt",
+                "Ice Beam",
+                "Light Screen"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Starmie",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Scald",
+                "Psyshock",
+                "Recover",
+                "Light Screen"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Draco Meteor",
+                "Rest"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Juan&oldid=70162",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Dragon Pulse",
+                "Rest"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hurricane",
+                "Scald",
+                "Ice Beam",
+                "Roost"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Whiscash",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Muddy Water",
+                "Earth Power",
+                "Ice Beam",
+                "Rest"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Walrein",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Ice Beam",
+                "Toxic",
+                "Sleep Talk",
+                "Rest"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Tentacruel",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Muddy Water",
+                "Sludge Bomb",
+                "Giga Drain",
+                "Rest"
+              ],
+              "ability": "Liquid Ooze",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Milotic",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Hidden Power",
+                "Recover"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Juan&oldid=70162",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Focus Blast",
+                "Lovely Kiss"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Huntail",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Aqua Tail",
+                "Double-Edge",
+                "Crunch",
+                "Ice Fang"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Relicanth",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Head Smash",
+                "Aqua Tail",
+                "Bounce",
+                "Double-Edge"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Gorebyss",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Hidden Power",
+                "Hydro Pump"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Luvdisc",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Heart Stamp",
+                "Hydro Pump",
+                "Ice Beam",
+                "Heal Pulse"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Blizzard",
+                "Dragon Pulse",
+                "Hydro Pump"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Juan&oldid=70162",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Mantine",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Toxic",
+                "Roost"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Seaking",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Drill Run",
+                "Megahorn",
+                "Surf",
+                "Rest"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Crabhammer",
+                "Crunch",
+                "Superpower",
+                "X-Scissor"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Azumarill",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Aqua Tail",
+                "Aqua Jet",
+                "Superpower",
+                "Ice Punch"
+              ],
+              "ability": "Huge Power",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Wailord",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Sleep Talk",
+                "Rest"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Outrage",
+                "Waterfall",
+                "Dragon Dance",
+                "Rest"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Lum Berry"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Juan&oldid=70162",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -166,7 +728,7 @@
   ],
   "coverage": {
     "items": "Five source-listed rewards reviewed; story trigger uncertain",
-    "trainers": "Partial: city page has no battle table; gym interior pending; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
+    "trainers": "Partial: city page has no battle table; gym interior pending; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   },
   "npcs": [
     {
