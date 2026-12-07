@@ -51,6 +51,7 @@ on:
       - chatgpt/v5-kanto-rematch-completion-20261206
       - chatgpt/v5-johto-rematch-batch1-20261206
       - chatgpt/v5-johto-rematch-batch2-20261206
+      - chatgpt/v5-johto-rematch-batch3-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

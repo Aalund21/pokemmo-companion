@@ -122,7 +122,7 @@
       "listedReward": 3885,
       "rematchListed": true,
       "gymActivityId": "gym:Johto:5",
-      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Jasmine",
       "conditionalStoryRosters": [
@@ -253,7 +253,569 @@
           ]
         }
       ],
-      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster."
+      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Gyro Ball",
+                "Earthquake",
+                "Stealth Rock",
+                "Dragon Tail"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Bronzong",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Gyro Ball",
+                "Psychic",
+                "Trick Room",
+                "Helping Hand"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Drill Run",
+                "Iron Head",
+                "Rock Slide",
+                "X-Scissor"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Volt Tackle",
+                "Grass Knot",
+                "Focus Blast",
+                "Fake Out"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Muddy Water",
+                "Psychic",
+                "Flamethrower",
+                "Ice Beam"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Aura Sphere",
+                "Dark Pulse",
+                "Extreme Speed",
+                "Meteor Mash"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Shuca Berry"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jasmine&oldid=64712",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Gyro Ball",
+                "Drill Run",
+                "Stealth Rock",
+                "Rock Slide"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Klinklang",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Gear Grind",
+                "Volt Switch",
+                "Power Gem",
+                "Trick Room"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Ferrothorn",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Gyro Ball",
+                "Power Whip",
+                "Toxic",
+                "Stealth Rock"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Togekiss",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Air Slash",
+                "Heat Wave",
+                "Hyper Voice",
+                "Aura Sphere"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Empoleon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Drill Peck",
+                "Grass Knot"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Blastoise",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Counter",
+                "Mirror Coat"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Wacan Berry"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jasmine&oldid=64712",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Drill Peck",
+                "Rock Slide",
+                "Stealth Rock",
+                "Tailwind"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Empoleon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Aqua Jet",
+                "Drill Peck",
+                "Earthquake"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Magnezone",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Thunderbolt",
+                "Flash Cannon",
+                "Signal Beam",
+                "Hidden Power"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Wild Charge",
+                "Flamethrower",
+                "Ice Punch",
+                "Low Kick"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Stantler",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Body Slam",
+                "Reflect",
+                "Light Screen",
+                "Helping Hand"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Gyro Ball",
+                "Drill Run",
+                "Stealth Rock",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Shuca Berry"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jasmine&oldid=64712",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Meteor Mash",
+                "Psychic",
+                "Grass Knot",
+                "Hidden Power"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Forretress",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Gyro Ball",
+                "Volt Switch",
+                "Spikes",
+                "Stealth Rock"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Jolteon",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Thunderbolt",
+                "Shadow Ball",
+                "Hyper Voice",
+                "Hidden Power"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Rapidash",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Flare Blitz",
+                "Wild Charge",
+                "Drill Run",
+                "Megahorn"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Corsola",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Scald",
+                "Recover",
+                "Protect",
+                "Light Screen"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Gyro Ball",
+                "Drill Run",
+                "Aqua Tail",
+                "Crunch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Passho Berry"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jasmine&oldid=64712",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Mawile",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Iron Head",
+                "Super Fang",
+                "Metal Burst",
+                "Stealth Rock"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Thunderbolt",
+                "Dragon Pulse",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Static",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Magnezone",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunderbolt",
+                "Flash Cannon",
+                "Thunder Wave",
+                "Hidden Power"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Bullet Punch",
+                "U-turn",
+                "Close Combat",
+                "Psycho Cut"
+              ],
+              "ability": "Technician",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Mantine",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Wide Guard",
+                "Helping Hand"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Gyro Ball",
+                "Drill Run",
+                "Stealth Rock",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Chople Berry"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jasmine&oldid=64712",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -261,7 +823,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; conditional gym first-battle references added, rematches unverified"
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; conditional gym first-battle references added, rematches unverified Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   },
   "npcs": [
     {
