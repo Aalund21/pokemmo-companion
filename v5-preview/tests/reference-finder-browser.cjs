@@ -65,6 +65,11 @@ async function check(page,origin){
  await safari.locator('summary').click();await safari.getByLabel('Safari time of day').selectOption('day');await safari.getByLabel('Safari order').selectOption('percent');await safari.getByRole('button',{name:'Filter Safari encounters'}).click();
  await safari.getByText('Highest matching listed day value: 12%',{exact:true}).waitFor();assert.match(await safari.innerText(),/requires: Test rotation/);
  await safari.getByRole('button',{name:'View hunting locations',exact:true}).click();await page.getByRole('heading',{name:'Safari test Pokémon · #999',exact:true}).waitFor();
+ await page.evaluate(()=>{v5Loaded.species={data:[...v5Loaded.species.data,{id:998,name:'Rotation test Pokémon',obtainable:true,locations:[{region_name:'Johto',location_name:'Safari Zone (Forest)',type:'Grass'}]}]};const now=Date.now();V().drafts.rotationsObservedV5={rows:V5Rotations.add([],{site:'johto-safari',area:'Safari Zone (Forest)',label:'Historical test report',at:now-2000,resetAt:now-1000,confirmed:true},now),calc:{base:'',bonus:30,encounters:1000}};rerender()});
+ await safari.getByLabel('Safari area').selectOption(JSON.stringify(['Johto','Safari Zone (Forest)']));await safari.getByRole('button',{name:'Filter Safari encounters'}).click();
+ await safari.getByText('Historical test report',{exact:true}).waitFor();assert.match(await safari.innerText(),/Past entered reset/);
+ await safari.getByRole('button',{name:'Record rotation observation',exact:true}).click();
+ const obs=page.locator('[data-rotation-evidence="observe"]');assert.equal(await obs.getByLabel('Location',{exact:true}).inputValue(),'johto-safari');assert.equal(await obs.getByLabel('Exact area / floor').inputValue(),'Safari Zone (Forest)');assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows.length),1);
  await launch.click();await query.fill('Missing test species');
  assert.match(await dialog.getByRole('status').innerText(),/No matching references/);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
