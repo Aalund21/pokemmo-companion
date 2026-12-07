@@ -165,6 +165,7 @@ function detail(x,completionRow){
   (tiers?'<p>'+tiers+'</p>':'')+
   (p&&typeof V5CatchRateCards!=='undefined'?V5CatchRateCards.baseLabel(p.catch_rate):'<p><b>PokeMMO catch rate:</b> Not loaded</p>')+
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge()+'</p>')+'</div>';
+ const catching=typeof V5CatchRateCards==='undefined'?'':V5CatchRateCards.panel(p||{types:nationalTypes});
  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
  const source=L(x.sourceURL,'PokeMMO Wiki: '+x.name);
  const importedLocations=(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'');
@@ -183,7 +184,7 @@ function detail(x,completionRow){
   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
  const advanced=dataDetails+acquisition;
  const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
+ return card(thumbnail+esc(x.name)+' · #'+x.id,quick+catching+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
 }
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
