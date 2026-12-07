@@ -106,7 +106,16 @@
           ],
           "listedReward": 1200
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Simisear"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:youngster-mikey",
@@ -148,7 +157,17 @@
           ],
           "listedReward": 736
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Dwebble",
+          "Simisage"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:youngster-parker",
@@ -194,7 +213,18 @@
           ],
           "listedReward": 736
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Palpitoad",
+          "Shelmet",
+          "Scolipede"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:ace-trainer-elmer",
@@ -248,7 +278,18 @@
           ],
           "listedReward": 2800
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Liepard",
+          "Watchog",
+          "Swoobat"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:backpacker-ruth",
@@ -286,7 +327,16 @@
           ],
           "listedReward": 1176
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Minccino"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:pok-mon-ranger-mary",
@@ -336,7 +386,18 @@
           ],
           "listedReward": 2744
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Swadloon",
+          "Tranquill",
+          "Simipour"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified. Guide spelling Simisour normalized to Simipour.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:pok-mon-ranger-pedro",
@@ -382,7 +443,17 @@
           ],
           "listedReward": 2744
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Solosis",
+          "Axew"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:harlequin-pat",
@@ -428,7 +499,17 @@
           ],
           "listedReward": 1536
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Emolga",
+          "Sigilyph"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified. Guide spells class Harlequinn.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-7:harlequin-ian",
@@ -478,7 +559,18 @@
           ],
           "listedReward": 1536
         }
-      ]
+      ],
+      "historicalRosterReference": {
+        "species": [
+          "Tynamo",
+          "Ducklett",
+          "Tranquill"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified. Guide spells class Harlequinn.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     }
   ],
   "navigationNotes": [
