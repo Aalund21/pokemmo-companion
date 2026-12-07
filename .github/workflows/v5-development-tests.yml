@@ -97,6 +97,7 @@ on:
       - chatgpt/v5-safari-navigation-20261207
       - chatgpt/v5-safari-observed-pool-history-20261207
       - chatgpt/v5-trainer-detail-coverage-20261207
+      - chatgpt/v5-hoenn-unova-initial-detail-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
