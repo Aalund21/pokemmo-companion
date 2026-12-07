@@ -37,6 +37,35 @@ const server=createServer();
   a.notEqual(await picker.inputValue(),String(last-1));
   a.equal(await page.evaluate(()=>sub),'Breeding');
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const underlying=await picker.inputValue(),trigger=flow.getByRole('button',{name:'Entire flowchart'});
+  await trigger.click();
+  const chart=page.getByRole('dialog',{name:'Entire breeding flowchart'}),magnified=chart.getByRole('region',{name:'Magnified step'});
+  const lastNode=chart.getByRole('button',{name:'Step 31, final pairing',exact:true});
+  await chart.waitFor();
+  a.equal(await chart.locator('.breed-chart-board button').count(),31);
+  a.equal(await chart.locator('.breed-chart-board path').count(),30);
+  if(width>=500){
+   await lastNode.hover();
+   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
+  }else{
+   // Inspect before releasing: a click-on-release fallback cannot satisfy this assertion.
+   const session=await page.context().newCDPSession(page),loc=await lastNode.boundingBox();
+   const sendTouch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+   await sendTouch('touchStart',[{x:loc.x+loc.width/2,y:loc.y+loc.height/2}]);
+   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
+   await sendTouch('touchEnd',[]);await session.detach();
+  }
+  a.equal(await magnified.locator('[data-breed-stat]').count(),18);
+  a.match(await magnified.innerText(),/Keep the final offspring/);
+  await chart.getByRole('combobox',{name:'Magnify step'}).selectOption('0');
+  await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
+  a.equal(await chart.evaluate(d=>d.getBoundingClientRect().right<=innerWidth),true);
+  if(width>=500)await page.keyboard.press('Escape');
+  else await chart.getByRole('button',{name:'Close',exact:true}).click();
+  await chart.waitFor({state:'hidden'});
+  a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
+  a.equal(await picker.inputValue(),underlying);
+  a.equal(await page.evaluate(()=>sub),'Breeding');
   const target=page.getByText('Edit target & costs',{exact:true});
   await target.click();
   const f=page.locator('form[data-vform="breed"]');
@@ -44,6 +73,24 @@ const server=createServer();
   await f.getByRole('button',{name:'Generate pairing plan',exact:true}).click();
   a.equal(await flow.count(),0);
   a.match(await page.locator('#content').innerText(),/Special breeding case/);
+  if(width===390){
+   await page.evaluate(()=>{
+    const ref=[{id:1,name:'Fixture Bulbasaur',gender_ratio:127,egg_groups:['field'],evolutions:[],moves:[],obtainable:true}];
+    const mon=(id,gender,iv)=>({object_id:id,species_id:1,species_name:'Fixture Bulbasaur',gender,iv,form_id:0,nature_name:'Jolly',location:'pc',moves:[]});
+    v5Owner=state.current;v5Loaded.species={data:ref};v5Loaded.owned={data:{records:[mon('a',1,[31,0,0,0,0,0]),mon('b',0,[0,31,0,0,0,0])]}};
+    V().drafts.optimizerV5={target:'1',iv0:true,iv1:true,brace:10000,stone:7500,parent:0,maleGender:5000,femaleGender:5000,generations:'2'};
+    rerender();
+   });
+   await page.locator('summary').getByText('Multi-generation breeding search',{exact:true}).click();
+   await page.locator('summary').filter({hasText:/^Plan 1 ·/}).click();
+   const inventory=page.locator('[data-compact-breed-chart]').first();
+   await inventory.click();
+   await chart.waitFor();
+   a.equal(await chart.locator('.breed-chart-board button').count(),1);
+   a.match(await magnified.innerText(),/Planned offspring · Fixture Bulbasaur/);
+   await chart.getByRole('button',{name:'Close',exact:true}).click();
+   await chart.waitFor({state:'hidden'});
+  }
   a.deepEqual(errors,[]);
   console.log('Breeding flow passed '+width+'px');
   await page.close();
