@@ -455,7 +455,9 @@
       "location": "Midway through route",
       "kind": "Gift",
       "role": "Source-listed TM Facade; identity overlap with other Parasol Ladies is not established.",
-      "itemIds": [],
+      "itemIds": [
+        "facade"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
       "verification": "Community reference; current gameplay and exact tile unverified"
     }

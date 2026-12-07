@@ -364,5 +364,86 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:lilycove-city:contest-rewards",
+      "name": "Contest Hall reward service (giver unspecified)",
+      "location": "Contest Hall",
+      "kind": "Facility reward reference",
+      "role": "Source lists 20 ribbon reward references across Beauty, Cool, Cute, Smart and Tough and Normal, Hyper, Super and Master ranks. Current contest mechanics, eligibility and giver identity unverified; not 20 distinct NPCs.",
+      "itemIds": [
+        "ribbon-beauty-normal",
+        "ribbon-beauty-hyper",
+        "ribbon-beauty-super",
+        "ribbon-beauty-master",
+        "ribbon-cool-normal",
+        "ribbon-cool-hyper",
+        "ribbon-cool-super",
+        "ribbon-cool-master",
+        "ribbon-cute-normal",
+        "ribbon-cute-hyper",
+        "ribbon-cute-super",
+        "ribbon-cute-master",
+        "ribbon-smart-normal",
+        "ribbon-smart-hyper",
+        "ribbon-smart-super",
+        "ribbon-smart-master",
+        "ribbon-tough-normal",
+        "ribbon-tough-hyper",
+        "ribbon-tough-super",
+        "ribbon-tough-master"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:lilycove-city:contest-counter",
+      "name": "Contest Hall left counter",
+      "location": "Contest Hall left counter",
+      "kind": "Gift / reward reference",
+      "role": "Pokéblock Case: Contest Hall left counter; requirements unverified",
+      "itemIds": [
+        "case"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:lilycove-city:shiny-exchange",
+      "name": "Hotel shiny exchange service",
+      "location": "Hotel shiny exchange service",
+      "kind": "Exchange reference",
+      "role": "Prismatic Pearl: Hotel shiny exchange service; Amount depends on exchanged Pokémon; not a free fixed reward.; requirements unverified",
+      "itemIds": [
+        "pearl"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:lilycove-city:east-house",
+      "name": "Easternmost house interaction",
+      "location": "Easternmost house",
+      "kind": "Gift / reward reference",
+      "role": "TM - Rest: Easternmost house",
+      "itemIds": [
+        "rest"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:lilycove-city:department-store-npc",
+      "name": "Department store NPC",
+      "location": "Department store NPC after Elite Four",
+      "kind": "Gift / reward reference",
+      "role": "TM - Substitute: Department store NPC after Elite Four; Source prose describes rooftop; table says 5F; verify.; requirements unverified",
+      "itemIds": [
+        "substitute"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lilycove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

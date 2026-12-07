@@ -91,5 +91,19 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:solaceon-town:ruin-maniac",
+      "name": "Ruin Maniac",
+      "location": "Ruin Maniac in town",
+      "kind": "Gift / reward reference",
+      "role": "Pokémon History: Ruin Maniac in town",
+      "itemIds": [
+        "history"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

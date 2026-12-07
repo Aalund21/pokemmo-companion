@@ -577,5 +577,31 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-210:hill-girl",
+      "name": "Girl on hill below Honey Tree",
+      "location": "Girl on hill below Honey Tree",
+      "kind": "Gift / reward reference",
+      "role": "TM - Roost: Girl on hill below Honey Tree",
+      "itemIds": [
+        "roost"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:route-210:cynthia",
+      "name": "Cynthia",
+      "location": "Cynthia after Psyduck medicine",
+      "kind": "Gift / reward reference",
+      "role": "Old Charm: Cynthia after Psyduck medicine; requirements unverified",
+      "itemIds": [
+        "charm"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

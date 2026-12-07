@@ -378,5 +378,31 @@
   "coverage": {
     "items": "Rendered table reviewed; aide reward condition unverified",
     "trainers": "Initial and post-Elite Four tables reviewed; actual payouts and species unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-16:northwest-house",
+      "name": "Northwest enclosure house interaction",
+      "location": "House in northwest enclosure",
+      "kind": "Gift / reward reference",
+      "role": "HM - Fly: House in northwest enclosure",
+      "itemIds": [
+        "fly"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_16",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:route-16:oak-aide",
+      "name": "Oak aide",
+      "location": "Oak aide upstairs at Cycle Road gate",
+      "kind": "Gift / reward reference",
+      "role": "Amulet Coin: Oak aide upstairs at Cycle Road gate; Source says 40 Pokédex entries and Poké Flute access; verify actual reward and threshold.; requirements unverified",
+      "itemIds": [
+        "amulet-coin"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_16",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

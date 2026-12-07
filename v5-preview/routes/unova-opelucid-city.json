@@ -165,6 +165,55 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:opelucid-city:knot-building",
+      "name": "Building interaction between gym and Battle House",
+      "location": "Building between gym and Battle House",
+      "kind": "Gift / reward reference",
+      "role": "Destiny Knot: Building between gym and Battle House",
+      "itemIds": [
+        "knot"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:opelucid-city:drayden-house",
+      "name": "Drayden house upstairs interaction",
+      "location": "Drayden house upstairs; Drayden house upstairs",
+      "kind": "Gift / reward reference",
+      "role": "Float Stone: Drayden house upstairs | Ring Target: Drayden house upstairs",
+      "itemIds": [
+        "float",
+        "ring"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:opelucid-city:bach",
+      "name": "Bach",
+      "location": "Bach in building east of Drayden; show Charge move",
+      "kind": "Gift / reward reference",
+      "role": "Cell Battery: Bach in building east of Drayden; show Charge move; requirements unverified",
+      "itemIds": [
+        "battery"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:opelucid-city:juniper",
+      "name": "Juniper",
+      "location": "Juniper after Legend Badge",
+      "kind": "Gift / reward reference",
+      "role": "Master Ball: Juniper after Legend Badge; requirements unverified",
+      "itemIds": [
+        "master"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

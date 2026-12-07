@@ -86,5 +86,19 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:tubeline-bridge:running-battle-girl",
+      "name": "Running Battle Girl",
+      "location": "Running Battle Girl",
+      "kind": "Gift / reward reference",
+      "role": "TM - Flame Charge: Running Battle Girl",
+      "itemIds": [
+        "flame"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Tubeline_Bridge&oldid=65067",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

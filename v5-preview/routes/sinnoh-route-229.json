@@ -171,5 +171,19 @@
   "coverage": {
     "items": "Five rows including two Nuggets in one gift",
     "trainers": "Four cards, no rematches"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-229:route-man",
+      "name": "Man in middle of route",
+      "location": "Man in middle of route",
+      "kind": "Gift / reward reference",
+      "role": "Nugget: Man in middle of route",
+      "itemIds": [
+        "nugget"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_229",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -305,5 +305,19 @@
   "coverage": {
     "items": "13 listed rows, two distinct Rare Candy pickups",
     "trainers": "Eight source cards; later teams not supplied"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-225:house-man",
+      "name": "Man inside house",
+      "location": "Man inside house",
+      "kind": "Gift / reward reference",
+      "role": "Fresh Water: Man inside house",
+      "itemIds": [
+        "fresh-water"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_225",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
