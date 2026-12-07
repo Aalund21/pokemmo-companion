@@ -11,8 +11,9 @@ await open(lookup);await lookup.locator('[name=text]').fill('Rival Bianca');awai
 await p.locator('[data-library-lookup-open]').locator('xpath=..').filter({hasText:'Route 8'}).getByRole('button',{name:'Open trainer'}).click();
 const card=p.getByRole('heading',{name:'Battle preparation: Rival Bianca',exact:true}).locator('xpath=..');
 const starter=card.locator('[data-regional-starter]');await starter.locator('[name=starter]').selectOption('Oshawott');await starter.getByRole('button',{name:'Save regional starter'}).click();
-await card.getByText('Unova · Route 8',{exact:true}).waitFor();await card.getByText('Emboar · Lv 40',{exact:true}).first().waitFor();
-const variant=card.locator('summary').filter({hasText:'Your starter-specific opponent team'});await variant.click();
+await card.getByText('Unova · Route 8',{exact:true}).waitFor();
+const variant=card.locator('summary').filter({hasText:'Your starter-specific opponent team'});if(!await variant.evaluate(e=>e.parentElement.open))await variant.click();
+await variant.locator('xpath=..').getByText('Emboar · Lv 40',{exact:true}).waitFor();
 const move=variant.locator('xpath=..').getByText('Heat Crash',{exact:true}).locator('xpath=..');
 await move.getByText('Fire · Physical',{exact:true}).waitFor();a.equal(await move.evaluate(e=>getComputedStyle(e).borderInlineStartWidth),'4px');
 await variant.locator('xpath=..').getByText('Water · Special',{exact:true}).first().waitFor();
@@ -30,6 +31,25 @@ const portrait=card.locator('img').first();await portrait.waitFor();await portra
 await card.locator('summary').filter({hasText:'Other story appearances'}).click();
 await card.getByRole('button',{name:'Open Nuvema Town battle'}).click();
 await card.getByText('Unova · Nuvema Town',{exact:true}).waitFor();a.equal(await card.locator('img').count(),0);
+// Hosted roster backlog: use the actual trainer lookup and switch to a source-listed doubles rotation.
+await open(lookup);await lookup.locator('[name=text]').fill('Gym Leader Brock');await lookup.locator('[name=region]').selectOption('Kanto');await lookup.getByRole('button',{name:'Find trainer'}).click();await open(lookup);
+await p.locator('[data-library-lookup-open]').locator('xpath=..').filter({hasText:'Pewter City'}).getByRole('button',{name:'Open trainer'}).click();
+const brock=p.getByRole('heading',{name:'Battle preparation: Gym Leader Brock',exact:true}).locator('xpath=..');
+await brock.getByText('Kanto · Pewter City',{exact:true}).waitFor();
+const roster=brock.locator('summary').filter({hasText:'Source-listed opposing roster'});
+if(!await roster.evaluate(e=>e.parentElement.open))await roster.click();
+await roster.locator('xpath=..').getByText('Geodude · Lv 10',{exact:true}).waitFor();
+await roster.locator('xpath=..').getByText('Onix · Lv 12',{exact:true}).waitFor();
+const stageForm=brock.locator('[data-library-stage]');
+await stageForm.locator('[name=stage]').selectOption({label:'Gym rotation team 1'});
+await stageForm.getByRole('button',{name:'Select stage'}).click();
+await brock.getByText('Format: doubles',{exact:true}).waitFor();
+await brock.getByText('Trainer items: Full Restore × 2',{exact:true}).waitFor();
+if(!await roster.evaluate(e=>e.parentElement.open))await roster.click();
+await roster.locator('xpath=..').getByText('Aerodactyl · Lv 54–82 (listed range)',{exact:true}).waitFor();
+await roster.locator('xpath=..').getByText('Held item: Focus Sash',{exact:true}).first().waitFor();
+await roster.locator('xpath=..').getByText('Steelix · Lv 55–83 (listed range)',{exact:true}).waitFor();
+a.equal(await brock.getByRole('button',{name:'Edit planned team',exact:true}).count(),0,'Doubles must not present singles counter planning');
 // Review a synthetic single-cell sheet, then delete its source through the real asset UI.
 await p.evaluate(()=>go('Settings','Artwork coverage'));
 const sheet=p.locator('form[data-sheet-review]');await sheet.locator('[name=path]').fill(path);
