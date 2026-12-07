@@ -35,10 +35,11 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Location not supplied",
+      "location": "Item ball on Route 28; exact tile and approach not documented.",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706"
     },
     {
       "id": "rare-candy",
