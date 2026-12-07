@@ -155,7 +155,17 @@
       "rematchListed": true,
       "floor": "Ruins",
       "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "rewardStatus": "Listed reward, not verified current payout",
+      "historicalRosterReference": {
+        "species": [
+          "Purrloin",
+          "Purrloin"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:dreamyard:joey",
@@ -178,7 +188,18 @@
       "rematchListed": true,
       "floor": "Ruins",
       "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "rewardStatus": "Listed reward, not verified current payout",
+      "historicalRosterReference": {
+        "species": [
+          "Patrat",
+          "Patrat",
+          "Lillipup"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:dreamyard:grunt-1",
