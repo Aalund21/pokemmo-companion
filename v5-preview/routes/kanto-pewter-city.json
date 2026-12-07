@@ -88,5 +88,43 @@
     "trainers": "Selected source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:pewter-city:museum-scientist",
+      "name": "Museum scientist",
+      "location": "Museum rear entrance; scientist",
+      "kind": "Gift / reward reference",
+      "role": "Old Amber: Museum rear entrance; scientist",
+      "itemIds": [
+        "museum-amber"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:pewter-city:east-exit-npc",
+      "name": "NPC at east exit",
+      "location": "NPC at east exit",
+      "kind": "Gift / reward reference",
+      "role": "Running Shoes: NPC at east exit",
+      "itemIds": [
+        "east-shoes"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:pewter-city:museum-seismic-npc",
+      "name": "Museum NPC",
+      "location": "NPC at museum rear; table lists TM, prose describes tutor",
+      "kind": "Gift / reward reference",
+      "role": "TM - Seismic Toss: NPC at museum rear; table lists TM, prose describes tutor",
+      "itemIds": [
+        "museum-seismic"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

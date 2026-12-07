@@ -279,5 +279,20 @@
       "note": "Northbound access to lower cave approach requires slope ascent; verify portal.",
       "requirementMode": "unresolved"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-207:rival-guide",
+      "name": "Dawn or Lucas",
+      "location": "Dawn or Lucas near northern junction",
+      "kind": "Gift / reward reference",
+      "role": "Dowsing Machine: Dawn or Lucas near northern junction; Vs. Seeker: Dawn or Lucas near northern junction",
+      "itemIds": [
+        "dowsing",
+        "seeker"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_207&oldid=65785",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

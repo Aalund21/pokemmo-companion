@@ -400,5 +400,67 @@
     "trainers": "Source-listed battles; unknown species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-32:seed-npc",
+      "name": "NPC south of Violet",
+      "location": "NPC south of Violet; after Zephyr Badge",
+      "kind": "Gift / reward reference",
+      "role": "Miracle Seed: NPC south of Violet; after Zephyr Badge",
+      "itemIds": [
+        "seed"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-32:fishing-npc",
+      "name": "Fishing NPC",
+      "location": "Fishing NPC in Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Old Rod: Fishing NPC in Pokémon Center",
+      "itemIds": [
+        "rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-32:frieda",
+      "name": "Frieda",
+      "location": "Frieda on Friday; first encounter",
+      "kind": "Gift / reward reference",
+      "role": "Poison Barb: Frieda on Friday; first encounter",
+      "itemIds": [
+        "barb"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-32:roar-npc",
+      "name": "Northern ledge NPC",
+      "location": "Northern ledge NPC",
+      "kind": "Gift / reward reference",
+      "role": "TM - Roar: Northern ledge NPC",
+      "itemIds": [
+        "roar"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-32:kurt-fan",
+      "name": "Kurt fan",
+      "location": "Kurt fan in Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Lure Ball: Kurt fan in Pokémon Center",
+      "itemIds": [
+        "lure"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

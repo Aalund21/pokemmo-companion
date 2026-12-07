@@ -82,5 +82,31 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-29:catch-tutorial",
+      "name": "Lyra or Ethan",
+      "location": "Lyra or Ethan after catching tutorial",
+      "kind": "Gift / reward reference",
+      "role": "Poké Ball: Lyra or Ethan after catching tutorial",
+      "itemIds": [
+        "catch-balls"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_29&oldid=66589",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-29:tuscany",
+      "name": "Tuscany",
+      "location": "Tuscany on Tuesday, after Zephyr Badge; first meeting",
+      "kind": "Gift / reward reference",
+      "role": "TwistedSpoon: Tuscany on Tuesday, after Zephyr Badge; first meeting",
+      "itemIds": [
+        "tuscany-spoon"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_29&oldid=66589",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

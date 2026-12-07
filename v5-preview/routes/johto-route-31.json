@@ -139,5 +139,31 @@
     "trainers": "Selected source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-31:gate-guide",
+      "name": "Lyra or Ethan",
+      "location": "Lyra or Ethan at gate",
+      "kind": "Gift / reward reference",
+      "role": "Vs. Recorder: Lyra or Ethan at gate",
+      "itemIds": [
+        "gate-recorder"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_31&oldid=66391",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-31:mail-recipient",
+      "name": "Pond NPC",
+      "location": "Pond NPC; deliver mail obtained on Route 35",
+      "kind": "Gift / reward reference",
+      "role": "TM - Rest: Pond NPC; deliver mail obtained on Route 35",
+      "itemIds": [
+        "mail-rest"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_31&oldid=66391",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

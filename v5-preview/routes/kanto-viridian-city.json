@@ -90,5 +90,19 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:viridian-city:dream-eater-man",
+      "name": "Man beyond southwest tree",
+      "location": "Man beyond southwest tree; source also describes Surf access",
+      "kind": "Gift / reward reference",
+      "role": "TM - Dream Eater: Man beyond southwest tree; source also describes Surf access",
+      "itemIds": [
+        "dream-eater"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_City&oldid=65790",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
