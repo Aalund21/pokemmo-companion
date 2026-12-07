@@ -145,6 +145,147 @@
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Battle House 2F",
       "note": "Prose says daily repeat, table says no rematch; unresolved."
+    },
+    {
+      "id": "npc:unova:opelucid-city:gym-leader-conditional",
+      "name": "Gym Leader Drayden / Iris",
+      "location": "Gym",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:7",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Iris",
+      "conditionalStoryRosters": [
+        {
+          "id": "iris",
+          "label": "If facing Iris",
+          "opponent": "Iris",
+          "source": "https://pokemmo.shoutwiki.com/wiki/Iris",
+          "listedReward": 4128,
+          "team": [
+            {
+              "species": "Fraxure",
+              "level": 40,
+              "moves": [
+                "Dual Chop",
+                "Shadow Claw",
+                "Dragon Tail",
+                "Swords Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Haban Berry"
+            },
+            {
+              "species": "Zweilous",
+              "level": 40,
+              "moves": [
+                "Crunch",
+                "Dragon Tail",
+                "Fire Fang",
+                "Thunder Wave"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Altaria",
+              "level": 40,
+              "moves": [
+                "Dragon Pulse",
+                "Cotton Guard",
+                "Flamethrower",
+                "Roost"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Druddigon",
+              "level": 41,
+              "moves": [
+                "Stealth Rock",
+                "Dragon Tail",
+                "Revenge",
+                "Glare"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Haxorus",
+              "level": 43,
+              "moves": [
+                "Dragon Claw",
+                "Close Combat",
+                "Counter",
+                "Taunt"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "White Herb"
+            }
+          ]
+        },
+        {
+          "id": "drayden",
+          "label": "If facing Drayden (alternate source; current availability unverified)",
+          "opponent": "Drayden",
+          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/drayden",
+          "listedReward": null,
+          "team": [
+            {
+              "species": "Druddigon",
+              "level": 41,
+              "moves": [
+                "Dragon Claw",
+                "Crunch",
+                "Revenge",
+                "Chip Away"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Flygon",
+              "level": 41,
+              "moves": [
+                "Dragon Tail",
+                "Crunch",
+                "Rock Slide",
+                "Earth Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": null
+            },
+            {
+              "species": "Altaria",
+              "level": 41,
+              "moves": [
+                "Dragon Pulse",
+                "Cotton Guard",
+                "Fire Blast",
+                "Sing"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": null
+            },
+            {
+              "species": "Haxorus",
+              "level": 43,
+              "moves": [
+                "Dragon Dance",
+                "Dragon Claw",
+                "Assurance",
+                "Slash"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": null
+            }
+          ]
+        }
+      ],
+      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster."
     }
   ],
   "navigationNotes": [
@@ -152,7 +293,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review",
+    "trainers": "Source-listed area battles; species and exact tiles require review; conditional gym first-battle references added, rematches unverified",
     "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "npcs": [

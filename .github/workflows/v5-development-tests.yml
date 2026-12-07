@@ -44,6 +44,7 @@ on:
       - chatgpt/v5-gym-story-rosters-batch2-20261206
       - chatgpt/v5-gym-story-rosters-batch3-20261206
       - chatgpt/v5-gym-story-rosters-batch4-20261206
+      - chatgpt/v5-gym-story-conditional-rosters-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

@@ -257,11 +257,136 @@
         }
       ],
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Cheren"
+    },
+    {
+      "id": "npc:unova:striaton-city:gym-leader-conditional",
+      "name": "Gym Leader Cilan / Chili / Cress",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Lillipup",
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 12
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": null,
+      "gymActivityId": "gym:Unova:0",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
+      "teamVariants": [
+        {
+          "starter": "Snivy",
+          "opponent": "Chili",
+          "source": "https://pokemmo.shoutwiki.com/wiki/Chili",
+          "team": [
+            {
+              "species": "Lillipup",
+              "level": 10,
+              "moves": [
+                "Tackle",
+                "Leer",
+                "Bite",
+                "Work Up"
+              ],
+              "ability": "Pickup",
+              "heldItem": null
+            },
+            {
+              "species": "Pansear",
+              "level": 12,
+              "moves": [
+                "Incinerate",
+                "Scratch",
+                "Work Up",
+                "Lick"
+              ],
+              "ability": "Gluttony",
+              "heldItem": null
+            }
+          ],
+          "species": [
+            "Lillipup",
+            "Pansear"
+          ]
+        },
+        {
+          "starter": "Tepig",
+          "opponent": "Cress",
+          "source": "https://pokemmo.shoutwiki.com/wiki/Cress",
+          "team": [
+            {
+              "species": "Lillipup",
+              "level": 10,
+              "moves": [
+                "Tackle",
+                "Leer",
+                "Bite",
+                "Work Up"
+              ],
+              "ability": "Pickup",
+              "heldItem": null
+            },
+            {
+              "species": "Panpour",
+              "level": 12,
+              "moves": [
+                "Water Gun",
+                "Scratch",
+                "Lick",
+                "Work Up"
+              ],
+              "ability": "Gluttony",
+              "heldItem": null
+            }
+          ],
+          "species": [
+            "Lillipup",
+            "Panpour"
+          ]
+        },
+        {
+          "starter": "Oshawott",
+          "opponent": "Cilan",
+          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/cilan",
+          "team": [
+            {
+              "species": "Lillipup",
+              "level": 10,
+              "moves": [
+                "Tackle"
+              ],
+              "ability": "Pickup",
+              "heldItem": null
+            },
+            {
+              "species": "Pansage",
+              "level": 12,
+              "moves": [
+                "Vine Whip",
+                "Scratch"
+              ],
+              "ability": "Gluttony",
+              "heldItem": null
+            }
+          ],
+          "species": [
+            "Lillipup",
+            "Pansage"
+          ]
+        }
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
+      "note": "One gym battle based on the original Unova starter. Cilan source lists only some moves; blank items unknown."
     }
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Selected story battles; not a complete trainer inventory",
+    "trainers": "Selected story battles; not a complete trainer inventory; conditional gym first-battle references added, rematches unverified",
     "encounters": "Use locally imported official Pokédex",
     "map": "External source only; no coordinates verified"
   },

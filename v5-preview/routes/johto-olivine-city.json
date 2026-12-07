@@ -113,6 +113,147 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game"
+    },
+    {
+      "id": "npc:johto:olivine-city:gym-leader-conditional",
+      "name": "Gym Leader Jasmine",
+      "location": "Gym",
+      "team": [],
+      "listedReward": 3885,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:5",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Jasmine",
+      "conditionalStoryRosters": [
+        {
+          "id": "before-lake",
+          "label": "Before visiting Lake of Rage",
+          "opponent": "Jasmine",
+          "source": "https://pokemmo.shoutwiki.com/wiki/Jasmine",
+          "listedReward": 3885,
+          "team": [
+            {
+              "species": "Skarmory",
+              "level": 34,
+              "moves": [
+                "Roost",
+                "Toxic",
+                "Drill Peck",
+                "Spikes"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Steelix",
+              "level": 36,
+              "moves": [
+                "Thunder Fang",
+                "Drill Run",
+                "Crunch",
+                "Iron Tail"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Magneton",
+              "level": 34,
+              "moves": [
+                "Discharge",
+                "Flash Cannon",
+                "Light Screen",
+                "Magnet Rise"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Forretress",
+              "level": 34,
+              "moves": [
+                "Explosion",
+                "Pin Missile",
+                "Gyro Ball",
+                "Stealth Rock"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            }
+          ]
+        },
+        {
+          "id": "after-lake",
+          "label": "After visiting Lake of Rage",
+          "opponent": "Jasmine",
+          "source": "https://pokemmo.shoutwiki.com/wiki/Jasmine",
+          "listedReward": 3885,
+          "team": [
+            {
+              "species": "Skarmory",
+              "level": 36,
+              "moves": [
+                "Roost",
+                "Toxic",
+                "Drill Peck",
+                "Spikes"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Steelix",
+              "level": 38,
+              "moves": [
+                "Thunder Fang",
+                "Drill Run",
+                "Crunch",
+                "Iron Tail"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Magneton",
+              "level": 35,
+              "moves": [
+                "Discharge",
+                "Flash Cannon",
+                "Light Screen",
+                "Magnet Rise"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Forretress",
+              "level": 36,
+              "moves": [
+                "Explosion",
+                "Pin Missile",
+                "Gyro Ball",
+                "Stealth Rock"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Scizor",
+              "level": 35,
+              "moves": [
+                "Bullet Punch",
+                "U-turn",
+                "Brick Break",
+                "Psycho Cut"
+              ],
+              "ability": "Technician",
+              "heldItem": "Occa Berry"
+            }
+          ]
+        }
+      ],
+      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster."
     }
   ],
   "navigationNotes": [
@@ -120,7 +261,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; conditional gym first-battle references added, rematches unverified"
   },
   "npcs": [
     {
