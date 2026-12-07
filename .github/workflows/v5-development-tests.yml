@@ -25,6 +25,7 @@ on:
       - chatgpt/v5-conditional-battle-trade-rewards-20261206
       - chatgpt/v5-unresolved-reward-review-20261206
       - chatgpt/v5-historical-roster-cards-20261206
+      - chatgpt/v5-beta-coverage-ci-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
