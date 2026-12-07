@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:treasure-beach",
+  "region": "Kanto",
+  "name": "Treasure Beach",
+  "source": {
+    "title": "PokeMMO community Sevii location references",
+    "url": "https://pokemmo.fandom.com/wiki/Treasure_Beach",
+    "reviewed": "2026-12-06",
+    "license": "Fandom text license context; independently stated factual references only. No permission asserted for separate linked guides.",
+    "licenseUrl": "https://www.fandom.com/licensing",
+    "changes": "Selected facts only; no copied prose, maps or artwork.",
+    "authority": "historical community reference",
+    "additionalSources": [
+      "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
+      "https://forums.pokemmo.com/index.php?/topic/183757-halloween-2024-wisp-locations-and-more-community-updated/",
+      "https://pokemmo.fandom.com/wiki/Sevii_Islands"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.fandom.com/wiki/Treasure_Beach",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [
+    {
+      "id": "ultra-ball-ne",
+      "name": "Ultra Ball",
+      "location": "Northeastern sandy area near grass border",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "star-piece-se",
+      "name": "Star Piece",
+      "location": "Southeastern sand near wall",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "ultra-ball-se",
+      "name": "Ultra Ball",
+      "location": "Southeastern corner",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "big-pearl-sw",
+      "name": "Big Pearl",
+      "location": "Southwestern sand beside rock boundary",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Historical beach items are distinct reported positions, not confirmed respawn slots.",
+    "No verified coordinates or current event availability. Local imported Pokédex remains primary."
+  ],
+  "coverage": {
+    "items": "4 historical item references; current availability unverified",
+    "trainers": "No trainer rosters reviewed"
+  }
+}
