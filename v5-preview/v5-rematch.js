@@ -71,6 +71,12 @@ function eligibleOpponentIds(activities,completedRegions){
 function opponentReference(activity,routes,tools){
  if(!kind(activity?.id))return {status:'Not an individual opponent',target:null,area:null};
  if(kind(activity.id)==='gym'){
+  const striaton=activity.region==='Unova'&&/^gym:Unova:striaton-(cilan|chili|cress)$/.exec(activity.id);
+  if(striaton){
+   const area=routes.find(r=>r.id==='unova:striaton-city'),t=area?.trainers.find(t=>t.gymActivityId==='gym:Unova:0');
+   if(t){const name=striaton[1],stage=(t.rematchStages||[]).find(s=>s.stage.toLowerCase().startsWith(name+' '));
+    return {status:stage?'Linked '+name+' roster references; select actual rotation':'Roster not reviewed for '+name+'; shared gym reference only',target:tools.checkpoint(routes,JSON.stringify([area.id,'trainers',t.id])),area,preferredStage:stage?'rematch:'+stage.stage:null};}
+  }
   const hits=routes.flatMap(route=>route.region===activity.region?(route.trainers||[]).filter(t=>t.gymActivityId===activity.id&&t.rematchListed===true).map(t=>({route,t})):[]);
   if(hits.length===1){const {route,t}=hits[0],target=tools.checkpoint(routes,JSON.stringify([route.id,'trainers',t.id]));return {status:'Linked gym roster reference; select actual rematch team',target,area:route}}
   if(hits.length>1)return {status:'Conflicting gym identities; review required',target:null,area:null};

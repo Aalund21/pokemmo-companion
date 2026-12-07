@@ -273,9 +273,9 @@
         }
       ],
       "listedReward": 1152,
-      "rematchListed": null,
+      "rematchListed": true,
       "gymActivityId": "gym:Unova:0",
-      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending. Nine source-listed rematch teams for Chili and Cress; Cilan and Cress team 3 unreviewed.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
       "teamVariants": [
@@ -381,7 +381,1016 @@
         }
       ],
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
-      "note": "One gym battle based on the original Unova starter. Cilan source lists only some moves; blank items unknown."
+      "note": "One gym battle based on the original Unova starter. Cilan source lists only some moves; blank items unknown. Separate rematch timers for each leader; story badge remains one battle. Cress team 3 absent from reviewed source; Slowking team 1 held item unknown; questionable Golduck Petal Dance omitted pending confirmation. Cilan full roster source inaccessible.",
+      "rematchStages": [
+        {
+          "stage": "Chili gym rotation team 1",
+          "team": [
+            {
+              "species": "Simisear",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Low Kick",
+                "Grass Knot",
+                "Hidden Power"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Infernape",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Flare Blitz",
+                "Close Combat",
+                "Rock Slide",
+                "Thunder Punch"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Heat Wave",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Magmortar",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heat Wave",
+                "Thunderbolt",
+                "Focus Blast",
+                "Cross Chop"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Flare Blitz",
+                "Close Combat",
+                "Wild Charge",
+                "Extreme Speed"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Heatmor",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Fire Blast",
+                "Giga Drain",
+                "Hidden Power",
+                "Superpower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Charti Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chili&oldid=65420",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Chili gym rotation team 2",
+          "team": [
+            {
+              "species": "Heatmor",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Heat Wave",
+                "Giga Drain",
+                "Superpower",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Magmortar",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Lava Plume",
+                "Thunderbolt",
+                "Focus Blast",
+                "Fire Blast"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heat Wave",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Darmanitan",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Flare Blitz",
+                "Superpower",
+                "Rock Slide",
+                "Zen Headbutt"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Blaziken",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Flare Blitz",
+                "High Jump Kick",
+                "Rock Slide",
+                "Protect"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Simisear",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Low Kick",
+                "Grass Knot",
+                "Will-O-Wisp"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Passho Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chili&oldid=65420",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Chili gym rotation team 3",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Hidden Power",
+                "Grudge"
+              ],
+              "ability": "Drought",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Focus Blast",
+                "Fire Blast"
+              ],
+              "ability": "Solar Power",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Wild Charge",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Darmanitan",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Flare Blitz",
+                "Superpower",
+                "Rock Slide",
+                "U-turn"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Flareon",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Flare Blitz",
+                "Facade",
+                "Flame Charge",
+                "Superpower"
+              ],
+              "ability": "Guts",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Simisear",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Flare Blitz",
+                "Superpower",
+                "Crunch",
+                "Rock Slide"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Shuca Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chili&oldid=65420",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Chili gym rotation team 4",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Hidden Power",
+                "Solar Beam",
+                "Flamethrower",
+                "Heat Wave"
+              ],
+              "ability": "Drought",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Typhlosion",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Eruption",
+                "Solar Beam",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Heat Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Thunderbolt",
+                "Overheat",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Retaliate",
+                "Superpower",
+                "Wild Charge",
+                "Crunch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Camerupt",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Solar Beam",
+                "Earth Power",
+                "Hidden Power",
+                "Heat Wave"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Simisear",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Solar Beam",
+                "Heat Wave",
+                "Low Kick",
+                "Crunch"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Charti Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chili&oldid=65420",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Chili gym rotation team 5",
+          "team": [
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Return",
+                "Wild Charge",
+                "Superpower",
+                "Ice Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Flare Blitz",
+                "Wild Charge",
+                "Close Combat",
+                "Extreme Speed"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Emboar",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Flare Blitz",
+                "Wild Charge",
+                "Sucker Punch",
+                "Superpower"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Heat Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Overheat",
+                "Foul Play",
+                "Volt Switch",
+                "Thunder Wave"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Camerupt",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Earth Power",
+                "Heat Wave",
+                "Hidden Power",
+                "Stealth Rock"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Simisear",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Low Kick",
+                "Grass Knot",
+                "Hidden Power"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Charti Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chili&oldid=65420",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Cress gym rotation team 1",
+          "team": [
+            {
+              "species": "Simipour",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Ice Beam",
+                "Superpower",
+                "Scald",
+                "Gunk Shot"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Return",
+                "Superpower",
+                "Crunch",
+                "Wild Charge"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Slowking",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Psychic",
+                "Scald",
+                "Flamethrower",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": null
+            },
+            {
+              "species": "Wash Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Thunderbolt",
+                "Hydro Pump",
+                "Will-O-Wisp",
+                "Light Screen"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Seismitoad",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Earth Power",
+                "Drain Punch",
+                "Muddy Water",
+                "Ice Punch"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Swampert",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Hammer Arm",
+                "Rock Slide",
+                "Aqua Tail",
+                "Counter"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Rindo Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cress&oldid=65422",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Cress gym rotation team 2",
+          "team": [
+            {
+              "species": "Azumarill",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Ice Punch",
+                "Superpower",
+                "Aqua Jet",
+                "Aqua Tail"
+              ],
+              "ability": "Huge Power",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Empoleon",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Icy Wind",
+                "Scald",
+                "Grass Knot",
+                "Stealth Rock"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Basculin",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Aqua Tail",
+                "Double-Edge",
+                "Head Smash",
+                "Aqua Jet"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Seismitoad",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Earth Power",
+                "Muddy Water",
+                "Rest",
+                "Sleep Talk"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Crabhammer",
+                "Aqua Jet",
+                "Dragon Dance",
+                "Crunch"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Simipour",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Ice Beam",
+                "Hydro Pump",
+                "Grass Knot",
+                "Low Kick"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Wacan Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cress&oldid=65422",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Cress gym rotation team 4",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Hydro Pump",
+                "Blizzard",
+                "Psychic",
+                "Helping Hand"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Floatzel",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Crunch",
+                "Hidden Power"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Golduck",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Focus Blast"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Samurott",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Aqua Tail",
+                "Megahorn",
+                "Aqua Jet",
+                "Sacred Sword"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Seismitoad",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Muddy Water",
+                "Earth Power",
+                "Hyper Voice",
+                "Sludge Bomb"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Simipour",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Aqua Tail",
+                "Ice Punch",
+                "Crunch",
+                "Low Kick"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Rindo Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cress&oldid=65422",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Cress gym rotation team 5",
+          "team": [
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Scald",
+                "Psychic",
+                "Ice Beam",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Slowking",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Scald",
+                "Psyshock",
+                "Flamethrower",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Blastoise",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Muddy Water",
+                "Aura Sphere",
+                "Fake Out",
+                "Follow Me"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Crabhammer",
+                "Crunch",
+                "Aqua Jet",
+                "Dragon Dance"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Azumarill",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Waterfall",
+                "Ice Punch",
+                "Aqua Jet",
+                "Belly Drum"
+              ],
+              "ability": "Huge Power",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Simipour",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Hidden Power",
+                "Mud Sport"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Rindo Berry"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cress&oldid=65422",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; select actual team, not a prediction.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "coverage": {

@@ -6,6 +6,10 @@ function key(r,k,x){return JSON.stringify([r.id,k,x.id])}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-library-rematch-timer]');if(!b)return;const a=activities().find(x=>x.id===b.dataset.libraryRematchTimer);if(!a)return;V().ui.rematchReadyV5={region:a.region,type:V5Rematch.kind(a.id),state:'all',query:a.name,page:0};save();go('Dashboard','Routes')});
 
 function rematchRegistration(r,t){
+ if(t.gymActivityId==='gym:Unova:0'){
+  const rows=activities().filter(x=>x.region==='Unova'&&/^gym:Unova:striaton-(cilan|chili|cress)$/.test(x.id));
+  return '<p>Three independent rematch timers; one storyline gym badge.</p>'+rows.map(a=>'<button type="button" data-library-rematch-timer="'+esc(a.id)+'">'+esc(a.name)+' timer</button>').join('');
+ }
  if(t.gymActivityId){const a=activities().find(x=>x.id===t.gymActivityId&&x.region===r.region&&V5Rematch.kind(x.id)==='gym');return a?'<p>Gym rematches use the existing regional gym timer.</p><button type="button" data-library-rematch-timer="'+esc(a.id)+'">Open gym rematch timer</button>':'<p>Gym rematch timer not available; review regional activities.</p>'}
  if(t.stageUnresolved)return '<p>Mixed source battle stages — verify rematch identity before registering.</p>';if(t.rematchListed!==true)return '';
  const q=V5Rematch.registration(r,t,activities()),ref=esc(key(r,'trainers',t));
@@ -721,11 +725,11 @@ window.v5OpenAreaReference=function(id){
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
  Object.assign(u,q.next,{areaHistory:q.history,focusMode:'full',focusItemKey:null});save();go('Adventure','Route library');return true;
 };
-window.v5OpenAreaCheckpoint=function(key){
+window.v5OpenAreaCheckpoint=function(key,preferredStage=null){
  const x=A.checkpoint(rs,key);if(!x)return false;
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,x.route.id);
  Object.assign(u,q.next,{areaHistory:q.history,focusMode:x.kind==='trainers'?'battle':'collect',focusItemKey:x.kind==='items'?x.key:null});
- if(x.kind==='trainers'){if(!A.areaTrainerFilter(x.route,checks(),trainerFilter(x.route)).rows.some(t=>t.id===x.entry.id))(u.trainerFilters??={})[x.route.id]={};Object.assign(u,{prepTrainer:x.entry.id,prepStage:'initial',prepStarter:''})}
+ if(x.kind==='trainers'){if(!A.areaTrainerFilter(x.route,checks(),trainerFilter(x.route)).rows.some(t=>t.id===x.entry.id))(u.trainerFilters??={})[x.route.id]={};Object.assign(u,{prepTrainer:x.entry.id,prepStage:A.battleStages(x.entry).some(s=>s.id===preferredStage)?preferredStage:'initial',prepStarter:''})}
  save();go('Adventure','Route library');return true;
 };
 
