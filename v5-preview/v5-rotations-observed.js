@@ -14,7 +14,19 @@ function observation(input,now=Date.now()){
 function add(rows,input,now=Date.now()){const r=observation(input,now),same=rows.find(x=>x.site===r.site&&x.area===r.area&&x.slot===r.slot&&x.at===r.at&&x.label===r.label);if(same){if(same.resetAt!==r.resetAt)throw Error('Conflicting reset for existing observation');return rows}if(rows.length>=2000)throw Error('Observation limit reached');return [...rows,r]}
 function status(r,now=Date.now()){return r.resetAt===null?'Reset unknown — may be stale':r.resetAt<=now?'Past entered reset — recheck':'Observed; entered reset pending'}
 function latest(rows){const result=new Map();for(const r of rows){const key=JSON.stringify([r.site,r.area,r.slot,r.slot==='unknown'?r.label:'']);const prior=result.get(key);if(!prior||r.at>prior.at)result.set(key,r);else if(r.at===prior.at&&r.label!==prior.label)result.set(JSON.stringify([key,r.label]),r)}return [...result.values()].sort((a,b)=>b.at-a.at)}
+// Exact exported area identity only; old shorthand labels need explicit review, not silent aliases.
+const normArea=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+function safariSite(area){
+ if(!area||area.gate||/\bsafari zone gate\b/i.test(area.area))return null;
+ if(area.region==='Johto'&&/\b(?:safari zone|johto safari)\b/i.test(area.area))return 'johto-safari';
+ if(area.region==='Sinnoh'&&/\bgreat marsh\b/i.test(area.area))return 'great-marsh';
+ return null;
+}
+function safariObservations(area,rows){
+ const site=safariSite(area);if(!site)return [];
+ return latest(rows.filter(r=>r.site===site&&normArea(r.area)===normArea(area.area)));
+}
 function reminders(rows,now=Date.now()){return latest(rows).filter(r=>r.resetAt!==null&&r.resetAt>=now).map(r=>({id:'rotation:'+JSON.stringify([r.site,r.area,r.slot,r.label,r.resetAt]),at:r.resetAt,name:'Recheck '+sites.find(x=>x.id===r.site).name+' · '+r.area+' · '+r.label,cat:'World reports'}))}
 function chance(input){if(input.base===''||input.base==null)return null;const base=Number(input.base),bonus=Number(input.bonus),n=Number(input.encounters);if(!Number.isFinite(base)||base<0||base>100||!Number.isFinite(bonus)||bonus<0||bonus>1000||!Number.isSafeInteger(n)||n<1||n>1000000)throw Error('Invalid probability inputs');const p=Math.min(1,base/100*(1+bonus/100));return {perEncounter:p,atLeastOne:p===1?1:-Math.expm1(n*Math.log1p(-p)),mean:p===0?null:1/p,encounters:n}}
-return {sites,observation,add,status,latest,reminders,chance};
+return {sites,observation,add,status,latest,safariSite,safariObservations,reminders,chance};
 });
