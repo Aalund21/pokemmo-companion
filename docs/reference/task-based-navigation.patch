@@ -1,0 +1,525 @@
+diff --git a/scripts/assert-v5-keyboard-navigation.cjs b/scripts/assert-v5-keyboard-navigation.cjs
+index 615e2ad..129f509 100644
+--- a/scripts/assert-v5-keyboard-navigation.cjs
++++ b/scripts/assert-v5-keyboard-navigation.cjs
+@@ -35,10 +35,4 @@ async function inspect(browser,origin,width,height){
+   const adventure=await activate('#nav button[data-value="Adventure"]','#nav button[data-value="Adventure"].active');
+-  // Secondary tools are deliberately collapsed; exercise the keyboard disclosure before activating one.
+-  const disclosure=page.locator('#vsub .vsub-more summary');
+-  await disclosure.focus();
+-  assert.equal(await disclosure.evaluate(el=>el===document.activeElement),true);
+-  await page.keyboard.press("Enter");
+-  assert.equal(await page.locator('#vsub .vsub-more').getAttribute('open'),'');
+-  await page.locator('#vsub [data-vsub-search]').focus();
+-  await page.keyboard.type('playthrough');
++  // The Guide keeps playthrough rules in its own context, not a global tool menu.
++  await page.locator('#vsub [data-value="Adventure|Guide"]').waitFor();
+   await page.locator('#vsub button[data-value="Adventure|Playthrough"]').waitFor({state:'visible'});
+@@ -47,3 +41,3 @@ async function inspect(browser,origin,width,height){
+   assert.equal(adventure.currentModule,"true");
+-  assert.equal(playthrough.activeSection,"Playthrough");
++  assert.equal(playthrough.activeSection,"Playthrough rules");
+   assert.equal(playthrough.focusValue,"Adventure|Playthrough");
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index be063a6..80a7c63 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -49,6 +49,6 @@ function guideTotal(){return regions.map(guideTally).reduce((a,b)=>[a[0]+b[0],a[
+ function guideHome(){let n=guideTotal();return `<div class="card"><div class="eyebrow">Full walkthrough · primary tracker</div><h2>${privateGuide?'Walkthrough completion':'Unlock the detailed walkthrough'}</h2>${privateGuide?`<div class="spread"><div class="stat">${pct(...n)}%</div><span>${n.join(' / ')}</span></div>${bar(...n)}${regions.map(r=>{let t=guideTally(r);return `<button class="region" data-guide-region="${r}"><div class="spread"><b>${r}</b><small>${t.join(' / ')} · ${pct(...t)}%</small></div>${bar(...t)}</button>`}).join('')}`:'<p>Import your private walkthrough JSON once to load the original tracker’s detailed instructions, including item pickups.</p>'}<button class="primary" data-tab="Guide">${privateGuide?'Open walkthrough':'Import walkthrough'}</button></div>`}
+-function renderGuide(){if(!privateGuide){content.innerHTML=`<div class="card"><h2>Full regional walkthrough</h2><p>Import the separate <b>PokeMMO-Private-Walkthrough.json</b> supplied with this release. Keep it in your Files app, not your public GitHub repository.</p><label>Choose private walkthrough file<input id="guideImport" type="file" accept=".json,application/json" style="width:100%;margin-top:10px"></label><p class="muted">The guide is saved on this device and remains available offline. Nothing is sent to a server.</p><p><a href="${guideUrl}" target="_blank" rel="noopener">Original community guide and screenshots</a></p></div>`;return}
++function renderGuide(){if(!privateGuide){content.innerHTML=`<div class="card"><h2>Full regional walkthrough</h2><p>Import the separate <b>PokeMMO-Private-Walkthrough.json</b> supplied with this release. Keep it in your Files app, not your public GitHub repository.</p>${btn('go','Set up the walkthrough','Settings|Profile setup','primary')}${btn('go','Browse built-in routes','Adventure|Route library')}<p class="muted">The guide is saved on this device and remains available offline. Nothing is sent to a server.</p><p><a href="${guideUrl}" target="_blank" rel="noopener">Original community guide and screenshots</a></p></div>`;return}
+ let groups=privateGuide.regions[guideRegion], all=guideAll(guideRegion), n=guideTally(guideRegion), g=groups[Math.max(0,Math.min(guideSection,groups.length-1))];guideSection=groups.indexOf(g);let next=all.find(t=>!p().checks[guideId(guideRegion,t)]),q=guideQuery.trim().toLowerCase();let filter=t=>(guideMode!=='unchecked'||!p().checks[guideId(guideRegion,t)])&&(guideMode!=='hidden'||/\bhidden\b|item\s?finder|dowsing/i.test(t.text))&&(!q||(`${t.text} ${t.title||g.title}`).toLowerCase().includes(q));let searching=q.length>0||guideMode==='hidden';let list=(searching?all:g.steps).filter(filter);let items=list.map(t=>`${searching?`<small class="muted">${esc(t.title)} · Step ${t.id}</small>`:''}${check(guideId(guideRegion,t),t.text.replace(/\.\s*(?=[A-Z])/g,'. '))}`).join('');let gn=g.steps.filter(t=>p().checks[guideId(guideRegion,t)]).length;
+ content.innerHTML=`<div class="sticky"><div class="flex">${regions.map(r=>`<button data-guide-region="${r}" class="${r===guideRegion?'active':''}">${r}</button>`).join('')}</div></div><div class="card"><div class="spread"><h2>${guideRegion} walkthrough</h2><b>${n.join(' / ')}</b></div>${bar(...n)}<p><b>Next unchecked:</b> ${next?esc(next.title+' · Step '+next.id):'All walkthrough steps checked!'}</p>${next?'<button class="primary" id="resumeGuide">Resume next objective</button>':''}<p><small>Original database order • manual progress • <a href="${guideUrl}" target="_blank" rel="noopener">Open guide / screenshots</a></small></p></div><div class="card"><label>Walkthrough section<select id="guideSection" style="display:block;width:100%;margin:8px 0">${groups.map((a,i)=>`<option value="${i}" ${i===guideSection?'selected':''}>${i+1}. ${esc(a.title)} (${a.steps.filter(t=>p().checks[guideId(guideRegion,t)]).length}/${a.steps.length})</option>`).join('')}</select></label><div class="flex"><button data-guide-page="-1" ${guideSection===0?'disabled':''}>Previous</button><small>${guideSection+1} / ${groups.length}</small><button data-guide-page="1" ${guideSection===groups.length-1?'disabled':''}>Next</button></div><p><input id="guideSearch" type="search" placeholder="Search this region’s entire guide" value="${esc(guideQuery)}"></p><div class="flex">${[['all','All steps'],['unchecked','Unchecked'],['hidden','Hidden item hints']].map(([v,l])=>`<button data-guide-mode="${v}" class="${guideMode===v?'active':''}">${l}</button>`).join('')}</div></div><div class="card"><h2>${searching?'Matching steps':esc(g.title)}</h2><small>${searching?list.length+' results':gn+' / '+g.steps.length+' completed'}${guideMode==='hidden'?' · matches wording, not a complete item taxonomy':''}</small>${items||'<p>No matching steps.</p>'}</div>${!searching?`<div class="spread"><button data-guide-page="-1" ${guideSection===0?'disabled':''}>Previous section</button><button data-guide-page="1" ${guideSection===groups.length-1?'disabled':''}>Next section</button></div>`:''}<p class="muted">Text supplied by the original tracker database; one checkbox per original step, which may include several actions. Guide accuracy may vary with game updates.</p>`}
+-function render(){profile.innerHTML=Object.keys(state.profiles).map(x=>`<option ${state.current===x?'selected':''}>${esc(x)}</option>`).join('');$('nav').innerHTML=['Home','Guide','Regions','Pokédex','Goals','Backup'].map(x=>`<button data-tab="${x}" class="${tab===x?'active':''}">${x}</button>`).join('');let c=counts(),tot=regions.map(tally).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);if(tab==='Guide'){renderGuide()}else if(tab==='Home'){content.innerHTML=guideHome()+`<div class="card"><div class="eyebrow">Supplementary milestones (separate from full guide)</div><div class="spread"><div class="stat">${pct(...tot)}%</div><span class="muted">${tot.join(' / ')}</span></div>${bar(...tot)}<small>Includes ordered story steps, badges and location milestones; not an exhaustive game completion percentage.</small></div><div class="card"><h2>Regions</h2>${regions.map(r=>{let n=tally(r);return `<button class="region" data-region="${r}"><div class="spread"><b>${r}</b><small>${n.join(' / ')} · ${pct(...n)}%</small></div>${bar(...n)}</button>`}).join('')}</div><div class="card"><h2>National Pokédex reference</h2>${['Seen','Own Trainer caught','Shiny collection','Alpha collection'].map((x,i)=>`<div class="spread"><span>${x}</span><b>${c[i]} / 649</b></div>${bar(c[i],649)}`).join('')}<small>649 Gen I–V reference species; not all are obtainable or have Alpha forms in PokeMMO.</small></div>`}else if(tab==='Regions'){let d=regionData[region],t=tally(region);content.innerHTML=`<div class="sticky"><div class="flex">${regions.map(r=>`<button data-region="${r}" class="${r===region?'active':''}">${r}</button>`).join('')}</div></div><div class="card"><div class="spread"><h2>${region}</h2><b>${t.join(' / ')}</b></div>${bar(...t)}${check(region+':start','Begin regional adventure / choose starter')}</div><div class="card"><h2>Gym badges</h2>${d.gyms.map((g,i)=>check(region+':gym'+i,g)).join('')}</div><div class="card"><h2>Story milestones</h2>${d.story.map((s,i)=>check(region+':story'+i,s)).join('')}</div><div class="card"><h2>Key locations visited</h2>${d.places.map((s,i)=>check(region+':place'+i,s)).join('')}</div><div class="card"><h2>Ordered story walkthrough</h2><p class="muted">Follow these steps from the beginning of the region. Main-story outline; verify optional items and PokeMMO-specific differences with the community guide.</p>${(()=>{let all=walkthrough[region].flatMap((g,j)=>g.steps.map((s,i)=>({s,id:region+':walk'+j+'-'+i})));let next=all.find(x=>!p().checks[x.id]);let n=all.filter(x=>p().checks[x.id]).length;return `<div class="spread"><b>${n} / ${all.length} steps</b><small>${pct(n,all.length)}%</small></div>${bar(n,all.length)}<p><b>Next unchecked:</b> ${next?esc(next.s):'All listed steps checked!'}</p>`})()}<p><a href="${guideUrl}" target="_blank" rel="noopener">Open full community walkthrough (all regions and hidden items)</a></p></div>${walkthrough[region].map((g,j)=>`<div class="card"><h3>${j+1}. ${esc(g.title)}</h3>${g.steps.map((s,i)=>check(region+':walk'+j+'-'+i,s)).join('')}</div>`).join('')}<p class="muted">Independent story outline, not the original tracker database. Some original cartridge events may differ in PokeMMO; optional items and side quests are not fully enumerated.</p>`}else if(tab==='Pokédex'){const u=V().ui,rows=names.map((n,i)=>({n,id:i+1})),T=V5DexTypeFilter,loaded=T.legacyIndex(v5Data('species')),tierLookup=x=>V5ShinyTiers.lookup(x.n)?.tier??null;
++function render(){profile.innerHTML=Object.keys(state.profiles).map(x=>`<option ${state.current===x?'selected':''}>${esc(x)}</option>`).join('');$('nav').innerHTML=['Home','Guide','Regions','Pokédex','Goals','Backup'].map(x=>`<button data-tab="${x}" class="${tab===x?'active':''}">${x}</button>`).join('');let c=counts(),tot=regions.map(tally).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);if(tab==='Guide'){renderGuide()}else if(tab==='Home'){content.innerHTML=guideHome()+`<div class="card"><div class="eyebrow">Supplementary milestones (separate from full guide)</div><div class="spread"><div class="stat">${pct(...tot)}%</div><span class="muted">${tot.join(' / ')}</span></div>${bar(...tot)}<small>Includes ordered story steps, badges and location milestones; not an exhaustive game completion percentage.</small></div><div class="card"><h2>Regions</h2>${regions.map(r=>{let n=tally(r);return `<button class="region" data-region="${r}"><div class="spread"><b>${r}</b><small>${n.join(' / ')} · ${pct(...n)}%</small></div>${bar(...n)}</button>`}).join('')}</div><div class="card"><h2>National Pokédex reference</h2>${['Seen','Own Trainer caught','Shiny collection','Alpha collection'].map((x,i)=>`<div class="spread"><span>${x}</span><b>${c[i]} / 649</b></div>${bar(c[i],649)}`).join('')}<small>649 Gen I–V reference species; not all are obtainable or have Alpha forms in PokeMMO.</small></div>`}else if(tab==='Regions'){let d=regionData[region],t=tally(region);content.innerHTML=`<div class="sticky"><div class="flex">${regions.map(r=>`<button data-region="${r}" class="${r===region?'active':''}">${r}</button>`).join('')}</div></div><div class="card"><div class="spread"><h2>${region}</h2><b>${t.join(' / ')}</b></div>${bar(...t)}${check(region+':start','Begin regional adventure / choose starter')}</div><div class="card"><h2>Gym badges</h2>${d.gyms.map((g,i)=>check(region+':gym'+i,g)).join('')}</div><div class="card"><h2>Story milestones</h2>${d.story.map((s,i)=>check(region+':story'+i,s)).join('')}</div><div class="card"><h2>Key locations visited</h2>${d.places.map((s,i)=>check(region+':place'+i,s)).join('')}</div><div class="card"><h2>Ordered story walkthrough</h2><p class="muted">Follow these steps from the beginning of the region. Main-story outline; verify optional items and PokeMMO-specific differences with the community guide.</p>${(()=>{let all=walkthrough[region].flatMap((g,j)=>g.steps.map((s,i)=>({s,id:region+':walk'+j+'-'+i})));let next=all.find(x=>!p().checks[x.id]);let n=all.filter(x=>p().checks[x.id]).length;return `<div class="spread"><b>${n} / ${all.length} steps</b><small>${pct(n,all.length)}%</small></div>${bar(n,all.length)}<p><b>Next unchecked:</b> ${next?esc(next.s):'All listed steps checked!'}</p>`})()}<p><a href="${guideUrl}" target="_blank" rel="noopener">Open full community walkthrough (all regions and hidden items)</a></p></div>${walkthrough[region].map((g,j)=>`<div class="card"><h3>${j+1}. ${esc(g.title)}</h3>${g.steps.map((s,i)=>check(region+':walk'+j+'-'+i,s)).join('')}</div>`).join('')}<p class="muted">Independent story outline, not the original tracker database. Some original cartridge events may differ in PokeMMO; optional items and side quests are not fully enumerated.</p>`}else if(tab==='Pokédex'){const u=V().ui,rows=names.map((n,i)=>({n,id:i+1})),T=V5DexTypeFilter,loaded=T.legacyIndex(v5Data('species')),tierLookup=x=>typeof V5ShinyTiers==='undefined'?null:V5ShinyTiers.lookup(x.n)?.tier??null;
+ const wanted=[...new Set([u.trackerTypeFirst,u.trackerTypeSecond].filter(t=>T.types.includes(t)||(!loaded.size&&t==='Fairy')))];
+@@ -57,3 +57,3 @@ const tierMatch=x=>!u.trackerTier||(u.trackerTier==='unlisted'?tierLookup(x)===n
+ const options=[['','Any type'],...T.types,...(!loaded.size?['Fairy']:[])];
+-let list=rows.filter(x=>{let g=x.id<=151?1:x.id<=251?2:x.id<=386?3:x.id<=493?4:5;return (generation==='all'||g===+generation)&&(!query||x.n.toLowerCase().includes(query.toLowerCase())||String(x.id).includes(query))&&(dexFilter==='all'||!p().dex[x.id]?.[dexFilter])&&typeMatch(x)&&tierMatch(x)});let pages=Math.max(1,Math.ceil(list.length/50));page=Math.min(page,pages-1);content.innerHTML=`<div class="card"><h2>Pokédex</h2><small>Seen ${c[0]} • OT caught ${c[1]} • Shiny ${c[2]} • Alpha ${c[3]}</small><p class="muted">Tap a Pokémon name for its reference and acquisition information. Seen, OT, Shiny and Alpha remain separate personal flags. OT means caught or bred under your own trainer; some species/forms are not available.</p></div><div class="sticky"><input id="search" type="search" placeholder="Search Pokémon or number" value="${esc(query)}"><div class="flex" style="margin-top:7px"><select id="gen" aria-label="Generation">${['all',1,2,3,4,5].map(g=>`<option value="${g}" ${String(g)===generation?'selected':''}>${g==='all'?'All generations':'Gen '+g}</option>`).join('')}</select><select id="filter" aria-label="Filter">${[['all','All'],['seen','Unseen'],['ot','Missing OT'],['shiny','Missing shiny'],['alpha','Missing Alpha']].map(([k,n])=>`<option value="${k}" ${k===dexFilter?'selected':''}>${n}</option>`).join('')}</select></div><div class="tracker-dex-filters">${select('trackerTypeFirst','Type 1',options,wanted.includes(u.trackerTypeFirst)?u.trackerTypeFirst:'')}${select('trackerTypeSecond','Type 2',options,wanted.includes(u.trackerTypeSecond)?u.trackerTypeSecond:'')}${select('trackerTier','Shiny tier (2026)',[['','Any tier'],...Array.from({length:8},(_,i)=>[String(i),'Tier '+i]),['unlisted','Not listed']],u.trackerTier||'')}</div><small>${loaded.size?'Imported PokeMMO types (known entries only).':'National reference types; PokeMMO types can differ.'} Type order doesn’t matter.</small></div><div class="card"><div class="dexrow"><small>${list.length} species</small><small>Seen</small><small>OT</small><small>Shiny</small><small>Alpha</small></div>${!list.length?`<p role="status">${wanted.length&&!rows.some(typeMatch)?esc(wanted.join(' / ')+' is not listed in this '+(loaded.size?'import':'national reference')+'.'):'No Pokémon match these filters.'}</p>`:''}${list.slice(page*50,page*50+50).map(x=>`<div class="dexrow"><button type="button" class="dex-name-link" data-dex-reference="${x.id}" aria-label="View ${esc(x.n)} details">${V5ArtUI.trackerIcon(x.id,x.n)}<span><small>#${String(x.id).padStart(3,'0')}${tierLookup(x)===null?'':' · Tier '+tierLookup(x)}</small><br>${esc(x.n)} <span aria-hidden="true">›</span></span></button>${['seen','ot','shiny','alpha'].map(k=>`<button aria-label="${esc(x.n)} ${k}" aria-pressed="${!!p().dex[x.id]?.[k]}" data-dex="${x.id}:${k}" class="${p().dex[x.id]?.[k]?'active':''}">${p().dex[x.id]?.[k]?'✓':'–'}</button>`).join('')}</div>`).join('')}<div class="spread" style="margin-top:12px"><button data-page="-1" ${page===0?'disabled':''}>Previous</button><small>${page+1} / ${pages}</small><button data-page="1" ${page>=pages-1?'disabled':''}>Next</button></div></div>`}else if(tab==='Goals'){content.innerHTML=`<div class="card"><h2>Personal completion goals</h2><p class="muted">Add individual items, ribbons, cosmetics, breeding goals, side quests or achievements.</p><form id="goalForm"><input required maxlength="160" name="goal" type="text" placeholder="e.g. Obtain all starter Pokémon"><div class="flex" style="margin-top:8px"><select name="category">${['Items','Side quests','Breeding','Ribbons','Cosmetics','Achievements','Other'].map(x=>`<option>${x}</option>`).join('')}</select><button class="primary">Add goal</button></div></form></div>${['Items','Side quests','Breeding','Ribbons','Cosmetics','Achievements','Other'].map(cat=>{let a=p().custom.filter(x=>x.cat===cat);return `<div class="card"><div class="spread"><h3>${cat}</h3><small>${a.filter(x=>p().checks[x.id]).length}/${a.length}</small></div>${a.length?a.map(x=>`<div class="spread">${check(x.id,x.name)}<button aria-label="Delete goal" data-delete="${x.id}">×</button></div>`).join(''):'<small>No goals added yet.</small>'}</div>`}).join('')}`}else{content.innerHTML=`<div class="card"><h2>Save and transfer</h2><p>Your profiles are saved in this browser. Export a backup regularly; clearing browser data or changing devices can remove local saves.</p><button id="export" class="primary">Export all profiles (.json)</button><p><label>Restore from companion backup<input id="import" type="file" accept=".json,application/json" style="width:100%;margin-top:8px"></label></p><p class="muted">Import replaces all current profiles after confirmation. This does not accept game logs or read game data.</p></div><div class="card"><h2>About this version</h2><p>Independent manual tracker. No game login, client access, telemetry, screenshot recognition or live synchronization. V4 records and preferences are included in exported profile backups. National species list is a Gen I–V reference, not a verified PokeMMO availability list.</p><p>Regional story outlines are independently authored, not copied from the desktop tracker. The full guide can be imported privately in the Guide tab. Exported profile backups include progress flags, not guide text; retain your private guide file separately.</p><p>Version 4.1 • <a href="https://pokemmo.com/" target="_blank" rel="noopener">PokeMMO official site</a></p></div>`}save()}
++let list=rows.filter(x=>{let g=x.id<=151?1:x.id<=251?2:x.id<=386?3:x.id<=493?4:5;return (generation==='all'||g===+generation)&&(!query||x.n.toLowerCase().includes(query.toLowerCase())||String(x.id).includes(query))&&(dexFilter==='all'||!p().dex[x.id]?.[dexFilter])&&typeMatch(x)&&tierMatch(x)});let pages=Math.max(1,Math.ceil(list.length/50));page=Math.min(page,pages-1);content.innerHTML=`<div class="card"><h2>Pokédex</h2><small>Seen ${c[0]} • OT caught ${c[1]} • Shiny ${c[2]} • Alpha ${c[3]}</small><p class="muted">Tap a Pokémon name for its reference and acquisition information. Seen, OT, Shiny and Alpha remain separate personal flags. OT means caught or bred under your own trainer; some species/forms are not available.</p></div><div class="sticky"><input id="search" type="search" placeholder="Search Pokémon or number" value="${esc(query)}"><div class="flex" style="margin-top:7px"><select id="gen" aria-label="Generation">${['all',1,2,3,4,5].map(g=>`<option value="${g}" ${String(g)===generation?'selected':''}>${g==='all'?'All generations':'Gen '+g}</option>`).join('')}</select><select id="filter" aria-label="Filter">${[['all','All'],['seen','Unseen'],['ot','Missing OT'],['shiny','Missing shiny'],['alpha','Missing Alpha']].map(([k,n])=>`<option value="${k}" ${k===dexFilter?'selected':''}>${n}</option>`).join('')}</select></div><div class="tracker-dex-filters">${select('trackerTypeFirst','Type 1',options,wanted.includes(u.trackerTypeFirst)?u.trackerTypeFirst:'')}${select('trackerTypeSecond','Type 2',options,wanted.includes(u.trackerTypeSecond)?u.trackerTypeSecond:'')}${select('trackerTier','Shiny tier (2026)',[['','Any tier'],...Array.from({length:8},(_,i)=>[String(i),'Tier '+i]),['unlisted','Not listed']],u.trackerTier||'')}</div><small>${loaded.size?'Imported PokeMMO types (known entries only).':'National reference types; PokeMMO types can differ.'} Type order doesn’t matter.</small></div><div class="card"><div class="dexrow"><small>${list.length} species</small><small>Seen</small><small>OT</small><small>Shiny</small><small>Alpha</small></div>${!list.length?`<p role="status">${wanted.length&&!rows.some(typeMatch)?esc(wanted.join(' / ')+' is not listed in this '+(loaded.size?'import':'national reference')+'.'):'No Pokémon match these filters.'}</p>`:''}${list.slice(page*50,page*50+50).map(x=>`<div class="dexrow"><button type="button" class="dex-name-link" data-dex-reference="${x.id}" aria-label="View ${esc(x.n)} details">${typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.n)}<span><small>#${String(x.id).padStart(3,'0')}${tierLookup(x)===null?'':' · Tier '+tierLookup(x)}</small><br>${esc(x.n)} <span aria-hidden="true">›</span></span></button>${['seen','ot','shiny','alpha'].map(k=>`<button aria-label="${esc(x.n)} ${k}" aria-pressed="${!!p().dex[x.id]?.[k]}" data-dex="${x.id}:${k}" class="${p().dex[x.id]?.[k]?'active':''}">${p().dex[x.id]?.[k]?'✓':'–'}</button>`).join('')}</div>`).join('')}<div class="spread" style="margin-top:12px"><button data-page="-1" ${page===0?'disabled':''}>Previous</button><small>${page+1} / ${pages}</small><button data-page="1" ${page>=pages-1?'disabled':''}>Next</button></div></div>`}else if(tab==='Goals'){content.innerHTML=`<div class="card"><h2>Personal completion goals</h2><p class="muted">Add individual items, ribbons, cosmetics, breeding goals, side quests or achievements.</p><form id="goalForm"><input required maxlength="160" name="goal" type="text" placeholder="e.g. Obtain all starter Pokémon"><div class="flex" style="margin-top:8px"><select name="category">${['Items','Side quests','Breeding','Ribbons','Cosmetics','Achievements','Other'].map(x=>`<option>${x}</option>`).join('')}</select><button class="primary">Add goal</button></div></form></div>${['Items','Side quests','Breeding','Ribbons','Cosmetics','Achievements','Other'].map(cat=>{let a=p().custom.filter(x=>x.cat===cat);return `<div class="card"><div class="spread"><h3>${cat}</h3><small>${a.filter(x=>p().checks[x.id]).length}/${a.length}</small></div>${a.length?a.map(x=>`<div class="spread">${check(x.id,x.name)}<button aria-label="Delete goal" data-delete="${x.id}">×</button></div>`).join(''):'<small>No goals added yet.</small>'}</div>`}).join('')}`}else{content.innerHTML=`<div class="card"><h2>Save and transfer</h2><p>Your profiles are saved in this browser. Export a backup regularly; clearing browser data or changing devices can remove local saves.</p><button id="export" class="primary">Export all profiles (.json)</button><p><label>Restore from companion backup<input id="import" type="file" accept=".json,application/json" style="width:100%;margin-top:8px"></label></p><p class="muted">Import replaces all current profiles after confirmation. This does not accept game logs or read game data.</p></div><div class="card"><h2>About this version</h2><p>Independent manual tracker. No game login, client access, telemetry, screenshot recognition or live synchronization. V4 records and preferences are included in exported profile backups. National species list is a Gen I–V reference, not a verified PokeMMO availability list.</p><p>Regional story outlines are independently authored, not copied from the desktop tracker. The full guide can be imported privately in the Guide tab. Exported profile backups include progress flags, not guide text; retain your private guide file separately.</p><p>Version 4.1 • <a href="https://pokemmo.com/" target="_blank" rel="noopener">PokeMMO official site</a></p></div>`}save()}
+ profile.onchange=()=>{state.current=profile.value;render()};$('newProfile').onclick=()=>{let n=prompt('Trainer name')?.trim();if(!n)return;if(Object.hasOwn(state.profiles,n))return alert('A profile with that name already exists.');if(['__proto__','constructor','prototype'].includes(n))return alert('Choose a different name.');state.profiles[n]=blank();state.current=n;render()};document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.guideRegion){guideRegion=d.guideRegion;guideSection=0;guideQuery='';guideMode='all';tab='Guide';render();window.scrollTo(0,0)}if(d.guidePage){guideSection=Math.max(0,Math.min(privateGuide.regions[guideRegion].length-1,guideSection+Number(d.guidePage)));guideQuery='';guideMode='all';render();window.scrollTo(0,0)}if(d.guideMode){guideMode=d.guideMode;render()}if(b.id==='resumeGuide'){let next=guideAll(guideRegion).find(t=>!p().checks[guideId(guideRegion,t)]);if(next){guideSection=next.section;guideMode='unchecked';guideQuery='';render();document.querySelector('#guideSection')?.scrollIntoView({block:'start'})}}if(d.tab){tab=d.tab;render();window.scrollTo(0,0)}if(d.region){tab='Regions';region=d.region;render();window.scrollTo(0,0)}if(d.dex){let [id,k]=d.dex.split(':');let x=p().dex[id]??={};x[k]=!x[k];if(k==='ot'&&x[k])x.seen=true;if(k==='seen'&&!x.seen)x.ot=false;render()}if(d.page){page+=+d.page;render();window.scrollTo(0,0)}if(d.delete&&confirm('Remove this goal?')){p().custom=p().custom.filter(x=>x.id!==d.delete);delete p().checks[d.delete];render()}if(b.id==='export'){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'}));a.href=u;a.download='mmo-companion-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}});document.addEventListener('change',async e=>{let t=e.target;if(t.dataset.check){let y=window.scrollY;p().checks[t.dataset.check]=t.checked;render();window.scrollTo(0,y)}if(t.id==='guideSection'){guideSection=Number(t.value);guideQuery='';guideMode='all';render()}if(t.id==='guideImport'&&t.files[0]){try{let v=JSON.parse(await t.files[0].text());if(!validGuide(v))throw Error('Invalid guide');localStorage.setItem('mmo-private-guide-v5-preview',JSON.stringify(v));privateGuide=v;guideSection=0;render()}catch(e){alert('Could not import guide. Select the private walkthrough JSON file and check available browser storage.')}}if(t.closest('.tracker-dex-filters')&&['trackerTypeFirst','trackerTypeSecond','trackerTier'].includes(t.name)){const k=t.name;V().ui[k]=t.value;page=0;render();document.querySelector('.tracker-dex-filters select[name="'+k+'"]')?.focus({preventScroll:true});return}if(t.id==='gen'){generation=t.value;page=0;render()}if(t.id==='filter'){dexFilter=t.value;page=0;render()}if(t.id==='import'&&t.files[0]){try{let v=JSON.parse(await t.files[0].text());if(v.version!==1||!v.profiles||!Object.hasOwn(v.profiles,v.current)||!Object.values(v.profiles).every(x=>x&&x.checks&&x.dex&&Array.isArray(x.custom)))throw Error('Invalid backup');if(confirm('Replace all current profiles with this backup?')){state={current:v.current,profiles:v.profiles};lastContext=null;render();restoreScroll()}}catch{alert('This is not a valid companion backup.')}}});document.addEventListener('input',e=>{if(e.target.id==='guideSearch'){guideQuery=e.target.value;let pos=e.target.selectionStart;render();let el=$('guideSearch');el.focus();try{el.setSelectionRange(pos,pos)}catch{}}if(e.target.id==='search'){query=e.target.value;page=0;let pos=e.target.selectionStart;render();let el=$('search');el.focus();try{el.setSelectionRange(pos,pos)}catch{}}});document.addEventListener('submit',e=>{if(e.target.id==='goalForm'){e.preventDefault();let f=new FormData(e.target),name=f.get('goal').trim();if(name){p().custom.push({id:'custom:'+Date.now()+Math.random().toString(36).slice(2),name,cat:f.get('category')});render()}}});/* V4 local companion modules. No game credentials, automation or telemetry. */
+@@ -86,3 +86,3 @@ function gameClock(){let min=Math.floor((Date.now()%(6*H))/15000),hh=Math.floor(
+ function upcoming(){let out=[];for(let a of activities()){let s=V().activity[a.id]||{},z=status(a,s);if(z.next>Date.now())out.push({name:a.name,at:z.next,kind:'Reset'})}for(let c of V().crops){for(let [i,h] of c.water.entries())if(!c.watered?.includes(i)&&!c.done)out.push({name:'Water '+c.name,at:c.start+h*H,kind:'Farm'});if(!c.done)out.push({name:'Harvest '+c.name,at:c.start+c.hours*H,kind:'Farm'})}for(let t of V().tasks)if(t.at&&!t.done)out.push({name:t.name,at:t.at,kind:t.cat,minutes:t.minutes});return out.sort((a,b)=>a.at-b.at)}
+-function dashboard(){let n=guideTotal(),a=activities().filter(x=>!x.region), timers=a.filter(x=>status(x,V().activity[x.id]||{}).next>Date.now()).length;return section('Command center','Your character, your goals, your next reset.')+grid([['Timers',timers+' running','Dashboard','Timers'],['Routes','Gym & trainer runs','Dashboard','Routes'],['To-do',V().tasks.filter(t=>!t.done).length+' open','Dashboard','To-do'],['Walkthrough',pct(...n)+'% complete','Adventure','Guide'],['Farming',V().crops.filter(c=>!c.done).length+' active crops','Workshop','Farming'],['Breeding',V().breeds.length+' projects','Workshop','Breeding'],['Sightings','Community sources','World','Sightings']].map(([n,t,m,s])=>`<button class="tile" data-vact="go" data-value="${m}|${s}"><strong>${n}</strong><small>${t}</small><span>→</span></button>`).join(''))+card('Coming up',upcoming().slice(0,6).map(eventRow).join('')||empty('Log a battle, crop or scheduled task to start.'))+card('Continue adventure',privateGuide?regions.map(r=>{let a=guideTally(r);return `<button class="region" data-vact="guide" data-value="${r}"><div class="spread"><b>${r}</b><small>${a.join(' / ')}</small></div>${bar(...a)}</button>`}).join(''):btn('go','Import private walkthrough','Adventure|Guide','primary'))}
++function dashboard(){let n=guideTotal(),a=activities().filter(x=>!x.region), timers=a.filter(x=>status(x,V().activity[x.id]||{}).next>Date.now()).length;return section('Command center','Your character, your goals, your next reset.')+grid([['Timers',timers+' running','Dashboard','Timers'],['Routes','Gym & trainer runs','Dashboard','Routes'],['To-do',V().tasks.filter(t=>!t.done).length+' open','Dashboard','To-do'],['Walkthrough',pct(...n)+'% complete','Adventure','Guide'],['Farming',V().crops.filter(c=>!c.done).length+' active crops','Workshop','Farming'],['Breeding',V().breeds.length+' projects','Workshop','Breeding'],['Sightings','Community sources','World','Sightings']].map(([n,t,m,s])=>`<button class="tile" data-vact="go" data-value="${m}|${s}"><strong>${n}</strong><small>${t}</small><span>→</span></button>`).join(''))+card('Coming up',upcoming().slice(0,6).map(eventRow).join('')||empty('Log a battle, crop or scheduled task to start.'))+card('Continue adventure',privateGuide?regions.map(r=>{let a=guideTally(r);return `<button class="region" data-vact="guide" data-value="${r}"><div class="spread"><b>${r}</b><small>${a.join(' / ')}</small></div>${bar(...a)}</button>`}).join(''):btn('go','Import private walkthrough','Settings|Profile setup','primary'))}
+ // Temporary event windows must not be confused with personal completion clocks.
+@@ -313,2 +313,2 @@ let startupPending=true;const startupRender=render;render=function(){if(!startup
+ </script><script src="v5-rematch.js"></script><script src="v5-rematch-ui.js"></script><script src="v5-planner.js"></script><script src="v5-planner-ui.js"></script><script src="v5-hunt-resources.js"></script><script src="v5-hunt-resources-ui.js"></script><script src="v5-atlas.js"></script><script src="v5-tile-path.js"></script><script src="v5-hm-reference.js"></script><script src="v5-plot-review.js"></script><script src="v5-atlas-backup.js"></script><script src="v5-private-review.js"></script><script src="v5-private-review-storage.js"></script><script src="v5-private-atlas-link.js"></script><script src="v5-route-alternatives.js"></script><script src="v5-atlas-ui.js"></script><script src="v5-optimizer.js"></script><script src="v5-optimizer-ui.js"></script><script src="v5-portable.js"></script><script src="v5-sync-review.js"></script><script src="v5-portable-ui.js"></script><script src="v5-rotation.js"></script><script src="v5-rotation-ui.js"></script><script src="v5-berry-schedule.js"></script><script src="v5-berry-schedule-ui.js"></script><script src="v5-farm-care.js"></script><script src="v5-farm-care-ui.js"></script><script src="v5-catalog.js"></script><script src="v5-catalog-ui.js"></script><script src="v5-reference.js"></script><script src="v5-dex-detail.js"></script><script src="v5-reference-ui.js"></script><script src="v5-locations.js"></script><script src="v5-locations-ui.js"></script><script src="v5-route-tools.js"></script><script src="v5-route-data.js"></script><script src="v5-reviewed-route-evidence.js"></script><script>V5ReviewedRouteEvidence.apply(V5Routes);</script><script src="v5-starter-dex.js"></script><script src="v5-breeding-ability-reference.js"></script><script src="v5-ability-items.js"></script><script src="v5-fossils.js"></script><script src="v5-fossil-revival-evidence.js"></script><script src="v5-evolution-guard.js"></script><script src="v5-dex-national-summary.js"></script><script src="v5-dex-type-filter.js"></script><script src="v5-starter-dex-ui.js"></script><script src="v5-story-opponents.js"></script><script src="v5-historical-roster.js"></script><script src="v5-built-in-area-maps.js"></script><script src="v5-route-library-ui.js"></script><script src="v5-unova-story-gates.js"></script><script src="v5-sinnoh-story-gates.js"></script><script src="v5-western-story-gates.js"></script><script src="v5-progression-gates.js"></script><script src="v5-path-graph.js"></script><script src="v5-path-graph-ui.js"></script><script src="v5-fly-approach.js"></script><script src="v5-fly-area-adapter.js"></script><script src="v5-fly-approach-ui.js"></script><script src="v5-craft.js"></script><script src="v5-craft-ui.js"></script><script src="v5-team-tools.js"></script><script src="v5-team-tools-ui.js"></script><script src="v5-assets.js"></script><script src="v5-assets-ui.js"></script><script src="v5-art.js"></script><script src="v5-reference-icons.js"></script><script src="v5-item-art-names.js"></script><script src="v5-artwork-sources.js"></script><script src="v5-art-ui.js"></script><script>rerender();</script><script src="v5-recognition.js"></script><script src="v5-recording-context.js"></script><script src="v5-recognition-ui.js"></script><script src="v5-harvest-review.js"></script><script src="v5-harvest-review-ui.js"></script><script src="v5-plot-review-ui.js"></script><script src="v5-activity-plan.js"></script><script src="v5-activity-plan-ui.js"></script><script src="v5-supply.js"></script><script src="v5-supply-ui.js"></script><script src="v5-beta.js"></script><script src="v5-beta-ui.js"></script><script>startupPending=false;render=startupRender;</script><script src="v5-evidence.js"></script><script src="v5-evidence-ui.js"></script><script src="v5-challenge-reference.js"></script><script src="v5-challenge.js"></script><script src="v5-challenge-ui.js"></script><script src="v5-community.js"></script><script src="v5-community-ui.js"></script><script src="v5-events.js"></script><script src="v5-events-ui.js"></script><script src="v5-personal-events.js"></script><script src="v5-personal-events-ui.js"></script><script src="v5-rotations-observed.js"></script><script src="v5-rotations-observed-ui.js"></script><script src="v5-import-center.js"></script><script src="v5-import-center-ui.js"></script><script src="v5-callouts.js"></script><script src="v5-callouts-ui.js"></script><script src="v5-raid-reference.js"></script><script src="v5-raid-reference-ui.js"></script><script src="v5-travel.js"></script><script src="v5-travel-ui.js"></script><script src="v5-reminder-plan.js"></script><script src="v5-reminder-preview-ui.js"></script><script src="v5-account-practice.js"></script><script src="v5-account-practice-ui.js"></script><script src="v5-merge-ui.js"></script><script src="v5-layout-review.js"></script><script src="v5-layout-review-ui.js"></script><script src="v5-town-mapping.js"></script><script src="v5-town-mapping-ui.js"></script><script src="v5-patch-review.js"></script><script src="v5-patch-review-ui.js"></script><script src="v5-reference-history.js"></script><script src="v5-reference-history-ui.js"></script><script src="v5-reference-recovery.js"></script><script src="v5-reference-recovery-ui.js"></script><script src="v5-battle-replay-ui.js"></script><script src="v5-battle-reference.js"></script><script src="v5-battle-reference-ui.js"></script><script src="v5-battle-bar.js"></script><script src="v5-battle-bar-ui.js"></script><script src="v5-battle-text.js"></script><script src="v5-battle-text-ui.js"></script><script src="v5-battle-timeline.js"></script><script src="v5-battle-timeline-ui.js"></script><script src="v5-battle-stages.js"></script><script src="v5-battle-stages-ui.js"></script><script src="v5-battle-effects.js"></script><script src="v5-battle-effects-ui.js"></script><script src="v5-battle-state.js"></script><script src="v5-battle-turns.js"></script><script src="v5-battle-turns-ui.js"></script><script src="v5-battle-hits.js"></script><script src="v5-battle-hits-ui.js"></script><script src="v5-battle-doubles.js"></script><script src="v5-doubles-conditions.js"></script><script src="v5-doubles-field.js"></script><script src="v5-doubles-damage.js"></script><script src="v5-doubles-interactions.js"></script><script src="v5-battle-doubles-ui.js"></script><script src="v5-context-feedback.js"></script><script src="v5-context-feedback-ui.js"></script><script src="v5-fly-target-links.js"></script><script src="v5-fly-target-links-ui.js"></script><script src="v5-multi-stop.js"></script><script src="v5-multi-stop-ui.js"></script><script src="v5-timed-trip.js"></script><script src="v5-timer-sources.js"></script><script src="v5-rock-revisit.js"></script><script src="v5-timed-trip-ui.js"></script><script src="v5-rock-revisit-ui.js"></script><script src="v5-recovery-session-review.js"></script><script src="v5-recovery-loop.js"></script><script src="v5-recovery-compare.js"></script><script src="v5-recovery-loop-ui.js"></script><script src="v5-party-loop.js"></script><script src="v5-party-compare.js"></script><script src="v5-party-loop-ui.js"></script><script src="v5-field-healers.js"></script><script src="v5-healer-review.js"></script><script src="v5-healer-review-ui.js"></script><script src="v5-league-attempts.js"></script><script src="v5-regional-finale.js"></script><script src="v5-story-availability.js"></script><script src="v5-story-dialogue.js"></script><script src="v5-story-sequences.js"></script><script src="v5-story-evidence.js"></script><script src="v5-story-evidence-ui.js"></script><script src="v5-league-reference.js"></script><script src="v5-league-reference-ui.js"></script><script src="v5-playthrough-timing.js"></script><script src="v5-playthrough-timing-ui.js"></script><script src="v5-searchable-controls-ui.js"></script>
+-<script src="v5-discord-feed-ui.js"></script><script src="v5-world-clock.js"></script><script src="v5-catch-rate-cards.js"></script><script src="v5-hunt-journal.js"></script><script src="v5-hunt-journal-ui.js"></script><script src="v5-shiny-odds.js"></script><script src="v5-shiny-tiers.js"></script><script>restoreProfile();if(!moduleTabs[currentModule]||!moduleTabs[currentModule].includes(sub)){currentModule="Dashboard";sub="Overview";tab="Dashboard"}lastContext=state.current;render();restoreScroll();</script></body></html>
++<script src="v5-discord-feed-ui.js"></script><script src="v5-world-clock.js"></script><script src="v5-catch-rate-cards.js"></script><script src="v5-hunt-journal.js"></script><script src="v5-hunt-journal-ui.js"></script><script src="v5-shiny-odds.js"></script><script src="v5-shiny-tiers.js"></script><script src="v5-profile-task-ui.js"></script><script src="v5-map-task-ui.js"></script><script src="v5-hunting-task-ui.js"></script><script src="v5-task-navigation.js"></script><script>restoreProfile();if(!moduleTabs[currentModule]||!moduleTabs[currentModule].includes(sub)){currentModule="Dashboard";sub="Overview";tab="Dashboard"}lastContext=state.current;render();restoreScroll();</script></body></html>
+diff --git a/v5-preview/tests/dex-integration-browser.cjs b/v5-preview/tests/dex-integration-browser.cjs
+index 6b140e4..8142d46 100644
+--- a/v5-preview/tests/dex-integration-browser.cjs
++++ b/v5-preview/tests/dex-integration-browser.cjs
+@@ -25,20 +25,13 @@ async function workflow(page,origin){
+  await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
+- // Primary navigation stays compact and every registered destination remains accessible.
++ // Four primary tasks; optional routes appear in their relevant context.
+  await page.evaluate(()=>go('Adventure','Guide'));
+- const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
+- assert.equal(await primary.locator('button').count(),3);
+- assert.equal(await more.getAttribute('open'),null);
+- const registered=await page.evaluate(()=>[...new Set(moduleTabs.Adventure)].sort());
+- assert.deepEqual((await nav.locator('button[data-vact="go"]').evaluateAll(bs=>bs.map(b=>b.dataset.value.split('|')[1]))).sort(),registered);
+- await more.locator('summary').click();
+- const toolSearch=more.locator('[data-vsub-search]');
+- await toolSearch.fill('not a real tool');
+- assert.equal(await more.locator('.vsub-extra button:visible').count(),0);
+- assert.equal(await more.locator('[data-vsub-search-status]').textContent(),'No matching tools');
+- await toolSearch.fill('map conn');
+- assert.equal(await more.locator('.vsub-extra button:visible').count(),1);
+- await more.getByRole('button',{name:'Map connections',exact:true}).click();
++ const nav=page.locator('#vsub'),primary=nav.locator('[data-task-nav]');
++ assert.deepEqual(await primary.getByRole('button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
++ assert.equal(await nav.getByText(/More tools/).count(),0);
++ assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
++ await primary.getByRole('button',{name:'Map',exact:true}).click();
++ await nav.getByText('Map tools',{exact:true}).click();
++ await nav.getByRole('button',{name:'Connections',exact:true}).click();
+  assert.equal(await page.evaluate(()=>sub),'Map connections');
+- assert.equal(await primary.getByRole('button',{name:'Map connections',exact:true}).getAttribute('aria-current'),'page');
+- assert.equal(await more.getAttribute('open'),null);
++ assert.equal(await nav.getByRole('button',{name:'Connections',exact:true}).getAttribute('aria-current'),'page');
+  assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+diff --git a/v5-preview/tests/hunt-journal-browser.cjs b/v5-preview/tests/hunt-journal-browser.cjs
+index 294beaa..aa86bef 100644
+--- a/v5-preview/tests/hunt-journal-browser.cjs
++++ b/v5-preview/tests/hunt-journal-browser.cjs
+@@ -23,3 +23,3 @@ const server=createServer();
+    const button=name=>page.getByRole('button',{name,exact:true});
+-   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();const target=page.locator('#vsub [data-value="Adventure|Hunt journal"]');if(!(await target.isVisible()))await page.locator('#vsub .vsub-more summary').click();await target.click();};
++   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();await page.locator('#vsub [data-value="Adventure|Hunting"]').click();await page.locator('#vsub [data-value="Adventure|Hunt journal"]').click();};
+    await open();
+diff --git a/v5-preview/tests/task-navigation-browser.cjs b/v5-preview/tests/task-navigation-browser.cjs
+new file mode 100644
+index 0000000..76281c5
+--- /dev/null
++++ b/v5-preview/tests/task-navigation-browser.cjs
+@@ -0,0 +1,76 @@
++/* Hosted task navigation on a fresh local profile, no private imports or game access. */
++const assert=require('node:assert/strict');
++const {chromium}=require('playwright'),{createServer}=require('../beta-server.cjs'),server=createServer();
++(async()=>{
++ let browser;
++ try{
++  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++  const origin='http://127.0.0.1:'+server.address().port;
++  browser=await chromium.launch();
++  for(const width of [320,390,1280]){
++   const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
++   await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
++   const page=await ctx.newPage(), errors=[];
++   page.on('pageerror',e=>errors.push(e.message));
++   await page.goto(origin);
++   await page.waitForFunction(()=>v5ReadState.status==='ready');
++   const nav=page.locator('#vsub'),content=page.locator('#content');
++   const open=async (m,s)=>page.evaluate(([m,s])=>go(m,s),[m,s]);
++   const pick=async(route)=>nav.locator('[data-value="'+route+'"]').click();
++   await open('Adventure','Guide');
++   assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
++   assert.equal(await nav.getByText(/More tools/).count(),0);
++   await pick('Adventure|Map');
++   assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
++   assert.equal(await content.getByText('Map review',{exact:true}).count(),1);
++   await content.getByRole('button',{name:'Plan a route',exact:true}).click();
++   assert.equal(await page.evaluate(()=>sub),'Walking & Fly');
++   await page.reload();
++   await page.waitForFunction(()=>sub==='Walking & Fly');
++   assert.equal(await nav.locator('[data-value="Adventure|Walking & Fly"]').getAttribute('aria-current'),'page');
++   await pick('Adventure|Pokédex');
++   await content.locator('[data-dex-reference="25"]').click();
++   await content.getByRole('button',{name:'Where to catch & shiny hunt',exact:true}).click();
++   assert.equal(await page.evaluate(()=>sub),'Hunting');
++   assert.equal(await content.locator('[data-hunting-task-search] [name=species]').inputValue(),'Pikachu');
++   assert.equal(await content.locator('[data-hunting-task-search] [name=region] option:checked').textContent(),'All regions');
++   assert.match(await content.innerText(),/No named location is covered/);
++   await content.locator('[data-hunting-task-search] [name=species]').fill('Remoraid');
++   await content.locator('[data-hunting-task-search] [name=region]').selectOption('Hoenn');
++   await content.getByRole('button',{name:'Find spots',exact:true}).click();
++   assert.match(await content.innerText(),/Hoenn · Route 105/);
++   await content.locator('.vrow').filter({has:page.getByText(/Hoenn · Route 105/)}).getByRole('button',{name:'Plan in journal',exact:true}).click();
++   assert.equal(await page.evaluate(()=>sub),'Hunting');
++   assert.equal(await content.locator('[data-hj-form=start] [name=region]').inputValue(),'Hoenn');
++   assert.equal(await content.locator('[data-hj-form=start] [name=species]').inputValue(),'Remoraid');
++   assert.equal(await content.locator('[data-hj-form=start] [name=area]').inputValue(),'Route 105');
++   assert.equal(await content.getByRole('heading',{name:'Active hunt',exact:true}).count(),0);
++   await open('Settings','Character profile');
++   assert.match(await content.innerText(),/Trainer 1/);
++   assert.equal(await content.getByRole('heading',{name:'Hunting totals',exact:true}).count(),1);
++   await pick('Settings|Profile setup');
++   assert.equal(await content.getByRole('button',{name:'Import game exports',exact:true}).count(),1);
++   assert.equal(await content.locator('#guideImport').count(),1);
++   await open('Adventure','Guide');
++   assert.equal(await content.locator('#guideImport').count(),0);
++   assert.equal(await content.getByRole('button',{name:'Set up the walkthrough',exact:true}).count(),1);
++   await open('Workshop','Farming');
++   await nav.getByText('Farming tools',{exact:true}).click();
++   await pick('Workshop|Rock revisit timers');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Workshop|Rock revisit timers');
++   await open('Adventure','Rock revisit timers');
++   assert.equal(await page.evaluate(()=>sub),'Rock revisit timers','Legacy tool URL/state still resolves');
++   assert.equal(await nav.locator('[data-value="Workshop|Farming"]').count(),1);
++   await open('World','Companion wiki');
++   await content.getByRole('button',{name:'Find items & moves',exact:true}).click();
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Find items & moves');
++   await open('World','Sightings');
++   await content.getByRole('button',{name:'Open rotations',exact:true}).click();
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Rotating encounters');
++   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
++   assert.deepEqual(errors,[]);
++   console.log(width+' px task navigation and Pokédex → Hunting → Journal passed');
++   await ctx.close();
++  }
++ }finally{await browser?.close();server.close();}
++})().catch(e=>{console.error(e);process.exitCode=1;});
+diff --git a/v5-preview/tests/world-feed-integration-browser.cjs b/v5-preview/tests/world-feed-integration-browser.cjs
+index 72ec0a2..60b751b 100644
+--- a/v5-preview/tests/world-feed-integration-browser.cjs
++++ b/v5-preview/tests/world-feed-integration-browser.cjs
+@@ -39,2 +39,9 @@ async function run(page,origin){
+  assert.equal(await alpha.locator('[data-countdown]').count(),0);
++ await swarm.locator('[data-discord-hunt]').click();
++ assert.equal(await page.evaluate(()=>sub),'Hunting');
++ assert.match(await page.locator('#content').innerText(),/Reported alert spot/);
++ assert.match(await page.locator('#content').innerText(),/Sinnoh · Iron Island/);
++ assert.equal(await page.locator('[data-hunting-task-search] [name=species]').inputValue(),'Lucario');
++ assert.equal(await page.locator('[data-hunting-task-search] [name=region]').inputValue(),'Sinnoh');
++ await page.evaluate(()=>go('Dashboard','To-do'));
+  await swarm.locator('[data-discord-travel]').click();
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index 3dc25fa..47396d7 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -64,5 +64,5 @@ function row(r){
+  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
+- const gallery=V5ArtworkSources.gallery(r.species);
++ const gallery=V5ArtworkSources.gallery(r.species),hunt=area&&typeof globalThis.v5OpenHuntingTask==='function'&&V5ArtworkSources.officialReference(r.species,names)?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Open spot in Hunting</button>':'';
+  const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':''].filter(Boolean);
+- return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div>'+art+'<b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+(active&&!done?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+reportLink(r)+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+'</div><div class="flex">'+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div></div>';
++ return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div>'+art+'<b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+(active&&!done?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+reportLink(r)+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+'</div><div class="flex">'+hunt+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div></div>';
+ }
+@@ -96,3 +96,3 @@ async function refresh(manual=false){
+ }
+-document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel]');if(!b)return;if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();return}if(b.dataset.discordTravel){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&(snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
++document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt]');if(!b)return;if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();return}if(b.dataset.discordHunt){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordHunt&&['alpha','swarm'].includes(x.kind));const a=r&&exactArea(r);if(a)window.v5OpenHuntingTask?.(r.species,a.id);return}if(b.dataset.discordTravel){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&(snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
+ for(const name of ['Overview','Timers','To-do','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
+diff --git a/v5-preview/v5-hunt-journal-ui.js b/v5-preview/v5-hunt-journal-ui.js
+index 7adca66..87f620a 100644
+--- a/v5-preview/v5-hunt-journal-ui.js
++++ b/v5-preview/v5-hunt-journal-ui.js
+@@ -6,5 +6,5 @@ let locationDraft=null;
+ // One-use, character-scoped draft; navigation never creates or replaces a hunt.
+-window.v5OpenHuntJournalLocation=(species,region,area)=>{
++window.v5OpenHuntJournalLocation=(species,region,area,route=label)=>{
+   locationDraft={owner:state.current,species,region,area};
+-  try{go('Adventure',label);}finally{locationDraft=null;}
++  try{go('Adventure',route==='Hunting'&&moduleTabs.Adventure.includes(route)?route:label);}finally{locationDraft=null;}
+ };
+diff --git a/v5-preview/v5-hunting-task-ui.js b/v5-preview/v5-hunting-task-ui.js
+new file mode 100644
+index 0000000..4c0843f
+--- /dev/null
++++ b/v5-preview/v5-hunting-task-ui.js
+@@ -0,0 +1,110 @@
++/* Consolidated Hunting landing. Sources and journal stay in their original stores. */
++(function(){
++'use strict';
++const empty=Object.freeze([]),regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'];
++let cached=null,search=null;
++const prefs=()=>search?.owner===state.current?search:(search={owner:state.current,query:'',region:'',page:0,exact:null,reported:null});
++function catalog(){
++ const species=v5Data('species')||empty,routes=typeof V5Routes==='undefined'?empty:V5Routes;
++ if(typeof V5StarterDex==='undefined'||typeof V5Reference==='undefined')return null;
++ if(!cached||cached.species!==species||cached.routes!==routes)cached={species,routes,index:V5StarterDex.build(names,species,routes)};
++ return cached.index;
++}
++const htmlButton=(action,value,label)=>'<button type="button" data-hunting-task-action="'+action+'" data-hunting-task-value="'+esc(JSON.stringify(value))+'">'+esc(label)+'</button>';
++function sources(row,region){
++ const groups=V5Reference.huntLocations(row.imported).groups.filter(g=>!region||g.region===region);
++ const importedKeys=new Set(groups.map(g=>g.key));
++ const hints=row.hints.filter(h=>(!region||h.region===region)&&!importedKeys.has(JSON.stringify([h.region,h.area])));
++ return {groups,hints};
++}
++const sourceLink=u=>typeof u==='string'&&/^https:\/\//i.test(u)?' '+L(u,'Source'):'';
++function plan(row,region,area){
++ if(typeof window.v5OpenHuntJournalLocation!=='function')return;
++ window.v5OpenHuntJournalLocation(row.name,region,area,'Hunting');
++ requestAnimationFrame(()=>requestAnimationFrame(()=>{
++  if(sub==='Hunting')document.getElementById('hunting-task-journal')?.scrollIntoView({block:'start'});
++ }));
++}
++function resultCard(row,where){
++ const {groups,hints}=sources(row,where),gl=groups.slice(0,4),hl=hints.slice(0,4);
++ const total=groups.length+hints.length;
++ const actions='<div class="flex vactions">'+htmlButton('species',row.id,'Pokémon reference')+
++  (row.imported?htmlButton('official',row.id,'Full encounter details'):'')+'</div>';
++ const official=gl.map(g=>'<div class="vrow"><div><b>'+esc(g.region+' · '+g.area)+'</b><small>Imported PokeMMO reference · '+g.records.length+' encounter '+(g.records.length===1?'record':'records')+'</small>'+g.records.slice(0,3).map(l=>'<small>'+esc(V5Reference.huntEncounterText(l))+'</small>').join('')+(g.records.length>3?'<small>Open Full encounter details for all records.</small>':'')+'</div>'+
++   htmlButton('map',[row.id,g.key],'Find on map')+htmlButton('journal',[row.id,g.key],'Plan in journal')+'</div>').join('');
++ const community=hl.map(h=>'<div class="vrow"><div><b>'+esc([h.region,h.area,h.sector].filter(Boolean).join(' · '))+'</b><small>Community reference · '+esc([h.method,h.level===null?'':'Lv '+h.level,h.condition].filter(Boolean).join(' · '))+sourceLink(h.source)+'</small></div>'+
++   (h.routeId?htmlButton('area',[row.id,h.routeId],'Area reference'):'')+htmlButton('public-journal',[row.id,h.routeId,h.sector],'Plan in journal')+'</div>').join('');
++ return card(esc(row.name)+' · #'+String(row.id).padStart(3,'0'),actions+
++  (total?official+community:'<p>No named location is covered by the available references'+(where?' for this region':'')+'. That does not establish that it is unavailable.</p>')+
++  (groups.length>gl.length||hints.length>hl.length?'<p>Showing up to four locations per source. Open the full Pokémon reference for more.</p>':''));
++}
++function lookup(index,u){
++ return V5StarterDex.search(index,{query:u.query}).filter(row=>{
++  if(u.exact!==null&&row.id!==u.exact)return false;
++  const {groups,hints}=sources(row,u.region);
++  return groups.length||hints.length||(!u.region&&u.query);
++ });
++}
++function panel(){
++ const journal=renderers['Hunt journal'];
++ const controls='<div class="flex vactions"><a href="#hunting-task-journal">Jump to Hunt Journal</a>'+
++  btn('go','Hunter profile','Settings|Character profile')+btn('go','Hunting tools','Workshop|Hunting resources')+'</div>';
++ const heading=section('Hunting','Find a spot, then plan and track your hunt.')+controls,u=prefs(),I=catalog();
++ let content;
++ if(!I)content=card('Find hunting spots','<p>Reference search is unavailable. The journal and tools are still available.</p>');
++ else{
++  const found=lookup(I,u),page=V5Catalog.page(found,u.page,12);
++  content=card('Find hunting spots',
++    '<p>Search Pokémon and named locations from your loaded export or the partial community reference. A listing is not confirmation of shiny eligibility, availability, or map access.</p>'+
++    '<form data-hunting-task-search>'+grid(field('species','Pokémon name or National number',u.query,'search','maxlength="80"')+select('region','Region',[['','All regions'],...regions.map(r=>[r,r])],u.region))+
++    '<button type="submit" class="primary">Find spots</button></form>'+
++    (!cached.species.length?'<p><small>No official species export is loaded. Only sourced community location hints appear here.</small></p>'+btn('go','Profile setup','Settings|Profile setup'):'')+
++    '<p role="status">'+page.total+' '+(page.total===1?'Pokémon matches':'Pokémon match')+(u.query?'':' with named locations')+'.</p>')+
++    (page.total?page.rows.map(row=>resultCard(row,u.region)).join(''):card('No matching references','<p>No matching species or named location in that region is covered. Try all regions, check the name, or load a current reference.</p>'))+
++    (page.pages>1?'<div class="flex vactions">'+(page.index?htmlButton('page',page.index-1,'Previous matches'):'')+esc('Page '+(page.index+1)+' of '+page.pages)+(page.index+1<page.pages?htmlButton('page',page.index+1,'Next matches'):'')+'</div>':'');
++ }
++ const reported=u.reported;
++ const alertSpot=reported?card('Reported alert spot','<p><b>'+esc(reported.region+' · '+reported.name)+'</b></p><p>From a community alert. This is not a verified spawn, expiry, or ordinary wild encounter.</p>'+htmlButton('reported-area',reported.id,'Open reported area')):'';
++ return heading+alertSpot+content+'<div id="hunting-task-journal">'+(typeof journal==='function'?journal():'')+'</div>';
++}
++window.v5OpenHuntingTask=function(speciesName,reportedAreaId){
++ const I=catalog(),q=typeof speciesName==='string'?speciesName.trim().slice(0,80):'';
++ if(!I||!q)return false;
++ const matches=[...I.values()].filter(row=>V5StarterDex.norm(row.name)===V5StarterDex.norm(q));
++ if(matches.length!==1)return false;
++ const row=matches[0],reported=typeof V5Routes!=='undefined'?V5Routes.find(a=>a.id===reportedAreaId):null;
++ Object.assign(prefs(),{query:row.name,region:reported?.region||'',exact:row.id,page:0,reported:reported||null});
++ go('Adventure','Hunting');return true;
++};
++document.addEventListener('submit',event=>{
++ const form=event.target;
++ if(!form.matches('[data-hunting-task-search]'))return;
++ event.preventDefault();
++ const raw=new FormData(form),region=raw.get('region');
++ Object.assign(prefs(),{query:String(raw.get('species')||'').trim().slice(0,80),region:regions.includes(region)?region:'',page:0,exact:null,reported:null});rerender();
++});
++document.addEventListener('click',event=>{
++ const b=event.target.closest('[data-hunting-task-action]');if(!b)return;
++ let value;try{value=JSON.parse(b.dataset.huntingTaskValue)}catch{return;}
++ const action=b.dataset.huntingTaskAction,u=prefs(),I=catalog();if(!I)return;
++ if(action==='reported-area'){if(u.reported?.id===value)window.v5OpenAreaReference?.(value);return;}
++ if(action==='page'){if(Number.isInteger(value)){u.page=value;rerender();}return;}
++ const row=I.get(Array.isArray(value)?value[0]:value);if(!row)return;
++ if(action==='species'){window.v5OpenRequestedSpecies?.(row.name,true);return;}
++ if(action==='official'){if(row.imported)window.v5OpenJournalHuntingLocations?.(row.imported.name);return;}
++ const {groups,hints}=sources(row,u.region);
++ const g=groups.find(g=>g.key===value[1]);
++ if(action==='journal'&&g){plan(row,g.region,g.area);return;}
++ if(action==='map'&&g&&Number.isInteger(row.imported?.id)){
++  const id=row.imported.id,ui=V().ui;
++  ui.atlasHuntV5={query:String(id),speciesId:id,region:g.region,area:g.area,method:'',horde:'all',season:''};
++  ui['detail:v5atlas-hunt']=true;
++  (ui.atlasV5??={layers:{},zoom:100,mode:'none'}).mobileFocus=false;
++  go('Adventure','Map atlas');return;
++ }
++ const hint=hints.find(h=>h.routeId===value[1]&&(action==='area'||h.sector===value[2]));
++ if(action==='area'&&hint)window.v5OpenAreaReference?.(hint.routeId);
++ if(action==='public-journal'&&hint)plan(row,hint.region,hint.area);
++});
++window.V5HuntingTaskUI={panel};
++})();
+diff --git a/v5-preview/v5-map-task-ui.js b/v5-preview/v5-map-task-ui.js
+new file mode 100644
+index 0000000..84c81a2
+--- /dev/null
++++ b/v5-preview/v5-map-task-ui.js
+@@ -0,0 +1,41 @@
++/* Player-facing entry point; original tools remain independent and keep their state. */
++(function(){
++'use strict';
++
++const mapTab='Map', walkingTab='Walking & Fly';
++const adventure=(label,target,cls='quiet')=>btn('go',label,'Adventure|'+target,cls);
++const available=target=>moduleTabs.Adventure.includes(target)&&typeof renderers[target]==='function';
++const shortcut=(label,target,cls)=>available(target)?adventure(label,target,cls):'';
++
++function routeTools(){
++ const links=[
++  shortcut('Check area connections','Map connections'),
++  shortcut('Travel between regions','Regional travel'),
++  shortcut('Plan several stops','Multi-stop trips'),
++  shortcut('Plan for a deadline','Timed trips')
++ ].join('');
++ return links?details('More ways to plan a trip','<p>Check entrances and exits, cross regions, combine stops, or plan around an expiry.</p><div class="flex">'+links+'</div>','v5-map-task-route-tools'):'';
++}
++
++function placeTools(){
++ const locations=available('Location atlas')?renderers['Location atlas']:null;
++ return card('Find a place','<p>Open an area for its trainers, items, and map. For caves and buildings, choose the area first, then use its floor or interior entries where listed.</p><div class="flex">'+shortcut('Find an area or interior','Route library')+shortcut('Open map atlas','Map atlas')+'</div>')
++   +(locations?details('Search encounters by location',locations(),'v5-map-task-locations'):'');
++}
++
++function reviewTools(){
++ const links=shortcut('Town terrain evidence','Town terrain evidence')+shortcut('Open full map atlas','Map atlas')
++  +(moduleTabs.Settings.includes('Video review')&&typeof renderers['Video review']==='function'?btn('go','Review a recording','Settings|Video review','quiet'):'');
++ return links?details('Map review','<p>Inspect terrain, floors, or recordings when a map is incomplete. Unreviewed sections are not confirmed routes.</p><div class="flex">'+links+'</div>','v5-map-task-review'):'';
++}
++
++function mapLanding(){
++ return section('Map','Find an area, look up an encounter, or plan your next trip.')
++  +card('Plan your next trip','<p>Compare walking and Fly options from an area you choose. The planner keeps unknown connections separate from reviewed options.</p><div class="flex">'+shortcut('Plan a route',walkingTab,'primary')+'</div>')
++  +placeTools()+routeTools()+reviewTools();
++}
++
++if(!moduleTabs.Adventure.includes(mapTab))moduleTabs.Adventure.push(mapTab);
++renderers[mapTab]=mapLanding;
++
++})();
+diff --git a/v5-preview/v5-profile-task-ui.js b/v5-preview/v5-profile-task-ui.js
+new file mode 100644
+index 0000000..0dd4bcc
+--- /dev/null
++++ b/v5-preview/v5-profile-task-ui.js
+@@ -0,0 +1,38 @@
++/* Character profile and setup hubs; underlying tools retain their original routes. */
++(()=>{
++'use strict';
++function availableLink(label,module,route){
++ return moduleTabs[module]?.includes(route)?btn('go',label,module+'|'+route):'';
++}
++function characterProfile(){
++ const [seen,ot,shiny,alpha]=counts();
++ const progress='<p><b>'+seen+'</b> seen · <b>'+ot+'</b> OT caught · <b>'+shiny+'</b> shiny · <b>'+alpha+'</b> alpha</p>';
++ const links=availableLink('Pokédex progress','Adventure','Pokédex')+
++  availableLink('Collections','Adventure','Collections')+
++  availableLink('Profile setup','Settings','Profile setup');
++ const hunter=renderers['Hunter profile'];
++ return section('Character profile','Progress saved in this browser for the selected character.')+
++  card('Current character','<p><b>'+esc(state.current)+'</b></p>'+progress+
++   '<p class="muted">Use the character selector at the top to switch profiles. Pokédex and hunt totals are tracked separately.</p>'+
++   '<div class="flex vactions">'+links+'</div>')+
++  (typeof hunter==='function'?hunter():'');
++}
++function setupCard(title,description,route){
++ const link=availableLink(title,'Settings',route);
++ return link?card(title,'<p>'+description+'</p>'+link):'';
++}
++function profileSetup(){
++ return section('Profile setup','Imports and backups for this browser.')+
++  card('Selected character','<p><b>'+esc(state.current)+'</b></p><p class="muted">Personal progress and snapshots stay with the selected character. Files are not uploaded.</p>')+
++  setupCard('Import game exports','Open the existing importer for official resource ZIPs or JSON, owned Pokémon, and encounter snapshots.','Game exports')+
++  card('Private walkthrough',privateGuide?'<p>Walkthrough imported on this browser.</p>'+availableLink('Open Guide','Adventure','Guide'):'<p>Optional. Choose your private walkthrough JSON. It stays in this browser.</p><label>Choose private walkthrough file<input id="guideImport" type="file" accept=".json,application/json" style="width:100%;margin-top:10px"></label>')+
++  setupCard('Import private assets','Add local sprite and story resources without publishing your files.','Private assets')+
++  setupCard('Back up or restore progress','Save or transfer companion progress with the existing backup tools.','Backup')+
++  setupCard('Review offline logs','Review a redacted text snapshot you select yourself. This does not watch the game or automatically update trackers.','Offline log review')+
++  setupCard('Check artwork coverage','Check which artwork is available in this browser.','Artwork coverage');
++}
++for(const [route,renderer] of [['Character profile',characterProfile],['Profile setup',profileSetup]]){
++ if(!moduleTabs.Settings.includes(route))moduleTabs.Settings.push(route);
++ renderers[route]=renderer;
++}
++})();
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 60968f2..d87fecc 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -144,11 +144,11 @@ function detail(x,completionRow){const p=x.imported,loc=x.locations,ev=evolution
+  const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names,artVariant),160)+'<div class="dex-art-variants" role="group" aria-label="Artwork variant">'+[['normal','Normal'],['shiny','Shiny'],['alpha','Alpha'],['shiny-alpha','Shiny Alpha']].map(([v,label])=>'<button type="button" data-dex-art-variant="'+v+'" aria-pressed="'+(v===artVariant)+'">'+label+'</button>').join('')+'</div><small>Appearance reference only; not proof this variant is obtainable.</small>':'';
+- const summary=V5DexNationalSummary.get(x.id),tier=V5ShinyTiers.badge(x.name,{unknown:true});
++ const summary=V5DexNationalSummary.get(x.id),tier=typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.badge(x.name,{unknown:true});
+  const stats=['hp','attack','defense','sp_attack','sp_defense','speed'].map(k=>p?.stats?.[k]);
+  const total=stats.every(v=>Number.isInteger(v)&&v>0)?stats.reduce((n,v)=>n+v,0):null;
+- const quick='<div data-starter-species-summary><p>'+tier+'</p><p>'+V5ShinyOdds.badge()+'</p>'
+-   +V5CatchRateCards.baseLabel(p?.catch_rate)
++ const quick='<div data-starter-species-summary>'+(tier?'<p>'+tier+'</p>':'')+(typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge()+'</p>')
++   +(typeof V5CatchRateCards==='undefined'?'':V5CatchRateCards.baseLabel(p?.catch_rate))
+    +(!p&&summary?'<p><b>National reference:</b> '+esc(summary.types.join(' / '))+' · base stat total '+summary.total+'<br><small>PokeMMO values can differ. '+L(summary.source,'Type and stat source')+'</small></p>':total!==null?'<p>Imported base stat total: '+total+'</p>':'')+'</div>';
+- return card(esc(x.name)+' · #'+x.id,quick+art+(p&&typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(x.name):'')+'<div class="flex">'+btn('go','Import sprite archives','Settings|Private assets')+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div><p>Generation '+x.generation+' · '+(p?'Imported species details available':'National identity; detailed local record not imported')+'</p><p>'+L(x.sourceURL,'Find this Pokémon in the PokeMMO Wiki')+' · '+L(D.wiki,'National reference source')+'</p>'+
+- (p?'<p>'+esc((p.types||[]).join(' / ')||'Types unknown')+' · '+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>':'<p>Stats, abilities, moves, evolution and availability require a sourced reference; absence of local data is not proof of unavailability.</p>'+'<div class="flex">'+btn('go','Import Pokédex data','Settings|Game exports')+'</div>')+
+- acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev)+tradeAcquisitionPanel(x)+otherAcquisitionPanel(x)+evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
++ return card(esc(x.name)+' · #'+x.id,quick+art+(p&&typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(x.name):'')+'<div class="flex">'+btn('go','Set up sprite archives','Settings|Profile setup')+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div><p>Generation '+x.generation+' · '+(p?'Imported species details available':'National identity; detailed local record not imported')+'</p><p>'+L(x.sourceURL,'Find this Pokémon in the PokeMMO Wiki')+' · '+L(D.wiki,'National reference source')+'</p>'+
++ (p?'<p>'+esc((p.types||[]).join(' / ')||'Types unknown')+' · '+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>':'<p>Stats, abilities, moves, evolution and availability require a sourced reference; absence of local data is not proof of unavailability.</p>'+'<div class="flex">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>')+
++ acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev)+tradeAcquisitionPanel(x)+otherAcquisitionPanel(x)+evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x)+'<h3>Encounter locations</h3>'+(typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'')+(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'<p>No imported encounter entries for this species.</p>')+
+  (x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+' '+(l.source?L(l.source,'Area source'):'')+'</p>').join(''):'')+
+diff --git a/v5-preview/v5-task-navigation.js b/v5-preview/v5-task-navigation.js
+new file mode 100644
+index 0000000..5f80a0d
+--- /dev/null
++++ b/v5-preview/v5-task-navigation.js
+@@ -0,0 +1,73 @@
++/* Task destinations on the original route registry. Existing links, scroll and saves are unchanged. */
++(()=>{
++'use strict';
++const legacy=sectionNavigation;
++const groups={
++ Adventure:[
++  ['Guide','Guide',[['Route library','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
++  ['Pokédex','Pokédex',[['Find Pokémon','Reference search'],['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']],true],
++  ['Map','Map',[['Map atlas','Atlas'],['Locations','Area search'],['Location atlas','Location index'],['Walking & Fly','Plan a route'],['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop'],['Timed trips','Timed trips'],['Interior layouts','Interiors'],['Town terrain evidence','Map review']],true],
++  ['Hunting','Hunting',[['Hunt journal','Journal'],['Hunting resources','Hunting guides']]],
++ ],
++ Workshop:[
++  ['Farming','Farming',[['Rock revisit timers','Rock revisit timers'],['Recovery farming loops','Recovery loops'],['Party PP farming','Party PP planning'],['Field healer review','Field healers']],true],
++  ['Breeding','Breeding',[]],['Pokémon','Builds',[]],['Teams','Teams',[]],
++ ],
++ World:[
++  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts'],['Raid reference','Raids']]],
++  ['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library']]],
++  ['Market','Market',[]],
++ ],
++ Settings:[
++  ['Character profile','Character profile',[['Hunter profile','Hunter profile'],['Collections','Collections']]],
++  ['Profile setup','Profile setup',[['Import center','Choose a file'],['Game exports','Game exports'],['Private assets','Private assets'],['Backup','Backup'],['Profile transfer','Profile transfer'],['Offline log review','Offline log review']],true],
++  ['Preferences','Preferences',[]],
++ ],
++};
++const moves={
++ 'Rock revisit timers':['Workshop','Farming'],'Recovery farming loops':['Workshop','Farming'],'Party PP farming':['Workshop','Farming'],'Field healer review':['Workshop','Farming'],
++ 'Rotating encounters':['World','Sightings'],'Companion wiki':['World','Companion wiki'],'Find items & moves':['World','Companion wiki'],
++ 'Hunter profile':['Settings','Character profile'],'Collections':['Settings','Character profile'],
++};
++function add(module,route){if(!moduleTabs[module].includes(route))moduleTabs[module].push(route);}
++for(const [route,[dest]] of Object.entries(moves))if(moduleTabs.Adventure.includes(route))add(dest,route);
++if(typeof V5HuntingTaskUI!=='undefined')renderers.Hunting=V5HuntingTaskUI.panel;
++for(const route of ['Map','Hunting'])if(typeof renderers[route]==='function')add('Adventure',route);
++for(const route of ['Map','Hunting','Profile setup','Character profile'])v5ReadPanels.add(route);
++if(moduleTabs.Settings.includes('Character profile')){
++ const tabs=moduleTabs.Settings;
++ tabs.splice(tabs.indexOf('Character profile'),1);
++ tabs.unshift('Character profile');
++}
++const journal=renderers['Hunt journal'];
++if(typeof journal==='function')renderers['Hunt journal']=()=>journal().replace('data-value="Adventure|Hunter profile"','data-value="Settings|Character profile"');
++const wiki=renderers['Companion wiki'];
++if(typeof wiki==='function')renderers['Companion wiki']=()=>card('Items & moves','<p>Search for a move or item, then open its acquisition details.</p>'+btn('go','Find items & moves','World|Find items & moves','primary'))+wiki();
++const sight=renderers.Sightings;
++if(typeof sight==='function')renderers.Sightings=()=>sight()+card('Rotating encounters','<p>Browse known rotations without treating missing reports as inactive.</p>'+btn('go','Open rotations','World|Rotating encounters'));
++const navButton=(m,route,label,active)=>btn('go',label,m+'|'+route,active===route?'active':'');
++function grouped(m,active){
++ const pages=[...new Set(moduleTabs[m])], available=groups[m]?.filter(([route])=>pages.includes(route));
++ if(!available?.length)return legacy(m,active);
++ const handled=new Set(available.flatMap(([route,,children])=>[route,...children.map(([id])=>id)]));
++ if(m==='Adventure')for(const route of Object.keys(moves))handled.add(route);
++ const current=available.find(([id,,children])=>id===active||children.some(([r])=>r===active));
++ const primary='<div class="vsub-primary" data-task-nav>'+available.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>';
++ const dex=current?.[0]==='Pokédex';
++ const views=dex?'<div class="vsub-extra" data-dex-task-view>'+ (active==='Pokédex'?navButton(m,'Find Pokémon','Reference',active):navButton(m,'Pokédex','My progress',active))+ (active==='Find Pokémon'?navButton(m,'Find Pokémon','Reference',active):'')+'</div>':'';
++ const children=current?.[2].filter(([id])=>pages.includes(id)&&(!dex||id!=='Find Pokémon'))||[];
++ const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';
++ const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
++ const other=pages.filter(r=>!handled.has(r));
++ const rest=other.length?'<details class="task-disclosure" '+(other.includes(active)?'open':'')+'><summary>'+esc({Workshop:'Workshop reference',World:'World reference',Settings:'Advanced settings'}[m]||'Additional Adventure views')+'</summary><div class="vsub-extra">'+other.map(r=>navButton(m,r,r,active)).join('')+'</div></details>':'';
++ const moved=m==='Adventure'&&moves[active];
++ const migrated=moved?'<div class="vsub-extra">'+navButton(moved[0],moved[1],moved[0]+' → '+moved[1],null)+navButton(m,active,active,active)+'</div>':'';
++ const wikiLink=m==='Adventure'?'<div class="vsub-extra" data-task-wiki>'+navButton('World','Companion wiki','Wiki: items & moves',null)+'</div>':'';
++ return primary+views+subNav+migrated+rest+wikiLink;
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-task-hunt-species]');
++ if(b&&typeof window.v5OpenHuntingTask==='function')window.v5OpenHuntingTask(b.dataset.taskHuntSpecies);
++});
++sectionNavigation=function(m,active){return groups[m]?grouped(m,active):legacy(m,active)};
++})();
