@@ -135,6 +135,31 @@ function comparisonCandidates(journal,species,groups){
   return [{key,areaKey:matches[0].key,area:hunt.area,startedAt:hunt.startedAt,active:key==='active',...comparisonSample(hunt)}];
  });
 }
+// Read-only lifetime projection of this character's retained manual journal.
+function profileSummary(journal,now){
+ checkedTime(now);
+ const hunts=[...journal.history,...(journal.active?[journal.active]:[])];
+ const empty=()=>({hunts:0,battles:0,encounters:0,targets:0,known:0,unknown:0,caught:0,fled:0,fainted:0,hatched:0,timedHunts:0,measuredMs:0});
+ const total=empty(),byMethod=new Map(),bySpecies=new Map();
+ function add(bucket,h){
+  const n=totals(h),t=targetTotals(h);
+  bucket.hunts++;
+  for(const k of ['battles','encounters','caught','fled','fainted','hatched'])bucket[k]+=n[k];
+  for(const k of ['targets','known','unknown'])bucket[k]+=t[k];
+  if(h.clock){bucket.timedHunts++;bucket.measuredMs+=activeTime(h,now);}
+ }
+ for(const h of hunts){
+  add(total,h);
+  if(!byMethod.has(h.method))byMethod.set(h.method,empty());
+  add(byMethod.get(h.method),h);
+  const key=matchText(h.species);
+  if(!bySpecies.has(key))bySpecies.set(key,{species:h.species,...empty()});
+  add(bySpecies.get(key),h);
+ }
+ return {...total,active:journal.active?1:0,finished:journal.history.filter(h=>h.status==='completed').length,archived:journal.history.filter(h=>h.status==='archived').length,
+  byMethod:[...byMethod].map(([method,summary])=>({method,...summary})).sort((a,b)=>b.encounters-a.encounters||a.method.localeCompare(b.method)),
+  bySpecies:[...bySpecies.values()].sort((a,b)=>b.encounters-a.encounters||a.species.localeCompare(b.species))};
+}
 function validHunt(h){
   return h&&typeof h.species==='string'&&typeof h.area==='string'&&Object.hasOwn(methods,h.method)
     &&Number.isFinite(h.startedAt)&&(!Object.hasOwn(h,'clock')||validClock(h.clock))&&Array.isArray(h.entries)&&h.entries.every(row=>{
@@ -154,6 +179,6 @@ function load(storage,profile){
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,exactSpecies,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,exactSpecies,profileSummary,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);

@@ -67,7 +67,7 @@ function panel(){
       +field('area','Region and area',draft?.area||'','text','required maxlength="120" placeholder="e.g. Unova, Route 1"')
       +select('method','Encounter method',draft?[['','Choose actual method'],...Object.entries(journal.methods).map(([id,m])=>[id,m.label])]:Object.entries(journal.methods).map(([id,m])=>[id,m.label]),draft?'':'single')),'Start hunt'));
   }
-  return heading+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1"'+(draft&&hunt?'':' hidden')+'>'+(draft&&hunt?'An active hunt already exists. It has not been changed. Finish or archive it before starting another location.':'')+'</p>'+main
+  return heading+btn('go','View hunter profile','Adventure|Hunter profile')+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1"'+(draft&&hunt?'':' hidden')+'>'+(draft&&hunt?'An active hunt already exists. It has not been changed. Finish or archive it before starting another location.':'')+'</p>'+main
     +section('Hunt history','Finished and archived hunts.')+(history||card('No past hunts','<p>Finish or archive a hunt to see it here.</p>'));
 }
 function update(apply,message,{focusStatus=true,quickIndex=null,targetIndex=null}={}){
@@ -123,8 +123,18 @@ document.addEventListener('click',event=>{
   else if(action==='resume')update(j=>journal.resume(j,Number(control.dataset.hjIndex)),'Hunt resumed.');
   else if(action==='completed'||action==='archived')update(j=>journal.finish(j,action,Date.now()),action==='completed'?'Hunt finished.':'Unfinished hunt archived.');
 });
-moduleTabs.Adventure.splice(moduleTabs.Adventure.indexOf('Collections')+1,0,label);
+function hunterProfile(){
+ const heading=section('Hunter profile','Private lifetime summary for this character, calculated from retained manual Hunt Journal entries.');
+ let s;try{s=journal.profileSummary(journal.load(localStorage,state.current),Date.now());}catch{return heading+card('Profile unavailable','<p>The saved journal could not be read. No data was changed.</p>');}
+ const metric=(name,value)=>'<div class="vrow"><span>'+esc(name)+'</span><b>'+esc(String(value))+'</b></div>';
+ const numbers=metric('Hunts recorded',count(s.hunts))+metric('Active / finished / archived',s.active+' / '+s.finished+' / '+s.archived)+metric('Battles',count(s.battles))+metric('Pokémon encountered (including eggs)',count(s.encounters))+metric('Confirmed target Pokémon',count(s.targets))+metric('Attempts with known / unknown target count',count(s.known)+' / '+count(s.unknown))+metric('Measured time at last refresh',s.timedHunts?clockText(s.measuredMs):'Not measured')+metric('Hunts with a timer',s.timedHunts+' / '+s.hunts);
+ const outcomes=metric('Shiny outcomes recorded',count(s.caught+s.fled+s.fainted+s.hatched))+metric('Caught',count(s.caught))+metric('Hatched',count(s.hatched))+metric('Fled / escaped',count(s.fled))+metric('Fainted',count(s.fainted));
+ const rows=(items,label)=>items.map(x=>'<div class="vrow"><div><b>'+esc(label(x))+'</b><small>'+count(x.hunts)+' hunts · '+count(x.encounters)+' encounters · '+count(x.targets)+' confirmed targets</small><small>'+count(x.caught)+' caught · '+count(x.hatched)+' hatched · '+count(x.fled)+' fled · '+count(x.fainted)+' fainted</small></div></div>').join('')||'<p>No hunts recorded yet.</p>';
+ return heading+card('Hunting totals',numbers+'<p class="muted">Time includes only manually measured hunts, and is not assumed to cover all logged encounters. Unknown targets are not zero targets. Resuming or deleting a hunt changes this summary, without counting the same hunt twice.</p>'+btn('go','Open Hunt Journal','Adventure|Hunt journal','primary'))+card('Shiny outcomes',outcomes+'<p class="muted">Manually recorded outcomes, not verified ownership or public leaderboard results.</p>')+card('By encounter method',rows(s.byMethod,x=>journal.methods[x.method].label))+card('By target Pokémon',rows(s.bySpecies,x=>x.species));
+}
+moduleTabs.Adventure.splice(moduleTabs.Adventure.indexOf('Collections')+1,0,label,'Hunter profile');
+renderers['Hunter profile']=hunterProfile;
 renderers[label]=panel;
 const old=renderers.Collections;
-renderers.Collections=()=>old()+card('Private hunt journal','<p>Track battles, Pokémon encounters and shiny outcomes separately.</p>'+btn('go','Open Hunt journal','Adventure|'+label));
+renderers.Collections=()=>old()+card('Private hunt journal','<p>Track battles, Pokémon encounters and shiny outcomes separately.</p>'+btn('go','Open Hunt journal','Adventure|'+label)+btn('go','Hunter profile','Adventure|Hunter profile'));
 })();
