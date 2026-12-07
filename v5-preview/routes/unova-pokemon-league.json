@@ -37,30 +37,70 @@
       "team": [
         {
           "species": "Cofagrigus",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Shadow Ball",
+            "Psychic",
+            "Grass Knot",
+            "Will-O-Wisp"
+          ],
+          "ability": "Mummy",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Drifblim",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Shadow Ball",
+            "Acrobatics",
+            "Thunderbolt",
+            "Psychic"
+          ],
+          "ability": "Unburden",
+          "heldItem": "Flying Gem"
         },
         {
           "species": "Golurk",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Earthquake",
+            "Shadow Punch",
+            "Brick Break",
+            "Rock Slide"
+          ],
+          "ability": "Iron Fist",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Jellicent",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Scald",
+            "Shadow Ball",
+            "Energy Ball",
+            "Recover"
+          ],
+          "ability": "Water Absorb",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Chandelure",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Shadow Ball",
+            "Flamethrower",
+            "Psychic",
+            "Solar Beam"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Power Herb"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species and levels retained; eight source-listed level-100 rematch teams. Gameplay verification pending.",
+      "teamStatus": "First-battle species and levels retained; eight source-listed level-100 rematch teams. Gameplay verification pending. First-battle moves, abilities and held items added from community wiki first-battle table reviewed 2026-12-07; gameplay verification pending.",
       "rewardStatus": "Source-listed initial payout; not a rematch estimate",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Shauntal",
       "rematchStages": [
         {
           "stage": "Elite Four reference team 1",
@@ -716,30 +756,70 @@
       "team": [
         {
           "species": "Sawk",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Brick Break",
+            "Earthquake",
+            "Stone Edge",
+            "Retaliate"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Salac Berry"
         },
         {
           "species": "Throh",
-          "level": 48
+          "level": 48,
+          "moves": [
+            "Storm Throw",
+            "Stone Edge",
+            "Bulk Up",
+            "Rest"
+          ],
+          "ability": "Guts",
+          "heldItem": "Chesto Berry"
         },
         {
           "species": "Conkeldurr",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Stone Edge",
+            "Hammer Arm",
+            "Facade",
+            "Mach Punch"
+          ],
+          "ability": "Guts",
+          "heldItem": "Flame Orb"
         },
         {
           "species": "Lucario",
-          "level": 49
+          "level": 49,
+          "moves": [
+            "Aura Sphere",
+            "Psychic",
+            "Dragon Pulse",
+            "Nasty Plot"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Mienshao",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "U-turn",
+            "Jump Kick",
+            "Rock Slide",
+            "Retaliate"
+          ],
+          "ability": "Regenerator",
+          "heldItem": "Sitrus Berry"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species and levels retained; eight source-listed level-100 rematch teams. Gameplay verification pending.",
+      "teamStatus": "First-battle species and levels retained; eight source-listed level-100 rematch teams. Gameplay verification pending. First-battle moves, abilities and held items added from community wiki first-battle table reviewed 2026-12-07; gameplay verification pending.",
       "rewardStatus": "Source-listed initial payout; not a rematch estimate",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Marshal",
       "rematchStages": [
         {
           "stage": "Elite Four reference team 1",
