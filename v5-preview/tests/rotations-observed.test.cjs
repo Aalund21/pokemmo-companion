@@ -7,3 +7,10 @@ test('Safari reports are scoped to exact region, site and full area and preserve
  let rows=A.add([],f,now);rows=A.add(rows,{...f,slot:'2',resetAt:null},now);rows=A.add(rows,{...f,area:'Area 1',label:'Shorthand'},now);rows=A.add(rows,{...f,site:'johto-safari',slot:'unknown',label:'Wrong site'},now);
  const matches=A.safariObservations(area,rows);assert.equal(matches.length,2);assert.equal(A.status(matches.find(r=>r.slot==='1'),now),'Past entered reset — recheck');assert.equal(A.status(matches.find(r=>r.slot==='2'),now),'Reset unknown — may be stale');assert.equal(A.safariObservations({...area,area:'Great Marsh (Area 2)'},rows).length,0);assert.equal(A.safariSite({region:'Johto',area:'Safari Zone Gate'}),null);assert.equal(A.safariSite({region:'Kanto',area:'Safari Zone'}),null);assert.equal(A.safariSite({region:'Johto',area:'Safari Zone (Forest)'}),'johto-safari');assert.equal(A.safariObservations({region:'Sinnoh',area:' great marsh  (area 1) '},rows).length,2);
 });
+
+test('historical Safari candidate pool retains replaced slots and never counts reports as encounter odds',()=>{
+ const area={region:'Sinnoh',area:'Great Marsh (Area 1)'},f={site:'great-marsh',area:area.area,label:'Synthetic A',slot:'1',at:now-3000,confirmed:true};
+ let rows=A.add([],f,now);rows=A.add(rows,{...f,slot:'2'},now);rows=A.add(rows,{...f,label:'synthetic a',at:now-2000},now);rows=A.add(rows,{...f,label:'Synthetic B',at:now-1000},now);rows=A.add(rows,{...f,area:'Great Marsh (Area 2)',label:'Other'},now);
+ const pool=A.safariObservedPool(area,rows);assert.equal(pool.length,2);assert.equal(pool[0].label,'Synthetic B');assert.equal(pool[1].reports,3);assert.equal(pool[1].observedTimes,2);assert.equal(pool[1].firstAt,now-3000);assert.equal(pool[1].lastAt,now-2000);assert.equal(pool[1].slots.join(','),'1,2');assert.equal(A.safariObservedPool({region:'Kanto',area:'Safari Zone'},rows).length,0);
+ assert.equal(A.safariMechanics['great-marsh'].description.includes('20%'),true);
+});
