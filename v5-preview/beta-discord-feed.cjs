@@ -90,7 +90,8 @@ function parseReport(message,pair,now,reject){
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
  const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
  const raw=chunks.join('\n').replace(/\*\*/g,'').replace(/\r/g,'');
- const get=key=>clean(raw.match(new RegExp('(?:^|\\n)'+key+':\\s*([^\\n]+)','i'))?.[1]);
+ // Blank fields must never consume the next line as their value.
+ const get=key=>clean(raw.match(new RegExp('(?:^|\\n)'+key+':[ \\t]*([^\\n]+)','i'))?.[1]);
  const expires=raw.match(/(?:Des[pP]awns approximately|Next rotation)[^\n]*?<t:(\d{9,12})(?::[A-Za-z])?>/i);
  const time=expires?Number(expires[1])*1000:null;
  const expiry=Number.isSafeInteger(time)&&time>=observedAt&&time<=observedAt+48*3600000?time:null;

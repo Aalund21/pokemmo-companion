@@ -9,6 +9,10 @@ async function discordFetch(url){
  assert.ok(alpha||swarm,'unexpected synthetic provider endpoint');
  const at=Date.now(),expiry=Math.floor((at+3600000)/1000);
  const message={id:alpha?alphaId:swarmId,channel_id:alpha?alphaChannel:swarmChannel,webhook_id:alpha?alphaWebhook:swarmWebhook,timestamp:new Date(at-60000).toISOString(),embeds:[{title:alpha?'Alpha Ariados':'Lucario Swarm',description:alpha?'**Region:** Johto\n**Location:** Ilex Forest (From Goldenrod)\n**HMs Required:** None required\n**Despawns approximately:** <t:'+expiry+':R>':'**Region:** Sinnoh\n**Location:** Iron Island\n**HMs Required:** None required\n**Despawns approximately:** <t:'+expiry+':R>'}]};
+ // Exercise the format observed in production, not the old embed-only fixture.
+ const {title,description}=message.embeds[0];
+ message.embeds=[];message.flags=32768;
+ message.components=[{type:17,components:[{type:10,content:'# **'+title+'**'},{type:9,components:[{type:10,content:description}]}]}];
  return new Response(JSON.stringify([message]));
 }
 async function run(page,origin){

@@ -242,3 +242,11 @@ test('unsupported Components V2 layouts fail closed and expose only a fixed stat
  a.equal(r.reports.length,0);a.equal(r.status.swarm.code,'components-format-unrecognized');a.ok(!JSON.stringify(r).includes('Unknown private content'));
  a.equal(parse({...m,components:[{type:10,content:'# Pineco Swarm\nRegion: Johto\nLocation: Route 36'},{type:17,components:Array.from({length:41},()=>({type:14}))}]},pair,now),null);
 });
+
+test('empty location fields cannot consume the following line in embeds or Components V2',()=>{
+ for(const description of ['Region: Johto\nLocation:\nNotes: Unknown','Region: Johto\nLocation:   \nAbility: Sturdy']){
+  const embed={...message,embeds:[{title:'Pineco Swarm',description}]};
+  const v2={...message,embeds:[],flags:32768,components:[{type:17,components:[{type:10,content:'# Pineco Swarm'},{type:10,content:description}]}]};
+  a.equal(parse(embed,pair,now),null);a.equal(parse(v2,pair,now),null);
+ }
+});
