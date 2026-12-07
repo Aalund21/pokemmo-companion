@@ -146,7 +146,18 @@
       "listedReward": 864,
       "rematchListed": false,
       "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "historicalRosterReference": {
+        "species": [
+          "Zebstrika",
+          "Krokorok",
+          "Basculin"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and species count match existing record; current team and slot pairing unverified. Guide spelling Baculin normalized to Basculin.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:driftveil-city:youngster-kyle",
