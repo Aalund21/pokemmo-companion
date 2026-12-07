@@ -77,7 +77,7 @@ const V5ShinyOdds=(()=>{
  }
  const num=n=>Number(n).toLocaleString('en-US');
  const pct=n=>(n*100).toFixed(n<.001?6:2)+'%';
- const badge=()=>'<small data-v5-odds-reference>Base shiny odds: 1 in 30,000 per eligible Pokémon. Not a species availability check. <a href="'+support+'">Rate reference</a></small>';
+ const badge=({showSource=true,encounterLabel=false}={})=>'<small data-v5-odds-reference>'+(encounterLabel?'<b>Shiny encounter odds:</b>':'Base shiny odds:')+' 1 in 30,000 per eligible Pokémon. Not a species availability check.'+(showSource?' <a href="'+support+'">Rate reference</a>':'')+'</small>';
  const option=(k,label)=>'<option value="'+k+'">'+label+'</option>';
  function panel({compact=false}={}){
   const body=(compact?'':badge())+'<p>Donator or personal Shiny Charm: about 1 in 27,000. Both: about 1 in 24,000. An eligible Secret Shiny is a separate 1-in-16 roll after the shiny roll (1 in 480,000 unboosted). These are not shiny tiers or a guarantee that a species, area or character is eligible.</p><form data-v5-shiny-odds>'+grid(
@@ -94,7 +94,7 @@ const V5ShinyOdds=(()=>{
   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
   return '<p><b>'+(r.approximate?'About ':'')+'1 in '+num(r.denominator)+' per eligible target</b> · '+pct(r.battleChance)+' per qualifying battle.</p><p><b>'+pct(r.chance)+'</b> chance of at least one after '+num(r.checks)+' target checks.</p><ul>'+r.milestones.map(x=>'<li>'+Math.round(100*x.goal)+'% chance: '+num(x.battles)+' qualifying battles'+(x.hours===null?'':' · about '+num(Number(x.hours.toFixed(1)))+' hours at that pace')+'</li>').join('')+'</ul>';
  }
- return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render};
+ return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render,source:support};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ShinyOdds;
 else{

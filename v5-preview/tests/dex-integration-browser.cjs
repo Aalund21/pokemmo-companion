@@ -214,7 +214,7 @@ async function workflow(page,origin){
  assert.match(await page.locator('[data-vdetails="dex-itinerary-prep"]').textContent(),/Ultra Ball × 5 planned maximum throws/);
  const before=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>v5OpenRequestedSpecies('Vaporeon'));
- const detail=page.locator('#starter-dex-detail');await detail.locator('[data-dex-appearance] > summary').click();await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
+ const detail=page.locator('#starter-dex-detail');await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5Data('owned')?.records.length===1);
  await page.evaluate(()=>go('Adventure','Find Pokémon'));

@@ -20,4 +20,10 @@ retry() {
   return 1
 }
 export PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=60000
-retry "$playwright" install --with-deps "$@"
+# System package transactions can have privileged children that survive a
+# user-level timeout. Install once, with apt network/lock limits; do not retry
+# or remove dpkg locks. The surrounding CI step supplies the hard deadline.
+printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "20";' 'Acquire::https::Timeout "20";' 'DPkg::Lock::Timeout "60";' | sudo tee /etc/apt/apt.conf.d/99-v5-ci-timeouts >/dev/null
+"$playwright" install-deps "$@"
+# Browser archive downloads do not mutate the system package database.
+retry "$playwright" install "$@"

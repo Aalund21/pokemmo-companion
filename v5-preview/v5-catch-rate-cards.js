@@ -24,6 +24,11 @@ const V5CatchRateCards=(()=>{
  }
  const score=x=>validRate(x)?x+' / 255':'Not listed in this export';
  const baseLabel=x=>'<p data-v5-catch-base><b>Base catch rate:</b> '+score(x)+'<br><small>A species rating, not a percentage per throw.</small></p>';
+ function ballAdvice(x){
+  const types=Array.isArray(x?.types)?x.types.map(t=>String(t).trim().toLowerCase()):[];
+  const net=types.some(t=>t==='water'||t==='bug');
+  return {opening:'Quick Ball on the opening throw',followUp:net?'Try a Net Ball on a Water- or Bug-type target':'Ultra Ball is a fallback',special:'Dusk Ball in a cave or at night; other balls depend on the encounter.',verifyTypes:net&&x?.referenceTypes===true};
+ }
  function guidance(x){
   const types=Array.isArray(x?.types)?x.types.filter(y=>typeof y==='string').map(y=>y.trim().toLowerCase()):[];
   const net=types.some(y=>y==='water'||y==='bug')?'Net Ball applies to this Water- or Bug-type reference; confirm the actual target form.':types.length?'Net Ball requires a Water- or Bug-type target; the listed types do not match.':'Net Ball requires a Water- or Bug-type target; target type is not loaded.';
@@ -34,10 +39,10 @@ const V5CatchRateCards=(()=>{
    '<p><b>Alpha or roaming legendary:</b> bring backups; do not stall a target that can flee, faint itself or end the battle. <b>Safari or catching contest:</b> use the supplied balls and follow the encounter rules. Raid, scripted and event captures may have separate restrictions.</p>'+
    '<p>When safe, lower HP and use a status the target can receive. <a href="https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/" target="_blank" rel="noopener noreferrer">Ball reference</a> · <a href="https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/" target="_blank" rel="noopener noreferrer">Repeat Ball update</a></p></details>';
  }
- function panel(x){
+ function panel(x,{ratingShown=false}={}){
   const base=x?.catch_rate;
   const link='<p><a href="'+synergy+'" target="_blank" rel="noopener noreferrer">Open Team Synergy’s catching calculator</a></p>';
-  return '<details data-v5-catch-rate><summary>Catch rates · '+score(base)+'</summary>'+baseLabel(base)+link+
+  return '<details data-v5-catch-rate><summary>'+(ratingShown?'Compare balls and throw odds':'Catch rates · '+score(base))+'</summary>'+(ratingShown?'':baseLabel(base))+link+
    (!validRate(base)?'<p>No estimate without a valid species rating.</p>':('<p>Planning estimates for ordinary wild catches. Actual in-game odds can differ.</p>'+
    '<form data-v5-catch-calc data-base="'+base+'"><label class="vfield">Encounter rules<select name="encounter"><option value="">Choose encounter</option><option value="wild">Ordinary wild encounter</option><option value="special">Alpha, roamer, Safari, scripted, event or unknown</option></select></label>'+
    '<label class="vfield">Remaining HP (%)<input name="hp" type="number" min="0.1" max="100" step="0.1" value="100" inputmode="decimal" required></label>'+
@@ -55,7 +60,7 @@ const V5CatchRateCards=(()=>{
    '<details data-v5-catch-milestones><summary>Compare turns</summary><p><small>Same HP and status on each turn, for comparison only. Turn 5 is when Timer Ball’s multiplier exceeds Ultra Ball’s; turn 11 is its cap.</small></p>'+
    x.milestones.map(({turn,best})=>'<p><b>Turn '+turn+'</b> · '+best.map(r=>r.name).join(' / ')+'<br>'+displayChance(best[0])+'</p>').join('')+'</details>';
  }
- return {compare,panel,baseLabel,result,formulaSource};
+ return {compare,panel,baseLabel,ballAdvice,result,formulaSource};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5CatchRateCards;
 else{

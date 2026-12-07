@@ -1,7 +1,7 @@
 /* Synthetic browser fixture; no remote image fetched or private exports. */
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[],tiers:[]};
+const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'}],tiers:[]};
 (async()=>{
  let browser;
  try {
@@ -78,6 +78,13 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.match(await estimate.innerText(),/Sweet Scent cannot newly roll a Secret Shiny/);
    await shiny.locator(':scope > summary').click();
    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
+   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
+   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat']);
+   const id=pane.locator('[data-dex-species-identity]');
+   assert.deepEqual(await id.evaluate(el=>[...el.children].map(x=>x.hasAttribute('data-dex-generation')?'generation':x.hasAttribute('data-dex-shiny-tier')?'tier':'type')),['type','generation','tier']);
+   assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Quick Ball on the opening throw/);
+   assert.match(await pane.locator('[data-dex-shiny-catch]').innerText(),/No separate rate verified.*1 in 30,000/s);
+   assert.equal(await pane.locator('[data-v5-catch-base]').count(),1);
    const catching=page.locator('#starter-dex-detail [data-v5-catch-rate]');
    assert.equal(await catching.count(),1);
    await catching.locator(':scope > summary').click();
@@ -87,7 +94,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    await guidance.locator(':scope > summary').click();
    assert.match(await guidance.innerText(),/Net Ball requires a Water- or Bug-type target; the listed types do not match/);
    await catching.locator(':scope > summary').click();
-   const typed=pane.locator('.dex-type-chip');
+   const typed=pane.locator('[data-dex-species-identity] .dex-type-chip');
    assert.deepEqual(await typed.allTextContents(),['Grass','Poison']);
    const matchups=page.locator('#starter-dex-detail [data-dex-type-matchups]');
    assert.equal(await matchups.count(),1);
@@ -110,11 +117,17 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    const preview=page.locator('#starter-dex-detail');
    assert.match(await preview.innerText(),/Beedrill.*#15/);
    assert.equal(await preview.locator('[data-value="Settings|Profile setup"]').count(),1);
-   assert.equal(await preview.locator('[data-dex-appearance]').getAttribute('open'),null);
+   assert.equal(await preview.locator('[data-dex-appearance] [data-art-variant]').count(),1);
    assert.equal(await preview.locator('[data-dex-advanced]').getAttribute('open'),null);
    assert.doesNotMatch(await preview.innerText(),/Egg groups: Unknown|Candidate parent species/);
    assert.match(await preview.innerText(),/PokeMMO catch rate: Not loaded/);
-   assert.equal(await preview.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),1);
+   const refs=preview.locator('[data-dex-card-sources]');
+   assert.equal(await refs.getAttribute('open'),null);
+   assert.equal(await preview.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),0);
+   assert.equal(await preview.locator('[data-dex-shiny-catch] a').count(),0);
+   await refs.locator(':scope > summary').click();
+   assert.equal(await refs.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),1);
+   assert.equal(await refs.getByRole('link',{name:'Official PokeMMO Shiny encounter odds'}).count(),1);
    await page.evaluate(()=>{V().ui.externalArtworkV5=false;go('Adventure','Pokédex')});
    assert.equal(await bull.locator('.tracker-dex-icon [data-reference-icon]').count(),1);
    await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
@@ -127,6 +140,9 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.deepEqual(await list.evaluateAll(xs=>xs.map(x=>Number(x.dataset.dexReference))),[1]);
    await bull.click();
    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
+   assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
+   const spot=pane.locator('[data-dex-encounter-row]');
+   assert.match(await spot.innerText(),/Kanto · Route 4.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
    const combat=pane.locator('[data-dex-combat-summary]');
    assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
    assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
@@ -161,7 +177,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    const imported=pane.getByRole('region',{name:'PokeMMO base stats (imported)'});
    assert.deepEqual(await imported.locator('dd').allTextContents(),['60','60','60','60','60','60']);
    assert.match(await imported.innerText(),/BST 360/);
-   assert.deepEqual(await pane.locator('.dex-type-chip').allTextContents(),['Fire','Water']);
+   assert.deepEqual(await pane.locator('[data-dex-species-identity] .dex-type-chip').allTextContents(),['Fire','Water']);
    await matchups.locator(':scope > summary').click();
    assert.match(await matchups.innerText(),/Imported Pokémon types/);
    assert.ok((await damage(2).allTextContents()).includes('Electric'));
