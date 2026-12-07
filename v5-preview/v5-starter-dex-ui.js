@@ -207,6 +207,7 @@ function detail(x,completionRow){
   importedCombatSummary(p)+(tiers?'<p>'+tiers+'</p>':'')+
   (p&&typeof V5CatchRateCards!=='undefined'?V5CatchRateCards.baseLabel(p.catch_rate):'<p><b>PokeMMO catch rate:</b> Not loaded</p>')+
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge()+'</p>')+'</div>';
+ const shinyPlanning=typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true});
  const catching=typeof V5CatchRateCards==='undefined'?'':V5CatchRateCards.panel(p||{types:nationalTypes});
  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
  const source=L(x.sourceURL,'PokeMMO Wiki: '+x.name);
@@ -226,7 +227,7 @@ function detail(x,completionRow){
   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
  const advanced=dataDetails+acquisition;
  const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+speciesMatchups(types,!!p?.types?.length)+catching+importedLearnset(p)+importedSpeciesProfile(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
+ return card(thumbnail+esc(x.name)+' · #'+x.id,quick+speciesMatchups(types,!!p?.types?.length)+catching+shinyPlanning+importedLearnset(p)+importedSpeciesProfile(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
 }
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;

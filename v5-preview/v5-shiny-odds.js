@@ -79,15 +79,16 @@ const V5ShinyOdds=(()=>{
  const pct=n=>(n*100).toFixed(n<.001?6:2)+'%';
  const badge=()=>'<small data-v5-odds-reference>Base shiny odds: 1 in 30,000 per eligible Pokémon. Not a species availability check. <a href="'+support+'">Rate reference</a></small>';
  const option=(k,label)=>'<option value="'+k+'">'+label+'</option>';
- function panel(){
-  return card('Shiny odds for your hunt',badge()+'<p>Donator or personal Shiny Charm: about 1 in 27,000. Both: about 1 in 24,000. An eligible Secret Shiny is a separate 1-in-16 roll after the shiny roll (1 in 480,000 unboosted). These are not shiny tiers or a guarantee that a species, area or character is eligible.</p><form data-v5-shiny-odds>'+grid(
+ function panel({compact=false}={}){
+  const body=(compact?'':badge())+'<p>Donator or personal Shiny Charm: about 1 in 27,000. Both: about 1 in 24,000. An eligible Secret Shiny is a separate 1-in-16 roll after the shiny roll (1 in 480,000 unboosted). These are not shiny tiers or a guarantee that a species, area or character is eligible.</p><form data-v5-shiny-odds>'+grid(
    '<label>Encounter method<select name="method">'+[...methods].map(([k,v])=>option(k,v)).join('')+'</select></label>'+
    '<label>Boost<select name="boost">'+[...boosts].map(([k,v])=>option(k,v[0])).join('')+'</select></label>'+
    '<label>Shiny type<select name="variant">'+option('any','Any shiny')+option('secret','Secret Shiny')+'</select></label>'+
    '<label>Target Pokémon per qualifying battle<input name="targets" type="number" min="1" max="5" step="1" value="1" disabled></label>'+
    '<label>Qualifying battles<input name="battles" type="number" min="0" max="10000000" step="1" value="1000" required></label>'+
    '<label>Measured seconds per qualifying battle (optional)<input name="seconds" type="number" min="1" max="86400" step="1"></label>'
-  )+'<button type="submit">Calculate shiny odds</button><div data-v5-shiny-estimate role="status"></div></form><p>Count only battles where that many target Pokémon appear. To include travel and non-target encounters in time estimates, measure the full time between qualifying battles. The model assumes independent eligible checks and a constant rate.</p><p><a href="'+secretSource+'">Secret Shiny mechanics</a> · <a href="'+lock+'">Official eligibility guidance</a></p>');
+  )+'<button type="submit">Calculate shiny odds</button><div data-v5-shiny-estimate role="status"></div></form><p>Count only battles where that many target Pokémon appear. To include travel and non-target encounters in time estimates, measure the full time between qualifying battles. The model assumes independent eligible checks and a constant rate.</p><p><a href="'+secretSource+'">Secret Shiny mechanics</a> · <a href="'+lock+'">Official eligibility guidance</a></p>';
+  return compact?'<details data-dex-shiny-planning><summary>Shiny hunt odds &amp; planning</summary>'+body+'</details>':card('Shiny odds for your hunt',body);
  }
  function render(r){
   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
