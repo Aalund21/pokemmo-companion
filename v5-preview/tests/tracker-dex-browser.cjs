@@ -14,6 +14,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
     const url=route.request().url();
     if(url.startsWith(origin+'/'))return route.continue();
     if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/\d+\.png$/.test(url))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24"/></svg>'});
+    if(url==='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-v/black-white/egg.png')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect x="35" y="35" width="26" height="28" fill="green"/></svg>'});
     return route.abort();
    });
    const page=await context.newPage(),errors=[];
@@ -51,7 +52,13 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    await bull.scrollIntoViewIfNeeded();
    await bull.locator('.tracker-dex-icon img:not([hidden])').waitFor();
    assert.equal(await bull.locator('.tracker-dex-icon').getAttribute('aria-hidden'),'true');
-   assert.equal(await bull.locator('[data-dex-row-eggs] svg').count(),1);
+   const eggSprite=bull.locator('[data-dex-egg-art] img');
+   await eggSprite.waitFor({state:'visible'});
+   assert.equal(await eggSprite.getAttribute('src'),'https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-v/black-white/egg.png');
+   assert.equal(await bull.locator('[data-dex-row-eggs] svg').count(),0);
+   await eggSprite.evaluate(el=>{if(!el.complete) return new Promise((resolve,reject)=>{el.addEventListener('load',resolve,{once:true});el.addEventListener('error',reject,{once:true})})});
+   assert.ok(await eggSprite.evaluate(el=>el.naturalWidth>0));
+   assert.equal(await bull.locator('[data-dex-egg-art]').evaluate(el=>Math.round(el.getBoundingClientRect().width)),19);
    assert.match(await bull.locator('[data-dex-row-eggs]').innerText(),/Monster \/ Grass/);
    assert.match(await bull.locator('[data-dex-row-eggs]').getAttribute('title'),/National reference/);
    assert.equal(await bull.locator('[data-dex-row-gender]').innerText(),'♂ ♀');
@@ -146,6 +153,8 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.equal(await refs.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),1);
    assert.equal(await refs.getByRole('link',{name:'Official PokeMMO Shiny encounter odds'}).count(),1);
    await page.evaluate(()=>{V().ui.externalArtworkV5=false;go('Adventure','Pokédex')});
+   assert.equal(await bull.locator('[data-dex-egg-art]').count(),0);
+   assert.match(await bull.locator('[data-dex-row-eggs]').innerText(),/Monster \/ Grass/);
    assert.equal(await bull.locator('.tracker-dex-icon [data-reference-icon]').count(),1);
    await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
    await page.locator('#v5File').setInputFiles({name:'synthetic-types.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',[synthetic]]])});

@@ -257,7 +257,7 @@ function speciesBreedingIdentity(p,id){
 }
 window.v5DexTrackerBadges=(m,id)=>{
  const source=k=>m[k]?' · National reference':' · PokeMMO import';
- const egg='<svg viewBox="0 0 14 16" width="11" height="13" aria-hidden="true" focusable="false"><path d="M7 1.2C4.4 1.2 1.8 6.3 1.8 9.5a5.2 5.2 0 0 0 10.4 0C12.2 6.3 9.6 1.2 7 1.2Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ const egg=V().ui.externalArtworkV5!==false&&typeof V5ArtworkSources!=='undefined'?V5ArtworkSources.eggMarkup():'';
  const genders=m.gender?'<span data-dex-row-gender title="'+esc(m.gender.label+source('refGender'))+'" aria-label="'+esc(m.gender.label)+'">'+esc(m.gender.symbols||m.gender.label)+'</span>':'';
  const groups=m.groups.length?'<span data-dex-row-eggs title="'+esc('Egg Groups'+source('refGroups'))+'">'+egg+' '+esc(m.groups.join(' / '))+'</span>':'';
  const types=m.types.length?'<span data-dex-row-types title="'+esc('Types'+source('refTypes'))+'">'+speciesTypeChips(m.types)+'</span>':'';
