@@ -201,6 +201,8 @@ function trainerRosterSections(t,stageId='initial'){
  const validTeam=x=>Array.isArray(x)&&x.length>0&&x.length<=6&&Array.from(x).every(p=>p&&typeof p==='object'&&!Array.isArray(p));
  const make=(kind,label,team,starter=null,issue=null)=>({kind,label,starter,team:issue||!validTeam(team)?[]:team,issue:issue||(!validTeam(team)?'Roster not recorded or invalid':null)});
  const rows=[],raw=stage.teamVariants,variants=Array.isArray(raw)?raw:[],names=variants.map(v=>v?.starter);
+ if(initial&&t.postStoryOnly)return [make('opponent',stage.stage,[],null,'Post-story opponent only; select a listed later battle')];
+ if(initial&&conditionalStoryRosters(t).length)return conditionalStoryRosters(t).map(v=>({...make('condition',v.label+' · '+v.opponent,v.team),source:v.source,listedReward:v.listedReward}));
  if(unassigned)return [make('opponent',stage.stage,[],null,'Initial battle stage unresolved')];
  if(!Array.isArray(raw)||Array.from(variants).some(v=>!v||typeof v!=='object'||typeof v.starter!=='string'||!v.starter.trim()))rows.push(make('opponent',stage.stage,[],null,'Malformed starter variant reference'));
  else if(variants.length){
