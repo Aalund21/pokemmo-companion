@@ -34,6 +34,8 @@ const V5WorldClock=(()=>{
   const doc=hero.ownerDocument;
   const time=doc.createElement('div');time.id='gameClock';
   const countdown=doc.createElement('span');countdown.className='countdown';
+  // Override the old dashboard's 27px hero countdown in the persistent compact header.
+  countdown.style.fontSize='inherit';
   const make=(tag,copy)=>{const node=doc.createElement(tag);if(copy)node.textContent=copy;return node};
   const game=make('div'),local=make('div'),meta=make('div'),season=make('span'),icon=make('span'),seasonText=make('span'),nextDay=make('span');
   hero.dataset.v5ClockHome='';
