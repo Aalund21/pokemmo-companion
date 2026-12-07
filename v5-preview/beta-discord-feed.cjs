@@ -84,7 +84,7 @@ function parseReport(message,pair,now,reject){
   if(message.embeds.length!==1)return fail('multipleEmbeds');
   e=message.embeds[0];if(!e||typeof e!=='object')return fail('invalidEmbed');
  }const title=clean(e.title),observedAt=Date.parse(message.timestamp);
- if(!title||!/^[\w\s.'’♀♂:-]+$/u.test(title))return fail('invalidTitle');
+ if(!title||(!/^[\w\s.'’♀♂:-]+$/u.test(title)&&!(pair.kind==='rotation'&&/^Pokémon Rotations$/i.test(title))))return fail('invalidTitle');
  if(/\btest\b/i.test(title+' '+String(e.description||'')))return fail('testMarker');
  if(!Number.isFinite(observedAt)||observedAt>now+60000)return fail('invalidTimestamp');
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
