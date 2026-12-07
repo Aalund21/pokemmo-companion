@@ -215,5 +215,19 @@
   "coverage": {
     "items": "17 source rows; same-location Honey rows retained as distinct pending exact tiles; flower-sector Surf assignments need verification",
     "trainers": "Two distinct story grunts; suffixes distinguish records"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:floaroma-meadow:honey-vendor",
+      "name": "Honey vendor",
+      "location": "Meadow",
+      "kind": "Shop / gift",
+      "role": "Area notes report sales after the two grunts are defeated; existing Honey gift remains a separate checkpoint.",
+      "itemIds": [
+        "honey-gift"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
+  ]
 }

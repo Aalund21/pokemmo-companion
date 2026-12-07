@@ -395,5 +395,19 @@
   "coverage": {
     "items": "Seven listed pickups",
     "trainers": "Ten initial cards and six later stages"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-113:glassblower",
+      "name": "Glassblower",
+      "location": "Glass workshop",
+      "kind": "Service / gift",
+      "role": "Existing Soot Sack gift; area notes describe collecting ash and the glass workshop. Exchange details unverified.",
+      "itemIds": [
+        "soot-sack"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_113",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
+  ]
 }

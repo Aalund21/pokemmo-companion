@@ -311,5 +311,17 @@
   "coverage": {
     "items": "13 source rows",
     "trainers": "Eight source cards"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-228:ultimate-move-tutor",
+      "name": "Ultimate-move tutor",
+      "location": "Route 228",
+      "kind": "Tutor",
+      "role": "Area notes report a starter ultimate-move tutor; eligibility and cost unverified.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
+  ]
 }

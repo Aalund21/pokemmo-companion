@@ -776,5 +776,39 @@
   "coverage": {
     "items": "Nine table rows; fossil choice prose only",
     "trainers": "22 visible battle cards; prose counts differ; nine later stages; species unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-111:trainer-hill-services",
+      "name": "Trainer Hill services",
+      "location": "Trainer Hill",
+      "kind": "Service",
+      "role": "Area notes list healing, PC and shop; challenge implementation unverified.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:route-111:old-lady-rest",
+      "name": "Old Lady",
+      "location": "Northern rest stop",
+      "kind": "Healing",
+      "role": "Area notes identify a rest stop; current healing behavior unverified.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:route-111:secret-power-boy",
+      "name": "Boy",
+      "location": "Northern Secret Base tree",
+      "kind": "Gift",
+      "role": "TM Secret Power, linked to the existing gift checkpoint.",
+      "itemIds": [
+        "tm-secret-power"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
+  ]
 }

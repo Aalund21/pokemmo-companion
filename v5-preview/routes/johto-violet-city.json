@@ -118,5 +118,17 @@
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:violet-city:shard-exchange",
+      "name": "Shard exchange NPC",
+      "location": "Near Pokémon Center",
+      "kind": "Exchange",
+      "role": "Area notes report berries in exchange for shards; recipes require confirmation.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
+  ]
 }

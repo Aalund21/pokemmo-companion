@@ -89,5 +89,29 @@
   "coverage": {
     "items": "Six listed rows; egg label discrepancy retained",
     "trainers": "Gym leader in prose, no battle cards"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:lavaridge-town:herb-shop",
+      "name": "Herb Shop",
+      "location": "Lavaridge Town",
+      "kind": "Shop",
+      "role": "Area notes report Lava Cookies for sale; stock and price unverified.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:lavaridge-town:go-goggles-may",
+      "name": "May",
+      "location": "Town after Flannery battle",
+      "kind": "Story reward",
+      "role": "Go-Goggles; existing reward checkpoint, current timing unverified.",
+      "itemIds": [
+        "go-goggles"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
+  ]
 }

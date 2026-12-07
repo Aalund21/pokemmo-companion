@@ -106,5 +106,17 @@
       "note": "Forest route or Cut bypass; exact portal chain not reviewed.",
       "requirementMode": "alternative"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-2:abra-trade",
+      "name": "In-game trade NPC",
+      "location": "Eastern path",
+      "kind": "Trade",
+      "role": "Area notes report exchanging Abra for Mr. Mime; Cut access listed.",
+      "itemIds": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
+      "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    }
   ]
 }
