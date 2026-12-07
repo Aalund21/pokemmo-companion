@@ -24,6 +24,16 @@ const V5CatchRateCards=(()=>{
  }
  const score=x=>validRate(x)?x+' / 255':'Not listed in this export';
  const baseLabel=x=>'<p data-v5-catch-base><b>Base catch rate:</b> '+score(x)+'<br><small>A species rating, not a percentage per throw.</small></p>';
+ function guidance(x){
+  const types=Array.isArray(x?.types)?x.types.filter(y=>typeof y==='string').map(y=>y.trim().toLowerCase()):[];
+  const net=types.some(y=>y==='water'||y==='bug')?'Net Ball applies to this Water- or Bug-type reference; confirm the actual target form.':types.length?'Net Ball requires a Water- or Bug-type target; the listed types do not match.':'Net Ball requires a Water- or Bug-type target; target type is not loaded.';
+  return '<details data-v5-catch-guidance><summary>Situational balls and safe catching</summary><p><small>Qualitative advice only; these balls are not ranked by an unverified multiplier.</small></p>'+
+   '<p><b>Quick Ball:</b> opening throw, before any other action. <b>Dusk Ball:</b> cave or in-game nighttime.</p>'+
+   '<p><b>Dive Ball:</b> encounter started while surfing, diving or fishing. <b>Net Ball:</b> '+net+'</p>'+
+   '<p><b>Repeat Ball:</b> prior catches of the exact species build its bonus; a single Dex check is not proof of a strong bonus.</p>'+
+   '<p><b>Alpha or roaming legendary:</b> bring backups; do not stall a target that can flee, faint itself or end the battle. <b>Safari or catching contest:</b> use the supplied balls and follow the encounter rules. Raid, scripted and event captures may have separate restrictions.</p>'+
+   '<p>When safe, lower HP and use a status the target can receive. <a href="https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/" target="_blank" rel="noopener noreferrer">Ball reference</a> · <a href="https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/" target="_blank" rel="noopener noreferrer">Repeat Ball update</a></p></details>';
+ }
  function panel(x){
   const base=x?.catch_rate;
   const link='<p><a href="'+synergy+'" target="_blank" rel="noopener noreferrer">Open Team Synergy’s catching calculator</a></p>';
@@ -33,7 +43,7 @@ const V5CatchRateCards=(()=>{
    '<label class="vfield">Remaining HP (%)<input name="hp" type="number" min="0.1" max="100" step="0.1" value="100" inputmode="decimal" required></label>'+
    '<label class="vfield">Status<select name="status"><option value="none">None</option><option value="sleep">Asleep</option></select></label>'+
    '<label class="vfield">Throw on turn <input name="turn" type="number" min="1" step="1" value="1" inputmode="numeric" required></label><p><small>Turn 1 is the opening action, before any turns have finished. <a href="'+timerSource+'" target="_blank" rel="noopener noreferrer">PokeMMO Timer Ball clarification</a></small></p>'+
-   '<button class="primary" type="submit">Compare balls</button></form><div role="status" data-v5-catch-results>Choose the encounter rules to calculate.</div>'))+'</details>';
+   '<button class="primary" type="submit">Compare balls</button></form><div role="status" data-v5-catch-results>Choose the encounter rules to calculate.</div>'))+guidance(x)+'</details>';
  }
  const displayChance=r=>r.ceiling?'Model ceiling · not guaranteed':(r.chance*100).toFixed(1)+'%';
  function result(x){

@@ -40,3 +40,13 @@ test('ranks supported throws by estimated probability and uses completed turns f
  a.match(C.result(result(5)),/Estimated chance per throw · turn 5/);
  a.doesNotMatch(C.result(C.compare(255,{...opts,hp:1,status:'sleep',turn:11})),/100\.0%/);
 });
+
+test('situational ball advice remains in one catch card even without a species rate',()=>{
+ const water=C.panel({catch_rate:45,types:['Water']});
+ a.equal((water.match(/<form data-v5-catch-calc/g)||[]).length,1);
+ a.match(water,/data-v5-catch-guidance/);a.match(water,/Net Ball applies to this Water- or Bug-type reference/);
+ a.match(C.panel({types:['Fire']}),/listed types do not match/);
+ const missing=C.panel({});a.match(missing,/target type is not loaded/);a.match(missing,/No estimate without a valid species rating/);a.doesNotMatch(missing,/<form data-v5-catch-calc/);
+ for(const ball of ['Quick Ball','Dusk Ball','Dive Ball','Repeat Ball','Safari or catching contest'])a.ok(missing.includes(ball));
+ a.match(missing,/not ranked by an unverified multiplier/);
+});
