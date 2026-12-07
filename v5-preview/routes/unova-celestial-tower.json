@@ -24,7 +24,19 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "hm-defog",
+      "name": "HM - Defog",
+      "kind": "item",
+      "location": "Item ball on the rooftop; exact tile not documented.",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+      "floor": "Rooftop"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Story prerequisite candidate: speak with Skyla at the tower and ring rooftop bell before gym battle.",
