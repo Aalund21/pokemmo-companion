@@ -126,6 +126,22 @@ function speciesMatches(r,filter='all',query=''){
  const locs=filter==='direct'?r.direct:filter==='evolution'||filter==='evolutionOnly'?r.ancestors.flatMap(x=>x.locations):[...r.direct,...r.ancestors.flatMap(x=>x.locations)];
  return locs.some(l=>[l.region_name,l.location_name,l.location_name_full,l.type,l.season].some(x=>norm(x).includes(q)))||(filter!=='direct'&&r.ancestors.some(a=>norm(a.species.name).includes(q)));
 }
+// Keep every exported record, including conditions, and never convert rarity labels to rates.
+function huntLocations(species){
+ const groups=new Map(),unlocated=[];
+ for(const record of list(species?.locations)){
+  if(!record||typeof record!=='object')continue;
+  const area=record.location_name_full||record.location_name,region=record.region_name;
+  if(typeof area!=='string'||!area.trim()||typeof region!=='string'||!region.trim()){unlocated.push(record);continue}
+  const key=JSON.stringify([region,area]);if(!groups.has(key))groups.set(key,{key,region,area,records:[]});
+  groups.get(key).records.push(record);
+ }
+ return {groups:[...groups.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)),unlocated};
+}
+function huntEncounterText(l){
+ const show=v=>v===null||v===undefined||v===''?'Unknown':typeof v==='object'?JSON.stringify(v):String(v);
+ return [show(l.type),'Lv '+show(l.min_level)+'–'+show(l.max_level),'Season: '+show(l.season),'Morning / day / night: '+[l.rarity_morning,l.rarity_day,l.rarity_night].map(show).join(' / '),...(l.is_horde_3x===true?['3× horde listed']:[]),...(l.is_horde_5x===true?['5× horde listed']:[]),...Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|rate|chance|probability/i.test(k)&&v!==null&&v!==undefined&&v!=='').map(([k,v])=>k+': '+show(v))].join(' · ');
+}
 function integrityAudit(idx){
  const issues=[],add=(kind,id,reference,reason)=>issues.push({kind,id,reference,reason});
  for(const p of idx.sp.values()){
@@ -137,6 +153,6 @@ function integrityAudit(idx){
  for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
  return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
 }
-return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches,huntLocations,huntEncounterText};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;

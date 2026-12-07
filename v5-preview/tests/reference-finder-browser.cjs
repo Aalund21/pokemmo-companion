@@ -14,7 +14,7 @@ async function check(page,origin){
  await page.getByRole('heading',{name:'Area workspace · Johto · Route 30',exact:true}).waitFor();
  await page.evaluate(()=>{
   v5Owner=state.current;
-  v5Loaded.species={data:[{id:448,name:'Lucario',types:['Fighting','Steel'],obtainable:true,stats:{},abilities:[],egg_groups:[],moves:[],locations:[]}]};
+  v5Loaded.species={data:[{id:448,name:'Lucario',types:['Fighting','Steel'],obtainable:true,stats:{},abilities:[],egg_groups:[],moves:[],locations:[{region_name:'Sinnoh',location_name:'Synthetic Meadow',type:'Grass',season:'Spring',min_level:20,max_level:21,rarity_morning:'Rare',rarity_day:'Uncommon',is_horde_3x:true,requires:'Surf'}]}]};
   v5Loaded.moves={data:[{id:57,name:'Surf',type:'Water',skill_damage_type:'Special'}]};
   v5Loaded.items={data:[{id:9,name:'Surf Tag',desc:'Synthetic item',icon_id:0}]};
  });
@@ -25,6 +25,7 @@ async function check(page,origin){
  await page.getByRole('heading',{name:'Surf Tag · #9',exact:true}).waitFor();
  await launch.click();await query.fill('448');await query.press('Enter');
  await page.getByRole('heading',{name:'Lucario · #448',exact:true}).waitFor();
+ const hunt=page.getByText('Shiny hunt locations (1 named areas)',{exact:true});await hunt.click();await page.getByText('Sinnoh · Synthetic Meadow',{exact:true}).waitFor();assert.match(await page.locator('details').filter({has:hunt}).innerText(),/Morning \/ day \/ night: Rare \/ Uncommon \/ Unknown/);await page.locator('details').filter({has:hunt}).getByRole('button',{name:'Find on map',exact:true}).click();await page.getByText('Sinnoh · Synthetic Meadow · Grass',{exact:true}).waitFor();assert.match(await page.locator('body').innerText(),/requires: Surf/);
  await launch.click();await query.fill('Missing test species');
  assert.match(await dialog.getByRole('status').innerText(),/No matching references/);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});

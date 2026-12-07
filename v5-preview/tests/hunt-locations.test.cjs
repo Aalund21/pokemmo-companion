@@ -1,0 +1,6 @@
+const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-reference.js');
+test('hunt locations retain exact region and area identities, every row and incomplete records',()=>{
+ const rows=[{region_name:'Kanto',location_name:'Route 1',type:'Grass',rarity_day:'Rare',is_horde_3x:true,requires:'Surf'},{region_name:'Unova',location_name:'Route 1',type:'Grass',rarity_day:'Common'},{region_name:'Kanto',location_name:'Route 1',type:'Fishing',season:'Winter',min_level:5,max_level:8},{region_name:'Kanto',location_name:'Route 1',location_name_full:'Route 1 — Pond',type:'Surf'},{location_name:'Route 1'},{}];
+ const q=R.huntLocations({locations:rows});a.equal(q.groups.length,3);a.deepEqual(q.groups[0].records,[rows[0],rows[2]]);a.deepEqual(q.groups[1].records,[rows[3]]);a.deepEqual(q.groups[2].records,[rows[1]]);a.deepEqual(q.unlocated,rows.slice(4));
+ a.match(R.huntEncounterText(rows[0]),/Morning \/ day \/ night: Unknown \/ Rare \/ Unknown/);a.match(R.huntEncounterText(rows[0]),/3× horde listed/);a.match(R.huntEncounterText(rows[0]),/requires: Surf/);a.doesNotMatch(R.huntEncounterText(rows[0]),/%/);a.match(R.huntEncounterText({encounter_rate:'2%',condition:'Night'}),/encounter_rate: 2%/);a.deepEqual(R.huntLocations({}),{groups:[],unlocated:[]});
+});
