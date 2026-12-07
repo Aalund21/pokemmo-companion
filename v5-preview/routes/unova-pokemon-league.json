@@ -58,8 +58,657 @@
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
-      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+      "teamStatus": "First-battle species and levels retained; eight source-listed level-100 rematch teams. Gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Sucker Punch",
+                "Zen Headbutt",
+                "Flamethrower"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Wild Charge",
+                "Facade",
+                "Superpower"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Banette",
+              "level": 100,
+              "moves": [
+                "Cotton Guard",
+                "Shadow Ball",
+                "Calm Mind",
+                "Rest"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Hidden Power",
+                "Stealth Rock",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Dark Pulse",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Energy Ball",
+                "Hex",
+                "Will-O-Wisp"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Purugly",
+              "level": 100,
+              "moves": [
+                "Return",
+                "Sucker Punch",
+                "U-turn",
+                "Fake Out"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Scald",
+                "Ice Beam",
+                "Haze"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Golurk",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Ice Punch",
+                "Shadow Punch",
+                "Earthquake"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Dragon Pulse",
+                "U-turn",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Rock Polish",
+                "Sucker Punch",
+                "Low Kick",
+                "Swords Dance"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Persian",
+              "level": 100,
+              "moves": [
+                "Fake Out",
+                "Double-Edge",
+                "Bite",
+                "U-turn"
+              ],
+              "ability": "Technician",
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Jellicent",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Scald",
+                "Will-O-Wisp",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "U-turn",
+                "Earthquake"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Dark Pulse",
+                "Focus Blast",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Energy Ball",
+                "Flamethrower",
+                "Hidden Power"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Jolteon",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Volt Switch",
+                "Signal Beam",
+                "Hidden Power"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drifblim",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Hidden Power",
+                "Destiny Bond",
+                "Will-O-Wisp"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Wash Rotom",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Volt Switch",
+                "Hidden Power",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Umbreon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Foul Play",
+                "Rest",
+                "Sleep Talk"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Crunch",
+                "Bullet Punch"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Gengar",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Liepard",
+              "level": 100,
+              "moves": [
+                "Thunder Wave",
+                "Substitute",
+                "Foul Play",
+                "Swagger"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Wild Charge",
+                "Flamethrower",
+                "Grass Knot",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Wash Rotom",
+              "level": 100,
+              "moves": [
+                "Volt Switch",
+                "Rest",
+                "Hydro Pump",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Low Kick",
+                "Sucker Punch",
+                "Stone Edge"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Toxicroak",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Pain Split",
+                "Thunderbolt",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Umbreon",
+              "level": 100,
+              "moves": [
+                "Foul Play",
+                "Rest",
+                "Swagger",
+                "Sleep Talk"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Barrier",
+                "Roost",
+                "Light Screen"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Low Kick",
+                "Swords Dance",
+                "Metal Burst"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Shadow Ball",
+                "Pain Split",
+                "Flamethrower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Cofagrigus",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Pain Split",
+                "Will-O-Wisp",
+                "Haze"
+              ],
+              "ability": "Mummy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Night Daze",
+                "Focus Blast",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Punch",
+                "Superpower",
+                "Extreme Speed"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Low Kick",
+                "Stone Edge",
+                "Night Slash"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Shadow Ball",
+                "Energy Ball",
+                "Flamethrower"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Froslass",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Destiny Bond",
+                "Ice Beam"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Giga Drain",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Punch",
+                "Superpower",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Dark Pulse",
+                "Flash Cannon",
+                "Hidden Power",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Low Kick",
+                "Swords Dance"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Shadow Ball",
+                "Calm Mind",
+                "Flamethrower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Shauntal&oldid=67107",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     },
     {
       "id": "npc:unova:pokemon-league:elite-four-marshal-2",
@@ -88,8 +737,659 @@
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
-      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+      "teamStatus": "First-battle species and levels retained; eight source-listed level-100 rematch teams. Gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Carracosta",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "Stone Edge",
+                "Waterfall",
+                "Ice Beam"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Haxorus",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Aqua Tail",
+                "Close Combat",
+                "Earthquake"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Swords Dance",
+                "Rock Slide",
+                "Drill Peck"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Golurk",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Ice Punch",
+                "Payback",
+                "Mach Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Sawk",
+              "level": 100,
+              "moves": [
+                "Zen Headbutt",
+                "Stone Edge",
+                "Earthquake",
+                "Reversal"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Krookodile",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Ice Fang",
+                "Crunch",
+                "Wild Charge",
+                "Superpower"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Power Whip",
+                "Ice Fang",
+                "Waterfall"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Ice Punch",
+                "Meteor Mash",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Aguav Berry"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Close Combat",
+                "Fire Punch",
+                "Mach Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Aggron",
+              "level": 100,
+              "moves": [
+                "Head Smash",
+                "Low Kick",
+                "Heavy Slam",
+                "Ice Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Throh",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Rest",
+                "Circle Throw",
+                "Sleep Talk"
+              ],
+              "ability": "Guts",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Seismitoad",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Brick Break",
+                "Shadow Sneak",
+                "Pursuit",
+                "Rock Slide"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Spikes",
+                "Brave Bird",
+                "Roost",
+                "Whirlwind"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Stone Edge",
+                "Facade",
+                "Mach Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Crunch",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Breloom",
+              "level": 100,
+              "moves": [
+                "Bullet Seed",
+                "Force Palm",
+                "Mach Punch",
+                "Spore"
+              ],
+              "ability": "Technician",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Seismic Toss",
+                "Pain Split",
+                "Shadow Sneak",
+                "Will-O-Wisp"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Hydro Pump",
+                "Hurricane",
+                "Ice Beam"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Magnezone",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Volt Switch",
+                "Hidden Power",
+                "Flash Cannon"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Bulk Up",
+                "Rest",
+                "Payback"
+              ],
+              "ability": "Guts",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Electivire",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Thunderbolt",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Machamp",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Mach Punch",
+                "Payback",
+                "Dynamic Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Blast",
+                "Hydro Pump",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Meteor Mash",
+                "Agility",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Crunch",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Drain Punch",
+                "Ice Punch",
+                "Payback"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Toxicroak",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Sucker Punch",
+                "Ice Punch",
+                "Swords Dance"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Swords Dance",
+                "U-turn",
+                "Earthquake"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Ice Fang",
+                "Power Whip",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Magnezone",
+              "level": 100,
+              "moves": [
+                "Volt Switch",
+                "Thunderbolt",
+                "Hidden Power",
+                "Flash Cannon"
+              ],
+              "ability": "Magnet Pull",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": 100,
+              "moves": [
+                "Crabhammer",
+                "Close Combat",
+                "Crunch",
+                "Ice Beam"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Drain Punch",
+                "Mach Punch",
+                "Payback"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Medicham",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "High Jump Kick",
+                "Zen Headbutt",
+                "Rock Slide"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Seismitoad",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Grass Knot",
+                "Hidden Power",
+                "Earth Power"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Dragon Claw",
+                "Earthquake",
+                "Thunder Fang"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Magnezone",
+              "level": 100,
+              "moves": [
+                "Volt Switch",
+                "Thunderbolt",
+                "Flash Cannon",
+                "Hidden Power"
+              ],
+              "ability": "Magnet Pull",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": 100,
+              "moves": [
+                "Ancient Power",
+                "Surf",
+                "Dark Pulse",
+                "Ice Beam"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Bulk Up",
+                "Ice Punch",
+                "Stone Edge"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "U-turn",
+                "High Jump Kick"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Golurk",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Ice Punch",
+                "Shadow Punch",
+                "Earthquake"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Roost",
+                "Hydro Pump"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Meteor Mash",
+                "Light Screen",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Crunch",
+                "Crabhammer",
+                "Ice Beam"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Payback",
+                "Mach Punch"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marshal&oldid=67110",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     },
     {
       "id": "npc:unova:pokemon-league:elite-four-grimsley-3",
@@ -157,6 +1457,6 @@
   ],
   "coverage": {
     "items": "No fixed pickup in reviewed table",
-    "trainers": "All four initial Elite Four species/level rosters; Alder rematch link only; detailed moves/held items pending"
+    "trainers": "Four initial Elite Four species/level rosters; Shauntal and Marshal each have eight source-listed rematch teams (CC BY 4.0, PokeMMO Wiki contributors). Grimsley and Caitlin rematch details and Alder separate reference pending."
   }
 }
