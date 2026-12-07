@@ -79,6 +79,19 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:johto:mahogany-town:gym-reward-snow",
+      "name": "Leader Pryce",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - Snowscape: Pryce reward",
+      "itemIds": [
+        "snow"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mahogany_Town",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
     }
   ]
 }

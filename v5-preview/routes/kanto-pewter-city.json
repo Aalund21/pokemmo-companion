@@ -125,6 +125,19 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:pewter-city:gym-reward-brock-tomb",
+      "name": "Leader Brock",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - Rock Tomb: Brock after gym victory",
+      "itemIds": [
+        "brock-tomb"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pewter_City&oldid=64224",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
     }
   ]
 }

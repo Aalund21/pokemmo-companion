@@ -172,6 +172,19 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Azalea_Town",
       "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:johto:azalea-town:gym-reward-uturn",
+      "name": "Leader Bugsy",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - U-turn: Defeat Bugsy",
+      "itemIds": [
+        "uturn"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Azalea_Town&oldid=64539",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
     }
   ]
 }

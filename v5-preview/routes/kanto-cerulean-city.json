@@ -168,6 +168,19 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:cerulean-city:gym-reward-water-pulse",
+      "name": "Leader Misty",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - Water Pulse: Misty gym reward",
+      "itemIds": [
+        "water-pulse"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
     }
   ]
 }

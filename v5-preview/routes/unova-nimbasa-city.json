@@ -289,6 +289,19 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:gym-reward-volt",
+      "name": "Leader Elesa",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - Volt Switch: Elesa gym reward",
+      "itemIds": [
+        "volt"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
     }
   ]
 }

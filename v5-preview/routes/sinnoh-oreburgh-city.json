@@ -223,6 +223,19 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:oreburgh-city:gym-reward-roark-stealth",
+      "name": "Leader Roark",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - Stealth Rock: Defeat Roark at gym",
+      "itemIds": [
+        "roark-stealth"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
     }
   ]
 }
