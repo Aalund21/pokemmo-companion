@@ -1,0 +1,233 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 7d4e48c..312611a 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -40,6 +40,9 @@ img,svg,canvas{max-inline-size:100%}
+ 
+ [data-dex-appearance]{display:flex;flex-direction:column;align-items:center;gap:4px;margin:7px 0 12px;text-align:center}
+ [data-dex-appearance] [data-official-art] small:last-child{display:none}
++[data-dex-breeding-summary] p{margin:3px 0}
++.dex-gender-symbols{display:inline-flex;gap:.25em;white-space:nowrap;font-size:.88em}
++.dex-gender-symbols [data-dex-male]{color:#97c5ff}.dex-gender-symbols [data-dex-female]{color:#ffafd5}
+ [data-dex-appearance] .dex-art-variants{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0}
+ [data-dex-appearance] .dex-art-variants button{width:auto;min-width:0;min-height:30px;padding:4px 7px;font-size:.75rem;line-height:1.2}
+ [data-dex-standard-catch],[data-dex-shiny-catch],[data-dex-encounter-locations]{margin:12px 0}
+diff --git a/v5-preview/tests/dex-national-breeding-reference.test.cjs b/v5-preview/tests/dex-national-breeding-reference.test.cjs
+new file mode 100644
+index 0000000..c06f335
+--- /dev/null
++++ b/v5-preview/tests/dex-national-breeding-reference.test.cjs
+@@ -0,0 +1,16 @@
++const test=require('node:test'),a=require('node:assert/strict'),D=require('../v5-dex-national-summary');
++test('all national species receive source-defined gender and egg groups without conflating genderless and no eggs',()=>{
++ for(let id=1;id<=649;id++){
++  const {gender,eggGroups}=D.breedingReference(id);
++  a.ok(gender.genderless===true||gender.male+gender.female===100);
++  a.ok(eggGroups.length===1||eggGroups.length===2);
++  a.ok(eggGroups.every(x=>typeof x==='string'&&x.length));
++ }
++ a.deepEqual(D.breedingReference(1),{gender:{male:87.5,female:12.5},eggGroups:['Monster','Grass']});
++ a.deepEqual(D.breedingReference(29).gender,{male:0,female:100});
++ a.deepEqual(D.breedingReference(32).gender,{male:100,female:0});
++ a.deepEqual(D.breedingReference(81),{gender:{genderless:true},eggGroups:['Mineral']});
++ a.deepEqual(D.breedingReference(132),{gender:{genderless:true},eggGroups:['Ditto']});
++ a.deepEqual(D.breedingReference(150),{gender:{genderless:true},eggGroups:['Undiscovered']});
++ for(const id of [0,650,'1',null])a.equal(D.breedingReference(id),null);
++});
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 829a09b..7cbf762 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -61,11 +61,15 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.match(await pane.innerText(),/Shiny tier 0/);
+    assert.match(await pane.innerText(),/1 in 30,000/);
+    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
+-   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
+-   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations','combat']);
++   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-summary','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
++   assert.deepEqual(order,['species-identity','appearance','breeding-summary','standard-catch','shiny-catch','learnset','encounter-locations','combat']);
+    const id=pane.locator('[data-dex-species-identity]');
+    assert.deepEqual(await id.evaluate(el=>[...el.children].map(x=>x.hasAttribute('data-dex-generation')?'generation':x.hasAttribute('data-dex-shiny-tier')?'tier':'type')),['type','generation','tier']);
+    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Quick Ball on the opening throw/);
++   const genderHeading=page.locator('#starter-dex-detail h2'),breeding=pane.locator('[data-dex-breeding-summary]');
++   assert.match(await genderHeading.innerText(),/Bulbasaur.*♂.*♀.*#1/s);
++   assert.equal(await genderHeading.getByRole('img',{name:'Male and female'}).count(),1);
++   assert.match(await breeding.innerText(),/87.5% male \/ 12.5% female.*National reference.*Egg Groups: Monster \/ Grass/s);
+    assert.match(await pane.locator('[data-dex-shiny-catch]').innerText(),/No separate rate verified.*1 in 30,000/s);
+    assert.equal(await pane.locator('[data-v5-catch-base]').count(),1);
+    const catching=page.locator('#starter-dex-detail [data-v5-catch-rate]');
+@@ -96,9 +100,15 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.match(await stats.innerText(),/PokeMMO values may differ/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.equal(await page.evaluate(()=>Object.values(p().dex).length),0);
++   for(const [name,male,female,label] of [['Nidoran♀',0,1,'0% male / 100% female'],['Nidoran♂',1,0,'100% male / 0% female'],['Magnemite',0,0,'Genderless']]){
++    await page.evaluate(name=>v5OpenRequestedSpecies(name,true),name);
++    assert.equal(await genderHeading.locator('[data-dex-male]').count(),male);
++    assert.equal(await genderHeading.locator('[data-dex-female]').count(),female);
++    assert.ok((await breeding.innerText()).includes(label));
++   }
+    await page.evaluate(()=>v5OpenRequestedSpecies('Beedrill',true));
+    const preview=page.locator('#starter-dex-detail');
+-   assert.match(await preview.innerText(),/Beedrill.*#15/);
++   assert.match(await preview.innerText(),/Beedrill.*#15/s);
+    assert.equal(await preview.locator('[data-value="Settings|Profile setup"]').count(),1);
+    assert.equal(await preview.locator('[data-dex-appearance] [data-art-variant]').count(),1);
+    assert.equal(await preview.locator('[data-dex-advanced]').getAttribute('open'),null);
+@@ -151,8 +161,9 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    const speciesProfile=page.locator('#starter-dex-detail [data-dex-species-profile]');
+    assert.equal(await speciesProfile.count(),1);
+    await speciesProfile.locator(':scope > summary').click();
+-   assert.match(await speciesProfile.innerText(),/Gender: 50% male \/ 50% female/);
+-   assert.match(await speciesProfile.innerText(),/Egg groups: field/);
++   assert.match(await breeding.innerText(),/Gender: 50% male \/ 50% female.*Egg Groups: Field/s);
++   assert.doesNotMatch(await breeding.innerText(),/National reference/);
++   assert.doesNotMatch(await speciesProfile.innerText(),/Gender:|Egg [Gg]roups:/);
+    assert.match(await speciesProfile.innerText(),/No outgoing evolution listed in this export/);
+    assert.match(await speciesProfile.innerText(),/Possible wild held items: Not listed/);
+    await speciesProfile.locator(':scope > summary').click();
+diff --git a/v5-preview/v5-dex-detail.js b/v5-preview/v5-dex-detail.js
+index 1a902ab..6d436fd 100644
+--- a/v5-preview/v5-dex-detail.js
++++ b/v5-preview/v5-dex-detail.js
+@@ -9,7 +9,12 @@ const V5DexDetail=(function dex(){
+  const statKeys=['hp','attack','defense','sp_attack','sp_defense','speed'];
+  function summary(p){let stats=statKeys.map(k=>({key:k,value:Number.isFinite(p.stats?.[k])?p.stats[k]:null,ev:Number.isFinite(p.yields?.['ev_'+k])?p.yields['ev_'+k]:null}));return {stats,total:stats.every(s=>s.value!==null)?stats.reduce((n,s)=>n+s.value,0):null,gender:p.gender_ratio===255?'Genderless':p.gender_ratio===254?'Female only':p.gender_ratio===0?'Male only':null,genderRaw:p.gender_ratio??null}}
+  function moveDetails(entry,move){return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,known:!!move}}
+-function genderLabel(code){const female={0:0,31:12.5,63:25,127:50,191:75,254:100};if(code===255)return 'Genderless';return Object.hasOwn(female,code)?(100-female[code])+'% male / '+female[code]+'% female':null}
++function genderRatio(code){
++ const female={0:0,31:12.5,63:25,127:50,191:75,254:100};
++ if(code===255)return {genderless:true};
++ return Number.isInteger(code)&&Object.hasOwn(female,code)?{male:100-female[code],female:female[code]}:null;
++}
++function genderLabel(code){const ratio=genderRatio(code);return !ratio?null:ratio.genderless?'Genderless':ratio.male+'% male / '+ratio.female+'% female';}
+  const abilityList=x=>Array.isArray(x)?x:[];
+  const abilityText=x=>typeof x==='string'?x.trim():'';
+  const abilityKey=x=>abilityText(x).normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
+@@ -58,6 +63,6 @@ function genderLabel(code){const female={0:0,31:12.5,63:25,127:50,191:75,254:100
+    // A species reference is not a current encounter result, parent preview, or hidden unlock.
+    guaranteesAbility:false,certifiesPair:false,sources:abilitySources};
+  }
+-return {types,match,defense,family,summary,moveDetails,genderLabel,abilityRows,abilityEncounters,abilityLookup};
++return {types,match,defense,family,summary,moveDetails,genderRatio,genderLabel,abilityRows,abilityEncounters,abilityLookup};
+ })();
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;
+diff --git a/v5-preview/v5-dex-national-summary.js b/v5-preview/v5-dex-national-summary.js
+index d571d5c..c5af5df 100644
+--- a/v5-preview/v5-dex-national-summary.js
++++ b/v5-preview/v5-dex-national-summary.js
+@@ -71,7 +71,58 @@ const data=[
+ [["fire"],[85,97,66,105,66,65]],[["bug","steel"],[58,109,112,48,48,109]],[["dark","dragon"],[52,65,50,45,50,38]],[["dark","dragon"],[72,85,70,65,70,58]],[["dark","dragon"],[92,105,90,125,90,98]],[["bug","fire"],[55,85,55,50,55,60]],[["bug","fire"],[85,60,65,135,105,100]],[["steel","fighting"],[91,90,129,90,72,108]],[["rock","fighting"],[91,129,90,72,90,108]],[["grass","fighting"],[91,90,72,90,129,108]],
+ [["flying"],[79,115,70,125,80,111]],[["electric","flying"],[79,115,70,125,80,111]],[["dragon","fire"],[100,120,100,150,120,90]],[["dragon","electric"],[100,150,120,120,100,90]],[["ground","flying"],[89,125,90,115,80,101]],[["dragon","ice"],[125,130,90,130,90,95]],[["water","fighting"],[91,72,90,129,90,108]],[["normal","psychic"],[100,77,77,128,128,90]],[["bug","steel"],[71,120,95,120,95,99]]
+ ];
++// National species CSV gender_rate is female eighths, or -1 for genderless.
++// Egg group IDs are from pokemon_egg_groups.csv and egg_groups.csv at the same revision.
++const breeding=[
++[1,1,7],[1,1,7],[1,1,7],[1,1,14],[1,1,14],[1,1,14],[1,1,2],[1,1,2],[1,1,2],[4,3],[4,3],[4,3],[4,3],[4,3],[4,3],[4,4],
++[4,4],[4,4],[4,5],[4,5],[4,4],[4,4],[4,5,14],[4,5,14],[4,5,6],[4,5,6],[4,5],[4,5],[8,1,5],[8,15],[8,15],[0,1,5],
++[0,1,5],[0,1,5],[6,6],[6,6],[6,5],[6,5],[6,6],[6,6],[4,4],[4,4],[4,7],[4,7],[4,7],[4,3,7],[4,3,7],[4,3],
++[4,3],[4,5],[4,5],[4,5],[4,5],[4,2,5],[4,2,5],[4,5],[4,5],[2,5],[2,5],[4,2],[4,2],[4,2],[2,8],[2,8],
++[2,8],[2,8],[2,8],[2,8],[4,7],[4,7],[4,7],[4,9],[4,9],[4,10],[4,10],[4,10],[4,5],[4,5],[4,1,2],[4,1,2],
++[-1,10],[-1,10],[4,4,5],[4,4],[4,4],[4,2,5],[4,2,5],[4,11],[4,11],[4,9],[4,9],[4,11],[4,11],[4,11],[4,10],[4,8],
++[4,8],[4,9],[4,9],[-1,10],[-1,10],[4,7],[4,7],[4,1],[4,1],[0,8],[0,8],[4,1],[4,11],[4,11],[4,1,5],[4,1,5],
++[8,6],[4,7],[8,1],[4,2,14],[4,2,14],[4,12],[4,12],[-1,9],[-1,9],[4,8],[4,3],[8,8],[2,8],[2,8],[4,3],[0,5],
++[4,12,14],[4,12,14],[4,1,2],[-1,13],[1,5],[1,5],[1,5],[1,5],[-1,10],[1,2,9],[1,2,9],[1,2,9],[1,2,9],[1,4],[1,1],[-1,15],
++[-1,15],[-1,15],[4,2,14],[4,2,14],[4,2,14],[-1,15],[-1,15],[1,1,7],[1,1,7],[1,1,7],[1,5],[1,5],[1,5],[1,1,2],[1,1,2],[1,1,2],
++[4,5],[4,5],[4,4],[4,4],[4,3],[4,3],[4,3],[4,3],[4,4],[4,12],[4,12],[4,15],[6,15],[6,15],[1,15],[1,4,6],
++[4,4],[4,4],[4,1,5],[4,1,5],[4,1,5],[4,7],[4,2,6],[4,2,6],[4,10],[4,2],[4,6,7],[4,6,7],[4,6,7],[4,5],[4,7],[4,7],
++[4,3],[4,2,5],[4,2,5],[1,5],[1,5],[4,4],[4,1,2],[4,11],[-1,15],[4,11],[4,5],[4,3],[4,3],[4,5],[4,3],[4,10],
++[6,5,6],[6,5,6],[4,12],[4,3],[4,3],[4,3],[4,5],[4,5],[4,5],[4,11],[4,11],[4,5],[4,5],[6,2,9],[4,2,12],[4,2,12],
++[4,2,5],[4,2],[4,4],[4,5],[4,5],[4,2,14],[4,5],[4,5],[-1,10],[4,5],[4,5],[0,15],[0,8],[8,15],[2,15],[2,15],
++[8,5],[8,6],[-1,15],[-1,15],[-1,15],[4,1],[4,1],[4,1],[-1,15],[-1,15],[-1,15],[1,1,14],[1,1,14],[1,1,14],[1,5],[1,5],
++[1,5],[1,1,2],[1,1,2],[1,1,2],[4,5],[4,5],[4,5],[4,5],[4,3],[4,3],[4,3],[4,3],[4,3],[4,2,7],[4,2,7],[4,2,7],
++[4,5,7],[4,5,7],[4,5,7],[4,4],[4,4],[4,2,4],[4,2,4],[4,8,11],[4,8,11],[4,8,11],[4,2,3],[4,2,3],[4,6,7],[4,6,7],[4,5],[4,5],
++[4,5],[4,3],[4,3],[-1,10],[4,1,5],[4,1,5],[4,1,5],[2,8],[2,8],[6,15],[4,10],[6,5,6],[6,5,6],[4,8],[4,5,6],[4,1],
++[4,1],[4,1],[4,8],[4,8],[4,5],[4,5],[4,6],[4,6],[0,3,8],[8,3,8],[4,6,7],[4,11],[4,11],[4,12],[4,12],[4,5,12],
++[4,5,12],[4,5],[4,5],[4,5],[4,5],[4,5],[4,5,8],[4,3,14],[4,3,14],[4,3,14],[4,7,8],[4,7,8],[4,4,14],[4,4,14],[4,5],[4,5,14],
++[-1,10],[-1,10],[4,12],[4,12],[4,2,9],[4,2,9],[-1,10],[-1,10],[1,9],[1,9],[1,9],[1,9],[4,2,14],[4,2,14],[4,6,11],[4,5],
++[4,11],[4,11],[4,11],[4,11],[4,1,7],[4,11],[4,5],[4,15],[4,6,10],[4,6,10],[4,2,5],[4,2,5],[4,2,5],[4,2],[4,2],[4,2],
++[1,2,12],[6,12],[4,14],[4,14],[4,14],[-1,10],[-1,10],[-1,10],[-1,15],[-1,15],[-1,15],[8,15],[0,15],[-1,15],[-1,15],[-1,15],
++[-1,15],[-1,15],[1,1,7],[1,1,7],[1,1,7],[1,5,8],[1,5,8],[1,5,8],[1,2,5],[1,2,5],[1,2,5],[4,4],[4,4],[4,4],[4,2,5],[4,2,5],
++[4,3],[4,3],[4,5],[4,5],[4,5],[4,15],[4,6,7],[1,1],[1,1],[1,1],[1,1],[4,3],[8,3],[0,3],[1,3],[8,3],
++[4,5,6],[4,2,5],[4,2,5],[4,6,7],[4,6,7],[4,2,11],[4,2,11],[4,5],[4,11],[4,11],[4,5,8],[4,5,8],[4,11],[4,4],[6,5],[6,5],
++[4,15],[4,5],[4,5],[-1,10],[-1,10],[4,15],[4,15],[8,15],[4,4],[4,11],[4,1,14],[4,1,14],[4,1,14],[1,15],[1,15],[1,5,8],
++[4,5],[4,5],[4,3,9],[4,3,9],[4,8],[4,8],[4,7],[4,12],[4,12],[4,15],[4,1,7],[4,1,7],[4,5],[-1,10],[4,1],[4,1,5],
++[4,7],[2,8],[2,8],[1,4,6],[4,3],[1,5],[1,5],[4,3],[4,5],[-1,10],[0,8,11],[4,10],[4,11],[8,6,10],[-1,11],[-1,15],
++[-1,15],[-1,15],[-1,15],[-1,15],[4,15],[-1,15],[-1,15],[8,15],[-1,2,6],[-1,2,6],[-1,15],[-1,15],[-1,15],[-1,15],[1,5,7],[1,5,7],
++[1,5,7],[1,5],[1,5],[1,5],[1,5],[1,5],[1,5],[4,5],[4,5],[4,5],[4,5],[4,5],[4,5],[4,5],[1,5],[1,5],
++[1,5],[1,5],[1,5],[1,5],[4,5],[4,5],[4,4],[4,4],[4,4],[4,5],[4,5],[4,10],[4,10],[4,10],[4,5,4],[4,5,4],
++[4,5],[4,5],[4,6],[2,8],[2,8],[2,8],[4,2],[4,2],[4,2],[0,8],[0,8],[4,3],[4,3],[4,3],[4,3],[4,3],
++[4,3],[4,7,6],[4,7,6],[8,7],[8,7],[4,12],[4,5],[4,5],[4,5],[4,5],[4,5],[4,7],[4,3,10],[4,3,10],[4,5,14],[4,5,14],
++[4,4],[4,10,11],[4,10,11],[1,2,9],[1,2,9],[1,4,9],[1,4,9],[4,10],[4,10],[1,5],[1,5],[6,5],[6,5],[6,8],[6,8],[6,8],
++[4,11],[4,11],[4,11],[4,2,4],[4,2,4],[4,10],[4,10],[4,10],[4,5],[4,5],[4,5],[4,3],[4,3],[4,7],[4,7],[4,11],
++[4,11],[4,2,12],[4,3],[4,3],[4,7,10],[4,7,10],[-1,10],[-1,10],[-1,10],[4,11],[4,11],[4,11],[4,8],[4,8],[4,11],[4,11],
++[4,11],[4,1,14],[4,1,14],[4,1,14],[4,5],[4,5],[-1,10],[4,3],[4,3],[4,2,11],[4,5,8],[4,5,8],[4,14,1],[-1,10],[-1,10],[4,8],
++[4,8],[4,5],[0,4],[0,4],[8,4],[8,4],[4,5],[4,3],[4,14],[4,14],[4,14],[4,3],[4,3],[-1,15],[-1,15],[-1,15],
++[0,15],[0,15],[-1,15],[-1,15],[0,15],[-1,15],[-1,15],[-1,15],[-1,15]
++];
++const eggNames=['','Monster','Water 1','Bug','Flying','Field','Fairy','Grass','Human-Like','Water 3','Mineral','Amorphous','Water 2','Ditto','Dragon','Undiscovered'];
++function breedingReference(id){
++ if(!Number.isInteger(id)||id<1||id>649)return null;
++ const [eighths,...ids]=breeding[id-1];
++ return {gender:eighths===-1?{genderless:true}:{male:(8-eighths)*12.5,female:eighths*12.5},eggGroups:ids.map(i=>eggNames[i])};
++}
+ const source='https://github.com/PokeAPI/pokeapi/tree/5787c890a4d0650e4c624bf1d17e5e7286b4500c/data/v2/csv';
+ function get(id){if(!Number.isInteger(id)||id<1||id>649)return null;const [types,stats]=data[id-1];return {types:types.slice(),stats:stats.slice(),total:stats.reduce((n,v)=>n+v,0),source}}
+-return {get,source};
++return {get,breedingReference,source};
+ });
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 03be2db..8625167 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -174,7 +174,7 @@ function importedCombatSummary(p){
+ }
+ function importedSpeciesProfile(p){
+  if(!p||typeof V5DexDetail==='undefined'||typeof V5Reference==='undefined')return '';
+- const gender=V5DexDetail.genderLabel(p.gender_ratio),groups=Array.isArray(p.egg_groups)?p.egg_groups:[],tiers=Array.isArray(p.tiers)?p.tiers:[];
++ const tiers=Array.isArray(p.tiers)?p.tiers:[];
+  const I=V5Reference.index([],v5Data('items')||[],v5Data('moves')||[]);
+  for(const y of v5Data('species')||[])if(Number.isInteger(y?.id)&&!I.sp.has(y.id))I.sp.set(y.id,y);
+  const targets=new Map([...index().values()].filter(x=>x.imported).map(x=>[x.imported.id,x]));
+@@ -183,7 +183,7 @@ function importedSpeciesProfile(p){
+   return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc(V5Reference.evolutionText(e,I))+'</small></div>'+(target?'<button type="button" data-starter-select="'+esc(target.id)+'">View Pokémon</button>':'')+'</div>';
+  }).join('');
+  const held=Array.isArray(p.held_items)?p.held_items:[];
+- return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Gender:</b> '+esc(gender||'Unknown')+' · <b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+'</p><p><b>Egg groups:</b> '+esc(groups.join(' / ')||'Not listed')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
++ return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
+ }
+ function importedLearnset(p,id){
+  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
+@@ -231,8 +231,20 @@ function encounterAreaPanel(x,hunt,other){
+   '<small>Sorted by the highest listed encounter rate for each area. Check the method and conditions; areas without a percentage are listed last.</small>'+
+   '<div data-dex-ranked-results>'+rankedEncounterRows(x,region)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
+ }
++function cardBreedingFields(id,p){
++ const ref=V5DexNationalSummary.breedingReference(id),imported=typeof V5DexDetail!=='undefined'?V5DexDetail.genderRatio(p?.gender_ratio):null;
++ const label=name=>name.trim().replace(/^./,c=>c.toUpperCase());
++ const eggs=Array.isArray(p?.egg_groups)?p.egg_groups.filter(v=>typeof v==='string'&&v.trim()).map(label):[];
++ const ratio=imported??ref?.gender,groups=eggs.length?[...new Set(eggs)]:(ref?.eggGroups||[]);
++ const fallback=' <small class="muted">· National reference</small>';
++ const labelRatio=!ratio?'Not loaded':ratio.genderless?'Genderless':ratio.male+'% male / '+ratio.female+'% female';
++ const both=ratio?.male>0&&ratio?.female>0,labelSymbols=both?'Male and female':ratio?.male>0?'Male only':ratio?.female>0?'Female only':'';
++ const symbols=labelSymbols?' <span class="dex-gender-symbols" role="img" aria-label="'+labelSymbols+'">'+(ratio.male>0?'<span data-dex-male aria-hidden="true">♂</span>':'')+(ratio.female>0?'<span data-dex-female aria-hidden="true">♀</span>':'')+'</span>':'';
++ const fields='<div data-dex-breeding-summary><p><b>Gender:</b> '+esc(labelRatio)+(!imported&&ref?.gender?fallback:'')+'</p><p><b>Egg Groups:</b> '+esc(groups.length?groups.join(' / '):'Not loaded')+(!eggs.length&&ref?.eggGroups.length?fallback:'')+'</p></div>';
++ return {symbols,fields};
++}
+ function detail(x,completionRow){
+- const p=x.imported,loc=x.locations,ev=evolutionContext(x);
++ const p=x.imported,loc=x.locations,ev=evolutionContext(x),breeding=cardBreedingFields(x.id,p);
+  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
+  const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names,artVariant),112):'';
+  const variants='<div class="dex-art-variants" role="group" aria-label="Artwork variant">'+[['normal','Normal'],['shiny','Shiny'],['alpha','Alpha'],['shiny-alpha','Shiny Alpha']].map(([v,label])=>'<button type="button" data-dex-art-variant="'+v+'" aria-pressed="'+(v===artVariant)+'">'+label+'</button>').join('')+'</div>';
+@@ -257,9 +269,9 @@ function detail(x,completionRow){
+  const acquisition=(p||loc.length||x.hints.length||trade||other?acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev):'')+
+   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
+  const advanced=dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
+- const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI default-form types and stats')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(art?'<li>Artwork © The Pokémon Company · PokéAPI</li>':'')+'</ul></details>';
++ const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(art?'<li>Artwork © The Pokémon Company · PokéAPI</li>':'')+'</ul></details>';
+  const combat='<div data-dex-combat>'+speciesStatSummary(p,summary)+importedCombatSummary(p)+speciesMatchups(types,hasImportedTypes)+importedSpeciesProfile(p)+'</div>';
+- return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+importedLearnset(p,x.id)+encounter+combat+setup+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
++ return card(esc(x.name)+breeding.symbols+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+breeding.fields+catching+shiny+importedLearnset(p,x.id)+encounter+combat+setup+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ }
+ document.addEventListener('change',e=>{
+  const field=e.target.closest('[data-dex-encounter-region]');if(!field||sub!=='Find Pokémon')return;
