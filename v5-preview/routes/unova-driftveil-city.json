@@ -435,10 +435,572 @@
       "listedReward": 2976,
       "rematchListed": true,
       "gymActivityId": "gym:Unova:4",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pikammo.fr/Pokemmo/en/npcs/clay",
-      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Hippowdon",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Crunch",
+                "Slack Off"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Sandslash",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Night Slash",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Earthquake",
+                "Acrobatics",
+                "Rock Slide",
+                "Tailwind"
+              ],
+              "ability": "Sand Veil",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Earthquake",
+                "Iron Tail",
+                "Rock Slide",
+                "Ice Fang"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Earthquake",
+                "Draco Meteor",
+                "Superpower",
+                "Thunder Punch"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Iron Head",
+                "Rock Slide",
+                "Brick Break"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 9048,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clay&oldid=65452",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Iron Head",
+                "X-Scissor"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Hippowdon",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Crunch",
+                "Ice Fang",
+                "Stone Edge",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Heat Wave",
+                "Draco Meteor",
+                "U-turn"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Dragon Gem"
+            },
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Acrobatics",
+                "Rock Slide",
+                "Tailwind"
+              ],
+              "ability": "Sand Veil",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Claydol",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Earth Power",
+                "Psychic",
+                "Ice Beam",
+                "Light Screen"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Psychic Gem"
+            },
+            {
+              "species": "Aggron",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Head Smash",
+                "Earthquake",
+                "Heavy Slam",
+                "Fire Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 9048,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clay&oldid=65452",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Acrobatics",
+                "Rock Slide",
+                "Ice Fang",
+                "Tailwind"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Torterra",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Wood Hammer",
+                "Rock Slide",
+                "Wide Guard"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Krookodile",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Fire Fang",
+                "Aqua Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Dark Gem"
+            },
+            {
+              "species": "Nidoking",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Earth Power",
+                "Ice Beam",
+                "Sludge Bomb",
+                "Flamethrower"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Icicle Crash",
+                "Superpower",
+                "Rock Slide",
+                "Ice Shard"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Drill Run",
+                "Rock Slide",
+                "X-Scissor",
+                "Iron Head"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Ground Gem"
+            }
+          ],
+          "listedReward": 9048,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clay&oldid=65452",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Seismitoad",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Muddy Water",
+                "Earth Power",
+                "Icy Wind",
+                "Stealth Rock"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Sableye",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Fake Out",
+                "Sucker Punch",
+                "Will-O-Wisp",
+                "Recover"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Dark Gem"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Megahorn",
+                "Drill Run",
+                "Ice Punch"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Nidoking",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earth Power",
+                "Sludge Bomb",
+                "Thunderbolt",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Draco Meteor",
+                "Earth Power",
+                "Heat Wave",
+                "Giga Drain"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Dragon Gem"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Drill Run",
+                "Iron Head",
+                "Rock Slide",
+                "Swords Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Ground Gem"
+            }
+          ],
+          "listedReward": 9048,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clay&oldid=65452",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Explosion",
+                "Iron Tail",
+                "Aqua Tail",
+                "Rock Slide"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Normal Gem"
+            },
+            {
+              "species": "Golurk",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Hammer Arm",
+                "Shadow Punch",
+                "Ice Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Fighting Gem"
+            },
+            {
+              "species": "Seismitoad",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Muddy Water",
+                "Earth Power",
+                "Icy Wind",
+                "Grass Knot"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Megahorn",
+                "Drill Run",
+                "Ice Punch"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Rock Gem"
+            },
+            {
+              "species": "Claydol",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Earth Power",
+                "Psychic",
+                "Ice Beam",
+                "Reflect"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Drill Run",
+                "Iron Head",
+                "Rock Slide",
+                "Aerial Ace"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Steel Gem"
+            }
+          ],
+          "listedReward": 9048,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clay&oldid=65452",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [

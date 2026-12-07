@@ -154,7 +154,7 @@
       "listedReward": null,
       "rematchListed": true,
       "gymActivityId": "gym:Unova:7",
-      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "teamStatus": "Community first-battle alternatives; current gameplay verification pending. Five Iris-specific rematch rotations listed separately; Drayden rematches not established.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Iris",
       "conditionalStoryRosters": [
@@ -285,7 +285,569 @@
           ]
         }
       ],
-      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster."
+      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster. Rematch data applies to Iris only; no Drayden rematch roster inferred.",
+      "rematchStages": [
+        {
+          "stage": "Iris gym rotation team 1",
+          "team": [
+            {
+              "species": "Druddigon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Dragon Tail",
+                "Sucker Punch",
+                "Glare",
+                "Stealth Rock"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Thunderbolt",
+                "Hyper Voice"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Emboar",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Flare Blitz",
+                "Head Smash",
+                "Wild Charge",
+                "Sucker Punch"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Hydreigon",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Dark Pulse",
+                "Focus Blast",
+                "Dragon Pulse",
+                "Heat Wave"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Garchomp",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Dragon Claw",
+                "Dig",
+                "Rock Slide",
+                "Swords Dance"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Haxorus",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Dragon Claw",
+                "Reversal",
+                "Rock Slide",
+                "Dragon Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Iris&oldid=66546",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Iris gym rotation team 2",
+          "team": [
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Draco Meteor",
+                "Heat Wave",
+                "Air Cutter",
+                "Tailwind"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Aggron",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Stone Edge",
+                "Heavy Slam",
+                "Low Kick",
+                "Fire Punch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Samurott",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Aqua Tail",
+                "Aqua Jet",
+                "Megahorn",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Druddigon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Dragon Claw",
+                "Sucker Punch",
+                "Superpower",
+                "Rock Slide"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Hydreigon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Draco Meteor",
+                "Heat Wave",
+                "Earth Power",
+                "Dark Pulse"
+              ],
+              "ability": "Levitate",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Haxorus",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Dragon Claw",
+                "Reversal",
+                "Endure",
+                "Swords Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Salac Berry"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Iris&oldid=66546",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Iris gym rotation team 3",
+          "team": [
+            {
+              "species": "Hydreigon",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Draco Meteor",
+                "Dark Pulse",
+                "Focus Blast",
+                "Fire Blast"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Earthquake",
+                "Crunch",
+                "Dragon Claw",
+                "Stone Edge"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Archeops",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Stone Edge",
+                "Earth Power",
+                "Acrobatics",
+                "Heat Wave"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Aggron",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Head Smash",
+                "Superpower",
+                "Heavy Slam",
+                "Fire Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunderbolt",
+                "Ice Beam",
+                "Hydro Pump",
+                "Hyper Voice"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Haxorus",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Dragon Claw",
+                "Brick Break",
+                "Rock Slide",
+                "Dragon Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Iris&oldid=66546",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Iris gym rotation team 4",
+          "team": [
+            {
+              "species": "Serperior",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Grass Pledge",
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Samurott",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Water Pledge",
+                "Superpower",
+                "Ice Beam",
+                "Assurance"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Emboar",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Fire Pledge",
+                "Wild Charge",
+                "Flare Blitz",
+                "Hammer Arm"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Draco Meteor",
+                "Heat Wave",
+                "Dragon Pulse",
+                "Hydro Pump"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Dragon Claw",
+                "Superpower",
+                "Extreme Speed",
+                "Stone Edge"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Haxorus",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Dragon Claw",
+                "Superpower",
+                "X-Scissor",
+                "Rock Slide"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Iris&oldid=66546",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Iris gym rotation team 5",
+          "team": [
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Draco Meteor",
+                "Extreme Speed",
+                "Superpower",
+                "Aqua Tail"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Earthquake",
+                "Iron Head",
+                "Rock Slide",
+                "Protect"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Volt Switch",
+                "Acrobatics",
+                "Helping Hand",
+                "Tailwind"
+              ],
+              "ability": "Static",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Garchomp",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Earthquake",
+                "Dragon Claw",
+                "Rock Slide",
+                "Crunch"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Dragon Gem"
+            },
+            {
+              "species": "Serperior",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Leaf Storm",
+                "Hidden Power",
+                "Dragon Pulse",
+                "Glare"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Haxorus",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Dragon Claw",
+                "Brick Break",
+                "Rock Slide",
+                "Aqua Tail"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Iris&oldid=66546",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
