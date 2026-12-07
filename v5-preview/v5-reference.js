@@ -120,6 +120,11 @@ function integrityAudit(idx){
  for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
  return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
 }
-return {huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+function farmingAreaReference(routes,region,area){
+ if(typeof region!=='string'||!region.trim()||typeof area!=='string'||!area.trim())return null;
+ const matches=list(routes).filter(x=>norm(x.region)===norm(region)&&norm(x.name)===norm(area)&&typeof x.id==='string'&&x.id.trim());
+ return matches.length===1?matches[0].id:null;
+}
+return {farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
