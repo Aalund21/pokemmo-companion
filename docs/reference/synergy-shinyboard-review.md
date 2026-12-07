@@ -1,0 +1,17 @@
+# Team Synergy catch cards and ShinyBoard review
+
+## Team Synergy
+
+[Calculator](https://synergymmo.com/catching-calculator/) and a [species example](https://synergymmo.com/pokemon/seedot/) separate the base species rating (out of 255) from scenario estimates and compare balls under chosen HP/status. The calculator also has seasonal swarm examples and the site has [hunting, regional maps and Safari tools](https://synergymmo.com/). We reused the interaction idea, not website code, artwork, or a per-species table.
+
+This batch keeps the official import as the card's base-rating source. On an explicitly selected ordinary wild encounter, the card computes a deliberately simplified comparison using current HP%, a standard ball multiplier (1, 1.5, or 2), and no status or sleep (×2) in the model. The pre-status score is rounded down and divided by 255 after the sleep multiplier. This reproduces the *planning model* shown in Synergy's example (for a base rating of 255 at full HP with no status, approximately 33.3% / 49.8% / 66.7%); it is not the official in-game Pokédex percentage or a server guarantee. [Desu's historical note](https://forums.pokemmo.com/index.php?/topic/139104-what-are-the-official-catch-rates-for-pokemmo-huge-problem-with-the-game/#comment-1817658) describes client-specific ball changes; [later discussion](https://forums.pokemmo.com/index.php?/topic/199873-catch-formula-updated-to-gen-6/#comment-2238036) reports a different Pokédex baseline. [Documented community examples](https://forums.pokemmo.com/index.php?/topic/198411-i-just-missed-a-100-catch-rate/#comment-2230717) also report calculator ceilings failing. We call saturated results model ceiling, never 100% guaranteed.
+
+Alpha, legendary/roaming, Safari, event and scripted encounters have no numerical estimate here. Special ball cases (e.g. Quick, Dusk, Timer, Net) remain in the separate qualitative adviser or are available for comparison on Synergy; no guessed or stale modifiers. A value missing from the local record remains unknown, and we do not borrow capture odds from another form.
+
+## ShinyBoard
+
+[ShinyBoard](https://www.shinyboard.net/) and its [guide index](https://shinyboard.net/guides) separate active hunts, goals, the collection, guide links, and event-specific leaderboards. [Locations](https://shinyboard.net/locations/) is a browseable five-region index, not evidence that all historical posts or spawns are current.
+
+Recommended next slice: a private per-character active hunt ledger with an exact species/form, documented location/method if known, battle counts separate from individual Pokémon checked, milestones and optional locally reviewed evidence. Keep caught, fled, fainted, sold, and currently owned separate; unknown data stays unknown. Ended or abandoned hunts remain history but don't inflate caught totals. Sharing, team ranking and importing third-party account records are out of scope. Seasonal/leaderboard rules and scores need explicit version and window boundaries. Useful community references: [Alpha catch teams](https://shinyboard.net/guides/6), [Alpha fundamentals](https://shinyboard.net/guides/11), [Kanto roaming birds](https://shinyboard.net/guides/13), [Ho-Oh weekly](https://shinyboard.net/guides/10), and [Halloween prep](https://shinyboard.net/guides/8); verify dated hunting locations independently before using them as current.
+
+No account access, API calls, player-profile copying, or third-party assets were involved.
