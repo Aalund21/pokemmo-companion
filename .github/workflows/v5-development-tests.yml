@@ -33,6 +33,7 @@ on:
       - chatgpt/v5-beta-farming-navigation-roamers-20261206
       - chatgpt/v5-beta-rock-smash-itinerary-20261206
       - chatgpt/v5-beta-seasonal-guide-archive-20261206
+      - chatgpt/v5-beta-seasonal-navigation-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
