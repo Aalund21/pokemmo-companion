@@ -16,3 +16,13 @@ test('species coverage finds directional encounter-backed evolution chains witho
 });
 
 test('reference integrity detects missing cross-record IDs without removing catalog records',()=>{const assert=require('node:assert/strict'),I=require('../v5-reference.js'),idx=I.index([{id:1,name:'A',moves:[{id:9}],held_items:[{id:7}],evolutions:[{id:2,type:'ITEM',val:8,item_name:'X'}]}],[],[]),q=I.integrityAudit(idx);assert.equal(q.counts.species,1);assert.equal(q.issues.length,4);assert.equal(idx.sp.size,1)});
+
+test('Safari browser preserves exact areas, gates, forms, conditions and unknown rates',()=>{
+ const assert=require('node:assert/strict'),loc=(region,area,type,rate,extra={})=>({region_name:region,location_name:'Safari Zone',location_name_full:area,type,rarity_day:rate,...extra});
+ const I=A.index([{id:1,name:'Alpha',obtainable:true,locations:[loc('Kanto','Safari Zone (Area 1)','Grass','5%'),loc('Kanto','Safari Zone (Area 1)','Surf','40%'),loc('Johto','Safari Zone (Area 1)','Grass','Rare'),loc('Johto','Safari Zone Gate','Grass','15%')]},{id:2,name:'Beta',locations:[loc('Kanto','Safari Zone (Area 1)','Grass','20%',{requires:'Rotation'}),loc('Sinnoh','Great Marsh (Area 6)','Grass','Rare')]},{id:3,name:'Gamma',locations:[loc('Kanto','Safari Zone (Area 1)','Grass',99),loc('Kanto','Route 1','Grass','10%')]}],[],[]);
+ const areas=A.safariAreas(I);assert.equal(areas.length,4);assert.equal(areas.filter(a=>a.gate).length,1);
+ const k=areas.find(a=>a.region==='Kanto');assert.equal(k.species.length,3);
+ const view=A.safariAreaView(k,{method:'Grass',time:'day',sort:'percent'});assert.deepEqual(view.rows.map(p=>[p.name,p.highestListedPercent]),[['Beta',20],['Alpha',5],['Gamma',null]]);
+ assert.equal(view.rows[0].records[0].requires,'Rotation');assert.equal(view.rows[0].obtainable,false);assert.equal(view.rows[1].records.length,1);
+ assert.equal(A.safariAreaView(k,{query:'alpha'}).rows.length,1);assert.equal(A.safariAreaView(null).rows.length,0);
+});
