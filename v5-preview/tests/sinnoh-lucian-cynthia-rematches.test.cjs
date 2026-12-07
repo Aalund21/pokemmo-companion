@@ -10,5 +10,5 @@ test('Sinnoh Lucian and Cynthia preserve initial rosters and add eight independe
  }
  a.equal(r.trainers.find(t=>t.name==='Champion Cynthia').rematchStages[5].team[0].species,'Rayquaza');
  a.equal(r.trainers.find(t=>t.name==='Rival Barry').teamVariants.length,3);
- a.equal(r.trainers.find(t=>t.name==='Elite Four Flint').rematchStages,undefined);
+ const f=r.trainers.find(t=>t.name==='Elite Four Flint');a.equal(f.rematchStages.length,2);a.ok(f.team.every(p=>p.moves.length===4&&p.ability&&p.heldItem));for(const s of f.rematchStages){a.equal(s.team.length,6);a.equal(s.listedReward,null);a.match(s.stage,/Partial reference/);a.ok(s.team.every(p=>p.level===100));}a.equal(f.rematchStages[1].team[0].moves,undefined);a.equal(f.rematchStages[0].team[0].ability,undefined);
 });
