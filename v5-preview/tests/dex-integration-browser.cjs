@@ -164,8 +164,7 @@ async function workflow(page,origin){
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Set up Pokédex data/);
  assert.equal(await page.locator('#starter-dex-detail').getByRole('button',{name:'Set up Pokédex data',exact:true}).getAttribute('data-value'),'Settings|Profile setup');
- assert.match(await page.locator('#starter-dex-detail').innerText(),/Set up sprite archives/);
- assert.equal(await page.locator('#starter-dex-detail').getByRole('button',{name:'Set up sprite archives',exact:true}).getAttribute('data-value'),'Settings|Profile setup');
+ assert.equal(await page.locator('#starter-dex-detail [data-value="Settings|Profile setup"]').count(),1);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),initialDex);
  await page.evaluate(()=>go('Adventure','Pokédex'));
  await page.locator('[data-dex-reference="25"]').focus();
@@ -206,7 +205,7 @@ async function workflow(page,origin){
  assert.match(await page.locator('[data-vdetails="dex-itinerary-prep"]').textContent(),/Ultra Ball × 5 planned maximum throws/);
  const before=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>v5OpenRequestedSpecies('Vaporeon'));
- const detail=page.locator('#starter-dex-detail');await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
+ const detail=page.locator('#starter-dex-detail');await detail.locator('[data-dex-appearance] > summary').click();await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5Data('owned')?.records.length===1);
  await page.evaluate(()=>go('Adventure','Find Pokémon'));
