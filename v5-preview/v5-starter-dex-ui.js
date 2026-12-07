@@ -155,6 +155,27 @@ function speciesStatSummary(p,ref){
  const title=imported?'PokeMMO base stats (imported)':'National reference base stats';
  return '<section data-dex-base-stats aria-label="'+title+'"><div class="dex-stats-heading"><strong>'+title+'</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div><dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'Unknown')+'</dd></div>').join('')+'</dl>'+(!imported?'<small>Default form; PokeMMO values may differ. '+L(ref.source,'Stat source')+'</small>':'')+'</section>';
 }
+function importedCombatSummary(p){
+ if(!p||typeof V5DexDetail==='undefined')return '';
+ const abilityRows=V5DexDetail.abilityRows(p);
+ const labels={ordinary:'Ordinary',hidden:'Hidden',unknown:'Slot not specified'};
+ const abilities=abilityRows.length?abilityRows.map(a=>'<span><b>'+esc(a.name)+'</b> <small>('+esc(labels[a.slot]||labels.unknown)+')</small></span>').join(' · '):'Not listed in this export';
+ const statLabels={hp:'HP',attack:'Attack',defense:'Defense',sp_attack:'Sp. Atk',sp_defense:'Sp. Def',speed:'Speed'};
+ const ev=V5DexDetail.summary(p).stats.filter(s=>Number.isFinite(s.ev)&&s.ev>0);
+ return '<div data-dex-combat-summary><p><b>Abilities:</b> '+abilities+'</p><p><b>EV yields:</b> '+(ev.length?ev.map(s=>esc(statLabels[s.key]+' +'+s.ev)).join(' · '):'No positive yield listed')+'</p></div>';
+}
+function importedLearnset(p){
+ if(!p||typeof V5DexDetail==='undefined')return '';
+ const entries=Array.isArray(p.moves)?p.moves:[],catalog=new Map((v5Data('moves')||[]).map(m=>[m.id,m]));
+ const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
+ const groups=new Map();
+ for(const m of entries){const k=Object.hasOwn(labels,m.type)?m.type:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(V5DexDetail.moveDetails(m,catalog.get(m.id)));}
+ const sections=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level')).map(([k,ms])=>{
+  const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
+  return '<details><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary>'+list.map(m=>'<div class="vrow"><div><b>'+esc(m.name)+'</b><small>'+esc((m.level===null?'':'Lv '+m.level+' · ')+(m.known?[m.type,'Power '+(m.power??'?'),'Accuracy '+(m.accuracy??'?'),'PP '+(m.pp??'?')].filter(Boolean).join(' · '):'Move metadata not imported'))+'</small></div></div>').join('')+'</details>';
+ }).join('');
+ return '<details data-dex-learnset><summary>Moves &amp; learn methods ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+}
 function detail(x,completionRow){
  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
@@ -162,7 +183,7 @@ function detail(x,completionRow){
  const summary=V5DexNationalSummary.get(x.id),nationalTypes=summary?.types||[];
  const types=p?.types?.length?p.types:nationalTypes,tiers=typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.badge(x.name,{unknown:!!p});
  const quick='<div data-starter-species-summary><div class="dex-species-type-line"><span class="dex-result-types" aria-label="'+(p?.types?.length?'Imported PokeMMO types':'National reference types')+'">'+speciesTypeChips(types)+'</span><small>Gen '+x.generation+(!p?.types?.length&&types.length?' · National reference types':'')+'</small></div>'+speciesStatSummary(p,summary)+
-  (tiers?'<p>'+tiers+'</p>':'')+
+  importedCombatSummary(p)+(tiers?'<p>'+tiers+'</p>':'')+
   (p&&typeof V5CatchRateCards!=='undefined'?V5CatchRateCards.baseLabel(p.catch_rate):'<p><b>PokeMMO catch rate:</b> Not loaded</p>')+
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge()+'</p>')+'</div>';
  const catching=typeof V5CatchRateCards==='undefined'?'':V5CatchRateCards.panel(p||{types:nationalTypes});
@@ -177,14 +198,14 @@ function detail(x,completionRow){
  const appearanceBody=art+(p&&typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(x.name):'')+(p?'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
  const appearance=appearanceBody?'<details data-dex-appearance data-vdetails="dex-appearance-'+x.id+'" '+(V().ui['detail:dex-appearance-'+x.id]?'open':'')+'><summary>Appearance</summary>'+appearanceBody+'</details>':'';
  const dataDetails=(p?
-  '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
+  '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
   :'')+
   '<p>'+L(D.wiki,'National reference source')+'</p>';
  const acquisition=(p||loc.length||x.hints.length||trade||other?acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev):'')+
   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
  const advanced=dataDetails+acquisition;
  const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+catching+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
+ return card(thumbnail+esc(x.name)+' · #'+x.id,quick+catching+importedLearnset(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
 }
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;

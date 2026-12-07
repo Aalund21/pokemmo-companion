@@ -1,7 +1,7 @@
 /* Synthetic browser fixture; no remote image fetched or private exports. */
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[],abilities:[],locations:[],tiers:[]};
+const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[],tiers:[]};
 (async()=>{
  let browser;
  try {
@@ -101,6 +101,18 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.deepEqual(await list.evaluateAll(xs=>xs.map(x=>Number(x.dataset.dexReference))),[1]);
    await bull.click();
    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
+   const combat=pane.locator('[data-dex-combat-summary]');
+   assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
+   assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
+   assert.match(await combat.innerText(),/Attack \+1/);
+   const learn=page.locator('#starter-dex-detail [data-dex-learnset]');
+   assert.equal(await learn.count(),1);
+   await learn.locator(':scope > summary').click();
+   await learn.getByText('Level-up (2)',{exact:true}).click();
+   assert.match(await learn.innerText(),/Tackle.*Lv 1.*Leech Seed.*Lv 7/s);
+   assert.match(await learn.innerText(),/Move metadata not imported/);
+   assert.match(await learn.innerText(),/Machine \(export reference\) \(1\)/);
+   await learn.locator(':scope > summary').click();
    assert.equal(await catching.count(),1);
    await catching.locator(':scope > summary').click();
    assert.equal(await catching.locator('form[data-v5-catch-calc]').count(),1);
