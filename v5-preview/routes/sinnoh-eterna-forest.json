@@ -272,5 +272,31 @@
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
     "trainers": "Source-listed battles; exact tiles and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:eterna-forest:exterior-girl",
+      "name": "Girl outside forest",
+      "location": "Girl outside forest",
+      "kind": "Gift / reward reference",
+      "role": "Big Tree: Girl outside forest",
+      "itemIds": [
+        "tree"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Eterna_Forest",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:eterna-forest:cheryl",
+      "name": "Cheryl",
+      "location": "Cheryl after escort; free party slot",
+      "kind": "Gift / reward reference",
+      "role": "Chansey Egg: Cheryl after escort; free party slot",
+      "itemIds": [
+        "egg"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Eterna_Forest",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

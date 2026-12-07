@@ -132,6 +132,42 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:kanto:cerulean-city:bike-shop",
+      "name": "Bike shop exchange",
+      "location": "Bike shop; voucher exchange",
+      "kind": "Gift / reward reference",
+      "role": "Bicycle: Bike shop; voucher exchange",
+      "itemIds": [
+        "bicycle"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:cerulean-city:east-house",
+      "name": "Eastern house interaction",
+      "location": "Eastern house",
+      "kind": "Gift / reward reference",
+      "role": "Powder Jar: Eastern house",
+      "itemIds": [
+        "powder"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:cerulean-city:water-side-gift",
+      "name": "Water-side gift interaction",
+      "location": "Across city water",
+      "kind": "Gift / reward reference",
+      "role": "TM - Softboiled: Across city water",
+      "itemIds": [
+        "softboiled"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

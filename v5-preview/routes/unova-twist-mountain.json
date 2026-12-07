@@ -826,7 +826,9 @@
       "location": "After Cheren encounter",
       "kind": "Gift",
       "role": "Provides Surf after the rival battle, according to the area item reference.",
-      "itemIds": [],
+      "itemIds": [
+        "surf"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Twist_Mountain",
       "verification": "Community reference; current gameplay and exact tile unverified"
     }

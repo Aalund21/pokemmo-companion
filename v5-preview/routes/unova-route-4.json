@@ -576,7 +576,9 @@
       "location": "North gate",
       "kind": "Gift",
       "role": "Source-listed Ultra Ball gift.",
-      "itemIds": [],
+      "itemIds": [
+        "ultra"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
       "verification": "Community reference; current gameplay and exact tile unverified"
     }

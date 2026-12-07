@@ -361,5 +361,31 @@
       "authority": "Historical community walkthrough",
       "reviewed": "2026-12-06"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:cold-storage:alley-worker",
+      "name": "Worker in alley",
+      "location": "Worker in alley",
+      "kind": "Gift / reward reference",
+      "role": "Rocky Helmet: Worker in alley",
+      "itemIds": [
+        "helmet"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:cold-storage:zinzolin",
+      "name": "Zinzolin",
+      "location": "Zinzolin, postgame",
+      "kind": "Gift / reward reference",
+      "role": "TM - Hone Claws: Zinzolin, postgame",
+      "itemIds": [
+        "hone"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

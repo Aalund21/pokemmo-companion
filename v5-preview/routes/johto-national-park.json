@@ -120,5 +120,19 @@
       "authority": "Community reference",
       "reviewed": "2026-12-06"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:national-park:persian-woman",
+      "name": "Woman with Persian",
+      "location": "Woman with Persian in southeast",
+      "kind": "Gift / reward reference",
+      "role": "Quick Claw: Woman with Persian in southeast; Community reference lead; current availability and precise tile unverified. ",
+      "itemIds": [
+        "quick-claw"
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

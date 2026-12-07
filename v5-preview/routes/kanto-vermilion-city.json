@@ -63,6 +63,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Vermilion_City",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:kanto:vermilion-city:fan-club-chairman",
+      "name": "Fan Club chairman",
+      "location": "Fan Club chairman, house above gym",
+      "kind": "Gift / reward reference",
+      "role": "Bike Voucher: Fan Club chairman, house above gym",
+      "itemIds": [
+        "bike-voucher"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Vermilion_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

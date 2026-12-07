@@ -68,5 +68,21 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:twinleaf-town:mother",
+      "name": "Mother",
+      "location": "Mother; subsequent region; Mother; Mother",
+      "kind": "Gift / reward reference",
+      "role": "Journal: Mother; subsequent region | Parcel: Mother | Running Shoes: Mother",
+      "itemIds": [
+        "journal",
+        "parcel",
+        "running-shoes"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Twinleaf_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

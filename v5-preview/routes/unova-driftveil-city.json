@@ -394,7 +394,9 @@
       "location": "House north of market",
       "kind": "Repeatable gift",
       "role": "Daily Heart Scale for showing a requested move from owned TMs or HMs.",
-      "itemIds": [],
+      "itemIds": [
+        "heart-daily"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -414,7 +416,9 @@
       "location": "Market",
       "kind": "Gift",
       "role": "Show a level-30 Pokémon, according to area item listing.",
-      "itemIds": [],
+      "itemIds": [
+        "expert"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -424,9 +428,35 @@
       "location": "House southeast of Pokémon Center",
       "kind": "Collection reward",
       "role": "More than 50 Pokémon seen per area listing.",
-      "itemIds": [],
+      "itemIds": [
+        "shell"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    },
+    {
+      "id": "interaction:unova:driftveil-city:center-upper-floor",
+      "name": "Pokémon Center upper-floor interaction",
+      "location": "Pokémon Center upper floor",
+      "kind": "Gift / reward reference",
+      "role": "Repeat Ball: Pokémon Center upper floor",
+      "itemIds": [
+        "repeat"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Driftveil_City&oldid=66145",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:driftveil-city:bianca",
+      "name": "Bianca",
+      "location": "Bianca after battle",
+      "kind": "Gift / reward reference",
+      "role": "HM - Fly: Bianca after battle",
+      "itemIds": [
+        "fly"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Driftveil_City&oldid=66145",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

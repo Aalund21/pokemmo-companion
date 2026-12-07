@@ -121,5 +121,19 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:olivine-city:fisher",
+      "name": "Fisher",
+      "location": "Fisher in house north of Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Good Rod: Fisher in house north of Pokémon Center",
+      "itemIds": [
+        "rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Olivine_City&oldid=64723",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
