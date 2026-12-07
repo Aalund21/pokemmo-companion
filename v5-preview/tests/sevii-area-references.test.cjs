@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),T=require('../v5-route-tools.js'),A=require('../v5-reference.js'),S=require('../v5-seasonal-archive.js');
+test('Sevii historical references link missing areas without inventing requirements, rosters or coordinates',()=>{
+ const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const ids=["kanto:kindle-road","kanto:treasure-beach","kanto:cape-brink","kanto:water-path","kanto:ruin-valley","kanto:memorial-pillar","kanto:sevault-canyon","kanto:three-isle-port","kanto:outcast-island","kanto:tanoby-ruins"],added=ids.map(id=>rows.find(r=>r.id===id));assert(added.every(Boolean));assert.equal(added.reduce((n,r)=>n+r.items.length,0),15);
+ for(const r of added){assert.equal(r.map.coordinates,null);assert.equal(r.trainers.length,0);assert(r.connections.every(c=>c.requires===null));assert(r.items.every(i=>i.source&&i.quantity===null&&!i.repeat));assert.deepEqual(r,JSON.parse(fs.readFileSync(path.join(__dirname,'../routes',r.id.replace(':','-')+'.json'),'utf8')))}
+ assert.equal(A.farmingAreaReference(rows,'Kanto','Kindle Road'),'kanto:kindle-road');assert.equal(S.areaLink(rows,'Kanto','Treasure Beach',A),'kanto:treasure-beach');assert.equal(T.referencePath(rows,'kanto:six-island','kanto:ruin-valley').status,'Source-listed chain');assert.equal(T.referencePath(rows,'kanto:six-island','kanto:ruin-valley',{available:[]}).status,'No sourced chain');
+});
