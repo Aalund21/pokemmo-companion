@@ -29,8 +29,14 @@ const server=http.createServer(async(req,res)=>{
     await form.getByRole('button',{name:'Find connected areas'}).click();
     for(let i=0;i<2;i++){
      await page.getByRole('heading',{name:'Available options (0)',exact:true}).waitFor();
-     assert.match(await page.locator('#content').innerText(),/Locked \/ unconfirmed options \([1-9]/);
-     assert.match(await page.locator('#content').innerText(),/Connection requirements not reviewed/);
+     await page.getByRole('heading',{name:'No confirmed route yet',exact:true}).waitFor();
+     const possible=page.getByRole('heading',{name:/^Possible routes to review \([1-9]\d*\)$/});
+     await possible.waitFor();
+     assert.match(await page.locator('#content').innerText(),/Some connection requirements have not been reviewed/);
+     const option=possible.locator('xpath=following-sibling::details[1]');
+     assert.equal(await option.evaluate(el=>el.open),false,'Potential route must remain collapsed');
+     await option.locator('summary').click();
+     assert.match(await option.innerText(),/Requirements not reviewed|Connection requirements not reviewed/i);
      assert.equal(await form.locator('[name=from] option:checked').textContent(),'Unova · Route 8');
      assert.equal(await form.locator('[name=to] option:checked').textContent(),'Unova · Tubeline Bridge');
      if(!i)await page.reload();
