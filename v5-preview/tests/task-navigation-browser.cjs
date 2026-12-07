@@ -1,0 +1,76 @@
+/* Hosted task navigation on a fresh local profile, no private imports or game access. */
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright'),{createServer}=require('../beta-server.cjs'),server=createServer();
+(async()=>{
+ let browser;
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const origin='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch();
+  for(const width of [320,390,1280]){
+   const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+   await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+   const page=await ctx.newPage(), errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(origin);
+   await page.waitForFunction(()=>v5ReadState.status==='ready');
+   const nav=page.locator('#vsub'),content=page.locator('#content');
+   const open=async (m,s)=>page.evaluate(([m,s])=>go(m,s),[m,s]);
+   const pick=async(route)=>nav.locator('[data-value="'+route+'"]').click();
+   await open('Adventure','Guide');
+   assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
+   assert.equal(await nav.getByText(/More tools/).count(),0);
+   await pick('Adventure|Map');
+   assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
+   assert.equal(await content.getByText('Map review',{exact:true}).count(),1);
+   await content.getByRole('button',{name:'Plan a route',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Walking & Fly');
+   await page.reload();
+   await page.waitForFunction(()=>sub==='Walking & Fly');
+   assert.equal(await nav.locator('[data-value="Adventure|Walking & Fly"]').getAttribute('aria-current'),'page');
+   await pick('Adventure|Pokédex');
+   await content.locator('[data-dex-reference="25"]').click();
+   await content.getByRole('button',{name:'Where to catch & shiny hunt',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Hunting');
+   assert.equal(await content.locator('[data-hunting-task-search] [name=species]').inputValue(),'Pikachu');
+   assert.equal(await content.locator('[data-hunting-task-search] [name=region] option:checked').textContent(),'All regions');
+   assert.match(await content.innerText(),/No named location is covered/);
+   await content.locator('[data-hunting-task-search] [name=species]').fill('Remoraid');
+   await content.locator('[data-hunting-task-search] [name=region]').selectOption('Hoenn');
+   await content.getByRole('button',{name:'Find spots',exact:true}).click();
+   assert.match(await content.innerText(),/Hoenn · Route 105/);
+   await content.locator('.vrow').filter({has:page.getByText(/Hoenn · Route 105/)}).getByRole('button',{name:'Plan in journal',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Hunting');
+   assert.equal(await content.locator('[data-hj-form=start] [name=region]').inputValue(),'Hoenn');
+   assert.equal(await content.locator('[data-hj-form=start] [name=species]').inputValue(),'Remoraid');
+   assert.equal(await content.locator('[data-hj-form=start] [name=area]').inputValue(),'Route 105');
+   assert.equal(await content.getByRole('heading',{name:'Active hunt',exact:true}).count(),0);
+   await open('Settings','Character profile');
+   assert.match(await content.innerText(),/Trainer 1/);
+   assert.equal(await content.getByRole('heading',{name:'Hunting totals',exact:true}).count(),1);
+   await pick('Settings|Profile setup');
+   assert.equal(await content.getByRole('button',{name:'Import game exports',exact:true}).count(),1);
+   assert.equal(await content.locator('#guideImport').count(),1);
+   await open('Adventure','Guide');
+   assert.equal(await content.locator('#guideImport').count(),0);
+   assert.equal(await content.getByRole('button',{name:'Set up the walkthrough',exact:true}).count(),1);
+   await open('Workshop','Farming');
+   await nav.getByText('Farming tools',{exact:true}).click();
+   await pick('Workshop|Rock revisit timers');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Workshop|Rock revisit timers');
+   await open('Adventure','Rock revisit timers');
+   assert.equal(await page.evaluate(()=>sub),'Rock revisit timers','Legacy tool URL/state still resolves');
+   assert.equal(await nav.locator('[data-value="Workshop|Farming"]').count(),1);
+   await open('World','Companion wiki');
+   await content.getByRole('button',{name:'Find items & moves',exact:true}).click();
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Find items & moves');
+   await open('World','Sightings');
+   await content.getByRole('button',{name:'Open rotations',exact:true}).click();
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Rotating encounters');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.deepEqual(errors,[]);
+   console.log(width+' px task navigation and Pokédex → Hunting → Journal passed');
+   await ctx.close();
+  }
+ }finally{await browser?.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

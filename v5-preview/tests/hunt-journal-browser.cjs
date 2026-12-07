@@ -21,7 +21,7 @@ const server=createServer();
    });
    await page.goto(origin+'/',{waitUntil:'load'});
    const button=name=>page.getByRole('button',{name,exact:true});
-   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();const target=page.locator('#vsub [data-value="Adventure|Hunt journal"]');if(!(await target.isVisible()))await page.locator('#vsub .vsub-more summary').click();await target.click();};
+   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();await page.locator('#vsub [data-value="Adventure|Hunting"]').click();await page.locator('#vsub [data-value="Adventure|Hunt journal"]').click();};
    await open();
    // Without any import, the exact built-in species reference remains reachable.
    await page.evaluate(()=>{V().ui.externalArtworkV5=false;save()});

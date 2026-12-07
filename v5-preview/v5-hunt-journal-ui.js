@@ -4,9 +4,9 @@
 const journal=V5HuntJournal, label='Hunt journal';
 let locationDraft=null;
 // One-use, character-scoped draft; navigation never creates or replaces a hunt.
-window.v5OpenHuntJournalLocation=(species,region,area)=>{
+window.v5OpenHuntJournalLocation=(species,region,area,route=label)=>{
   locationDraft={owner:state.current,species,region,area};
-  try{go('Adventure',label);}finally{locationDraft=null;}
+  try{go('Adventure',route==='Hunting'&&moduleTabs.Adventure.includes(route)?route:label);}finally{locationDraft=null;}
 };
 const count=x=>x.toLocaleString();
 function entryDate(at){return new Date(at).toLocaleString();}

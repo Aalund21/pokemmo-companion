@@ -37,6 +37,13 @@ async function run(page,origin){
  await page.getByText('Completed / past estimated window (1)',{exact:true}).click();
  assert.match(await alpha.innerText(),/Completed for this character/);
  assert.equal(await alpha.locator('[data-countdown]').count(),0);
+ await swarm.locator('[data-discord-hunt]').click();
+ assert.equal(await page.evaluate(()=>sub),'Hunting');
+ assert.match(await page.locator('#content').innerText(),/Reported alert spot/);
+ assert.match(await page.locator('#content').innerText(),/Sinnoh · Iron Island/);
+ assert.equal(await page.locator('[data-hunting-task-search] [name=species]').inputValue(),'Lucario');
+ assert.equal(await page.locator('[data-hunting-task-search] [name=region]').inputValue(),'Sinnoh');
+ await page.evaluate(()=>go('Dashboard','To-do'));
  await swarm.locator('[data-discord-travel]').click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');
  const form=page.locator('form[data-pathgraph="find"]');

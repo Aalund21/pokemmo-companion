@@ -23,24 +23,17 @@ async function workflow(page,origin){
  assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
  assert.equal(await page.locator('[data-world-activity="Swarm"] [data-countdown]').count(),0);
  await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
- // Primary navigation stays compact and every registered destination remains accessible.
+ // Four primary tasks; optional routes appear in their relevant context.
  await page.evaluate(()=>go('Adventure','Guide'));
- const nav=page.locator('#vsub'),primary=nav.locator('.vsub-primary'),more=nav.locator('.vsub-more');
- assert.equal(await primary.locator('button').count(),3);
- assert.equal(await more.getAttribute('open'),null);
- const registered=await page.evaluate(()=>[...new Set(moduleTabs.Adventure)].sort());
- assert.deepEqual((await nav.locator('button[data-vact="go"]').evaluateAll(bs=>bs.map(b=>b.dataset.value.split('|')[1]))).sort(),registered);
- await more.locator('summary').click();
- const toolSearch=more.locator('[data-vsub-search]');
- await toolSearch.fill('not a real tool');
- assert.equal(await more.locator('.vsub-extra button:visible').count(),0);
- assert.equal(await more.locator('[data-vsub-search-status]').textContent(),'No matching tools');
- await toolSearch.fill('map conn');
- assert.equal(await more.locator('.vsub-extra button:visible').count(),1);
- await more.getByRole('button',{name:'Map connections',exact:true}).click();
+ const nav=page.locator('#vsub'),primary=nav.locator('[data-task-nav]');
+ assert.deepEqual(await primary.getByRole('button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
+ assert.equal(await nav.getByText(/More tools/).count(),0);
+ assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
+ await primary.getByRole('button',{name:'Map',exact:true}).click();
+ await nav.getByText('Map tools',{exact:true}).click();
+ await nav.getByRole('button',{name:'Connections',exact:true}).click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');
- assert.equal(await primary.getByRole('button',{name:'Map connections',exact:true}).getAttribute('aria-current'),'page');
- assert.equal(await more.getAttribute('open'),null);
+ assert.equal(await nav.getByRole('button',{name:'Connections',exact:true}).getAttribute('aria-current'),'page');
  assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
  // Shared selectors: exercise real text entry and explicit selection on a fresh profile.
  await page.evaluate(()=>go('Adventure','Map connections'));
