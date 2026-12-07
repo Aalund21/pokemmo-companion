@@ -4,7 +4,7 @@ Base: #236 `b1090eb7`; plus three Route 2 source-linked historical leads in this
 
 | Region | Area records | Listed trainer records | Incomplete species roster | With historical candidate | Without historical candidate | Empty species slots | Areas with incomplete roster |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Unova | 60 | 322 | 306 | 96 | 210 | 608 | 47 |
+| Unova | 60 | 322 | 306 | 99 | 207 | 608 | 47 |
 | Kanto | 60 | 302 | 293 | 0 | 293 | 723 | 34 |
 | Johto | 67 | 253 | 234 | 0 | 234 | 592 | 38 |
 | Hoenn | 78 | 364 | 354 | 0 | 354 | 622 | 44 |
@@ -23,3 +23,7 @@ Twelve additional historical candidates, matching existing named trainer and slo
 Nine additional Route 7 historical references (20 species entries) from the [2017 PokeMMO guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment). Exact canonical name and slot counts match; current species slots remain unknown. Mary: normalize source typo Simisour to Simipour; Pat/Ian: normalize class spelling Harlequinn. No reward, rematch, battle format or progression changes.
 
 Pinwheel Forest: [historical guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment) lists one Munna for Shery versus two unknown canonical slots, Sewaddle for the twins without multiplicity versus four unknown slots, and numbered Plasma grunt candidates with no independently verified identity/position mapping. Millie is omitted in the storyline guide; the [historical rematch guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=) names her but gives no species. Leave all seven unresolved records unchanged. Require current battle evidence or independent stage/identity confirmation.
+
+## Follow-up — Driftveil, Relic Castle, Castelia and Twist Mountain
+
+Three additional historical references, six species entries: Motorcyclist Charles and Psychics Perry/Dua. [PokeMMO storyline guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment) explicitly lists all three; Charles source typo Baculin normalized to Basculin. Current slots remain unknown. Castelia and remaining Twist Mountain species are withheld: the [historical rematch guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=) and [walkthrough](https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=1506905&do=findComment) provide trainer/position or payout context, not sufficient remaining species evidence. Do not copy original Black/White rosters. Preserve rival variants, seasonal conditions and existing historical entries. Relic Castle unnamed grunts remain unresolved.
