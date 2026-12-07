@@ -1,0 +1,219 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 9b3a3e8..2134b36 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -72,4 +72,11 @@ img,svg,canvas{max-inline-size:100%}
+ [data-dashboard-roamers] .dashboard-roamer-context{margin:4px 0}.dashboard-roamer-footer{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}.dashboard-roamer-footer button{min-height:36px}
+ main:has(#content [data-dashboard-roamers])>.eyebrow{display:none}
++.breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:94dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
++.breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:0;position:static}
++.breed-chart-dialog h2{margin:0;font-size:1rem}.breed-chart-dialog>p{font-size:.76rem;color:var(--muted);margin:2px 0 5px}
++.breed-chart-board{position:relative;border-radius:8px;background:var(--input);overflow:hidden}.breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
++.breed-chart-board button{position:absolute;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),52px);height:25px;min-width:0;min-height:0;padding:0;border-radius:5px;font-size:clamp(.57rem,2.6vw,.78rem);line-height:1;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
++.breed-chart-board button[data-final-pairing]{border-color:var(--accent)}.breed-chart-board button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:bold;z-index:1}.breed-chart-board button:focus-visible{outline:2px solid var(--text);outline-offset:1px;z-index:2}
++.breed-chart-picker{display:flex;align-items:center;gap:7px;font-size:.78rem;margin:6px 0}.breed-chart-picker select{flex:1;min-width:0}.breed-chart-detail{max-height:42dvh;overflow:auto;border-top:1px solid var(--border);padding-top:4px}.breed-chart-detail>h3{font-size:.84rem;margin:0 0 4px}
+ .breed-flow-shell h2{margin:0 0 5px}.breed-flow-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:5px;margin:4px 0 8px}
+ .breed-flow-nav button{min-height:42px;padding:4px 6px}.breed-flow-picker{display:grid;gap:2px;min-width:0;font-size:.76rem;color:var(--muted);font-weight:700;text-align:center}.breed-flow-picker select{width:100%;min-width:0;min-height:42px}
+@@ -229,5 +236,5 @@ function guidedBreedTemplate(r,f){
+  if(!pairs.length)return card('No pairing needed','<p>Obtain one compatible Pokémon meeting the selected target. Verify species, IV and gender in game.</p>'+parents);
+  return card('Guided breeding · '+pairs.length+' pairings',
+-  '<div data-guided-breed-flow><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
++  '<div data-guided-breed-flow><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
+   '<label class="breed-flow-picker"><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><select aria-label="Jump to breeding step" data-guided-breed-select data-v5-native-select>'+
+    pairs.map((p,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+' · '+esc(p.id)+'</option>').join('')+'</select></label>'+
+@@ -250,4 +257,10 @@ function guidedBreedSelect(root,i,control){
+  }
+ }
++document.addEventListener('click',e=>{
++ const trigger=e.target.closest('[data-guided-breed-chart]'),root=trigger?.closest('[data-guided-breed-flow]');
++ if(!root||sub!=='Breeding')return;
++ const f=V().drafts.breed,r=breedEstimate(f);
++ V5BreedingChart.open(trigger,{nodes:r.pairs,current:Number(root.querySelector('[data-guided-breed-select]').value),card:i=>guidedBreedCard(r,f,i)});
++});
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-guided-breed-step],[data-guided-breed-shift]'),root=b?.closest('[data-guided-breed-flow]');
+@@ -444,4 +457,4 @@ document.addEventListener('submit',e=>{let kind=e.target.dataset.v5form;if(!kind
+ // Delay first profile navigation restoration until every feature registers its tabs.
+ let startupPending=true;const startupRender=render;render=function(){if(!startupPending)startupRender()};
+-</script><script src="v5-rematch.js"></script><script src="v5-rematch-ui.js"></script><script src="v5-planner.js"></script><script src="v5-planner-ui.js"></script><script src="v5-hunt-resources.js"></script><script src="v5-hunt-resources-ui.js"></script><script src="v5-atlas.js"></script><script src="v5-tile-path.js"></script><script src="v5-hm-reference.js"></script><script src="v5-plot-review.js"></script><script src="v5-atlas-backup.js"></script><script src="v5-private-review.js"></script><script src="v5-private-review-storage.js"></script><script src="v5-private-atlas-link.js"></script><script src="v5-route-alternatives.js"></script><script src="v5-atlas-ui.js"></script><script src="v5-optimizer.js"></script><script src="v5-optimizer-ui.js"></script><script src="v5-portable.js"></script><script src="v5-sync-review.js"></script><script src="v5-portable-ui.js"></script><script src="v5-rotation.js"></script><script src="v5-rotation-ui.js"></script><script src="v5-berry-schedule.js"></script><script src="v5-berry-schedule-ui.js"></script><script src="v5-farm-care.js"></script><script src="v5-farm-care-ui.js"></script><script src="v5-catalog.js"></script><script src="v5-catalog-ui.js"></script><script src="v5-reference.js"></script><script src="v5-dex-detail.js"></script><script src="v5-reference-ui.js"></script><script src="v5-locations.js"></script><script src="v5-locations-ui.js"></script><script src="v5-route-tools.js"></script><script src="v5-route-data.js"></script><script src="v5-reviewed-route-evidence.js"></script><script>V5ReviewedRouteEvidence.apply(V5Routes);</script><script src="v5-starter-dex.js"></script><script src="v5-breeding-ability-reference.js"></script><script src="v5-ability-items.js"></script><script src="v5-fossils.js"></script><script src="v5-fossil-revival-evidence.js"></script><script src="v5-evolution-guard.js"></script><script src="v5-dex-national-summary.js"></script><script src="v5-shiny-tiers.js"></script><script src="v5-shiny-odds.js"></script><script src="v5-catch-rate-cards.js"></script><script src="v5-dex-type-filter.js"></script><script src="v5-starter-dex-ui.js"></script><script src="v5-story-opponents.js"></script><script src="v5-historical-roster.js"></script><script src="v5-built-in-area-maps.js"></script><script src="v5-route-library-ui.js"></script><script src="v5-unova-story-gates.js"></script><script src="v5-sinnoh-story-gates.js"></script><script src="v5-western-story-gates.js"></script><script src="v5-progression-gates.js"></script><script src="v5-path-graph.js"></script><script src="v5-path-graph-ui.js"></script><script src="v5-fly-approach.js"></script><script src="v5-fly-area-adapter.js"></script><script src="v5-fly-approach-ui.js"></script><script src="v5-craft.js"></script><script src="v5-craft-ui.js"></script><script src="v5-team-tools.js"></script><script src="v5-team-tools-ui.js"></script><script src="v5-assets.js"></script><script src="v5-assets-ui.js"></script><script src="v5-art.js"></script><script src="v5-reference-icons.js"></script><script src="v5-item-art-names.js"></script><script src="v5-artwork-sources.js"></script><script src="v5-art-ui.js"></script><script>rerender();</script><script src="v5-recognition.js"></script><script src="v5-recording-context.js"></script><script src="v5-recognition-ui.js"></script><script src="v5-harvest-review.js"></script><script src="v5-harvest-review-ui.js"></script><script src="v5-plot-review-ui.js"></script><script src="v5-activity-plan.js"></script><script src="v5-activity-plan-ui.js"></script><script src="v5-supply.js"></script><script src="v5-supply-ui.js"></script><script src="v5-beta.js"></script><script src="v5-beta-ui.js"></script><script>startupPending=false;render=startupRender;</script><script src="v5-evidence.js"></script><script src="v5-evidence-ui.js"></script><script src="v5-challenge-reference.js"></script><script src="v5-challenge.js"></script><script src="v5-challenge-ui.js"></script><script src="v5-community.js"></script><script src="v5-community-ui.js"></script><script src="v5-events.js"></script><script src="v5-events-ui.js"></script><script src="v5-personal-events.js"></script><script src="v5-personal-events-ui.js"></script><script src="v5-rotations-observed.js"></script><script src="v5-rotations-observed-ui.js"></script><script src="v5-import-center.js"></script><script src="v5-import-center-ui.js"></script><script src="v5-callouts.js"></script><script src="v5-callouts-ui.js"></script><script src="v5-raid-reference.js"></script><script src="v5-raid-reference-ui.js"></script><script src="v5-travel.js"></script><script src="v5-travel-ui.js"></script><script src="v5-reminder-plan.js"></script><script src="v5-reminder-preview-ui.js"></script><script src="v5-account-practice.js"></script><script src="v5-account-practice-ui.js"></script><script src="v5-merge-ui.js"></script><script src="v5-layout-review.js"></script><script src="v5-layout-review-ui.js"></script><script src="v5-town-mapping.js"></script><script src="v5-town-mapping-ui.js"></script><script src="v5-patch-review.js"></script><script src="v5-patch-review-ui.js"></script><script src="v5-reference-history.js"></script><script src="v5-reference-history-ui.js"></script><script src="v5-reference-recovery.js"></script><script src="v5-reference-recovery-ui.js"></script><script src="v5-battle-replay-ui.js"></script><script src="v5-battle-reference.js"></script><script src="v5-battle-reference-ui.js"></script><script src="v5-battle-bar.js"></script><script src="v5-battle-bar-ui.js"></script><script src="v5-battle-text.js"></script><script src="v5-battle-text-ui.js"></script><script src="v5-battle-timeline.js"></script><script src="v5-battle-timeline-ui.js"></script><script src="v5-battle-stages.js"></script><script src="v5-battle-stages-ui.js"></script><script src="v5-battle-effects.js"></script><script src="v5-battle-effects-ui.js"></script><script src="v5-battle-state.js"></script><script src="v5-battle-turns.js"></script><script src="v5-battle-turns-ui.js"></script><script src="v5-battle-hits.js"></script><script src="v5-battle-hits-ui.js"></script><script src="v5-battle-doubles.js"></script><script src="v5-doubles-conditions.js"></script><script src="v5-doubles-field.js"></script><script src="v5-doubles-damage.js"></script><script src="v5-doubles-interactions.js"></script><script src="v5-battle-doubles-ui.js"></script><script src="v5-context-feedback.js"></script><script src="v5-context-feedback-ui.js"></script><script src="v5-fly-target-links.js"></script><script src="v5-fly-target-links-ui.js"></script><script src="v5-multi-stop.js"></script><script src="v5-multi-stop-ui.js"></script><script src="v5-timed-trip.js"></script><script src="v5-timer-sources.js"></script><script src="v5-rock-revisit.js"></script><script src="v5-timed-trip-ui.js"></script><script src="v5-rock-revisit-ui.js"></script><script src="v5-recovery-session-review.js"></script><script src="v5-recovery-loop.js"></script><script src="v5-recovery-compare.js"></script><script src="v5-recovery-loop-ui.js"></script><script src="v5-party-loop.js"></script><script src="v5-party-compare.js"></script><script src="v5-party-loop-ui.js"></script><script src="v5-field-healers.js"></script><script src="v5-healer-review.js"></script><script src="v5-healer-review-ui.js"></script><script src="v5-league-attempts.js"></script><script src="v5-regional-finale.js"></script><script src="v5-story-availability.js"></script><script src="v5-story-dialogue.js"></script><script src="v5-story-sequences.js"></script><script src="v5-story-evidence.js"></script><script src="v5-story-evidence-ui.js"></script><script src="v5-league-reference.js"></script><script src="v5-league-reference-ui.js"></script><script src="v5-playthrough-timing.js"></script><script src="v5-playthrough-timing-ui.js"></script><script src="v5-searchable-controls-ui.js"></script>
++</script><script src="v5-rematch.js"></script><script src="v5-rematch-ui.js"></script><script src="v5-planner.js"></script><script src="v5-planner-ui.js"></script><script src="v5-hunt-resources.js"></script><script src="v5-hunt-resources-ui.js"></script><script src="v5-atlas.js"></script><script src="v5-tile-path.js"></script><script src="v5-hm-reference.js"></script><script src="v5-plot-review.js"></script><script src="v5-atlas-backup.js"></script><script src="v5-private-review.js"></script><script src="v5-private-review-storage.js"></script><script src="v5-private-atlas-link.js"></script><script src="v5-route-alternatives.js"></script><script src="v5-atlas-ui.js"></script><script src="v5-optimizer.js"></script><script src="v5-breeding-chart.js"></script><script src="v5-optimizer-ui.js"></script><script src="v5-portable.js"></script><script src="v5-sync-review.js"></script><script src="v5-portable-ui.js"></script><script src="v5-rotation.js"></script><script src="v5-rotation-ui.js"></script><script src="v5-berry-schedule.js"></script><script src="v5-berry-schedule-ui.js"></script><script src="v5-farm-care.js"></script><script src="v5-farm-care-ui.js"></script><script src="v5-catalog.js"></script><script src="v5-catalog-ui.js"></script><script src="v5-reference.js"></script><script src="v5-dex-detail.js"></script><script src="v5-reference-ui.js"></script><script src="v5-locations.js"></script><script src="v5-locations-ui.js"></script><script src="v5-route-tools.js"></script><script src="v5-route-data.js"></script><script src="v5-reviewed-route-evidence.js"></script><script>V5ReviewedRouteEvidence.apply(V5Routes);</script><script src="v5-starter-dex.js"></script><script src="v5-breeding-ability-reference.js"></script><script src="v5-ability-items.js"></script><script src="v5-fossils.js"></script><script src="v5-fossil-revival-evidence.js"></script><script src="v5-evolution-guard.js"></script><script src="v5-dex-national-summary.js"></script><script src="v5-shiny-tiers.js"></script><script src="v5-shiny-odds.js"></script><script src="v5-catch-rate-cards.js"></script><script src="v5-dex-type-filter.js"></script><script src="v5-starter-dex-ui.js"></script><script src="v5-story-opponents.js"></script><script src="v5-historical-roster.js"></script><script src="v5-built-in-area-maps.js"></script><script src="v5-route-library-ui.js"></script><script src="v5-unova-story-gates.js"></script><script src="v5-sinnoh-story-gates.js"></script><script src="v5-western-story-gates.js"></script><script src="v5-progression-gates.js"></script><script src="v5-path-graph.js"></script><script src="v5-path-graph-ui.js"></script><script src="v5-fly-approach.js"></script><script src="v5-fly-area-adapter.js"></script><script src="v5-fly-approach-ui.js"></script><script src="v5-craft.js"></script><script src="v5-craft-ui.js"></script><script src="v5-team-tools.js"></script><script src="v5-team-tools-ui.js"></script><script src="v5-assets.js"></script><script src="v5-assets-ui.js"></script><script src="v5-art.js"></script><script src="v5-reference-icons.js"></script><script src="v5-item-art-names.js"></script><script src="v5-artwork-sources.js"></script><script src="v5-art-ui.js"></script><script>rerender();</script><script src="v5-recognition.js"></script><script src="v5-recording-context.js"></script><script src="v5-recognition-ui.js"></script><script src="v5-harvest-review.js"></script><script src="v5-harvest-review-ui.js"></script><script src="v5-plot-review-ui.js"></script><script src="v5-activity-plan.js"></script><script src="v5-activity-plan-ui.js"></script><script src="v5-supply.js"></script><script src="v5-supply-ui.js"></script><script src="v5-beta.js"></script><script src="v5-beta-ui.js"></script><script>startupPending=false;render=startupRender;</script><script src="v5-evidence.js"></script><script src="v5-evidence-ui.js"></script><script src="v5-challenge-reference.js"></script><script src="v5-challenge.js"></script><script src="v5-challenge-ui.js"></script><script src="v5-community.js"></script><script src="v5-community-ui.js"></script><script src="v5-events.js"></script><script src="v5-events-ui.js"></script><script src="v5-personal-events.js"></script><script src="v5-personal-events-ui.js"></script><script src="v5-rotations-observed.js"></script><script src="v5-rotations-observed-ui.js"></script><script src="v5-import-center.js"></script><script src="v5-import-center-ui.js"></script><script src="v5-callouts.js"></script><script src="v5-callouts-ui.js"></script><script src="v5-raid-reference.js"></script><script src="v5-raid-reference-ui.js"></script><script src="v5-travel.js"></script><script src="v5-travel-ui.js"></script><script src="v5-reminder-plan.js"></script><script src="v5-reminder-preview-ui.js"></script><script src="v5-account-practice.js"></script><script src="v5-account-practice-ui.js"></script><script src="v5-merge-ui.js"></script><script src="v5-layout-review.js"></script><script src="v5-layout-review-ui.js"></script><script src="v5-town-mapping.js"></script><script src="v5-town-mapping-ui.js"></script><script src="v5-patch-review.js"></script><script src="v5-patch-review-ui.js"></script><script src="v5-reference-history.js"></script><script src="v5-reference-history-ui.js"></script><script src="v5-reference-recovery.js"></script><script src="v5-reference-recovery-ui.js"></script><script src="v5-battle-replay-ui.js"></script><script src="v5-battle-reference.js"></script><script src="v5-battle-reference-ui.js"></script><script src="v5-battle-bar.js"></script><script src="v5-battle-bar-ui.js"></script><script src="v5-battle-text.js"></script><script src="v5-battle-text-ui.js"></script><script src="v5-battle-timeline.js"></script><script src="v5-battle-timeline-ui.js"></script><script src="v5-battle-stages.js"></script><script src="v5-battle-stages-ui.js"></script><script src="v5-battle-effects.js"></script><script src="v5-battle-effects-ui.js"></script><script src="v5-battle-state.js"></script><script src="v5-battle-turns.js"></script><script src="v5-battle-turns-ui.js"></script><script src="v5-battle-hits.js"></script><script src="v5-battle-hits-ui.js"></script><script src="v5-battle-doubles.js"></script><script src="v5-doubles-conditions.js"></script><script src="v5-doubles-field.js"></script><script src="v5-doubles-damage.js"></script><script src="v5-doubles-interactions.js"></script><script src="v5-battle-doubles-ui.js"></script><script src="v5-context-feedback.js"></script><script src="v5-context-feedback-ui.js"></script><script src="v5-fly-target-links.js"></script><script src="v5-fly-target-links-ui.js"></script><script src="v5-multi-stop.js"></script><script src="v5-multi-stop-ui.js"></script><script src="v5-timed-trip.js"></script><script src="v5-timer-sources.js"></script><script src="v5-rock-revisit.js"></script><script src="v5-timed-trip-ui.js"></script><script src="v5-rock-revisit-ui.js"></script><script src="v5-recovery-session-review.js"></script><script src="v5-recovery-loop.js"></script><script src="v5-recovery-compare.js"></script><script src="v5-recovery-loop-ui.js"></script><script src="v5-party-loop.js"></script><script src="v5-party-compare.js"></script><script src="v5-party-loop-ui.js"></script><script src="v5-field-healers.js"></script><script src="v5-healer-review.js"></script><script src="v5-healer-review-ui.js"></script><script src="v5-league-attempts.js"></script><script src="v5-regional-finale.js"></script><script src="v5-story-availability.js"></script><script src="v5-story-dialogue.js"></script><script src="v5-story-sequences.js"></script><script src="v5-story-evidence.js"></script><script src="v5-story-evidence-ui.js"></script><script src="v5-league-reference.js"></script><script src="v5-league-reference-ui.js"></script><script src="v5-playthrough-timing.js"></script><script src="v5-playthrough-timing-ui.js"></script><script src="v5-searchable-controls-ui.js"></script>
+ <script src="v5-discord-feed-ui.js"></script><script src="v5-world-clock.js"></script><script src="v5-hunt-journal.js"></script><script src="v5-hunt-journal-ui.js"></script><script src="v5-profile-task-ui.js"></script><script src="v5-map-task-ui.js"></script><script src="v5-hunting-task-ui.js"></script><script src="v5-area-browser.js"></script><script src="v5-task-navigation.js"></script><script src="v5-seasonal-calendar.js"></script><script src="v5-seasonal-archive.js"></script><script src="v5-roaming-calendar.js"></script><script>restoreProfile();if(!moduleTabs[currentModule]||!moduleTabs[currentModule].includes(sub)){currentModule="Dashboard";sub="Overview";tab="Dashboard"}lastContext=state.current;render();restoreScroll();</script></body></html>
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 36c67b6..ca33b76 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -38,4 +38,33 @@ const server=createServer();
+   a.equal(await page.evaluate(()=>sub),'Breeding');
+   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
++  const underlying=await picker.inputValue(),trigger=flow.getByRole('button',{name:'Entire flowchart'});
++  await trigger.click();
++  const chart=page.getByRole('dialog',{name:'Entire breeding flowchart'}),magnified=chart.getByRole('region',{name:'Magnified step'});
++  const lastNode=chart.getByRole('button',{name:'Step 31, final pairing',exact:true});
++  await chart.waitFor();
++  a.equal(await chart.locator('.breed-chart-board button').count(),31);
++  a.equal(await chart.locator('.breed-chart-board path').count(),30);
++  if(width>=500){
++   await lastNode.hover();
++   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
++  }else{
++   // Inspect before releasing: a click-on-release fallback cannot satisfy this assertion.
++   const session=await page.context().newCDPSession(page),loc=await lastNode.boundingBox();
++   const sendTouch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
++   await sendTouch('touchStart',[{x:loc.x+loc.width/2,y:loc.y+loc.height/2}]);
++   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
++   await sendTouch('touchEnd',[]);await session.detach();
++  }
++  a.equal(await magnified.locator('[data-breed-stat]').count(),18);
++  a.match(await magnified.innerText(),/Keep the final offspring/);
++  await chart.getByRole('combobox',{name:'Magnify step'}).selectOption('0');
++  await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
++  a.equal(await chart.evaluate(d=>d.getBoundingClientRect().right<=innerWidth),true);
++  if(width>=500)await page.keyboard.press('Escape');
++  else await chart.getByRole('button',{name:'Close',exact:true}).click();
++  await chart.waitFor({state:'hidden'});
++  a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
++  a.equal(await picker.inputValue(),underlying);
++  a.equal(await page.evaluate(()=>sub),'Breeding');
+   const target=page.getByText('Edit target & costs',{exact:true});
+   await target.click();
+@@ -45,4 +74,22 @@ const server=createServer();
+   a.equal(await flow.count(),0);
+   a.match(await page.locator('#content').innerText(),/Special breeding case/);
++  if(width===390){
++   await page.evaluate(()=>{
++    const ref=[{id:1,name:'Fixture Bulbasaur',gender_ratio:127,egg_groups:['field'],evolutions:[],moves:[],obtainable:true}];
++    const mon=(id,gender,iv)=>({object_id:id,species_id:1,species_name:'Fixture Bulbasaur',gender,iv,form_id:0,nature_name:'Jolly',location:'pc',moves:[]});
++    v5Owner=state.current;v5Loaded.species={data:ref};v5Loaded.owned={data:{records:[mon('a',1,[31,0,0,0,0,0]),mon('b',0,[0,31,0,0,0,0])]}};
++    V().drafts.optimizerV5={target:'1',iv0:true,iv1:true,brace:10000,stone:7500,parent:0,maleGender:5000,femaleGender:5000,generations:'2'};
++    rerender();
++   });
++   await page.locator('summary').getByText('Multi-generation breeding search',{exact:true}).click();
++   await page.locator('summary').filter({hasText:/^Plan 1 ·/}).click();
++   const inventory=page.locator('[data-compact-breed-chart]').first();
++   await inventory.click();
++   await chart.waitFor();
++   a.equal(await chart.locator('.breed-chart-board button').count(),1);
++   a.match(await magnified.innerText(),/Planned offspring · Fixture Bulbasaur/);
++   await chart.getByRole('button',{name:'Close',exact:true}).click();
++   await chart.waitFor({state:'hidden'});
++  }
+   a.deepEqual(errors,[]);
+   console.log('Breeding flow passed '+width+'px');
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+new file mode 100644
+index 0000000..b90f1d3
+--- /dev/null
++++ b/v5-preview/v5-breeding-chart.js
+@@ -0,0 +1,88 @@
++// Same-page overview shared by the template and inventory plans. Does not change the plan.
++const V5BreedingChart=(()=>{
++ const ns='http://www.w3.org/2000/svg';
++ let active;
++ function open(trigger,{nodes,current,card}) {
++  if(!nodes.length||nodes.length>255||typeof HTMLDialogElement==='undefined')return;
++  const by=new Map(nodes.map((n,i)=>[n.id,{...n,i}]));
++  const used=new Set(nodes.flatMap(n=>n.parents));
++  let slots=0,deepest=0;
++  const plotted=new Map(),edges=[];
++  function plot(n,depth) {
++   if(depth>12||plotted.has(n.id))return;
++   deepest=Math.max(deepest,depth);
++   const point={...n,depth};plotted.set(n.id,point);
++   const parents=n.parents.map(id=>by.get(id)).filter(Boolean).map(p=>plot(p,depth+1)).filter(Boolean);
++   point.x=parents.length?parents.reduce((sum,p)=>sum+p.x,0)/parents.length:slots++;
++   for(const p of parents)edges.push([point,p]);
++   return point;
++  }
++  for(const n of by.values())if(!used.has(n.id))plot(n,0);
++  if(!plotted.size)return;
++  active?.close();
++  const controller=new AbortController(),{signal}=controller;
++  const d=document.createElement('dialog');active=d;d.className='breed-chart-dialog';
++  d.setAttribute('aria-labelledby','breed-chart-heading');
++  d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" autofocus>Close</button></header>'+
++   '<p>Start at the bottom; follow the lines up to the final pairing. Hover, tap, or press and hold a step to magnify it.</p>'+
++   '<div class="breed-chart-board" aria-label="Breeding step diagram"></div>'+
++   '<label class="breed-chart-picker">Magnify step <select aria-label="Magnify step" data-v5-native-select></select></label>'+
++   '<section class="breed-chart-detail" aria-label="Magnified step"></section>';
++  const close=d.querySelector('header button'),board=d.querySelector('.breed-chart-board'),sel=d.querySelector('select'),detail=d.querySelector('.breed-chart-detail');
++  const height=(deepest+1)*33+6,position=p=>[(p.x+.5)*1000/slots,p.depth*33+19];
++  board.style.height=height+'px';
++  board.style.setProperty('--breed-chart-node-width',Math.min(96,Math.floor(960/slots)/10)+'%');
++  const art=document.createElementNS(ns,'svg');
++  art.setAttribute('aria-hidden','true');art.setAttribute('viewBox','0 0 1000 '+height);art.setAttribute('preserveAspectRatio','none');board.append(art);
++  for(const [to,from] of edges){
++   const [x,y]=position(to),[a,b]=position(from);
++   const edge=document.createElementNS(ns,'path');
++   edge.setAttribute('d','M '+a+' '+(b-10)+' V '+(y+16.5)+' H '+x+' V '+(y+10));art.append(edge);
++  }
++  const buttons=[];
++  let shown=-1,press=null;
++  function show(i){
++   const node=nodes[i];if(!node||!buttons[i]||shown===i)return;
++   buttons[shown]?.setAttribute('aria-pressed','false');buttons[i].setAttribute('aria-pressed','true');
++   shown=i;sel.value=String(i);detail.innerHTML='<h3>Step '+(i+1)+' / '+nodes.length+'</h3>'+card(i);detail.scrollTop=0;
++  }
++  function cancelPress(){if(press)clearTimeout(press.timer);press=null}
++  for(const [i,n] of nodes.entries()){
++   const p=plotted.get(n.id);if(!p)continue;
++   const [x,y]=position(p),btn=document.createElement('button');
++   btn.type='button';btn.textContent=String(i+1);btn.style.left=x/10+'%';btn.style.top=y+'px';
++   btn.setAttribute('aria-label','Step '+(i+1)+(used.has(n.id)?'':', final pairing'));
++   btn.setAttribute('aria-pressed','false');
++   if(!used.has(n.id))btn.dataset.finalPairing='';
++   btn.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(i)},{signal});
++   btn.addEventListener('focus',()=>show(i),{signal});
++   btn.addEventListener('click',()=>show(i),{signal});
++   btn.addEventListener('pointerdown',e=>{
++    if(e.pointerType==='mouse'||!e.isPrimary)return;
++    cancelPress();
++    press={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{press=null;show(i)},420)};
++   },{signal});
++   btn.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
++   board.append(btn);buttons[i]=btn;sel.add(new Option('Step '+(i+1)+(used.has(n.id)?'':' · Final pairing'),String(i)));
++  }
++  d.addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)cancelPress()},{signal});
++  for(const type of ['pointerup','pointercancel','lostpointercapture'])d.addEventListener(type,cancelPress,{signal});
++  sel.addEventListener('change',()=>show(Number(sel.value)),{signal});
++  detail.addEventListener('click',e=>{
++   const jump=e.target.closest('[data-guided-breed-step]');if(!jump)return;
++   const target=buttons[Number(jump.dataset.guidedBreedStep)];
++   if(target){e.stopPropagation();target.focus({preventScroll:true});}
++  },{signal});
++  close.addEventListener('click',()=>d.close(),{signal});
++  const observer=new MutationObserver(()=>{if(!trigger.isConnected)d.close()});
++  d.addEventListener('close',()=>{
++   cancelPress();controller.abort();observer.disconnect();d.remove();
++   if(active===d){active=null;if(trigger.isConnected)trigger.focus({preventScroll:true});}
++  },{once:true});
++  show(buttons[current]?current:Number(sel.options[0].value));
++  document.body.append(d);d.showModal();
++  const content=document.getElementById('content');
++  if(content)observer.observe(content,{childList:true,subtree:true});
++ }
++ return {open};
++})();
+diff --git a/v5-preview/v5-optimizer-ui.js b/v5-preview/v5-optimizer-ui.js
+index 856cedb..b0b4ef9 100644
+--- a/v5-preview/v5-optimizer-ui.js
++++ b/v5-preview/v5-optimizer-ui.js
+@@ -137,10 +137,16 @@ function compactTreePanel(t,p=null){
+   const draw=()=>{if(!el.isConnected||state.current!==owner)return;const i=Number(sel.value);if(!rows[i])return;body.innerHTML=compactPairCard(rows[i],art.checked,rows);prev.disabled=i===0;next.disabled=i===rows.length-1;active=true;};
+   const shift=d=>{const i=Number(sel.value)+d;if(rows[i]){sel.value=String(i);draw()}};
+-  el.addEventListener('toggle',()=>{if(el.open&&!active)draw()});sel.addEventListener('change',draw);art.addEventListener('change',draw);prev.addEventListener('click',()=>shift(-1));next.addEventListener('click',()=>shift(1));if(el.open)draw();
++  el.addEventListener('toggle',()=>{if(el.open&&!active)draw()});sel.addEventListener('change',draw);art.addEventListener('change',draw);prev.addEventListener('click',()=>shift(-1));next.addEventListener('click',()=>shift(1));const trigger=el.querySelector('[data-compact-breed-chart]');
++  trigger?.addEventListener('click',()=>{
++   if(state.current!==owner)return;
++   const nodes=rows.map(({id,node})=>({id,parents:node.parents.flatMap((p,i)=>p.kind==='breed'?[id+'.'+i]:[])}));
++   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],art.checked,rows)});
++  });
++  if(el.open)draw();
+  });
+- return '<details open id="'+id+'"><summary>Guided pairing cards · '+rows.length+' steps</summary><small>Plan preview. Record actual offspring below.</small><label>Pairing<select data-v5-native-select>'+rows.map((x,i)=>'<option value="'+i+'" '+(i===initial?'selected':'')+'>'+esc('Step '+x.number+' · '+x.node.species+' · '+x.status)+'</option>').join('')+'</select></label><div style="display:flex;gap:8px"><button type="button" data-compact-breed-prev>Previous</button><button type="button" data-compact-breed-next>Next</button></div><label class="check"><input type="checkbox" data-compact-breed-art>Show private linked Pokémon sprites and exact item icons</label><div data-compact-breed-body></div></details>';
++ return '<details open id="'+id+'"><summary>Guided pairing cards · '+rows.length+' steps</summary>'+(typeof V5BreedingChart!=='undefined'?'<button type="button" class="quiet" data-compact-breed-chart>Entire flowchart</button>':'')+'<small>Plan preview. Record actual offspring below.</small><label>Pairing<select data-v5-native-select>'+rows.map((x,i)=>'<option value="'+i+'" '+(i===initial?'selected':'')+'>'+esc('Step '+x.number+' · '+x.node.species+' · '+x.status)+'</option>').join('')+'</select></label><div style="display:flex;gap:8px"><button type="button" data-compact-breed-prev>Previous</button><button type="button" data-compact-breed-next>Next</button></div><label class="check"><input type="checkbox" data-compact-breed-art>Show private linked Pokémon sprites and exact item icons</label><div data-compact-breed-body></div></details>';
+ }
+ function visualTreePanel(t,p=null){
+- return compactTreePanel(t,p)+'<details><summary>Visual breeding tree</summary><p>Scroll horizontally for large plans. Final offspring at the top; starting parents below. Read the step numbers from lowest to highest. Colored IV cells show parent values or guaranteed target values; ? is not guaranteed, not zero. Each held item matches its IV color; cyan is Everstone and gray means no item. Colored connectors identify the held item, not a guaranteed offspring stat. Each held item belongs to the node that will consume it in the next pairing. Branch totals include prior steps, so do not add them together. Progress is based only on manually recorded actual offspring.</p>'+breedingColorLegend()+visualBreedingTree(t,p?V5Optimizer.stepProgress(p):null)+'</details>';
++ return compactTreePanel(t,p)+(typeof V5BreedingChart!=='undefined'?'':'<details><summary>Visual breeding tree</summary><p>Scroll horizontally for large plans. Final offspring at the top; starting parents below. Read the step numbers from lowest to highest. Colored IV cells show parent values or guaranteed target values; ? is not guaranteed, not zero. Each held item matches its IV color; cyan is Everstone and gray means no item. Colored connectors identify the held item, not a guaranteed offspring stat. Each held item belongs to the node that will consume it in the next pairing. Branch totals include prior steps, so do not add them together. Progress is based only on manually recorded actual offspring.</p>'+breedingColorLegend()+visualBreedingTree(t,p?V5Optimizer.stepProgress(p):null)+'</details>');
+ }
+ const projects=()=>V().drafts.savedBreedingPlansV5??=[];
