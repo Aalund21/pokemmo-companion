@@ -607,24 +607,58 @@
       "team": [
         {
           "species": "Zoroark",
-          "level": 30
+          "level": 30,
+          "moves": [
+            "Night Daze",
+            "Grass Knot",
+            "Incinerate",
+            "U-turn"
+          ],
+          "ability": "Illusion",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Ferroseed",
-          "level": 28
+          "level": 28,
+          "moves": [
+            "Gyro Ball",
+            "Pin Missile",
+            "Curse",
+            "Payback"
+          ],
+          "ability": "Iron Barbs",
+          "heldItem": "Rocky Helmet"
         },
         {
           "species": "Boldore",
-          "level": 28
+          "level": 28,
+          "moves": [
+            "Explosion",
+            "Rock Slide",
+            "Stealth Rock",
+            "Headbutt"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Custap Berry"
         },
         {
           "species": "Klink",
-          "level": 28
+          "level": 28,
+          "moves": [
+            "Discharge",
+            "Gear Grind",
+            "Hyper Beam",
+            "Shift Gear"
+          ],
+          "ability": "Plus",
+          "heldItem": "Metal Coat"
         }
       ],
       "listedReward": 2280,
       "rematchListed": false,
-      "note": "Fourth story battle; verify in game"
+      "note": "Fourth story battle; verify in game Zoroark uses Illusion; source reports disguise as Joltik.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=N&oldid=62429",
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending."
     }
   ],
   "navigationNotes": [
