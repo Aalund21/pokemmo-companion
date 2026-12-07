@@ -1,0 +1,303 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 20542cd..eb159d5 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -29,7 +29,7 @@ img,svg,canvas{max-inline-size:100%}
+ 
+ .dex-search-main{display:flex;align-items:end;flex-wrap:wrap;gap:8px}.dex-search-main>.vfield,.dex-search-main>.v5-lookup{flex:1 1 240px;min-width:0}.dex-search-main>button{flex:0 1 auto}.dex-search-filters{margin-top:8px}.dex-search-filters summary{min-height:44px;display:flex;align-items:center;color:var(--muted)}.dex-search-filters summary::before{content:'▸';margin-right:6px}.dex-search-filters[open] summary::before{content:'▾'}.dex-result-card{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;margin:6px 0;padding:12px;min-height:52px;white-space:normal}.dex-result-card>span:first-child{min-width:0;overflow-wrap:anywhere}.dex-result-card small{display:block;margin-top:4px}.dex-result-card[aria-current="true"]{border-color:var(--accent)}.dex-reference-overview>summary{min-height:44px}
+ @media(max-width:640px){.dex-search-main{display:grid;grid-template-columns:minmax(0,1fr)}.dex-search-main>button{width:100%}.dex-search-main .v5-lookup-results{max-height:min(220px,35dvh)}}
+-.dex-result-card,.v5-lookup-results button.dex-result-card{display:grid;grid-template-columns:minmax(36px,52px) minmax(0,1fr) 12px;align-items:center;gap:8px;padding:8px 10px}.dex-result-art{display:flex;align-items:center;justify-content:center;min-width:0}.dex-result-art:empty{display:none}.dex-result-card:has(.dex-result-art:empty){grid-template-columns:minmax(0,1fr) 12px}.dex-result-art img{max-width:100%;height:auto}.dex-result-art [data-official-art] small{display:none}.dex-result-info{min-width:0;overflow-wrap:anywhere}.dex-result-info strong{display:block}.dex-result-info small{font-size:12px;line-height:1.35;margin-top:3px}.dex-result-types{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.dex-result-types .tag{text-transform:capitalize;font-size:11px;padding:2px 6px}.dex-search-main .v5-lookup-results:has(.dex-result-card)::after{content:'National reference · Artwork © The Pokémon Company / PokéAPI';font-size:11px;color:var(--muted);padding:4px}
++.dex-result-card,.v5-lookup-results button.dex-result-card{display:grid;grid-template-columns:minmax(36px,52px) minmax(0,1fr) 12px;align-items:center;gap:8px;padding:8px 10px}.dex-result-art{display:flex;align-items:center;justify-content:center;min-width:0}.dex-result-art:empty{display:none}.dex-result-card:has(.dex-result-art:empty){grid-template-columns:minmax(0,1fr) 12px}.dex-result-art img{max-width:100%;height:auto}.dex-result-art [data-official-art] small{display:none}.dex-result-info{min-width:0;overflow-wrap:anywhere}.dex-result-info strong{display:block}.dex-result-info small{font-size:12px;line-height:1.35;margin-top:3px}.dex-result-types{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.dex-result-types .tag{text-transform:capitalize;font-size:11px;padding:2px 6px}
+ .tracker-dex-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}.tracker-dex-filters select{width:100%;min-height:44px;padding-inline:4px}.dexrow .dex-name-link{display:flex;align-items:center;gap:4px}.dex-name-link>span:last-child{min-width:0}.tracker-dex-icon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;overflow:hidden}.tracker-dex-icon img,.tracker-dex-icon canvas{width:24px;height:24px;object-fit:contain}.tracker-dex-icon [data-reference-icon]{margin:0!important;transform:scale(.8)}@media(max-width:350px){.dexrow .dex-name-link{padding-inline:1px}.tracker-dex-filters select{font-size:12px}}
+ .dex-species-type-line,.dex-stats-heading{display:flex;gap:7px 9px;align-items:baseline;flex-wrap:wrap}
+ .dex-type-chip{color:#17202a;background:var(--dex-type-color,#d4dbe2);border:1px solid var(--dex-type-color,#d4dbe2);font-weight:700}
+@@ -37,6 +37,13 @@ img,svg,canvas{max-inline-size:100%}
+ .dex-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 9px;margin:5px 0}
+ .dex-stat-grid div{display:flex;align-items:baseline;justify-content:space-between;gap:3px 5px;flex-wrap:wrap;border-bottom:1px solid rgba(135,169,186,.35);padding:2px 0}
+ .dex-stat-grid dt{font-size:.77rem}.dex-stat-grid dd{margin:0;font-size:.84rem;font-weight:750;font-variant-numeric:tabular-nums}
++
++[data-dex-appearance]{display:flex;flex-direction:column;align-items:center;gap:4px;margin:7px 0 12px;text-align:center}
++[data-dex-appearance] [data-official-art] small:last-child{display:none}
++[data-dex-appearance] .dex-art-variants{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0}
++[data-dex-appearance] .dex-art-variants button{width:auto;min-width:0;min-height:30px;padding:4px 7px;font-size:.75rem;line-height:1.2}
++[data-dex-standard-catch],[data-dex-shiny-catch],[data-dex-encounter-locations]{margin:12px 0}
++[data-dex-standard-catch]>p,[data-dex-shiny-catch]>p{margin:5px 0;line-height:1.4}
+ </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div class="eyebrow">Unofficial • isolated development preview • V5</div><div class="spread"><h1>MMO Companion</h1><span class="tag" id="saved">Local save</span></div><div class="flex" style="margin-top:12px"><select id="profile" aria-label="Character profile" style="flex:1"></select><button id="newProfile">+ Trainer</button></div><div id="vsub" class="vsub" role="navigation" aria-label="Section navigation"></div><section id="content"></section></main><nav id="nav" aria-label="Main navigation"></nav><script src="v5-core.js"></script><script>
+ 'use strict';
+ const regionData={Kanto:{gyms:['Brock — Pewter','Misty — Cerulean','Lt. Surge — Vermilion','Erika — Celadon','Koga — Fuchsia','Sabrina — Saffron','Blaine — Cinnabar','Giovanni — Viridian'],places:'Pallet Town|Viridian City|Pewter City|Cerulean City|Vermilion City|Lavender Town|Celadon City|Fuchsia City|Saffron City|Cinnabar Island|Indigo Plateau|Viridian Forest|Mt. Moon|Rock Tunnel|Pokémon Tower|Safari Zone|Silph Co.|Seafoam Islands|Victory Road|Cerulean Cave'.split('|'),story:['Deliver Oak’s Parcel','Rescue Bill','Complete S.S. Anne events','Rescue Mr. Fuji','Clear Rocket Hideout','Liberate Silph Co.','Open the Pokémon League route','Defeat Elite Four and Champion']},Johto:{gyms:['Falkner — Violet','Bugsy — Azalea','Whitney — Goldenrod','Morty — Ecruteak','Chuck — Cianwood','Jasmine — Olivine','Pryce — Mahogany','Clair — Blackthorn'],places:'New Bark Town|Cherrygrove City|Violet City|Azalea Town|Goldenrod City|Ecruteak City|Olivine City|Cianwood City|Mahogany Town|Blackthorn City|Route 26|Indigo Plateau|Sprout Tower|Union Cave|Slowpoke Well|Ilex Forest|National Park|Burned Tower|Lake of Rage|Ice Path|Dragon’s Den|Victory Road'.split('|'),story:['Visit Mr. Pokémon','Clear Sprout Tower','Resolve Slowpoke Well events','Retrieve medicine for Amphy','Clear Team Rocket HQ','Liberate Goldenrod Radio Tower','Complete Dragon’s Den trial','Defeat Elite Four and Champion']},Hoenn:{gyms:['Roxanne — Rustboro','Brawly — Dewford','Wattson — Mauville','Flannery — Lavaridge','Norman — Petalburg','Winona — Fortree','Tate & Liza — Mossdeep','Juan — Sootopolis'],places:'Littleroot Town|Oldale Town|Petalburg City|Rustboro City|Dewford Town|Slateport City|Mauville City|Verdanturf Town|Fallarbor Town|Lavaridge Town|Fortree City|Lilycove City|Mossdeep City|Sootopolis City|Pacifidlog Town|Ever Grande City|Petalburg Woods|Granite Cave|Meteor Falls|Mt. Chimney|Weather Institute|Mt. Pyre|Seafloor Cavern|Cave of Origin|Sky Pillar|Victory Road'.split('|'),story:['Rescue Devon researcher’s goods','Deliver letter to Steven','Deliver Devon goods in Slateport','Resolve Mt. Chimney events','Save Weather Institute','Clear villain hideouts','Resolve Sootopolis crisis','Defeat Elite Four and Champion']},Sinnoh:{gyms:['Roark — Oreburgh','Gardenia — Eterna','Fantina — Hearthome','Maylene — Veilstone','Crasher Wake — Pastoria','Byron — Canalave','Candice — Snowpoint','Volkner — Sunyshore'],places:'Twinleaf Town|Sandgem Town|Jubilife City|Oreburgh City|Floaroma Town|Eterna City|Hearthome City|Solaceon Town|Veilstone City|Pastoria City|Celestic Town|Canalave City|Snowpoint City|Sunyshore City|Pokémon League|Oreburgh Gate|Valley Windworks|Eterna Forest|Mt. Coronet|Great Marsh|Lake Valor|Lake Verity|Lake Acuity|Galactic HQ|Spear Pillar|Victory Road'.split('|'),story:['Obtain the Pokédex','Resolve Valley Windworks events','Clear Eterna Galactic building','Deliver Old Charm in Celestic Town','Investigate the three lakes','Clear Galactic HQ','Resolve Spear Pillar storyline','Defeat Elite Four and Champion']},Unova:{gyms:['Cilan / Chili / Cress — Striaton','Lenora — Nacrene','Burgh — Castelia','Elesa — Nimbasa','Clay — Driftveil','Skyla — Mistralton','Brycen — Icirrus','Drayden / Iris — Opelucid'],places:'Nuvema Town|Accumula Town|Striaton City|Nacrene City|Castelia City|Nimbasa City|Driftveil City|Mistralton City|Icirrus City|Opelucid City|Pokémon League|Dreamyard|Wellspring Cave|Pinwheel Forest|Desert Resort|Relic Castle|Cold Storage|Chargestone Cave|Celestial Tower|Twist Mountain|Dragonspiral Tower|Victory Road|N’s Castle'.split('|'),story:['Obtain the Pokédex','Resolve Dreamyard events','Recover the stolen museum artifact','Resolve Castelia Team Plasma events','Clear Cold Storage events','Investigate Dragonspiral Tower','Resolve Relic Castle events','Complete initial Pokémon League and N’s Castle storyline','Defeat Champion in rematch']}};
+diff --git a/v5-preview/tests/dex-integration-browser.cjs b/v5-preview/tests/dex-integration-browser.cjs
+index 3227a79..5d24274 100644
+--- a/v5-preview/tests/dex-integration-browser.cjs
++++ b/v5-preview/tests/dex-integration-browser.cjs
+@@ -214,7 +214,7 @@ async function workflow(page,origin){
+  assert.match(await page.locator('[data-vdetails="dex-itinerary-prep"]').textContent(),/Ultra Ball × 5 planned maximum throws/);
+  const before=await page.evaluate(()=>JSON.stringify(p().dex));
+  await page.evaluate(()=>v5OpenRequestedSpecies('Vaporeon'));
+- const detail=page.locator('#starter-dex-detail');await detail.locator('[data-dex-appearance] > summary').click();await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
++ const detail=page.locator('#starter-dex-detail');await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
+  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
+  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5Data('owned')?.records.length===1);
+  await page.evaluate(()=>go('Adventure','Find Pokémon'));
+diff --git a/v5-preview/tests/mobile-lookup-touch-browser.cjs b/v5-preview/tests/mobile-lookup-touch-browser.cjs
+index 042eb2f..0e5ccd0 100644
+--- a/v5-preview/tests/mobile-lookup-touch-browser.cjs
++++ b/v5-preview/tests/mobile-lookup-touch-browser.cjs
+@@ -16,18 +16,18 @@ async function run(browser,origin,width){
+   await page.evaluate(()=>go('Adventure','Find Pokémon'));
+   await page.locator('form[data-starter-dex]').waitFor();
+   const formDex=page.locator('form[data-starter-dex]');assert.equal(await formDex.locator('.dex-search-filters').getAttribute('open'),null);await formDex.locator('[name="query"]').fill('Snorl');
+-  const suggestion=formDex.getByRole('button',{name:'Snorlax · #143',exact:true});assert.match(await suggestion.innerText(),/normal/i);assert.match(await suggestion.innerText(),/National reference BST: 540/);assert.equal(await suggestion.locator('[data-official-art="143"]').count(),1);await suggestion.tap();await page.locator('#starter-dex-detail [data-dex-appearance] > summary').tap();await page.locator('#starter-dex-detail [data-official-art="143"]').waitFor();
++  const suggestion=formDex.getByRole('button',{name:'Snorlax · #143',exact:true});assert.match(await suggestion.innerText(),/normal/i);assert.match(await suggestion.innerText(),/National reference BST: 540/);assert.equal(await suggestion.locator('[data-official-art="143"]').count(),1);await suggestion.tap();await page.locator('#starter-dex-detail [data-official-art="143"]').waitFor();
+   assert.equal(await page.locator('[data-starter-select="143"]').count(),1);assert.equal(await page.locator('[data-starter-page]').count(),0);
+   assert.ok(await page.evaluate(()=>document.querySelector('#starter-dex-detail').compareDocumentPosition(document.querySelector('.dex-result-card'))&Node.DOCUMENT_POSITION_FOLLOWING));
+   await formDex.locator('[name="query"]').fill('Fearow');await formDex.locator('button[type="submit"]').tap();
+-  await page.locator('#starter-dex-detail [data-dex-appearance] > summary').tap();
++
+   await page.locator('#starter-dex-detail [data-official-art="22"]').waitFor();
+   const variant=page.locator('[data-dex-art-variant="alpha"]');await variant.tap();
+   await page.locator('#starter-dex-detail [data-official-art="22"][data-art-variant="alpha"]').waitFor();
+   assert.equal(await variant.getAttribute('aria-pressed'),'true');
+   await fit(page,width,'Fearow alpha detail');
+   const buttons=await page.locator('.dex-art-variants button').evaluateAll(bs=>bs.map(b=>({width:b.clientWidth,height:b.getBoundingClientRect().height,scroll:b.scrollWidth,top:b.getBoundingClientRect().top})));
+-  assert.equal(new Set(buttons.map(b=>b.top)).size,2,'four variants use two mobile rows');assert.ok(buttons.every(b=>b.height>=44&&b.scroll<=b.width+1),'variant buttons fit');
++  assert.equal(new Set(buttons.map(b=>b.top)).size,1,'four compact variants share one mobile row');assert.ok(buttons.every(b=>b.height>=28&&b.height<44&&b.scroll<=b.width+1),'compact buttons stay readable and fit');
+ 
+   await page.evaluate(()=>go('Adventure','Route library'));
+   const form=page.locator('form[data-route-library]'),region=form.locator('[name="region"]'),search=form.locator('[name="q"]');
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 8b8fc93..91ad041 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -1,7 +1,7 @@
+ /* Synthetic browser fixture; no remote image fetched or private exports. */
+ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
+ const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
+-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[],tiers:[]};
++const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'}],tiers:[]};
+ (async()=>{
+  let browser;
+  try {
+@@ -61,6 +61,13 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.match(await pane.innerText(),/Shiny tier 0/);
+    assert.match(await pane.innerText(),/1 in 30,000/);
+    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
++   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
++   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat']);
++   const id=pane.locator('[data-dex-species-identity]');
++   assert.deepEqual(await id.evaluate(el=>[...el.children].map(x=>x.hasAttribute('data-dex-generation')?'generation':x.hasAttribute('data-dex-shiny-tier')?'tier':'type')),['type','generation','tier']);
++   assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Quick Ball on the opening throw/);
++   assert.match(await pane.locator('[data-dex-shiny-catch]').innerText(),/No separate rate verified.*1 in 30,000/s);
++   assert.equal(await pane.locator('[data-v5-catch-base]').count(),1);
+    const catching=page.locator('#starter-dex-detail [data-v5-catch-rate]');
+    assert.equal(await catching.count(),1);
+    await catching.locator(':scope > summary').click();
+@@ -70,7 +77,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    await guidance.locator(':scope > summary').click();
+    assert.match(await guidance.innerText(),/Net Ball requires a Water- or Bug-type target; the listed types do not match/);
+    await catching.locator(':scope > summary').click();
+-   const typed=pane.locator('.dex-type-chip');
++   const typed=pane.locator('[data-dex-species-identity] .dex-type-chip');
+    assert.deepEqual(await typed.allTextContents(),['Grass','Poison']);
+    const matchups=page.locator('#starter-dex-detail [data-dex-type-matchups]');
+    assert.equal(await matchups.count(),1);
+@@ -93,11 +100,17 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    const preview=page.locator('#starter-dex-detail');
+    assert.match(await preview.innerText(),/Beedrill.*#15/);
+    assert.equal(await preview.locator('[data-value="Settings|Profile setup"]').count(),1);
+-   assert.equal(await preview.locator('[data-dex-appearance]').getAttribute('open'),null);
++   assert.equal(await preview.locator('[data-dex-appearance] [data-art-variant]').count(),1);
+    assert.equal(await preview.locator('[data-dex-advanced]').getAttribute('open'),null);
+    assert.doesNotMatch(await preview.innerText(),/Egg groups: Unknown|Candidate parent species/);
+    assert.match(await preview.innerText(),/PokeMMO catch rate: Not loaded/);
+-   assert.equal(await preview.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),1);
++   const refs=preview.locator('[data-dex-card-sources]');
++   assert.equal(await refs.getAttribute('open'),null);
++   assert.equal(await preview.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),0);
++   assert.equal(await preview.locator('[data-dex-shiny-catch] a').count(),0);
++   await refs.locator(':scope > summary').click();
++   assert.equal(await refs.getByRole('link',{name:'PokeMMO Wiki: Beedrill'}).count(),1);
++   assert.equal(await refs.getByRole('link',{name:'Official PokeMMO Shiny encounter odds'}).count(),1);
+    await page.evaluate(()=>{V().ui.externalArtworkV5=false;go('Adventure','Pokédex')});
+    assert.equal(await bull.locator('.tracker-dex-icon [data-reference-icon]').count(),1);
+    await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
+@@ -110,6 +123,9 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.deepEqual(await list.evaluateAll(xs=>xs.map(x=>Number(x.dataset.dexReference))),[1]);
+    await bull.click();
+    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
++   assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
++   const spot=pane.locator('[data-dex-encounter-row]');
++   assert.match(await spot.innerText(),/Kanto · Route 4.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
+    const combat=pane.locator('[data-dex-combat-summary]');
+    assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
+    assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
+@@ -144,7 +160,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    const imported=pane.getByRole('region',{name:'PokeMMO base stats (imported)'});
+    assert.deepEqual(await imported.locator('dd').allTextContents(),['60','60','60','60','60','60']);
+    assert.match(await imported.innerText(),/BST 360/);
+-   assert.deepEqual(await pane.locator('.dex-type-chip').allTextContents(),['Fire','Water']);
++   assert.deepEqual(await pane.locator('[data-dex-species-identity] .dex-type-chip').allTextContents(),['Fire','Water']);
+    await matchups.locator(':scope > summary').click();
+    assert.match(await matchups.innerText(),/Imported Pokémon types/);
+    assert.ok((await damage(2).allTextContents()).includes('Electric'));
+diff --git a/v5-preview/v5-catch-rate-cards.js b/v5-preview/v5-catch-rate-cards.js
+index 5675baa..8a2c01e 100644
+--- a/v5-preview/v5-catch-rate-cards.js
++++ b/v5-preview/v5-catch-rate-cards.js
+@@ -24,6 +24,11 @@ const V5CatchRateCards=(()=>{
+  }
+  const score=x=>validRate(x)?x+' / 255':'Not listed in this export';
+  const baseLabel=x=>'<p data-v5-catch-base><b>Base catch rate:</b> '+score(x)+'<br><small>A species rating, not a percentage per throw.</small></p>';
++ function ballAdvice(x){
++  const types=Array.isArray(x?.types)?x.types.map(t=>String(t).trim().toLowerCase()):[];
++  const net=types.some(t=>t==='water'||t==='bug');
++  return {opening:'Quick Ball on the opening throw',followUp:net?'Try a Net Ball on a Water- or Bug-type target':'Ultra Ball is a fallback',special:'Dusk Ball in a cave or at night; other balls depend on the encounter.',verifyTypes:net&&x?.referenceTypes===true};
++ }
+  function guidance(x){
+   const types=Array.isArray(x?.types)?x.types.filter(y=>typeof y==='string').map(y=>y.trim().toLowerCase()):[];
+   const net=types.some(y=>y==='water'||y==='bug')?'Net Ball applies to this Water- or Bug-type reference; confirm the actual target form.':types.length?'Net Ball requires a Water- or Bug-type target; the listed types do not match.':'Net Ball requires a Water- or Bug-type target; target type is not loaded.';
+@@ -34,10 +39,10 @@ const V5CatchRateCards=(()=>{
+    '<p><b>Alpha or roaming legendary:</b> bring backups; do not stall a target that can flee, faint itself or end the battle. <b>Safari or catching contest:</b> use the supplied balls and follow the encounter rules. Raid, scripted and event captures may have separate restrictions.</p>'+
+    '<p>When safe, lower HP and use a status the target can receive. <a href="https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/" target="_blank" rel="noopener noreferrer">Ball reference</a> · <a href="https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/" target="_blank" rel="noopener noreferrer">Repeat Ball update</a></p></details>';
+  }
+- function panel(x){
++ function panel(x,{ratingShown=false}={}){
+   const base=x?.catch_rate;
+   const link='<p><a href="'+synergy+'" target="_blank" rel="noopener noreferrer">Open Team Synergy’s catching calculator</a></p>';
+-  return '<details data-v5-catch-rate><summary>Catch rates · '+score(base)+'</summary>'+baseLabel(base)+link+
++  return '<details data-v5-catch-rate><summary>'+(ratingShown?'Compare balls and throw odds':'Catch rates · '+score(base))+'</summary>'+(ratingShown?'':baseLabel(base))+link+
+    (!validRate(base)?'<p>No estimate without a valid species rating.</p>':('<p>Planning estimates for ordinary wild catches. Actual in-game odds can differ.</p>'+
+    '<form data-v5-catch-calc data-base="'+base+'"><label class="vfield">Encounter rules<select name="encounter"><option value="">Choose encounter</option><option value="wild">Ordinary wild encounter</option><option value="special">Alpha, roamer, Safari, scripted, event or unknown</option></select></label>'+
+    '<label class="vfield">Remaining HP (%)<input name="hp" type="number" min="0.1" max="100" step="0.1" value="100" inputmode="decimal" required></label>'+
+@@ -55,7 +60,7 @@ const V5CatchRateCards=(()=>{
+    '<details data-v5-catch-milestones><summary>Compare turns</summary><p><small>Same HP and status on each turn, for comparison only. Turn 5 is when Timer Ball’s multiplier exceeds Ultra Ball’s; turn 11 is its cap.</small></p>'+
+    x.milestones.map(({turn,best})=>'<p><b>Turn '+turn+'</b> · '+best.map(r=>r.name).join(' / ')+'<br>'+displayChance(best[0])+'</p>').join('')+'</details>';
+  }
+- return {compare,panel,baseLabel,result,formulaSource};
++ return {compare,panel,baseLabel,ballAdvice,result,formulaSource};
+ })();
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5CatchRateCards;
+ else{
+diff --git a/v5-preview/v5-shiny-odds.js b/v5-preview/v5-shiny-odds.js
+index 18dc869..5acc84d 100644
+--- a/v5-preview/v5-shiny-odds.js
++++ b/v5-preview/v5-shiny-odds.js
+@@ -77,7 +77,7 @@ const V5ShinyOdds=(()=>{
+  }
+  const num=n=>Number(n).toLocaleString('en-US');
+  const pct=n=>(n*100).toFixed(n<.001?6:2)+'%';
+- const badge=()=>'<small data-v5-odds-reference>Base shiny odds: 1 in 30,000 per eligible Pokémon. Not a species availability check. <a href="'+support+'">Rate reference</a></small>';
++ const badge=({showSource=true,encounterLabel=false}={})=>'<small data-v5-odds-reference>'+(encounterLabel?'<b>Shiny encounter odds:</b>':'Base shiny odds:')+' 1 in 30,000 per eligible Pokémon. Not a species availability check.'+(showSource?' <a href="'+support+'">Rate reference</a>':'')+'</small>';
+  const option=(k,label)=>'<option value="'+k+'">'+label+'</option>';
+  function panel(){
+   return card('Shiny odds for your hunt',badge()+'<p>Donator or personal Shiny Charm: about 1 in 27,000. Both: about 1 in 24,000. An eligible Secret Shiny is a separate 1-in-16 roll after the shiny roll (1 in 480,000 unboosted). These are not shiny tiers or a guarantee that a species, area or character is eligible.</p><form data-v5-shiny-odds>'+grid(
+@@ -93,7 +93,7 @@ const V5ShinyOdds=(()=>{
+   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
+   return '<p><b>'+(r.approximate?'About ':'')+'1 in '+num(r.denominator)+' per eligible target</b> · '+pct(r.battleChance)+' per qualifying battle.</p><p><b>'+pct(r.chance)+'</b> chance of at least one after '+num(r.checks)+' target checks.</p><ul>'+r.milestones.map(x=>'<li>'+Math.round(100*x.goal)+'% chance: '+num(x.battles)+' qualifying battles'+(x.hours===null?'':' · about '+num(Number(x.hours.toFixed(1)))+' hours at that pace')+'</li>').join('')+'</ul>';
+  }
+- return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render};
++ return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render,source:support};
+ })();
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5ShinyOdds;
+ else{
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index e1a2ac7..48c5ea8 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -153,7 +153,7 @@ function speciesStatSummary(p,ref){
+  if(!values)return '<p class="muted">Base stats not loaded.</p>';
+  const total=values.every(n=>n!==null)?values.reduce((a,b)=>a+b,0):null;
+  const title=imported?'PokeMMO base stats (imported)':'National reference base stats';
+- return '<section data-dex-base-stats aria-label="'+title+'"><div class="dex-stats-heading"><strong>'+title+'</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div><dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'Unknown')+'</dd></div>').join('')+'</dl>'+(!imported?'<small>Default form; PokeMMO values may differ. '+L(ref.source,'Stat source')+'</small>':'')+'</section>';
++ return '<section data-dex-base-stats aria-label="'+title+'"><div class="dex-stats-heading"><strong>'+title+'</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div><dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'Unknown')+'</dd></div>').join('')+'</dl>'+(!imported?'<small>Default form; PokeMMO values may differ.</small>':'')+'</section>';
+ }
+ function speciesMatchups(types,imported){
+  if(typeof V5DexDetail==='undefined')return '';
+@@ -197,36 +197,49 @@ function importedLearnset(p){
+  }).join('');
+  return '<details data-dex-learnset><summary>Moves &amp; learn methods ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ }
++function encounterRequirements(l){
++ const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
++ const value=v=>Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v);
++ const fields=record.conditions.map(({key,value:v})=>[key.replace(/^is_/,'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase()),v===true?'Yes':value(v)]);
++ const rarity=Object.entries(record.rarity).filter(([,v])=>v!==null).map(([k,v])=>k+': '+value(v));
++ const words=[['Method',record.method],['Floor',l.floor_name??l.floor],['Season',record.season],['Level',l.min_level!=null?l.min_level+(l.max_level!=null&&l.min_level!==l.max_level?'–'+l.max_level:''):null],['Horde',record.hordes.length?record.hordes.join('× / ')+'×':null],...fields,['Listed rarity',rarity.length?rarity.join(' · '):null]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
++ const review=setup.review.filter(v=>!v.startsWith('Verify ')||v.startsWith('Verify temporary'));
++ return (words.length?'<small>'+esc(words.map(([k,v])=>k+': '+v).join(' · '))+'</small>':'')+
++  (setup.requirements.length?'<small><b>Requires:</b> '+esc(setup.requirements.join(', '))+'</small>':'')+
++  (review.length?'<small>'+esc(review.join(' · '))+'</small>':'');
++}
+ function detail(x,completionRow){
+  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
+  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
+- const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names,artVariant),112)+'<div class="dex-art-variants" role="group" aria-label="Artwork variant">'+[['normal','Normal'],['shiny','Shiny'],['alpha','Alpha'],['shiny-alpha','Shiny Alpha']].map(([v,label])=>'<button type="button" data-dex-art-variant="'+v+'" aria-pressed="'+(v===artVariant)+'">'+label+'</button>').join('')+'</div><small>Appearance reference only; not proof this variant is obtainable.</small>':'';
+- const summary=V5DexNationalSummary.get(x.id),nationalTypes=summary?.types||[];
+- const types=p?.types?.length?p.types:nationalTypes,tiers=typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.badge(x.name,{unknown:!!p});
+- const quick='<div data-starter-species-summary><div class="dex-species-type-line"><span class="dex-result-types" aria-label="'+(p?.types?.length?'Imported PokeMMO types':'National reference types')+'">'+speciesTypeChips(types)+'</span><small>Gen '+x.generation+(!p?.types?.length&&types.length?' · National reference types':'')+'</small></div>'+speciesStatSummary(p,summary)+
+-  importedCombatSummary(p)+(tiers?'<p>'+tiers+'</p>':'')+
+-  (p&&typeof V5CatchRateCards!=='undefined'?V5CatchRateCards.baseLabel(p.catch_rate):'<p><b>PokeMMO catch rate:</b> Not loaded</p>')+
+-  (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge()+'</p>')+'</div>';
+- const catching=typeof V5CatchRateCards==='undefined'?'':V5CatchRateCards.panel(p||{types:nationalTypes});
++ const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names,artVariant),112):'';
++ const variants='<div class="dex-art-variants" role="group" aria-label="Artwork variant">'+[['normal','Normal'],['shiny','Shiny'],['alpha','Alpha'],['shiny-alpha','Shiny Alpha']].map(([v,label])=>'<button type="button" data-dex-art-variant="'+v+'" aria-pressed="'+(v===artVariant)+'">'+label+'</button>').join('')+'</div>';
++ const appearance='<div data-dex-appearance>'+ (art?art+variants+'<small>Appearance preview only; not proof this form is obtainable.</small>':(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):''))+'</div>';
++ const summary=V5DexNationalSummary.get(x.id),nationalTypes=summary?.types||[],hasImportedTypes=!!p?.types?.length;
++ const types=hasImportedTypes?p.types:nationalTypes,tiers=typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.badge(x.name,{unknown:!!p});
++ const identity='<div data-dex-species-identity class="dex-species-type-line"><span class="dex-result-types" aria-label="'+(hasImportedTypes?'Imported PokeMMO types':'National reference types')+'">'+speciesTypeChips(types)+'</span><small data-dex-generation>Gen '+x.generation+'</small>'+(tiers?'<span data-dex-shiny-tier>'+tiers+'</span>':'')+'</div>'+(!hasImportedTypes&&types.length?'<small class="muted">National reference types</small>':'');
++ const catchRef=typeof V5CatchRateCards==='undefined'?null:V5CatchRateCards,catchData={types,catch_rate:p?.catch_rate,referenceTypes:!hasImportedTypes};
++ const advice=catchRef?.ballAdvice(catchData);
++ const catching='<section data-dex-standard-catch><h3>Standard catching</h3>'+
++  (p&&catchRef?catchRef.baseLabel(p.catch_rate):'<p data-v5-catch-base><b>PokeMMO catch rate:</b> Not loaded</p>')+
++  (advice?'<p><b>Best ball depends on your setup.</b> '+esc(advice.opening)+'; '+esc(advice.followUp)+'. '+esc(advice.special)+(advice.verifyTypes?' Verify the actual Pokémon’s typing.':'')+'</p>'+catchRef.panel(catchData,{ratingShown:true}):'')+'</section>';
++ const shiny='<section data-dex-shiny-catch><h3>Shiny catching</h3><p><b>Shiny catch chance:</b> No separate rate verified. The calculator above estimates ordinary wild catches only, not special encounter rules.</p>'+
++  (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
+  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
+- const source=L(x.sourceURL,'PokeMMO Wiki: '+x.name);
+- const importedLocations=(loc.length?loc.map(l=>'<div class="vrow"><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name||'Unknown location'))+'</b><small>'+esc([l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):'',l.is_horde_5x?'5× horde':l.is_horde_3x?'3× horde':'',...['morning','day','night'].map(k=>l['rarity_'+k]!=null?k+': '+l['rarity_'+k]:'')].filter(Boolean).join(' · '))+'</small></div>'+encounterNav(l)+'</div>').join(''):'');
+- const hints=(x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+' '+(l.source?L(l.source,'Area source'):'')+'</p>').join(''):'');
++ const importedLocations=loc.filter(l=>l.location_name_full||l.location_name).map(l=>'<div class="vrow" data-dex-encounter-row><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name))+'</b>'+encounterRequirements(l)+'</div>'+encounterNav(l)+'</div>').join('');
++ const hints=(x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+'</p>').join(''):'');
+  const trade=tradeAcquisitionPanel(x),other=otherAcquisitionPanel(x);
+- const encounter='<h3>Encounter locations</h3>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+
+-  importedLocations+hints+(!loc.length&&!x.hints.length?'<p>No local encounter locations listed. Check the PokeMMO Wiki for current information; missing data does not mean unobtainable.</p>':'<p class="muted">Check current conditions and access before traveling.</p>')+'<p>'+source+'</p>'+trade+other+
+-  (!p?'<p class="muted">Full PokeMMO stats, abilities, moves and evolution details aren’t loaded for this Pokémon.</p><div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'');
+- const appearanceBody=art+(p&&typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(x.name):'')+(p?'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
+- const appearance=appearanceBody?'<details data-dex-appearance data-vdetails="dex-appearance-'+x.id+'" '+(V().ui['detail:dex-appearance-'+x.id]?'open':'')+'><summary>Appearance</summary>'+appearanceBody+'</details>':'';
++ const encounter='<section data-dex-encounter-locations><h3>Where to find it</h3>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+
++  importedLocations+hints+(!importedLocations&&!x.hints.length?'<p>No encounter locations loaded. That doesn’t mean the Pokémon is unobtainable.</p>':'<p class="muted">Check current conditions and access before traveling.</p>')+trade+other+
++  (!p?'<p class="muted">Full PokeMMO stats, abilities, moves and evolution details aren’t loaded for this Pokémon.</p><div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'')+'</section>';
+  const dataDetails=(p?
+   '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
+-  :'')+
+-  '<p>'+L(D.wiki,'National reference source')+'</p>';
++  :'');
+  const acquisition=(p||loc.length||x.hints.length||trade||other?acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev):'')+
+   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
+- const advanced=dataDetails+acquisition;
+- const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
+- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+speciesMatchups(types,!!p?.types?.length)+catching+importedLearnset(p)+importedSpeciesProfile(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
++ const advanced=dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
++ const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI default-form types and stats')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(art?'<li>Artwork © The Pokémon Company · PokéAPI</li>':'')+'</ul></details>';
++ const combat='<div data-dex-combat>'+speciesStatSummary(p,summary)+importedCombatSummary(p)+speciesMatchups(types,hasImportedTypes)+importedLearnset(p)+importedSpeciesProfile(p)+'</div>';
++ return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+encounter+combat+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ }
+ function regionalItineraryData(I,completion,region){
+  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
+@@ -297,7 +310,7 @@ document.addEventListener('click',e=>{
+  else{let v;try{v=JSON.parse(b.dataset.dexItinerarySpecies)}catch{return}if(!Array.isArray(v)||v.length!==2||v[0]!==f.region||!Number.isInteger(v[1]))return;const x=I.get(v[1]);if(!x||![...q.stops.flatMap(t=>t.assigned),...q.review,...q.deferred,...q.unmatched,...q.alternatives,...q.conditionReview].some(s=>s.id===x.id))return;window.v5OpenRequestedSpecies?.(x.name);return;}
+  save();rerender();
+ });
+-document.addEventListener('click',e=>{const b=e.target.closest('[data-dex-art-variant]');if(!b||!['normal','shiny','alpha','shiny-alpha'].includes(b.dataset.dexArtVariant))return;prefs().artVariant=b.dataset.dexArtVariant;save();rerender();const group=document.querySelector('[data-dex-appearance]');if(group){group.open=true;group.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})}});
++document.addEventListener('click',e=>{const b=e.target.closest('[data-dex-art-variant]');if(!b||!['normal','shiny','alpha','shiny-alpha'].includes(b.dataset.dexArtVariant))return;prefs().artVariant=b.dataset.dexArtVariant;save();rerender();const group=document.querySelector('[data-dex-appearance]');if(group)group.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})});
+ function revealSpecies(id){const u=prefs();if(!index().has(id))return;u.selected=id;save();rerender();const el=document.querySelector('#starter-dex-detail');el?.focus({preventScroll:true});el?.scrollIntoView({block:'start'})}
+ function resultPreview(x,row){
+  const p=x.imported,ref=V5DexNationalSummary.get(x.id),types=Array.isArray(p?.types)&&p.types.length?p.types:ref?.types||[],keys=['hp','attack','defense','sp_attack','sp_defense','speed'],stats=keys.map(k=>p?.stats?.[k]),localTotal=stats.every(n=>Number.isInteger(n)&&n>0)?stats.reduce((a,b)=>a+b,0):null;
+@@ -309,7 +322,7 @@ window.v5DexResultPreview=id=>{const x=index().get(id);return x?resultPreview(x)
+ function panel(){const u=prefs(),I=index(),c=D.coverage(I),completion=completionIndex(I),q=D.search(I,u).filter(x=>D.completionFilter(completion.rows.get(x.id),u.completion||'all')),page=V5Catalog.page(q,u.page,30),x=I.get(u.selected),filtered=u.generation!=='all'||!!u.region||!!u.method||u.evidence!=='all'||(u.completion&&u.completion!=='all');
+  const filterFields=select('generation','Generation',[['all','All generations'],...[1,2,3,4,5].map(n=>[String(n),'Gen '+n])],u.generation)+select('region','Region with listed encounter',[['','Any region'],...regions],u.region)+field('method','Encounter method',u.method)+select('evidence','Local data',[['all','All species'],['imported','Imported detail'],['local','Local location evidence'],['unresolved','No local locations']],u.evidence)+select('completion','Completion / acquisition',[['all','All species'],['pending','Tracked but OT not marked (exclude explicitly unobtainable)'],['ot','OT marked'],['identity','Tracker identity unresolved'],['alternatives','Multiple acquisition methods'],['no-evidence','No local acquisition evidence'],['not-marked','Not marked obtainable']],u.completion||'all');
+  const search=card('Find Pokémon','<form data-starter-dex="1"><div class="dex-search-main"><label class="vfield"><span>Pokémon name or National number</span><input type="search" name="query" value="'+esc(u.query)+'" placeholder="e.g. Snorlax or 143" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label><button class="primary" type="submit">Search Pokémon</button></div><details class="dex-search-filters" '+(filtered?'open':'')+'><summary>Filters'+(filtered?' · active':'')+'</summary>'+grid(filterFields)+'</details></form>');
+- const results=card('Search results','<p class="dex-result-count">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+page.rows.map(y=>'<button type="button" class="dex-result-card" data-starter-select="'+y.id+'" aria-label="View '+esc(y.name)+' details" '+(x?.id===y.id?'aria-current="true"':'')+'>'+resultPreview(y,completion.rows.get(y.id))+'</button>').join('')+'<small>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · not verified PokeMMO values. Artwork © The Pokémon Company · PokéAPI.</small>'+(page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':''));
++ const results=card('Search results','<p class="dex-result-count">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+page.rows.map(y=>'<button type="button" class="dex-result-card" data-starter-select="'+y.id+'" aria-label="View '+esc(y.name)+' details" '+(x?.id===y.id?'aria-current="true"':'')+'>'+resultPreview(y,completion.rows.get(y.id))+'</button>').join('')+(!x?'<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · not verified PokeMMO values. Artwork © The Pokémon Company · PokéAPI.</p></details>':'')+(page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':''));
+  return section('Pokédex & where to catch','Search every Generation I–V national species from your first visit; no seen or caught requirement.')+search+(x?'<div id="starter-dex-detail" tabindex="-1" aria-label="Pokémon details">'+detail(x,completion.rows.get(x.id))+'</div>':'')+results+'<details class="card dex-reference-overview"><summary>Pokédex coverage, completion & regional itinerary</summary>'+card('Reference coverage','<p>'+c.national+' national names · '+c.imported+' imported detail records · '+c.namedEncounters+' species with local location evidence · '+c.withoutLocalLocations+' missing local location evidence.</p><small>Not all national species are obtainable in PokeMMO. Public sources are links, not an offline complete data snapshot.</small>') +card('Pokédex completion overview','<p>'+completion.counts.ot+' OT marked · '+completion.counts.seen+' seen only · '+completion.counts.unmarked+' unmarked · '+completion.counts.unresolved+' identity unresolved.</p><p>'+completion.counts.withEvidence+' species with listed acquisition evidence · '+completion.counts.alternatives+' with multiple method categories · '+completion.counts.noEvidence+' with no local acquisition evidence.</p><small>National reference totals are not an obtainable-species completion denominator. Filter the list below; all counts refer to the current character and references.</small>') +regionalItineraryPanel(I,completion)+'</details>';
+ }
+ document.addEventListener('submit',e=>{if(!e.target.dataset.starterDex)return;e.preventDefault();const f=formData(e.target),u=prefs();Object.assign(u,{query:f.query,generation:f.generation,region:f.region,method:f.method,evidence:f.evidence,completion:f.completion||'all',page:0,selected:null});const I=index(),completion=completionIndex(I),matches=D.search(I,u).filter(x=>D.completionFilter(completion.rows.get(x.id),u.completion||'all'));if(matches.length===1){revealSpecies(matches[0].id);return}save();rerender();document.querySelector('.dex-result-count')?.scrollIntoView({block:'nearest'})});
