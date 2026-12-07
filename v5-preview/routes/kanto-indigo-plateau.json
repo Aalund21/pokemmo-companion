@@ -308,8 +308,659 @@
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Complete first-battle roster from supplied PDF; rematch rosters separately linked",
-      "rewardStatus": "Source-listed payout; game verification pending"
+      "teamStatus": "First-battle PDF reference retained; eight separate level-100 community rematch references; current gameplay unverified.",
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Electivire",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Thunderbolt",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Charizard",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Hidden Power",
+                "Hurricane",
+                "Focus Blast"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Scrafty",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Drain Punch",
+                "Rest",
+                "Crunch"
+              ],
+              "ability": "Shed Skin",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Ice Punch",
+                "Stone Edge",
+                "Meteor Mash"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Swords Dance",
+                "Waterfall",
+                "Aqua Jet"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Aqua Tail",
+                "Roost",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Expert Belt"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Kingdra",
+              "level": 100,
+              "moves": [
+                "Dragon Pulse",
+                "Hurricane",
+                "Hydro Pump",
+                "Surf"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Infernape",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Close Combat",
+                "Fire Blast",
+                "Hidden Power"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Explosion",
+                "Stealth Rock",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Scizor",
+              "level": 100,
+              "moves": [
+                "Bullet Punch",
+                "Pursuit",
+                "U-turn",
+                "Superpower"
+              ],
+              "ability": "Technician",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Crunch",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Hurricane",
+                "Thunder",
+                "Rain Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Stone Edge",
+                "Crunch",
+                "Superpower"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Giga Drain",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Arbok",
+              "level": 100,
+              "moves": [
+                "Dragon Tail",
+                "Gunk Shot",
+                "Earthquake",
+                "Glare"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Zen Headbutt",
+                "Meteor Mash",
+                "Hidden Power",
+                "Grass Knot"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Aqua Jet",
+                "Crunch",
+                "Waterfall"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Dragon Claw",
+                "Extreme Speed",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Ice Fang",
+                "Power Whip",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Ampharos",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Dragon Pulse",
+                "Focus Blast"
+              ],
+              "ability": "Static",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Arcanine",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Flare Blitz",
+                "Wild Charge",
+                "Extreme Speed"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Dragon Tail",
+                "Stone Edge",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Aura Sphere",
+                "Counter"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Punch",
+                "Waterfall",
+                "Extreme Speed"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Muscle Band"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Aerodactyl",
+              "level": 100,
+              "moves": [
+                "Double-Edge",
+                "Stone Edge",
+                "Earthquake",
+                "Hone Claws"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Rest",
+                "Thunderbolt",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Arbok",
+              "level": 100,
+              "moves": [
+                "Coil",
+                "Sucker Punch",
+                "Gunk Shot",
+                "Earthquake"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Stone Edge",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Meteor Mash",
+                "Rock Slide",
+                "Agility",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Roost",
+                "Dragon Claw",
+                "Fire Punch",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Focus Blast"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Arcanine",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Flare Blitz",
+                "Wild Charge",
+                "Extreme Speed"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Arbok",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Dragon Tail",
+                "Gunk Shot"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Vacuum Wave",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Crunch",
+                "Earthquake",
+                "Waterfall"
+              ],
+              "ability": null,
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Aqua Tail",
+                "Roost",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Ancient Power",
+                "Surf",
+                "Thunderbolt",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Scizor",
+              "level": 100,
+              "moves": [
+                "Bug Bite",
+                "Bullet Punch",
+                "Swords Dance",
+                "Superpower"
+              ],
+              "ability": "Technician",
+              "heldItem": "Metal Coat"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Crunch",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Fire Punch",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Hone Claws",
+                "Fire Fang",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Yache Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Haxorus",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Close Combat",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ampharos",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Volt Switch",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Scizor",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Swords Dance",
+                "Bullet Punch",
+                "Superpower"
+              ],
+              "ability": "Technician",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stealth Rock",
+                "Meteor Mash",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Crunch",
+                "Superpower",
+                "Waterfall"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Roost",
+                "Stone Edge"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lance&oldid=69477",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team number does not carry across the run. Current opponent must be checked in game."
+        }
+      ],
+      "note": "Lance team 6 Feraligatr ability is ambiguous in the source (Torrent or Sheer Force); left unknown. Listed individual payout is not the regional completion reward."
     },
     {
       "id": "npc:kanto:indigo-plateau:champion-gary-area",
