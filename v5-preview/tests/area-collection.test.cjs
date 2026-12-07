@@ -7,3 +7,20 @@ test('local encounter groups use exact region and base or full area; preserve co
 test('missing imports retain source lure rows without inventing IDs or completion',()=>{const q=L.areaCollection(route,undefined,{},checks,A);assert.equal(q.imported,false);assert.equal(q.pokemon.length,1);assert.equal(q.untracked,1);assert.equal(q.missing,0);assert.equal(q.pokemon[0].id,null);});
 test('shared item checks retain alternate and repeatable semantics',()=>{const q=L.areaCollection(route,species,{},checks,A);assert.equal(q.hidden,1);assert.equal(q.hiddenDone,1);assert.equal(q.objectives.itemObjectives,3);assert.equal(q.objectives.itemObjectivesDone,2);assert.equal(q.items.find(x=>x.item.id==='b').excluded,true);assert.equal(q.items.find(x=>x.item.id==='r').access.status,'Requirements unknown');assert.deepEqual(L.filterAreaCollection(q,{itemStatus:'remaining'}).items.map(x=>x.item.id),['r']);});
 test('missing, seen and OT filters do not use ownership or encounter count as a proxy',()=>{const q=L.areaCollection(route,species,{60:{ot:true}},checks,A);assert.equal(q.seen,1);assert.equal(q.ot,1);assert.deepEqual(L.filterAreaCollection(q,{dex:'missing'}).pokemon.map(x=>x.id),[62]);assert.deepEqual(L.filterAreaCollection(q,{dex:'ot'}).pokemon.map(x=>x.id),[60]);assert.equal(L.filterAreaCollection(q,{method:'Grass'}).pokemon.length,0);});
+test('area horde choices filter individual encounter rows without affecting item or completion counts',()=>{
+ const rows=[
+  {region_name:'Kanto',location_name:'Route 21',type:'Grass',is_horde_5x:true},
+  {region_name:'Kanto',location_name:'Route 21',type:'Fishing'},
+  {region_name:'Hoenn',location_name:'Route 21',type:'Fishing',is_horde_5x:true},
+ ];
+ const q=L.areaCollection(route,[{...species[0],locations:[species[0].locations[0],...rows]},...species.slice(1)],{},checks,A);
+ const get=(horde,filters={})=>L.filterAreaCollection(q,{horde,...filters});
+ assert.deepEqual(get('any').pokemon.map(p=>[p.id,p.rows.map(r=>r.hordes)]),[[60,[[3],[5]]]]);
+ assert.deepEqual(get('3').pokemon[0].rows.map(r=>r.method),['Surfing']);
+ assert.deepEqual(get('5').pokemon[0].rows.map(r=>r.method),['Grass']);
+ assert.equal(get('any',{method:'Fishing'}).pokemon.length,0);
+ assert.equal(get('5',{season:'Summer'}).pokemon.length,0);
+ assert.equal(get('all').pokemon.length,2);
+ assert.deepEqual(get('any').items,get('all').items);
+ assert.equal(q.missing,2);
+});
