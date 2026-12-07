@@ -10,8 +10,9 @@ test('four canonical League opponents lead to the separate Castle, not story com
  assert.deepEqual(P.areas,{approach:approach.id,league:league.id,castle:castle.id});
  assert.equal(new Set(Object.values(P.areas)).size,3);
  assert.equal(P.eliteFour.areaId,league.id);
- assert.deepEqual(new Set(P.eliteFour.npcIds),new Set(league.trainers.map(t=>t.id)));
+ assert.deepEqual(new Set(P.eliteFour.npcIds),new Set(league.trainers.filter(t=>!t.postStoryOnly).map(t=>t.id)));
  assert.equal(P.eliteFour.npcIds.length,4);
+ const alder=league.trainers.find(t=>t.id==='npc:unova:pokemon-league:champion-alder');assert.ok(alder?.postStoryOnly);assert.equal(alder.team.length,0);assert.ok(!P.eliteFour.npcIds.includes(alder.id));
  assert.equal(P.eliteFour.objective,'win-all-four');
  assert.equal(P.eliteFour.order.imposedByReference,false);
  assert.equal(P.eliteFour.castleAccessAfterClear.completesStory,false);

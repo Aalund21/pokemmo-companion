@@ -4,7 +4,10 @@ const server=createServer(),path='sprites/trainersprites/987.png';
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const b=await chromium.launch();try{
 for(const width of [390,1280]){
 const p=await b.newPage({viewport:{width,height:844}});p.setDefaultTimeout(6500);
-const errors=[],external=[];p.on('pageerror',e=>errors.push(e.message));const origin='http://127.0.0.1:'+server.address().port;p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))external.push(r.url())});
+const errors=[],external=[];p.on('pageerror',e=>errors.push(e.message));const origin='http://127.0.0.1:'+server.address().port;
+// Stub only the approved species-art URL shape; no real network image request or private asset upload.
+const speciesArtwork=/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/\d+\.png$/;
+await p.route('**/*',route=>{const url=route.request().url();if(speciesArtwork.test(url))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24"/></svg>'});if(/^https?:/.test(url)&&!url.startsWith(origin)){external.push(url);return route.abort();}return route.continue();});
 await p.goto(origin);await p.evaluate(()=>go('Adventure','Route library'));
 const lookup=p.locator('[data-library-lookup]');async function open(form){const s=form.locator('xpath=ancestor::details[1]/summary');if(!await s.evaluate(e=>e.parentElement.open))await s.click();}
 await open(lookup);await lookup.locator('[name=text]').fill('Rival Bianca');await lookup.locator('[name=region]').selectOption('Unova');await lookup.getByRole('button',{name:'Find trainer'}).click();await open(lookup);
