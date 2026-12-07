@@ -3,4 +3,66 @@ const root=path.join(__dirname,'..'),routes=JSON.parse(fs.readFileSync(path.join
 const ids=['unova-nuvema-town','unova-route-2','unova-route-3','unova-striaton-city','unova-route-4','unova-route-5','unova-twist-mountain','unova-route-8','unova-castelia-city','unova-driftveil-city'];
 test('early and late detailed Unova rival variants match route source files and bundle',()=>{let count=0,slots=0;for(const id of ids){const r=JSON.parse(fs.readFileSync(path.join(root,'routes',id+'.json'),'utf8'));assert.deepEqual(routes.find(x=>x.id===r.id),r);for(const t of r.trainers.filter(t=>t.variantSource)){assert.equal(t.teamVariants.length,3);for(const v of t.teamVariants){assert.deepEqual(v.species,v.team.map(p=>p.species));assert.equal(v.team.length,t.team.length);for(const p of v.team){assert.ok(p.species&&p.ability&&Number.isInteger(p.level)&&p.moves.length&&p.moves.length<=4&&Object.hasOwn(p,'heldItem'));slots++}count++}}}assert.equal(count,33);assert.equal(slots,105)});
 test('missing Route 4 rival has all three branches and distinct held item information',()=>{const r=routes.find(x=>x.id==='unova:route-4'),t=r.trainers.find(x=>x.name==='Rival Cheren');assert.equal(t.listedReward,1748);const b=A.selectBattleStage(t),v=t.teamVariants.find(v=>v.starter==='Tepig');assert.equal(v.team[2].heldItem,'Oran Berry');assert.equal(O.scope(r,t,b,'Tepig','test').source[3].species,'Dewott');assert.equal(O.scope(r,t,b,'Snivy','test').source[3].species,'Pignite');assert.equal(O.scope(r,t,b,'Oshawott','test').source[3].species,'Servine')});
-test('nonbattle NPC references retain source provenance and do not become duplicate checklist objectives',()=>{let count=0;for(const r of routes.filter(r=>r.region==='Unova')){const ns=r.npcs||[];assert.equal(new Set(ns.map(n=>n.id)).size,ns.length);for(const n of ns){assert.ok(n.source&&n.location&&n.role);assert.ok(!r.items.some(x=>x.id===n.id)&&!r.trainers.some(x=>x.id===n.id));assert.ok(n.itemIds.every(id=>r.items.some(x=>x.id===id)));count++}}assert.equal(count,28)});
+// Pin the previously reviewed identities, not the growing regional total.
+const knownNpcSuffixes={
+  "nuvema-town": [
+    "mother",
+    "juniper",
+    "cedric",
+    "looker",
+    "bianca-father"
+  ],
+  "twist-mountain": [
+    "badge-worker",
+    "fossil-worker",
+    "alder"
+  ],
+  "castelia-city": [
+    "thumb-scientist",
+    "outsider-rewards",
+    "battle-clerk",
+    "battle-scientist",
+    "rest-hiker",
+    "studio-npc",
+    "flash-npc",
+    "iris",
+    "eviolite-scientist"
+  ],
+  "driftveil-city": [
+    "pledge-tutor",
+    "move-lover",
+    "basculin-trader",
+    "expert-belt-npc",
+    "shell-bell-npc"
+  ],
+  "route-4": [
+    "badge-worker",
+    "juniper"
+  ],
+  "route-5": [
+    "gourmet-maid",
+    "alder"
+  ],
+  "route-8": [
+    "weather-parasol-lady",
+    "facade-parasol-lady"
+  ]
+};
+test('nonbattle NPC references retain source provenance and do not become duplicate checklist objectives',()=>{
+ const unova=routes.filter(r=>r.region==='Unova');
+ for(const r of unova){
+  const npcs=r.npcs||[];
+  assert.equal(new Set(npcs.map(n=>n.id)).size,npcs.length,`duplicate NPC in ${r.id}`);
+  for(const n of npcs){
+   assert.ok(n.source&&n.location&&n.role,`incomplete provenance for ${n.id}`);
+   assert.ok(!r.items.some(x=>x.id===n.id)&&!r.trainers.some(x=>x.id===n.id),`objective identity reused by ${n.id}`);
+   assert.ok(n.itemIds.every(id=>r.items.some(x=>x.id===id)),`missing linked item for ${n.id}`);
+  }
+ }
+ for(const [area,suffixes] of Object.entries(knownNpcSuffixes)){
+  const route=unova.find(r=>r.id===`unova:${area}`);
+  assert.ok(route,`missing reviewed area ${area}`);
+  const ids=new Set((route.npcs||[]).map(n=>n.id));
+  for(const suffix of suffixes) assert.ok(ids.has(`interaction:unova:${area}:${suffix}`),`missing reviewed NPC ${area}:${suffix}`);
+ }
+});
