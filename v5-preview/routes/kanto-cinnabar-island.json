@@ -139,9 +139,571 @@
       "listedReward": 4512,
       "rematchListed": true,
       "gymActivityId": "gym:Kanto:6",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch rotation references listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Blaine"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Blaine",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Wild Charge",
+                "Flare Blitz",
+                "Close Combat",
+                "Extreme Speed"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Heat Wave",
+                "Psyshock",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Sludge Bomb",
+                "Solar Beam",
+                "Hidden Power",
+                "Giga Drain"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Rapidash",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Wild Charge",
+                "Flare Blitz",
+                "Megahorn",
+                "Drill Run"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Articuno",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Sky Attack",
+                "Ice Beam",
+                "Hidden Power",
+                "Roost"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Magcargo",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Earth Power",
+                "Recover"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Fire Gem"
+            }
+          ],
+          "listedReward": 7080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blaine&oldid=65400",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Superpower",
+                "Solar Beam",
+                "Earth Power"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Moltres",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Ancient Power",
+                "Solar Beam",
+                "Air Slash",
+                "Fire Blast"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Houndoom",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Hidden Power",
+                "Dark Pulse",
+                "Solar Beam"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Electrode",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Foul Play",
+                "Hidden Power",
+                "Thunderbolt",
+                "Hyper Beam"
+              ],
+              "ability": "Aftermath",
+              "heldItem": "Eject Button"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hyper Voice",
+                "Helping Hand",
+                "Softboiled",
+                "Light Screen"
+              ],
+              "ability": "Healer",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Extreme Speed",
+                "Close Combat",
+                "Flare Blitz",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            }
+          ],
+          "listedReward": 7080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blaine&oldid=65400",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Earth Power",
+                "Stealth Rock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hidden Power",
+                "Fire Blast",
+                "Solar Beam",
+                "Focus Blast"
+              ],
+              "ability": "Solar Power",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Kangaskhan",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Return",
+                "Fake Out",
+                "Hammer Arm",
+                "Sucker Punch"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Golem",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Thunder Punch",
+                "Gyro Ball",
+                "Fire Punch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Magmortar",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Heat Wave",
+                "Thunderbolt",
+                "Solar Beam",
+                "Focus Blast"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Heat Wave",
+                "Extreme Speed",
+                "Solar Beam",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Charcoal"
+            }
+          ],
+          "listedReward": 7080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blaine&oldid=65400",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Fire Blast",
+                "Psyshock",
+                "Hidden Power",
+                "Solar Beam"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Flareon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Flare Blitz",
+                "Superpower",
+                "Dig",
+                "Giga Impact"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Tauros",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Stone Edge",
+                "Double-Edge",
+                "Wild Charge",
+                "Iron Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Dodrio",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "Jump Kick",
+                "Double-Edge",
+                "Swords Dance"
+              ],
+              "ability": "Early Bird",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Camerupt",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Hidden Power",
+                "Earth Power",
+                "Solar Beam"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Dragon Pulse",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 7080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blaine&oldid=65400",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Lava Plume",
+                "Solar Beam",
+                "Earth Power",
+                "Stealth Rock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Typhlosion",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Eruption",
+                "Solar Beam",
+                "Hidden Power",
+                "Extrasensory"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Heat Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Foul Play",
+                "Thunderbolt",
+                "Overheat",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Tangrowth",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Brick Break",
+                "Rock Slide",
+                "Power Whip",
+                "Return"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Rock Slide",
+                "Drill Run",
+                "Ice Punch",
+                "Megahorn"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Extreme Speed",
+                "Flare Blitz",
+                "Wild Charge",
+                "Close Combat"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Electric Gem"
+            }
+          ],
+          "listedReward": 7080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blaine&oldid=65400",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -149,7 +711,7 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unverified",
-    "trainers": "No city trainer table; Blaine and Mansion battles separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
+    "trainers": "Blaine first-battle and five source-listed gym rematch teams; gym sub-trainers and current rotation remain unverified.",
     "npcs": "2 structured service references from existing notes; completeness unverified"
   },
   "npcs": [
