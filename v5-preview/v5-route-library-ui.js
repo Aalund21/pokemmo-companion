@@ -6,6 +6,7 @@ function key(r,k,x){return JSON.stringify([r.id,k,x.id])}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-library-rematch-timer]');if(!b)return;const a=activities().find(x=>x.id===b.dataset.libraryRematchTimer);if(!a)return;V().ui.rematchReadyV5={region:a.region,type:V5Rematch.kind(a.id),state:'all',query:a.name,page:0};save();go('Dashboard','Routes')});
 
 function rematchRegistration(r,t){
+ if(V5Rematch.leagueOpponent(t.id))return '<p>Elite Four and Champion rematches use the regional league run, not an individual six-hour trainer timer. League battles do not count toward the five-other-wins requirement.</p>';
  if(t.gymActivityId==='gym:Unova:0'){
   const rows=activities().filter(x=>x.region==='Unova'&&/^gym:Unova:striaton-(cilan|chili|cress)$/.test(x.id));
   return '<p>Three independent rematch timers; one storyline gym badge.</p>'+rows.map(a=>'<button type="button" data-library-rematch-timer="'+esc(a.id)+'">'+esc(a.name)+' timer</button>').join('');

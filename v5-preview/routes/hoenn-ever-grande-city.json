@@ -66,10 +66,661 @@
         }
       ],
       "listedReward": null,
-      "rematchListed": null,
-      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rematchListed": true,
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
       "rewardStatus": "Not verified",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Sidney"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sidney",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Aggron",
+              "level": 100,
+              "moves": [
+                "Head Smash",
+                "Heavy Slam",
+                "Rock Polish",
+                "Earthquake"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Shiftry",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Sucker Punch",
+                "Leaf Blade",
+                "Swords Dance"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Hariyama",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Bulk Up",
+                "Ice Punch",
+                "Payback"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Fire Blast",
+                "Brick Break"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Sableye",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Foul Play",
+                "Torment",
+                "Will-O-Wisp"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Megahorn",
+                "Night Slash"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Tentacruel",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Substitute",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Liquid Ooze",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Scizor",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Pursuit",
+                "Bullet Punch",
+                "Superpower"
+              ],
+              "ability": "Technician",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Scrafty",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Bulk Up",
+                "Rest",
+                "Crunch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Hurricane",
+                "Flamethrower"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Thunderbolt",
+                "Sleep Talk"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Megahorn",
+                "Night Slash"
+              ],
+              "ability": "Justified",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Darmanitan",
+              "level": 100,
+              "moves": [
+                "Flare Blitz",
+                "U-turn",
+                "Rock Slide",
+                "Superpower"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Cacturne",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Drain Punch",
+                "Seed Bomb",
+                "Swords Dance"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Golurk",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Ice Punch",
+                "Shadow Punch",
+                "Heat Crash"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Magnezone",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Hidden Power",
+                "Flash Cannon",
+                "Agility"
+              ],
+              "ability": "Magnet Pull",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Reversal",
+                "Endure",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Zen Headbutt",
+                "Close Combat",
+                "Sucker Punch",
+                "Swords Dance"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Mightyena",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Sucker Punch",
+                "Double-Edge",
+                "Crunch"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Electivire",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Toxicroak",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Drain Punch",
+                "Ice Punch",
+                "Swords Dance"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Spiritomb",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Hidden Power",
+                "Rest"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Ice Fang",
+                "Power Whip",
+                "Crunch"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Swords Dance",
+                "Sucker Punch"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "U-turn",
+                "High Jump Kick"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Fighting Gem"
+            },
+            {
+              "species": "Mandibuzz",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Foul Play",
+                "Torment",
+                "Roost"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Spiritomb",
+              "level": 100,
+              "moves": [
+                "Icy Wind",
+                "Sucker Punch",
+                "Hidden Power",
+                "Psychic"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Huntail",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "Crunch",
+                "Waterfall",
+                "Ice Beam"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Swords Dance",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Close Combat",
+                "Pursuit",
+                "Counter"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Crawdaunt",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Crunch",
+                "Crabhammer",
+                "Ice Beam"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Scolipede",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Swords Dance",
+                "Megahorn",
+                "Earthquake"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "X-Scissor",
+                "Swords Dance",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Crunch",
+                "Hidden Power",
+                "Superpower"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Power Whip",
+                "Stone Edge",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Night Slash",
+                "Close Combat",
+                "Zen Headbutt",
+                "Sucker Punch"
+              ],
+              "ability": "Justified",
+              "heldItem": "BlackGlasses"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Sharpedo",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Earthquake",
+                "Waterfall",
+                "Ice Beam"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Sableye",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Recover",
+                "Foul Play",
+                "Swagger"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Dragon Claw",
+                "Earthquake",
+                "Hone Claws"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Magnezone",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Volt Switch",
+                "Flash Cannon",
+                "Hidden Power"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Ice Fang",
+                "Fire Blast",
+                "Power Whip",
+                "Waterfall"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Sucker Punch",
+                "Zen Headbutt",
+                "Night Slash"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Dragon Claw",
+                "Swords Dance",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Huntail",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "Crunch",
+                "Waterfall",
+                "Ice Beam"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Wild Charge",
+                "Facade",
+                "Superpower"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Hydro Pump",
+                "Hurricane",
+                "Thunder"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Sucker Punch",
+                "Zen Headbutt",
+                "Flamethrower"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sidney&oldid=67094",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ],
+      "note": "Individual payout distinct from regional completion reward. Community move and ability listings not independently gameplay verified."
     },
     {
       "id": "npc:hoenn:ever-grande-city:elite-four-phoebe",
@@ -98,10 +749,661 @@
         }
       ],
       "listedReward": null,
-      "rematchListed": null,
-      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rematchListed": true,
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
       "rewardStatus": "Not verified",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Phoebe"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Phoebe",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Mawile",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Iron Head",
+                "Swords Dance",
+                "Sucker Punch"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Froslass",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Destiny Bond",
+                "Ice Beam"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Umbreon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Foul Play",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Wash Rotom",
+              "level": 100,
+              "moves": [
+                "Pain Split",
+                "Volt Switch",
+                "Hydro Pump",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Fire Blast",
+                "Dragon Pulse",
+                "Focus Blast"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Leech Life",
+                "Ice Punch",
+                "Shadow Sneak",
+                "Earthquake"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Sableye",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Foul Play",
+                "Will-O-Wisp",
+                "Metal Burst"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Regice",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Thunderbolt",
+                "Sleep Talk",
+                "Ice Beam"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Focus Blast"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Final Gambit",
+                "Close Combat",
+                "Crunch",
+                "Meteor Mash"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Pain Split",
+                "Shadow Sneak",
+                "Will-O-Wisp",
+                "Haze"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Arcanine",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Flare Blitz",
+                "Wild Charge",
+                "Extreme Speed"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mandibuzz",
+              "level": 100,
+              "moves": [
+                "Foul Play",
+                "Torment",
+                "Roost",
+                "Whirlwind"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Meganium",
+              "level": 100,
+              "moves": [
+                "Synthesis",
+                "Seed Bomb",
+                "Swords Dance",
+                "Earthquake"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Shadow Sneak",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Expert Belt"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": 100,
+              "moves": [
+                "Solar Beam",
+                "Fire Blast",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Tropius",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Leaf Blade",
+                "Hidden Power",
+                "Earthquake"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Wash Rotom",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Hydro Pump",
+                "Volt Switch",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Focus Blast",
+                "Sucker Punch",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Crunch",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Shadow Sneak",
+                "Earthquake",
+                "Haze"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Honchkrow",
+              "level": 100,
+              "moves": [
+                "Pursuit",
+                "Brave Bird",
+                "Sucker Punch",
+                "Superpower"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Banette",
+              "level": 100,
+              "moves": [
+                "Shadow Sneak",
+                "Thunderbolt",
+                "Return",
+                "Sucker Punch"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Pursuit",
+                "Sucker Punch",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Fire Blast",
+                "Dragon Pulse",
+                "Focus Blast"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Shadow Sneak",
+                "Pursuit",
+                "Fire Punch",
+                "Will-O-Wisp"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Spiritomb",
+              "level": 100,
+              "moves": [
+                "Icy Wind",
+                "Sucker Punch",
+                "Hidden Power",
+                "Psychic"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Espeon",
+              "level": 100,
+              "moves": [
+                "Psyshock",
+                "Light Screen",
+                "Hidden Power",
+                "Reflect"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Hidden Power",
+                "Night Daze",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Stone Edge"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Meteor Mash",
+                "High Jump Kick",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Shadow Sneak",
+                "Pursuit",
+                "Earthquake"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Luxray",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Wild Charge",
+                "Facade",
+                "Superpower"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Meganium",
+              "level": 100,
+              "moves": [
+                "Synthesis",
+                "Dragon Tail",
+                "Giga Drain",
+                "Light Screen"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Pursuit",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Hidden Power",
+                "Thunderbolt"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Meteor Mash",
+                "High Jump Kick",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Shadow Sneak",
+                "Leech Life",
+                "Earthquake"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Alomomola",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Wish",
+                "Light Screen",
+                "Protect"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Volt Tackle",
+                "Focus Blast",
+                "Hidden Power",
+                "Extreme Speed"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Pain Split",
+                "Thunderbolt",
+                "Energy Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Hidden Power",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Ice Punch",
+                "Crunch",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": 100,
+              "moves": [
+                "Shadow Sneak",
+                "Earthquake",
+                "Will-O-Wisp",
+                "Haze"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Phoebe&oldid=70037",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ],
+      "note": "Individual payout distinct from regional completion reward. Community move and ability listings not independently gameplay verified."
     },
     {
       "id": "npc:hoenn:ever-grande-city:elite-four-glacia",
