@@ -133,7 +133,11 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-hunt-effi
  }catch(err){out.textContent=err.message}});
 window.v5OpenJournalHuntingLocations=name=>{
  if(typeof V5HuntJournal==='undefined')return false;
- const x=V5HuntJournal.exactSpecies(name,idx().sp.values());if(!x)return false;
+ const records=[...idx().sp.values()],matches=records.filter(row=>V5HuntJournal.exactSpecies(name,[row]));
+ // An ambiguous imported identity must not silently fall back to a national form.
+ if(matches.length>1)return false;
+ const x=matches[0];
+ if(!x)return typeof window.v5OpenRequestedSpecies==='function'&&window.v5OpenRequestedSpecies(name,true);
  const u=prefs();Object.assign(u,{kind:'species',selected:x.id,q:'',filter:'all',spFilter:'all',spQuery:'',page:0});
  u.huntLocation={id:x.id,...A.huntLocationFilters(x,{}).filters};
  V().ui['detail:v5huntloc'+x.id]=true;V().ui['detail:v5hunt-efficiency'+x.id]=true;

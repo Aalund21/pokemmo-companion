@@ -23,6 +23,14 @@ const server=createServer();
    const button=name=>page.getByRole('button',{name,exact:true});
    const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();const target=page.locator('#vsub [data-value="Adventure|Hunt journal"]');if(!(await target.isVisible()))await page.locator('#vsub .vsub-more summary').click();await target.click();};
    await open();
+   // Without any import, the exact built-in species reference remains reachable.
+   await page.evaluate(()=>{V().ui.externalArtworkV5=false;save()});
+   assert.equal(await page.evaluate(()=>window.v5OpenJournalHuntingLocations('Pikachu')),true);
+   assert.equal(await page.evaluate(()=>sub),'Find Pokémon');
+   assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
+   assert.equal(await page.evaluate(()=>window.v5OpenJournalHuntingLocations('Synthetic unlisted species')),false);
+   assert.equal(await page.evaluate(()=>V5HuntJournal.load(localStorage,state.current).active),null);
+   await open();
    const speciesInput=page.getByLabel('Target Pokémon',{exact:true});
    await speciesInput.fill('Pika');
    await page.getByRole('group',{name:'Pokémon suggestions'}).getByRole('button',{name:'Pikachu',exact:true}).click();
