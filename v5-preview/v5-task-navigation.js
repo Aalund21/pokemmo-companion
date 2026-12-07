@@ -4,7 +4,7 @@
 const legacy=sectionNavigation;
 const groups={
  Adventure:[
-  ['Guide','Guide',[['Route library','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
+  ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
   ['Pokédex','Pokédex',[['Find Pokémon','Reference search'],['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']],true],
   ['Map','Map',[['Map atlas','Atlas'],['Locations','Area search'],['Location atlas','Location index'],['Walking & Fly','Plan a route'],['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop'],['Timed trips','Timed trips'],['Interior layouts','Interiors'],['Town terrain evidence','Map review']],true],
   ['Hunting','Hunting',[['Hunt journal','Journal'],['Hunting resources','Hunting guides']]],

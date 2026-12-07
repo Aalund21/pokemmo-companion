@@ -1,0 +1,15 @@
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch}=require('../v5-area-browser.js');
+const i=makeIndex([
+ {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
+ {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
+ {id:'kanto:pokemon-tower',name:'Pokémon Tower',region:'Kanto'},{id:'kanto:route-100',name:'Route 100',region:'Kanto'}]);
+test('area search puts exact route numbers first, with natural numeric sorting',()=>{
+ for(const q of ['Route 1','route1','R1','1'])a.deepEqual(areaSearch(i,q,'Kanto').map(x=>[x.area.name,x.rank]),[['Route 1',0],['Route 10',1],['Route 12',1],['Route 100',1]]);
+ a.deepEqual(areaSearch(i,'Route 1','Unova').map(x=>x.area.id),['unova:route-1']);
+ a.equal(areaSearch(i,'Route 1').filter(x=>x.rank===0).length,2);
+});
+test('normalizes accents, supports case-insensitive partial area search, and respects empty regions',()=>{
+ a.equal(areaSearch(i,'POKEMON tow','Kanto')[0].area.name,'Pokémon Tower');
+ a.equal(areaSearch(i,'tower','Unova').length,0);
+ a.equal(areaSearch(i,'','Sinnoh').length,0);
+});

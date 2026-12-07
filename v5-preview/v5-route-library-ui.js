@@ -865,11 +865,11 @@ window.v5OpenAreaWorkspace=function(id){
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,id);
  Object.assign(u,q.next,{areaHistory:q.history,focusMode:'overview',focusItemKey:null});save();go('Adventure','Route library');return true;
 };
-window.v5OpenAreaCheckpoint=function(key){
+window.v5OpenAreaCheckpoint=function(key,{stage}={}){
  const x=A.checkpoint(rs,key);if(!x)return false;
  const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,x.route.id);
  Object.assign(u,q.next,{areaHistory:q.history,focusMode:x.kind==='trainers'?'battle':'collect',focusItemKey:x.kind==='items'?x.key:null});
- if(x.kind==='trainers'){if(!A.areaTrainerFilter(x.route,checks(),trainerFilter(x.route)).rows.some(t=>t.id===x.entry.id))(u.trainerFilters??={})[x.route.id]={};Object.assign(u,{prepTrainer:x.entry.id,prepStage:'initial',prepStarter:''})}
+ if(x.kind==='trainers'){if(!A.areaTrainerFilter(x.route,checks(),trainerFilter(x.route)).rows.some(t=>t.id===x.entry.id))(u.trainerFilters??={})[x.route.id]={};Object.assign(u,{prepTrainer:x.entry.id,prepStage:stage&&A.battleStages(x.entry).some(z=>z.id===stage)?stage:'initial',prepStarter:''})}
  save();go('Adventure','Route library');return true;
 };
 
