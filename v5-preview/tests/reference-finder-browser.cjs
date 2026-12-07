@@ -47,6 +47,18 @@ async function check(page,origin){
  await start.getByLabel('Encounter method').selectOption('horde3');
  await start.getByRole('button',{name:'Start hunt',exact:true}).click();
  assert.equal(await page.evaluate(()=>V5HuntJournal.load(localStorage,state.current).active.area),'Sinnoh, Synthetic Meadow');
+ const beforeReturn=await page.evaluate(()=>JSON.stringify(V5HuntJournal.load(localStorage,state.current)));
+ await page.locator('[data-hj-action="locations"][data-hj-index="active"]').click();
+ await page.getByRole('heading',{name:'Lucario · #448',exact:true}).waitFor();
+ await loc2.getByRole('button',{name:'Open Hunt Journal',exact:true}).waitFor();
+ assert.equal(await loc2.getByLabel('Hunting horde').inputValue(),'all');
+ assert.equal(await page.evaluate(()=>JSON.stringify(V5HuntJournal.load(localStorage,state.current))),beforeReturn);
+ await loc2.getByRole('button',{name:'Open Hunt Journal',exact:true}).click();
+ await page.getByRole('button',{name:'Archive unfinished',exact:true}).click();
+ await page.locator('details.card').filter({has:page.getByText('Lucario · Sinnoh, Synthetic Meadow · Archived',{exact:true})}).first().locator('summary').click();
+ await page.locator('[data-hj-action="locations"][data-hj-index="0"]').click();
+ await page.getByRole('heading',{name:'Lucario · #448',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>V5HuntJournal.load(localStorage,state.current).active),null);
  await launch.click();await query.fill('Missing test species');
  assert.match(await dialog.getByRole('status').innerText(),/No matching references/);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
