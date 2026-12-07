@@ -84,6 +84,7 @@ on:
       - chatgpt/v5-hunt-location-filters-20261207
       - chatgpt/v5-hunt-efficiency-comparison-20261207
       - chatgpt/v5-hunt-observed-sample-20261207
+      - chatgpt/v5-hunt-mixed-hordes-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

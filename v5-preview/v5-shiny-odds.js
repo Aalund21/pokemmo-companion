@@ -53,9 +53,24 @@ const V5ShinyOdds=(()=>{
   const log=Math.log1p(-attemptChance),hourChance=n===0||attemptChance===0?0:-Math.expm1(n*log);
   return {...base,attemptChance,hourChance,medianHours:attemptChance===0?null:Math.ceil(Math.log(.5)/log)*seconds/3600};
  }
+ // An empirical distribution of eligible target counts per complete attempt (including zero).
+ function mixedSpotEfficiency(input){
+  if(!Array.isArray(input.counts)||input.counts.length!==6)throw Error('Enter six target-count buckets, from zero to five.');
+  const counts=input.counts.map((v,k)=>int(v,0,10000000,'attempts with '+k+' targets'));
+  const attempts=counts.reduce((a,b)=>a+b,0);
+  if(input.method==='single'&&counts.slice(2).some(Boolean))throw Error('Single encounters cannot contain multiple targets.');
+  const sample=observedSample({attempts,qualifying:attempts-counts[0],elapsedSeconds:input.elapsedSeconds});
+  const r=rate(input),seconds=sample.seconds,attemptsPerHour=3600/seconds;
+  const expectedTargets=counts.reduce((n,c,k)=>n+c*k,0)/attempts,expectedTargetsPerHour=attemptsPerHour*expectedTargets;
+  const base={...r,seconds,attempts,counts,expectedTargets,expectedTargetsPerHour,attemptsPerHour,qualifying:sample.qualifyingPercent/100,mixed:true};
+  if(r.status!=='modeled')return {...base,hourChance:null,medianHours:null,attemptChance:null};
+  const roll=Math.log1p(-1/r.denominator),attemptChance=counts.reduce((sum,c,k)=>sum+c/attempts*(-Math.expm1(k*roll)),0);
+  const log=Math.log1p(-attemptChance),n=Math.floor(attemptsPerHour);
+  return {...base,attemptChance,hourChance:n===0||attemptChance===0?0:-Math.expm1(n*log),medianHours:attemptChance===0?null:Math.ceil(Math.log(.5)/log)*seconds/3600};
+ }
  function compareSpots(input){
   if(!Array.isArray(input)||input.length!==2)throw Error('Enter two scenarios.');
-  const rows=input.map(spotEfficiency);
+  const rows=input.map(x=>Array.isArray(x.counts)?mixedSpotEfficiency(x):spotEfficiency(x));
   const comparable=rows.every(x=>x.status==='modeled')&&input.every(x=>x.variant===input[0].variant);
   const delta=rows[0].hourChance-rows[1].hourChance;
   return {rows,comparable,higherHourChance:comparable?(delta===0?null:delta>0?0:1):null};
@@ -78,7 +93,7 @@ const V5ShinyOdds=(()=>{
   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
   return '<p><b>'+(r.approximate?'About ':'')+'1 in '+num(r.denominator)+' per eligible target</b> · '+pct(r.battleChance)+' per qualifying battle.</p><p><b>'+pct(r.chance)+'</b> chance of at least one after '+num(r.checks)+' target checks.</p><ul>'+r.milestones.map(x=>'<li>'+Math.round(100*x.goal)+'% chance: '+num(x.battles)+' qualifying battles'+(x.hours===null?'':' · about '+num(Number(x.hours.toFixed(1)))+' hours at that pace')+'</li>').join('')+'</ul>';
  }
- return {rate,estimate,observedSample,spotEfficiency,compareSpots,badge,panel,render};
+ return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ShinyOdds;
 else{

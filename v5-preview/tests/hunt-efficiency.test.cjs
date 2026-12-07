@@ -22,3 +22,13 @@ test('observed samples derive exact average seconds and qualifying share without
  const noTargets=S.observedSample({attempts:10,qualifying:0,elapsedSeconds:20});a.equal(noTargets.qualifyingPercent,0);
  for(const x of [{attempts:0},{qualifying:101},{qualifying:''},{elapsedSeconds:''},{elapsedSeconds:0},{elapsedSeconds:1},{attempts:2.5}])a.throws(()=>S.observedSample({attempts:100,qualifying:50,elapsedSeconds:1000,...x}));
 });
+
+test('mixed hordes weight each eligible target count independently rather than treating average count as an integer',()=>{
+ const input={...basic,method:'natural',counts:[50,0,25,0,0,25],elapsedSeconds:1000};
+ const r=S.mixedSpotEfficiency(input);a.equal(r.attempts,100);a.equal(r.seconds,10);a.equal(r.expectedTargets,1.75);a.equal(r.expectedTargetsPerHour,630);
+ const p=.25*(1-Math.pow(1-1/30000,2))+.25*(1-Math.pow(1-1/30000,5));a.ok(Math.abs(r.attemptChance-p)<1e-14);a.ok(Math.abs(r.hourChance-(1-Math.pow(1-p,360)))<1e-12);
+ a.equal(S.compareSpots([input,basic]).higherHourChance,0);
+ const z=S.mixedSpotEfficiency({...input,counts:[100,0,0,0,0,0]});a.equal(z.hourChance,0);a.equal(z.medianHours,null);
+ a.equal(S.mixedSpotEfficiency({...input,method:'sweet',variant:'secret'}).hourChance,null);
+ for(const x of [{counts:[0,0,0,0,0,0]},{counts:[1,2]},{counts:[1,0,-1,0,0,0]},{method:'single'},{elapsedSeconds:''}])a.throws(()=>S.mixedSpotEfficiency({...input,...x}));
+});
