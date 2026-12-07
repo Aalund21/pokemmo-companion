@@ -139,6 +139,618 @@
       "rewardStatus": "Source-listed reward; verify actual stage and payout",
       "location": "Pokémon Center",
       "notes": "Source lists Tuesday and Thursday; check actual appearance."
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-city:gym-leader-roark",
+      "name": "Gym Leader Roark",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "Rollout",
+            "Magnitude",
+            "Tackle",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Onix",
+          "level": 12,
+          "moves": [
+            "Rock Tomb",
+            "Bulldoze",
+            "Dragon Breath",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Cranidos",
+          "level": 14,
+          "moves": [
+            "Rock Smash",
+            "Stealth Rock",
+            "Headbutt",
+            "Bite"
+          ],
+          "ability": "Mold Breaker",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:0",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+      "note": "Source also lists two Potions for the trainer.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Ice Punch",
+                "Crunch",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Iron Head",
+                "Stone Edge"
+              ],
+              "ability": "Sand Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Fire Blast",
+                "Aqua Tail",
+                "Sky Drop"
+              ],
+              "ability": "Unnerve",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Crustle",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Rock Slide",
+                "X-Scissor",
+                "Counter",
+                "Flail"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Relicanth",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Head Smash",
+                "Aqua Tail",
+                "Double-Edge",
+                "Zen Headbutt"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Head Smash",
+                "Fire Punch",
+                "Thunder Punch",
+                "Hammer Arm"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Earthquake",
+                "Head Smash",
+                "Crunch",
+                "Zen Headbutt"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Superpower",
+                "Wide Guard",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Gyro Ball",
+                "Head Smash",
+                "Drill Run",
+                "Ice Fang"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Archeops",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Acrobatics",
+                "Rock Slide",
+                "Heat Wave",
+                "Dragon Claw"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Armaldo",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Rock Slide",
+                "Aqua Tail",
+                "X-Scissor",
+                "Superpower"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heat Wave",
+                "Superpower",
+                "Rock Slide",
+                "Will-O-Wisp"
+              ],
+              "ability": "White Smoke",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Rock Blast",
+                "Wide Guard",
+                "Superpower",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Iron Head",
+                "Drill Run"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Golem",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Explosion",
+                "Rock Slide",
+                "Superpower",
+                "Counter"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Giga Drain",
+                "Stone Edge",
+                "Recover",
+                "Mirror Coat"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lunatone",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Power Gem",
+                "Ice Beam",
+                "Psychic",
+                "Earth Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Head Smash",
+                "Hammer Arm",
+                "Zen Headbutt",
+                "Fire Punch"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Rock Gem"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Ice Beam",
+                "Crunch",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Iron Head",
+                "Drill Run"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Crustle",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "X-Scissor",
+                "Rock Wrecker",
+                "Counter",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Power Whip",
+                "Rock Slide",
+                "Recover",
+                "Mirror Coat"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Flamethrower",
+                "Psychic"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Head Smash",
+                "Fire Punch",
+                "Thunder Punch",
+                "Zen Headbutt"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Ice Punch",
+                "Crunch",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Probopass",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Earthquake",
+                "Head Smash",
+                "Iron Head",
+                "Ice Punch"
+              ],
+              "ability": "Sand Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Relicanth",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Head Smash",
+                "Waterfall",
+                "Double-Edge",
+                "Zen Headbutt"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Heat Wave",
+                "Aqua Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Dragon Gem"
+            },
+            {
+              "species": "Sudowoodo",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Head Smash",
+                "Wood Hammer",
+                "Double-Edge",
+                "Hammer Arm"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Head Smash",
+                "Hammer Arm",
+                "Crunch",
+                "Fire Punch"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Choice Band"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -148,7 +760,7 @@
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles; unresolved species retained",
+    "trainers": "Selected source-listed battles; unresolved species retained; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }

@@ -226,7 +226,17 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Klink"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-jared",
@@ -241,7 +251,17 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Archen. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Archen"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:hiker-hardy",
@@ -260,7 +280,18 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Boldore",
+          "Gurdurr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-naoko",
@@ -275,7 +306,17 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Klink"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-orville",
@@ -290,7 +331,17 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Klink"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-corky",
@@ -309,7 +360,18 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whimsicott, Tirtouga. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Whimsicott",
+          "Tirtouga"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:doctor-wayne",
@@ -545,24 +607,58 @@
       "team": [
         {
           "species": "Zoroark",
-          "level": 30
+          "level": 30,
+          "moves": [
+            "Night Daze",
+            "Grass Knot",
+            "Incinerate",
+            "U-turn"
+          ],
+          "ability": "Illusion",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Ferroseed",
-          "level": 28
+          "level": 28,
+          "moves": [
+            "Gyro Ball",
+            "Pin Missile",
+            "Curse",
+            "Payback"
+          ],
+          "ability": "Iron Barbs",
+          "heldItem": "Rocky Helmet"
         },
         {
           "species": "Boldore",
-          "level": 28
+          "level": 28,
+          "moves": [
+            "Explosion",
+            "Rock Slide",
+            "Stealth Rock",
+            "Headbutt"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Custap Berry"
         },
         {
           "species": "Klink",
-          "level": 28
+          "level": 28,
+          "moves": [
+            "Discharge",
+            "Gear Grind",
+            "Hyper Beam",
+            "Shift Gear"
+          ],
+          "ability": "Plus",
+          "heldItem": "Metal Coat"
         }
       ],
       "listedReward": 2280,
       "rematchListed": false,
-      "note": "Fourth story battle; verify in game"
+      "note": "Fourth story battle; verify in game Zoroark uses Illusion; source reports disguise as Joltik.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=N&oldid=62429",
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending."
     }
   ],
   "navigationNotes": [
@@ -572,6 +668,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Source-listed battles; exact locations and unresolved species require review; 6 historical unordered composition notes; canonical species and current roster remain unresolved"
   }
 }

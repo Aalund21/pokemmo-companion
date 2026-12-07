@@ -231,6 +231,55 @@
       "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending; optional after recovering Devon Goods and rescuing Peeko",
       "rewardStatus": "Optional story battle reward",
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City"
+    },
+    {
+      "id": "npc:hoenn:rustboro-city:gym-leader-roxanne",
+      "name": "Gym Leader Roxanne",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Aron",
+          "level": 12,
+          "moves": [
+            "Rock Tomb",
+            "Headbutt",
+            "Metal Claw",
+            "Mud-Slap"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "Rock Tomb",
+            "Magnitude",
+            "Bide",
+            "Tackle"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Nosepass",
+          "level": 15,
+          "moves": [
+            "Rock Tomb",
+            "Thunder Wave",
+            "Harden",
+            "Rock Smash"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:0",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Roxanne"
     }
   ],
   "navigationNotes": [
@@ -240,7 +289,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained",
+    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

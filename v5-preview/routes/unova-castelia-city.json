@@ -733,6 +733,629 @@
       ],
       "note": "After Insect Badge",
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Castelia_City"
+    },
+    {
+      "id": "npc:unova:castelia-city:gym-leader-burgh",
+      "name": "Gym Leader Burgh",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Dwebble",
+          "level": 21,
+          "moves": [
+            "Struggle Bug",
+            "Rock Blast",
+            "Faint Attack",
+            "Rock Polish"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Swadloon",
+          "level": 21,
+          "moves": [
+            "Struggle Bug",
+            "Razor Leaf",
+            "Grass Whistle",
+            "Bug Bite"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": null
+        },
+        {
+          "species": "Whirlipede",
+          "level": 22,
+          "moves": [
+            "Struggle Bug",
+            "Poison Tail",
+            "Iron Defense",
+            "Pursuit"
+          ],
+          "ability": "Poison Point",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Leavanny",
+          "level": 23,
+          "moves": [
+            "Struggle Bug",
+            "Razor Leaf",
+            "Bug Bite",
+            "Swords Dance"
+          ],
+          "ability": "Swarm",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 2208,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five rematch rotations separately listed.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Burgh",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Shuckle",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Struggle Bug",
+                "Rest",
+                "Stealth Rock",
+                "Wrap"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Scolipede",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Dig",
+                "Rock Slide",
+                "Megahorn",
+                "Protect"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Escavalier",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Megahorn",
+                "Iron Head",
+                "Drill Run",
+                "Counter"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Vespiquen",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Attack Order",
+                "Air Slash",
+                "Power Gem",
+                "Heal Order"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Heracross",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Night Slash",
+                "Megahorn"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Leavanny",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Struggle Bug",
+                "Leaf Storm",
+                "Bug Buzz",
+                "Electroweb"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Burgh&oldid=65446",
+          "format": "doubles",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ],
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist."
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Galvantula",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Thunder",
+                "Bug Buzz",
+                "Giga Drain",
+                "Struggle Bug"
+              ],
+              "ability": "Compound Eyes",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Volcarona",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Fire Blast",
+                "Bug Buzz",
+                "Hurricane",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Dig",
+                "U-turn",
+                "Stone Edge",
+                "Roost"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Durant",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Stone Edge",
+                "Iron Head",
+                "Superpower",
+                "X-Scissor"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Vespiquen",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Attack Order",
+                "Toxic",
+                "Defend Order",
+                "Heal Order"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Leavanny",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Retaliate",
+                "Struggle Bug"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Burgh&oldid=65446",
+          "format": "doubles",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ],
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist."
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Masquerain",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Bug Buzz",
+                "Hydro Pump",
+                "Ice Beam",
+                "Struggle Bug"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Earthquake",
+                "Acrobatics",
+                "Stone Edge",
+                "Roost"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Durant",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Stone Edge",
+                "Iron Head",
+                "Superpower",
+                "Dig"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Volcarona",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Bug Buzz",
+                "Hidden Power",
+                "Quiver Dance"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Accelgor",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Final Gambit",
+                "Me First",
+                "Bug Buzz",
+                "Focus Blast"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Leavanny",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Swords Dance",
+                "Struggle Bug"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Burgh&oldid=65446",
+          "format": "doubles",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ],
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist."
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Smeargle",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Protect",
+                "Baton Pass",
+                "Spore",
+                "Destiny Bond"
+              ],
+              "ability": "Moody",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Heracross",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Close Combat",
+                "Megahorn",
+                "Stone Edge",
+                "Bullet Seed"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Crustle",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Rock Wrecker",
+                "X-Scissor",
+                "Rock Slide",
+                "Giga Impact"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Giga Drain",
+                "Draco Meteor",
+                "Earth Power",
+                "Heat Wave"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ariados",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Megahorn",
+                "Dig",
+                "Struggle Bug",
+                "Sucker Punch"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Leavanny",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Aerial Ace",
+                "Me First"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Burgh&oldid=65446",
+          "format": "doubles",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ],
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist."
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Leavanny",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Return",
+                "Struggle Bug"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Dragon Rush",
+                "Stone Edge",
+                "Dig",
+                "U-turn"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Escavalier",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Megahorn",
+                "Drill Run",
+                "Iron Head",
+                "Counter"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Drapion",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Poison Jab",
+                "Crunch",
+                "Aqua Tail",
+                "Rock Slide"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Kricketune",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Bug Bite",
+                "Aerial Ace",
+                "Endeavor",
+                "Struggle Bug"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ariados",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Megahorn",
+                "Poison Jab",
+                "Sucker Punch",
+                "Struggle Bug"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Burgh&oldid=65446",
+          "format": "doubles",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ],
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist."
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -740,7 +1363,7 @@
   ],
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
-    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

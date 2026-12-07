@@ -101,12 +101,649 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-leader-tate-and-liza",
+      "name": "Gym Leader Tate and Liza",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Grumpig",
+          "level": 40,
+          "moves": [
+            "Energy Ball",
+            "Psychic",
+            "Focus Blast",
+            "Calm Mind"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Xatu",
+          "level": 40,
+          "moves": [
+            "Shadow Ball",
+            "Psychic",
+            "Heat Wave",
+            "Calm Mind"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Fire Gem"
+        },
+        {
+          "species": "Solrock",
+          "level": 41,
+          "moves": [
+            "Helping Hand",
+            "Flare Blitz",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Lunatone",
+          "level": 41,
+          "moves": [
+            "Ice Beam",
+            "Psychic",
+            "Grass Knot",
+            "Calm Mind"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Claydol",
+          "level": 40,
+          "moves": [
+            "Earth Power",
+            "Psychic",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Light Clay"
+        }
+      ],
+      "listedReward": 3936,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:6",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Tate_and_Liza",
+      "note": "One joint double battle, not two separate gym wins.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Iron Head",
+                "Zen Headbutt",
+                "Hammer Arm",
+                "Ice Punch"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Grumpig",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Counter",
+                "Psychic",
+                "Focus Blast",
+                "Trick Room"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "High Jump Kick",
+                "Zen Headbutt",
+                "Ice Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Darmanitan",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Fire Punch",
+                "Fire Blast",
+                "Psychic",
+                "Grass Knot"
+              ],
+              "ability": "Zen Mode",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Slowking",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Scald",
+                "Flamethrower",
+                "Trick Room",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Lunatone",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Psychic",
+                "Ice Beam",
+                "Earth Power",
+                "Trick Room"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 6224,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Tate_and_Liza&oldid=64994",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Wobbuffet",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Counter",
+                "Mirror Coat",
+                "Destiny Bond",
+                "Charm"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "High Jump Kick",
+                "Crunch",
+                "Ice Punch",
+                "Meteor Mash"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Scald",
+                "Psyshock",
+                "Trick Room",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Gyro Ball",
+                "Light Screen",
+                "Reflect",
+                "Trick Room"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Reuniclus",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Psyshock",
+                "Focus Blast",
+                "Thunder",
+                "Energy Ball"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lunatone",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Psychic",
+                "Earth Power",
+                "Moonlight",
+                "Trick Room"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Sitrus Berry"
+            }
+          ],
+          "listedReward": 6224,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Tate_and_Liza&oldid=64994",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Gothitelle",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Psychic",
+                "Dark Pulse",
+                "Trick Room",
+                "Heal Pulse"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Reuniclus",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Psyshock",
+                "Focus Blast",
+                "Thunder",
+                "Shadow Ball"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Grumpig",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Psychic",
+                "Shadow Ball",
+                "Energy Ball",
+                "Rest"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "High Jump Kick",
+                "Zen Headbutt",
+                "Ice Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Chimecho",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Psychic",
+                "Reflect",
+                "Light Screen",
+                "Trick Room"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Solrock",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Stone Edge",
+                "Zen Headbutt",
+                "Trick Room",
+                "Morning Sun"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Sitrus Berry"
+            }
+          ],
+          "listedReward": 6224,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Tate_and_Liza&oldid=64994",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Solrock",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Stone Edge",
+                "Zen Headbutt",
+                "Morning Sun",
+                "Stealth Rock"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Colbur Berry"
+            },
+            {
+              "species": "Lunatone",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Psychic",
+                "Ice Beam",
+                "Trick Room",
+                "Moonlight"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Kasib Berry"
+            },
+            {
+              "species": "Darmanitan",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Fire Punch",
+                "Heat Wave",
+                "Psychic",
+                "Grass Knot"
+              ],
+              "ability": "Zen Mode",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Scald",
+                "Psyshock",
+                "Ice Beam",
+                "Trick Room"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Xatu",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Foul Play",
+                "Light Screen",
+                "Reflect",
+                "Roost"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Claydol",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "Zen Headbutt",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Band"
+            }
+          ],
+          "listedReward": 6224,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Tate_and_Liza&oldid=64994",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Slowking",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Trick Room",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Bronzong",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Gyro Ball",
+                "Zen Headbutt",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Hypno",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Counter",
+                "Psychic",
+                "Trick Room",
+                "Toxic"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gallade",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Stone Edge",
+                "Leaf Blade"
+              ],
+              "ability": "Justified",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Gardevoir",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Psyshock",
+                "Focus Blast",
+                "Thunderbolt",
+                "Shadow Ball"
+              ],
+              "ability": "Trace",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Solrock",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Pain Split",
+                "Stone Edge",
+                "Zen Headbutt",
+                "Trick Room"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 6224,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Tate_and_Liza&oldid=64994",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review"
+    "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

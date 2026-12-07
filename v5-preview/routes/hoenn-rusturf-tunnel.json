@@ -66,14 +66,26 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:rusturf-tunnel:team-aqua-grunt",
+      "name": "Team Aqua Grunt (Devon Goods)",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "rematchListed": false,
+      "teamStatus": "Story encounter source-listed; team unresolved",
+      "rewardStatus": "Unknown",
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/rusturf-tunnel"
+    }
+  ],
   "navigationNotes": [
     "Full passage between sides requires Rock Smash; early story access is partial.",
     "Separate exit leads to isolated Route 116 area. Trainer details not retrieved; no roster inferred."
   ],
   "coverage": {
     "items": "Selected source-listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained",
+    "trainers": "One source-linked story battle plus one unnamed Hiker lead; team and payouts unknown",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

@@ -131,7 +131,17 @@
       "listedReward": 1296,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Deerling. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide spells name Williams. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Deerling"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide spells name Williams.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-6:pok-mon-ranger-shanti",
@@ -149,7 +159,18 @@
       "listedReward": 1512,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Emolga, Deerling. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Emolga",
+          "Deerling"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-6:parasol-lady-nicole",
@@ -175,7 +196,20 @@
       "listedReward": 768,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Tympole, Tympole, Tympole, Tympole. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Tympole",
+          "Tympole",
+          "Tympole",
+          "Tympole"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-6:scientist-ron",
@@ -189,7 +223,17 @@
       "listedReward": 1296,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Deerling. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Deerling"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-6:scientist-maria",
@@ -203,7 +247,17 @@
       "listedReward": 1296,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Deerling. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Deerling"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-6:parasol-lady-tihana",
@@ -221,7 +275,18 @@
       "listedReward": 832,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Vanillite, Frillish. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Vanillite",
+          "Frillish"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-6:pok-mon-ranger-richard",
@@ -239,7 +304,18 @@
       "listedReward": 1512,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Minccino, Emolga. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Minccino",
+          "Emolga"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     }
   ],
   "navigationNotes": [
@@ -249,6 +325,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; 7 historical unordered composition notes; canonical species and current roster remain unresolved"
   }
 }

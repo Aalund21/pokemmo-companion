@@ -78,14 +78,614 @@
       "identityUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:pewter-city:gym-leader-brock",
+      "name": "Gym Leader Brock",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Geodude",
+          "level": 10,
+          "moves": [
+            "Rock Tomb",
+            "Tackle",
+            "Sand-Attack",
+            "Bide"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Onix",
+          "level": 12,
+          "moves": [
+            "Rock Tomb",
+            "Tackle",
+            "Dragon Breath",
+            "Bind"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:0",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch rotation references listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Brock",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 82
+              },
+              "moves": [
+                "Earthquake",
+                "Crunch",
+                "Stone Edge",
+                "Wide Guard"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Surf",
+                "Psychic",
+                "Ice Beam",
+                "Protect"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Foul Play",
+                "Heat Wave",
+                "Energy Ball",
+                "Protect"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Earthquake",
+                "Head Smash",
+                "Superpower",
+                "Protect"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Rock Gem"
+            },
+            {
+              "species": "Heracross",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Close Combat",
+                "Megahorn",
+                "Bullet Seed",
+                "Protect"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 83
+              },
+              "moves": [
+                "Explosion",
+                "Earthquake",
+                "Iron Tail",
+                "Protect"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Normal Gem"
+            }
+          ],
+          "listedReward": 5720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Golem",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Earthquake",
+                "Hammer Arm",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Toxicroak",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 82
+              },
+              "moves": [
+                "Gunk Shot",
+                "Cross Chop",
+                "Sucker Punch",
+                "Protect"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Pinsir",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "X-Scissor",
+                "Stone Edge",
+                "Close Combat",
+                "Protect"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Earthquake",
+                "Head Smash",
+                "Crunch",
+                "Protect"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Rock Gem"
+            },
+            {
+              "species": "Sudowoodo",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Wood Hammer",
+                "Head Smash",
+                "Sucker Punch",
+                "Protect"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 83
+              },
+              "moves": [
+                "Explosion",
+                "Earthquake",
+                "Iron Tail",
+                "Protect"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Normal Gem"
+            }
+          ],
+          "listedReward": 5720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Crobat",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Brave Bird",
+                "Heat Wave",
+                "Sludge Bomb",
+                "Giga Drain"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Forretress",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Pin Missile",
+                "Gyro Ball",
+                "Rest",
+                "Protect"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Swampert",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Earthquake",
+                "Aqua Tail",
+                "Ice Punch",
+                "Wide Guard"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 81
+              },
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "Crunch",
+                "Protect"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 82
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Wrecker",
+                "Megahorn",
+                "Protect"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 83
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Iron Tail",
+                "Protect"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 5720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Kabutops",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Stone Edge",
+                "Aqua Tail",
+                "Superpower",
+                "Protect"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Omastar",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Earth Power",
+                "Protect"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ludicolo",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Surf",
+                "Giga Drain",
+                "Ice Beam",
+                "Rain Dance"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 82
+              },
+              "moves": [
+                "Aqua Tail",
+                "Stone Edge",
+                "Sky Attack",
+                "Wide Guard"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Relicanth",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 82
+              },
+              "moves": [
+                "Head Smash",
+                "Aqua Tail",
+                "Zen Headbutt",
+                "Protect"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Rock Gem"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 83
+              },
+              "moves": [
+                "Earthquake",
+                "Aqua Tail",
+                "Iron Tail",
+                "Protect"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Ground Gem"
+            }
+          ],
+          "listedReward": 5720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Chansey",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 81
+              },
+              "moves": [
+                "Wish",
+                "Seismic Toss",
+                "Toxic",
+                "Protect"
+              ],
+              "ability": "Healer",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Sandslash",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "X-Scissor",
+                "Protect"
+              ],
+              "ability": "Sand Veil",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Shuckle",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 80
+              },
+              "moves": [
+                "Helping Hand",
+                "Shell Smash",
+                "Protect",
+                "Rest"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Golem",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Earthquake",
+                "Hammer Arm",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Earthquake",
+                "Protect"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 83
+              },
+              "moves": [
+                "Iron Tail",
+                "Earthquake",
+                "Rock Slide",
+                "Protect"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 5720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brock&oldid=64220",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Brock awards the Boulder Badge.",
     "Museum rear access uses Cut. Seismic Toss acquisition method conflicts within the reference; verify in game."
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles; unresolved species retained",
+    "trainers": "Selected source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.; five community-listed gym rematch variants with level ranges, current scaling and rewards unverified",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }

@@ -78,14 +78,650 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:petalburg-city:gym-leader-norman",
+      "name": "Gym Leader Norman",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Vigoroth",
+          "level": 28,
+          "moves": [
+            "Facade",
+            "Fire Punch",
+            "Shadow Claw",
+            "Low Sweep"
+          ],
+          "ability": "Vital Spirit",
+          "heldItem": "Silk Scarf"
+        },
+        {
+          "species": "Linoone",
+          "level": 29,
+          "moves": [
+            "Facade",
+            "Fling",
+            "Shadow Claw",
+            "Rock Smash"
+          ],
+          "ability": "Gluttony",
+          "heldItem": "Toxic Orb"
+        },
+        {
+          "species": "Zangoose",
+          "level": 28,
+          "moves": [
+            "Facade",
+            "Brick Break",
+            "Thunder Punch",
+            "Night Slash"
+          ],
+          "ability": "Immunity",
+          "heldItem": "Chople Berry"
+        },
+        {
+          "species": "Spinda",
+          "level": 29,
+          "moves": [
+            "Facade",
+            "Teeter Dance",
+            "Fake Out",
+            "Sucker Punch"
+          ],
+          "ability": "Own Tempo",
+          "heldItem": null
+        },
+        {
+          "species": "Slaking",
+          "level": 31,
+          "moves": [
+            "Facade",
+            "Night Slash",
+            "Ice Punch",
+            "Brick Break"
+          ],
+          "ability": "Truant",
+          "heldItem": "Eject Button"
+        }
+      ],
+      "listedReward": 2976,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:4",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Norman",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Slaking",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Return",
+                "Hammer Arm",
+                "Night Slash",
+                "Slack Off"
+              ],
+              "ability": "Truant",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Stantler",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Light Screen",
+                "Reflect",
+                "Skill Swap"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Superpower",
+                "Wild Charge",
+                "Ice Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Tauros",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Return",
+                "Stone Edge",
+                "Wild Charge",
+                "Iron Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Close Combat",
+                "Return",
+                "U-turn",
+                "Brave Bird"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Granbull",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Return",
+                "Close Combat",
+                "Crunch",
+                "Ice Punch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Normal Gem"
+            }
+          ],
+          "listedReward": 6005,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Norman&oldid=65398",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Slaking",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Return",
+                "Ice Punch",
+                "Thunder Punch",
+                "Shadow Claw"
+              ],
+              "ability": "Truant",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Kecleon",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Foul Play",
+                "Stealth Rock",
+                "Recover",
+                "Skill Swap"
+              ],
+              "ability": "Color Change",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Linoone",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Extreme Speed",
+                "Seed Bomb",
+                "Retaliate",
+                "Flail"
+              ],
+              "ability": "Pickup",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Castform",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Weather Ball",
+                "Ice Beam",
+                "Solar Beam",
+                "Sunny Day"
+              ],
+              "ability": "Forecast",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Sawsbuck",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Horn Leech",
+                "Megahorn",
+                "Jump Kick",
+                "Return"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Hyper Voice",
+                "Flamethrower",
+                "Thunderbolt",
+                "Softboiled"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 6005,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Norman&oldid=65398",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Slaking",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Rock Slide",
+                "Body Slam",
+                "Fire Punch",
+                "Ice Punch"
+              ],
+              "ability": "Truant",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Chansey",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Seismic Toss",
+                "Helping Hand",
+                "Softboiled",
+                "Skill Swap"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Ambipom",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Fake Out",
+                "Seed Bomb",
+                "Low Sweep",
+                "Return"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Exploud",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hyper Voice",
+                "Flamethrower",
+                "Ice Beam",
+                "Extrasensory"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Bouffalant",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Head Charge",
+                "Wild Charge",
+                "Megahorn",
+                "Superpower"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Kangaskhan",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Fake Out",
+                "Sucker Punch",
+                "Return",
+                "Fire Punch"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Sitrus Berry"
+            }
+          ],
+          "listedReward": 6005,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Norman&oldid=65398",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Slaking",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Double-Edge",
+                "Thunder",
+                "Fire Blast",
+                "Focus Blast"
+              ],
+              "ability": "Truant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Hyper Voice",
+                "Light Screen",
+                "Softboiled",
+                "Skill Swap"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bouffalant",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Head Charge",
+                "Wild Charge",
+                "Megahorn",
+                "Superpower"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Normal Gem"
+            },
+            {
+              "species": "Zangoose",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Facade",
+                "Close Combat",
+                "Night Slash",
+                "Protect"
+              ],
+              "ability": "Toxic Boost",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Tauros",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Double-Edge",
+                "Stone Edge",
+                "Wild Charge",
+                "Iron Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Sawsbuck",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Horn Leech",
+                "Return",
+                "Jump Kick",
+                "Wild Charge"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 6005,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Norman&oldid=65398",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Slaking",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Return",
+                "Hammer Arm",
+                "Ice Punch",
+                "Night Slash"
+              ],
+              "ability": "Truant",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Spinda",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Counter",
+                "Teeter Dance",
+                "Helping Hand",
+                "Skill Swap"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Kangaskhan",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Fake Out",
+                "Return",
+                "Aqua Tail",
+                "Fire Punch"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chansey",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Seismic Toss",
+                "Toxic",
+                "Softboiled",
+                "Helping Hand"
+              ],
+              "ability": "Healer",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Brave Bird",
+                "Close Combat",
+                "Double-Edge",
+                "U-turn"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Wild Charge",
+                "Crunch",
+                "Fire Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            }
+          ],
+          "listedReward": 6005,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Norman&oldid=65398",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Complete Wally's catching tutorial before continuing west.",
     "Norman's gym requires four badges; three consecutive trainer rooms precede the leader."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; species unresolved where not visible",
+    "trainers": "Source-listed battles; species unresolved where not visible; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }

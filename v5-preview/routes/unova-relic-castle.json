@@ -153,7 +153,16 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source display",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "floor": "1F",
+      "historicalRosterReference": {
+        "species": [
+          "Sigilyph"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:relic-castle:psychic-dua-2",
@@ -172,7 +181,17 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source display",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "floor": "1F",
+      "historicalRosterReference": {
+        "species": [
+          "Woobat",
+          "Munna"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-3",

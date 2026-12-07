@@ -60,12 +60,649 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:mahogany-town:gym-leader-pryce",
+      "name": "Gym Leader Pryce",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Cloyster",
+          "level": 35,
+          "moves": [
+            "Rock Blast",
+            "Icicle Spear",
+            "Razor Shell",
+            "Snowscape"
+          ],
+          "ability": "Skill Link",
+          "heldItem": "Chople Berry"
+        },
+        {
+          "species": "Dewgong",
+          "level": 36,
+          "moves": [
+            "Brine",
+            "Blizzard",
+            "Fake Out",
+            "Snowscape"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 38,
+          "moves": [
+            "Ice Shard",
+            "Icicle Crash",
+            "Bulldoze",
+            "Snowscape"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Occa Berry"
+        },
+        {
+          "species": "Lapras",
+          "level": 36,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Thunderbolt",
+            "Snowscape"
+          ],
+          "ability": "Water Absorb",
+          "heldItem": "Rindo Berry"
+        },
+        {
+          "species": "Glaceon",
+          "level": 35,
+          "moves": [
+            "Water Pulse",
+            "Snowscape",
+            "Blizzard",
+            "Shadow Ball"
+          ],
+          "ability": "Snow Cloak",
+          "heldItem": "Babiri Berry"
+        }
+      ],
+      "listedReward": 3648,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:6",
+      "teamStatus": "Community first-battle listing after visiting Cianwood City only; other progression contexts and current gameplay unverified. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pryce",
+      "note": "Source specifies after visiting Cianwood City; do not assume the roster applies before that visit.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Earthquake",
+                "Rock Slide"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Articuno",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Air Slash",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Donphan",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Ice Shard",
+                "Dig",
+                "Rock Slide",
+                "Seed Bomb"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Girafarig",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Return",
+                "Zen Headbutt",
+                "Crunch",
+                "Low Kick"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Dewgong",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Aqua Tail",
+                "Body Slam",
+                "Helping Hand"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Rock Slide",
+                "Superpower"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Muscle Band"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pryce&oldid=70153",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Giga Drain",
+                "Low Kick",
+                "Ice Shard"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Destiny Bond"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Hydro Pump",
+                "Thunderbolt",
+                "Helping Hand"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Hitmontop",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Close Combat",
+                "Sucker Punch",
+                "Wide Guard",
+                "Helping Hand"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Cloyster",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Icicle Spear",
+                "Waterfall",
+                "Rock Blast",
+                "Pin Missile"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Dig",
+                "Rock Slide"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pryce&oldid=70153",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Earth Power",
+                "Light Screen"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Glalie",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Super Fang",
+                "Helping Hand",
+                "Hidden Power"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Weavile",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Icicle Spear",
+                "Night Slash",
+                "Low Kick",
+                "Psycho Cut"
+              ],
+              "ability": "Pickpocket",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Tentacruel",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Sludge Bomb",
+                "Scald",
+                "Acid Spray"
+              ],
+              "ability": "Liquid Ooze",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Jynx",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Psychic",
+                "Focus Blast",
+                "Shadow Ball"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Light Clay"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pryce&oldid=70153",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Focus Blast",
+                "Ice Shard"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Walrein",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Super Fang",
+                "Yawn",
+                "Water Sport"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Quagsire",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Earth Power",
+                "Stealth Rock",
+                "Recover"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Hydro Pump",
+                "Thunderbolt",
+                "Psychic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Dig",
+                "Superpower"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pryce&oldid=70153",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Earthquake",
+                "Rock Slide"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Leaf Storm",
+                "Low Kick",
+                "Helping Hand"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Weavile",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Icicle Crash",
+                "Night Slash",
+                "Brick Break",
+                "X-Scissor"
+              ],
+              "ability": "Pickpocket",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ursaring",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Facade",
+                "Close Combat",
+                "Crunch",
+                "Protect"
+              ],
+              "ability": "Quick Feet",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Delibird",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Destiny Bond",
+                "Spikes",
+                "Tailwind"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Articuno",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Brave Bird",
+                "U-turn",
+                "Hidden Power"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pryce&oldid=70153",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "East exit gated until Rocket Radio Tower event. Souvenir shop changes after HQ clearance; gym ice puzzle requires initial-state footage."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review"
+    "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

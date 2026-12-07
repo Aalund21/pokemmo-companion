@@ -141,7 +141,17 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Lillipup",
+          "Munna"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:preschooler-doyle",
@@ -156,7 +166,16 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Panpour"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:preschooler-wendy",
@@ -171,7 +190,16 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Pansear"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:preschooler-tully",
@@ -186,7 +214,16 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Pansage"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:preschooler-kumi-amy",
@@ -228,7 +265,18 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Pidove",
+          "Lillipup",
+          "Patrat"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:school-kid-al",
@@ -243,7 +291,16 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Blitzle"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:school-kid-marsha",
@@ -258,7 +315,16 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Woobat"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:school-kid-gina",
@@ -277,7 +343,17 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Patrat",
+          "Purrloin"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:school-kid-edgar",
@@ -296,7 +372,17 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Pidove",
+          "Roggenrola"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:pok-mon-breeder-galen",
@@ -319,7 +405,18 @@
       "rematchListed": true,
       "floor": "",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "historicalRosterReference": {
+        "species": [
+          "Simisage",
+          "Simipour",
+          "Simisear"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:rival-cheren",

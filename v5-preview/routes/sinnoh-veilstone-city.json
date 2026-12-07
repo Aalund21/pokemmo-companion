@@ -156,6 +156,66 @@
       "teamStatus": "Species not transcribed from sprite cards",
       "rewardStatus": "Source-listed payout; gameplay verification pending",
       "note": "Second separately listed grunt; not a repeatable trainer."
+    },
+    {
+      "id": "npc:sinnoh:veilstone-city:gym-leader-maylene",
+      "name": "Gym Leader Maylene",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Monferno",
+          "level": 28,
+          "moves": [
+            "Flame Wheel",
+            "Low Sweep",
+            "Grass Knot",
+            "U-turn"
+          ],
+          "ability": "Blaze",
+          "heldItem": "Coba Berry"
+        },
+        {
+          "species": "Meditite",
+          "level": 28,
+          "moves": [
+            "Drain Punch",
+            "Psycho Cut",
+            "Fake Out"
+          ],
+          "ability": "Pure Power",
+          "heldItem": null
+        },
+        {
+          "species": "Machoke",
+          "level": 29,
+          "moves": [
+            "Submission",
+            "Fire Blast",
+            "Payback"
+          ],
+          "ability": "No Guard",
+          "heldItem": "Payapa Berry"
+        },
+        {
+          "species": "Lucario",
+          "level": 30,
+          "moves": [
+            "Drain Punch",
+            "Thunder Punch",
+            "Water Pulse",
+            "Crunch"
+          ],
+          "ability": "Steadfast",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 2880,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:3",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/maylene",
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
     }
   ],
   "navigationNotes": [
@@ -163,6 +223,6 @@
   ],
   "coverage": {
     "items": "Eight outdoor table rows reviewed; interior items separate",
-    "trainers": "Two separate story grunts; gym and HQ battles separate"
+    "trainers": "Two separate story grunts; gym and HQ battles separate; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   }
 }

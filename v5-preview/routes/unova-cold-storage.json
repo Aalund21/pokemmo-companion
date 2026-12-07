@@ -154,7 +154,18 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whirlipede, Karrablast. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Whirlipede",
+          "Karrablast"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:youngster-albert",
@@ -173,7 +184,18 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Joltik, Dwebble. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Joltik",
+          "Dwebble"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:worker-eddie",
@@ -192,7 +214,18 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Pansage, Timburr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Pansage",
+          "Timburr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:worker-victor",
@@ -230,7 +263,18 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Panpour, Timburr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Panpour",
+          "Timburr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:worker-filipe",
@@ -245,7 +289,17 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Gurdurr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Gurdurr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:worker-patton",
@@ -264,7 +318,18 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Vanillite, Timburr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Vanillite",
+          "Timburr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:worker-ryan",
@@ -287,7 +352,19 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "floor": "Storage Building",
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Timburr, Timburr, Vanillite. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Timburr",
+          "Timburr",
+          "Vanillite"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:cold-storage:grunt-1",
@@ -344,6 +421,6 @@
   ],
   "coverage": {
     "items": "Partial source review, additional items unknown",
-    "trainers": "Partial source review, additional trainers unknown"
+    "trainers": "Partial source review, additional trainers unknown; 7 historical unordered composition notes; canonical species and current roster remain unresolved"
   }
 }

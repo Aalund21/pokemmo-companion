@@ -112,6 +112,541 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed; verify actual payout"
+    },
+    {
+      "id": "npc:kanto:cerulean-city:gym-leader-misty",
+      "name": "Gym Leader Misty",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Goldeen",
+          "level": 16,
+          "moves": [
+            "Water Pulse",
+            "Peck",
+            "Horn Attack",
+            "Quick Attack"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": null
+        },
+        {
+          "species": "Psyduck",
+          "level": 18,
+          "moves": [
+            "Water Pulse",
+            "Confusion",
+            "Aerial Ace",
+            "Disable"
+          ],
+          "ability": "Damp",
+          "heldItem": null
+        },
+        {
+          "species": "Starmie",
+          "level": 20,
+          "moves": [
+            "Water Pulse",
+            "Psywave",
+            "Confuse Ray",
+            "Swift"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Oran Berry"
+        }
+      ],
+      "listedReward": 1920,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:1",
+      "teamStatus": "Community wiki first-battle reference; five source-listed rematch compositions available; current gameplay verification pending. Team 5 details incomplete.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Misty",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Focus Blast",
+                "Psychic"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Golduck",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Muddy Water",
+                "Petal Dance",
+                "Psyshock",
+                "Ice Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Quagsire",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Muddy Water",
+                "Earth Power",
+                "Recover"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Tentacruel",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Giga Drain",
+                "Rest"
+              ],
+              "ability": "Rain Dish",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Azumarill",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Aqua Tail",
+                "Aqua Jet",
+                "Superpower",
+                "Ice Punch"
+              ],
+              "ability": "Huge Power",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Starmie",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunder",
+                "Psyshock",
+                "Ice Beam",
+                "Hydro Pump"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 5824,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Gym",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community source-listed rotation; current team unknown and an undefeated team persists."
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Hurricane",
+                "Tailwind"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Carracosta",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Earthquake",
+                "Stone Edge",
+                "Aqua Tail",
+                "Superpower"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Swanna",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Endeavor",
+                "Ice Beam",
+                "Hurricane",
+                "Scald"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lanturn",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Thunder",
+                "Hydro Pump",
+                "Ice Beam",
+                "Thunder Wave"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Jellicent",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Shadow Ball",
+                "Scald",
+                "Giga Drain",
+                "Recover"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Starmie",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunder",
+                "Psyshock",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 5824,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Gym",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community source-listed rotation; current team unknown and an undefeated team persists."
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Focus Blast",
+                "Lovely Kiss"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Poliwrath",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Waterfall",
+                "Brick Break",
+                "Ice Punch",
+                "Lovely Kiss"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Cloyster",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Icicle Spear",
+                "Rock Blast",
+                "Razor Shell",
+                "Shell Smash"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Hydro Pump",
+                "Thunder",
+                "Ice Beam",
+                "Rest"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Togekiss",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Tri Attack",
+                "Air Slash",
+                "Aura Sphere",
+                "Roost"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Starmie",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunder",
+                "Psyshock",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 5824,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Gym",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community source-listed rotation; current team unknown and an undefeated team persists."
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Scald",
+                "Hurricane",
+                "Roost"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Floatzel",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Aqua Tail",
+                "Crunch",
+                "Ice Punch",
+                "Low Kick"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Thunder",
+                "Focus Blast",
+                "Dragon Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Milotic",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Ice Beam",
+                "Scald",
+                "Mirror Coat",
+                "Recover"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Waterfall",
+                "Crunch",
+                "Bounce"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Starmie",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunder",
+                "Psyshock",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 5824,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Gym",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community source-listed rotation; current team unknown and an undefeated team persists. Source repeats Bounce for Gyarados; fourth distinct move unknown."
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Hyper Voice",
+                "Hydro Pump",
+                "Ice Beam",
+                "Focus Blast"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "moves": [],
+              "ability": null,
+              "heldItem": null
+            },
+            {
+              "species": "Seaking",
+              "level": null,
+              "moves": [],
+              "ability": null,
+              "heldItem": null
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "moves": [],
+              "ability": null,
+              "heldItem": null
+            },
+            {
+              "species": "Blastoise",
+              "level": null,
+              "moves": [],
+              "ability": null,
+              "heldItem": null
+            },
+            {
+              "species": "Starmie",
+              "level": null,
+              "moves": [],
+              "ability": null,
+              "heldItem": null
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?/topic/194839-gym-leader-team-query-form/",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Composition corroborated by the December 2025 community guide; only Politoed's detail row was accessible in Cerulean Gym wiki. Other five slots' moves, items, abilities, level ranges and payout remain unknown. No current rotation assumed."
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -119,6 +654,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Misty: five rematch compositions, 25 detailed slots and five species-only slots; one duplicate source move and remaining details unresolved."
   }
 }

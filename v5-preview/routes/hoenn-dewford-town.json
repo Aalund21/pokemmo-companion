@@ -65,13 +65,625 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:dewford-town:gym-leader-brawly",
+      "name": "Gym Leader Brawly",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Makuhita",
+          "level": 19,
+          "moves": [
+            "Force Palm",
+            "Fake Out",
+            "Knock Off",
+            "Bulk Up"
+          ],
+          "ability": "Guts",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Meditite",
+          "level": 17,
+          "moves": [
+            "Force Palm",
+            "Feint",
+            "Confusion",
+            "Bulk Up"
+          ],
+          "ability": "Pure Power",
+          "heldItem": null
+        },
+        {
+          "species": "Machop",
+          "level": 15,
+          "moves": [
+            "Low Sweep",
+            "Thief",
+            "Bullet Punch",
+            "Bulk Up"
+          ],
+          "ability": "Guts",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1824,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:1",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Brawly",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Hariyama",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Ice Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Final Gambit",
+                "Close Combat",
+                "U-turn",
+                "Return"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Mienshao",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "High Jump Kick",
+                "Wide Guard"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Hitmonlee",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "High Jump Kick",
+                "Sucker Punch"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Fake Out",
+                "Zen Headbutt",
+                "High Jump Kick",
+                "Ice Punch"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Machamp",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Ice Punch",
+                "Dynamic Punch",
+                "Stone Edge",
+                "Bullet Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Choice Band"
+            }
+          ],
+          "listedReward": 5678,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brawly&oldid=64742",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Hitmontop",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Wide Guard"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Payapa Berry"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Final Gambit",
+                "Close Combat",
+                "U-turn",
+                "Return"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Breloom",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Bullet Seed",
+                "Mach Punch",
+                "Low Sweep",
+                "Spore"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Scrafty",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Ice Punch",
+                "Crunch",
+                "High Jump Kick",
+                "Fake Out"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Coba Berry"
+            },
+            {
+              "species": "Hitmonchan",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Fake Out",
+                "Drain Punch",
+                "Ice Punch",
+                "Mach Punch"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Hariyama",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Fake Out",
+                "Stone Edge",
+                "Cross Chop",
+                "Rest"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 5678,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brawly&oldid=64742",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Scrafty",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Fake Out",
+                "Crunch",
+                "High Jump Kick",
+                "Ice Punch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Zangoose",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Final Gambit",
+                "Return",
+                "Close Combat",
+                "Ice Punch"
+              ],
+              "ability": "Immunity",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Heracross",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Rock Slide",
+                "Night Slash",
+                "Close Combat",
+                "Megahorn"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Fake Out",
+                "Ice Punch",
+                "High Jump Kick",
+                "Zen Headbutt"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Hitmontop",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Wide Guard"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Hariyama",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Ice Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 5678,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brawly&oldid=64742",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Hitmontop",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Wide Guard"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Primeape",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Final Gambit",
+                "Ice Punch",
+                "Close Combat",
+                "Seed Bomb"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Machamp",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Stone Edge",
+                "Dynamic Punch",
+                "Bullet Punch",
+                "Ice Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Hitmonlee",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Sucker Punch"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Sableye",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Fake Out",
+                "Foul Play",
+                "Swagger",
+                "Will-O-Wisp"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Hariyama",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Rock Slide",
+                "Fake Out",
+                "Close Combat",
+                "Ice Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 5678,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brawly&oldid=64742",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Lucario",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Final Gambit",
+                "Aura Sphere",
+                "Flash Cannon",
+                "Dark Pulse"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Final Gambit",
+                "Close Combat",
+                "Return",
+                "U-turn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Sableye",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Fake Out",
+                "Foul Play",
+                "Swagger",
+                "Will-O-Wisp"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Scrafty",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Fake Out",
+                "Head Smash",
+                "Crunch",
+                "High Jump Kick"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mienshao",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Fake Out",
+                "High Jump Kick",
+                "Stone Edge",
+                "Hidden Power"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Hariyama",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Fake Out",
+                "Close Combat",
+                "Ice Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 5678,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brawly&oldid=64742",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Mr. Briney boat service connects Route 104 and Route 109 after Peeko rescue according to source; exact unlock not verified. Gym dark maze gradually illuminates after battles. No Poké Mart per source. Dewford trend system and original Feebas effect not implemented according to source."
   ],
   "coverage": {
     "items": "Three supplied item table entries reviewed",
-    "trainers": "No town trainer section on supplied page; gym separate"
+    "trainers": "No town trainer section on supplied page; gym separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   },
   "encounterSectors": [
     {

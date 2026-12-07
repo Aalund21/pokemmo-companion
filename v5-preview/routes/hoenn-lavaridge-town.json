@@ -82,12 +82,636 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-leader-flannery",
+      "name": "Gym Leader Flannery",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Camerupt",
+          "level": 27,
+          "moves": [
+            "Earth Power",
+            "Overheat",
+            "Rock Slide",
+            "Body Slam"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Torkoal",
+          "level": 29,
+          "moves": [
+            "Overheat",
+            "Body Slam",
+            "Flame Wheel",
+            "Curse"
+          ],
+          "ability": "Drought",
+          "heldItem": "White Herb"
+        },
+        {
+          "species": "Numel",
+          "level": 26,
+          "moves": [
+            "Magnitude",
+            "Overheat",
+            "Amnesia",
+            "Will-O-Wisp"
+          ],
+          "ability": "Simple",
+          "heldItem": null
+        },
+        {
+          "species": "Slugma",
+          "level": 26,
+          "moves": [
+            "Overheat",
+            "Ancient Power",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Charcoal"
+        }
+      ],
+      "listedReward": 2784,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:3",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Flannery",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Fire Blast",
+                "Solar Beam",
+                "Earth Power",
+                "Stealth Rock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Houndoom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Sucker Punch",
+                "Reversal",
+                "Fire Blast",
+                "Destiny Bond"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Typhlosion",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Fire Blast",
+                "Solar Beam",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Blaziken",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Rock Slide",
+                "Fire Punch",
+                "Reversal",
+                "Swords Dance"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Focus Blast",
+                "Solar Beam",
+                "Fire Blast",
+                "Air Slash"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Darmanitan",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Fire Punch",
+                "Fire Blast",
+                "Solar Beam",
+                "Psychic"
+              ],
+              "ability": "Zen Mode",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 5896,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flannery&oldid=64878",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Superpower",
+                "Overheat",
+                "Solar Beam",
+                "Stealth Rock"
+              ],
+              "ability": "Drought",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Extreme Speed",
+                "Close Combat",
+                "Wild Charge",
+                "Overheat"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Rapidash",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Megahorn",
+                "Overheat",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Overheat",
+                "Solar Beam",
+                "Shadow Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Flareon",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Retaliate",
+                "Superpower",
+                "Overheat",
+                "Shadow Ball"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Houndoom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Sucker Punch",
+                "Overheat",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "White Herb"
+            }
+          ],
+          "listedReward": 5896,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flannery&oldid=64878",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Superpower",
+                "Lava Plume",
+                "Solar Beam",
+                "Will-O-Wisp"
+              ],
+              "ability": "Drought",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Typhlosion",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Eruption",
+                "Solar Beam",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Houndoom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Foul Play",
+                "Heat Wave",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Psyshock",
+                "Reflect"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Shadow Ball",
+                "Clear Smog"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Magmortar",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Lava Plume",
+                "Solar Beam",
+                "Focus Blast",
+                "Thunderbolt"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 5896,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flannery&oldid=64878",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Flamethrower",
+                "Solar Beam",
+                "Stealth Rock",
+                "Will-O-Wisp"
+              ],
+              "ability": "Drought",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Extreme Speed",
+                "Flamethrower",
+                "Solar Beam",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Magcargo",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Flamethrower",
+                "Solar Beam",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Heat Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Pain Split",
+                "Overheat",
+                "Thunderbolt",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Flareon",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hyper Voice",
+                "Flamethrower",
+                "Sleep Talk",
+                "Rest"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Camerupt",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Flamethrower",
+                "Solar Beam",
+                "Hidden Power",
+                "Earth Power"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": null
+            }
+          ],
+          "listedReward": 5896,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flannery&oldid=64878",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists. Camerupt held item is not listed in source; unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Torkoal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Superpower",
+                "Heat Wave",
+                "Solar Beam",
+                "Stealth Rock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Fire Gem"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Focus Blast",
+                "Air Slash"
+              ],
+              "ability": "Solar Power",
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Camerupt",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Hidden Power",
+                "Earth Power"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Ground Gem"
+            },
+            {
+              "species": "Houndoom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Dark Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Dark Gem"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Shadow Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Ghost Gem"
+            },
+            {
+              "species": "Blaziken",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Rock Slide",
+                "High Jump Kick",
+                "Flare Blitz",
+                "Protect"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Fighting Gem"
+            }
+          ],
+          "listedReward": 5896,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flannery&oldid=64878",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Fourth gym: holes descend, geysers ascend; exact gym path unverified. Go-Goggles unlock Route 111 desert. Herb Shop sells Lava Cookies."
   ],
   "coverage": {
     "items": "Six listed rows; egg label discrepancy retained",
-    "trainers": "Gym leader in prose, no battle cards"
+    "trainers": "Gym leader in prose, no battle cards; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

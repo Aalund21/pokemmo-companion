@@ -207,6 +207,617 @@
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Dance Theater",
       "note": "Late-story sequence; verify prerequisites."
+    },
+    {
+      "id": "npc:johto:ecruteak-city:gym-leader-morty",
+      "name": "Gym Leader Morty",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Misdreavus",
+          "level": 27,
+          "moves": [
+            "Psybeam",
+            "Perish Song",
+            "Mean Look",
+            "Shadow Ball"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Haunter",
+          "level": 27,
+          "moves": [
+            "Poison Gas",
+            "Venoshock",
+            "Energy Ball",
+            "Shadow Ball"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Gengar",
+          "level": 29,
+          "moves": [
+            "Acid Spray",
+            "Dream Eater",
+            "Hypnosis",
+            "Shadow Ball"
+          ],
+          "ability": "Cursed Body",
+          "heldItem": "Wide Lens"
+        }
+      ],
+      "listedReward": 2784,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:3",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Morty",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Hypno",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Poison Gas",
+                "Psychic",
+                "Seismic Toss",
+                "Hex"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Will-O-Wisp",
+                "Blizzard",
+                "Thunderbolt",
+                "Hex"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Sing",
+                "Perish Song",
+                "Blizzard",
+                "Thunderbolt"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Wide Lens"
+            },
+            {
+              "species": "Sudowoodo",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Toxic",
+                "Counter",
+                "Rock Slide",
+                "Drain Punch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Jaboca Berry"
+            },
+            {
+              "species": "Sableye",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Thunder Wave",
+                "Night Shade",
+                "Metal Burst",
+                "Pain Split"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Poison Gas",
+                "Psychic",
+                "Venoshock",
+                "Hex"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 6840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Morty&oldid=64695",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Poison Gas",
+                "Focus Blast",
+                "Hex",
+                "Venoshock"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Drifblim",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Thunder Wave",
+                "Acrobatics",
+                "Thunderbolt",
+                "Hex"
+              ],
+              "ability": "Aftermath",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Jellicent",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Will-O-Wisp",
+                "Scald",
+                "Giga Drain",
+                "Hex"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Inferno",
+                "Power Gem",
+                "Thunderbolt",
+                "Hex"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Wide Lens"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Inferno",
+                "Heat Wave",
+                "Energy Ball",
+                "Hex"
+              ],
+              "ability": "Drought",
+              "heldItem": "Wide Lens"
+            },
+            {
+              "species": "Girafarig",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Toxic",
+                "Hyper Voice",
+                "Low Kick",
+                "Grass Knot"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Sitrus Berry"
+            }
+          ],
+          "listedReward": 6840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Morty&oldid=64695",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Hypno",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Poison Gas",
+                "Future Sight",
+                "Seismic Toss",
+                "Hex"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Rowap Berry"
+            },
+            {
+              "species": "Ariados",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Toxic Spikes",
+                "Megahorn",
+                "Poison Jab",
+                "Shadow Sneak"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Will-O-Wisp",
+                "Energy Ball",
+                "Heat Wave",
+                "Hex"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Wide Lens"
+            },
+            {
+              "species": "Granbull",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Lovely Kiss",
+                "Body Slam",
+                "Close Combat",
+                "Crunch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Banette",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Thunder Wave",
+                "Confuse Ray",
+                "Gunk Shot",
+                "Hex"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Poison Gem"
+            },
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Poison Gas",
+                "Hidden Power",
+                "Venoshock",
+                "Hex"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 6840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Morty&oldid=64695",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Poison Gas",
+                "Thunderbolt",
+                "Venoshock",
+                "Hex"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Poison Gem"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Zap Cannon",
+                "Energy Ball",
+                "Hidden Power",
+                "Hex"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Wide Lens"
+            },
+            {
+              "species": "Cofagrigus",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Toxic Spikes",
+                "Grass Knot",
+                "Curse",
+                "Hex"
+              ],
+              "ability": "Mummy",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Dusknoir",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Will-O-Wisp",
+                "Confuse Ray",
+                "Revenge",
+                "Shadow Sneak"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Exeggcute",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Sleep Powder",
+                "Leech Seed",
+                "Wood Hammer",
+                "Psychic"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Jaboca Berry"
+            },
+            {
+              "species": "Mantine",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Toxic",
+                "Scald",
+                "Ice Beam",
+                "Roost"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rowap Berry"
+            }
+          ],
+          "listedReward": 6840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Morty&oldid=64695",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Poison Gas",
+                "Giga Drain",
+                "Venoshock",
+                "Hex"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dusknoir",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Toxic",
+                "Curse",
+                "Fire Punch",
+                "Shadow Sneak"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Inferno",
+                "Energy Ball",
+                "Hyper Beam",
+                "Hex"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Wide Lens"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunder Wave",
+                "Acrobatics",
+                "Heat Wave",
+                "Dark Pulse"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Noctowl",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hypnosis",
+                "Dream Eater",
+                "Hyper Voice",
+                "Tailwind"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Zoom Lens"
+            },
+            {
+              "species": "Marowak",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Perish Song",
+                "Bonemerang",
+                "Rock Slide",
+                "Giga Impact"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Thick Club"
+            }
+          ],
+          "listedReward": 6840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Morty&oldid=64695",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -214,6 +825,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

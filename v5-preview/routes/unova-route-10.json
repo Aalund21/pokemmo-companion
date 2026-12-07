@@ -229,15 +229,15 @@
       "name": "Rival Cheren",
       "team": [
         {
-          "species": null,
+          "species": "Unfezant",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Liepard",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Gigalith",
           "level": 42
         },
         {
@@ -251,7 +251,7 @@
       ],
       "listedReward": 3344,
       "rematchListed": false,
-      "teamStatus": "Starter-dependent named species in source",
+      "teamStatus": "Detailed community-listed starter variants, reviewed 2026-12-07; current gameplay verification pending.",
       "rewardStatus": "Source-listed reward; verify in game",
       "teamVariants": [
         {
@@ -262,6 +262,68 @@
             "Gigalith",
             "Simisage",
             "Emboar"
+          ],
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": 42,
+              "ability": "Super Luck",
+              "moves": [
+                "Brave Bird",
+                "Roost",
+                "Return",
+                "U-turn"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Liepard",
+              "level": 42,
+              "ability": "Limber",
+              "moves": [
+                "Night Slash",
+                "Psycho Cut",
+                "Fake Out",
+                "U-turn"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gigalith",
+              "level": 42,
+              "ability": "Sturdy",
+              "moves": [
+                "Rock Slide",
+                "Bulldoze",
+                "Stealth Rock",
+                "Return"
+              ],
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Simisage",
+              "level": 42,
+              "ability": "Gluttony",
+              "moves": [
+                "Seed Bomb",
+                "Acrobatics",
+                "Dig",
+                "Work Up"
+              ],
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Emboar",
+              "level": 44,
+              "ability": "Blaze",
+              "moves": [
+                "Heat Crash",
+                "Hammer Arm",
+                "Scald",
+                "Wild Charge"
+              ],
+              "heldItem": "Leftovers"
+            }
           ]
         },
         {
@@ -272,6 +334,68 @@
             "Gigalith",
             "Simisear",
             "Samurott"
+          ],
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": 42,
+              "ability": "Super Luck",
+              "moves": [
+                "Brave Bird",
+                "Roost",
+                "Return",
+                "U-turn"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Liepard",
+              "level": 42,
+              "ability": "Limber",
+              "moves": [
+                "Night Slash",
+                "Psycho Cut",
+                "Fake Out",
+                "U-turn"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gigalith",
+              "level": 42,
+              "ability": "Sturdy",
+              "moves": [
+                "Rock Slide",
+                "Bulldoze",
+                "Stealth Rock",
+                "Return"
+              ],
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Simisear",
+              "level": 42,
+              "ability": "Gluttony",
+              "moves": [
+                "Flame Burst",
+                "Acrobatics",
+                "Grass Knot",
+                "Work Up"
+              ],
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Samurott",
+              "level": 44,
+              "ability": "Torrent",
+              "moves": [
+                "Surf",
+                "Revenge",
+                "Aqua Jet",
+                "X-Scissor"
+              ],
+              "heldItem": "Leftovers"
+            }
           ]
         },
         {
@@ -282,9 +406,72 @@
             "Gigalith",
             "Simipour",
             "Serperior"
+          ],
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": 42,
+              "ability": "Super Luck",
+              "moves": [
+                "Brave Bird",
+                "Roost",
+                "Return",
+                "U-turn"
+              ],
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Liepard",
+              "level": 42,
+              "ability": "Limber",
+              "moves": [
+                "Night Slash",
+                "Psycho Cut",
+                "Fake Out",
+                "U-turn"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gigalith",
+              "level": 42,
+              "ability": "Sturdy",
+              "moves": [
+                "Rock Slide",
+                "Bulldoze",
+                "Stealth Rock",
+                "Return"
+              ],
+              "heldItem": "Passho Berry"
+            },
+            {
+              "species": "Simipour",
+              "level": 42,
+              "ability": "Torrent",
+              "moves": [
+                "Surf",
+                "Grass Knot",
+                "Acrobatics",
+                "Work Up"
+              ],
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Serperior",
+              "level": 44,
+              "ability": "Overgrow",
+              "moves": [
+                "Leaf Blade",
+                "Leech Seed",
+                "Reflect",
+                "Light Screen"
+              ],
+              "heldItem": "Leftovers"
+            }
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     }
   ],
   "navigationNotes": [

@@ -165,12 +165,621 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:goldenrod-city:gym-leader-whitney",
+      "name": "Gym Leader Whitney",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Clefairy",
+          "level": 23,
+          "moves": [
+            "Water Pulse",
+            "Magical Leaf",
+            "Incinerate",
+            "Attract"
+          ],
+          "ability": "Cute Charm",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Teddiursa",
+          "level": 23,
+          "moves": [
+            "Covet",
+            "Bulldoze",
+            "Feint Attack",
+            "Attract"
+          ],
+          "ability": "Quick Feet",
+          "heldItem": null
+        },
+        {
+          "species": "Miltank",
+          "level": 25,
+          "moves": [
+            "Stomp",
+            "Rollout",
+            "Rock Smash",
+            "Attract"
+          ],
+          "ability": "Scrappy",
+          "heldItem": "Oran Berry"
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Whitney",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Miltank",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Milk Drink",
+                "Body Slam",
+                "Helping Hand",
+                "Stealth Rock"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Dodrio",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Roost",
+                "Return",
+                "Drill Peck",
+                "Jump Kick"
+              ],
+              "ability": "Early Bird",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Persian",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Return",
+                "Fake Out",
+                "Crunch",
+                "Water Pulse"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lopunny",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Healing Wish",
+                "Return",
+                "Endeavor",
+                "Fake Out"
+              ],
+              "ability": "Cute Charm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lickilicky",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Return",
+                "Power Whip",
+                "Heal Bell",
+                "Helping Hand"
+              ],
+              "ability": "Oblivious",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Donphan",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Dig",
+                "Rock Slide",
+                "Ice Shard",
+                "Rest"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Lum Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Gym&oldid=64550",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified; conflicting source snapshots list 6960 and 8840, payout withheld",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Miltank",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Milk Drink",
+                "Body Slam",
+                "Helping Hand",
+                "Stealth Rock"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Cinccino",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Tail Slap",
+                "Bullet Seed",
+                "Rock Blast",
+                "U-turn"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ditto",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Transform"
+              ],
+              "ability": "Imposter",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Heal Pulse",
+                "Seismic Toss",
+                "Thunder Wave",
+                "Softboiled"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bibarel",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Waterfall",
+                "Quick Attack",
+                "Swords Dance",
+                "Rest"
+              ],
+              "ability": "Simple",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Mr. Mime",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Healing Wish",
+                "Psychic",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Soundproof",
+              "heldItem": "Light Clay"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Gym&oldid=64550",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified; conflicting source snapshots list 6960 and 8840, payout withheld",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Delcatty",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Return",
+                "Wish",
+                "Protect",
+                "Helping Hand"
+              ],
+              "ability": "Cute Charm",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Ambipom",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Tail Slap",
+                "Low Kick",
+                "Dual Chop",
+                "Fake Out"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Watchog",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Return",
+                "Low Kick",
+                "Crunch",
+                "Thunder Wave"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Smeargle",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Heal Pulse",
+                "Endeavor",
+                "Ice Shard",
+                "Spore"
+              ],
+              "ability": "Moody",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Moonlight",
+                "Giga Drain",
+                "Sludge Bomb",
+                "Sleep Powder"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Miltank",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Milk Drink",
+                "Return",
+                "Hammer Arm",
+                "Ice Punch"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Chilan Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Gym&oldid=64550",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified; conflicting source snapshots list 6960 and 8840, payout withheld",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Stantler",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Return",
+                "Reflect",
+                "Light Screen",
+                "Trick Room"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Ursaring",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Return",
+                "Hammer Arm",
+                "Crunch",
+                "Ice Punch"
+              ],
+              "ability": "Unnerve",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Clefable",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Heal Pulse",
+                "Drain Punch",
+                "Hyper Voice",
+                "Helping Hand"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Moonlight",
+                "Earth Power",
+                "Thunderbolt",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Bellossom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Synthesis",
+                "Giga Drain",
+                "Drain Punch",
+                "Sleep Powder"
+              ],
+              "ability": "Healer",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Miltank",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Milk Drink",
+                "Body Slam",
+                "Helping Hand",
+                "Rock Tomb"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Gym&oldid=64550",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified; conflicting source snapshots list 6960 and 8840, payout withheld",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Wigglytuff",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Heal Pulse",
+                "Reflect",
+                "Hyper Voice",
+                "Light Screen"
+              ],
+              "ability": "Competitive",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Tauros",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Body Slam",
+                "Rock Slide",
+                "Megahorn",
+                "Zen Headbutt"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Girafarig",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hyper Voice",
+                "Psychic",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Colbur Berry"
+            },
+            {
+              "species": "Furret",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Retaliate",
+                "U-turn",
+                "Super Fang",
+                "Helping Hand"
+              ],
+              "ability": "Keen Eye",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Psyduck",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Scald",
+                "Icy Wind",
+                "Grass Knot",
+                "Rest"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Miltank",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Milk Drink",
+                "Retaliate",
+                "Hammer Arm",
+                "Zen Headbutt"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Gym&oldid=64550",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified; conflicting source snapshots list 6960 and 8840, payout withheld",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift reported; not yet entered as item."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
+    "trainers": "Partial source review; additional trainers unknown; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

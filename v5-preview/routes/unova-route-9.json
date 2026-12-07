@@ -40,12 +40,120 @@
     }
   ],
   "items": [],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:route-9:biker-phillip",
+      "name": "Biker Phillip",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Krokorok, Scraggy. ",
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Krokorok",
+          "Scraggy"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
+    },
+    {
+      "id": "npc:unova:route-9:roughneck-reese",
+      "name": "Roughneck Reese",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Krokorok, Garbodor. ",
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Krokorok",
+          "Garbodor"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
+    },
+    {
+      "id": "npc:unova:route-9:hooligans-jim-cas",
+      "name": "Hooligans Jim & Cas",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Scraggy. ",
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Scraggy"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
+    },
+    {
+      "id": "npc:unova:route-9:biker-zeke",
+      "name": "Biker Zeke",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Pawniard. ",
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Pawniard"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
+    },
+    {
+      "id": "npc:unova:route-9:roughneck-chance",
+      "name": "Roughneck Chance",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Historical named battle lead; current roster unverified.",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Scraggy. ",
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Scraggy"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
+    }
+  ],
   "navigationNotes": [
     "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up."
   ],
   "coverage": {
     "items": "Partial source review; fixed item table unavailable",
-    "trainers": "Partial source review; trainer roster unavailable"
+    "trainers": "Five historical named battle leads (one paired); current roster, rematches, levels, rewards and mandatory status unverified."
   }
 }

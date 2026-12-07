@@ -107,7 +107,16 @@
       "listedReward": 112,
       "rematchListed": true,
       "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game"
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "historicalRosterReference": {
+        "species": [
+          "Patrat"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; historical species candidate matches existing slot count; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-2:mali",
@@ -121,7 +130,16 @@
       "listedReward": 112,
       "rematchListed": true,
       "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game"
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "historicalRosterReference": {
+        "species": [
+          "Purrloin"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; historical species candidate matches existing slot count; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-2:roland",
@@ -135,7 +153,16 @@
       "listedReward": 112,
       "rematchListed": true,
       "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game"
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "historicalRosterReference": {
+        "species": [
+          "Lillipup"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "2017 PokeMMO storyline guide; historical species candidate matches existing slot count; current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-2:bianca",

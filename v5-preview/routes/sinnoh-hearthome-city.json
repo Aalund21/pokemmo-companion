@@ -120,6 +120,629 @@
       "teamStatus": "Species unavailable in rendered source",
       "rewardStatus": "Community-listed payout; verify in game",
       "note": "Reported Pokémon Center schedule: Saturday/Sunday; verify."
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:gym-leader-fantina",
+      "name": "Gym Leader Fantina",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Duskull",
+          "level": 23,
+          "moves": [
+            "Hex",
+            "Sleep Talk",
+            "Toxic",
+            "Rest"
+          ],
+          "ability": "Levitate",
+          "heldItem": null
+        },
+        {
+          "species": "Drifloon",
+          "level": 23,
+          "moves": [
+            "Hex",
+            "Icy Wind",
+            "Destiny Bond",
+            "Thunder Wave"
+          ],
+          "ability": "Unburden",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Haunter",
+          "level": 24,
+          "moves": [
+            "Shadow Claw",
+            "Secret Power",
+            "Dream Eater",
+            "Hypnosis"
+          ],
+          "ability": "Levitate",
+          "heldItem": null
+        },
+        {
+          "species": "Mismagius",
+          "level": 25,
+          "moves": [
+            "Hex",
+            "Extrasensory",
+            "Magical Leaf",
+            "Will-O-Wisp"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Colbur Berry"
+        }
+      ],
+      "listedReward": 2640,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fantina",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Misdreavus",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Perish Song",
+                "Protect",
+                "Destiny Bond",
+                "Shadow Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Gothitelle",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Protect",
+                "Rest",
+                "Psyshock",
+                "Foul Play"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Shedinja",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Will-O-Wisp",
+                "Pain Split"
+              ],
+              "ability": null,
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Destiny Bond",
+                "Shadow Sneak",
+                "Pain Split",
+                "Ice Punch"
+              ],
+              "ability": null,
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Shedinja",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Shadow Claw",
+                "X-Scissor",
+                "Sucker Punch",
+                "Will-O-Wisp"
+              ],
+              "ability": "Wonder Guard",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Destiny Bond",
+                "Perish Song",
+                "Shadow Ball",
+                "Thunderbolt"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Fantina&oldid=65303",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source rows 3 and 4 pair Shedinja with Levitate and Mismagius with Pressure, respectively; these rows have questionable species/ability and move associations. Abilities withheld and entire two rows require in-game verification.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Haunter",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Perish Song",
+                "Protect",
+                "Sludge Bomb",
+                "Shadow Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Gothitelle",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Protect",
+                "Psychic",
+                "Thunderbolt",
+                "Foul Play"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Spiritomb",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Destiny Bond",
+                "Sucker Punch",
+                "Icy Wind",
+                "Pain Split"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Dragon Claw",
+                "Fire Punch",
+                "Extreme Speed",
+                "Aqua Tail"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Sableye",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Metal Burst",
+                "Fake Out",
+                "Drain Punch",
+                "Foul Play"
+              ],
+              "ability": "Keen Eye",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Destiny Bond",
+                "Perish Song",
+                "Shadow Ball",
+                "Thunderbolt"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Fantina&oldid=65303",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Perish Song",
+                "Protect",
+                "Pain Split",
+                "Shadow Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Wobbuffet",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Destiny Bond",
+                "Encore",
+                "Counter",
+                "Mirror Coat"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Drifblim",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Destiny Bond",
+                "Shadow Ball",
+                "Acrobatics",
+                "Thunderbolt"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Jellicent",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Shadow Ball",
+                "Ice Beam",
+                "Giga Drain",
+                "Water Spout"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Shadow Ball",
+                "Heat Wave",
+                "Energy Ball",
+                "Pain Split"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Dusknoir",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Destiny Bond",
+                "Shadow Sneak",
+                "Ice Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Fantina&oldid=65303",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Marowak",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Perish Song",
+                "Protect",
+                "Bonemerang",
+                "Rock Slide"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Thick Club"
+            },
+            {
+              "species": "Wobbuffet",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Destiny Bond",
+                "Encore",
+                "Counter",
+                "Mirror Coat"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Banette",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Destiny Bond",
+                "Shadow Claw",
+                "Pain Split",
+                "Foul Play"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Shedinja",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Shadow Claw",
+                "X-Scissor",
+                "Sucker Punch",
+                "Will-O-Wisp"
+              ],
+              "ability": "Wonder Guard",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Jellicent",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Shadow Ball",
+                "Scald",
+                "Recover",
+                "Giga Drain"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Destiny Bond",
+                "Perish Song",
+                "Shadow Ball",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Fantina&oldid=65303",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Perish Song",
+                "Protect",
+                "Sludge Bomb",
+                "Shadow Ball"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Wobbuffet",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Destiny Bond",
+                "Encore",
+                "Counter",
+                "Mirror Coat"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Colbur Berry"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Destiny Bond",
+                "Icy Wind",
+                "Shadow Ball",
+                "Thunderbolt"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Chandelure",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Shadow Ball",
+                "Heat Wave",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Aqua Jet",
+                "Crabhammer",
+                "Crunch",
+                "Close Combat"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Destiny Bond",
+                "Pain Split",
+                "Shadow Ball",
+                "Energy Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Fantina&oldid=65303",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -127,6 +750,6 @@
   ],
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
-    "trainers": "Source-listed battles, exact tiles and species unverified"
+    "trainers": "Source-listed battles, exact tiles and species unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

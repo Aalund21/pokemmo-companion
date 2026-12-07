@@ -41,12 +41,648 @@
     }
   ],
   "items": [],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:snowpoint-city:gym-leader-candice",
+      "name": "Gym Leader Candice",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Froslass",
+          "level": 43,
+          "moves": [
+            "Blizzard",
+            "Thunderbolt",
+            "Shadow Ball",
+            "Destiny Bond"
+          ],
+          "ability": "Snow Cloak",
+          "heldItem": "Occa Berry"
+        },
+        {
+          "species": "Abomasnow",
+          "level": 42,
+          "moves": [
+            "Blizzard",
+            "Wood Hammer",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "ability": "Snow Warning",
+          "heldItem": "Icy Rock"
+        },
+        {
+          "species": "Weavile",
+          "level": 41,
+          "moves": [
+            "Avalanche",
+            "Foul Play",
+            "Low Kick",
+            "Psycho Cut"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 41,
+          "moves": [
+            "Avalanche",
+            "Earthquake",
+            "Light Screen",
+            "Reflect"
+          ],
+          "ability": "Snow Cloak",
+          "heldItem": "Chople Berry"
+        },
+        {
+          "species": "Medicham",
+          "level": 41,
+          "moves": [
+            "Zen Headbutt",
+            "Hi Jump Kick",
+            "ThunderPunch",
+            "Fake Out"
+          ],
+          "ability": "Pure Power",
+          "heldItem": "Normal Gem"
+        }
+      ],
+      "listedReward": 5280,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:6",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Candice",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Focus Blast",
+                "Rock Slide"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Regice",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Focus Blast",
+                "Counter"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Charti Berry"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Rock Slide",
+                "Superpower"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "High Jump Kick",
+                "Zen Headbutt",
+                "Fire Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Cryogonal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Light Screen",
+                "Ancient Power",
+                "Reflect"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Shadow Ball",
+                "Psychic"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Candice&oldid=69947",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Focus Blast",
+                "Ice Shard"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Glaceon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Mirror Coat",
+                "Water Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Registeel",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Heavy Slam",
+                "Counter",
+                "Thunderbolt",
+                "Superpower"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Dig",
+                "Superpower"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Venusaur",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Giga Drain",
+                "Earth Power",
+                "Sludge Bomb",
+                "Hidden Power"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Shadow Ball",
+                "Pain Split"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Candice&oldid=69947",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Shadow Ball",
+                "Psychic"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Focus Blast",
+                "Rock Slide"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Heatran",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Magma Storm",
+                "Heat Wave",
+                "Earth Power",
+                "Dragon Pulse"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Weavile",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Icicle Crash",
+                "Fake Out",
+                "Night Slash",
+                "Low Kick"
+              ],
+              "ability": "Pickpocket",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Glaceon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Water Pulse",
+                "Calm Mind"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Walrein",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Aqua Tail",
+                "Super Fang",
+                "Rock Slide"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Candice&oldid=69947",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Vanilluxe",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Water Pulse",
+                "Hyper Voice",
+                "Flash Cannon"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Articuno",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Air Slash",
+                "Ancient Power",
+                "Hidden Power"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Dodrio",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Double-Edge",
+                "Jump Kick",
+                "Quick Attack",
+                "Brave Bird"
+              ],
+              "ability": "Early Bird",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Glalie",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Super Fang",
+                "Crunch",
+                "Ice Shard"
+              ],
+              "ability": "Moody",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Cloyster",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Icicle Spear",
+                "Rock Blast",
+                "Razor Shell",
+                "Pin Missile"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Shadow Ball",
+                "Disable"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Candice&oldid=69947",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Focus Blast",
+                "Ice Shard"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Vanilluxe",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Hyper Voice",
+                "Water Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Regirock",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Rock Slide",
+                "Drain Punch",
+                "Fire Punch",
+                "Counter"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Jynx",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Psychic",
+                "Focus Blast",
+                "Lovely Kiss"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Hydro Pump",
+                "Thunderbolt",
+                "Psychic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Shadow Ball",
+                "Destiny Bond"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Candice&oldid=69947",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Candice awards Icicle Badge; gym separate. Port provides transport to Fight Area according to source; story eligibility unverified. Source lists no wild encounters in city."
   ],
   "coverage": {
     "items": "No item table on source; completeness unknown",
-    "trainers": "No city trainer table; gym and temple separate"
+    "trainers": "No city trainer table; gym and temple separate; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   }
 }

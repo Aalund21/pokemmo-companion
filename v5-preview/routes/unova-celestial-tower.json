@@ -25,7 +25,63 @@
     }
   ],
   "items": [],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:celestial-tower:kara",
+      "name": "Lass Kara",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "rematchListed": null
+    },
+    {
+      "id": "npc:unova:celestial-tower:doreen",
+      "name": "Psychic Doreen",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "rematchListed": null
+    },
+    {
+      "id": "npc:unova:celestial-tower:bryce",
+      "name": "Psychic Bryce",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "rematchListed": null
+    },
+    {
+      "id": "npc:unova:celestial-tower:beckett",
+      "name": "Ace Trainer Beckett",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "rematchListed": null
+    },
+    {
+      "id": "npc:unova:celestial-tower:kassandra",
+      "name": "Ace Trainer Kassandra",
+      "team": [],
+      "listedReward": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical named reference; roster not established",
+      "rewardStatus": "Unknown",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+      "rematchListed": null
+    }
+  ],
   "navigationNotes": [
     "Story prerequisite candidate: speak with Skyla at the tower and ring rooftop bell before gym battle.",
     "Record 1F, 2F, 3F, 4F and rooftop separately; exact staircase positions unknown.",
@@ -33,7 +89,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Five historical named trainer leads; class table suggests more; teams and rewards unresolved"
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",

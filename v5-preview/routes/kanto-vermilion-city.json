@@ -44,12 +44,636 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:vermilion-city:gym-leader-lt-surge",
+      "name": "Gym Leader Lt. Surge",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Elekid",
+          "level": 25,
+          "moves": [
+            "Shock Wave",
+            "Brick Break",
+            "Swift",
+            "Magnet Rise"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Voltorb",
+          "level": 25,
+          "moves": [
+            "Shock Wave",
+            "Rollout",
+            "Light Screen",
+            "Selfdestruct"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Magnemite",
+          "level": 25,
+          "moves": [
+            "Shock Wave",
+            "Mirror Shot",
+            "Thunder Wave",
+            "Light Screen"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Raichu",
+          "level": 27,
+          "moves": [
+            "Shock Wave",
+            "Grass Knot",
+            "Fake Out",
+            "Swift"
+          ],
+          "ability": "Static",
+          "heldItem": "Shuca Berry"
+        }
+      ],
+      "listedReward": 2596,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:2",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch rotation references listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lt._Surge",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Jolteon",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Thunderbolt",
+                "Hyper Voice",
+                "Hidden Power",
+                "Shadow Ball"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Dodrio",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 82
+              },
+              "moves": [
+                "Brave Bird",
+                "Jump Kick",
+                "Double-Edge",
+                "Payback"
+              ],
+              "ability": "Early Bird",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 83
+              },
+              "moves": [
+                "Thunderbolt",
+                "Dragon Pulse",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Victreebel",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 82
+              },
+              "moves": [
+                "Poison Jab",
+                "Power Whip",
+                "Sleep Powder",
+                "Swords Dance"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Magnezone",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Flash Cannon",
+                "Mirror Coat"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Volt Tackle",
+                "Brick Break",
+                "Fly",
+                "Extreme Speed"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 6136,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lt._Surge&oldid=64332",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Manectric",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 83
+              },
+              "moves": [
+                "Snarl",
+                "Flamethrower",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Electrode",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 83
+              },
+              "moves": [
+                "Foul Play",
+                "Thunderbolt",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Aftermath",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Lickilicky",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Hammer Arm",
+                "Return",
+                "Power Whip",
+                "Ice Beam"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Fearow",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Sky Attack",
+                "Double-Edge",
+                "Drill Run",
+                "U-turn"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 84
+              },
+              "moves": [
+                "Wild Charge",
+                "Cross Chop",
+                "Dig",
+                "Ice Punch"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 85
+              },
+              "moves": [
+                "Volt Tackle",
+                "Fake Out",
+                "Extreme Speed",
+                "Brick Break"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 6136,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lt._Surge&oldid=64332",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 85
+              },
+              "moves": [
+                "Discharge",
+                "Hidden Power",
+                "Focus Blast",
+                "Nasty Plot"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Pikachu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 83
+              },
+              "moves": [
+                "Fake Out",
+                "Discharge",
+                "Hidden Power",
+                "Grass Knot"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Light Ball"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 84
+              },
+              "moves": [
+                "Discharge",
+                "Flamethrower",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Pachirisu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Super Fang",
+                "Discharge",
+                "Sweet Kiss",
+                "Light Screen"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Quagsire",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Earthquake",
+                "Ice Punch",
+                "Aqua Tail",
+                "Counter"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Manectric",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 84
+              },
+              "moves": [
+                "Discharge",
+                "Snarl",
+                "Flamethrower",
+                "Hidden Power"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 6136,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lt._Surge&oldid=64332",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 84
+              },
+              "moves": [
+                "Wild Charge",
+                "Ice Punch",
+                "Cross Chop",
+                "Flamethrower"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Tangrowth",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 83
+              },
+              "moves": [
+                "Power Whip",
+                "Reflect",
+                "Sleep Powder",
+                "Morning Sun"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Raticate",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Sucker Punch",
+                "U-turn",
+                "Double-Edge",
+                "Wild Charge"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Fan-Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Thunderbolt",
+                "Air Slash",
+                "Hidden Power",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lanturn",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 84
+              },
+              "moves": [
+                "Ice Beam",
+                "Thunderbolt",
+                "Hydro Pump",
+                "Thunder Wave"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 85
+              },
+              "moves": [
+                "Grass Knot",
+                "Hidden Power",
+                "Thunderbolt",
+                "Focus Blast"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 6136,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lt._Surge&oldid=64332",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 85
+              },
+              "moves": [
+                "Surf",
+                "Thunder",
+                "Focus Blast",
+                "Grass Knot"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Lovely Kiss",
+                "Protect"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Damp Rock"
+            },
+            {
+              "species": "Porygon-Z",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 83
+              },
+              "moves": [
+                "Ice Beam",
+                "Thunder",
+                "Tri Attack",
+                "Recover"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Lanturn",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Ice Beam",
+                "Hydro Pump",
+                "Thunder",
+                "Thunder Wave"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 83
+              },
+              "moves": [
+                "Thunder",
+                "Focus Blast",
+                "Dragon Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Jolteon",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 84
+              },
+              "moves": [
+                "Hyper Voice",
+                "Thunder",
+                "Hidden Power",
+                "Fake Tears"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 6136,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lt._Surge&oldid=64332",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "S.S. Anne boarding requires ticket from Bill. Gym switch puzzle and port NPC need distinct markers. Spearow-for-Farfetch'd trade reported; city item/trainer tables inaccessible."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
+    "trainers": "Partial source review; additional trainers unknown; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.; five community-listed gym rematch variants with level ranges, current scaling and rewards unverified"
   }
 }

@@ -333,29 +333,720 @@
       "team": [
         {
           "species": "Vespiquen",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Attack Order",
+            "Acrobatics",
+            "Heal Order",
+            "Power Gem"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Flying Gem"
         },
         {
           "species": "Heracross",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Close Combat",
+            "Megahorn",
+            "Stone Edge",
+            "Shadow Claw"
+          ],
+          "ability": "Guts",
+          "heldItem": "Flame Orb"
         },
         {
           "species": "Scizor",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Bullet Punch",
+            "Bug Bite",
+            "Roost",
+            "Close Combat"
+          ],
+          "ability": "Technician",
+          "heldItem": "White Herb"
         },
         {
           "species": "Drapion",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Crunch",
+            "Poison Jab",
+            "Earthquake",
+            "Ice Fang"
+          ],
+          "ability": "Sniper",
+          "heldItem": "Black Sludge"
         },
         {
           "species": "Yanmega",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Bug Buzz",
+            "Giga Drain",
+            "Psychic",
+            "Air Slash"
+          ],
+          "ability": "Speed Boost",
+          "heldItem": "Focus Sash"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
-      "rewardStatus": "Source-listed initial payout"
+      "teamStatus": "Original first-battle species and levels retained; moves, abilities and held items source-listed. Eight level-100 rematch references; gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Stone Edge",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Vespiquen",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Defend Order",
+                "Attack Order",
+                "Heal Order"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Sceptile",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Endeavor",
+                "Hidden Power",
+                "Rock Slide"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Omastar",
+              "level": 100,
+              "moves": [
+                "Ancient Power",
+                "Shell Smash",
+                "Surf",
+                "Ice Beam"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Kingler",
+              "level": 100,
+              "moves": [
+                "Double-Edge",
+                "Crabhammer",
+                "Night Slash",
+                "Superpower"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Poison Jab",
+                "Crunch",
+                "Taunt"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Black Sludge"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Heracross",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Megahorn",
+                "Facade",
+                "Night Slash"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Crawdaunt",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Crabhammer",
+                "Superpower",
+                "Ice Beam"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Durant",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "X-Scissor",
+                "Superpower",
+                "Thunder Fang"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Ice Fang",
+                "Roost",
+                "Earthquake"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Kabutops",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Rain Dance",
+                "Waterfall",
+                "Aqua Jet"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Swords Dance",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Forretress",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Volt Switch",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Skuntank",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Sucker Punch",
+                "Poison Jab",
+                "Explosion"
+              ],
+              "ability": "Aftermath",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Crustle",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "X-Scissor",
+                "Rock Blast",
+                "Earthquake"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Octillery",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Energy Ball",
+                "Flamethrower",
+                "Ice Beam"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Flygon",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Dragon Claw",
+                "U-turn",
+                "Earthquake"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Poison Jab",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Scyther",
+              "level": 100,
+              "moves": [
+                "Aerial Ace",
+                "Bug Bite",
+                "Brick Break",
+                "U-turn"
+              ],
+              "ability": "Technician",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Escavalier",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Drill Run",
+                "Pursuit",
+                "Megahorn"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Omastar",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "Surf",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gastrodon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Flygon",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Pursuit",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Hidden Power",
+                "Bug Buzz",
+                "Quiver Dance"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Dragon Dance",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Ferrothorn",
+              "level": 100,
+              "moves": [
+                "Bulldoze",
+                "Power Whip",
+                "Payback",
+                "Gyro Ball"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Metal Coat"
+            },
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "U-turn",
+                "Earthquake"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Gastrodon",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Curse",
+                "Earthquake",
+                "Waterfall"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Crunch",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Beautifly",
+              "level": 100,
+              "moves": [
+                "Energy Ball",
+                "Quiver Dance",
+                "Bug Buzz",
+                "Hidden Power"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Stone Edge",
+                "Pursuit",
+                "Ice Beam"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Scizor",
+              "level": 100,
+              "moves": [
+                "Thief",
+                "Bullet Punch",
+                "U-turn",
+                "Superpower"
+              ],
+              "ability": "Technician",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Kingler",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Return",
+                "Crabhammer",
+                "Night Slash"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Flygon",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "U-turn",
+                "Earthquake"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Poison Jab",
+                "Swords Dance",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Yanmega",
+              "level": 100,
+              "moves": [
+                "Air Slash",
+                "Hidden Power",
+                "Bug Buzz",
+                "U-turn"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ferrothorn",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Leech Seed",
+                "Power Whip",
+                "Gyro Ball"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Octillery",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Energy Ball",
+                "Flamethrower",
+                "Ice Beam"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Kabutops",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "X-Scissor",
+                "Swords Dance",
+                "Waterfall"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Flygon",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Toxic Spikes",
+                "Rest",
+                "Crunch",
+                "Whirlwind"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Dustox",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Iron Defense",
+                "Roost",
+                "Whirlwind"
+              ],
+              "ability": "Shield Dust",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Scizor",
+              "level": 100,
+              "moves": [
+                "Bug Bite",
+                "Acrobatics",
+                "Swords Dance",
+                "Bullet Punch"
+              ],
+              "ability": "Technician",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Gastrodon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Kabutops",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Swords Dance",
+                "Waterfall",
+                "Aqua Jet"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Flygon",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Punch",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drapion",
+              "level": 100,
+              "moves": [
+                "Poison Jab",
+                "Crunch",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Aaron&oldid=67100",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     },
     {
       "id": "npc:sinnoh:pokemon-league:elite-four-bertha",
@@ -363,29 +1054,720 @@
       "team": [
         {
           "species": "Hippowdon",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Earthquake",
+            "Ice Fang",
+            "Slack Off",
+            "Toxic"
+          ],
+          "ability": "Sand Stream",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Golem",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Sucker Punch",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Custap Berry"
         },
         {
           "species": "Gliscor",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Earthquake",
+            "Acrobatics",
+            "Thunder Fang",
+            "Roost"
+          ],
+          "ability": "Sand Veil",
+          "heldItem": "Flying Gem"
         },
         {
           "species": "Rhyperior",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Earthquake",
+            "Avalanche",
+            "Rock Wrecker",
+            "Aqua Tail"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Passho Berry"
         },
         {
           "species": "Whiscash",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Earthquake",
+            "Scald",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Rindo Berry"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
-      "rewardStatus": "Source-listed initial payout"
+      "teamStatus": "Original first-battle species and levels retained; moves, abilities and held items source-listed. Eight level-100 rematch references; gameplay verification pending. Team 2 Emboar ability listed as Blaze / Reckless; unresolved.",
+      "rewardStatus": "Source-listed initial payout",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Tangrowth",
+              "level": 100,
+              "moves": [
+                "Leech Seed",
+                "Power Whip",
+                "Sleep Powder",
+                "Hidden Power"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Camerupt",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Stone Edge",
+                "Rock Polish",
+                "Earth Power"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Sableye",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Torment",
+                "Night Shade",
+                "Will-O-Wisp"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Rest",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Quagsire",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Unaware",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Megahorn",
+                "Earthquake"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Gliscor",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Ice Fang",
+                "Roost",
+                "Earthquake"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Emboar",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Flare Blitz",
+                "Wild Charge",
+                "Superpower"
+              ],
+              "ability": null,
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Druddigon",
+              "level": 100,
+              "moves": [
+                "Dragon Tail",
+                "Stealth Rock",
+                "Earthquake",
+                "Glare"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Cloyster",
+              "level": 100,
+              "moves": [
+                "Shell Smash",
+                "Ice Shard",
+                "Rock Blast",
+                "Icicle Spear"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Durant",
+              "level": 100,
+              "moves": [
+                "X-Scissor",
+                "Iron Head",
+                "Crunch",
+                "Superpower"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Stone Edge",
+                "Sleep Talk",
+                "Earthquake"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Close Combat",
+                "Zen Headbutt",
+                "Flamethrower"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Nidoking",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Super Fang",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Roost",
+                "Brave Bird",
+                "Whirlwind"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gengar",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Pain Split",
+                "Focus Blast",
+                "Will-O-Wisp"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Earthquake",
+                "Avalanche",
+                "Metal Burst"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Seismitoad",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stealth Rock",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Sudowoodo",
+              "level": 100,
+              "moves": [
+                "Head Smash",
+                "Ice Punch",
+                "Wood Hammer",
+                "Fire Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Hard Stone"
+            },
+            {
+              "species": "Druddigon",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Sucker Punch",
+                "Fire Punch",
+                "Thunder Fang"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Dragon Tail",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gengar",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Shadow Ball",
+                "Focus Blast",
+                "Disable"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Rock Polish",
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Whiscash",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Scald",
+                "Earthquake",
+                "Ice Beam"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Donphan",
+              "level": 100,
+              "moves": [
+                "Ice Shard",
+                "Rapid Spin",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Parasect",
+              "level": 100,
+              "moves": [
+                "Leech Life",
+                "Brick Break",
+                "Seed Bomb",
+                "Spore"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Heatproof",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Blastoise",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Dark Pulse",
+                "Water Spout",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Rock Blast",
+                "Fire Punch",
+                "Megahorn",
+                "Earthquake"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Hippowdon",
+              "level": 100,
+              "moves": [
+                "Slack Off",
+                "Ice Fang",
+                "Earthquake",
+                "Curse"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Amoonguss",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Giga Drain",
+                "Clear Smog",
+                "Hidden Power"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Sleep Talk",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Sableye",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Torment",
+                "Night Shade",
+                "Will-O-Wisp"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Durant",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "X-Scissor",
+                "Crunch",
+                "Superpower"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake",
+                "Heat Crash"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Golem",
+              "level": 100,
+              "moves": [
+                "Rock Blast",
+                "Sucker Punch",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Cloyster",
+              "level": 100,
+              "moves": [
+                "Rock Blast",
+                "Razor Shell",
+                "Shell Smash",
+                "Icicle Spear"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Parasect",
+              "level": 100,
+              "moves": [
+                "Leech Life",
+                "Leech Seed",
+                "Seed Bomb",
+                "Spore"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Durant",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "X-Scissor",
+                "Superpower",
+                "Thunder Fang"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Gengar",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Focus Blast",
+                "Sludge Bomb"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Megahorn",
+                "Earthquake",
+                "Metal Burst"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Passho Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Amoonguss",
+              "level": 100,
+              "moves": [
+                "Clear Smog",
+                "Giga Drain",
+                "Hidden Power",
+                "Spore"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Forretress",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Blastoise",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Scald",
+                "Mirror Coat",
+                "Counter"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Quagsire",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gengar",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Giga Drain",
+                "Focus Blast"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Rock Blast",
+                "Earthquake",
+                "Ice Punch",
+                "Swords Dance"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bertha&oldid=67101",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     },
     {
       "id": "npc:sinnoh:pokemon-league:elite-four-flint",
@@ -393,29 +1775,184 @@
       "team": [
         {
           "species": "Infernape",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Close Combat",
+            "Flare Blitz",
+            "Thunder Punch",
+            "Fake Out"
+          ],
+          "ability": "Blaze",
+          "heldItem": "White Herb"
         },
         {
           "species": "Houndoom",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Foul Play",
+            "Flamethrower",
+            "Destiny Bond",
+            "Thunder Fang"
+          ],
+          "ability": "Early Bird",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Magmortar",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Flamethrower",
+            "Thunderbolt",
+            "Psychic",
+            "Focus Blast"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Air Balloon"
         },
         {
           "species": "Rapidash",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Flare Blitz",
+            "Wild Charge",
+            "Drill Run",
+            "Will-O-Wisp"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Flareon",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Quick Attack",
+            "Dig"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Power Herb"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
-      "rewardStatus": "Source-listed initial payout"
+      "teamStatus": "Initial species and levels retained; moves, abilities and held items match PikaMMO community reference. Two partial level-100 rematch rosters; missing fields and further configurations remain unknown. Gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
+      "rematchStages": [
+        {
+          "stage": "Partial reference — Rematch",
+          "team": [
+            {
+              "species": "Charizard",
+              "level": 100,
+              "moves": [
+                "Hidden Power"
+              ]
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Earthquake",
+                "Rock Blast"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Maractus",
+              "level": 100,
+              "moves": [
+                "Energy Ball"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Entei",
+              "level": 100,
+              "moves": [
+                "Sacred Fire"
+              ],
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Blastoise",
+              "level": 100,
+              "moves": [
+                "Water Spout"
+              ]
+            },
+            {
+              "species": "Donphan",
+              "level": 100,
+              "moves": [
+                "Earthquake",
+                "Ice Shard"
+              ],
+              "ability": "Sturdy"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
+          "scaling": "Source lists level 100; lower-tier levels and payout not established in this source.",
+          "rotation": "Partial community observations; source labels retained, no inferred team number or selection sequence."
+        },
+        {
+          "stage": "Partial reference — Team 2",
+          "team": [
+            {
+              "species": "Magmortar",
+              "level": 100
+            },
+            {
+              "species": "Cacturne",
+              "level": 100,
+              "moves": [
+                "Seed Bomb"
+              ],
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Gyro Ball"
+              ]
+            },
+            {
+              "species": "Rotom",
+              "level": 100,
+              "moves": [
+                "Volt Switch",
+                "Hidden Power"
+              ],
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Infernape",
+              "level": 100,
+              "moves": [
+                "Close Combat"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drifblim",
+              "level": 100,
+              "moves": [
+                "Acrobatics"
+              ],
+              "heldItem": "Flying Gem"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
+          "scaling": "Source lists level 100; lower-tier levels and payout not established in this source.",
+          "rotation": "Partial community observations; source labels retained, no inferred team number or selection sequence."
+        }
+      ]
     },
     {
       "id": "npc:sinnoh:pokemon-league:elite-four-lucian",
@@ -423,29 +1960,719 @@
       "team": [
         {
           "species": "Gallade",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Close Combat",
+            "Zen Headbutt",
+            "Ice Punch",
+            "Shadow Sneak"
+          ],
+          "ability": "Steadfast",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Bronzong",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Gyro Ball",
+            "Light Screen",
+            "Earthquake",
+            "Reflect"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Light Clay"
         },
         {
           "species": "Alakazam",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Psyshock",
+            "Focus Blast",
+            "Counter",
+            "Energy Ball"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Mr. Mime",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Icy Wind",
+            "Rest"
+          ],
+          "ability": "Filter",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Espeon",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Psychic",
+            "Signal Beam",
+            "Morning Sun",
+            "Calm Mind"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "TwistedSpoon"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
-      "rewardStatus": "Source-listed initial payout"
+      "teamStatus": "Original first-battle species and levels retained; moves, abilities and held items source-listed. Eight level-100 rematch references; gameplay verification pending. Team 7 Gallade has three listed moves; fourth unknown.",
+      "rewardStatus": "Source-listed initial payout",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Noctowl",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "Night Shade",
+                "Reflect"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Gardevoir",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Focus Blast",
+                "Ice Beam",
+                "Psyshock"
+              ],
+              "ability": "Trace",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Dragon Pulse",
+                "U-turn",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Ninetales",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Fire Blast",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Drought",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Bulk Up",
+                "Night Slash",
+                "Psycho Cut"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Zen Headbutt",
+                "Bullet Punch",
+                "Meteor Mash"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Girafarig",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Hyper Voice",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Close Combat",
+                "Zen Headbutt",
+                "Night Slash"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ninetales",
+              "level": 100,
+              "moves": [
+                "Solar Beam",
+                "Fire Blast",
+                "Hidden Power",
+                "Will-O-Wisp"
+              ],
+              "ability": "Drought",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Punch",
+                "Superpower",
+                "Extreme Speed"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Dragon Fang"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Night Slash",
+                "Psycho Cut",
+                "Swords Dance"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Assault Gear"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Kecleon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Foul Play",
+                "Stealth Rock"
+              ],
+              "ability": "Color Change",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Alakazam",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Focus Blast",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Crunch",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Volt Tackle",
+                "Focus Blast",
+                "Hidden Power",
+                "Extreme Speed"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Leaf Blade",
+                "Shadow Sneak",
+                "Psycho Cut"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Golduck",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Surf",
+                "Petal Dance",
+                "Ice Beam"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Sigilyph",
+              "level": 100,
+              "moves": [
+                "Air Slash",
+                "Energy Ball",
+                "Heat Wave",
+                "Psyshock"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Close Combat",
+                "Zen Headbutt",
+                "Swords Dance"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Surf",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Wish",
+                "Will-O-Wisp",
+                "Protect"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Espeon",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Signal Beam",
+                "Grass Knot",
+                "Psyshock"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Stantler",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Double-Edge",
+                "Jump Kick",
+                "Wild Charge"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Pain Split",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Hydreigon",
+              "level": 100,
+              "moves": [
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Swords Dance",
+                "Waterfall",
+                "Drill Peck"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Ice Punch",
+                "Shadow Sneak",
+                "Leaf Blade"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Sleep Powder",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "U-turn",
+                "Flamethrower",
+                "Night Daze"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Slack Off",
+                "Scald",
+                "Flamethrower",
+                "Ice Beam"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Ninetales",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Solar Beam",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Ice Punch",
+                "Psycho Cut",
+                "Leaf Blade"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Volt Tackle",
+                "Fake Out",
+                "Hidden Power",
+                "Grass Knot"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Focus Blast",
+                "Flamethrower",
+                "Night Daze"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Fire Punch",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Stone Edge",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Mr. Mime",
+              "level": 100,
+              "moves": [
+                "Icy Wind",
+                "Shadow Ball",
+                "Focus Blast",
+                "Psychic"
+              ],
+              "ability": "Filter",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Sacred Sword",
+                "Bulk Up",
+                "Shadow Sneak"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Lum Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Medicham",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Ice Punch",
+                "Rock Slide",
+                "High Jump Kick"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Stantler",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Jump Kick",
+                "Return",
+                "Wild Charge"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Agility",
+                "Grass Knot",
+                "Ice Beam"
+              ],
+              "ability": "Competitive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Barrier",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Raichu",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Surf",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Psycho Cut",
+                "Sacred Sword",
+                "Shadow Sneak",
+                "Swords Dance"
+              ],
+              "ability": "Sharpness",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lucian&oldid=67103",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     },
     {
       "id": "npc:sinnoh:pokemon-league:champion-cynthia",
@@ -453,34 +2680,741 @@
       "team": [
         {
           "species": "Spiritomb",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Hex",
+            "Will-O-Wisp",
+            "Psychic",
+            "Shadow Sneak"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Rocky Helmet"
         },
         {
           "species": "Roserade",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Sleep Powder",
+            "Extrasensory"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Wise Glasses"
         },
         {
           "species": "Milotic",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Mirror Coat"
+          ],
+          "ability": "Competitive",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Togekiss",
-          "level": 55
+          "level": 55,
+          "moves": [
+            "Air Slash",
+            "Roost",
+            "Thunder Wave",
+            "Aura Sphere"
+          ],
+          "ability": "Serene Grace",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Lucario",
-          "level": 55
+          "level": 55,
+          "moves": [
+            "Close Combat",
+            "Crunch",
+            "Extreme Speed",
+            "Thunder Punch"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Garchomp",
-          "level": 56
+          "level": 56,
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "Fire Blast",
+            "Stealth Rock"
+          ],
+          "ability": "Sand Veil",
+          "heldItem": "Yache Berry"
         }
       ],
       "listedReward": 36960,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
-      "rewardStatus": "Source-listed initial payout",
-      "note": "Source also lists 3500 Battle Points"
+      "teamStatus": "Original first-battle species and levels retained; moves, abilities and held items source-listed. Eight level-100 rematch references; gameplay verification pending. Sinnoh league only; Undella Town is separate.",
+      "rewardStatus": "Source-listed first-battle payout retained; rematch amounts are source-listed, actual payout may vary.",
+      "note": "Source also lists 3500 Battle Points for the initial battle; 2000 Battle Points for each listed rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Glaceon",
+              "level": 100,
+              "moves": [
+                "Calm Mind",
+                "Hidden Power",
+                "Ice Beam",
+                "Water Pulse"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Double-Edge",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Meteor Mash",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Leech Seed",
+                "Giga Drain",
+                "Sleep Powder",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Black Sludge"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Stealth Rock",
+                "Dragon Claw",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Lickilicky",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Body Slam",
+                "Sleep Talk",
+                "Curse"
+              ],
+              "ability": "Oblivious",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gastrodon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Earthquake"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Umbreon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Foul Play",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Hidden Power",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake",
+                "Draco Meteor"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Bastiodon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roar",
+                "Stealth Rock",
+                "Metal Burst"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Hidden Power",
+                "Dragon Pulse",
+                "Glare"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Braviary",
+              "level": 100,
+              "moves": [
+                "Bulk Up",
+                "Roost",
+                "Return",
+                "Brave Bird"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Arcanine",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Flamethrower",
+                "Extreme Speed",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Jellicent",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Shadow Ball",
+                "Water Spout",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Hone Claws",
+                "Dragon Rush",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Yache Berry"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Stone Edge",
+                "Pursuit",
+                "Ice Beam"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Swords Dance",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Heracross",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Megahorn",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Jellicent",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Scald",
+                "Will-O-Wisp",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Hidden Power",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Earthquake",
+                "Flamethrower"
+              ],
+              "ability": "Sand Veil",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Thunder Wave",
+                "Air Slash",
+                "Roost",
+                "Aura Sphere"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Spiritomb",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Foul Play",
+                "Shadow Sneak",
+                "Pursuit"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Coil",
+                "Drain Punch",
+                "Fire Punch"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Thunderbolt",
+                "Psychic",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Crunch",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Aqua Tail",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Rayquaza",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "V-create",
+                "Extreme Speed"
+              ],
+              "ability": "Air Lock",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Arcanine",
+              "level": 100,
+              "moves": [
+                "Flamethrower",
+                "Will-O-Wisp",
+                "Morning Sun",
+                "Extreme Speed"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Rest",
+                "Sleep Talk",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Swords Dance",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Dragon Claw",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Flamethrower",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Hurricane",
+                "Fire Blast",
+                "Roost"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Lapras",
+              "level": 100,
+              "moves": [
+                "Ice Shard",
+                "Rest",
+                "Curse",
+                "Waterfall"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Aura Sphere",
+                "Vacuum Wave"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Light Screen",
+                "Earthquake",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Aqua Tail",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Clefable",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Seismic Toss",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Heracross",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Megahorn",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Volt Switch",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Scald",
+                "Mirror Coat",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Garchomp",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Dragon Claw",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cynthia&oldid=68749",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -488,7 +3422,7 @@
   ],
   "coverage": {
     "items": "Existing Sky Plate confirmed; ribbon is event award",
-    "trainers": "Barry and five League roster records; full species and levels, moves/items pending",
+    "trainers": "Barry and five League roster records; Aaron, Bertha, Lucian and Cynthia first-battle details and eight rematch references each (PokeMMO Wiki contributors CC BY 4.0). Flint detailed rosters pending.",
     "encounters": "Source surfing and fishing; official export primary"
   }
 }

@@ -90,7 +90,643 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:blackthorn-city:gym-leader-clair",
+      "name": "Gym Leader Clair",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Kingdra",
+          "level": 44,
+          "moves": [
+            "Surf",
+            "Hurricane",
+            "Rain Dance",
+            "Dragon Pulse"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Wise Glasses"
+        },
+        {
+          "species": "Gyarados",
+          "level": 42,
+          "moves": [
+            "Waterfall",
+            "Power Whip",
+            "Dragon Dance",
+            "Outrage"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Lum Berry"
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 42,
+          "moves": [
+            "Rock Slide",
+            "Double-Edge",
+            "Sky Drop",
+            "Dragon Claw"
+          ],
+          "ability": "Rock Head",
+          "heldItem": "Muscle Band"
+        },
+        {
+          "species": "Dragonair",
+          "level": 42,
+          "moves": [
+            "Extreme Speed",
+            "Hydro Pump",
+            "Flamethrower",
+            "Dragon Pulse"
+          ],
+          "ability": "Shed Skin",
+          "heldItem": "Dragon Fang"
+        },
+        {
+          "species": "Dragonair",
+          "level": 42,
+          "moves": [
+            "Aqua Tail",
+            "Thunder",
+            "Rain Dance",
+            "Dragon Pulse"
+          ],
+          "ability": "Shed Skin",
+          "heldItem": "Damp Rock"
+        }
+      ],
+      "listedReward": 4224,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:7",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Clair",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Lovely Kiss",
+                "Low Kick"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Hurricane",
+                "Thunder",
+                "Waterfall",
+                "Draco Meteor"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Garchomp",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Draco Meteor",
+                "Earthquake",
+                "Rock Slide",
+                "Aqua Tail"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Dragon Gem"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Drill Run",
+                "Rock Wrecker",
+                "Aqua Tail",
+                "Avalanche"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hydro Pump",
+                "Dragon Claw",
+                "Hurricane",
+                "Tailwind"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Hurricane",
+                "Dragon Pulse",
+                "Ice Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clair&oldid=64729",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Low Kick",
+                "Helping Hand"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Blastoise",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Water Spout",
+                "Ice Beam",
+                "Aura Sphere",
+                "Hidden Power"
+              ],
+              "ability": "Rain Dish",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Weather Ball",
+                "Hurricane",
+                "Heat Wave",
+                "Dragon Pulse"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Altaria",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hurricane",
+                "Dragon Pulse",
+                "Tailwind",
+                "Helping Hand"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Aqua Tail",
+                "Draco Meteor",
+                "Hurricane",
+                "Earthquake"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Hurricane",
+                "Dragon Pulse",
+                "Hyper Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Sitrus Berry"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clair&oldid=64729",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Hydro Pump",
+                "Hurricane",
+                "Draco Meteor",
+                "Ice Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Weather Ball",
+                "Icy Wind",
+                "Lovely Kiss",
+                "Helping Hand"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Power Whip",
+                "Ice Fang",
+                "Protect"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Overheat",
+                "Close Combat",
+                "Extreme Speed",
+                "Helping Hand"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Nidoking",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Aqua Tail",
+                "Earth Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Hurricane",
+                "Thunder",
+                "Aqua Tail",
+                "Dragon Claw"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Yache Berry"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clair&oldid=64729",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Hurricane",
+                "Draco Meteor",
+                "Signal Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Lovely Kiss",
+                "Helping Hand"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Aqua Tail",
+                "Rock Slide",
+                "Sky Drop",
+                "Double-Edge"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Jynx",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Ice Beam",
+                "Psychic",
+                "Focus Blast",
+                "Shadow Ball"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hurricane",
+                "Thunder",
+                "Waterfall",
+                "Extreme Speed"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Garchomp",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Dragon Claw",
+                "Earthquake",
+                "Rock Slide",
+                "Aqua Tail"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Haban Berry"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clair&oldid=64729",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Muddy Water",
+                "Icy Wind",
+                "Lovely Kiss",
+                "Helping Hand"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Zoom Lens"
+            },
+            {
+              "species": "Mantine",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hydro Pump",
+                "Hurricane",
+                "Ice Beam",
+                "Tailwind"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Hydro Pump",
+                "Dragon Pulse",
+                "Hurricane",
+                "Draco Meteor"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Druddigon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Dragon Claw",
+                "Aqua Tail",
+                "Sucker Punch",
+                "Glare"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Dragon Pulse",
+                "Signal Beam",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Electric Gem"
+            },
+            {
+              "species": "Kingdra",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Muddy Water",
+                "Hurricane",
+                "Dragon Pulse",
+                "Hydro Pump"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Clair&oldid=64729",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Gym opens after Rocket storyline according to source; badge reportedly requires Dragon's Den after Clair.",
     "Route 45 descent reported one-way; reverse access not assumed.",
@@ -98,6 +734,6 @@
   ],
   "coverage": {
     "items": "Rendered city item table reviewed; gift conditions unverified",
-    "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed"
+    "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }

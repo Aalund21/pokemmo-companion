@@ -72,7 +72,640 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:mistralton-city:gym-leader-skyla",
+      "name": "Gym Leader Skyla",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Swoobat",
+          "level": 31,
+          "moves": [
+            "Psychic",
+            "Acrobatics",
+            "Heat Wave",
+            "Giga Drain"
+          ],
+          "ability": "Unaware",
+          "heldItem": "Flying Gem"
+        },
+        {
+          "species": "Sigilyph",
+          "level": 31,
+          "moves": [
+            "Psyshock",
+            "Charge Beam"
+          ],
+          "ability": "Magic Guard",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Tranquill",
+          "level": 31,
+          "moves": [
+            "Facade",
+            "Aerial Ace",
+            "U-turn",
+            "Secret Power"
+          ],
+          "ability": "Big Pecks",
+          "heldItem": null
+        },
+        {
+          "species": "Unfezant",
+          "level": 32,
+          "moves": [
+            "Facade",
+            "Aerial Ace",
+            "Steel Wing"
+          ],
+          "ability": "Big Pecks",
+          "heldItem": "Steel Gem"
+        },
+        {
+          "species": "Swanna",
+          "level": 34,
+          "moves": [
+            "Scald",
+            "Air Slash",
+            "Ice Beam",
+            "Roost"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": "Wacan Berry"
+        }
+      ],
+      "listedReward": 3264,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:5",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/skyla",
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown. First-battle reference differs from the community wiki for Sigilyph, Tranquill, Unfezant and Swanna; existing first-battle data retained pending in-game review.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Unfezant",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "U-turn",
+                "Return",
+                "Tailwind"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Dragon Claw",
+                "Fire Punch",
+                "U-turn"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Archeops",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Acrobatics",
+                "Rock Slide",
+                "Earthquake",
+                "Aqua Tail"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Drifblim",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Acrobatics",
+                "Destiny Bond",
+                "Will-O-Wisp",
+                "Tailwind"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Scald",
+                "Hurricane",
+                "Ice Beam",
+                "Tailwind"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Swanna",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hurricane",
+                "Scald",
+                "Me First",
+                "Ice Beam"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Skyla&oldid=66544",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Whimsicott",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Giga Drain",
+                "Tailwind",
+                "Stun Spore",
+                "Helping Hand"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Sigilyph",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Ice Beam",
+                "Psychic",
+                "Energy Ball",
+                "Heat Wave"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Thunderbolt",
+                "Hidden Power",
+                "Light Screen",
+                "Tailwind"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Double-Edge",
+                "Earthquake",
+                "Aqua Tail"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Sky Attack",
+                "Rock Slide",
+                "Roost",
+                "Tailwind"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Swanna",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Scald",
+                "Hurricane",
+                "Defog",
+                "Endeavor"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Skyla&oldid=66544",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Mandibuzz",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Snarl",
+                "Toxic",
+                "Roost",
+                "Tailwind"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Thunderbolt",
+                "U-turn",
+                "Acrobatics"
+              ],
+              "ability": "Static",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Swoobat",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Giga Drain",
+                "Stored Power",
+                "Heat Wave",
+                "Calm Mind"
+              ],
+              "ability": "Simple",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Draco Meteor",
+                "Heat Wave",
+                "Earth Power",
+                "Bug Buzz"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Shadow Ball",
+                "Me First",
+                "Thunderbolt",
+                "Energy Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Swanna",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Sky Attack",
+                "Scald",
+                "Ice Beam",
+                "Tailwind"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Skyla&oldid=66544",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source assigns Bug Buzz to Emolga; this one questionable move is withheld pending gameplay verification.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Braviary",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Superpower",
+                "Rock Slide",
+                "U-turn",
+                "Brave Bird"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Drop",
+                "Stealth Rock",
+                "Tailwind",
+                "Roost"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Draco Meteor",
+                "Rock Slide",
+                "Tailwind"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mandibuzz",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Foul Play",
+                "Roost",
+                "Toxic",
+                "Whirlwind"
+              ],
+              "ability": "Overcoat",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Mismagius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Thunderbolt",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hyper Voice"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Swanna",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Scald",
+                "Hurricane",
+                "Ice Beam",
+                "Tailwind"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Skyla&oldid=66544",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Swanna",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Fly",
+                "Dive",
+                "Protect",
+                "Tailwind"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Flygon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Giga Drain",
+                "Heat Wave",
+                "Dragon Claw"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Double-Edge",
+                "Brave Bird",
+                "Close Combat",
+                "U-turn"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Jumpluff",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Giga Drain",
+                "Reflect",
+                "Helping Hand",
+                "Sleep Powder"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Sky Drop",
+                "Toxic",
+                "Roost",
+                "Tailwind"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Braviary",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Brave Bird",
+                "Rock Slide",
+                "Superpower",
+                "Tailwind"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Skyla&oldid=66544",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Gym north of runway; cannon sequence and pre-completion trainers need footage.",
     "Cargo Service and Move Family house require separate interior IDs.",
@@ -80,6 +713,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Source-listed battles; exact locations and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   }
 }

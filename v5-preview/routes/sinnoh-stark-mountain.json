@@ -550,6 +550,258 @@
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
       "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-skylar",
+      "name": "Ace Trainer Skylar",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 59
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 3776,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:ace-trainer-natasha",
+      "name": "Ace Trainer Natasha",
+      "team": [
+        {
+          "species": null,
+          "level": 58
+        },
+        {
+          "species": null,
+          "level": 59
+        },
+        {
+          "species": null,
+          "level": 58
+        }
+      ],
+      "listedReward": 3776,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:dragon-tamer-drake",
+      "name": "Dragon Tamer Drake",
+      "team": [
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 57
+        },
+        {
+          "species": null,
+          "level": 57
+        }
+      ],
+      "listedReward": 2736,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:black-belt-jarrett",
+      "name": "Black Belt Jarrett",
+      "team": [
+        {
+          "species": null,
+          "level": 60
+        }
+      ],
+      "listedReward": 1440,
+      "rematchListed": false,
+      "teamStatus": "Species unresolved in rendered source cards",
+      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:commander-mars",
+      "name": "Commander Mars",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "postStoryOnly": true,
+      "teamStatus": "Community-listed post-story encounter; current availability, exact trigger and repeatability unverified.",
+      "rewardStatus": "Source-listed post-story payout; current actual payout unverified.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "rematchStages": [
+        {
+          "stage": "Stark Mountain post-story reference",
+          "team": [
+            {
+              "species": "Electivire",
+              "level": 56,
+              "ability": "Motor Drive",
+              "heldItem": "Air Balloon",
+              "moves": [
+                "Thunderbolt",
+                "Flamethrower",
+                "Low Kick",
+                "Psychic"
+              ]
+            },
+            {
+              "species": "Porygon-Z",
+              "level": 56,
+              "ability": "Adaptability",
+              "heldItem": "Normal Gem",
+              "moves": [
+                "Ice Beam",
+                "Recover",
+                "Thunderbolt",
+                "Hyper Beam"
+              ]
+            },
+            {
+              "species": "Yanmega",
+              "level": 55,
+              "ability": "Speed Boost",
+              "heldItem": "Expert Belt",
+              "moves": [
+                "Bug Buzz",
+                "Air Slash",
+                "Giga Drain",
+                "AncientPower"
+              ]
+            },
+            {
+              "species": "Bronzong",
+              "level": 55,
+              "ability": "Levitate",
+              "heldItem": "Light Clay",
+              "moves": [
+                "Gyro Ball",
+                "Future Sight",
+                "Reflect",
+                "Light Screen"
+              ]
+            },
+            {
+              "species": "Purugly",
+              "level": 58,
+              "ability": "Thick Fat",
+              "heldItem": "Life Orb",
+              "moves": [
+                "Fake Out",
+                "U-turn",
+                "Water Pulse",
+                "Body Slam"
+              ]
+            }
+          ],
+          "listedReward": 4640,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+          "rotation": "Later story encounter reference, not a confirmed recurring rematch."
+        }
+      ],
+      "floor": "Interior 1"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:commander-jupiter",
+      "name": "Commander Jupiter",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "postStoryOnly": true,
+      "teamStatus": "Community-listed post-story encounter; current availability, exact trigger and repeatability unverified.",
+      "rewardStatus": "Source-listed post-story payout; current actual payout unverified.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "rematchStages": [
+        {
+          "stage": "Stark Mountain post-story reference",
+          "team": [
+            {
+              "species": "Tangrowth",
+              "level": 56,
+              "ability": "Chlorophyll",
+              "heldItem": "Zoom Lens",
+              "moves": [
+                "Power Whip",
+                "Focus Blast",
+                "Synthesis",
+                "Sleep Powder"
+              ]
+            },
+            {
+              "species": "Crobat",
+              "level": 56,
+              "ability": "Inner Focus",
+              "heldItem": "Flying Gem",
+              "moves": [
+                "Acrobatics",
+                "U-turn",
+                "Heat Wave",
+                "Giga Drain"
+              ]
+            },
+            {
+              "species": "Gastrodon",
+              "level": 55,
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers",
+              "moves": [
+                "Earthquake",
+                "Ice Beam",
+                "Scald",
+                "Recover"
+              ]
+            },
+            {
+              "species": "Probopass",
+              "level": 55,
+              "ability": "Sturdy",
+              "heldItem": "Sitrus Berry",
+              "moves": [
+                "Stealth Rock",
+                "Volt Switch",
+                "Toxic",
+                "Flash Cannon"
+              ]
+            },
+            {
+              "species": "Skuntank",
+              "level": 58,
+              "ability": "Aftermath",
+              "heldItem": "Power Herb",
+              "moves": [
+                "Night Slash",
+                "Poison Jab",
+                "Dig",
+                "Flamethrower"
+              ]
+            }
+          ],
+          "listedReward": 4640,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+          "rotation": "Later story encounter reference, not a confirmed recurring rematch."
+        }
+      ],
+      "floor": "Interior 1"
     }
   ],
   "navigationNotes": [
@@ -558,7 +810,7 @@
   ],
   "coverage": {
     "items": "22 visible rows with cumulative area requirements",
-    "trainers": "Three owner PDFs received; all cut off at Skylar heading. 13 prior complete cards retained; remaining cards require independent research/game verification."
+    "trainers": "17 ordinary trainer cards with level and payout reference; species unresolved in rendered cards. Two named commander teams with complete source-listed battle detail. Gameplay verification pending."
   },
   "layoutReferences": [
     "Exterior",

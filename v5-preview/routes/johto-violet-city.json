@@ -107,7 +107,607 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:violet-city:gym-leader-falkner",
+      "name": "Gym Leader Falkner",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Pidgeotto",
+          "level": 14,
+          "moves": [
+            "Quick Attack",
+            "Gust",
+            "Steel Wing",
+            "Mud-Slap"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": null
+        },
+        {
+          "species": "Pidgey",
+          "level": 12,
+          "moves": [
+            "Quick Attack",
+            "Gust",
+            "Roost",
+            "Mud-Slap"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:0",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch references listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Falkner",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Xatu",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Psychic",
+                "Heat Wave",
+                "Air Slash",
+                "Giga Drain"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Drill Peck",
+                "Iron Head",
+                "Rock Slide",
+                "X-Scissor"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Delibird",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Brave Bird",
+                "Blizzard",
+                "Destiny Bond",
+                "Brick Break"
+              ],
+              "ability": "Hustle",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Swellow",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Brave Bird",
+                "Giga Impact",
+                "Heat Wave",
+                "Hidden Power"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heat Wave",
+                "Air Slash",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Pidgeot",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Brave Bird",
+                "Double-Edge",
+                "U-turn",
+                "Heat Wave"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 6720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Falkner&oldid=66598",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Pidgeot",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Brave Bird",
+                "Giga Impact",
+                "Hidden Power",
+                "Heat Wave"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Drill Peck",
+                "Night Slash",
+                "U-turn",
+                "Superpower"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Noctowl",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Hurricane",
+                "Heat Wave",
+                "Hyper Voice",
+                "Psychic"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Earthquake",
+                "Double-Edge",
+                "Aqua Tail"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Brave Bird",
+                "Close Combat",
+                "Return",
+                "Final Gambit"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Drill Peck",
+                "Iron Head",
+                "Rock Slide",
+                "Night Slash"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 6720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Falkner&oldid=66598",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Aqua Tail",
+                "Ice Fang"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Staraptor",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Brave Bird",
+                "Close Combat",
+                "Giga Impact",
+                "Final Gambit"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Charizard",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Blast Burn",
+                "Earthquake",
+                "Dragon Pulse",
+                "Air Slash"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Togekiss",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Hyper Voice",
+                "Air Slash",
+                "Aura Sphere",
+                "Grass Knot"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Crobat",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Brave Bird",
+                "Heat Wave",
+                "Sludge Bomb",
+                "Giga Drain"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Pidgeot",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Brave Bird",
+                "Giga Impact",
+                "U-turn",
+                "Steel Wing"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 6720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Falkner&oldid=66598",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Articuno",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Blizzard",
+                "Air Slash",
+                "Bubble Beam",
+                "Extrasensory"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Farfetch'd",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Brave Bird",
+                "Close Combat",
+                "Leaf Blade",
+                "Final Gambit"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Fearow",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Drill Peck",
+                "Return",
+                "Drill Run",
+                "U-turn"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Xatu",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Psychic",
+                "Heat Wave",
+                "Shadow Ball",
+                "Giga Drain"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Swellow",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Brave Bird",
+                "Return",
+                "Heat Wave",
+                "Hidden Power"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Pidgeot",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Brave Bird",
+                "Double-Edge",
+                "Hidden Power",
+                "Heat Wave"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 6720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Falkner&oldid=66598",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Weather Ball",
+                "Hurricane",
+                "Ice Beam",
+                "U-turn"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Zapdos",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Thunder",
+                "Hurricane",
+                "Weather Ball",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Fearow",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Drill Peck",
+                "Double-Edge",
+                "Drill Run",
+                "U-turn"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Brave Bird",
+                "Night Slash",
+                "Heat Wave",
+                "Superpower"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Dodrio",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Brave Bird",
+                "Return",
+                "Giga Impact",
+                "Pursuit"
+              ],
+              "ability": "Early Bird",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Pidgeot",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hurricane",
+                "Return",
+                "U-turn",
+                "Hidden Power"
+              ],
+              "ability": "Big Pecks",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 6720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Falkner&oldid=66598",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "navigationNotes": [
     "Defeat Li at Sprout Tower before challenging Falkner; Zephyr Badge enables field Rock Smash.",
     "Gym glass perimeter can bypass two trainers.",
@@ -115,7 +715,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained",
+    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }

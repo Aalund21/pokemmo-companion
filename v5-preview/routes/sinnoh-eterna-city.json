@@ -137,6 +137,617 @@
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
       "note": "Source lists Mon/Tue/Sat/Sun; verify schedule."
+    },
+    {
+      "id": "npc:sinnoh:eterna-city:gym-leader-gardenia",
+      "name": "Gym Leader Gardenia",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Grotle",
+          "level": 20,
+          "moves": [
+            "Grass Knot",
+            "Bite",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Overgrow",
+          "heldItem": null
+        },
+        {
+          "species": "Cherrim",
+          "level": 20,
+          "moves": [
+            "Grass Knot",
+            "Leech Seed",
+            "Growth",
+            "Sunny Day"
+          ],
+          "ability": "Flower Gift",
+          "heldItem": null
+        },
+        {
+          "species": "Roserade",
+          "level": 22,
+          "moves": [
+            "Grass Knot",
+            "Natural Gift",
+            "Weather Ball",
+            "Stun Spore"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Coba Berry"
+        }
+      ],
+      "listedReward": 2112,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:1",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Gardenia",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Roserade",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Sleep Powder",
+                "Leaf Storm",
+                "Sludge Bomb",
+                "Hidden Power"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Exeggutor",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Sleep Powder",
+                "Dream Eater",
+                "Low Kick",
+                "Wood Hammer"
+              ],
+              "ability": "Harvest",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Milotic",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Muddy Water",
+                "Icy Wind",
+                "Recover",
+                "Hypnosis"
+              ],
+              "ability": "Competitive",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Giga Drain",
+                "Rock Slide",
+                "Recover",
+                "Earth Power"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Jumpluff",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Sleep Powder",
+                "Acrobatics",
+                "Reflect",
+                "Helping Hand"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Cherrim",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Sleep Powder",
+                "Energy Ball",
+                "Heal Pulse",
+                "Helping Hand"
+              ],
+              "ability": "Flower Gift",
+              "heldItem": "Grass Gem"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gardenia&oldid=65262",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Amoonguss",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Spore",
+                "Foul Play",
+                "Giga Drain",
+                "Sludge Bomb"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Leavanny",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Grass Whistle",
+                "Dream Eater",
+                "Leaf Blade",
+                "X-Scissor"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Cacturne",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Grass Whistle",
+                "Sucker Punch",
+                "Energy Ball",
+                "Superpower"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bellossom",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Sleep Powder",
+                "Leaf Storm",
+                "Reflect",
+                "Synthesis"
+              ],
+              "ability": "Healer",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Sunflora",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Grass Whistle",
+                "Giga Drain",
+                "Earth Power",
+                "Hidden Power"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Roserade",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Sleep Powder",
+                "Leaf Storm",
+                "Sludge Bomb",
+                "Hidden Power"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gardenia&oldid=65262",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Sleep Powder",
+                "Giga Drain",
+                "Sludge Bomb",
+                "Reflect"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mow Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Thunderbolt",
+                "Leaf Storm",
+                "Hidden Power",
+                "Volt Switch"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Shiftry",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Giga Drain",
+                "Heat Wave",
+                "Dark Pulse",
+                "Focus Blast"
+              ],
+              "ability": "Wind Rider",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Breloom",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Spore",
+                "Force Palm",
+                "Thunder Punch",
+                "Bullet Seed"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Vespiquen",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Toxic Spikes",
+                "Attack Order",
+                "Air Slash",
+                "Heal Order"
+              ],
+              "ability": "Unnerve",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Roserade",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Sleep Powder",
+                "Leaf Storm",
+                "Sludge Bomb",
+                "Nightmare"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gardenia&oldid=65262",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Venusaur",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Sleep Powder",
+                "Giga Drain",
+                "Earth Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Yache Berry"
+            },
+            {
+              "species": "Whimsicott",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Grass Whistle",
+                "Dream Eater",
+                "Tailwind",
+                "Giga Drain"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Victreebel",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Lovely Kiss",
+                "Power Whip",
+                "Sludge Bomb",
+                "Sucker Punch"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Torterra",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Sleep Powder",
+                "Wood Hammer",
+                "Earthquake",
+                "Stone Edge"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Carnivine",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Sleep Powder",
+                "Power Whip",
+                "Natural Gift",
+                "Leech Seed"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Roserade",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Sleep Powder",
+                "Giga Drain",
+                "Sludge Bomb",
+                "Hidden Power"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gardenia&oldid=65262",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Lilligant",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Sleep Powder",
+                "Dream Eater",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Hypnosis",
+                "Hidden Power"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Tangrowth",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Sleep Powder",
+                "Wake Up Slap",
+                "Solar Beam",
+                "Rock Slide"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Tropius",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Swagger",
+                "Solar Beam",
+                "Dragon Pulse",
+                "Air Slash"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Leafeon",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Grass Whistle",
+                "Leaf Blade",
+                "X-Scissor",
+                "Dig"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Roserade",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Sleep Powder",
+                "Solar Beam",
+                "Sludge Bomb",
+                "Extrasensory"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gardenia&oldid=65262",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -144,6 +755,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact positions unverified"
+    "trainers": "Source-listed battles; exact positions unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
   }
 }
