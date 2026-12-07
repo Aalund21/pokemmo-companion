@@ -102,6 +102,7 @@ on:
       - chatgpt/v5-flint-partial-rosters-20261207
       - chatgpt/v5-route-rematch-source-review-20261207
       - chatgpt/v5-route10-cheren-details-20261207
+      - chatgpt/v5-n-mars-story-details-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
