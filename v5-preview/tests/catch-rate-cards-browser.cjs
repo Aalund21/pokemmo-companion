@@ -12,8 +12,16 @@ async function check(page,origin){
  a.equal(await page.locator('[data-v5-shiny-tier="7"]').innerText(),'Shiny tier 7 · 2026');
  a.match(await page.locator('[data-v5-odds-reference]').innerText(),/1 in 30,000 per eligible Pokémon/);
  const get=()=>page.locator('[data-v5-catch-rate]'),out=()=>get().locator('[data-v5-catch-results]'),calc=()=>get().getByRole('button',{name:'Compare balls'}).click();
- await get().locator('summary').click();
+ await get().locator(':scope > summary').click();
  a.match(await get().locator('[data-v5-catch-base]').innerText(),/255 \/ 255/);
+ const guide=get().locator('[data-v5-catch-guidance]');
+ a.equal(await guide.evaluate(el=>el.open),false);
+ await guide.locator(':scope > summary').click();
+ a.match(await guide.innerText(),/Dive Ball:.*surfing, diving or fishing/s);
+ a.match(await guide.innerText(),/Net Ball requires a Water- or Bug-type target; the listed types do not match/);
+ a.match(await guide.innerText(),/Safari or catching contest/);
+ a.equal(await get().locator('form[data-v5-catch-calc]').count(),1);
+ await guide.locator(':scope > summary').click();
  await get().locator('[name=encounter]').selectOption('wild');await calc();
  const rows=()=>out().locator('[data-v5-catch-ball]');
  a.match(await out().innerText(),/Estimated chance per throw · turn 1/);
@@ -37,7 +45,7 @@ async function check(page,origin){
  await calc();a.match(await out().innerText(),/Model ceiling · not guaranteed/);
  await get().locator('[name=encounter]').selectOption('special');await calc();a.match(await out().innerText(),/not modeled/);a.equal(await rows().count(),0);
  await page.evaluate(()=>go('Adventure','Official Dex'));
- a.match(await get().locator('summary').innerText(),/255 \/ 255/);
+ a.match(await get().locator(':scope > summary').innerText(),/255 \/ 255/);
  a.deepEqual(errors,[]);
 }
 (async()=>{

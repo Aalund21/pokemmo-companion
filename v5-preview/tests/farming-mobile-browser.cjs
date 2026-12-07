@@ -47,7 +47,10 @@ async function workflow(page,origin){
  assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5[0].crushed),10);
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].observations.length),2);
  assert.ok((await evidence.textContent()).includes('10 berries crushed'));
- await page.reload();await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');assert.ok(await field('sitesEnabled').isChecked());
+ // Wait for app DOM and actual profile initialization, not unrelated image/network load events.
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>typeof go==='function'&&typeof V==='function'&&V().drafts.fullBerryV5?.seedSupply?.targetLocation==='Synthetic plot site');
+ await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');assert.ok(await field('sitesEnabled').isChecked());
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].harvestEvidence.lostPlots),1);
  assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5[0].seeds[5]),2);
  const profile=page.getByRole('combobox',{name:'Character profile'}),original=await profile.inputValue();
