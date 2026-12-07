@@ -118,7 +118,7 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
     const rejections={trust:0,noEmbed:0,multipleEmbeds:0,invalidEmbed:0,invalidTitle:0,testMarker:0,invalidTimestamp:0,kindTitle:0,rotationSections:0,unsupportedFormat:0,missingRegion:0,unrecognizedRegion:0,missingLocation:0};
     const fresh=messages.map(m=>parseReport(m,pair,now(),stage=>{rejections[stage]++})).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,...(phenoDiagnostics||{})});
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':trusted.length>0&&rejections.noEmbed===trusted.length?'trusted-no-embeds':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,...(phenoDiagnostics||{})});
    }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
  }

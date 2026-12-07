@@ -18,3 +18,9 @@ test('preserve meaningful provider errors and distinguish trusted but unsupporte
  assert.match(label(p,'pheno',{now:241001}),/^Stale.*20 matching webhook messages/);
  assert.equal(label(undefined,'alpha',{enabled:false}),'Automatic refresh paused');
 });
+
+test('missing embed status gives actionable advice and expires normally',()=>{
+ const s={code:'trusted-no-embeds',last:1000,received:11,accepted:0,configured:true};
+ assert.match(label(s,'alpha',{now:1001}),/Message Content Intent/);
+ assert.match(label(s,'alpha',{now:241001}),/^Stale.*Message Content Intent/);
+});

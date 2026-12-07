@@ -192,3 +192,13 @@ test('same result code logs a changed aggregate rejection stage but does not rep
  a.equal(events[2].rejections.unsupportedFormat,1);
  a.equal(pheno.status.pheno.code,'phenomena-format-pending');a.equal(pheno.status.pheno.trusted,1);
 });
+
+test('all trusted messages without embeds have a distinct diagnostic status without accepting content',async()=>{
+ const rows=[{...message,embeds:[]},{...message,embeds:undefined}];
+ const result=await createReader({token:'synthetic',pairs:[pair]},{now:()=>now,fetcher:async()=>new Response(JSON.stringify(rows))})();
+ a.equal(result.reports.length,0);
+ a.equal(result.status.swarm.code,'trusted-no-embeds');
+ a.equal(result.status.swarm.accepted,0);
+ a.equal(result.status.swarm.received,2);
+ a.equal(result.status.swarm.trusted,undefined);
+});
