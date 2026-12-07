@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:tanoby-ruins",
+  "region": "Kanto",
+  "name": "Tanoby Ruins",
+  "source": {
+    "title": "PokeMMO community Sevii location references",
+    "url": "https://pokemmo.fandom.com/wiki/Sevii_Islands",
+    "reviewed": "2026-12-06",
+    "license": "Fandom text license context; independently stated factual references only. No permission asserted for separate linked guides.",
+    "licenseUrl": "https://www.fandom.com/licensing",
+    "changes": "Selected facts only; no copied prose, maps or artwork.",
+    "authority": "historical community reference",
+    "additionalSources": [
+      "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
+      "https://forums.pokemmo.com/index.php?/topic/183757-halloween-2024-wisp-locations-and-more-community-updated/",
+      "https://pokemmo.fandom.com/wiki/Sevii_Islands"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.fandom.com/wiki/Sevii_Islands",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Historical event guide and Sevii area index list this name; individual chambers and access unresolved.",
+    "No verified coordinates or current event availability. Local imported Pokédex remains primary."
+  ],
+  "coverage": {
+    "items": "No fixed item references reviewed; not evidence of absence",
+    "trainers": "No trainer rosters reviewed"
+  }
+}
