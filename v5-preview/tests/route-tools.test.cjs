@@ -436,3 +436,10 @@ test('trainer detail audit distinguishes missing fields and variants from specie
  const q=A.trainerDetailGaps([{id:'synthetic',name:'Area',region:'Sinnoh',source:{url:'https://example.com'},trainers:[{id:'first',name:'First',rematchListed:true,team:[{species:'Known',level:50,moves:['One']},{species:null},full]},{id:'second',name:'Second',team:[{species:'Placeholder'}],teamVariants:[{starter:'Turtwig',team:[{species:'Variant',moves:[],ability:'Ability'}]}],rematchStages:[{stage:'A',team:[full],listedReward:null}]},{id:'third',name:'Third',postStoryOnly:true,team:[{species:'Skip'}],rematchStages:[{stage:'B',team:[full],listedReward:null}]}]}]);
  a.equal(q.counts.knownSlots,5);a.equal(q.counts.stages,4);a.equal(q.counts.missingMoves,1);a.equal(q.counts.partialMoves,1);a.equal(q.counts.missingLevel,1);a.equal(q.counts.missingAbility,1);a.equal(q.counts.missingItem,2);a.equal(q.counts.unlistedRematch,1);a.equal(q.rows.length,3);a.equal(q.rows[2].variant,'Turtwig');a.equal(q.rows[2].slots[0].species,'Variant');a.equal(q.regions.Sinnoh.knownSlots,5);
 });
+
+test('community rematch references remain separate from eligibility and stage payout',()=>{
+ const a=require('node:assert/strict'),t={id:'carlos',name:'PI Carlos',rematchListed:false,listedReward:3600,team:[]},r={id:'sinnoh:route-214',region:'Sinnoh',name:'Route 214',trainers:[t]};
+ const q=A.rematchGuideReference(r,t);a.equal(q.reports.length,2);a.equal(q.reports[0].payout,9000);a.equal(q.eligibilityConflict,true);a.equal(q.differentPayouts,false);a.equal(A.battleStages(t)[0].listedReward,3600);a.equal(A.battleStages(t).length,1);a.equal(t.rematchListed,false);
+ a.equal(A.rematchGuideReference({...r,id:'sinnoh:route-215'},t),null);a.equal(A.rematchGuideReference({...r,trainers:[t,{...t,id:'other'}]},t),null);
+ const d={id:'johan',name:'Ace Trainer Johan',rematchListed:true,listedReward:2184},u={id:'unova:route-10',trainers:[d]};a.equal(A.rematchGuideReview([u])[0].differentPayouts,true);a.equal(A.rematchGuideReference(u,d).eligibilityConflict,false);
+});
