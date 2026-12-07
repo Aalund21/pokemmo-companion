@@ -139,15 +139,29 @@ document.addEventListener('click',e=>{
  const q=D.evolutionAcquisition(x.imported,v5Data('species'),null);
  if([...q.paths,...q.roots].some(y=>y.id===v[1]&&y.name===v[2]))window.v5OpenRequestedSpecies?.(v[2]);
 });
+const speciesTypeColors={normal:'#d4dbe2',fire:'#ffad84',water:'#97c5ff',electric:'#f8db70',grass:'#a8e294',ice:'#acf0f4',fighting:'#ffa2a2',poison:'#e1b5f0',ground:'#e5bc87',flying:'#c1c8ff',psychic:'#ffafd5',bug:'#cbe182',rock:'#dfce91',ghost:'#c9b8ef',dragon:'#c1b2ff',dark:'#d6c4b6',steel:'#c2d6e1',fairy:'#ffbce8'};
+function speciesTypeChips(types){
+ return types.map(value=>String(value).trim().toLowerCase()).filter(Boolean).map(type=>{
+  const color=Object.hasOwn(speciesTypeColors,type)?speciesTypeColors[type]:null;
+  return '<span class="tag dex-type-chip" data-dex-type="'+esc(type)+'"'+(color?' style="--dex-type-color:'+color+'"':'')+'>'+esc(type[0].toUpperCase()+type.slice(1))+'</span>';
+ }).join('');
+}
+const dexBaseStats=[['HP','hp'],['Attack','attack'],['Defense','defense'],['Sp. Atk','sp_attack'],['Sp. Def','sp_defense'],['Speed','speed']];
+function speciesStatSummary(p,ref){
+ const local=dexBaseStats.map(([,k])=>{const n=p?.stats?.[k];return Number.isInteger(n)&&n>0?n:null});
+ const imported=local.some(n=>n!==null),values=imported?local:ref?.stats;
+ if(!values)return '<p class="muted">Base stats not loaded.</p>';
+ const total=values.every(n=>n!==null)?values.reduce((a,b)=>a+b,0):null;
+ const title=imported?'PokeMMO base stats (imported)':'National reference base stats';
+ return '<section data-dex-base-stats aria-label="'+title+'"><div class="dex-stats-heading"><strong>'+title+'</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div><dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'Unknown')+'</dd></div>').join('')+'</dl>'+(!imported?'<small>Default form; PokeMMO values may differ. '+L(ref.source,'Stat source')+'</small>':'')+'</section>';
+}
 function detail(x,completionRow){
  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
  const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names,artVariant),112)+'<div class="dex-art-variants" role="group" aria-label="Artwork variant">'+[['normal','Normal'],['shiny','Shiny'],['alpha','Alpha'],['shiny-alpha','Shiny Alpha']].map(([v,label])=>'<button type="button" data-dex-art-variant="'+v+'" aria-pressed="'+(v===artVariant)+'">'+label+'</button>').join('')+'</div><small>Appearance reference only; not proof this variant is obtainable.</small>':'';
  const summary=V5DexNationalSummary.get(x.id),nationalTypes=summary?.types||[];
  const types=p?.types?.length?p.types:nationalTypes,tiers=typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.badge(x.name,{unknown:!!p});
- const stats=['hp','attack','defense','sp_attack','sp_defense','speed'].map(k=>p?.stats?.[k]);
- const total=stats.every(v=>Number.isInteger(v)&&v>0)?stats.reduce((n,v)=>n+v,0):null;
- const quick='<div data-starter-species-summary><p>'+esc((types.length?types.join(' / ')+' · ':'')+'Gen '+x.generation)+(!p&&types.length?' <small>· National reference</small>':'')+'</p>'+
+ const quick='<div data-starter-species-summary><div class="dex-species-type-line"><span class="dex-result-types" aria-label="'+(p?.types?.length?'Imported PokeMMO types':'National reference types')+'">'+speciesTypeChips(types)+'</span><small>Gen '+x.generation+(!p?.types?.length&&types.length?' · National reference types':'')+'</small></div>'+speciesStatSummary(p,summary)+
   (tiers?'<p>'+tiers+'</p>':'')+
   (p&&typeof V5CatchRateCards!=='undefined'?V5CatchRateCards.baseLabel(p.catch_rate):'<p><b>PokeMMO catch rate:</b> Not loaded</p>')+
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge()+'</p>')+'</div>';
@@ -162,14 +176,14 @@ function detail(x,completionRow){
  const appearanceBody=art+(p&&typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(x.name):'')+(p?'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
  const appearance=appearanceBody?'<details data-dex-appearance data-vdetails="dex-appearance-'+x.id+'" '+(V().ui['detail:dex-appearance-'+x.id]?'open':'')+'><summary>Appearance</summary>'+appearanceBody+'</details>':'';
  const dataDetails=(p?
-  '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p>'+(total!==null?'<p>Imported base stat total: '+total+'</p>':'')+'<button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
-  :summary?'<p>National reference base stat total: '+summary.total+'. PokeMMO values can differ. '+L(summary.source,'Type and stat source')+'</p>':'')+
+  '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><p>Abilities: '+esc((p.abilities||[]).map(a=>a.name).join(', ')||'Unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
+  :'')+
   '<p>'+L(D.wiki,'National reference source')+'</p>';
  const acquisition=(p||loc.length||x.hints.length||trade||other?acquisitionOverview(x,completionRow,ev)+dexTravelPanel(x,completionRow,ev):'')+
   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
  const advanced=dataDetails+acquisition;
  const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Stats &amp; acquisition planning</summary>'+advanced+'</details>');
+ return card(thumbnail+esc(x.name)+' · #'+x.id,quick+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
 }
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
@@ -246,7 +260,7 @@ function resultPreview(x,row){
  const p=x.imported,ref=V5DexNationalSummary.get(x.id),types=Array.isArray(p?.types)&&p.types.length?p.types:ref?.types||[],keys=['hp','attack','defense','sp_attack','sp_defense','speed'],stats=keys.map(k=>p?.stats?.[k]),localTotal=stats.every(n=>Number.isInteger(n)&&n>0)?stats.reduce((a,b)=>a+b,0):null;
  const total=localTotal??ref?.total,art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),42):'',typeSource=p?.types?.length?'Imported types':'National reference types',statSource=localTotal!==null?'Imported BST':'National reference BST';
  const abilities=Array.isArray(p?.abilities)?p.abilities.map(a=>a.name).filter(Boolean).slice(0,3):[],places=new Set([...x.locations.map(l=>l.region_name),...x.hints.map(l=>l.region)].filter(Boolean));
- return '<span class="dex-result-art">'+art+'</span><span class="dex-result-info"><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types" title="'+esc(typeSource)+'">'+types.map(t=>'<span class="tag">'+esc(String(t).toLowerCase())+'</span>').join('')+'</span><small>Gen '+x.generation+(Number.isInteger(total)?' · '+esc(statSource)+': '+total:'')+'</small>'+((!p?.types?.length||localTotal===null)?'<small>National reference; game data may differ</small>':'')+(abilities.length?'<small>Abilities: '+esc(abilities.join(' / '))+'</small>':'')+'<small>'+esc(places.size?[...places].join(' · '):'No local encounter locations listed')+'</small>'+(row?'<small>'+esc(completionLabels[row.status]+' · '+(row.methods.join(' / ')||'Acquisition evidence unresolved'))+'</small>':'')+'</span><span aria-hidden="true">›</span>';
+ return '<span class="dex-result-art">'+art+'</span><span class="dex-result-info"><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types" title="'+esc(typeSource)+'">'+speciesTypeChips(types)+'</span><small>Gen '+x.generation+(Number.isInteger(total)?' · '+esc(statSource)+': '+total:'')+'</small>'+((!p?.types?.length||localTotal===null)?'<small>National reference; game data may differ</small>':'')+(abilities.length?'<small>Abilities: '+esc(abilities.join(' / '))+'</small>':'')+'<small>'+esc(places.size?[...places].join(' · '):'No local encounter locations listed')+'</small>'+(row?'<small>'+esc(completionLabels[row.status]+' · '+(row.methods.join(' / ')||'Acquisition evidence unresolved'))+'</small>':'')+'</span><span aria-hidden="true">›</span>';
 }
 window.v5DexResultPreview=id=>{const x=index().get(id);return x?resultPreview(x):''};
 function panel(){const u=prefs(),I=index(),c=D.coverage(I),completion=completionIndex(I),q=D.search(I,u).filter(x=>D.completionFilter(completion.rows.get(x.id),u.completion||'all')),page=V5Catalog.page(q,u.page,30),x=I.get(u.selected),filtered=u.generation!=='all'||!!u.region||!!u.method||u.evidence!=='all'||(u.completion&&u.completion!=='all');

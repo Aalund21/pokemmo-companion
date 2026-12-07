@@ -78,7 +78,10 @@ function reportGroup(rows,kind,title){
  if(kind==='pheno')return header+'<p><small>Phenomena connection checks are available. Live event cards await a verified notification format; no inferred spawn or timer.</small></p>';
  if(kind==='rotation')return header+(matches.length?rotation(matches[0]):'<p><small>No accepted report.</small></p>');
  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
- return header+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
+ const open=q.live.filter(x=>x.state.timing==='window').length,uncertain=q.live.length-open;
+ const swarmNote=kind==='swarm'?'<p><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+q.history.length+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></p>':'';
+
+ return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
 }
 function panel(){
  queueRefresh();lastPaint=paintSignature();
