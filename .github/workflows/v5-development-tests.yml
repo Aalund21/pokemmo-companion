@@ -55,6 +55,7 @@ on:
       - chatgpt/v5-whitney-hoenn-rematches-20261206
       - chatgpt/v5-hoenn-rematches-batch2-20261206
       - chatgpt/v5-hoenn-rematches-batch3-20261206
+      - chatgpt/v5-sinnoh-rematches-batch1-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
