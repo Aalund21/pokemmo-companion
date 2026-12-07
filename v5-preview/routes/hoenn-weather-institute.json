@@ -220,6 +220,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Weather_Institute",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:weather-institute:head-scientist",
+      "name": "Head scientist",
+      "location": "Head scientist after defeating Team Aqua; level 25",
+      "kind": "Gift / reward reference",
+      "role": "Castform: Head scientist after defeating Team Aqua; level 25; One-time Pokémon gift, not an inventory item.; requirements unverified",
+      "itemIds": [
+        "castform"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Weather_Institute",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

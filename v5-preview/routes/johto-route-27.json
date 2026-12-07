@@ -383,5 +383,19 @@
   "coverage": {
     "items": "Four listed rows; happiness threshold unspecified",
     "trainers": "12 source cards, all rematch fields unknown; Manford later stage listed on Route 26 and location uncertain"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-27:tohjo-house-woman",
+      "name": "Woman opposite Tohjo Falls",
+      "location": "Woman in house opposite Tohjo Falls; happiness condition",
+      "kind": "Gift / reward reference",
+      "role": "TM - Sandstorm: Woman in house opposite Tohjo Falls; happiness condition; requirements unverified",
+      "itemIds": [
+        "tm-sandstorm"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_27",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

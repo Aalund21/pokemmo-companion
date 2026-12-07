@@ -495,6 +495,19 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-tunnel:radio-director",
+      "name": "Radio Director",
+      "location": "Radio Director; Radio Director",
+      "kind": "Gift / reward reference",
+      "role": "TM - Sleep Talk: Radio Director | Card Key: Radio Director",
+      "itemIds": [
+        "tm-sleep-talk-7",
+        "card-key-8"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

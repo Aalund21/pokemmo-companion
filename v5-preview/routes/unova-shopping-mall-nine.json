@@ -485,5 +485,19 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:shopping-mall-nine:top-section-worker",
+      "name": "Worker in top section",
+      "location": "Worker in top section",
+      "kind": "Gift / reward reference",
+      "role": "Thunderstone: Worker in top section",
+      "itemIds": [
+        "thunderstone"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Shopping_Mall_Nine",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

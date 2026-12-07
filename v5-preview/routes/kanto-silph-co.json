@@ -1574,6 +1574,30 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Silph_Co.",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:kanto:silph-co:employee-lapras",
+      "name": "Employee near rival battle",
+      "location": "Employee near rival battle",
+      "kind": "Gift / reward reference",
+      "role": "Lapras: Employee near rival battle; Gift Pokémon; requirements unverified",
+      "itemIds": [
+        "7f-lapras"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Silph_Co.",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:silph-co:president",
+      "name": "President",
+      "location": "President after Giovanni",
+      "kind": "Gift / reward reference",
+      "role": "Master Ball: President after Giovanni; requirements unverified",
+      "itemIds": [
+        "11f-master-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Silph_Co.",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

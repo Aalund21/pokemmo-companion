@@ -293,6 +293,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:n-s-castle:left-room-grunt",
+      "name": "Grunt in left room",
+      "location": "Gift from grunt in left room",
+      "kind": "Gift / reward reference",
+      "role": "Ultra Ball: Gift from grunt in left room; Source says repeatable only when no Poké Balls in bag; not a timer",
+      "itemIds": [
+        "ultra-ball-3f"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/N%27s_Castle",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

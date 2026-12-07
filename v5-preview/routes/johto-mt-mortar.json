@@ -579,5 +579,19 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:mt-mortar:kiyo",
+      "name": "Kiyo",
+      "location": "Level 10 gift after defeating Kiyo",
+      "kind": "Gift / reward reference",
+      "role": "Tyrogue: Level 10 gift after defeating Kiyo; Gift Pokémon, not ordinary inventory item.; requirements unverified",
+      "itemIds": [
+        "basement-tyrogue-1"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mt._Mortar",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

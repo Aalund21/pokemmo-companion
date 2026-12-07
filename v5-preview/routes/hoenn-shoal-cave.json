@@ -129,5 +129,19 @@
       "verifiedInGame": false,
       "note": "Low Tide per source table; repeatability not confirmed."
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:shoal-cave:black-belt",
+      "name": "Black Belt",
+      "location": "Black Belt before Strength boulder to Ice Room",
+      "kind": "Gift / reward reference",
+      "role": "Focus Band: Black Belt before Strength boulder to Ice Room; Low Tide; requirements unverified",
+      "itemIds": [
+        "focus-band"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Shoal_Cave",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

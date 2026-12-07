@@ -510,5 +510,19 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:victory-road:exit-move-tutor",
+      "name": "Move tutor near exit",
+      "location": "Move tutor near exit",
+      "kind": "Gift / reward reference",
+      "role": "TM - Double-Edge: Move tutor near exit",
+      "itemIds": [
+        "tm-double-edge-3f"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Kanto)",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

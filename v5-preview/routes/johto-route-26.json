@@ -548,5 +548,19 @@
   "coverage": {
     "items": "Four source rows; Super Rod gift and apricorn repeat behavior unverified",
     "trainers": "Nine initial and nine later cards; tenth later card cross-referenced on Route 27"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-26:fishing-brother",
+      "name": "Fishing Guru's younger brother",
+      "location": "Fishing Guru's younger brother in upper house",
+      "kind": "Gift / reward reference",
+      "role": "Super Rod: Fishing Guru's younger brother in upper house",
+      "itemIds": [
+        "super-rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -17,6 +17,7 @@ on:
       - chatgpt/v5-npc-gift-link-reconciliation-20261206
       - chatgpt/v5-regional-conditional-gift-npcs-20261206
       - chatgpt/v5-conditional-exchange-gifts-20261206
+      - chatgpt/v5-interior-cave-gift-npcs-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

@@ -1200,5 +1200,19 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:mt-coronet:looker",
+      "name": "Looker",
+      "location": "Looker at northern cavern entrance",
+      "kind": "Gift / reward reference",
+      "role": "Black Flute: Looker at northern cavern entrance; requirements unverified",
+      "itemIds": [
+        "2f-black-flute-6"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mt._Coronet",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

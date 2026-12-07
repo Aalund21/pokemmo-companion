@@ -142,5 +142,19 @@
   "coverage": {
     "items": "Nine listed rows, floor labels preserved",
     "trainers": "One listed card"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:solaceon-ruins:unown-event-npc",
+      "name": "NPC associated with Unown event",
+      "location": "NPC associated with Unown event",
+      "kind": "Gift / reward reference",
+      "role": "Green Shard: NPC associated with Unown event; requirements unverified",
+      "itemIds": [
+        "green-shard"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Solaceon_Ruins",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

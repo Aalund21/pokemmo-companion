@@ -77,5 +77,19 @@
   "coverage": {
     "items": "Five source-listed pickups/gift",
     "trainers": "No trainer cards in reviewed section"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:four-island:northeast-house-man",
+      "name": "Man in northeast house",
+      "location": "Man in northeast house",
+      "kind": "Gift / reward reference",
+      "role": "TM - Body Slam: Man in northeast house",
+      "itemIds": [
+        "tm-body-slam-5"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Four_Island_(Town)",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
