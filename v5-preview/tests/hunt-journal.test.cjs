@@ -77,3 +77,11 @@ test('target composition is optional, zero is known, and legacy counts stay unkn
  assert.throws(()=>J.log(single,{quantity:1,outcome:'none',targetCount:2},2),/Target count/);
  const corrupt=JSON.parse(JSON.stringify(j));corrupt.active.entries[0].targetCount=null;J.save(store,'A',corrupt);assert.throws(()=>J.load(store,'A'),/unreadable/);
 });
+
+test('quick target buttons are limited to 1, 3 and 5 and never exceed encounter size',()=>{
+ assert.deepEqual(J.quickTargetCounts('single'),[1]);
+ assert.deepEqual(J.quickTargetCounts('egg'),[1]);
+ assert.deepEqual(J.quickTargetCounts('horde3'),[1,3]);
+ assert.deepEqual(J.quickTargetCounts('horde5'),[1,3,5]);
+ assert.throws(()=>J.quickTargetCounts('invalid'),/method/);
+});

@@ -29,7 +29,10 @@ const server=createServer();
     await page.getByLabel('Encounter method').selectOption(method);
     await button('Start hunt').click();
    }
-   async function log(n,method,outcome){
+   async function log(n,method,outcome,targetCount=''){
+    const detail=page.locator('details').filter({has:page.getByText('Detailed encounter log',{exact:true})});
+    if(!(await detail.evaluate(el=>el.open)))await detail.locator('summary').click();
+    await page.locator('select[name="targetCount"]').selectOption(targetCount);
     await page.getByLabel(method).fill(String(n));
     await page.getByLabel('Shiny outcome').selectOption(outcome);
     await button('Log encounters').click();
@@ -43,9 +46,12 @@ const server=createServer();
    assert.match(await content(),/Shiny Pokémon recorded: 0/);
    assert.equal(await button('+10 battles').evaluate(el=>document.activeElement===el),true);
    assert.match(await content(),/0 confirmed target Pokémon · 0 counted encounters · 11 with target count unknown/);
-   await button('2 targets').click();await button('0 targets').click();
-   assert.match(await content(),/2 confirmed target Pokémon · 2 counted encounters · 11 with target count unknown/);
-   assert.equal(await button('0 targets').evaluate(el=>document.activeElement===el),true);
+   const quick=page.getByRole('group',{name:'Target encounter quick count'});
+   assert.deepEqual(await quick.getByRole('button').allTextContents(),['1 target','3 targets','5 targets']);
+   await button('3 targets').click();
+   assert.equal(await button('3 targets').evaluate(el=>document.activeElement===el),true);
+   await log(1,'Battles to add','none','0');
+   assert.match(await content(),/3 confirmed target Pokémon · 2 counted encounters · 11 with target count unknown/);
    await button('Undo last entry').click();await button('Undo last entry').click();
    await button('Undo last entry').click();
    assert.match(await content(),/1 battles · 5 Pokémon encounters/);
@@ -64,6 +70,7 @@ const server=createServer();
    await open();
    assert.doesNotMatch(await content(),/Synthetic Pikachu/);
    await start('Synthetic Eevee','egg');
+   assert.deepEqual(await page.getByRole('group',{name:'Target encounter quick count'}).getByRole('button').allTextContents(),['1 target']);
    await button('+10 eggs').click();
    await button('+1 egg').click();
    assert.match(await content(),/0 battles · 11 Pokémon encounters/);

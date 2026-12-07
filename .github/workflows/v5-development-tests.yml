@@ -86,6 +86,7 @@ on:
       - chatgpt/v5-hunt-observed-sample-20261207
       - chatgpt/v5-hunt-mixed-hordes-20261207
       - chatgpt/v5-hunt-journal-target-counts-20261207
+      - chatgpt/v5-hunt-journal-simple-controls-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

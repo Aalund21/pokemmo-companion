@@ -72,6 +72,10 @@ function totals(hunt){
   },{battles:0,encounters:0,caught:0,fled:0,fainted:0,hatched:0});
 }
 // Unknown historical and quick-count entries are not evidence of zero targets.
+function quickTargetCounts(method){
+ if(!Object.hasOwn(methods,method))throw Error('Choose an encounter method.');
+ return [1,3,5].filter(k=>k<=methods[method].size);
+}
 function targetTotals(hunt){
  const counts=Array(6).fill(0);let unknown=0,known=0,targets=0;
  for(const row of hunt.entries){
@@ -100,6 +104,6 @@ function load(storage,profile){
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,targetTotals,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);

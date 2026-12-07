@@ -42,10 +42,10 @@ function panel(){
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
       +'<div class="flex vactions" role="group" aria-label="Quick encounter count">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
       +'<p class="muted">Quick count adds encounters with unknown target composition and no shiny outcome.</p>'
-      +'<div role="group" aria-label="Target encounter quick count"><p>Record one '+(egg?'egg':'battle')+' with the observed target count:</p><div class="flex vactions">'+Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>buttonJ('target-log',k+' target'+(k===1?'':'s'),k)).join('')+'</div></div>'
-      +'<p class="muted">Use a batch target count only if every encounter in that batch contains the same number of target Pokémon. Otherwise leave it unknown or log each composition separately. Shiny outcomes remain separate.</p>'
-      +formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
-        +select('targetCount','Targets per encounter',[['','Unknown'],...Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>[String(k),String(k)])],'')+select('outcome','Shiny outcome',options,'none')),'Log encounters')
+      +'<div role="group" aria-label="Target encounter quick count"><p>Record one '+(egg?'egg':'battle')+' with the observed target count:</p><div class="flex vactions">'+journal.quickTargetCounts(hunt.method).map(k=>buttonJ('target-log',k+' target'+(k===1?'':'s'),k)).join('')+'</div></div>'
+      +'<p class="muted">For an unusual mixed horde, no targets, batch counts or a shiny outcome, use the detailed log below.</p>'
+      +'<details><summary>Detailed encounter log</summary><p class="muted">A batch target count applies to every encounter in that batch. Leave it unknown when unsure. Shiny outcomes remain separate.</p>'+formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
+        +select('targetCount','Targets per encounter',[['','Unknown'],...Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>[String(k),String(k)])],'')+select('outcome','Shiny outcome',options,'none')),'Log encounters')+'</details>'
       +'<div class="flex vactions">'+(hunt.entries.length?buttonJ('undo','Undo last entry'):'')
       +buttonJ('completed','Finish hunt')+buttonJ('archived','Archive unfinished')+'</div>'+entries(hunt));
   }else{
@@ -67,7 +67,7 @@ function update(apply,message,{focusStatus=true,quickIndex=null,targetIndex=null
     if(status){status.hidden=false;status.textContent=message;if(focusStatus)status.focus({preventScroll:true});}
     if(!focusStatus){
       const selector=targetIndex!==null?'[data-hj-action="target-log"][data-hj-index="'+targetIndex+'"]':quickIndex===null?'[data-hj-form="log"] [type="submit"]':'[data-hj-action="quick-log"][data-hj-index="'+quickIndex+'"]';
-      document.querySelector(selector)?.focus({preventScroll:true});
+      const control=document.querySelector(selector);const details=control?.closest('details');if(details)details.open=true;control?.focus({preventScroll:true});
     }
   }catch(err){
     status=document.getElementById('hunt-journal-status');
@@ -92,7 +92,7 @@ document.addEventListener('click',event=>{
     update(j=>journal.log(j,{quantity,outcome:'none'},Date.now()),'Quick count logged.',{focusStatus:false,quickIndex:quantity});
   }else if(action==='target-log'){
     const targetCount=Number(control.dataset.hjIndex);
-    if(!Number.isInteger(targetCount)||targetCount<0||targetCount>5)return;
+    if(![1,3,5].includes(targetCount))return;
     update(j=>journal.log(j,{quantity:1,outcome:'none',targetCount},Date.now()),'Target composition logged.',{focusStatus:false,targetIndex:targetCount});
   }else if(action==='undo')update(journal.undo,'Last entry removed.');
   else if(action==='remove'){if(confirm('Delete this hunt and its entries from this browser?'))update(j=>journal.remove(j,Number(control.dataset.hjIndex)),'Hunt deleted.');}
