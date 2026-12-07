@@ -1,0 +1,8 @@
+# iPhone Pokédex filter and detail polish
+
+Dec 7, 2026; owner feedback #124 / #41. Portable hosted patch on #365 `86f2033`. Screenshots are private and not included. The current deployed #364 uses the older toolbar.
+
+- The native Pokédex selectors now keep their own DOM and are never programmatically refocused on change. The results alone repaint, with the same filter values, pagination reset, save, and typing caret. The Pokédex progress menu says “Missing Shiny.” The reduced header and non-sticky filter block leave more room for the list.
+- The exact species card leads with compact known typing, tier/eligible shiny odds, and the loaded catch rating or clear missing status. It retains the Pokémon thumbnail, sourced wild and other acquisition rows, Wiki link and one setup CTA when no official species record is loaded. Appearance and stats/planning expand separately. Empty breeding/acquisition panels no longer dominate an unimported card. It does not invent Beedrill’s name-specific catch numbers, ability, learnset, evolution or locations.
+- Hosted regressions exercise original picker/search DOM identity and no forced focus, the correct label, fresh Beedrill/Pokémon card, synthetic official imports, and navigation to Hunting. Playwright Chromium mobile and desktop at 320/390/1280, plus Chromium touch at 320/390/430. Native iPhone popup was not reproduced on hardware; hosted WebKit remains a release gate (local environment lacks the GTK/WebKit libraries).
+- Apply with `git apply --check docs/reference/pokedex-mobile-polish.patch` on the hosted baseline and then apply the patch. No deployment or public data import.
