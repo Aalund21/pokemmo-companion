@@ -101,7 +101,7 @@ async function worldClockWorkflow(page){
  const actual=new Date();
  await page.clock.setFixedTime(new Date('2026-12-31T23:59:45Z'));
  await page.evaluate(()=>go('Dashboard','Overview'));
- assert.equal(await page.locator('#gameClock').textContent(),'23:59');
+ assert.equal(await page.locator('#gameClock').textContent(),'11:59 PM');
  assert.equal(await page.locator('[data-v5-clock-season]').textContent(),'Season: Winter (monthly estimate)');
  assert.equal(await page.locator('[data-v5-clock-strip]').count(),0);
  for(const [module,screen] of [['Adventure','Route library'],['Adventure','Locations'],['Adventure','Map atlas'],['Workshop','Hunting resources'],['Workshop','EV locations']]){
@@ -109,17 +109,17 @@ async function worldClockWorkflow(page){
   if(screen==='Route library'){
    for(const id of ['kanto:route-6','johto:route-30','hoenn:route-116','sinnoh:route-204','unova:route-1']){
     await indexOpen(page,id).click();
-    assert.equal(await page.locator('[data-v5-clock-time]').textContent(),'23:59');
+    assert.equal(await page.locator('[data-v5-clock-time]').textContent(),'11:59 PM');
     assert.equal(await page.locator('[data-v5-clock-season]').textContent(),'Season: Winter (monthly estimate)');
    }
   }
   assert.equal(await page.locator('[data-v5-clock-strip]').count(),1);
-  assert.equal(await page.locator('[data-v5-clock-time]').textContent(),'23:59');
+  assert.equal(await page.locator('[data-v5-clock-time]').textContent(),'11:59 PM');
   assert.equal(await page.locator('[data-v5-clock-season]').textContent(),'Season: Winter (monthly estimate)');
  }
  await page.clock.setFixedTime(new Date('2027-01-01T00:00:15Z'));
  // The existing clock tick updates the visible values without navigating or rendering again.
- await page.waitForFunction(()=>document.querySelector('[data-v5-clock-time]')?.textContent==='00:01');
+ await page.waitForFunction(()=>document.querySelector('[data-v5-clock-time]')?.textContent==='12:01 AM');
  assert.equal(await page.locator('[data-v5-clock-season]').textContent(),'Season: Spring (monthly estimate)');
  await page.evaluate(()=>go('Dashboard','Calendar'));
  assert.equal(await page.locator('[data-v5-clock-season]').count(),0);
