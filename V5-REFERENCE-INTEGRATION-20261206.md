@@ -42,3 +42,7 @@ Both source bundles compared against original base: exactly 18 and 4 changed rec
 - #191 (`f9ff43213c3d331096463297e721eaaf0c8c7cd4`): read-only route coverage inventory and synthetic tests.
 
 Exactly 13 new changed records, 62 cumulative, 348 stable IDs/order, no candidate overlap, JSON round trip and NPC item links checked. Three regression files added, native Node/browser QA pending. Source confidence retained.
+
+## Provenance-safe Pinwheel integration
+
+- #207 corrected head `7debdb3706ff5e5bcf2d11e60589eb35867b0958`: 13 historical unordered composition notes (20 species references), canonical teams and all other trainer fields preserved. One disjoint area record added to #208 `228fed8629d5a22a85f58062dd25602a8b929cd6`, 63 cumulative areas. Full 348-record validation passed; native CI pending.
