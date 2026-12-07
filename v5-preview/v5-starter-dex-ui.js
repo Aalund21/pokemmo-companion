@@ -174,7 +174,7 @@ function importedCombatSummary(p){
 }
 function importedSpeciesProfile(p){
  if(!p||typeof V5DexDetail==='undefined'||typeof V5Reference==='undefined')return '';
- const gender=V5DexDetail.genderLabel(p.gender_ratio),groups=Array.isArray(p.egg_groups)?p.egg_groups:[],tiers=Array.isArray(p.tiers)?p.tiers:[];
+ const tiers=Array.isArray(p.tiers)?p.tiers:[];
  const I=V5Reference.index([],v5Data('items')||[],v5Data('moves')||[]);
  for(const y of v5Data('species')||[])if(Number.isInteger(y?.id)&&!I.sp.has(y.id))I.sp.set(y.id,y);
  const targets=new Map([...index().values()].filter(x=>x.imported).map(x=>[x.imported.id,x]));
@@ -183,7 +183,7 @@ function importedSpeciesProfile(p){
   return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc(V5Reference.evolutionText(e,I))+'</small></div>'+(target?'<button type="button" data-starter-select="'+esc(target.id)+'">View Pokémon</button>':'')+'</div>';
  }).join('');
  const held=Array.isArray(p.held_items)?p.held_items:[];
- return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Gender:</b> '+esc(gender||'Unknown')+' · <b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+'</p><p><b>Egg groups:</b> '+esc(groups.join(' / ')||'Not listed')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
+ return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
 }
 function importedLearnset(p,id){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
@@ -231,6 +231,13 @@ function encounterAreaPanel(x,hunt,other){
   '<small>Sorted by the highest listed encounter rate for each area. Check the method and conditions; areas without a percentage are listed last.</small>'+
   '<div data-dex-ranked-results>'+rankedEncounterRows(x,region)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
 }
+function speciesBreedingIdentity(p){
+ const g=typeof V5DexDetail==='undefined'?null:V5DexDetail.genderProfile(p?.gender_ratio);
+ const groups=Array.isArray(p?.egg_groups)?p.egg_groups.filter(x=>typeof x==='string'&&x.trim()):[];
+ const symbols=g?.symbols?' <span data-dex-gender-symbols aria-label="'+esc(g.label)+'">'+esc(g.symbols)+'</span>':'';
+ const body='<div data-dex-breeding-identity><p><b>Gender:</b> '+esc(g?.label||'Not loaded')+'</p><p><b>Egg groups:</b> '+esc(groups.join(' / ')||'Not loaded')+'</p></div>';
+ return {symbols,body};
+}
 function detail(x,completionRow){
  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
@@ -240,6 +247,7 @@ function detail(x,completionRow){
  const summary=V5DexNationalSummary.get(x.id),nationalTypes=summary?.types||[],hasImportedTypes=!!p?.types?.length;
  const types=hasImportedTypes?p.types:nationalTypes,tiers=typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.badge(x.name,{unknown:!!p});
  const identity='<div data-dex-species-identity class="dex-species-type-line"><span class="dex-result-types" aria-label="'+(hasImportedTypes?'Imported PokeMMO types':'National reference types')+'">'+speciesTypeChips(types)+'</span><small data-dex-generation>Gen '+x.generation+'</small>'+(tiers?'<span data-dex-shiny-tier>'+tiers+'</span>':'')+'</div>'+(!hasImportedTypes&&types.length?'<small class="muted">National reference types</small>':'');
+ const breedingIdentity=speciesBreedingIdentity(p);
  const catchRef=typeof V5CatchRateCards==='undefined'?null:V5CatchRateCards,catchData={types,catch_rate:p?.catch_rate,referenceTypes:!hasImportedTypes};
  const advice=catchRef?.ballAdvice(catchData);
  const catching='<section data-dex-standard-catch><h3>Standard catching</h3>'+
@@ -259,7 +267,7 @@ function detail(x,completionRow){
  const advanced=dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
  const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI default-form types and stats')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(art?'<li>Artwork © The Pokémon Company · PokéAPI</li>':'')+'</ul></details>';
  const combat='<div data-dex-combat>'+speciesStatSummary(p,summary)+importedCombatSummary(p)+speciesMatchups(types,hasImportedTypes)+importedSpeciesProfile(p)+'</div>';
- return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x.id)+encounter+combat+setup+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ return card(esc(x.name)+breedingIdentity.symbols+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+breedingIdentity.body+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x.id)+encounter+combat+setup+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
 }
 document.addEventListener('change',e=>{
  const field=e.target.closest('[data-dex-encounter-region]');if(!field||sub!=='Find Pokémon')return;
