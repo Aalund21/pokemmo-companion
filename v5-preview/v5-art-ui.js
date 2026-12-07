@@ -73,6 +73,33 @@ function localIconIndex(){
  if(!pendingIconIndex){const request=read(s=>s.getAllKeys()).then(keys=>A.index(keys));pendingIconIndex=request;const clear=()=>{if(pendingIconIndex===request)pendingIconIndex=null};request.then(clear,clear)}
  return pendingIconIndex;
 }
+function trackerIcon(id,name){
+ const key='v5-tracker-icon-'+(++seq),owner=state.current;
+ queueMicrotask(()=>{
+  const el=document.getElementById(key);
+  if(!el)return;
+  deferArtwork(el,owner,async()=>{
+   try{
+    const ref=A.speciesReference(name,v5Data('species')||[]);
+    const found=ref?A.speciesIconPreview(ref.id,await localIconIndex()):null;
+    if(!el.isConnected||state.current!==owner)return;
+    if(found?.status==='candidate'){
+     const target=document.createElement('span');
+     el.append(target);await show(target,found.path,owner,true,false);
+     if(!el.isConnected||state.current!==owner)return;
+     if(target.querySelector('img,canvas')){el.replaceChildren(target);return}
+     target.remove();
+    }
+   }catch{}
+   if(!el.isConnected||state.current!==owner||V().ui.externalArtworkV5===false)return;
+   const ref=V5ArtworkSources.officialReference(name,names);
+   if(ref?.id!==id)return;
+   const im=document.createElement('img');im.alt='';im.decoding='async';im.referrerPolicy='no-referrer';
+   im.onload=()=>{if(el.isConnected&&state.current===owner)el.replaceChildren(im)};im.src=ref.url;
+  });
+ });
+ return '<span id="'+key+'" class="tracker-dex-icon" aria-hidden="true">'+V5ReferenceIcons.icon('species')+'</span>';
+}
 function candidateIcon(speciesId,small=false){
  const id='v5-art-candidate-'+(++seq),owner=state.current;
  queueMicrotask(async()=>{const el=document.getElementById(id);if(!el||state.current!==owner)return;
@@ -417,5 +444,5 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,singleFormReference,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
+return {item,pokemon,trackerIcon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,singleFormReference,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
 })();
