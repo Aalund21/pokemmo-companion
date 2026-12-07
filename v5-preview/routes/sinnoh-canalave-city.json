@@ -52,13 +52,87 @@
       "note": "Prose-listed gym reward; avoid duplicating when gym interior added."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:canalave-city:gym-leader-byron",
+      "name": "Gym Leader Byron",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Bastiodon",
+          "level": 40,
+          "moves": [
+            "Metal Burst",
+            "Flash Cannon",
+            "Stealth Rock",
+            "Toxic"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Steelix",
+          "level": 38,
+          "moves": [
+            "Earthquake",
+            "Aqua Tail",
+            "Gyro Ball",
+            "Fire Fang"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Custap Berry"
+        },
+        {
+          "species": "Magnezone",
+          "level": 38,
+          "moves": [
+            "Flash Cannon",
+            "Thunderbolt",
+            "Mirror Coat",
+            "Tri Attack"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Salac Berry"
+        },
+        {
+          "species": "Magneton",
+          "level": 38,
+          "moves": [
+            "Flash Cannon",
+            "Thunderbolt",
+            "Light Screen",
+            "Explosion"
+          ],
+          "ability": "Magnet Pull",
+          "heldItem": "Normal Gem"
+        },
+        {
+          "species": "Bronzong",
+          "level": 38,
+          "moves": [
+            "Psychic",
+            "Earthquake",
+            "Flash Cannon",
+            "Reflect"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Psychic Gem"
+        }
+      ],
+      "listedReward": 4920,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:5",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317"
+    }
+  ],
   "navigationNotes": [
     "Library meeting with Barry, Dawn and Rowan precedes Lake Valor event. Gym uses four levels of lifts and moving platforms; Mine Badge and field Strength source-listed. Move Deleter on east side; applicability of original-game restrictions unverified. Boat to Fullmoon Island and Lunar Feather story described, but not included as navigable until PokeMMO availability confirmed."
   ],
   "coverage": {
     "items": "One prose-listed gym reward; no dedicated item table in reviewed revision",
-    "trainers": "No battle table in reviewed revision; gym and rival data unverified"
+    "trainers": "No battle table in reviewed revision; gym and rival data unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

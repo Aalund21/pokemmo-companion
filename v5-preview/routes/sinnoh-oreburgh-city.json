@@ -139,6 +139,56 @@
       "rewardStatus": "Source-listed reward; verify actual stage and payout",
       "location": "Pokémon Center",
       "notes": "Source lists Tuesday and Thursday; check actual appearance."
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-city:gym-leader-roark",
+      "name": "Gym Leader Roark",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Geodude",
+          "level": 12,
+          "moves": [
+            "Rollout",
+            "Magnitude",
+            "Tackle",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Onix",
+          "level": 12,
+          "moves": [
+            "Rock Tomb",
+            "Bulldoze",
+            "Dragon Breath",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Cranidos",
+          "level": 14,
+          "moves": [
+            "Rock Smash",
+            "Stealth Rock",
+            "Headbutt",
+            "Bite"
+          ],
+          "ability": "Mold Breaker",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1344,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:0",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roark&oldid=64996",
+      "note": "Source also lists two Potions for the trainer."
     }
   ],
   "navigationNotes": [
@@ -148,7 +198,7 @@
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles; unresolved species retained",
+    "trainers": "Selected source-listed battles; unresolved species retained; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates",
     "npcs": "1 structured service references from existing notes; completeness unverified"

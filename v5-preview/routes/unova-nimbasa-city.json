@@ -184,6 +184,68 @@
       "teamStatus": "Source-listed third N battle",
       "rewardStatus": "Source-listed payout; verify in game",
       "note": "Zorua reported disguised as Sigilyph."
+    },
+    {
+      "id": "npc:unova:nimbasa-city:gym-leader-elesa",
+      "name": "Gym Leader Elesa",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Emolga",
+          "level": 24,
+          "moves": [
+            "Volt Switch",
+            "Aerial Ace",
+            "U-turn",
+            "Thunder Wave"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Emolga",
+          "level": 24,
+          "moves": [
+            "Volt Switch",
+            "Aerial Ace",
+            "U-turn",
+            "Thunder Wave"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Joltik",
+          "level": 25,
+          "moves": [
+            "Volt Switch",
+            "Leech Life",
+            "Giga Drain",
+            "Thunder Wave"
+          ],
+          "ability": "Unnerve",
+          "heldItem": null
+        },
+        {
+          "species": "Zebstrika",
+          "level": 27,
+          "moves": [
+            "Volt Switch",
+            "Pursuit",
+            "Flame Charge",
+            "Stomp"
+          ],
+          "ability": "Lightning Rod",
+          "heldItem": "Shuca Berry"
+        }
+      ],
+      "listedReward": 2592,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:3",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/elesa",
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
     }
   ],
   "navigationNotes": [
@@ -191,7 +253,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact positions unverified"
+    "trainers": "Source-listed battles; exact positions unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

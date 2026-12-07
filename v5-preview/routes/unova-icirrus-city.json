@@ -184,6 +184,80 @@
       "teamStatus": "Five opponent species and levels observed in a story battle; moves partial, abilities and held items not established",
       "rewardStatus": "Cash reward not transcribed",
       "note": "Gameplay evidence U-video-5; one observed storyline roster, not a verified rematch roster."
+    },
+    {
+      "id": "npc:unova:icirrus-city:gym-leader-brycen",
+      "name": "Gym Leader Brycen",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Dewgong",
+          "level": 37,
+          "moves": [
+            "Surf",
+            "Frost Breath",
+            "Sleep Talk",
+            "Rest"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Walrein",
+          "level": 37,
+          "moves": [
+            "Frost Breath",
+            "Surf",
+            "Body Slam",
+            "Rest"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Chesto Berry"
+        },
+        {
+          "species": "Cryogonal",
+          "level": 37,
+          "moves": [
+            "Frost Breath",
+            "Ancient Power",
+            "Light Screen",
+            "Reflect"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Light Clay"
+        },
+        {
+          "species": "Vanilluxe",
+          "level": 38,
+          "moves": [
+            "Frost Breath",
+            "Water Pulse",
+            "Flash Cannon",
+            "Acid Armor"
+          ],
+          "ability": "Snow Warning",
+          "heldItem": "Icy Rock"
+        },
+        {
+          "species": "Beartic",
+          "level": 40,
+          "moves": [
+            "Icicle Crash",
+            "Aqua Jet",
+            "Superpower",
+            "Bulk Up"
+          ],
+          "ability": "Snow Plow",
+          "heldItem": "Water Gem"
+        }
+      ],
+      "listedReward": 3840,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:6",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+      "note": "Source labels Beartic's ability Snow Plow; retained verbatim pending normalization and current-game verification."
     }
   ],
   "navigationNotes": [
@@ -194,7 +268,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Brycen story roster observed; ordinary gym trainers visible but identities and rosters not established."
+    "trainers": "Brycen story roster observed; ordinary gym trainers visible but identities and rosters not established.; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "gameplayEvidence": {
     "kind": "Manually sampled gameplay recording",

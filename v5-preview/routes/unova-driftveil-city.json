@@ -379,6 +379,66 @@
         }
       ],
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City"
+    },
+    {
+      "id": "npc:unova:driftveil-city:gym-leader-clay",
+      "name": "Gym Leader Clay",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Krokorok",
+          "level": 29,
+          "moves": [
+            "Bulldoze",
+            "Crunch",
+            "Thunder Fang",
+            "Fire Fang"
+          ],
+          "ability": "Moxie",
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Palpitoad",
+          "level": 29,
+          "moves": [
+            "Bulldoze",
+            "Muddy Water",
+            "Sludge Wave"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Rindo Berry"
+        },
+        {
+          "species": "Golett",
+          "level": 29,
+          "moves": [
+            "Bulldoze",
+            "Shadow Punch",
+            "Fire Punch"
+          ],
+          "ability": "Iron Fist",
+          "heldItem": null
+        },
+        {
+          "species": "Excadrill",
+          "level": 31,
+          "moves": [
+            "Bulldoze",
+            "Hone Claws",
+            "Shadow Claw",
+            "Rock Slide"
+          ],
+          "ability": "Sand Rush",
+          "heldItem": "Ground Gem"
+        }
+      ],
+      "listedReward": 2976,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:4",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pikammo.fr/Pokemmo/en/npcs/clay",
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
     }
   ],
   "navigationNotes": [
@@ -386,7 +446,7 @@
   ],
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
-    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

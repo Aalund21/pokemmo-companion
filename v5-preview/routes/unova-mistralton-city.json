@@ -72,7 +72,79 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:unova:mistralton-city:gym-leader-skyla",
+      "name": "Gym Leader Skyla",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Swoobat",
+          "level": 31,
+          "moves": [
+            "Psychic",
+            "Acrobatics",
+            "Heat Wave",
+            "Giga Drain"
+          ],
+          "ability": "Unaware",
+          "heldItem": "Flying Gem"
+        },
+        {
+          "species": "Sigilyph",
+          "level": 31,
+          "moves": [
+            "Psyshock",
+            "Charge Beam"
+          ],
+          "ability": "Magic Guard",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Tranquill",
+          "level": 31,
+          "moves": [
+            "Facade",
+            "Aerial Ace",
+            "U-turn",
+            "Secret Power"
+          ],
+          "ability": "Big Pecks",
+          "heldItem": null
+        },
+        {
+          "species": "Unfezant",
+          "level": 32,
+          "moves": [
+            "Facade",
+            "Aerial Ace",
+            "Steel Wing"
+          ],
+          "ability": "Big Pecks",
+          "heldItem": "Steel Gem"
+        },
+        {
+          "species": "Swanna",
+          "level": 34,
+          "moves": [
+            "Scald",
+            "Air Slash",
+            "Ice Beam",
+            "Roost"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": "Wacan Berry"
+        }
+      ],
+      "listedReward": 3264,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:5",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/skyla",
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
+    }
+  ],
   "navigationNotes": [
     "Gym north of runway; cannon sequence and pre-completion trainers need footage.",
     "Cargo Service and Move Family house require separate interior IDs.",
@@ -80,7 +152,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Source-listed battles; exact locations and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {
