@@ -21,7 +21,8 @@ function forMonth(year,month){
 function panel(year,month,L){
  const v=forMonth(year,month);
  return '<div data-roaming-calendar-month="'+v.key+'"><p><b>'+v.label+'</b> · expected from the published monthly cycle</p>'+v.rows.map(x=>'<div class="vrow"><div><b>'+x.region+' · '+x.species+'</b><small>'+x.unlock+'</small></div></div>').join('')+
- '<p>One catch per character in each region per rotation. Exact rollover time is not verified. This is a reference, not a live sighting, reminder, or record of a catch.</p><p>'+L(guide,'Legendary guide')+' · '+L(faq,'Roaming FAQ')+'</p></div>';
+ '<p><b>Only one of the three Kanto birds and one of the three Johto beasts are available each month.</b> The other two in each region are out of rotation. You can catch the listed legendary once per character in each region that month.</p>'+
+ '<p>Exact rollover time is not verified. This is a reference, not a live sighting, reminder, or record of a catch.</p><p>'+L(guide,'Legendary guide')+' · '+L(faq,'Roaming FAQ')+'</p></div>';
 }
 return {forMonth,panel};
 })();
