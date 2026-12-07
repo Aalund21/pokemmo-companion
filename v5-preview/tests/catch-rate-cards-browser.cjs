@@ -9,6 +9,8 @@ async function check(page,origin){
   V().ui.referenceV5={kind:'species',q:'',page:0,filter:'all',selected:273};
   go('Adventure','Linked reference');
  });
+ a.equal(await page.locator('[data-v5-shiny-tier="7"]').innerText(),'Shiny tier 7 · 2026');
+ a.match(await page.locator('[data-v5-odds-reference]').innerText(),/1 in 30,000 per eligible Pokémon/);
  const get=()=>page.locator('[data-v5-catch-rate]'),out=()=>get().locator('[data-v5-catch-results]'),calc=()=>get().getByRole('button',{name:'Compare balls'}).click();
  await get().locator('summary').click();
  a.match(await get().locator('[data-v5-catch-base]').innerText(),/255 \/ 255/);
