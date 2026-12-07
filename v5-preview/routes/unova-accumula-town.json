@@ -50,15 +50,30 @@
       "team": [
         {
           "species": "Zorua",
-          "level": 5
+          "level": 5,
+          "moves": [
+            "Scratch",
+            "Leer"
+          ],
+          "ability": "Illusion",
+          "heldItem": "None"
         },
         {
           "species": "Purrloin",
-          "level": 5
+          "level": 5,
+          "moves": [
+            "Scratch",
+            "Growl",
+            "Sand-Attack"
+          ],
+          "ability": "Unburden",
+          "heldItem": "None"
         }
       ],
-      "teamStatus": "Listed Zorua uses Illusion; story battle only",
-      "rewardStatus": "Listed story battle reward, not a rematch payout"
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending.",
+      "rewardStatus": "Listed story battle reward, not a rematch payout",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=N&oldid=62429",
+      "note": "Zorua uses Illusion; source reports disguise as Purrloin."
     }
   ],
   "coverage": {
