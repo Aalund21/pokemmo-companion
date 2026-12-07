@@ -1,0 +1,17 @@
+const test=require('node:test'),a=require('node:assert/strict'),S=require('../v5-shiny-odds.js');
+const basic={method:'single',boost:'none',variant:'any',seconds:10,qualifyingPercent:50,targets:5};
+test('single attempts include non-targets in their duration and ignore horde count',()=>{
+ const r=S.spotEfficiency(basic);a.equal(r.targets,1);a.equal(r.expectedTargetsPerHour,180);a.ok(Math.abs(r.attemptChance-0.5/30000)<1e-14);a.ok(Math.abs(r.hourChance-(1-Math.pow(1-0.5/30000,360)))<1e-12);a.ok(r.medianHours>0);
+ const c=S.compareSpots([basic,{...basic,seconds:20}]);a.equal(c.comparable,true);a.equal(c.higherHourChance,0);a.equal(c.rows[1].expectedTargetsPerHour,90);
+});
+test('horde conditional count and method eligibility use existing shiny rate',()=>{
+ const h=S.spotEfficiency({...basic,method:'natural',targets:3});a.equal(h.expectedTargetsPerHour,540);a.ok(Math.abs(h.attemptChance-0.5*(1-Math.pow(1-1/30000,3)))<1e-12);
+ const secret=S.spotEfficiency({...basic,method:'sweet',variant:'secret',targets:5});a.equal(secret.status,'ineligible-method');a.equal(secret.hourChance,null);
+ const c=S.compareSpots([basic,{...basic,method:'other'}]);a.equal(c.comparable,false);a.equal(c.higherHourChance,null);
+ a.equal(S.compareSpots([basic,basic]).higherHourChance,null);a.equal(S.compareSpots([basic,{...basic,variant:'secret'}]).comparable,false);
+});
+test('zero qualifying share, missing data and durations longer than an hour are safe',()=>{
+ const z=S.spotEfficiency({...basic,qualifyingPercent:0});a.equal(z.hourChance,0);a.equal(z.medianHours,null);
+ a.equal(S.spotEfficiency({...basic,seconds:7200}).hourChance,0);
+ for(const x of [{seconds:''},{seconds:0},{qualifyingPercent:''},{qualifyingPercent:101},{method:'natural',targets:0}])a.throws(()=>S.spotEfficiency({...basic,...x}));
+});

@@ -82,6 +82,7 @@ on:
       - chatgpt/v5-sinnoh-lucian-cynthia-20261207
       - chatgpt/v5-species-hunt-location-details-20261207
       - chatgpt/v5-hunt-location-filters-20261207
+      - chatgpt/v5-hunt-efficiency-comparison-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

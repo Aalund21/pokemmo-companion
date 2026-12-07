@@ -32,6 +32,26 @@ const V5ShinyOdds=(()=>{
   });
   return {...r,checks:count*battles,battleChance,chance:battles?-Math.expm1(count*battles*log):0,milestones};
  }
+ // Each attempt takes an average full-cycle duration, including misses and non-target battles.
+ function spotEfficiency(input){
+  const read=(v,min,max,label)=>{if(v==null||String(v).trim()==='')throw Error('Enter '+label+'.');const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid '+label+'.');return n;};
+  const seconds=read(input.seconds,0.1,86400,'seconds per attempt'),qualifying=read(input.qualifyingPercent,0,100,'qualifying attempts %')/100;
+  if(!methods.has(input.method))throw Error('Select hunt method.');
+  const targets=input.method==='single'?1:int(input.targets,1,5,'targets per qualifying attempt');
+  const attemptsPerHour=3600/seconds,expectedTargetsPerHour=attemptsPerHour*qualifying*targets,r=rate(input);
+  const base={seconds,qualifying,targets,attemptsPerHour,expectedTargetsPerHour,...r};
+  if(r.status!=='modeled')return {...base,hourChance:null,medianHours:null,attemptChance:null};
+  const attemptChance=qualifying*-Math.expm1(targets*Math.log1p(-1/r.denominator)),n=Math.floor(attemptsPerHour);
+  const log=Math.log1p(-attemptChance),hourChance=n===0||attemptChance===0?0:-Math.expm1(n*log);
+  return {...base,attemptChance,hourChance,medianHours:attemptChance===0?null:Math.ceil(Math.log(.5)/log)*seconds/3600};
+ }
+ function compareSpots(input){
+  if(!Array.isArray(input)||input.length!==2)throw Error('Enter two scenarios.');
+  const rows=input.map(spotEfficiency);
+  const comparable=rows.every(x=>x.status==='modeled')&&input.every(x=>x.variant===input[0].variant);
+  const delta=rows[0].hourChance-rows[1].hourChance;
+  return {rows,comparable,higherHourChance:comparable?(delta===0?null:delta>0?0:1):null};
+ }
  const num=n=>Number(n).toLocaleString('en-US');
  const pct=n=>(n*100).toFixed(n<.001?6:2)+'%';
  const badge=()=>'<small data-v5-odds-reference>Base shiny odds: 1 in 30,000 per eligible Pokémon. Not a species availability check. <a href="'+support+'">Rate reference</a></small>';
@@ -50,7 +70,7 @@ const V5ShinyOdds=(()=>{
   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
   return '<p><b>'+(r.approximate?'About ':'')+'1 in '+num(r.denominator)+' per eligible target</b> · '+pct(r.battleChance)+' per qualifying battle.</p><p><b>'+pct(r.chance)+'</b> chance of at least one after '+num(r.checks)+' target checks.</p><ul>'+r.milestones.map(x=>'<li>'+Math.round(100*x.goal)+'% chance: '+num(x.battles)+' qualifying battles'+(x.hours===null?'':' · about '+num(Number(x.hours.toFixed(1)))+' hours at that pace')+'</li>').join('')+'</ul>';
  }
- return {rate,estimate,badge,panel,render};
+ return {rate,estimate,spotEfficiency,compareSpots,badge,panel,render};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ShinyOdds;
 else{
