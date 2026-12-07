@@ -122,9 +122,559 @@
       "listedReward": 4920,
       "rematchListed": true,
       "gymActivityId": "gym:Sinnoh:5",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Hurricane",
+                "U-turn"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Armaldo",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "X-Scissor",
+                "Aqua Jet",
+                "Stone Edge",
+                "Superpower"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Kabutops",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Waterfall",
+                "Aqua Jet",
+                "Stone Edge",
+                "X-Scissor"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Omastar",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Muddy Water",
+                "Blizzard",
+                "Hidden Power",
+                "Shell Smash"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Bug Bite",
+                "Bullet Punch",
+                "Close Combat",
+                "Thief"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Bastiodon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Metal Burst",
+                "Iron Head",
+                "Rock Slide",
+                "Fire Blast"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Meteor Mash",
+                "Zen Headbutt",
+                "Ice Punch",
+                "Hammer Arm"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Carracosta",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Flail",
+                "Muddy Water",
+                "Rock Slide",
+                "Focus Blast"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Counter",
+                "Roost",
+                "Iron Head",
+                "Drill Peck"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Moltres",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Heat Wave",
+                "Hurricane",
+                "Extrasensory",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Sunflora",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Endeavor",
+                "Leaf Storm",
+                "Earth Power",
+                "Hidden Power"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Bastiodon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Metal Burst",
+                "Iron Head",
+                "Rock Slide",
+                "Fire Blast"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Bastiodon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Metal Burst",
+                "Iron Head",
+                "Rock Slide",
+                "Stealth Rock"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Golem",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Counter",
+                "Rock Slide",
+                "Wide Guard",
+                "Thunder Punch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Magnezone",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunderbolt",
+                "Flash Cannon",
+                "Mirror Coat",
+                "Hidden Power"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Heatran",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Magma Storm",
+                "Heat Wave",
+                "Earth Power",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Mirror Coat",
+                "Wring Out",
+                "Power Whip",
+                "Rock Slide"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Bronzong",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Gyro Ball",
+                "Psychic",
+                "Rock Slide",
+                "Grass Knot"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Wide Guard",
+                "Stealth Rock",
+                "Rock Slide",
+                "Superpower"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Aron",
+              "level": 1,
+              "moves": [
+                "Endeavor",
+                "Sleep Talk"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Shell Bell"
+            },
+            {
+              "species": "Forretress",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Counter",
+                "Flail",
+                "Gyro Ball",
+                "Drill Run"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Gyro Ball",
+                "Wide Guard",
+                "Flail",
+                "Drill Run"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Aggron",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Endeavor",
+                "Rock Slide",
+                "Aqua Tail",
+                "Iron Head"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Bastiodon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Metal Burst",
+                "Iron Head",
+                "Rock Slide",
+                "Avalanche"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source explicitly lists Aron at level 1 with two moves; remaining moves unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Wide Guard",
+                "Stealth Rock",
+                "Rock Slide",
+                "Superpower"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Aron",
+              "level": 1,
+              "moves": [
+                "Endeavor",
+                "Sleep Talk"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Empoleon",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Grass Knot",
+                "Flash Cannon"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Carracosta",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Flail",
+                "Waterfall",
+                "Rock Slide",
+                "Low Kick"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Excadrill",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Drill Run",
+                "Iron Head",
+                "Rock Slide",
+                "X-Scissor"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Bastiodon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Metal Burst",
+                "Iron Head",
+                "Rock Slide",
+                "Avalanche"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            }
+          ],
+          "listedReward": 9152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Byron&oldid=65317",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source explicitly lists Aron at level 1 with two moves; remaining moves unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [

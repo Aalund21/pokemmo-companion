@@ -137,10 +137,572 @@
       "listedReward": 4939,
       "rematchListed": true,
       "gymActivityId": "gym:Sinnoh:7",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Volkner",
-      "note": "Sunyshore Gym only; Fight Area multi-battle with Flint is a distinct encounter."
+      "note": "Sunyshore Gym only; Fight Area multi-battle with Flint is a distinct encounter.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Weather Ball",
+                "Hurricane",
+                "Blizzard",
+                "Shock Wave"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Luxray",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Ice Fang",
+                "Superpower",
+                "Quick Attack"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Eelektross",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Aqua Tail",
+                "Drain Punch",
+                "Giga Drain"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Fan Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Thunder",
+                "Air Slash",
+                "Shadow Ball",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Octillery",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Hydro Pump",
+                "Ice Beam",
+                "Energy Ball",
+                "Charge Beam"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Thunder",
+                "Weather Ball",
+                "Cross Chop",
+                "Ice Punch"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Volkner&oldid=65320",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Surf",
+                "Hurricane",
+                "Ice Beam",
+                "Tailwind"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Lanturn",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Thunder",
+                "Hydro Pump",
+                "Blizzard",
+                "Sucker Punch"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Electric Gem"
+            },
+            {
+              "species": "Galvantula",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Bug Buzz",
+                "Energy Ball",
+                "Disable"
+              ],
+              "ability": "Compound Eyes",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Swampert",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Earth Power",
+                "Icy Wind",
+                "Rock Slide"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Magnezone",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Flash Cannon",
+                "Mirror Coat",
+                "Hidden Power"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Thunder",
+                "Ice Punch",
+                "Rock Slide",
+                "Weather Ball"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Volkner&oldid=65320",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Weather Ball",
+                "Hurricane",
+                "Ice Beam",
+                "Roost"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Jolteon",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Thunder",
+                "Shadow Ball",
+                "Weather Ball",
+                "Hidden Power"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Luxray",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Superpower",
+                "Quick Attack",
+                "Ice Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Zapdos",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Hurricane",
+                "Heat Wave",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Pikachu",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Extreme Speed",
+                "Grass Knot",
+                "Fake Out"
+              ],
+              "ability": "Static",
+              "heldItem": "Light Ball"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Thunder",
+                "Ice Punch",
+                "Cross Chop",
+                "Weather Ball"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Volkner&oldid=65320",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Thunder",
+                "Weather Ball",
+                "Ice Punch",
+                "Psychic"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Weather Ball",
+                "Hurricane",
+                "Ice Beam",
+                "Tailwind"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ambipom",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Tail Slap",
+                "Thunder",
+                "Fire Punch",
+                "Ice Punch"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Zebstrika",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Low Kick",
+                "Magnet Rise",
+                "Overheat"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Shadow Ball",
+                "Nasty Plot",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Power Whip",
+                "Ice Fang",
+                "Crunch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Wacan Berry"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Volkner&oldid=65320",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Weather Ball",
+                "Hurricane",
+                "Blizzard",
+                "Wide Guard"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Thunder",
+                "Fake Out",
+                "Focus Blast",
+                "Grass Knot"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Eelektross",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Thunder",
+                "Aqua Tail",
+                "Superpower",
+                "Giga Drain"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Pachirisu",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Super Fang",
+                "Thunder Wave",
+                "Light Screen"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Electrode",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Thunder",
+                "Foul Play",
+                "Reflect",
+                "Hidden Power"
+              ],
+              "ability": "Soundproof",
+              "heldItem": "Electric Gem"
+            },
+            {
+              "species": "Electivire",
+              "level": null,
+              "levelRange": {
+                "min": 60,
+                "max": 90
+              },
+              "moves": [
+                "Thunder",
+                "Ice Punch",
+                "Focus Blast",
+                "Weather Ball"
+              ],
+              "ability": "Motor Drive",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 9360,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Volkner&oldid=65320",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
