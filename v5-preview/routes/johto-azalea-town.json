@@ -172,9 +172,568 @@
       "listedReward": 1824,
       "rematchListed": true,
       "gymActivityId": "gym:Johto:1",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch references listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Bugsy"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Bugsy",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "U-turn",
+                "Bullet Punch",
+                "Close Combat",
+                "Swords Dance"
+              ],
+              "ability": "Technician",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Scyther",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "U-turn",
+                "Aerial Ace",
+                "Bug Bite",
+                "Thief"
+              ],
+              "ability": "Technician",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Butterfree",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Sleep Powder",
+                "Air Slash",
+                "Energy Ball"
+              ],
+              "ability": "Compound Eyes",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Shedinja",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Baton Pass",
+                "X-Scissor",
+                "Shadow Sneak",
+                "Shadow Claw"
+              ],
+              "ability": "Wonder Guard",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Heracross",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Megahorn",
+                "Facade",
+                "Close Combat",
+                "Protect"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Victreebel",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Leaf Storm",
+                "Poison Jab",
+                "Sleep Powder",
+                "Sucker Punch"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Wide Lens"
+            }
+          ],
+          "listedReward": 6240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bugsy&oldid=64537",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Yanmega",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "U-turn",
+                "Giga Drain",
+                "Psychic",
+                "Air Slash"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Butterfree",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "U-turn",
+                "Sleep Powder",
+                "Air Slash",
+                "Energy Ball"
+              ],
+              "ability": "Compound Eyes",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ariados",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Megahorn",
+                "Poison Jab",
+                "Sucker Punch",
+                "Toxic Spikes"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Dark Gem"
+            },
+            {
+              "species": "Vespiquen",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Acrobatics",
+                "Heal Order",
+                "Tailwind"
+              ],
+              "ability": "Unnerve",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Quagsire",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Scald",
+                "Earth Power",
+                "Recover",
+                "Toxic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rowap Berry"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "U-turn",
+                "Bullet Punch",
+                "Close Combat",
+                "Aerial Ace"
+              ],
+              "ability": "Technician",
+              "heldItem": "Sitrus Berry"
+            }
+          ],
+          "listedReward": 6240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bugsy&oldid=64537",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "U-turn",
+                "Bullet Punch",
+                "Close Combat",
+                "Thief"
+              ],
+              "ability": "Technician",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Forretress",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Volt Switch",
+                "Gyro Ball",
+                "Stealth Rock",
+                "Counter"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Beedrill",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Poison Jab",
+                "Brick Break",
+                "Aerial Ace"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Coba Berry"
+            },
+            {
+              "species": "Scyther",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "U-turn",
+                "Aerial Ace",
+                "Close Combat",
+                "Thief"
+              ],
+              "ability": "Technician",
+              "heldItem": "Bug Gem"
+            },
+            {
+              "species": "Vespiquen",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Air Slash",
+                "Heal Order",
+                "Toxic"
+              ],
+              "ability": "Unnerve",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Raticate",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "U-turn",
+                "Facade",
+                "Flame Wheel",
+                "Protect"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 6240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bugsy&oldid=64537",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Ledian",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Reflect",
+                "Light Screen",
+                "Tailwind"
+              ],
+              "ability": "Early Bird",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Yanmega",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "U-turn",
+                "Giga Drain",
+                "Air Slash",
+                "Hidden Power"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Pinsir",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "X-Scissor",
+                "Rock Slide",
+                "Close Combat",
+                "Quick Attack"
+              ],
+              "ability": "Hyper Cutter",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Sudowoodo",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Head Smash",
+                "Wood Hammer",
+                "Hammer Arm",
+                "Ice Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Unown",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "U-turn",
+                "Bullet Punch",
+                "Close Combat",
+                "Feint"
+              ],
+              "ability": "Technician",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 6240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bugsy&oldid=64537",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Forretress",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Volt Switch",
+                "Gyro Ball",
+                "Stealth Rock",
+                "Spikes"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Beedrill",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "U-turn",
+                "Poison Jab",
+                "Tailwind",
+                "Toxic Spikes"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Armaldo",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Aqua Tail",
+                "X-Scissor",
+                "Low Kick"
+              ],
+              "ability": "Battle Armor",
+              "heldItem": "Muscle Band"
+            },
+            {
+              "species": "Shuckle",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Wrap",
+                "Struggle Bug",
+                "Rest",
+                "Toxic"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Ice Beam",
+                "Hydro Pump"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "U-turn",
+                "Bullet Punch",
+                "Close Combat",
+                "Bug Bite"
+              ],
+              "ability": "Technician",
+              "heldItem": "Bug Gem"
+            }
+          ],
+          "listedReward": 6240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Bugsy&oldid=64537",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -183,7 +742,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
+    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates"
   },
