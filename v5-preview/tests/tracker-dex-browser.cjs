@@ -72,6 +72,15 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    await catching.locator(':scope > summary').click();
    const typed=pane.locator('.dex-type-chip');
    assert.deepEqual(await typed.allTextContents(),['Grass','Poison']);
+   const matchups=page.locator('#starter-dex-detail [data-dex-type-matchups]');
+   assert.equal(await matchups.count(),1);
+   await matchups.locator(':scope > summary').click();
+   assert.match(await matchups.innerText(),/National reference types; verify actual PokeMMO form and types/);
+   const damage=(mult)=>matchups.locator('[data-dex-damage-multiplier="'+mult+'"] .dex-type-chip');
+   assert.ok((await damage(2).allTextContents()).includes('Fire'));
+   assert.ok((await damage(0.25).allTextContents()).includes('Grass'));
+   assert.ok((await damage(0.5).allTextContents()).includes('Water'));
+   await matchups.locator(':scope > summary').click();
    const colors=await typed.evaluateAll(xs=>xs.map(x=>getComputedStyle(x).backgroundColor));
    assert.notEqual(colors[0],colors[1]);
    const stats=pane.getByRole('region',{name:'National reference base stats'});
@@ -128,6 +137,12 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.deepEqual(await imported.locator('dd').allTextContents(),['60','60','60','60','60','60']);
    assert.match(await imported.innerText(),/BST 360/);
    assert.deepEqual(await pane.locator('.dex-type-chip').allTextContents(),['Fire','Water']);
+   await matchups.locator(':scope > summary').click();
+   assert.match(await matchups.innerText(),/Imported Pokémon types/);
+   assert.ok((await damage(2).allTextContents()).includes('Electric'));
+   assert.ok((await damage(0.25).allTextContents()).includes('Fire'));
+   assert.ok((await damage(1).allTextContents()).includes('Water'));
+   await matchups.locator(':scope > summary').click();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
    console.log('Tracker dex passed at '+width+' px');

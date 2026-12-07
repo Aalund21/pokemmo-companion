@@ -155,6 +155,14 @@ function speciesStatSummary(p,ref){
  const title=imported?'PokeMMO base stats (imported)':'National reference base stats';
  return '<section data-dex-base-stats aria-label="'+title+'"><div class="dex-stats-heading"><strong>'+title+'</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div><dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'Unknown')+'</dd></div>').join('')+'</dl>'+(!imported?'<small>Default form; PokeMMO values may differ. '+L(ref.source,'Stat source')+'</small>':'')+'</section>';
 }
+function speciesMatchups(types,imported){
+ if(typeof V5DexDetail==='undefined')return '';
+ const normalized=Array.isArray(types)?types.map(t=>String(t).trim().toUpperCase()):[];
+ let groups;try{groups=V5DexDetail.defense(normalized)}catch{return '';}
+ const label={4:'4× weakness',2:'2× weakness',1:'Neutral',0.5:'½× resistance',0.25:'¼× resistance',0:'Immune'};
+ const rows=groups.filter(g=>g.types.length).map(g=>'<div class="vrow" data-dex-damage-multiplier="'+g.mult+'"><div><b>'+label[g.mult]+'</b><div class="dex-result-types">'+speciesTypeChips(g.types)+'</div></div></div>').join('');
+ return '<details data-dex-type-matchups><summary>Weaknesses, resistances &amp; immunities</summary><p><small>'+(imported?'Imported Pokémon types.':'National reference types; verify actual PokeMMO form and types.')+' Base PokeMMO 17-type chart only; abilities, moves and battle conditions may change results.</small></p>'+rows+'</details>';
+}
 function importedCombatSummary(p){
  if(!p||typeof V5DexDetail==='undefined')return '';
  const abilityRows=V5DexDetail.abilityRows(p);
@@ -205,7 +213,7 @@ function detail(x,completionRow){
   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
  const advanced=dataDetails+acquisition;
  const thumbnail=typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.name)+' ';
- return card(thumbnail+esc(x.name)+' · #'+x.id,quick+catching+importedLearnset(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
+ return card(thumbnail+esc(x.name)+' · #'+x.id,quick+speciesMatchups(types,!!p?.types?.length)+catching+importedLearnset(p)+encounter+appearance+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>');
 }
 function regionalItineraryData(I,completion,region){
  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
