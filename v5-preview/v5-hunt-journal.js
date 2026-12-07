@@ -109,6 +109,26 @@ function targetTotals(hunt){
  }
  return {counts,unknown,known,targets};
 }
+// A complete paused sample still needs user confirmation of timing coverage and eligibility.
+function comparisonSample(hunt){
+ const t=targetTotals(hunt),c=clockState(hunt);
+ if(!['single','horde3','horde5'].includes(hunt.method))return {ok:false,why:'This journal method is not supported for comparison.'};
+ if(c.runningSince!==null)return {ok:false,why:'Pause the hunting timer first.'};
+ if(!t.known||t.unknown)return {ok:false,why:'Every recorded encounter needs a known target count.'};
+ const seconds=c.elapsedMs/1000,average=seconds/t.known;
+ if(t.known>10000000||!Number.isFinite(average)||average<0.1||average>86400)return {ok:false,why:'A valid measured duration for these encounters is required.'};
+ return {ok:true,counts:t.counts,attempts:t.known,elapsedSeconds:seconds,method:hunt.method==='single'?'single':'other'};
+}
+const matchText=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+function comparisonCandidates(journal,species,groups){
+ const hunts=[...(journal.active?[{key:'active',hunt:journal.active}]:[]),...journal.history.map((hunt,i)=>({key:String(i),hunt}))];
+ return hunts.flatMap(({key,hunt})=>{
+  if(matchText(hunt.species)!==matchText(species))return [];
+  const matches=groups.filter(g=>[g.region+' · '+g.area,g.region+', '+g.area].some(s=>matchText(s)===matchText(hunt.area)));
+  if(matches.length!==1)return [];
+  return [{key,areaKey:matches[0].key,area:hunt.area,startedAt:hunt.startedAt,active:key==='active',...comparisonSample(hunt)}];
+ });
+}
 function validHunt(h){
   return h&&typeof h.species==='string'&&typeof h.area==='string'&&Object.hasOwn(methods,h.method)
     &&Number.isFinite(h.startedAt)&&(!Object.hasOwn(h,'clock')||validClock(h.clock))&&Array.isArray(h.entries)&&h.entries.every(row=>{
@@ -128,6 +148,6 @@ function load(storage,profile){
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);

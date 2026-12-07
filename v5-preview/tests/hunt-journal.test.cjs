@@ -102,3 +102,20 @@ test('manual hunt clock excludes pauses, survives persistence and stops on finis
  const bad=JSON.parse(JSON.stringify(j));bad.active.clock.elapsedMs=-1;J.save(store,'A',bad);assert.throws(()=>J.load(store,'A'),/unreadable/);
  assert.deepEqual(J.load(store,'B'),J.initial());
 });
+
+test('comparison handoff requires complete paused samples and exact species/region/area',()=>{
+ let j=J.start(J.initial(),fields,1000);
+ j=J.startClock(j,1000);j=J.log(j,{quantity:10,outcome:'none',targetCount:3},10000);
+ assert.equal(J.comparisonSample(j.active).ok,false);
+ j=J.pauseClock(j,101000);
+ assert.deepEqual(J.comparisonSample(j.active),{ok:true,counts:[0,0,0,10,0,0],attempts:10,elapsedSeconds:100,method:'other'});
+ const groups=[{key:'a',region:'Kanto',area:'Viridian Forest'},{key:'b',region:'Johto',area:'Viridian Forest'}];
+ assert.equal(J.comparisonCandidates(j,'Pikachu',groups).length,1);
+ assert.equal(J.comparisonCandidates(j,'pikachu',groups)[0].areaKey,'a');
+ assert.equal(J.comparisonCandidates(j,'Raichu',groups).length,0);
+ assert.equal(J.comparisonCandidates(j,'Pikachu',[groups[1]]).length,0);
+ assert.equal(J.comparisonSample(log(j,1).active).ok,false);
+ assert.equal(J.comparisonSample(opened().active).ok,false);
+ assert.equal(J.comparisonCandidates(J.finish(j,'archived',110000),'Pikachu',groups)[0].active,false);
+ assert.equal(J.comparisonSample(J.start(J.initial(),{...fields,method:'egg'},1).active).ok,false);
+});
