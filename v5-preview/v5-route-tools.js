@@ -862,6 +862,28 @@ function npcCoverage(routes){
  for(const r of routes){const a=areaNPCs(r),z=out.regions[r.region]??={areas:0,trainers:0,unresolvedSlots:0,unresolvedStages:0,otherReferences:0};z.areas++;for(const o of [out,z]){o.trainers+=a.trainers.length;o.unresolvedSlots+=a.unknown;o.unresolvedStages+=a.trainers.filter(t=>t.stageUnresolved).length;o.otherReferences+=a.other.length;}}
  return out;
 }
+// Reference completeness only: a known species is not a verified current team.
+function trainerRosterGaps(routes){
+ const rows=[],counts={initial:0,rematch:0,variant:0,empty:0,missingSpecies:0,unassigned:0,missingVariant:0},regions={};
+ for(const r of routes)for(const t of r.trainers||[]){
+  const region=regions[r.region]??={initial:0,rematch:0,variant:0,empty:0,missingSpecies:0,unassigned:0,missingVariant:0};
+  const add=(stage,kind,team,starter=null,missingVariant=false)=>{
+   const slots=Array.isArray(team)?team:[],unknown=slots.flatMap((p,i)=>typeof p?.species==='string'&&p.species.trim()?[]:[{slot:i+1,level:p?.level??null}]);
+   const unassigned=stage.id==='initial'&&t.stageUnresolved===true;
+   if(slots.length&&!unknown.length&&!unassigned&&!missingVariant)return;
+   for(const c of [counts,region]){c[kind]++;c.empty+=Number(!slots.length);c.missingSpecies+=unknown.length;c.unassigned+=Number(unassigned);c.missingVariant+=Number(missingVariant)}
+   rows.push({region:r.region,area:r.name,routeId:r.id,trainer:t.name,trainerId:t.id,floor:t.floor||null,location:t.location||null,stage:stage.id,stageLabel:stage.stage,kind,starter,knownTeamSize:slots.length||null,missingSlots:unknown,unassigned,missingVariant,source:t.source||r.source?.revision||r.source?.url||null,historicalLead:stage.id==='initial'?historicalRosterReference(t):null});
+  };
+  for(const stage of battleStages(t)){
+   const kind=stage.id==='initial'?'initial':'rematch';
+   if(!stage.teamVariants.length){add(stage,kind,stage.team);continue}
+   // Variants replace the generic template for completeness; do not count its placeholder slots twice.
+   for(const v of stage.teamVariants){const team=Array.isArray(v.team)?v.team:(v.species||[]).map(species=>({species}));add(stage,'variant',team,v.starter||null)}
+   for(const starter of regionStarters[r.region]||[])if(!stage.teamVariants.some(v=>v.starter===starter))add(stage,'variant',[],starter,true);
+  }
+ }
+ return {counts,regions,rows};
+}
 function observedRosterGroups(route){
  const byId=new Map((route.trainers||[]).map(t=>[t.id,t])),groups=[];
  const clean=x=>String(x??'').trim().toLowerCase(),levels=t=>(t||[]).map(p=>p.level).sort((a,b)=>a-b);
@@ -955,6 +977,6 @@ function markerObjectiveVisible(marker,link,mode){
  return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
 }
 
-return {acquisitionRequirementText,historicalRosterReference,unresolvedGiftReferences,environmentRewardReferences,trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {acquisitionRequirementText,historicalRosterReference,unresolvedGiftReferences,environmentRewardReferences,trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,trainerRosterGaps,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
