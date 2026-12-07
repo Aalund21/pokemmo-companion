@@ -164,6 +164,28 @@ function huntLocationFilters(species,input={}){
  if(filters.sort==='percent'&&filters.time)groups.sort((a,b)=>(b.highestListedPercent??-1)-(a.highestListedPercent??-1)||a.region.localeCompare(b.region)||a.area.localeCompare(b.area));
  return {...q,totalGroups:q.groups.length,groups,options,filters,numericGroups:groups.filter(g=>g.highestListedPercent!==null).length};
 }
+// Area-first view of imported Safari/Great Marsh records. No inferred rotations or rates.
+function safariAreas(idx){
+ const areas=new Map();
+ for(const p of idx.sp.values())for(const g of huntLocations(p).groups){
+  if(!/\b(?:safari zone|(?:johto|kanto|hoenn) safari|great marsh)\b/i.test(g.area))continue;
+  if(!areas.has(g.key))areas.set(g.key,{key:g.key,region:g.region,area:g.area,gate:/\bsafari zone gate\b/i.test(g.area),species:[]});
+  areas.get(g.key).species.push({id:p.id,name:p.name,obtainable:p.obtainable===true,records:g.records});
+ }
+ return [...areas.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)).map(g=>({...g,species:g.species.sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id)}));
+}
+function safariAreaView(area,{method='',time='',query='',sort='name'}={}){
+ if(!area)return {rows:[],methods:[],time:'',method:''};
+ const methods=[...new Set(area.species.flatMap(p=>p.records.map(l=>l.type).filter(v=>typeof v==='string'&&v.trim())))].sort();
+ method=methods.includes(method)?method:'';time=['morning','day','night'].includes(time)?time:'';
+ const needle=String(query||'').trim().toLowerCase();
+ const rows=area.species.filter(p=>!needle||p.name.toLowerCase().includes(needle)||String(p.id)===needle).map(p=>{
+  const records=p.records.filter(l=>!method||l.type===method),rates=records.map(l=>huntListedPercent(l,time)).filter(n=>n!==null);
+  return {...p,records,highestListedPercent:rates.length?Math.max(...rates):null};
+ }).filter(p=>p.records.length);
+ if(sort==='percent'&&time)rows.sort((a,b)=>(b.highestListedPercent??-1)-(a.highestListedPercent??-1)||a.name.localeCompare(b.name)||a.id-b.id);
+ return {rows,methods,time,method};
+}
 function integrityAudit(idx){
  const issues=[],add=(kind,id,reference,reason)=>issues.push({kind,id,reference,reason});
  for(const p of idx.sp.values()){
@@ -175,6 +197,6 @@ function integrityAudit(idx){
  for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
  return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
 }
-return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters};
+return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,safariAreas,safariAreaView};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
