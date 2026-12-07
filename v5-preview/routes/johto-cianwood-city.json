@@ -104,7 +104,7 @@
       "listedReward": 3720,
       "rematchListed": true,
       "gymActivityId": "gym:Johto:4",
-      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending.",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Chuck",
       "conditionalStoryRosters": [
@@ -223,7 +223,569 @@
           ]
         }
       ],
-      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster."
+      "note": "One gym battle; alternatives are references, not extra required wins. Confirm applicable condition in game before using a roster.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Poliwrath",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Circle Throw",
+                "Ice Punch",
+                "Psychic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Primeape",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Close Combat",
+                "Rock Slide",
+                "U-turn",
+                "Thunder Punch"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Machamp",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Dynamic Punch",
+                "Stone Edge",
+                "Mega Kick",
+                "Fire Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Breloom",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Bullet Seed",
+                "Mach Punch",
+                "Drain Punch",
+                "Aerial Ace"
+              ],
+              "ability": "Technician",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Drill Run",
+                "Crunch",
+                "Avalanche"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Hypno",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Psychic",
+                "Night Shade",
+                "Drain Punch",
+                "Grass Knot"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Assault Gear"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chuck&oldid=64699",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Hitmontop",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Close Combat",
+                "Mach Punch",
+                "Rock Slide",
+                "Sucker Punch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Granbull",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Crunch",
+                "Ice Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "High Jump Kick",
+                "Psycho Cut",
+                "Fake Out",
+                "Fire Punch"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Tauros",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Return",
+                "Close Combat",
+                "Wild Charge",
+                "Megahorn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Hitmonlee",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "High Jump Kick",
+                "Double-Edge",
+                "Bounce",
+                "Sucker Punch"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Poliwrath",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Drain Punch",
+                "Ice Punch",
+                "Rock Slide"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Assault Gear"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chuck&oldid=64699",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Machamp",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Dynamic Punch",
+                "Rock Slide",
+                "Mega Kick",
+                "Ice Punch"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Hitmontop",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "High Jump Kick",
+                "Mach Punch",
+                "Rock Slide",
+                "Sucker Punch"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Donphan",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Dig",
+                "Rock Slide",
+                "Ice Shard",
+                "Seed Bomb"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Primeape",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Close Combat",
+                "Seed Bomb",
+                "U-turn",
+                "Ice Punch"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Thunderbolt",
+                "Dragon Pulse",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Poliwrath",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hydro Pump",
+                "Close Combat",
+                "Ice Punch",
+                "Psychic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Assault Gear"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chuck&oldid=64699",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Breloom",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Drain Punch",
+                "Bullet Seed",
+                "Mach Punch",
+                "Zen Headbutt"
+              ],
+              "ability": "Technician",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Drain Punch",
+                "Mach Punch",
+                "Rock Slide",
+                "Ice Punch"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Hitmonchan",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Drain Punch",
+                "Mach Punch",
+                "Thunder Punch",
+                "Rock Slide"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Ursaring",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Close Combat",
+                "Ice Punch",
+                "Crunch"
+              ],
+              "ability": "Unnerve",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Hitmonlee",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "High Jump Kick",
+                "Double-Edge",
+                "Rock Slide",
+                "Sucker Punch"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Poliwrath",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Drain Punch",
+                "Ice Punch",
+                "Psychic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Assault Gear"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chuck&oldid=64699",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Hitmonchan",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Drain Punch",
+                "Mach Punch",
+                "Thunder Punch",
+                "Ice Punch"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Drain Punch",
+                "Mach Punch",
+                "Rock Slide",
+                "Payback"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Rhyperior",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Drill Run",
+                "Megahorn",
+                "Avalanche"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Medicham",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "High Jump Kick",
+                "Zen Headbutt",
+                "Fake Out",
+                "Ice Punch"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Sandslash",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Drill Run",
+                "Rock Slide",
+                "Leech Life",
+                "Super Fang"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Poliwrath",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Close Combat",
+                "Ice Punch",
+                "Psychic"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Assault Gear"
+            }
+          ],
+          "listedReward": 7200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chuck&oldid=64699",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -232,7 +794,7 @@
   ],
   "coverage": {
     "items": "5 item checkpoints/leads; supplementary availability and exact tiles unverified",
-    "trainers": "1 named entries; additional trainer references and current rosters may remain unverified; conditional gym first-battle references added, rematches unverified",
+    "trainers": "1 named entries; additional trainer references and current rosters may remain unverified; conditional gym first-battle references added, rematches unverified Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "npcs": "3 NPC interaction references; exact tiles and current triggers unverified"
   },
   "additionalSources": [
