@@ -1,0 +1,6 @@
+const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),A=require('../v5-route-tools.js');
+test('Johto Will and Koga partial rematch references preserve regional and initial battle identities',()=>{
+const routes=vm.runInNewContext(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);const r=routes.find(r=>r.id==='johto:indigo-plateau');a.equal(JSON.stringify(r),JSON.stringify(require('../routes/johto-indigo-plateau.json')));
+for(const name of ['Will','Koga']){const t=r.trainers.find(t=>t.name==='Elite Four '+name);a.equal(t.team.length,5);a.equal(A.battleStages(t).length,4);a.match(t.teamStatus,/Additional rotations not yet reviewed/);a.equal(A.selectBattleStage(t,'initial').team,t.team);for(const s of t.rematchStages){a.equal(s.team.length,6);a.equal(s.listedReward,0);a.match(s.rotation,/Independent team selection/);a.equal(A.selectBattleStage(t,'rematch:'+s.stage).battleStageReference,s.source);for(const p of s.team){a.equal(p.level,100);a.equal(p.moves.length,4);}}}
+const k=r.trainers.find(t=>t.name==='Elite Four Koga');a.equal(k.rematchStages[0].team[3].heldItem,'Assault Gear');a.match(k.rematchStages[0].source,/Koga_\(Johto\)/);
+});

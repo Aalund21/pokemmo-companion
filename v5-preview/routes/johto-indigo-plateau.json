@@ -62,8 +62,253 @@
       ],
       "listedReward": 5040,
       "rematchListed": true,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
-      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+      "teamStatus": "Original first-battle roster retained; first three source-listed level-100 rematch teams reviewed. Additional rotations not yet reviewed.",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Roost",
+                "Hurricane"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Alakazam",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Focus Blast",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Waterfall",
+                "Drill Peck",
+                "Aqua Jet",
+                "Swords Dance"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Stantler",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Double-Edge",
+                "Jump Kick",
+                "Wild Charge"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Xatu",
+              "level": 100,
+              "moves": [
+                "Stored Power",
+                "Roost",
+                "Cosmic Power",
+                "Giga Drain"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Giga Drain",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Will",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Competitive",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Light Screen",
+                "Reflect",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Exeggutor",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Giga Drain",
+                "Psychic"
+              ],
+              "ability": "Harvest",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Absol",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Megahorn",
+                "Night Slash"
+              ],
+              "ability": "Super Luck",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Xatu",
+              "level": 100,
+              "moves": [
+                "U-turn",
+                "Air Slash",
+                "Heat Wave",
+                "Psyshock"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Flareon",
+              "level": 100,
+              "moves": [
+                "Flare Blitz",
+                "Flame Charge",
+                "Facade",
+                "Superpower"
+              ],
+              "ability": "Guts",
+              "heldItem": "Toxic Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Will",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Clefable",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Seismic Toss",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Crunch",
+                "Bullet Punch",
+                "Extreme Speed"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gardevoir",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Shadow Ball",
+                "Aura Sphere",
+                "Psyshock"
+              ],
+              "ability": "Trace",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Zoroark",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "U-turn",
+                "Night Daze",
+                "Flamethrower"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Xatu",
+              "level": 100,
+              "moves": [
+                "Protect",
+                "Air Slash",
+                "Heat Wave",
+                "Wish"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Cotton Guard",
+                "Roost",
+                "Dragon Pulse",
+                "Flamethrower"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Will",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        }
+      ]
     },
     {
       "id": "npc:johto:indigo-plateau:elite-four-koga-2",
@@ -92,8 +337,253 @@
       ],
       "listedReward": 5280,
       "rematchListed": true,
-      "teamStatus": "Source-listed species and levels where visible; game verification pending",
-      "rewardStatus": "Source-listed initial payout; not a rematch estimate"
+      "teamStatus": "Original first-battle roster retained; first three source-listed level-100 rematch teams reviewed. Additional rotations not yet reviewed.",
+      "rewardStatus": "Source-listed initial payout; not a rematch estimate",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Forretress",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Volt Switch",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Samurott",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Sacred Sword",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Muk",
+              "level": 100,
+              "moves": [
+                "Poison Jab",
+                "Ice Punch",
+                "Shadow Sneak",
+                "Fire Punch"
+              ],
+              "ability": "Poison Touch",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Crobat",
+              "level": 100,
+              "moves": [
+                "Brave Bird",
+                "Steel Wing",
+                "U-turn",
+                "Cross Poison"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Hypno",
+              "level": 100,
+              "moves": [
+                "Seismic Toss",
+                "Thunder Wave",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Light Clay"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Koga_(Johto)",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Starmie",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Thunderbolt",
+                "Psychic",
+                "Ice Beam"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Flygon",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Earthquake",
+                "U-turn",
+                "Fire Blast"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Toxicroak",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Sucker Punch",
+                "Ice Punch",
+                "Stone Edge"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Bisharp",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Brick Break",
+                "Stone Edge",
+                "Night Slash"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Crobat",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Sludge Bomb",
+                "Heat Wave",
+                "Nasty Plot"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Arbok",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Poison Jab",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Expert Belt"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Koga_(Johto)",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Crobat",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Heat Wave",
+                "Sludge Bomb",
+                "U-turn"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ariados",
+              "level": 100,
+              "moves": [
+                "Poison Jab",
+                "Megahorn",
+                "Sucker Punch",
+                "Swords Dance"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Bug Gem"
+            },
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake",
+                "Heat Crash"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Ninetales",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Solar Beam",
+                "Psyshock",
+                "Nasty Plot"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Tangrowth",
+              "level": 100,
+              "moves": [
+                "Power Whip",
+                "Swords Dance",
+                "Hidden Power",
+                "Earthquake"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Sharpedo",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Earthquake",
+                "Waterfall",
+                "Ice Beam"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Koga_(Johto)",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        }
+      ]
     },
     {
       "id": "npc:johto:indigo-plateau:elite-four-bruno-3",
