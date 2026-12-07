@@ -146,12 +146,17 @@
         }
       ],
       "listedReward": 4992,
-      "rematchListed": null,
+      "rematchListed": false,
       "gymActivityId": "gym:Kanto:7",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle reference; no regular post-story Viridian Gym rematch is documented; current gameplay verification pending.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://www.pikammo.fr/Pokemmo/en/npcs/giovanni",
-      "note": "Viridian Gym only; Rocket Hideout and Silph Co. are separate battles. Unlisted moves, abilities and items are unknown, not necessarily absent."
+      "note": "Viridian Gym only; Rocket Hideout and Silph Co. are separate battles. Unlisted moves, abilities and items are unknown, not necessarily absent. Community reports explicitly exclude Giovanni from regular gym reruns; timer already excludes gym:Kanto:7. A separate wiki story roster lists conflicting moves/abilities/items; retained existing source and recorded the discrepancy for review.",
+      "rematchEligibilitySource": "https://www.reddit.com/r/pokemmo/comments/1i2wkin/",
+      "additionalSources": [
+        "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Gym&oldid=64426",
+        "https://www.reddit.com/r/pokemmo/comments/1nr4lzw/"
+      ]
     }
   ],
   "navigationNotes": [
@@ -160,7 +165,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles only; absence is not proof of no trainers; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established; Giovanni not a regular rematch opponent (community evidence), conflicting first-battle source details require review.",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
   },
