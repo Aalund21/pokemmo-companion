@@ -70,6 +70,11 @@ function eligibleOpponentIds(activities,completedRegions){
 
 function opponentReference(activity,routes,tools){
  if(!kind(activity?.id))return {status:'Not an individual opponent',target:null,area:null};
+ if(kind(activity.id)==='gym'){
+  const hits=routes.flatMap(route=>route.region===activity.region?(route.trainers||[]).filter(t=>t.gymActivityId===activity.id&&t.rematchListed===true).map(t=>({route,t})):[]);
+  if(hits.length===1){const {route,t}=hits[0],target=tools.checkpoint(routes,JSON.stringify([route.id,'trainers',t.id]));return {status:'Linked gym roster reference; select actual rematch team',target,area:route}}
+  if(hits.length>1)return {status:'Conflicting gym identities; review required',target:null,area:null};
+ }
  if(activity.routeCheckpoint){
   const x=tools.checkpoint(routes,activity.routeCheckpoint);
   if(x?.kind==='trainers'&&x.route.region===activity.region&&x.entry.rematchListed===true&&!x.entry.stageUnresolved)return {status:'Reviewed trainer reference',target:x,area:x.route};

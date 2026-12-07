@@ -194,12 +194,12 @@ function battleStages(trainer){
  const seen=new Set(['initial']);
  for(const s of trainer.rematchStages||[]){if(typeof s.stage!=='string'||!s.stage.trim()||!Array.isArray(s.team)||s.listedReward!==null&&(!Number.isInteger(s.listedReward)||s.listedReward<0))throw Error('Invalid rematch reference');
  const id='rematch:'+s.stage;if(seen.has(id))throw Error('Duplicate rematch stage');seen.add(id);
- stages.push({id,stage:s.stage,team:s.team,teamVariants:s.teamVariants||[],listedReward:s.listedReward});}
+ stages.push({id,stage:s.stage,team:s.team,teamVariants:s.teamVariants||[],listedReward:s.listedReward,...(s.source?{source:s.source}:{}),...(s.format?{format:s.format}:{}),...(s.scaling?{scaling:s.scaling}:{}),...(s.rotation?{rotation:s.rotation}:{}),...(s.trainerItems?{trainerItems:s.trainerItems}:{})});}
  return stages;
 }
 function selectBattleStage(trainer,id='initial'){
  const s=battleStages(trainer).find(x=>x.id===id);if(!s)throw Error('Unknown battle stage');
- return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id};
+ return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id,battleStageReference:s.source||null,battleFormat:s.format||null,battleScaling:s.scaling||null,battleRotation:s.rotation||null,battleTrainerItems:s.trainerItems||[]};
 }
 function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
  if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
