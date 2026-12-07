@@ -14,7 +14,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
     const url=route.request().url();
     if(url.startsWith(origin+'/'))return route.continue();
     if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/\d+\.png$/.test(url))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24"/></svg>'});
-    if(url==='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-v/black-white/egg.png')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect x="35" y="35" width="26" height="28" fill="green"/></svg>'});
+    if(url==='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/0.png')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect x="100" y="110" width="311" height="392" fill="green"/></svg>'});
     return route.abort();
    });
    const page=await context.newPage(),errors=[];
@@ -54,7 +54,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.equal(await bull.locator('.tracker-dex-icon').getAttribute('aria-hidden'),'true');
    const eggSprite=bull.locator('[data-dex-egg-art] img');
    await eggSprite.waitFor({state:'visible'});
-   assert.equal(await eggSprite.getAttribute('src'),'https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-v/black-white/egg.png');
+   assert.equal(await eggSprite.getAttribute('src'),'https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/0.png');
    assert.equal(await bull.locator('[data-dex-row-eggs] svg').count(),0);
    await eggSprite.evaluate(el=>{if(!el.complete) return new Promise((resolve,reject)=>{el.addEventListener('load',resolve,{once:true});el.addEventListener('error',reject,{once:true})})});
    assert.ok(await eggSprite.evaluate(el=>el.naturalWidth>0));

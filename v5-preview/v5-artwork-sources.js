@@ -42,8 +42,8 @@ function itemMarkup(ref,size=42){
  const e=x=>String(x).replace(/[&<>"']/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[z]));
  return '<span data-item-art="'+e(ref.id)+'" style="display:inline-flex;align-items:center;flex-direction:column;max-width:100%;vertical-align:middle"><img src="'+ref.url+'" alt="'+e(ref.name+' item reference')+'" width="'+size+'" height="'+size+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-fit:contain;image-rendering:pixelated;max-width:100%;height:auto"><small title="'+e(credit)+'">© Pokémon / PokéAPI</small></span>';
 }
-// Exact Generation V egg sprite, remotely referenced; never bundled or proxied.
-const eggURL='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-v/black-white/egg.png';
-function eggMarkup(){return '<span data-dex-egg-art aria-hidden="true" title="Pokémon artwork © The Pokémon Company · PokéAPI"><img src="'+eggURL+'" alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';}
+// Exact 512px Pokémon HOME egg render, remotely referenced; never bundled or proxied.
+const eggURL='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/0.png';
+function eggMarkup(){return '<span data-dex-egg-art aria-hidden="true" title="Pokémon artwork © The Pokémon Company · PokéAPI"><img src="'+eggURL+'" alt="" width="25" height="25" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';}
 return {catalog,status,bundled,gallery,officialReference,credit,markup,itemReference,itemMarkup,eggMarkup};
 });
