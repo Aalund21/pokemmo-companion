@@ -112,6 +112,16 @@ function dailySummary(result){
  const out=[];let t=result.start;while(t<result.end){const d=new Date(t),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();if(!Number.isFinite(next)||next<=t)throw Error('Invalid local day');const end=Math.min(next,result.end);out.push({start:t,end,minutes:0,net:0,completed:0,travelMinutes:0});t=end}
  for(const r of result.rows){for(const d of out){const overlap=Math.max(0,Math.min(r.end,d.end)-Math.max(r.start,d.start))/M;if(overlap){d.minutes+=overlap;d.travelMinutes+=Math.max(0,Math.min(r.activityStart,d.end)-Math.max(r.start,d.start))/M}if(r.end>d.start&&r.end<=d.end){d.completed++;d.net+=r.net}}}return out;
 }
-return {recurrence,resetAfter,calendarTasks,dailySummary,plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
+// Historical amounts already include all recorded rewards and costs; never apply the old bonus again.
+function historyEstimate(id,average,old=null,{travelEnabled=false}={}){
+ if(travelEnabled)throw Error('Historical amounts include travel; disable separate regional transfers or enter a travel-adjusted estimate manually');
+ if(typeof id!=='string'||!id||!average)throw Error('No recent earnings for this activity');
+ const minutes=num(average.minutes,1,720),reward=num(average.reward,0,1e9),cost=num(average.cost,0,1e9);
+ if(![minutes,reward,cost].every(Number.isInteger))throw Error('Use whole historical minutes and Pokéyen');
+ const next={id,minutes,reward,cost,manual:old?.manual===true,maxRuns:old?.maxRuns??1,region:old?.region||'',priority:old?.priority===true};
+ const rule=recurrence(old?.recurrence);if(rule)next.recurrence=rule;
+ return next;
+}
+return {historyEstimate,recurrence,resetAfter,calendarTasks,dailySummary,plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ActivityPlan;
