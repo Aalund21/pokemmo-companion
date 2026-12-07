@@ -46,7 +46,7 @@ const fieldAbilities=[
  [['Honey Gather'],'Item collection','Occasional Honey reported; rate unknown.'],
  [['Hustle','Pressure','Vital Spirit'],'Encounter level','Reported preference for higher-level encounters.'],
  [['Intimidate','Keen Eye'],'Encounter level','Reported suppression of some lower-level encounters.'],
- [['Pickup'],'Item collection','Lead Pokémon may collect area-dependent loot after wild battles; historical Sinnoh limitation unverified.'],
+ [['Pickup'],'Item collection','Lead Pokémon may collect location-specific loot after wild battles. Official July 2026 Shiny Wars update added Sinnoh Pickup pools and rebuilt Johto pools; Altering Cave contents rotate daily. Verify current item tables and rate.'],
  [['Sand Veil'],'Weather encounters','2023 report: 25% reduction in sandstorm; verify current value.'],
  [['Snow Cloak'],'Weather encounters','2023 report: 25% reduction in snowstorm. October 30, 2026 update extends effect to all snow; verify percentage.'],
  [['Stench','Quick Feet','White Smoke'],'Encounter frequency','2023 report: 10% reduction; verify current tooltip.'],
