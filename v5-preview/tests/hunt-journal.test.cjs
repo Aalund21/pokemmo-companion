@@ -62,3 +62,18 @@ test('local persistence controls scope, round trips, and refuses corrupt records
   assert.throws(()=>J.load(store,'Trainer A'),/unreadable/);
   assert.equal(store.getItem(key),'{"version":1,"active":{},"history":[]}');
 });
+
+test('target composition is optional, zero is known, and legacy counts stay unknown',()=>{
+ let j=log(opened(),2);
+ j=J.log(j,{quantity:3,outcome:'none',targetCount:'2'},3);
+ j=J.log(j,{quantity:1,outcome:'none',targetCount:0},4);
+ assert.deepEqual(J.targetTotals(j.active),{counts:[1,0,3,0,0,0],unknown:2,known:4,targets:6});
+ assert.equal(J.totals(j.active).encounters,30);
+ assert.equal(J.targetTotals(J.undo(j).active).counts[0],0);
+ const store=memory();J.save(store,'A',J.finish(j,'archived',5));
+ assert.deepEqual(J.targetTotals(J.resume(J.load(store,'A'),0).active),J.targetTotals(j.active));
+ assert.throws(()=>J.log(j,{quantity:1,outcome:'none',targetCount:6},5),/Target count/);
+ const single=J.start(J.initial(),{...fields,method:'single'},1);
+ assert.throws(()=>J.log(single,{quantity:1,outcome:'none',targetCount:2},2),/Target count/);
+ const corrupt=JSON.parse(JSON.stringify(j));corrupt.active.entries[0].targetCount=null;J.save(store,'A',corrupt);assert.throws(()=>J.load(store,'A'),/unreadable/);
+});

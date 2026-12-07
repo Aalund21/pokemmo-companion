@@ -36,6 +36,11 @@ function log(journal,fields,at){
   const isEgg=hunt.method==='egg', count=quantity(fields.quantity);
   if(fields.outcome!=='none'&&(isEgg?fields.outcome!=='hatched':fields.outcome==='hatched'))throw Error('This outcome does not match the hunt method.');
   const entry={at,battles:isEgg?0:count,encounters:count*methods[hunt.method].size,outcome:fields.outcome};
+  if(fields.targetCount!==undefined&&fields.targetCount!==null&&fields.targetCount!==''){
+    const k=typeof fields.targetCount==='number'?fields.targetCount:/^[0-5]$/.test(fields.targetCount)?Number(fields.targetCount):NaN;
+    if(!Number.isInteger(k)||k<0||k>methods[hunt.method].size)throw Error('Target count must fit one encounter.');
+    entry.targetCount=k;
+  }
   return {...journal,active:{...hunt,entries:[...hunt.entries,entry]}};
 }
 function undo(journal){
@@ -66,11 +71,22 @@ function totals(hunt){
     return acc;
   },{battles:0,encounters:0,caught:0,fled:0,fainted:0,hatched:0});
 }
+// Unknown historical and quick-count entries are not evidence of zero targets.
+function targetTotals(hunt){
+ const counts=Array(6).fill(0);let unknown=0,known=0,targets=0;
+ for(const row of hunt.entries){
+  const n=hunt.method==='egg'?row.encounters:row.battles;
+  if(!Object.hasOwn(row,'targetCount')){unknown+=n;continue;}
+  counts[row.targetCount]+=n;known+=n;targets+=n*row.targetCount;
+ }
+ return {counts,unknown,known,targets};
+}
 function validHunt(h){
   return h&&typeof h.species==='string'&&typeof h.area==='string'&&Object.hasOwn(methods,h.method)
     &&Number.isFinite(h.startedAt)&&Array.isArray(h.entries)&&h.entries.every(row=>{
       if(!row||!Number.isFinite(row.at)||!Number.isSafeInteger(row.battles)||!Number.isSafeInteger(row.encounters)
         ||row.encounters<1||!Object.hasOwn(outcomes,row.outcome))return false;
+      if(Object.hasOwn(row,'targetCount')&&(!Number.isInteger(row.targetCount)||row.targetCount<0||row.targetCount>methods[h.method].size))return false;
       if(h.method==='egg')return row.battles===0&&row.encounters<=100000&&['none','hatched'].includes(row.outcome);
       return row.battles>=1&&row.battles<=100000&&row.encounters===row.battles*methods[h.method].size&&row.outcome!=='hatched';
     });
@@ -84,6 +100,6 @@ function load(storage,profile){
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,targetTotals,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);

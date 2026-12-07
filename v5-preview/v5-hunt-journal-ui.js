@@ -5,10 +5,12 @@ const journal=V5HuntJournal, label='Hunt journal';
 const count=x=>x.toLocaleString();
 function entryDate(at){return new Date(at).toLocaleString();}
 function summary(hunt){
-  const n=journal.totals(hunt);
+  const n=journal.totals(hunt),t=journal.targetTotals(hunt);
   return '<p><b>'+count(n.battles)+'</b> battles · <b>'+count(n.encounters)+'</b> Pokémon encounters</p>'
     +'<p class="muted">Shiny Pokémon recorded: '+count(n.caught+n.fled+n.fainted+n.hatched)+' · '+count(n.caught)+' caught · '+count(n.fled)+' fled / escaped · '
-    +count(n.fainted)+' fainted · '+count(n.hatched)+' hatched</p>';
+    +count(n.fainted)+' fainted · '+count(n.hatched)+' hatched</p>'
+    +'<p><b>'+count(t.targets)+'</b> confirmed target Pokémon · '+count(t.known)+' counted encounters · '+count(t.unknown)+' with target count unknown</p>'
+    +(t.known?'<p class="muted">Target composition: '+t.counts.map((n,k)=>n?count(n)+' with '+k+' target'+(k===1?'':'s'):'').filter(Boolean).join(' · ')+'</p>':'');
 }
 function formJ(action,fields,submit){
   return '<form data-hj-form="'+action+'">'+fields+'<div class="flex vactions"><button class="primary" type="submit">'+submit+'</button></div></form>';
@@ -19,7 +21,7 @@ function buttonJ(action,title,index=''){
 function entries(hunt){
   if(!hunt.entries.length)return '<p class="muted">No encounters logged yet.</p>';
   const rows=hunt.entries.slice(-10).reverse().map(r=>'<li>'+esc(entryDate(r.at))+' · '+count(r.battles)+' battles · '
-    +count(r.encounters)+' Pokémon · '+esc(journal.outcomes[r.outcome])+'</li>');
+    +count(r.encounters)+' Pokémon · '+(Object.hasOwn(r,'targetCount')?r.targetCount+' target(s) per encounter':'target count unknown')+' · '+esc(journal.outcomes[r.outcome])+'</li>');
   return '<details><summary>Recent entries (last '+rows.length+' of '+count(hunt.entries.length)+')</summary><ul>'+rows.join('')+'</ul></details>';
 }
 function panel(){
@@ -39,9 +41,11 @@ function panel(){
       +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
       +'<div class="flex vactions" role="group" aria-label="Quick encounter count">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
-      +'<p class="muted">Quick count adds encounters with no shiny outcome. Use the form below to record a shiny outcome.</p>'
+      +'<p class="muted">Quick count adds encounters with unknown target composition and no shiny outcome.</p>'
+      +'<div role="group" aria-label="Target encounter quick count"><p>Record one '+(egg?'egg':'battle')+' with the observed target count:</p><div class="flex vactions">'+Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>buttonJ('target-log',k+' target'+(k===1?'':'s'),k)).join('')+'</div></div>'
+      +'<p class="muted">Use a batch target count only if every encounter in that batch contains the same number of target Pokémon. Otherwise leave it unknown or log each composition separately. Shiny outcomes remain separate.</p>'
       +formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
-        +select('outcome','Shiny outcome',options,'none')),'Log encounters')
+        +select('targetCount','Targets per encounter',[['','Unknown'],...Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>[String(k),String(k)])],'')+select('outcome','Shiny outcome',options,'none')),'Log encounters')
       +'<div class="flex vactions">'+(hunt.entries.length?buttonJ('undo','Undo last entry'):'')
       +buttonJ('completed','Finish hunt')+buttonJ('archived','Archive unfinished')+'</div>'+entries(hunt));
   }else{
@@ -52,7 +56,7 @@ function panel(){
   return heading+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1" hidden></p>'+main
     +section('Hunt history','Finished and archived hunts.')+(history||card('No past hunts','<p>Finish or archive a hunt to see it here.</p>'));
 }
-function update(apply,message,{focusStatus=true,quickIndex=null}={}){
+function update(apply,message,{focusStatus=true,quickIndex=null,targetIndex=null}={}){
   const key=state.current;
   let status;
   try {
@@ -62,7 +66,7 @@ function update(apply,message,{focusStatus=true,quickIndex=null}={}){
     status=document.getElementById('hunt-journal-status');
     if(status){status.hidden=false;status.textContent=message;if(focusStatus)status.focus({preventScroll:true});}
     if(!focusStatus){
-      const selector=quickIndex===null?'[data-hj-form="log"] [type="submit"]':'[data-hj-action="quick-log"][data-hj-index="'+quickIndex+'"]';
+      const selector=targetIndex!==null?'[data-hj-action="target-log"][data-hj-index="'+targetIndex+'"]':quickIndex===null?'[data-hj-form="log"] [type="submit"]':'[data-hj-action="quick-log"][data-hj-index="'+quickIndex+'"]';
       document.querySelector(selector)?.focus({preventScroll:true});
     }
   }catch(err){
@@ -86,6 +90,10 @@ document.addEventListener('click',event=>{
     const quantity=Number(control.dataset.hjIndex);
     if(![1,10].includes(quantity))return;
     update(j=>journal.log(j,{quantity,outcome:'none'},Date.now()),'Quick count logged.',{focusStatus:false,quickIndex:quantity});
+  }else if(action==='target-log'){
+    const targetCount=Number(control.dataset.hjIndex);
+    if(!Number.isInteger(targetCount)||targetCount<0||targetCount>5)return;
+    update(j=>journal.log(j,{quantity:1,outcome:'none',targetCount},Date.now()),'Target composition logged.',{focusStatus:false,targetIndex:targetCount});
   }else if(action==='undo')update(journal.undo,'Last entry removed.');
   else if(action==='remove'){if(confirm('Delete this hunt and its entries from this browser?'))update(j=>journal.remove(j,Number(control.dataset.hjIndex)),'Hunt deleted.');}
   else if(action==='resume')update(j=>journal.resume(j,Number(control.dataset.hjIndex)),'Hunt resumed.');
