@@ -1,0 +1,71 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 9bf82ab..7282666 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -202,6 +202,15 @@ jobs:
+         env:
+           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+         run: node tests/mobile-lookup-touch-browser.cjs
++
++      - name: Verify compact Pokédex tracker in mobile WebKit
++        if: contains(github.ref, 'v5-hosted-tracker-egg-group-badges') || contains(github.ref, 'v5-railway-private-beta')
++        working-directory: v5-preview
++        env:
++          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
++          V5_TRACKER_TEST_ENGINE: webkit
++        run: node tests/tracker-dex-browser.cjs
++
+       - name: Run authenticated world event browser integration
+         if: github.ref == 'refs/heads/chatgpt/v5-world-events-integrated' || github.ref == 'refs/heads/chatgpt/v5-world-events-and-maps' || github.ref == 'refs/heads/chatgpt/v5-builtin-reference-icons' || github.ref == 'refs/heads/chatgpt/v5-artwork-source-transparency' || github.ref == 'refs/heads/chatgpt/v5-pokeapi-artwork-preview' || github.ref == 'refs/heads/chatgpt/v5-automatic-official-artwork' || github.ref == 'refs/heads/chatgpt/v5-mobile-lookup-touch-fix' || github.ref == 'refs/heads/chatgpt/v5-item-feed-mobile-integrated' || github.ref == 'refs/heads/chatgpt/v5-phenomena-feed-diagnostics' || github.ref == 'refs/heads/chatgpt/v5-discord-runtime-observability' || github.ref == 'refs/heads/chatgpt/v5-mobile-viewport-fit' || github.ref == 'refs/heads/chatgpt/v5-dex-search-first' || github.ref == 'refs/heads/chatgpt/v5-dex-result-rich-summary' || github.ref == 'refs/heads/chatgpt/v5-hosted-clock-candidate-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-catch-cards-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-hunt-journal-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-hunt-locator-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-hunt-efficiency-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-hunter-profile-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-feed-diagnostics-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-feed-freshness-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-hunter-regression-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-shiny-reference-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-top-clock-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-feed-refresh-feedback-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-feed-shape-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-pokedex-tracker-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-journal-controls-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-journal-location-fallback-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-task-navigation-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-discord-components-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-pokedex-mobile-polish-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-components-browser-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-trainer-backlog-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-trainer-card-first-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-seasonal-horde-reconcile-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-seasonal-roaming-archive-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-release-regression-reconcile-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-release-regression-final-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-card-world-map-clarity-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-map-browser-compat-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-catch-guide-consolidation-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-move-label-coverage-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-catching-browser-regressions-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-tracker-catching-card-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-tracker-learnset-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-tracker-type-matchups-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-ci-install-reliability-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-tracker-species-profile-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-tracker-shiny-odds-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-catch-first-layout-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-ranked-encounters-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-visible-gender-egg-groups-20261207' || github.ref == 'refs/heads/chatgpt/v5-hosted-tracker-egg-group-badges-20261207'
+         working-directory: v5-preview
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 1064fff..1678b71 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -1,14 +1,16 @@
+ /* Synthetic browser fixture; no remote image fetched or private exports. */
+-const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+ const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
+ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
++const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
+ (async()=>{
+  let browser;
+  try {
+   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+   const origin='http://127.0.0.1:'+server.address().port;
+-  browser=await chromium.launch();
+-  for(const width of [320,390,1280]){
++  assert.ok(engine==='chromium'||engine==='webkit','Expected chromium or webkit');
++  browser=await (engine==='webkit'?webkit:chromium).launch();
++  for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+    await context.route('**/*',route=>{
+     const url=route.request().url();
+@@ -71,7 +73,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.equal(await list.count(),0);
+    assert.match(await page.locator('#content').innerText(),/No Pokémon match|not listed/);
+    await field('TypeFirst').selectOption('Poison');
+-   await bull.click();
++   if(width<500)await bull.tap();else await bull.click();
+    const pane=page.locator('[data-starter-species-summary]');
+    assert.match(await pane.innerText(),/Shiny tier 0/);
+    assert.match(await pane.innerText(),/1 in 30,000/);
+@@ -162,7 +164,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.equal(await list.count(),0);
+    await egg.selectOption('Field');
+    assert.deepEqual(await list.evaluateAll(xs=>xs.map(x=>Number(x.dataset.dexReference))),[1]);
+-   await bull.click();
++   if(width<500)await bull.tap();else await bull.click();
+    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
+    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
+    const areaPanel=pane.locator('[data-dex-encounter-locations]'),movesPanel=pane.locator('[data-dex-learnset]');
+@@ -231,7 +233,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    await matchups.locator(':scope > summary').click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.deepEqual(errors,[]);
+-   console.log('Tracker dex passed at '+width+' px');
++   console.log('Tracker dex '+engine+' passed at '+width+' px');
+    await context.close();
+   }
+  }finally{await browser?.close();server.close();}
