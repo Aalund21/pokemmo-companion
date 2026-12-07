@@ -15,3 +15,10 @@ test('zero qualifying share, missing data and durations longer than an hour are 
  a.equal(S.spotEfficiency({...basic,seconds:7200}).hourChance,0);
  for(const x of [{seconds:''},{seconds:0},{qualifyingPercent:''},{qualifyingPercent:101},{method:'natural',targets:0}])a.throws(()=>S.spotEfficiency({...basic,...x}));
 });
+
+test('observed samples derive exact average seconds and qualifying share without journal assumptions',()=>{
+ const s=S.observedSample({attempts:100,qualifying:50,elapsedSeconds:1000});a.equal(s.seconds,10);a.equal(s.qualifyingPercent,50);a.equal(S.spotEfficiency({...basic,...s}).expectedTargetsPerHour,180);
+ const fractional=S.observedSample({attempts:'3',qualifying:'1',elapsedSeconds:'10'});a.equal(fractional.seconds,10/3);a.ok(Math.abs(fractional.qualifyingPercent-100/3)<1e-12);
+ const noTargets=S.observedSample({attempts:10,qualifying:0,elapsedSeconds:20});a.equal(noTargets.qualifyingPercent,0);
+ for(const x of [{attempts:0},{qualifying:101},{qualifying:''},{elapsedSeconds:''},{elapsedSeconds:0},{elapsedSeconds:1},{attempts:2.5}])a.throws(()=>S.observedSample({attempts:100,qualifying:50,elapsedSeconds:1000,...x}));
+});

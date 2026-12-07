@@ -33,6 +33,14 @@ const V5ShinyOdds=(()=>{
   return {...r,checks:count*battles,battleChance,chance:battles?-Math.expm1(count*battles*log):0,milestones};
  }
  // Each attempt takes an average full-cycle duration, including misses and non-target battles.
+ // Manually observed attempt counts; no journal totals or rarity labels are interpreted as target counts.
+ function observedSample(input){
+  const attempts=int(input.attempts,1,10000000,'observed attempts'),qualifying=int(input.qualifying,0,attempts,'qualifying attempts');
+  if(input.elapsedSeconds==null||String(input.elapsedSeconds).trim()==='')throw Error('Enter elapsed sample seconds.');
+  const elapsed=Number(input.elapsedSeconds),seconds=elapsed/attempts;
+  if(!Number.isFinite(elapsed)||elapsed<=0||seconds<0.1||seconds>86400)throw Error('Sample average must be 0.1–86,400 seconds per attempt.');
+  return {attempts,qualifying,elapsedSeconds:elapsed,seconds,qualifyingPercent:100*(qualifying/attempts)};
+ }
  function spotEfficiency(input){
   const read=(v,min,max,label)=>{if(v==null||String(v).trim()==='')throw Error('Enter '+label+'.');const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid '+label+'.');return n;};
   const seconds=read(input.seconds,0.1,86400,'seconds per attempt'),qualifying=read(input.qualifyingPercent,0,100,'qualifying attempts %')/100;
@@ -70,7 +78,7 @@ const V5ShinyOdds=(()=>{
   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
   return '<p><b>'+(r.approximate?'About ':'')+'1 in '+num(r.denominator)+' per eligible target</b> · '+pct(r.battleChance)+' per qualifying battle.</p><p><b>'+pct(r.chance)+'</b> chance of at least one after '+num(r.checks)+' target checks.</p><ul>'+r.milestones.map(x=>'<li>'+Math.round(100*x.goal)+'% chance: '+num(x.battles)+' qualifying battles'+(x.hours===null?'':' · about '+num(Number(x.hours.toFixed(1)))+' hours at that pace')+'</li>').join('')+'</ul>';
  }
- return {rate,estimate,spotEfficiency,compareSpots,badge,panel,render};
+ return {rate,estimate,observedSample,spotEfficiency,compareSpots,badge,panel,render};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ShinyOdds;
 else{
